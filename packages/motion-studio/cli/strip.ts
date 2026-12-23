@@ -31,12 +31,8 @@ export function parseShot(text: string, { manifest }: ArtSet): Shot {
   return { left, right, name, times, room };
 }
 
-const MARGIN = 6;
-
-/** Writes the pictures the player really draws at these moments, one move a row */
-export async function strip(dir: string, out: string, moves: string[]) {
-  const set = await loadSet(dir);
-  const shots = moves.map(move => parseShot(move, set));
+/** The pictures the player really draws at these moments, one row of PNGs for each move */
+export async function playShots(set: ArtSet, shots: Shot[]) {
   const rows = await withPlayer(set, page =>
     page.evaluate(
       async ({ sources, atlas, shots, leadIn }) => {
@@ -68,7 +64,17 @@ export async function strip(dir: string, out: string, moves: string[]) {
       { sources: pictures(set), atlas: set.atlas, shots, leadIn: LEAD_IN },
     ),
   );
-  const images = rows.map(row => row.map(data => Buffer.from(data, 'base64')));
+  return rows.map(row => row.map(data => Buffer.from(data, 'base64')));
+}
+
+const MARGIN = 6;
+
+export async function strip(dir: string, out: string, moves: string[]) {
+  const set = await loadSet(dir);
+  const images = await playShots(
+    set,
+    moves.map(move => parseShot(move, set)),
+  );
   const { width, height } = await sharp(images[0][0]).metadata();
   await sharp({
     create: {

@@ -5,6 +5,7 @@
   "description": "Motion studio, checks a cast's pixel-art drawings and moves and plays them step by step",
   "type": "module",
   "scripts": {
+    "bench": "node --import tsx cli/bench.ts",
     "test": "node --import tsx --test 'cli/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },

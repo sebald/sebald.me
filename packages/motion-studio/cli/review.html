@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Motion studio: review</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #d7d7d7;
+      }
+      body {
+        font: 15px/1.45 system-ui;
+        background: #20232c;
+        color: #e8eaf0;
+        margin: 0;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+        padding: 10px 16px;
+        background: #181a21;
+        border-bottom: 1px solid #3c4150;
+      }
+      main {
+        padding: 0 16px 48px;
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 32px 0 0;
+      }
+      h3 {
+        font-size: 15px;
+        margin: 0;
+      }
+      p {
+        margin: 4px 0 12px;
+        max-width: 70ch;
+        color: #b9bfcd;
+      }
+      button,
+      select,
+      input[type='text'] {
+        font: inherit;
+        color: inherit;
+        background: #343947;
+        border: 1px solid #6b7280;
+        border-radius: 4px;
+        padding: 4px 8px;
+      }
+      input[type='text'] {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      :focus-visible {
+        outline: 2px solid #7db7ff;
+        outline-offset: 2px;
+      }
+      .cards {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .card {
+        background: #2a2e39;
+        border: 1px solid #3c4150;
+        border-left: 4px solid #6b7280;
+        border-radius: 6px;
+        padding: 12px;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .card[data-decision='fault'] {
+        border-left-color: #ff7b72;
+      }
+      .card[data-decision='meant'] {
+        border-left-color: #6fd08c;
+      }
+      .card p {
+        margin: 0 0 8px;
+        max-width: 46ch;
+      }
+      .hide-decided .card[data-decision='fault'],
+      .hide-decided .card[data-decision='meant'] {
+        display: none;
+      }
+      .pictures {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        overflow-x: auto;
+        margin-bottom: 8px;
+      }
+      canvas,
+      .pictures img {
+        image-rendering: pixelated;
+        background: var(--paper);
+        display: block;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        font-size: 13px;
+        color: #b9bfcd;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 8px 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+      }
+      textarea {
+        width: 100%;
+        height: 260px;
+        box-sizing: border-box;
+        background: #181a21;
+        color: inherit;
+        font:
+          13px ui-monospace,
+          monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="title"></h1>
+      <span id="progress" role="status"></span>
+      <label
+        ><input type="checkbox" id="marks" checked /> mark the pixels</label
+      >
+      <label><input type="checkbox" id="hide" /> hide decided</label>
+      <label
+        >background
+        <select id="paper">
+          <option value="#d7d7d7">light</option>
+          <option value="#6f7480">middle</option>
+          <option value="#1c1e26">dark</option>
+        </select></label
+      >
+      <button id="copy">Copy result</button>
+    </header>
+    <main>
+      <div id="findings"></div>
+      <h2>Every drawing</h2>
+      <p>
+        The studio misses things. Look through each person's drawings and write
+        down what is wrong.
+      </p>
+      <div id="everyone"></div>
+      <h2>Result</h2>
+      <p>
+        What is meant to be so goes into <code>exceptions</code> in the set's
+        <code>cast.json</code>. Copy it all and give it to whoever fixes the
+        drawings.
+      </p>
+      <textarea id="result" readonly aria-label="Result"></textarea>
+    </main>
+    <script>
+      /* review data */
+      const ZOOM = 5;
+      const RULES = {
+        washed: 'Too many in-between colours, as if it had been blurred.',
+        smudged:
+          'Many faint colour steps and few clear lines. Dark clothes can look like this without a fault.',
+        outline:
+          'Less dark edge than the rest of the cast. The marked pixels are the pale ones. An outline in the colour beside it can be meant.',
+        rim: 'The edge of the head has another colour than in the same person’s other drawings. Flip between them to see it change.',
+        transparent: 'Half transparent pixels.',
+        holes:
+          'Tiny gaps the background shows through. Fine between an arm and a body, a fault inside one.',
+        blocky: 'Looks made of pixels of double size.',
+        face: 'The middle of the face lost its main colour.',
+        floating: 'Someone sits above the floor.',
+        'air-pose': 'A drawing made for the air is shown on the floor.',
+        'height-jump': 'The body leaps up or down between two pictures.',
+        unbalanced: 'Someone stands with the body far beside the only foot.',
+      };
+      const $ = id => document.getElementById(id);
+      const make = (tag, properties = {}, ...children) => {
+        const element = Object.assign(document.createElement(tag), properties);
+        element.append(...children);
+        return element;
+      };
+
+      const STORE = `motion-review ${DATA.name}`;
+      // Some browsers refuse storage to a page opened from a file
+      const read = () => {
+        try {
+          return JSON.parse(localStorage.getItem(STORE)) ?? {};
+        } catch {
+          return {};
+        }
+      };
+      const decisions = read();
+      const save = () => {
+        try {
+          localStorage.setItem(STORE, JSON.stringify(decisions));
+        } catch {}
+        summarise();
+      };
+      const keyOf = ({ id, stamp }) => `${id} ${stamp}`;
+      const decide = (item, change) => {
+        decisions[keyOf(item)] = { ...decisions[keyOf(item)], ...change };
+        save();
+      };
+      const decisionOf = item =>
+        decisions[keyOf(item)] ??
+        (item.reason ? { decision: 'meant', reason: item.reason } : {});
+
+      const images = new Map();
+      const personOf = who => DATA.people.find(person => person.who === who);
+      const drawingOf = (who, key) =>
+        personOf(who).drawings.find(drawing => drawing.key === key);
+      const load = async () => {
+        for (const { who, drawings } of DATA.people)
+          for (const { key, picture } of drawings) {
+            const image = new Image();
+            image.src = picture;
+            await image.decode();
+            images.set(`${who} ${key}`, image);
+          }
+      };
+
+      const redraws = [];
+      const paint = (canvas, who, drawing, pixels = [], at) => {
+        const { x, y, width, height } = at ?? { x: 0, y: 0, ...drawing };
+        canvas.width = width * ZOOM;
+        canvas.height = height * ZOOM;
+        const context = canvas.getContext('2d');
+        context.imageSmoothingEnabled = false;
+        context.drawImage(
+          images.get(`${who} ${drawing.key}`),
+          x * ZOOM,
+          y * ZOOM,
+          drawing.width * ZOOM,
+          drawing.height * ZOOM,
+        );
+        if (!$('marks').checked) return;
+        context.fillStyle = '#ff00ff';
+        // A smaller square, so the pixel's own colour stays visible
+        for (const i of pixels)
+          context.fillRect(
+            (x + (i % drawing.width)) * ZOOM + 1,
+            (y + Math.floor(i / drawing.width)) * ZOOM + 1,
+            ZOOM - 2,
+            ZOOM - 2,
+          );
+      };
+
+      /** The drawing, with a button that swaps it for another of the same person, heads in one place */
+      const flipper = ({ who, drawings: [key], pixels }) => {
+        const shown = drawingOf(who, key);
+        const others = personOf(who).drawings.filter(d => d.key !== key);
+        const canvas = make('canvas', { role: 'img' });
+        const caption = make('figcaption');
+        const other = make('select', {
+          ariaLabel: `Compare ${who} ${key} with`,
+        });
+        other.append(...others.map(d => new Option(d.key)));
+        if (key !== DATA.guard) other.value = DATA.guard;
+        const button = make('button', { textContent: 'Flip' });
+        let flipped = false;
+        const draw = () => {
+          const beside = others.find(d => d.key === other.value);
+          const boxes = beside ? [shown, beside] : [shown];
+          const left = Math.max(...boxes.map(d => d.head.x));
+          const top = Math.max(...boxes.map(d => d.head.y));
+          const at = {
+            width: Math.max(...boxes.map(d => left - d.head.x + d.width)),
+            height: Math.max(...boxes.map(d => top - d.head.y + d.height)),
+          };
+          const now = flipped ? beside : shown;
+          paint(canvas, who, now, flipped ? [] : pixels, {
+            ...at,
+            x: left - now.head.x,
+            y: top - now.head.y,
+          });
+          canvas.ariaLabel = `${who} ${now.key}`;
+          caption.textContent = `shown: ${now.key}`;
+        };
+        button.onclick = () => {
+          flipped = !flipped;
+          draw();
+        };
+        other.onchange = () => {
+          flipped = true;
+          draw();
+        };
+        redraws.push(draw);
+        const figure = make('figure', {}, canvas, caption);
+        return others.length > 0
+          ? [figure, make('div', {}, button, ' with ', other)]
+          : [figure];
+      };
+
+      const played = ({ frames, where }) => [
+        ...frames.map((source, i) =>
+          make(
+            'figure',
+            {},
+            make('img', { src: source, alt: '' }),
+            make('figcaption', {
+              textContent: ['before', where, 'after'][i],
+            }),
+          ),
+        ),
+      ];
+
+      const card = finding => {
+        const { id, who, drawings, text, frames } = finding;
+        const element = make('article', { className: 'card' });
+        const now = decisionOf(finding);
+        const reason = make('input', {
+          type: 'text',
+          value: now.reason ?? '',
+          placeholder: 'Why it is meant to be so',
+          ariaLabel: `Why ${id} is meant to be so`,
+        });
+        const show = decision => {
+          element.dataset.decision = decision ?? '';
+          reason.hidden = decision !== 'meant';
+        };
+        const choices = [
+          ['fault', 'A real fault'],
+          ['meant', 'Meant to be so'],
+          ['unsure', 'Not sure'],
+        ].map(([decision, label]) =>
+          make(
+            'label',
+            {},
+            make('input', {
+              type: 'radio',
+              name: id,
+              checked: now.decision === decision,
+              onchange: () => {
+                show(decision);
+                decide(finding, { decision, reason: reason.value });
+              },
+            }),
+            ` ${label}`,
+          ),
+        );
+        reason.oninput = () =>
+          decide(finding, { decision: 'meant', reason: reason.value });
+        show(now.decision);
+        element.append(
+          make('h3', { textContent: `${who} ${drawings.join(' to ')}` }),
+          make('p', { textContent: text }),
+          make(
+            'div',
+            { className: 'pictures' },
+            ...(frames ? played(finding) : flipper(finding)),
+          ),
+          make('fieldset', { ariaLabel: `Decide on ${id}` }, ...choices),
+          reason,
+        );
+        return element;
+      };
+
+      const everyone = () =>
+        DATA.people.map(({ who, drawings }) =>
+          make(
+            'section',
+            {},
+            make('h3', { textContent: who }),
+            make(
+              'div',
+              { className: 'pictures' },
+              ...drawings.map(drawing => {
+                const item = { id: `${who} ${drawing.key}`, ...drawing };
+                const canvas = make('canvas', {
+                  role: 'img',
+                  ariaLabel: item.id,
+                });
+                redraws.push(() => paint(canvas, who, drawing));
+                return make(
+                  'figure',
+                  {},
+                  canvas,
+                  make('figcaption', { textContent: drawing.key }),
+                  make('input', {
+                    type: 'text',
+                    placeholder: 'What is wrong?',
+                    ariaLabel: `What is wrong with ${item.id}`,
+                    value: decisionOf(item).note ?? '',
+                    oninput: event =>
+                      decide(item, { note: event.target.value }),
+                  }),
+                );
+              }),
+            ),
+          ),
+        );
+
+      const result = () => {
+        const chosen = decision =>
+          DATA.findings.filter(f => decisionOf(f).decision === decision);
+        const meant = chosen('meant');
+        const without = meant.filter(f => !decisionOf(f).reason?.trim());
+        const notes = DATA.people.flatMap(({ who, drawings }) =>
+          drawings.flatMap(drawing => {
+            const item = { id: `${who} ${drawing.key}`, ...drawing };
+            const note = decisionOf(item).note?.trim();
+            return note ? [`- ${item.id}: ${note}`] : [];
+          }),
+        );
+        const line = f => `- ${f.id}: ${f.text}`;
+        const open = DATA.findings.filter(
+          f => !['fault', 'meant'].includes(decisionOf(f).decision),
+        );
+        const part = (title, lines) =>
+          lines.length > 0 ? [`${title}\n${lines.join('\n')}`] : [];
+        return [
+          `Review of ${DATA.name}`,
+          ...part('Real faults', chosen('fault').map(line)),
+          ...part('Seen by eye', notes),
+          ...part('Still open', open.map(line)),
+          ...part(
+            'Meant to be so, but without a reason yet',
+            without.map(line),
+          ),
+          ...part('"exceptions" for cast.json', [
+            JSON.stringify(
+              Object.fromEntries(
+                meant
+                  .filter(f => !without.includes(f))
+                  .map(f => [f.id, decisionOf(f).reason.trim()]),
+              ),
+              null,
+              2,
+            ),
+          ]),
+        ].join('\n\n');
+      };
+
+      function summarise() {
+        const done = DATA.findings.filter(f =>
+          ['fault', 'meant'].includes(decisionOf(f).decision),
+        ).length;
+        $('progress').textContent =
+          `${done} of ${DATA.findings.length} findings decided`;
+        $('result').value = result();
+      }
+
+      const redraw = () => redraws.forEach(draw => draw());
+      $('marks').onchange = redraw;
+      $('hide').onchange = () =>
+        $('findings').classList.toggle('hide-decided', $('hide').checked);
+      $('paper').onchange = () =>
+        document.documentElement.style.setProperty('--paper', $('paper').value);
+      $('copy').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($('result').value);
+          $('copy').textContent = 'Copied';
+        } catch {
+          $('result').select();
+          $('copy').textContent = 'Selected below, copy it there';
+        }
+        setTimeout(() => ($('copy').textContent = 'Copy result'), 2000);
+      };
+
+      async function start() {
+        $('title').textContent = `Review of ${DATA.name}`;
+        await load();
+        for (const rule of Object.keys(RULES)) {
+          const found = DATA.findings.filter(f => f.rule === rule);
+          if (found.length === 0) continue;
+          $('findings').append(
+            make('h2', { textContent: `${rule} (${found.length})` }),
+            make('p', { textContent: RULES[rule] }),
+            make('div', { className: 'cards' }, ...found.map(card)),
+          );
+        }
+        $('everyone').append(...everyone());
+        redraw();
+        summarise();
+      }
+      start();
+    </script>
+  </body>
+</html>

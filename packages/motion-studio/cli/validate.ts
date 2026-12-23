@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import { availableParallelism } from 'node:os';
 import {
   Worker,
@@ -6,7 +7,7 @@ import {
   workerData,
 } from 'node:worker_threads';
 
-import { type ArtSet, isProp, loadSet } from './art-set';
+import { type ArtSet, guardOf, hasPlayer, isProp, loadSet } from './art-set';
 import { type Finding, checkDrawings } from './drawings';
 import {
   DRAWING_FAULTS,
@@ -21,30 +22,44 @@ import { type Move, trace } from './trace';
 const SAMPLES = 16;
 const idOf = ({ who, key, rule }: Finding) => `${who} ${key} ${rule}`;
 
-interface Score {
+export interface Score {
   planted: number;
   missed: string[];
-  /** New findings on somebody else: the fault moved the cast's yardstick */
+  /** New findings on any other drawing, the same person's too: the fault moved the yardstick */
   falseAlarms: number;
 }
 
-const newOnOthers = (findings: Finding[], who: string, clean: Set<string>) =>
-  findings.filter(f => f.who !== who && !clean.has(idOf(f))).length;
+const newOnOthers = (
+  findings: Finding[],
+  { who, key }: { who: string; key: string },
+  clean: Set<string>,
+) =>
+  findings.filter(
+    f =>
+      !(f.who === who && f.key.split('>').includes(key)) && !clean.has(idOf(f)),
+  ).length;
 
 export async function scoreDrawingFault(
   set: ArtSet,
-  { name, rule, plant }: DrawingFault,
+  { name, rule, onlyGuard, plant }: DrawingFault,
 ): Promise<Score> {
   const clean = new Set(checkDrawings(set).map(idOf));
   const targets = Object.values(set.cast)
     .flatMap(person => Object.values(person))
     .filter(
-      ({ who, key }) => !isProp(key) && !clean.has(`${who} ${key} ${rule}`),
+      ({ who, key }) =>
+        (onlyGuard ? key === guardOf(set.manifest) : !isProp(key)) &&
+        !clean.has(`${who} ${key} ${rule}`),
     );
   const random = seeded(7 + name.length);
-  const score: Score = { planted: SAMPLES, missed: [], falseAlarms: 0 };
-  for (let n = 0; n < SAMPLES; n++) {
-    const drawing = targets[Math.floor(random() * targets.length)];
+  const chosen = onlyGuard
+    ? targets
+    : Array.from(
+        { length: SAMPLES },
+        () => targets[Math.floor(random() * targets.length)],
+      );
+  const score: Score = { planted: chosen.length, missed: [], falseAlarms: 0 };
+  for (const drawing of chosen) {
     const { who, key } = drawing;
     const pixels = await plant(drawing, set, random);
     const findings = checkDrawings({
@@ -56,7 +71,7 @@ export async function scoreDrawingFault(
     });
     if (!findings.some(f => idOf(f) === `${who} ${key} ${rule}`))
       score.missed.push(`${who} ${key}`);
-    score.falseAlarms += newOnOthers(findings, who, clean);
+    score.falseAlarms += newOnOthers(findings, drawing, clean);
   }
   return score;
 }
@@ -67,7 +82,16 @@ export function scoreMotionFault(
   { rule, targets, plant }: MotionFault,
 ): Score {
   const clean = new Set(checkMotion(set, moves).map(idOf));
-  const planted = targets(set);
+  // One that is faulty already proves nothing
+  const planted = targets(set).filter(
+    ({ who, key }) =>
+      ![...clean].some(id => {
+        const [person, drawing, found] = id.split(' ');
+        return (
+          person === who && found === rule && drawing.split('>').includes(key)
+        );
+      }),
+  );
   const score: Score = { planted: planted.length, missed: [], falseAlarms: 0 };
   for (const target of planted) {
     const { who, key } = target;
@@ -83,7 +107,7 @@ export function scoreMotionFault(
       )
     )
       score.missed.push(`${who} ${key}`);
-    score.falseAlarms += newOnOthers(findings, who, clean);
+    score.falseAlarms += newOnOthers(findings, target, clean);
   }
   return score;
 }
@@ -95,38 +119,48 @@ const print = (name: string, { planted, missed, falseAlarms }: Score) =>
       (falseAlarms > 0 ? `, ${falseAlarms} false alarms on others` : ''),
   );
 
-/** Every planted fault means judging the cast again, so each kind gets its own thread */
-const inThread = (dir: string, fault: number) =>
-  new Promise<Score>((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), {
-      workerData: { dir, fault },
-    });
-    worker.once('message', resolve);
-    worker.once('error', reject);
-  });
-
 /** Plants known faults in a set and counts what the studio notices */
-export async function validate(dir: string) {
+export async function validate(
+  dir: string,
+  report: (name: string, score: Score) => void = print,
+) {
   const set = await loadSet(dir);
-  const moves = await trace(set);
-  for (const fault of MOTION_FAULTS)
-    print(fault.name, scoreMotionFault(set, moves, fault));
+  if (hasPlayer(set)) {
+    const moves = await trace(set);
+    for (const fault of MOTION_FAULTS)
+      report(fault.name, scoreMotionFault(set, moves, fault));
+  }
 
-  const waiting = DRAWING_FAULTS.map((fault, i) => ({ fault, i }));
-  const next = async (): Promise<void> => {
-    const job = waiting.shift();
-    if (!job) return;
-    print(job.fault.name, await inThread(dir, job.i));
-    return next();
-  };
+  // Every planted fault means judging the cast again, so threads share the
+  // work. A thread loads and judges the whole set before its first fault, so
+  // each takes the next kind when it is done instead of a new one per kind.
   // Half the cores, the computer has other work too
-  const threads = Math.max(1, availableParallelism() >> 1);
-  await Promise.all(Array.from({ length: threads }, next));
+  const threads = Math.min(
+    DRAWING_FAULTS.length,
+    Math.max(1, availableParallelism() >> 1),
+  );
+  const waiting = [...DRAWING_FAULTS.keys()];
+  await Promise.all(
+    Array.from({ length: threads }, async () => {
+      const worker = new Worker(new URL(import.meta.url), { workerData: dir });
+      try {
+        for (let i = waiting.shift(); i !== undefined; i = waiting.shift()) {
+          worker.postMessage(i);
+          const [score] = (await once(worker, 'message')) as [Score];
+          report(DRAWING_FAULTS[i].name, score);
+        }
+      } finally {
+        await worker.terminate();
+      }
+    }),
+  );
 }
 
 if (!isMainThread) {
-  const { dir, fault } = workerData as { dir: string; fault: number };
-  parentPort?.postMessage(
-    await scoreDrawingFault(await loadSet(dir), DRAWING_FAULTS[fault]),
-  );
+  const set = loadSet(workerData as string);
+  parentPort?.on('message', async (fault: number) => {
+    parentPort?.postMessage(
+      await scoreDrawingFault(await set, DRAWING_FAULTS[fault]),
+    );
+  });
 }

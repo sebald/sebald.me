@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { ArtSet, Cast, Drawing } from './art-set';
-import { withReasons } from './check';
+import { type ArtSet, type Cast, type Drawing, checkSeats } from './art-set';
+import { unusedExceptions, withReasons } from './check';
 import { checkDrawings } from './drawings';
 import { DRAWING_FAULTS, MOTION_FAULTS, seeded } from './faults';
-import { checkMotion } from './motion';
+import { checkMotion, unmarkedSeats } from './motion';
+import { pixelsOf, shotOf } from './review';
 import { parseShot } from './strip';
 import type { Move } from './trace';
 
@@ -45,6 +46,15 @@ const person = (
   box(35, 20, 3, 5, INK);
   box(9, 40, 43, 31, INK);
   box(10, 41, 41, 29, shirt);
+  // A fold in a near shade and seams, so softening has something to spoil
+  box(
+    10,
+    41,
+    12,
+    29,
+    shirt.map(value => value - 12),
+  );
+  for (const x of [26, 32, 38, 44]) box(x, 45, 1, 20, INK);
   const legs = height - hang;
   box(13, 70, 13, legs - 70, INK);
   box(35, 70, 13, legs - 70, INK);
@@ -103,23 +113,24 @@ test('finds nothing in a clean cast', () => {
   assert.deepEqual(checkMotion(set, moves), []);
 });
 
-for (const { name, rule, plant } of DRAWING_FAULTS)
+for (const { name, rule, onlyGuard, plant } of DRAWING_FAULTS)
   test(`notices in a drawing: ${name}`, async () => {
-    // Not the guard drawing: faces are compared with that one
-    const drawing = set.cast.ben.k5;
+    const drawing = set.cast.ben[onlyGuard ? 'k1' : 'k5'];
     const pixels = await plant(drawing, set, seeded(7));
     const findings = checkDrawings({
       ...set,
       cast: {
         ...set.cast,
-        ben: { ...set.cast.ben, k5: { ...drawing, pixels } },
+        ben: { ...set.cast.ben, [drawing.key]: { ...drawing, pixels } },
       },
     });
     assert.ok(
-      findings.some(f => f.who === 'ben' && f.key === 'k5' && f.rule === rule),
+      findings.some(
+        f => f.who === 'ben' && f.key === drawing.key && f.rule === rule,
+      ),
     );
     assert.deepEqual(
-      findings.filter(f => f.who !== 'ben'),
+      findings.filter(f => f.who !== 'ben' || f.key !== drawing.key),
       [],
     );
   });
@@ -127,7 +138,7 @@ for (const { name, rule, plant } of DRAWING_FAULTS)
 for (const { name, rule, targets, plant } of MOTION_FAULTS)
   test(`notices in a move: ${name}`, () => {
     const found = targets(set);
-    assert.equal(found.length, PEOPLE.length);
+    assert.ok(PEOPLE.every(who => found.some(target => target.who === who)));
     for (const target of found) {
       const changed = plant(set, moves, target);
       const findings = checkMotion(changed.set, changed.moves);
@@ -139,6 +150,40 @@ for (const { name, rule, targets, plant } of MOTION_FAULTS)
     }
   });
 
+test('a marked seat hovers even where a leg fills the gap', () => {
+  // Legs down to the last row, so the outline alone looks like it rests
+  const sitting = (hang: number, seats?: Record<string, number>): ArtSet => ({
+    ...set,
+    manifest: { ...set.manifest, seats },
+    cast: {
+      ...set.cast,
+      ben: {
+        ...set.cast.ben,
+        k6: { ...person('ben', 'k6', SHIRTS[1]), hang },
+      },
+    },
+  });
+  const seats = { 'ben k6': 93 };
+  assert.deepEqual(checkMotion(sitting(0), moves), []);
+  assert.deepEqual(checkMotion(sitting(6, seats), moves), []);
+  const [finding, ...others] = checkMotion(sitting(0, seats), moves);
+  assert.deepEqual(others, []);
+  assert.equal(
+    `${finding.who} ${finding.key} ${finding.rule}`,
+    'ben k6 floating',
+  );
+  assert.equal(finding.score, 6);
+  assert.deepEqual(unmarkedSeats(sitting(0, seats)), ['ann k6', 'cat k6']);
+});
+
+test('refuses a seat mark that fits no drawing', () => {
+  const marked = (seats: Record<string, number>) => () =>
+    checkSeats({ ...set.manifest, seats }, set.cast);
+  assert.doesNotThrow(marked({ 'ben k6': 93 }));
+  assert.throws(marked({ 'ben k7': 93 }), /no drawing/);
+  assert.throws(marked({ 'ben k6': 100 }), /rows 0 to 99/);
+});
+
 test('gives a finding the reason written down for it', () => {
   const finding = { who: 'ann', key: 'k1', rule: 'holes', score: 1, text: '' };
   const [meant, fault] = withReasons(
@@ -147,6 +192,12 @@ test('gives a finding the reason written down for it', () => {
   );
   assert.equal(meant.reason, 'a moth');
   assert.equal(fault.reason, undefined);
+});
+
+test('names exceptions that match nothing', () => {
+  const finding = { who: 'ann', key: 'k1', rule: 'holes', score: 1, text: '' };
+  assert.deepEqual(unusedExceptions([finding], set), []);
+  assert.deepEqual(unusedExceptions([], set), ['ann k1 holes']);
 });
 
 test('reads a move for a film strip', () => {
@@ -160,4 +211,33 @@ test('reads a move for a film strip', () => {
   assert.throws(() => parseShot('ann:ben:win', set), /is no move/);
   assert.throws(() => parseShot('ann:dan:win:1', set), /is no move/);
   assert.throws(() => parseShot('ann:ben:win:1,x', set), /is no move/);
+});
+
+test('points at the pixels a finding is about', () => {
+  const drawing = set.cast.ben.k1;
+  const pixels = Buffer.from(drawing.pixels);
+  const hole = 50 * drawing.width + 34;
+  pixels[hole * 4 + 3] = 0;
+  const torn = {
+    ...set,
+    cast: {
+      ...set.cast,
+      ben: { ...set.cast.ben, k1: { ...drawing, pixels } },
+    },
+  };
+  const finding = { who: 'ben', key: 'k1', rule: 'holes' };
+  assert.deepEqual(pixelsOf(torn, finding), [hole]);
+  assert.deepEqual(pixelsOf(set, finding), []);
+});
+
+test('finds the pictures around a moment', () => {
+  assert.deepEqual(shotOf('cat win t4', set), {
+    left: 'cat',
+    right: 'ann',
+    name: 'win',
+    times: [4, 5, 6],
+    room: 'hall',
+  });
+  assert.equal(shotOf('ann attack against cat t0', set).right, 'cat');
+  assert.throws(() => shotOf('ann', set), /no moment/);
 });

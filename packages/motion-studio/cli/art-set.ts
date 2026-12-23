@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -25,6 +25,18 @@ export interface Manifest {
   eyes: Record<string, [x: number, y: number]>;
   /** People on a chair: their feet do not carry them */
   seated: string[];
+  /**
+   * The row of a sitting drawing where the floor should be, `"<who> <drawing>": y`
+   * in its own pixels, set by eye. Copied from the atlas it would check nothing
+   */
+  seats?: Record<string, number>;
+  /** The drawing the others are compared with, `k1` unless named */
+  guard?: string;
+  /**
+   * For art kept as one file per drawing, `<who>-<drawing>.png`, instead of an
+   * atlas. The folder is relative to `cast.json`
+   */
+  files?: { folder: string; drawings: string[] };
   /** Findings that are meant to be so: `"<who> <drawing> <rule>": "<reason>"` */
   exceptions: Record<string, string>;
 }
@@ -44,22 +56,56 @@ export interface ArtSet {
 }
 
 /** Drawn over or beside a person, so none of the rules for a body apply */
+export const guardOf = ({ guard = 'k1' }: Pick<Manifest, 'guard'>) => guard;
+
 const PROPS = new Set(['roll', 'chair', 'blink']);
 export const isProp = (key: string) => PROPS.has(key);
+
+const readPixels = (file: string) =>
+  sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+
+const loadFiles = async (
+  dir: string,
+  people: string[],
+  { folder, drawings }: NonNullable<Manifest['files']>,
+): Promise<Cast> => {
+  const cast: Cast = {};
+  for (const who of people) {
+    cast[who] = {};
+    for (const key of drawings) {
+      const { data, info } = await readPixels(
+        join(dir, folder, `${who}-${key}.png`),
+      );
+      const { width, height } = info;
+      cast[who][key] = {
+        who,
+        key,
+        width,
+        height,
+        pixels: data,
+        hang: 0,
+        lift: 0,
+      };
+    }
+  }
+  return cast;
+};
 
 const readJson = <T>(file: string) =>
   JSON.parse(readFileSync(file, 'utf8')) as T;
 
 export async function loadSet(dir: string): Promise<ArtSet> {
   const manifest = readJson<Manifest>(join(dir, 'cast.json'));
+  if (manifest.files) {
+    const cast = await loadFiles(dir, manifest.people, manifest.files);
+    checkSeats(manifest, cast);
+    return { dir, manifest, atlas: {}, cast };
+  }
   const atlas = readJson<Atlas>(join(dir, 'atlas.json'));
   const cast: Cast = {};
 
   for (const who of manifest.people) {
-    const { data, info } = await sharp(join(dir, `atlas-${who}.png`))
-      .ensureAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
+    const { data, info } = await readPixels(join(dir, `atlas-${who}.png`));
     cast[who] = {};
     for (const [key, entry] of Object.entries(atlas[who])) {
       const [left, top, width, height] = entry;
@@ -79,7 +125,22 @@ export async function loadSet(dir: string): Promise<ArtSet> {
       };
     }
   }
+  checkSeats(manifest, cast);
   return { dir, manifest, atlas, cast };
+}
+
+/** A mark that fits no drawing would otherwise be ignored in silence */
+export function checkSeats({ seats = {} }: Manifest, cast: Cast) {
+  for (const [id, row] of Object.entries(seats)) {
+    const [who, key] = id.split(' ');
+    const drawing = cast[who]?.[key];
+    if (!drawing)
+      throw new Error(`cast.json marks a seat in "${id}", which is no drawing`);
+    if (!Number.isInteger(row) || row < 0 || row >= drawing.height)
+      throw new Error(
+        `cast.json marks row ${row} in "${id}", which has rows 0 to ${drawing.height - 1}`,
+      );
+  }
 }
 
 const dataUrl = (file: string) =>
@@ -98,5 +159,14 @@ export const pictures = ({ dir, manifest }: ArtSet): Record<string, string> =>
     ]),
   ]);
 
-export const playerScript = ({ dir }: ArtSet) =>
-  readFileSync(join(dir, 'engine.js'), 'utf8');
+const PLAYER = 'engine.js';
+/** Without a player only the drawings can be judged */
+export const hasPlayer = ({ dir }: ArtSet) => existsSync(join(dir, PLAYER));
+
+export const playerScript = (set: ArtSet) => {
+  if (!hasPlayer(set))
+    throw new Error(
+      `${set.dir} has no ${PLAYER}, so there are no moves to play`,
+    );
+  return readFileSync(join(set.dir, PLAYER), 'utf8');
+};

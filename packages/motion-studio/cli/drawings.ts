@@ -1,77 +1,46 @@
-import type { ArtSet, Drawing } from './art-set';
-import { isProp } from './art-set';
-import { median, rgbAt } from './colour';
+import type { ArtSet } from './art-set';
+import { type Drawing, guardOf, isProp } from './art-set';
+import { type Lab, distance, labOf, median, rgbAt } from './colour';
 import type { Face } from './face';
-import { faces } from './face';
-import { type Measures, measure } from './measure';
+import { FACE_LEFT, HEAD, faces } from './face';
+import { type Measures, edgePixels, measure } from './measure';
 
 export interface Finding {
   who: string;
   /** The drawing, or `from>to` for a change between two */
   key: string;
   rule: string;
-  /** How bad, comparable within a rule */
+  /** Higher is worse, comparable within a rule */
   score: number;
   text: string;
   /** The move and picture it shows in: `jo attack against bo t42` */
   where?: string;
 }
 
-/** Empty pixels closed in by the body, up to five together: more is a gap that was drawn */
-const missingPixels = ({ width, height, pixels }: Drawing) => {
-  const seen = new Uint8Array(width * height);
-  let missing = 0;
-  for (let start = 0; start < seen.length; start++) {
-    if (seen[start] || pixels[start * 4 + 3]) continue;
-    const open = [start];
-    seen[start] = 1;
-    let outside = false;
-    let size = 0;
-    while (open.length > 0) {
-      const i = open.pop()!;
-      const x = i % width;
-      const y = (i / width) | 0;
-      size++;
-      if (x === 0 || y === 0 || x === width - 1 || y === height - 1)
-        outside = true;
-      for (const [dx, dy] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]) {
-        const [nx, ny] = [x + dx, y + dy];
-        const next = ny * width + nx;
-        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-        if (seen[next] || pixels[next * 4 + 3]) continue;
-        seen[next] = 1;
-        open.push(next);
-      }
-    }
-    if (!outside && size <= 5) missing += size;
-  }
-  return missing;
-};
+// Set between Pushback's worst good drawing (1.8 times the cast's) and its
+// weakest noticed one (2.0). A good drawing made later reached 1.89, so the gap
+// is no wider than that. Planted damage starts above 4
+const SMUDGED = 1.9;
 
-/** 0 when colours change on odd and even lines alike, 1 when only on every second: pixels of double size */
-const doubled = ({ width, height, pixels }: Drawing) => {
-  const colour = (x: number, y: number) => {
-    const i = y * width + x;
-    return pixels[i * 4 + 3] ? rgbAt(pixels, i) : -1;
-  };
-  const columns = [0, 0];
-  const rows = [0, 0];
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      if (x > 0 && colour(x, y) !== colour(x - 1, y)) columns[x & 1]++;
-      if (y > 0 && colour(x, y) !== colour(x, y - 1)) rows[y & 1]++;
-    }
-  return (
-    Math.max(...columns) / (columns[0] + columns[1]) +
-    Math.max(...rows) / (rows[0] + rows[1]) -
-    1
-  );
-};
+// OKLab distance. Pushback's drawings reach 0.114, from turned heads and hands
+// in the hair; the two seen by eye in Postmortem's endings have 0.18 and 0.25
+const RIM = 0.14;
+
+/** The pixels around the top of the head, down to the eyes: below, collars and shoulders come and go with the pose */
+export const headEdge = (
+  drawing: Drawing,
+  { x: left, y: top }: Pick<Face, 'x' | 'y'>,
+) =>
+  edgePixels(drawing).filter(i => {
+    const x = i % drawing.width;
+    const y = Math.floor(i / drawing.width);
+    return (
+      x >= left && x < left + HEAD.width && y >= top && y < top + HEAD.eyes
+    );
+  });
+
+const middleColour = (colours: Lab[]) =>
+  [0, 1, 2].map(i => median(colours.map(colour => colour[i]))) as Lab;
 
 const percent = (share: number) => `${(share * 100).toFixed(0)} %`;
 
@@ -88,7 +57,7 @@ export const facesOf = ({ cast, manifest }: ArtSet, who: string) => {
     hit.pixels.every((buffer, i) => buffer === pixels[i])
   )
     return hit.faces;
-  const found = faces(cast[who], manifest.eyes[who]);
+  const found = faces(cast[who], manifest.eyes[who], guardOf(manifest));
   knownFaces.set(who, { pixels, faces: found });
   return found;
 };
@@ -107,11 +76,23 @@ export function checkDrawings(set: ArtSet): Finding[] {
       ),
     );
   const halfTones = usual(m => m.halfTones);
+  const smudge = usual(m => m.smudge);
   const darkEdge = usual(m => m.darkEdge);
 
   const findings: Finding[] = [];
   for (const { who, drawings } of people) {
     const faces = facesOf(set, who);
+    const rims = new Map(
+      drawings.map(drawing => [
+        drawing.key,
+        middleColour(
+          headEdge(drawing, faces[drawing.key]).map(i =>
+            labOf(rgbAt(drawing.pixels, i)),
+          ),
+        ),
+      ]),
+    );
+    const usualRim = middleColour([...rims.values()]);
     for (const drawing of drawings) {
       const { key } = drawing;
       const add = (rule: string, score: number, text: string) =>
@@ -123,10 +104,16 @@ export function checkDrawings(set: ArtSet): Finding[] {
           m.halfTones,
           `half-tones ${percent(m.halfTones)}, cast ${percent(halfTones)}`,
         );
+      if (m.smudge > smudge * SMUDGED)
+        add(
+          'smudged',
+          m.smudge / smudge,
+          `${(m.smudge / smudge).toFixed(1)} times the cast's faint colour steps for each clear line`,
+        );
       if (m.darkEdge < darkEdge * 0.72)
         add(
           'outline',
-          m.darkEdge,
+          1 - m.darkEdge,
           `${percent(m.darkEdge)} of the edge is dark, cast ${percent(darkEdge)}`,
         );
       if (m.translucent > 0)
@@ -135,15 +122,22 @@ export function checkDrawings(set: ArtSet): Finding[] {
           m.translucent,
           `${m.translucent} half transparent pixels`,
         );
-      const missing = missingPixels(drawing);
+      const rim = distance(rims.get(key)!, usualRim);
+      // Of two drawings neither is the usual one
+      if (drawings.length > 2 && rim > RIM)
+        add(
+          'rim',
+          rim,
+          "the edge of the head has another colour than in this person's other drawings",
+        );
+      const { missing, doubled } = m;
       if (missing > 0) add('holes', missing, `${missing} missing pixels`);
-      const double = doubled(drawing);
-      if (double > 0.5) add('blocky', double, 'pixels of double size');
+      if (doubled > 0.5) add('blocky', doubled, 'pixels of double size');
       const { colour, usual: full, here } = faces[key];
-      if (here < full * 0.42)
+      if (here < full * FACE_LEFT)
         add(
           'face',
-          here / full,
+          1 - here / full,
           `middle of the face: ${here} pixels of ${colour}, usually ${full}`,
         );
     }

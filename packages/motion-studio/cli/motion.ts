@@ -1,4 +1,4 @@
-import type { ArtSet } from './art-set';
+import type { ArtSet, Drawing } from './art-set';
 import type { Finding } from './drawings';
 import { measure } from './measure';
 import type { Move } from './trace';
@@ -9,6 +9,22 @@ export const SEATS = ['k6', 'h5'];
 const THROWN = 'h4';
 /** Rising from the floor: drawn high, but shown from the ground up on purpose */
 const GETTING_UP = 'h6';
+
+/** Rows between a seat and the floor: from its mark in `cast.json`, or guessed from the outline */
+const seatGap = (drawing: Drawing, { seats }: ArtSet['manifest']) => {
+  const mark = seats?.[`${drawing.who} ${drawing.key}`];
+  return mark === undefined
+    ? measure(drawing).gap
+    : drawing.height - 1 - drawing.hang - mark;
+};
+
+/** Sitting drawings without a mark, where a hovering body can go unnoticed */
+export const unmarkedSeats = ({ cast, manifest }: ArtSet) =>
+  manifest.people.flatMap(who =>
+    SEATS.filter(
+      key => cast[who][key] && manifest.seats?.[`${who} ${key}`] === undefined,
+    ).map(key => `${who} ${key}`),
+  );
 
 /** Judges what the pictures show one after the other */
 export function checkMotion(
@@ -36,13 +52,14 @@ export function checkMotion(
         const same = before?.f === now.f;
 
         still = same && before.y === now.y && now.y === 0 ? still + 1 : 1;
-        if (now.y === 0 && still === 12 && SEATS.includes(now.f) && m.gap >= 3)
+        const gap = SEATS.includes(now.f) ? seatGap(drawing, manifest) : 0;
+        if (now.y === 0 && still === 12 && gap >= 3)
           add({
             who,
             key: now.f,
             rule: 'floating',
-            score: m.gap,
-            text: `body hangs ${m.gap} px above the floor`,
+            score: gap,
+            text: `body hangs ${gap} px above the floor`,
             where,
           });
         if (

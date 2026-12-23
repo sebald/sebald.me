@@ -1,6 +1,6 @@
 import type { Drawing } from './art-set';
 import { isProp } from './art-set';
-import { type Lab, hex, labOf, rgbAt } from './colour';
+import { type Lab, hex, labOf, median, rgbAt } from './colour';
 
 /** A colour and its near shades, taken as one */
 interface Family {
@@ -20,10 +20,15 @@ export interface Face {
 }
 
 // A head at the cast's art density (a 480 x 270 stage)
-const HEAD = { width: 40, height: 46, eyes: 22 };
+export const HEAD = { width: 40, height: 46, eyes: 22 };
 // The band with the eyes and the cheeks: a lost beard or cheek is a small part
 // of the head but a large part of this
 const MIDDLE = [16, 30] as const;
+// Smaller patches (28 pixels at most in Pushback's cast) come and go with the
+// pose, a collar or a sideburn; a lost beard or cheek starts at 52
+const LARGE_PATCH = 40;
+/** Less than this share of the usual colour and the face counts as broken */
+export const FACE_LEFT = 0.42;
 
 const families = (drawings: Drawing[]): Family[] => {
   const counts = new Map<number, number>();
@@ -51,7 +56,17 @@ const families = (drawings: Drawing[]): Family[] => {
   return found;
 };
 
-type Count = (x0: number, y0: number, x1: number, y1: number) => number[];
+interface Count {
+  (x0: number, y0: number, x1: number, y1: number): number[];
+  /** What a box has in common with `like`. The head search asks this for every place, so it skips colours `like` has none of and allocates nothing */
+  shared(
+    like: number[],
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+  ): number;
+}
 
 /** Summed areas, so any box's colours are counted in one step */
 const counter = (
@@ -77,26 +92,53 @@ const counter = (
           sums[f][y * stride + x + 1] + row[f];
     }
   }
-  return (x0, y0, x1, y1) => {
+  const corners = (x0: number, y0: number, x1: number, y1: number) => {
     const [a, b] = [Math.max(0, x0), Math.min(width, x1)];
-    const [c, d] = [Math.max(0, y0), Math.min(height, y1)];
-    return sums.map(
-      sum =>
-        sum[d * stride + b] -
-        sum[c * stride + b] -
-        sum[d * stride + a] +
-        sum[c * stride + a],
-    );
+    const [c, d] = [Math.max(0, y0) * stride, Math.min(height, y1) * stride];
+    return [d + b, c + b, d + a, c + a] as const;
   };
+  const count = (x0: number, y0: number, x1: number, y1: number) => {
+    const [p, q, r, s] = corners(x0, y0, x1, y1);
+    return sums.map(sum => sum[p] - sum[q] - sum[r] + sum[s]);
+  };
+  const common: Count['shared'] = (like, x0, y0, x1, y1) => {
+    const [p, q, r, s] = corners(x0, y0, x1, y1);
+    let total = 0;
+    for (let f = 0; f < sums.length; f++) {
+      if (like[f] === 0) continue;
+      const sum = sums[f];
+      total += Math.min(like[f], sum[p] - sum[q] - sum[r] + sum[s]);
+    }
+    return total;
+  };
+  return Object.assign(count, { shared: common });
 };
 
 const shared = (a: number[], b: number[]) =>
   a.reduce((sum, value, i) => sum + Math.min(value, b[i]), 0);
 
-/** Finds each drawing's head, the box most like the guard drawing's, and counts what is left of the face */
+/** The middle value of each colour's count */
+const typical = (counts: number[][]) =>
+  counts[0].map((_, colour) => median(counts.map(count => count[colour])));
+
+interface Look {
+  head: number[];
+  middle: number[];
+}
+
+const mainOf = ({ middle }: Look) => middle.indexOf(Math.max(...middle));
+
+/**
+ * Finds each drawing's head and counts what is left of the face, compared with
+ * the guard drawing. If that one is the odd one out, the person's typical face
+ * takes its place, so it is reported itself instead of all the others. The
+ * typical face is not used always: turned heads thin it out, and then a lost
+ * beard goes unnoticed
+ */
 export function faces(
   drawings: Record<string, Drawing>,
   eyes: readonly [number, number],
+  guardKey = 'k1',
 ): Record<string, Face> {
   const bodies = Object.values(drawings).filter(({ key }) => !isProp(key));
   const palette = families(bodies);
@@ -105,45 +147,82 @@ export function faces(
       [...shades].map(rgb => [rgb, i] as const),
     ),
   );
-  const head = (count: Count, x: number, y: number) =>
+  const counters = bodies.map(drawing => ({
+    drawing,
+    count: counter(drawing, familyOf, palette.length),
+  }));
+  const headAt = (count: Count, x: number, y: number) =>
     count(x, y, x + HEAD.width, y + HEAD.height);
-  const middle = (count: Count, x: number, y: number) =>
+  const middleAt = (count: Count, x: number, y: number) =>
     count(x + 4, y + MIDDLE[0], x + HEAD.width - 4, y + MIDDLE[1]);
 
-  const guard = counter(drawings.k1, familyOf, palette.length);
+  const search = (like: Look) =>
+    counters.map(({ drawing, count }) => {
+      let best = { score: -1, x: 0, y: 0 };
+      for (let y = -4; y < drawing.height * 0.62; y++)
+        for (let x = -6; x < drawing.width - HEAD.width + 6; x++) {
+          const score = count.shared(
+            like.head,
+            x,
+            y,
+            x + HEAD.width,
+            y + HEAD.height,
+          );
+          if (score > best.score) best = { score, x, y };
+        }
+      // A tilted head puts its face a little higher or lower in the box
+      const middle = [-3, 0, 3]
+        .map(shift => middleAt(count, best.x, best.y + shift))
+        .reduce((a, b) =>
+          shared(b, like.middle) > shared(a, like.middle) ? b : a,
+        );
+      return {
+        key: drawing.key,
+        x: best.x,
+        y: best.y,
+        head: headAt(count, best.x, best.y),
+        middle,
+      };
+    });
+  const usualOf = (looks: Look[]): Look => ({
+    head: typical(looks.map(({ head }) => head)),
+    middle: typical(looks.map(({ middle }) => middle)),
+  });
+
+  const guard = counter(drawings[guardKey], familyOf, palette.length);
   const guardX = eyes[0] - HEAD.width / 2;
   const guardY = eyes[1] - HEAD.eyes;
-  const guardHead = head(guard, guardX, guardY);
-  const guardMiddle = middle(guard, guardX, guardY);
-  const main = guardMiddle.indexOf(Math.max(...guardMiddle));
+  const guardLook: Look = {
+    head: headAt(guard, guardX, guardY),
+    middle: middleAt(guard, guardX, guardY),
+  };
+  const byGuard = search(guardLook);
+  const typicalLook = usualOf(byGuard);
+  // Skin and a beard can both be large, and either can be the one that is gone
+  const lost = typicalLook.middle
+    .map((count, colour) => ({ count, colour }))
+    .filter(
+      ({ count, colour }) =>
+        count >= LARGE_PATCH && guardLook.middle[colour] < count * FACE_LEFT,
+    )
+    .toSorted((a, b) => b.count - a.count)[0];
+  const usual = lost ? typicalLook : guardLook;
+  const found = lost ? search(usual) : byGuard;
+  const main = mainOf(usual);
 
-  const found: Record<string, Face> = {};
-  for (const drawing of bodies) {
-    const count = counter(drawing, familyOf, palette.length);
-    let best = { score: -1, x: 0, y: 0 };
-    for (let y = -4; y < drawing.height * 0.62; y++)
-      for (let x = -6; x < drawing.width - HEAD.width + 6; x++) {
-        const score = shared(head(count, x, y), guardHead);
-        if (score > best.score) best = { score, x, y };
-      }
-    let middleScore = -1;
-    let here = 0;
-    // A tilted head puts its face a little higher or lower in the box
-    for (const shift of [-3, 0, 3]) {
-      const colours = middle(count, best.x, best.y + shift);
-      const score = shared(colours, guardMiddle);
-      if (score > middleScore) {
-        middleScore = score;
-        here = colours[main];
-      }
-    }
-    found[drawing.key] = {
-      x: best.x,
-      y: best.y,
-      colour: palette[main].hex,
-      usual: guardMiddle[main],
-      here,
-    };
-  }
-  return found;
+  return Object.fromEntries(
+    found.map(({ key, x, y, middle }) => {
+      const colour = lost && key === guardKey ? lost.colour : main;
+      return [
+        key,
+        {
+          x,
+          y,
+          colour: palette[colour].hex,
+          usual: usual.middle[colour],
+          here: middle[colour],
+        },
+      ];
+    }),
+  );
 }
