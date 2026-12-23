@@ -91,6 +91,18 @@ RIGHT box: the same duck as a map marker, extremely small pixel art: only 14 pix
 
 The paragraphs on camera, style and pixels follow as above. It is the one yellow object: a rubber duck in another colour is not recognised.
 
+The birthday cake, the remote and the parcel came next, each on a canvas of its own:
+
+```text
+Image 1 is a guide canvas with two grey boxes on a transparent background: paint the same birthday cake once into each box, filling it from edge to edge, standing on its bottom edge. Image 2 shows finished art of our own office detective game: top row five objects, bottom row the same objects as tiny map markers. Do not paint those.
+LEFT box: the birthday cake as an object like the top row of image 2: only 36 pixels wide and 30 pixels high, every pixel an upright square of exactly 22 by 22 image pixels, nothing finer. It is a whole round birthday cake on a flat pale blue plate: two layers of golden sponge with a line of red jam between them, thick white icing on top running down the side in a few round drips, a ring of small pink cream dots around the edge of the top. We see the front side and a flat oval of its top. Whole: no slice is missing. NO candles, nothing stands on it. Recognised at once by its shape, large quiet areas, few lines. Three tones, outline one pixel wide all around.
+RIGHT box: the same birthday cake as a map marker, extremely small pixel art: only 14 pixels wide and 12 pixels high, every pixel an upright square of exactly 44 by 44 image pixels, nothing finer. 5 to 7 colours: white icing with two or three drips, golden sponge, one red line, a pale blue plate, three pink dots.
+```
+
+The remote, 16 by 32 pixels: “an old TV remote control standing upright, facing us: a long slim dark charcoal bar with rounded corners, one round red power button at the top left, below it a neat grid of three columns and four rows of light grey buttons, each two by two pixels with a gap of one or two pixels. In the grid exactly ONE button is missing: at its place is only an empty black hole. Below the grid one wide teal button. Charcoal clearly lighter than its outline, a light edge on the left. Recognised at once by its long slim shape and the red button, few lines.”
+
+Corrected on the grid afterwards: the cake’s plate was wider than the 32 pixels an object may have, so it was cut to the cake’s width. The parcel came out with pixels half as large again and an arrow that read as a cross, so it is drawn pixel by pixel in the render’s colours, and so are the marks of the cake and the parcel. An arrow needs a head at least three times as wide as its shaft.
+
 ## Person marks
 
 ```text

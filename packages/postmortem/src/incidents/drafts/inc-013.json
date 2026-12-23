@@ -1,0 +1,155 @@
+{
+  "id": "INC-013",
+  "title": "Nothing Else On",
+  "severity": "SEV-4",
+  "intro": "The remote for the big screen is gone. The office has been watching a cooking show since Monday.",
+  "reveal": "It looked like a chocolate bar. From far away.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["MMMLLL", "MMMLLL", "OOOLLL", "OOOKKK", "OOOKKK", "PPOKKK"],
+    "furniture": ["Bmm.sp", "c.cs.b", "do.pb.", ".d..FK", "dopc..", "c..W.c"],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 5],
+      [2, 6],
+      [4, 1],
+      [5, 6]
+    ],
+    "doors": [
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [3, 3],
+        [3, 4]
+      ],
+      [
+        [4, 3],
+        [4, 4]
+      ],
+      [
+        [5, 2],
+        [6, 2]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "remote",
+      "character": "remote"
+    }
+  ],
+  "target": "remote",
+  "culprit": "bo",
+  "clues": [
+    {
+      "subject": "nadia",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Nadia was beside an office chair."
+    },
+    {
+      "subject": "bo",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Bo was in the last column."
+    },
+    {
+      "subject": "ines",
+      "type": "besideFurniture",
+      "furniture": "sofa",
+      "text": "Ines was beside a sofa, squinting at the kerning."
+    },
+    {
+      "subject": "intern",
+      "type": "alone",
+      "room": "M",
+      "text": "Finn had the meeting room to themselves."
+    },
+    {
+      "subject": "coach",
+      "type": "byWindow",
+      "text": "Arne was by a window, out of sticky notes."
+    },
+    {
+      "subject": "remote",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 6,
+      "text": "The remote was in the bottom row, missing a button."
+    }
+  ],
+  "solution": {
+    "remote": [6, 5],
+    "bo": [5, 6],
+    "nadia": [3, 3],
+    "ines": [1, 4],
+    "intern": [2, 2],
+    "coach": [4, 1]
+  },
+  "generator": {
+    "seed": 1035,
+    "template": "inc-013"
+  }
+}

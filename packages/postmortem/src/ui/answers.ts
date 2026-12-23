@@ -236,6 +236,82 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 1,
   },
+  'birthday-cake': {
+    at: (step, side) => ({
+      paint:
+        step === 0 ? pressed(0.8) : lean(held([0, 2, -2, 1, 0], step) * side),
+      up: held([0, 4, 0], step),
+    }),
+    // Crumbs, towards whoever ate it
+    around: (g, step, side) => {
+      for (let i = 0; i < 4; i++) {
+        const flies = step - 1 - (i % 2);
+        if (flies < 0) continue;
+        const x = side * (3 + i * 2 + Math.min(flies, 3) * 2);
+        const y = Math.min(-1, -14 - i * 2 + flies * flies * 2);
+        g.fillStyle = '#4a2c2a';
+        g.fillRect(x - 1, y - 1, 2.5, 2.5);
+        g.fillStyle = i % 2 ? '#ff9ecb' : '#f6d99a';
+        g.fillRect(x - 0.5, y - 0.5, 1.5, 1.5);
+      }
+    },
+    // How the birthday song starts
+    sound: {
+      notes: [
+        pulse(0, 79, 0.1, 0.13),
+        pulse(0.188, 79, 0.05, 0.13),
+        pulse(0.25, 81, 0.2, 0.13),
+        pulse(0.5, 79, 0.25, 0.13),
+      ],
+    },
+    peak: 2,
+  },
+  remote: {
+    at: (step, side) => ({
+      paint: lean(held([0, 2, 0, 2, 0, 2, 0], step) * side),
+      up: held([0, 2, 0, 2, 0, 2, 0], step),
+    }),
+    // It signals to the culprit, a beam with each press
+    around: (g, step, side) => {
+      if (step >= 6) return;
+      for (let i = 0; i <= step % 2; i++) {
+        const x = side * (8 + i * 4);
+        const tall = 4 + i * 3;
+        g.fillStyle = '#1d2036';
+        g.fillRect(x - 1, -10 - tall / 2 - 0.5, 2, tall + 1);
+        g.fillStyle = '#ff5a50';
+        g.fillRect(x - 0.5, -10 - tall / 2, 1, tall);
+      }
+    },
+    // One channel after the other, static between them
+    sound: {
+      notes: [
+        pulse(0.125, 84, 0.04, 0.13),
+        noise(0.17, 0.06, 0.08, 0.9),
+        pulse(0.375, 86, 0.04, 0.13),
+        noise(0.42, 0.06, 0.08, 0.9),
+        pulse(0.625, 88, 0.04, 0.13),
+      ],
+    },
+    peak: 1,
+  },
+  parcel: {
+    at: step => ({
+      paint: step === 3 ? pressed(0.8) : whole,
+      x: held([-1, 1, -1, 0], step),
+      up: held([0, 0, 0, 0, 5, 0], step),
+    }),
+    // Something in it knocks, then it jumps
+    sound: {
+      notes: [
+        triangle(0, 50, 0.05, 0.35),
+        triangle(0.125, 50, 0.05, 0.35),
+        noise(0.375, 0.062, 0.12, 0.3),
+        pulse(0.5, 72, 0.1, 0.13, 0.25, { slideTo: 84 }),
+      ],
+    },
+    peak: 4,
+  },
   boss: {
     at: (step, side) => ({
       paint: lean(held([1, 3, 5, 6, 6, 5], step) * side, 0.6),
