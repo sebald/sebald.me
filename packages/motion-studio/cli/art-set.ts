@@ -30,6 +30,8 @@ export interface Manifest {
    * in its own pixels, set by eye. Copied from the atlas it would check nothing
    */
   seats?: Record<string, number>;
+  /** Attacks beside the usual one, by the names `engine.js` knows them under. Only some people may have one */
+  attacks?: string[];
   /** The drawing the others are compared with, `k1` unless named */
   guard?: string;
   /**
@@ -45,6 +47,8 @@ export interface Manifest {
 type AtlasEntry = number[];
 export type Atlas = Record<string, Record<string, AtlasEntry>>;
 
+/** The column that stands where the player puts the person */
+export const ANCHOR = 4;
 const HANG = 11;
 const LIFT = 13;
 
@@ -58,7 +62,7 @@ export interface ArtSet {
 /** Drawn over or beside a person, so none of the rules for a body apply */
 export const guardOf = ({ guard = 'k1' }: Pick<Manifest, 'guard'>) => guard;
 
-const PROPS = new Set(['roll', 'chair', 'blink']);
+const PROPS = new Set(['roll', 'chair', 'blink', 'hand', 'stamp']);
 export const isProp = (key: string) => PROPS.has(key);
 
 const readPixels = (file: string) =>

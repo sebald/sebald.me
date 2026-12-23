@@ -1,6 +1,8 @@
-import type { ArtSet, Drawing } from './art-set';
+import { type ArtSet, type Drawing, guardOf } from './art-set';
 import type { Finding } from './drawings';
+import { breaksIn } from './flow';
 import { measure } from './measure';
+import { isGesture } from './player';
 import type { Move } from './trace';
 
 /** Sitting after a loss and after a fall: the drawings with a body on the floor */
@@ -26,6 +28,28 @@ export const unmarkedSeats = ({ cast, manifest }: ArtSet) =>
     ).map(key => `${who} ${key}`),
   );
 
+const FLOW: string[] = ['jerky', 'sliding', 'flash', 'stiff'];
+
+/** One script moves everybody who is hit by the same attack, so its mistake is reported once */
+export function onePerCause(findings: Finding[]): Finding[] {
+  const first = new Map<string, Finding>();
+  return findings.flatMap(finding => {
+    const [left, name, against] = finding.where?.split(' ') ?? [];
+    // Only who is hit shares a script: everybody attacks and gestures on their own
+    if (!FLOW.includes(finding.rule) || against !== 'against') return [finding];
+    if (finding.who === left) return [finding];
+    const cause = [left, name, finding.key, finding.rule].join(' ');
+    const known = first.get(cause);
+    if (known) {
+      (known.also ??= []).push(finding.who);
+      return [];
+    }
+    const kept = { ...finding };
+    first.set(cause, kept);
+    return [kept];
+  });
+}
+
 /** Judges what the pictures show one after the other */
 export function checkMotion(
   { cast, manifest }: ArtSet,
@@ -38,14 +62,24 @@ export function checkMotion(
   };
 
   for (const { left, right, name, pictures } of moves) {
-    const move = `${left} ${name}${name === 'attack' ? ` against ${right}` : ''}`;
+    const move = `${left} ${name}${isGesture(name) ? '' : ` against ${right}`}`;
     for (const side of [0, 1] as const) {
       const who = side === 0 ? left : right;
+      const flow = {
+        guard: guardOf(manifest),
+        wheels: manifest.seated.includes(who),
+      };
+      for (const { at, ...found } of breaksIn(pictures, side, flow))
+        add({ who, ...found, where: `${move} t${at}` });
       let still = 0;
       let low = 0;
       pictures.forEach(({ sides, frozen }, i) => {
         const now = sides[side];
         const before = pictures[i - 1]?.sides[side];
+        if (now.off || before?.off) {
+          still = low = 0;
+          return;
+        }
         const drawing = cast[who][now.f];
         const m = measure(drawing);
         const where = `${move} t${i}`;
@@ -79,7 +113,8 @@ export function checkMotion(
           });
 
         const lift = now.f === GETTING_UP ? 0 : drawing.lift;
-        const tooLow = lift >= 6 && now.y < lift * 0.4 && !frozen;
+        // Below the floor is a hole, not a body kneeling on it
+        const tooLow = lift >= 6 && now.y >= 0 && now.y < lift * 0.4 && !frozen;
         low = tooLow ? (low > 0 && same ? low + 1 : 1) : 0;
         if (low === (now.f === THROWN ? 6 : 3))
           add({
@@ -96,6 +131,7 @@ export function checkMotion(
           !same &&
           before.f !== 'blink' &&
           now.f !== 'blink' &&
+          Math.min(now.y, before.y) >= 0 &&
           (lift >= 6 || now.y > 4 || before.y > 4)
         ) {
           const height = ({ f, y, sink }: typeof now) => {

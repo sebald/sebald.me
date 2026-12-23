@@ -8,9 +8,11 @@ export async function withPlayer<T>(
   work: (page: Page) => Promise<T>,
 ): Promise<T> {
   // Playwright's own Chromium is only installed in its Linux image
-  const browser = await chromium.launch(
-    process.platform === 'linux' ? {} : { channel: 'chrome' },
-  );
+  const browser = await chromium.launch({
+    ...(process.platform === 'linux' ? {} : { channel: 'chrome' }),
+    // The stage is read back often, which is slow from a graphics card
+    args: ['--disable-accelerated-2d-canvas'],
+  });
   try {
     const page = await browser.newPage();
     const errors: string[] = [];

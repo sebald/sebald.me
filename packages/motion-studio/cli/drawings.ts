@@ -15,6 +15,8 @@ export interface Finding {
   text: string;
   /** The move and picture it shows in: `jo attack against bo t42` */
   where?: string;
+  /** Who else does the same in the same move */
+  also?: string[];
 }
 
 // Set between Pushback's worst good drawing (1.8 times the cast's) and its

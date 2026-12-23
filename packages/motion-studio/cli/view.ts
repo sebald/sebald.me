@@ -4,6 +4,7 @@ import { basename, resolve } from 'node:path';
 import { pictures, playerScript } from './art-set';
 import { checkSet } from './check';
 import { GESTURES, LEAD_IN } from './player';
+import { LONGEST } from './trace';
 
 /** `<` would end the page's script early if it came as part of `</script>` */
 export const inScript = (value: unknown) =>
@@ -18,7 +19,7 @@ export async function view(dirs: string[], out: string) {
     pictures: pictures(set),
     verdicts,
   }));
-  const { people, rooms } = checked[0].set.manifest;
+  const { people, rooms, attacks = [] } = checked[0].set.manifest;
   const players = checked.map(
     ({ set }) => `(() => {${playerScript(set)}\nreturn makeDuel})()`,
   );
@@ -30,7 +31,9 @@ export async function view(dirs: string[], out: string) {
       () => `const SETS = ${inScript(sets)};
 const PEOPLE = ${inScript(people)};
 const ROOMS = ${inScript(rooms)};
-const MOVES = ${inScript(['attack', ...GESTURES])};
+const MOVES = ${inScript(['attack', ...attacks, ...GESTURES])};
+const GESTURES = ${inScript(GESTURES)};
+const LONGEST = ${LONGEST};
 const LEAD_IN = ${LEAD_IN};
 const PLAYERS = [${players.join(',')}];`,
     ),

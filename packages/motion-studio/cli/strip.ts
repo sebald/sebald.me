@@ -2,7 +2,7 @@ import sharp from 'sharp';
 
 import { type ArtSet, loadSet, pictures } from './art-set';
 import { withPlayer } from './browser';
-import { LEAD_IN } from './player';
+import { GESTURES, LEAD_IN } from './player';
 
 export interface Shot {
   left: string;
@@ -35,7 +35,7 @@ export function parseShot(text: string, { manifest }: ArtSet): Shot {
 export async function playShots(set: ArtSet, shots: Shot[]) {
   const rows = await withPlayer(set, page =>
     page.evaluate(
-      async ({ sources, atlas, shots, leadIn }) => {
+      async ({ sources, atlas, shots, leadIn, gestures }) => {
         const images: Record<string, HTMLImageElement> = {};
         for (const [name, source] of Object.entries(sources)) {
           const image = new Image();
@@ -48,8 +48,8 @@ export async function playShots(set: ArtSet, shots: Shot[]) {
           player.cast(left, right);
           player.pick(room);
           for (let i = 0; i < leadIn; i++) player.tick();
-          if (name === 'attack') player.attack(0);
-          else player.act(0, name);
+          if (gestures.includes(name)) player.act(0, name);
+          else player.attack(0, name === 'attack' ? undefined : name);
           const row: string[] = [];
           for (let i = 0; i <= Math.max(...times); i++) {
             if (times.includes(i)) {
@@ -61,7 +61,13 @@ export async function playShots(set: ArtSet, shots: Shot[]) {
           return row;
         });
       },
-      { sources: pictures(set), atlas: set.atlas, shots, leadIn: LEAD_IN },
+      {
+        sources: pictures(set),
+        atlas: set.atlas,
+        shots,
+        leadIn: LEAD_IN,
+        gestures: [...GESTURES] as string[],
+      },
     ),
   );
   return rows.map(row => row.map(data => Buffer.from(data, 'base64')));
