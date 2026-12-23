@@ -234,6 +234,45 @@ export const openStatements = async (page: Page) => {
   else await page.keyboard.press('s');
 };
 
+/** What the board's More button opens */
+export const moreMenu = (page: Page) =>
+  page.getByRole('menu', { name: 'More' });
+
+export const openMore = async (page: Page) => {
+  await press(
+    page,
+    screen(page, 'Board').getByRole('button', { name: /^More/ }),
+  );
+  await expect(moreMenu(page)).toBeVisible();
+};
+
+/** A line of More, whether it leads somewhere or switches something */
+export const moreLine = (page: Page, name: string) =>
+  moreMenu(page)
+    .getByRole('menuitem', { name, exact: true })
+    .or(moreMenu(page).getByRole('menuitemcheckbox', { name, exact: true }));
+
+/** Opens More and takes a line of it: a tap on the phone, the arrows and Enter on the desktop */
+export const chooseMore = async (page: Page, name: string) => {
+  await openMore(page);
+  const line = moreLine(page, name);
+  if (await touching(page)) return line.tap();
+  const focused = () =>
+    page.evaluate(() => document.activeElement?.textContent ?? '');
+  for (
+    let left = await moreMenu(page).locator('> *').count();
+    left > 0;
+    left--
+  ) {
+    if (await line.evaluate(e => e === document.activeElement)) break;
+    const last = await focused();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(focused).not.toBe(last);
+  }
+  await expect(line).toBeFocused();
+  await page.keyboard.press('Enter');
+};
+
 /** Pages whose screen on show has had its first press */
 const centred = new WeakSet<Page>();
 

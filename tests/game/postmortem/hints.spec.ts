@@ -18,6 +18,7 @@ import {
   choose,
   dayOne,
   expect,
+  moreMenu,
   openWith,
   press,
   recordEvents,
@@ -222,7 +223,7 @@ test.describe('hints', () => {
     expect((await current(page))?.board).toEqual(before);
   });
 
-  test('H goes on after a fact, Esc closes it before pausing', async ({
+  test('H goes on after a fact, Esc closes it before it opens More', async ({
     page,
   }, info) => {
     test.skip(info.project.name === 'phone', 'keys are the desktop’s');
@@ -233,6 +234,6 @@ test.describe('hints', () => {
     await expect(ghost(page)).toContainText(step);
     await page.keyboard.press('Escape');
     await expect(ghost(page)).toBeHidden();
-    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();
+    await expect(moreMenu(page)).toBeHidden();
   });
 });

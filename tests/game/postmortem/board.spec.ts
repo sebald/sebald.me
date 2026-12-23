@@ -19,11 +19,15 @@ import {
   castMember,
   cell,
   choose,
+  chooseMore,
   dayOne,
   expect,
   longPress,
   looksDifferent,
+  moreLine,
+  moreMenu,
   open,
+  openMore,
   openStatements,
   openWith,
   press,
@@ -86,9 +90,6 @@ const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
   await choose(page, 'Continue');
   await expect(screen(page, 'Board')).toBeVisible();
 };
-
-const pause = (page: Parameters<typeof choose>[0]) =>
-  press(page, screen(page, 'Board').getByRole('button', { name: /^Pause/ }));
 
 const action = (page: Parameters<typeof choose>[0], name: string) =>
   screen(page, 'Board')
@@ -628,7 +629,7 @@ test.describe('the board', () => {
       for (const [width, height] of sizes as [number, number][]) {
         await page.setViewportSize({ width, height });
         // Beside a wide board all the statements show, so no button for them
-        await expect(actions).toHaveCount(project.name === 'phone' ? 6 : 5);
+        await expect(actions).toHaveCount(project.name === 'phone' ? 5 : 4);
         await expect(async () => {
           const stage = (await screen(page, 'Board').boundingBox())!;
           const boxes = await Promise.all(
@@ -710,12 +711,11 @@ test.describe('the board', () => {
     );
   });
 
-  test('turns names on the board on and off, by L or in Options', async ({
+  test('turns names on the board on and off, by L, in More or in Options', async ({
     page,
   }, { project }) => {
     await onBoard(page, saveWith(placed));
-    await pause(page);
-    await choose(page, 'Options');
+    await chooseMore(page, 'Options');
     const names = page
       .getByRole('dialog', { name: 'Options' })
       .getByRole('button', { name: /^Names on the board/ });
@@ -727,16 +727,21 @@ test.describe('the board', () => {
     ).toBe('on');
     if (project.name === 'phone') return;
     await page.keyboard.press('Escape');
-    const paused = page.getByRole('dialog', { name: 'Paused' });
-    await expect(paused).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(paused).toBeHidden();
-    // The board takes keys again a moment after the pause is gone
+    await expect(names).toBeHidden();
+    // The board takes keys again a moment after the window is gone
     await atRest(page);
     await page.keyboard.press('l');
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('postmortem:names')))
       .toBe('off');
+    await openMore(page);
+    const line = moreLine(page, 'Names on the board');
+    await expect(line).toHaveAttribute('aria-checked', 'false');
+    await line.click();
+    await expect(line).toHaveAttribute('aria-checked', 'true');
+    expect(
+      await page.evaluate(() => localStorage.getItem('postmortem:names')),
+    ).toBe('on');
   });
 
   test('draws dots on taken cells only when asked to in Options', async ({
@@ -753,8 +758,7 @@ test.describe('the board', () => {
       plain = await taken.screenshot();
       expect(plain.equals(last)).toBe(true);
     }).toPass();
-    await pause(page);
-    await choose(page, 'Options');
+    await chooseMore(page, 'Options');
     const dots = page
       .getByRole('dialog', { name: 'Options' })
       .getByRole('button', { name: /^Dots on taken cells/ });
@@ -762,8 +766,7 @@ test.describe('the board', () => {
     await choose(page, /^Dots on taken cells/);
     await expect(dots).toContainText('On');
     await choose(page, 'Back');
-    await choose(page, 'Resume');
-    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();
+    await expect(dots).toBeHidden();
     await expect
       .poll(async () => plain.equals(await taken.screenshot()))
       .toBe(false);
@@ -1347,22 +1350,40 @@ test.describe('the board', () => {
     await expect(all).toBeHidden();
   });
 
-  test('pauses, and restarting asks first and clears the board', async ({
+  test('More closes by Escape and gives the focus back', async ({ page }) => {
+    await onBoard(page, saveWith(placed));
+    await openMore(page);
+    await page.keyboard.press('Escape');
+    await expect(moreMenu(page)).toBeHidden();
+    await expect(action(page, 'More')).toBeFocused();
+    await expect(screen(page, 'Board')).toBeVisible();
+  });
+
+  test('a window of More gives the focus back to its button', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    await chooseMore(page, 'Options');
+    const options = page.getByRole('dialog', { name: 'Options' });
+    await expect(options).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(options).toBeHidden();
+    await expect(moreMenu(page)).toBeHidden();
+    await expect(action(page, 'More')).toBeFocused();
+  });
+
+  test('restarting, from More, asks first and clears the board', async ({
     page,
   }) => {
     const events = await recordEvents(page);
     await onBoard(page, saveWith(placed));
-    await pause(page);
-    const paused = page.getByRole('dialog', { name: 'Paused' });
-    await expect(paused).toBeVisible();
+    await chooseMore(page, 'Restart incident');
     await expect.poll(events).toContainEqual({ type: 'screen', name: 'pause' });
-
-    await choose(page, 'Restart incident');
     const ask = page.getByRole('alertdialog', {
       name: 'Restart the incident?',
     });
     await ask.getByRole('button', { name: 'Restart', exact: true }).click();
-    await expect(paused).toBeHidden();
+    await expect(ask).toBeHidden();
     expect((await boardIn(page))?.placements).toEqual({});
     await expect(cell(page, incident, IT_CELL)).not.toHaveAccessibleName(
       /, Uwe$/,
@@ -1372,19 +1393,17 @@ test.describe('the board', () => {
 
   test('leaves for the incident list, keeping the board', async ({ page }) => {
     await onBoard(page, saveWith(placed));
-    await pause(page);
-    await choose(page, 'Leave');
+    await chooseMore(page, 'Leave');
     await expect(screen(page, 'Incidents')).toBeVisible();
     expect(Object.keys((await boardIn(page))?.placements ?? {})).toEqual([
       it_.id,
     ]);
   });
 
-  test('skips Day One from the pause', async ({ page }) => {
+  test('skips Day One from More', async ({ page }) => {
     const events = await recordEvents(page);
     await onBoard(page, saveWith(placed));
-    await pause(page);
-    await choose(page, 'Skip Day One');
+    await chooseMore(page, 'Skip Day One');
     await page
       .getByRole('alertdialog', { name: 'Skip Day One?' })
       .getByRole('button', { name: 'Skip it' })
@@ -1399,20 +1418,27 @@ test.describe('the board', () => {
     expect(save.incidents['INC-000']?.current).toBeNull();
   });
 
-  test('the hidden clock stops while paused', async ({ page }) => {
+  test('the hidden clock stops while More or a window of it is open', async ({
+    page,
+  }) => {
     await openWith(page, saveWith(placed));
     await page.clock.install();
     await choose(page, 'Continue');
     await expect(screen(page, 'Board')).toBeVisible();
     await page.clock.runFor(5000);
-    await pause(page);
+    await openMore(page);
     const before =
       (await storedSave(page)).incidents['INC-000']?.current?.timeMs ?? 0;
     expect(before).toBeGreaterThanOrEqual(5000);
     await page.clock.runFor(60_000);
-    await choose(page, 'Leave');
+    await moreLine(page, 'Options').click();
+    await expect(page.getByRole('dialog', { name: 'Options' })).toBeVisible();
+    await page.clock.runFor(60_000);
+    await choose(page, 'Back');
+    await chooseMore(page, 'Leave');
     const after =
       (await storedSave(page)).incidents['INC-000']?.current?.timeMs ?? 0;
-    expect(after).toBe(before);
+    // A moment on the board between Options and Leave
+    expect(after - before).toBeLessThan(5000);
   });
 });

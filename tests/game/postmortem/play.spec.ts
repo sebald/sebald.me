@@ -6,11 +6,14 @@ import {
   castMember,
   cell,
   choose,
+  chooseMore,
   dayOne,
   evidence,
   expect,
+  moreMenu,
   nameCulprit,
   open,
+  openMore,
   press,
   screen,
   storedSave,
@@ -57,10 +60,11 @@ test('a first visit, played through to a resolved incident', async ({
   await choose(page, 'Start');
   await expect(board(page)).toBeVisible();
   await evidence(page, '03-day-one');
-  await press(page, board(page).getByRole('button', { name: /^Pause/ }));
-  await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
-  await evidence(page, '04-pause');
-  await choose(page, 'Skip Day One');
+  await openMore(page);
+  await evidence(page, '04-more');
+  await page.keyboard.press('Escape');
+  await expect(moreMenu(page)).toBeHidden();
+  await chooseMore(page, 'Skip Day One');
   await page
     .getByRole('alertdialog', { name: 'Skip Day One?' })
     .getByRole('button', { name: 'Skip it' })

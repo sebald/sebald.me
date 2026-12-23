@@ -16,7 +16,7 @@ The first incident teaches the game as "Ask around": the ghost floats over the s
 - Title: Start on a first visit
 - Incident list: INC-000
 - The first bubble: Skip Day One
-- Pause: Restart incident, Skip Day One
+- More: Restart incident, Skip Day One
 
 ## Driving it with Playwright
 

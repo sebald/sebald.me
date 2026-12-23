@@ -144,10 +144,10 @@ New players learn the game in two steps: **INC-000 Day One** teaches every rule 
 - It solves with the first three techniques of [puzzle-design.md](puzzle-design.md): read a statement, one cell left, line lock. The X is the main tool. One cell is out only because of a wall.
 - The ghost is a whole figure that floats over the screen and points at what it talks about: cells, a statement, a face, a button. It pushes nothing aside, hides neither what it points at nor what the step needs, and a press beside it goes through. It moves with what it says, not with what the player does.
 - **One statement at a time.** Each appears when the ghost gets to it. In every other incident all of them are there from the start.
-- **Two kinds of bubble:** one only explains and has a Next button, the other waits for the player to do something. The one that waits can be closed (Close, Esc or G); the ghost then stays small in the corner, a press or G brings the bubble back, and what it asked for still counts. The one that explains goes on with Next (G); there Esc pauses, so nothing is skipped by accident. So no bubble leans on the one before. A step the board already shows is skipped.
+- **Two kinds of bubble:** one only explains and has a Next button, the other waits for the player to do something. The one that waits can be closed (Close, Esc or G); the ghost then stays small in the corner, a press or G brings the bubble back, and what it asked for still counts. The one that explains goes on with Next (G); there Esc opens More, so nothing is skipped by accident. So no bubble leans on the one before. A step the board already shows is skipped.
 - It cannot be failed: the ghost explains a mistake and nothing is counted. It judges by the statements heard so far, never by the solution, so it gives nothing away.
 - Each person can be picked only once their statement is put to use. Placed earlier, they could stand on the very cell the ghost asks about. Hint is off until all statements are there.
-- It can be skipped from the first bubble (“Skip Day One”, without a question) and from Pause, and replayed.
+- It can be skipped from the first bubble (“Skip Day One”, without a question) and from More, and replayed.
 
 The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.ts`:
 
@@ -497,7 +497,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 | Statements, tick one                   | Action bar, tap its box               | S, then T                                   |
 | Name the culprit, once everything fits | Tap them, or their portrait           | Enter on their cell, or 1 to 9              |
 | Sound on or off                        | Blip Controls                         | M (Blip’s mute key)                         |
-| Close window, then pause               | Back or Pause                         | Esc (closes the top window first)           |
+| Close window, then open More           | Back or More                          | Esc (closes the top window first)           |
 
 Blip UI covers the frame: `Controls` holds the touch buttons in the bottom bar of the tall stage and in the corners of the wide one, `Legend` lists the keys, `Picker` runs menus, `Confirm` guards the reset. The board itself is new and belongs to the game, like Pushback’s duel screen.
 
@@ -586,9 +586,9 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 | Board             | The floor plan, cast row, statements, bottom bar                                                                                                   | Game’s own board, `Controls`, `Legend`                  |
 | Statements        | All witness statements, ticked or not                                                                                                              | `Window` over the board (tall), column beside it (wide) |
 | Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                                                                                | `Stamp`, `Ledger`, `Readout`                            |
-| Pause             | Resume, Rules, Restart incident, Leave                                                                                                             | Pause pattern                                           |
+| More              | A menu over the board: Names on the board and Sound as switches, How to play, Options, Restart incident, Skip Day One (there only), Leave          | `ActionBarMenu`                                         |
 | Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting), how to install the game; from the title also Erase save | Options pattern, `Setting`                              |
-| How to play       | Three pages, also reachable from Pause: Rules; Furniture (what can be sat on, what fills its cell); Doors (windows too)                            | `TabsDialog`                                            |
+| How to play       | Three pages, also reachable from More: Rules; Furniture (what can be sat on, what fills its cell); Doors (windows too)                             | `TabsDialog`                                            |
 
 ### Board layout
 
@@ -596,7 +596,7 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 - The building is larger than its cells: with the outer walls and the back wall, a 6×6 board is 150 by 166 stage pixels of art (300 by 332 on the tall stage). Figures are about 28 high in a box of 20 by 32 and furniture has a size per type; both stand 2 above their cell’s bottom edge and may rise into the cell above. The numbers live in the art manifest (see contracts.md).
 - **Tall (phone upright):** incident bar on top (ID, title, severity, the goal under them), the board, the cast row, the statements, the legend and the action bar. The statements in their own order, only whole ones and only as many as fit, one of the selected person always among them; the Statements button carries their number beside its icon and opens the rest. The ghost’s speech bubble takes the statements’ place and grows upwards over the faces if it is long, so the bar never moves. No scrolling. On a short phone (a stage under 620 stage pixels high, such as an iPhone SE) the incident bar and the legend are left out of sight and the goal and the statements stand closer, so on a phone 553 high a statement of three lines still fits, and one that does not shows cut and scrolls. The names under the faces take one line there (“Yoghurt”, not “Nadia’s yoghurt”). The selected person’s statement never gives way to an empty space; the names under the faces stay, except under the ghost’s question, when the figures wear theirs.
 - **Wide (desktop and tablet):** the board first. The stage is the whole window, and the board stands on the left, as large as the window’s height allows in whole device pixels per art pixel (on a 1x screen at a fraction, so it never drops a whole step). Everything else is one column on its right, at most 240 stage pixels wide: the incident bar, the cast row, the ghost, the statements, and at the bottom the action bar, each icon over its label, and the legend. The text keeps its size, whatever the board’s. The room under the statements stays free for the floating ghost and its bubble. The board opens in the middle of the window at once, so nothing moves under the first press. A refusal comes out of the board’s front wall.
-- **Action bar:** one place for every control: Undo, Redo, Hint, Statements, Pause, Sound. The wide layout has no Statements button, since the column shows them all; where they don’t fit, “All statements” stands under them, and S opens them either way. A key stands behind the name in brackets, “Undo (U)”, and in the legend too, “move (arrows)”. No keys on touch, and none in the bar on a wide stage under 944 CSS pixels, where the names with keys would take a second line; there the legend and the shortcuts still work.
+- **Action bar:** one framed bar for every control: Undo and Redo, Hint, Statements, More. More opens a menu, a sheet from the bottom edge on a phone and a small panel over the bar on the wide stage; a window it leads to goes back to the board. The hidden clock stands still while More or such a window is open, the music plays on. The wide layout has no Statements button, since the column shows them all; where they don’t fit, “All statements” stands under them, and S opens them either way. A key stands behind the name in brackets, “Undo (U)”, and in the legend too, “move (arrows)”. No keys on touch.
 - **A small window, or a page zoomed to 200%:** the tall layout at a phone’s size, higher than the window. The page scrolls to the cursor, a refusal comes out of the window’s edge and the ghost’s bubble scrolls into sight. The legend keeps to one line: move, place, put an X.
 - **Phone held sideways:** the game asks to turn the phone upright, like Pushback.
 - Rooms are told apart by floor and walls, plus one small sign per room with its short name (Kitchen, Meeting, Open, IT corner, Boss’s), a dark plate in the room’s colour. On desktop its letters are as small as the small text beside the board, however large the board is; on a phone they are 12 CSS pixels high, 11 where 12 does not fit. It hangs at the bottom of the room: on the front wall beside the entrance where the room reaches it, else on its last strip of floor. It moves out of the way of the people on the board; where it cannot, the name tag there moves up, so no sign hides a name. In the ending the signs go out with the lights, and only the culprit’s room gets its sign back when it lights up: one left on while the ghost asks would point at the answer.
@@ -878,10 +878,10 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - A resolved incident can be played again on a fresh board; its card keeps the best run (time, hints).
 
 * Continue opens the incident in progress, or else the next-up incident.
-* INC-000 can be skipped from its first bubble and from Pause; after its result comes the briefing of INC-001.
+* INC-000 can be skipped from its first bubble and from More; after its result comes the briefing of INC-001.
 * Replaying an incident with a board in progress asks first, because it replaces that board.
 * The best run is the one with fewer hints; on a tie, the faster one.
-* The hidden clock stops on Pause and while the tab is hidden.
+* The hidden clock stops while More or a window from it is open and while the tab is hidden.
 
 ### Events
 
@@ -1010,7 +1010,7 @@ The work runs in three phases: a short contract step done in sequence, five trac
 | A Engine     | `packages/postmortem/src/lib` (puzzle)                  | Rules checker, both solvers, rating, incident validation, then the generator                                                                                          | Contracts    |
 | B Blip UI    | `packages/blip-ui`                                      | Sound engine with sounds attached to components, Pushback switched over; keyboard grid; action bar and icons; Stamp letters. Each its own pull request against `main` | Contracts    |
 | C Art        | `packages/postmortem/src/assets`                        | All the game’s art: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                                   | Art manifest |
-| D Game shell | `packages/postmortem/src/ui` (screens)                  | Title, incident list, briefing, pause, options, saving, progression, against INC-000 and placeholder art                                                              | Contracts    |
+| D Game shell | `packages/postmortem/src/ui` (screens)                  | Title, incident list, briefing, More, options, saving, progression, against INC-000 and placeholder art                                                               | Contracts    |
 | E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for INC-001 to INC-021, intros, reveal lines, running-gag tails                                                                                  | Contracts    |
 
 **Phase 3: joins.**

@@ -10,7 +10,7 @@ The floor plan where the player places people by the rules: one per row and colu
 - `board-maybe`: a small face with a “?” for maybe, in SEV-2 and SEV-1
 - `board-undo`: undo and redo
 - `board-statements`: tick a statement, point at its people
-- `board-pause`: pause, restart, leave
+- `board-more`: More, its switches, restart, leave
 
 ## How to get to it (user POV)
 
@@ -29,12 +29,12 @@ Preconditions: the flows open Day One's board from a save (`onBoard`).
 - **Maybe.** `R maybe.spec.ts`: the picked face pressed again, its number or N
 - **By keys only.** `-g "plays by keys alone"`
 - **Statements.** `-g "statement"`
-- **Pause.** `-g "pauses"`. Restarting asks first
+- **More.** `-g "More"`. Restarting asks first. `openMore`, `moreLine` and `chooseMore` in `game.ts`; its lines are `menuitem` or `menuitemcheckbox`, not buttons
 
 ## Gotchas
 
 - Names come from the incident's file (`board.rowNames`, `columnNames`). Use `cell()` instead of typing them
 - On the phone the first touch scrolls the stage to the centre. Wait with `atRest` before measuring or comparing pictures
 - Compare pictures with `looksDifferent`, not byte by byte: Linux redraws the same picture slightly differently
-- The key of a button is not part of its name for a screen reader: look for `/^Pause/`, `/^Hint/`
-- Right after the pause closes, the board needs a moment before it takes keys: `atRest` first
+- The key of a button is not part of its name for a screen reader: look for `/^More/`, `/^Hint/`
+- Right after More or a window closes, the board needs a moment before it takes keys: `atRest` first
