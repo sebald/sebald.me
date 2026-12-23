@@ -706,10 +706,12 @@ const Play = ({
         refuse({
           text,
           ...pointsAt(result.refusal, position, text),
-          avoid: () =>
+          avoid: () => [
             shaker?.kind === 'figure'
               ? onStage(`[data-figure="${CSS.escape(shaker.member)}"]`)
               : null,
+            onStage('[data-ghost]'),
+          ],
         });
         return;
       }

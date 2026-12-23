@@ -9,8 +9,8 @@ interface Refusal {
   at: Element | null;
   /** The cell that keeps its "no" sign as long as the label is there */
   cell: Position | null;
-  /** Finds who the label must not cover: the refusal draws them anew, to shake them */
-  avoid: () => Element | null;
+  /** Finds what the label must not cover, the most important first: the refusal draws a person anew, to shake them */
+  avoid: () => readonly (Element | null)[];
 }
 
 /**
