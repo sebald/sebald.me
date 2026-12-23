@@ -10,6 +10,11 @@ export type GhostMoment =
   | { kind: 'openedSeverity'; severities: readonly Severity[] }
   | { kind: 'placedSomeone' }
   /**
+   * Someone is picked, by the player or the game, whose statement puts
+   * them beside a piece of furniture, or not beside one
+   */
+  | { kind: 'pickedBeside' }
+  /**
    * Hint is pressed for one the result would count, so not in INC-001 and
    * not for one already counted. The line comes instead of the hint and
    * that press counts nothing: the player can still decide against it
@@ -46,6 +51,11 @@ export const GHOST_LINES: readonly GhostLine[] = [
     when: { kind: 'openedIncident', incident: 'INC-001' },
     say: 'This one is yours. If you get stuck, ask me. Hints are free in this one.',
     how: { keys: 'H asks.', touch: 'Hint is in the bar below.' },
+  },
+  {
+    id: 'beside',
+    when: { kind: 'pickedBeside' },
+    say: '“Beside” means directly left, right, above or below. Sitting counts. So would floating.',
   },
   {
     id: 'tick',

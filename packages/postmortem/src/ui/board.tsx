@@ -100,7 +100,7 @@ import {
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { FloorPlan } from './floor-plan';
 import { Choice, GhostSays } from './ghost';
-import { type LineMoment, lineFor } from './ghost-line';
+import { besideClue, type LineMoment, lineFor } from './ghost-line';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
 import { restingSpot, spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
@@ -312,15 +312,20 @@ const Play = ({
     /** A “what if” on its second picture */
     further: boolean;
   } | null>(null);
-  const lineOn = (moment: LineMoment) =>
+  const lineOn = (moment: LineMoment, picked = selected) =>
     beats === undefined
-      ? lineFor(moment, { incident, said: heardLines, hasMadeMaybe })
+      ? lineFor(moment, { incident, picked, said: heardLines, hasMadeMaybe })
       : null;
   /** What the ghost says after Day One, until the player goes on or closes it */
   const [line, setLine] = useState<GhostLine | null>(() => lineOn('opened'));
   /** Who the line is about, if not whoever is picked */
   const [about, setAbout] = useState<CastId | null>(null);
   const isMoveLine = line?.when.kind === 'undoneNext';
+  const isBesideLine = line?.when.kind === 'pickedBeside';
+  /** A line about whoever is picked comes and goes with them, but never takes another's place */
+  const meet = (member: CastId) => {
+    if (line === null || isBesideLine) setLine(lineOn('picked', member));
+  };
   /** Where a hint's step just wrote its notes */
   const [fresh, setFresh] = useState<readonly Position[]>([]);
   /** The cursor went on by keys while the hint was open, so it shows again */
@@ -683,6 +688,7 @@ const Play = ({
     switch (result.kind) {
       case 'select':
         setSelected(result.member);
+        meet(result.member);
         setTwice(false);
         lastPlaced.current = null;
         if (isMoveLine && result.member === about) setLine(null);
@@ -735,6 +741,8 @@ const Play = ({
         }
         const { member } = result.action;
         const goesOn = picks === member ? null : picks;
+        const met = lineOn('picked', goesOn);
+        if (met) setLine(met);
         const last = lastPlaced.current;
         lastPlaced.current = {
           member,
@@ -771,6 +779,7 @@ const Play = ({
     setTwice(false);
     setCrossing(false);
     setSelected(member);
+    meet(member);
     if (isMoveLine && member === about) setLine(null);
   };
 
@@ -861,6 +870,7 @@ const Play = ({
     (!isMaybeLine || (waiting && !crossing)) &&
     // The message may lie over the box it is about
     !(isTickLine && refusing);
+  const beside = besideClue(incident, selected);
   const closeLine = () => {
     leaveGhost();
     setLine(null);
@@ -1108,6 +1118,9 @@ const Play = ({
     switch (line?.when.kind) {
       case 'openedSeverity':
         return selected === null ? [] : [pointAt.cast(selected)];
+      case 'pickedBeside':
+        // On a phone it would stand on the other statements or the faces: the lit one says enough
+        return tall || beside === null ? [] : [pointAt.clue(beside)];
       case 'placedSomeone':
         if (toldClue < 0) return [];
         // On a phone theirs may be out of sight by now: the boxes are in one column
@@ -1524,13 +1537,15 @@ const Play = ({
     () => ({ ...incident, clues: incident.clues.slice(0, statementCount) }),
     [incident, statementCount],
   );
+  const stressed =
+    shownClue?.clue ?? (lineShows && isBesideLine ? beside : null);
   const statements = (
     <StatementLines
       incident={told}
       board={board}
       selected={selected}
       at={looking?.clue ?? null}
-      hinted={picture?.clues ?? (shownClue ? [shownClue.clue] : [])}
+      hinted={picture?.clues ?? (stressed === null ? [] : [stressed])}
       pointing={pointing}
       onTick={tick}
       onLook={clue =>

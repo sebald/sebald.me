@@ -129,6 +129,39 @@ test.describe('what the ghost says after Day One', () => {
     await quiet(page);
   });
 
+  test('what “beside” means, once someone it is said of is picked', async ({
+    page,
+  }) => {
+    await onBoard(page, 'INC-004', 'beside');
+    const { cast, clues } = byId('INC-004');
+    const isBeside = (id: string) =>
+      clues.some(
+        ({ subject, type }) =>
+          subject === id && /^(not)?besideFurniture$/i.test(type),
+      );
+    const other = cast.find(({ id }) => !isBeside(id))!;
+    const someone = cast.find(({ id }) => isBeside(id))!;
+    const clue = clues.find(
+      ({ subject, type }) =>
+        subject === someone.id && /besideFurniture$/i.test(type),
+    )!;
+    await quiet(page);
+    await press(page, castMember(page, someone.name));
+    await says(page, 'Sitting counts.');
+    await expect(
+      screen(page, 'Board')
+        .getByRole('list', { name: 'Statements' })
+        .getByRole('listitem')
+        .filter({ hasText: clue.text }),
+    ).toBeVisible();
+    // It goes with them, and is said for good
+    await press(page, castMember(page, other.name));
+    await quiet(page);
+    await press(page, castMember(page, someone.name));
+    await quiet(page);
+    expect((await storedSave(page)).said).toContain('beside');
+  });
+
   test('waits while a message says why a press was refused', async ({
     page,
   }) => {

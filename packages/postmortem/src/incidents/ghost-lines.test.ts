@@ -21,7 +21,14 @@ describe('the ghost’s lines after Day One', () => {
   it('keep their ids', () => {
     assert.deepEqual(
       GHOST_LINES.map(({ id }) => id),
-      ['first-incident', 'tick', 'hints-count', 'maybe', 'move-first'],
+      [
+        'first-incident',
+        'beside',
+        'tick',
+        'hints-count',
+        'maybe',
+        'move-first',
+      ],
     );
   });
 
