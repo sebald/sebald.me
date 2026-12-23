@@ -74,14 +74,6 @@
   },
   "cast": [
     {
-      "id": "coach",
-      "character": "agile-coach"
-    },
-    {
-      "id": "leni",
-      "character": "leni"
-    },
-    {
       "id": "bo",
       "character": "dev-bo"
     },
@@ -94,6 +86,14 @@
       "character": "designer-theo"
     },
     {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
       "id": "pot",
       "character": "coffee-pot"
     }
@@ -101,19 +101,6 @@
   "target": "pot",
   "culprit": "coach",
   "clues": [
-    {
-      "subject": "coach",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 1,
-      "text": "Arne was in the first column, out of sticky notes."
-    },
-    {
-      "subject": "leni",
-      "type": "inRoom",
-      "room": "M",
-      "text": "Leni was in the meeting room, snoring."
-    },
     {
       "subject": "bo",
       "type": "aloneWith",
@@ -133,18 +120,31 @@
       "text": "Theo was sitting on an office chair, collecting references."
     },
     {
-      "subject": "pot",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 2,
-      "text": "The coffee pot was in the second column, empty, of course."
-    },
-    {
       "subject": "theo",
       "type": "rowOrColumn",
       "axis": "row",
       "index": 3,
       "text": "Theo was in the third row."
+    },
+    {
+      "subject": "coach",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 1,
+      "text": "Arne was in the first column, out of sticky notes."
+    },
+    {
+      "subject": "leni",
+      "type": "inRoom",
+      "room": "M",
+      "text": "Leni was in the meeting room, snoring."
+    },
+    {
+      "subject": "pot",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 2,
+      "text": "The coffee pot was in the second column, empty, of course."
     }
   ],
   "solution": {

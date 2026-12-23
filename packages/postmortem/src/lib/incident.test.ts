@@ -72,7 +72,7 @@ describe('parseIncident', () => {
     assert.deepEqual(board.entrance, [4, 3]);
     assert.deepEqual(
       cast.map(member => member.name),
-      ['Uwe', 'Finn', 'Jo', 'the laptop'],
+      ['Jo', 'Finn', 'Uwe', 'the laptop'],
     );
     assert.deepEqual(solution.get(cast[3]!.id), [1, 4]);
   });
@@ -224,7 +224,7 @@ describe('parseIncident', () => {
     assert.match(errorsOf(swap('it')), /a character is in it twice/);
     assert.deepEqual(
       parsed(inc000).suspects.map(member => member.id),
-      ['it', 'intern', 'jo'],
+      ['jo', 'intern', 'it'],
     );
   });
 

@@ -74,12 +74,12 @@
   },
   "cast": [
     {
-      "id": "it",
-      "character": "it"
-    },
-    {
       "id": "jo",
       "character": "pm-jo"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "boss",
@@ -90,8 +90,8 @@
       "character": "intern"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "it",
+      "character": "it"
     },
     {
       "id": "piet",
@@ -102,17 +102,16 @@
   "culprit": "it",
   "clues": [
     {
-      "subject": "it",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 2,
-      "text": "Uwe was in the second row, already rebooting."
-    },
-    {
       "subject": "jo",
       "type": "onFurniture",
       "furniture": "officeChair",
       "text": "Jo was sitting on an office chair, booking a follow-up."
+    },
+    {
+      "subject": "bo",
+      "type": "alone",
+      "room": "K",
+      "text": "Bo had the kitchen to themselves, a biscuit in each hand."
     },
     {
       "subject": "boss",
@@ -122,34 +121,35 @@
       "text": "Walter was in the fourth column, in a hurry."
     },
     {
-      "subject": "intern",
-      "type": "inRoom",
-      "room": "R",
-      "text": "Finn was in the reception, saying thanks again."
-    },
-    {
-      "subject": "piet",
-      "type": "inRoom",
-      "room": "I",
-      "text": "Piet was in the IT corner, suitcase packed."
-    },
-    {
       "subject": "boss",
       "type": "inRoom",
       "room": "O",
       "text": "Walter was in the open space."
     },
     {
-      "subject": "bo",
-      "type": "alone",
-      "room": "K",
-      "text": "Bo had the kitchen to themselves, a biscuit in each hand."
+      "subject": "intern",
+      "type": "inRoom",
+      "room": "R",
+      "text": "Finn was in the reception, saying thanks again."
+    },
+    {
+      "subject": "it",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 2,
+      "text": "Uwe was in the second row, already rebooting."
     },
     {
       "subject": "it",
       "type": "notBesideFurniture",
       "furniture": "plant",
       "text": "Uwe was not beside any plant."
+    },
+    {
+      "subject": "piet",
+      "type": "inRoom",
+      "room": "I",
+      "text": "Piet was in the IT corner, suitcase packed."
     }
   ],
   "solution": {

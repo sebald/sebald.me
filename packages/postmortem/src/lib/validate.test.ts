@@ -124,6 +124,22 @@ describe('validate', () => {
     );
   });
 
+  it('refuses a cast in an order of its own', () => {
+    const [first, second, ...rest] = inc000.cast;
+    const orders = [[second!, first!, ...rest], inc000.cast.toReversed()];
+    assert.doesNotMatch(
+      faults(() => {}),
+      /cast:/,
+    );
+    for (const cast of orders)
+      assert.match(
+        faults(file => {
+          file.cast = cast;
+        }),
+        /cast: is not in the order of the roster, the target last/,
+      );
+  });
+
   it('refuses clues that give the culprit rule away', () => {
     const giveaways = [
       { subject: 'jo', type: 'sameRoomAs', other: 'laptop' },
