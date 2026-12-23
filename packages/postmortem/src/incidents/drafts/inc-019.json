@@ -1,0 +1,161 @@
+{
+  "id": "INC-019",
+  "title": "Still Onboarding",
+  "severity": "SEV-2",
+  "intro": "Finn has been in onboarding for six weeks. The office tour has been moved again.",
+  "reveal": "We can’t start the tour yet. It has no mood board.",
+  "revealScene": "studio",
+  "board": {
+    "rooms": ["MMMDDD", "MMMDDD", "OOODDD", "OOOOKK", "RROOKK", "RRROKK"],
+    "furniture": ["Bmm.dp", "c.c.ob", "do..d.", ".d.oF.", "s..d.K", "Pp..oc"],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 5],
+      [3, 1],
+      [5, 6],
+      [5, 1]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [2, 1],
+        [3, 1]
+      ],
+      [
+        [3, 3],
+        [3, 4]
+      ],
+      [
+        [4, 4],
+        [4, 5]
+      ],
+      [
+        [5, 2],
+        [5, 3]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    }
+  ],
+  "target": "intern",
+  "culprit": "theo",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "relativePosition",
+      "other": "coach",
+      "direction": "right",
+      "text": "Jo was in the column just right of Arne’s."
+    },
+    {
+      "subject": "sam",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Sam was sitting on an office chair, blaming the cache."
+    },
+    {
+      "subject": "theo",
+      "type": "relativePosition",
+      "other": "coach",
+      "direction": "below",
+      "text": "Theo was in the row just below Arne’s."
+    },
+    {
+      "subject": "coach",
+      "type": "alone",
+      "room": "M",
+      "text": "Arne had the meeting room to themselves, out of sticky notes."
+    },
+    {
+      "subject": "leni",
+      "type": "alone",
+      "room": "R",
+      "text": "Leni had the reception to themselves."
+    },
+    {
+      "subject": "intern",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 4,
+      "text": "Finn was in the fourth column, wearing a visitor badge."
+    }
+  ],
+  "solution": {
+    "intern": [1, 4],
+    "theo": [3, 6],
+    "jo": [4, 3],
+    "sam": [6, 5],
+    "coach": [2, 2],
+    "leni": [5, 1]
+  },
+  "generator": {
+    "seed": 10,
+    "template": "inc-019"
+  }
+}

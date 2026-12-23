@@ -141,6 +141,42 @@ const lamps = (on: boolean) => (sheet: Sheet) => {
 /** How far the marker has drawn */
 const drawn = (step: number) => held([0, 3, 6, 9, 12], step);
 
+/** Uwe's padlock, `x` art pixels aside on its screen, or open and green */
+const padlock =
+  (x: number, open = false) =>
+  (sheet: Sheet) => {
+    whole(sheet);
+    const { g, copy } = sheet;
+    const lock = { x: 15, y: 40, width: 9, height: 8 };
+    g.fillStyle = '#eef1f6';
+    g.fillRect(lock.x, lock.y, lock.width, 1);
+    g.fillStyle = '#c3c9d6';
+    g.fillRect(lock.x - 1, lock.y + 1, lock.width + 2, lock.height - 1);
+    if (!open) return copy(lock, { x: lock.x + x });
+    g.fillStyle = '#2c7a45';
+    g.fillRect(lock.x, lock.y + 3, lock.width, 5);
+    g.fillRect(lock.x + 1, lock.y + 1, 2, 2);
+    g.fillRect(lock.x + 1, lock.y, 7, 1);
+    g.fillRect(lock.x + 6, lock.y + 1, 2, 1);
+    g.fillStyle = '#7bd88a';
+    g.fillRect(lock.x + 1, lock.y + 4, lock.width - 2, 3);
+    g.fillStyle = '#fff3e4';
+    g.fillRect(lock.x + 4, lock.y + 5, 1, 2);
+  };
+
+/** Sam's updates, `done` of the bar's 15 art pixels */
+const updated = (done: number) => (sheet: Sheet) => {
+  whole(sheet);
+  const { g } = sheet;
+  const bar = { x: 12, y: 39, width: 15 };
+  g.fillStyle = '#ffffff';
+  g.fillRect(bar.x, bar.y, bar.width, 3);
+  g.fillStyle = '#7bd88a';
+  g.fillRect(bar.x, bar.y, done, 1);
+  g.fillStyle = '#3fae5a';
+  g.fillRect(bar.x, bar.y + 1, done, 2);
+};
+
 /** Nadia, with or without the mute sign beside her hair */
 const onMute = (muted: boolean) => (sheet: Sheet) => {
   if (muted) return whole(sheet);
@@ -423,6 +459,70 @@ export const ANSWERS: Record<TargetId, Answer> = {
       ],
     },
     peak: 3,
+  },
+  // The password is wrong twice more, then right
+  it: {
+    at: step => ({
+      paint: padlock(held([-1, 1, -1, 1, 0], step), step >= 5),
+      up: held([0, 0, 0, 0, 0, 3, 0], step),
+    }),
+    sound: {
+      notes: [
+        pulse(0, 45, 0.1, 0.13, 0.5),
+        pulse(0.25, 45, 0.1, 0.13, 0.5),
+        pulse(0.625, 79, 0.062, 0.13),
+        pulse(0.688, 86, 0.188, 0.13),
+      ],
+    },
+    peak: 5,
+  },
+  intern: {
+    at: (step, side) => ({
+      paint: lean(held([3, -3, 4, -2, 1, 0], step) * side, 0.7),
+      up: held([0, 2, 0], step),
+    }),
+    // Pages of the handbook come loose
+    around: (g, step) => {
+      for (let i = 0; i < 4; i++) {
+        const flies = step - i;
+        if (flies < 0) continue;
+        const way = i % 2 ? 1 : -1;
+        const x = way * (5 + i + flies * 2) + (flies % 2);
+        const y = Math.min(-2, -16 - i - flies * 3 + flies * flies);
+        g.fillStyle = '#6b6f86';
+        g.fillRect(x - 2.5, y - 2, 5, 4);
+        g.fillStyle = '#fdfdf6';
+        g.fillRect(x - 2, y - 1.5, 4, 3);
+      }
+    },
+    sound: {
+      notes: [
+        noise(0, 0.05, 0.1, 0.8),
+        noise(0.125, 0.05, 0.1, 0.9),
+        noise(0.25, 0.05, 0.1, 0.8),
+        noise(0.375, 0.05, 0.1, 0.9),
+        triangle(0.625, 40, 0.12, 0.35),
+      ],
+    },
+    peak: 3,
+  },
+  // Nearly done, and then the next update
+  'dev-sam': {
+    at: step => ({
+      paint: updated(held([5, 8, 11, 14, 15, 15, 1, 2], step)),
+      up: held([0, 0, 0, 0, 2, 0], step),
+    }),
+    sound: {
+      notes: [
+        pulse(0, 72, 0.05, 0.13),
+        pulse(0.125, 74, 0.05, 0.13),
+        pulse(0.25, 76, 0.05, 0.13),
+        pulse(0.375, 77, 0.05, 0.13),
+        pulse(0.5, 84, 0.12, 0.13),
+        pulse(0.75, 67, 0.2, 0.13, 0.25, { slideTo: 55 }),
+      ],
+    },
+    peak: 4,
   },
   'pm-nadia': {
     at: step => ({
