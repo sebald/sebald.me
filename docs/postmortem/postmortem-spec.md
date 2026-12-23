@@ -497,7 +497,7 @@ Two kinds of mistakes are treated differently.
 
 ### Hints
 
-Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the marking solver, so each hint is a step the player can see on the board as it stands, their notes included, not a random reveal. Where it gets stuck, as in some incidents from before it, the step solver takes over. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with a speech bubble beside it.
+Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the marking solver, so each hint is a step the player can see on the board as it stands, their notes included, not a random reveal. Where it gets stuck, as in some incidents from before it, the step solver takes over. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with a speech bubble beside it. The bubble keeps off the buttons, even where it then stands a little apart from the ghost.
 
 A hint is one picture. The board goes dark but for the cells the step needs, and shows on them what the bubble says in a sentence or two:
 

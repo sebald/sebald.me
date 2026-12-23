@@ -47,6 +47,8 @@ const PLAN_WEIGHT = 5;
 const DARK_WEIGHT = 1;
 /** A cell the hint needs: covered only where there is no other place at all */
 const HINT_NEEDED = 500;
+/** The buttons under a hint: Undo is worth more than keeping the bubble beside the ghost */
+const HINT_ACTIONS = 60;
 /** Beside the ghost even over much of the dark board or the faces */
 const HINT_NO_TAIL = 5;
 /** How far the figures on a cell reach over it, of its height */
@@ -166,6 +168,9 @@ export const FloatingGhost = ({
           : []),
         ...[
           ...REST.filter(([name]) => !(overBoard && name === '[data-taken]')),
+          ...(overBoard
+            ? [['[aria-label=Actions]', HINT_ACTIONS] as const]
+            : []),
           [
             tall ? PLAN.tall : PLAN.wide,
             overBoard ? DARK_WEIGHT : PLAN_WEIGHT,
