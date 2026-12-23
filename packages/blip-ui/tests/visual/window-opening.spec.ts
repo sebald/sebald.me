@@ -106,6 +106,8 @@ test('it opens in place where the window itself is moved by a transform', async 
   expect(closed.rings[0]!.left).toBe(0);
 });
 
+const call = (page: Page) => page.getByText('Press Enter to play');
+
 const moving = (page: Page) =>
   page.evaluate(
     () =>
@@ -135,16 +137,20 @@ test('a press on the way counts and ends it', async ({ page }) => {
     'true',
   );
   expect(await moving(page)).toBe(0);
+  await expect(call(page)).toHaveCount(0);
 });
 
 test('it ends by itself and leaves nothing behind', async ({ page }) => {
   await open(page);
   await playHeld(page);
   expect(await moving(page)).toBe(5);
+  await expect(call(page)).toBeHidden();
+  await expect(call(page)).toHaveCount(1);
   await page.evaluate(() => {
     for (const animation of document.getAnimations()) animation.play();
   });
   await expect.poll(() => moving(page)).toBe(0);
+  await expect(call(page)).toHaveCount(0);
 });
 
 test('with reduced motion it is there at once', async ({ page }) => {

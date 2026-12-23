@@ -47,16 +47,27 @@ export const WINDOW_FILL = ditherBackground([
 ]);
 
 export interface WindowProps extends PropsWithChildren {
+  /**
+   * How large everything in it reads: `large` is for a title screen's menu,
+   * its rows and its legend; the frame, the room and the cursor stay
+   * @default 'default'
+   */
+  size?: 'default' | 'large';
   className?: string;
   style?: CSSProperties;
 }
 
-export const WindowFrame = ({ className, style, children }: WindowProps) => {
+export const WindowFrame = ({
+  size = 'default',
+  className,
+  style,
+  children,
+}: WindowProps) => {
   const parts = useContext(PartsContext);
   return (
     <div
       data-slot="window"
-      className={styles.root({ className })}
+      className={styles.root({ size, className })}
       style={style}
     >
       {/* The rings; the content is not clipped, so nothing is cut at a corner */}
@@ -78,7 +89,7 @@ export const WindowFrame = ({ className, style, children }: WindowProps) => {
         className={styles.body()}
         style={{ margin: `calc(var(--px) * ${RINGS.length})`, ...WINDOW_FILL }}
       >
-        <PartsContext value={{ ...parts, choices: true }}>
+        <PartsContext value={{ ...parts, choices: true, ground: undefined }}>
           <NamedByTitle>{children}</NamedByTitle>
         </PartsContext>
       </div>

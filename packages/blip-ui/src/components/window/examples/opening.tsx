@@ -1,9 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import { useAnyKey } from '../../../hooks/use-any-key';
-import { usePixels } from '../../../providers/pixels';
 import { Picker, PickerItem } from '../../picker/picker';
-import { Stage } from '../../stage/stage';
 import { Text } from '../../text/text';
 import { openWindow } from '../open-window';
 import { Legend, Window } from '../window';
@@ -14,59 +12,69 @@ const noop = () => {};
 
 /**
  * From a title screen's call into its menu: the window opens from its
- * middle, and the first press on the way does what it does and ends it
+ * middle, the first press on the way does what it does and ends it, and the
+ * call is hidden until then
  */
 export function Opening() {
-  const { scale } = usePixels();
-  const menu = useRef<HTMLDivElement>(null);
-  const [playing, setPlaying] = useState(false);
-  useAnyKey(() => setPlaying(true), !playing);
+  const screen = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<'call' | 'opening' | 'menu'>('call');
+  useAnyKey(() => setAt('opening'), at === 'call');
 
   useLayoutEffect(() => {
     const panel =
-      menu.current?.querySelector<HTMLElement>('[data-slot=window]');
-    if (!panel) return;
-    const { finish } = openWindow(panel, { delay: 150 });
+      screen.current?.querySelector<HTMLElement>('[data-slot=window]');
+    if (at !== 'opening' || !panel) return;
+    const { ended, finish } = openWindow(panel, { delay: 150 });
     const onPress = (event: Event) => {
       // The key that answered the call may still be held
       if (!(event instanceof KeyboardEvent && event.repeat)) finish();
     };
     for (const type of PRESSES) window.addEventListener(type, onPress, true);
+    let left = false;
+    void ended.then(() => {
+      if (!left) setAt('menu');
+    });
     return () => {
+      left = true;
       for (const type of PRESSES)
         window.removeEventListener(type, onPress, true);
       finish();
     };
-  }, [playing]);
+  }, [at]);
 
   return (
-    <Stage scale={scale} width={200} height={110}>
-      <div
-        ref={menu}
-        className="absolute inset-0 flex items-center justify-center"
-      >
-        {playing ? (
-          <Window>
-            <Picker label="Menu">
-              <PickerItem id="start" onSelect={noop}>
-                Start
-              </PickerItem>
-              <PickerItem id="options" onSelect={noop}>
-                Options
-              </PickerItem>
-            </Picker>
-            <Legend
-              keys={[
-                ['↑↓', 'choose'],
-                ['Enter', 'confirm'],
-              ]}
-              touch="Tap a line"
-            />
-          </Window>
-        ) : (
-          <Text variant="call">Press Enter to play</Text>
-        )}
-      </div>
-    </Stage>
+    <div
+      ref={screen}
+      className="absolute inset-0 grid place-items-center *:[grid-area:1/1]"
+    >
+      {at !== 'menu' && (
+        <Text
+          variant="call"
+          size="large"
+          className={at === 'opening' ? 'invisible' : ''}
+        >
+          Press Enter to play
+        </Text>
+      )}
+      {at !== 'call' && (
+        <Window size="large">
+          <Picker label="Menu">
+            <PickerItem id="start" onSelect={noop}>
+              Start
+            </PickerItem>
+            <PickerItem id="options" onSelect={noop}>
+              Options
+            </PickerItem>
+          </Picker>
+          <Legend
+            keys={[
+              ['↑↓', 'choose'],
+              ['Enter', 'confirm'],
+            ]}
+            touch="Tap a line"
+          />
+        </Window>
+      )}
+    </div>
   );
 }

@@ -60,10 +60,50 @@ notify('Bought a Rope for 45g. 15g left.');
 
 <Canvas of={NotificationStories.NewsInTurn} />
 
+## Refusals
+
+Why a press on a board did nothing is a refusal, not news. Say it where the
+player looks, at what was pressed:
+
+```tsx
+notify('Jo is already in this row.', {
+  variant: 'refusal',
+  at: cell,
+  avoid: () => figure.current,
+});
+```
+
+- **A label that points at `at`**: paper with a red rim
+  (`--bui-paper`, `--bui-danger`, `--bui-danger-rim`), seen on any floor. Its
+  corners are square and its rim red where a `SpeechBubble`'s are round and
+  ink, so nobody seems to say it.
+- **Above it**, as a finger hides what is below; below it when above would
+  cover `avoid` or leave the stage. It moves sideways to stay on the stage,
+  its pointer staying on what was pressed.
+- **`avoid`** finds who or what is the reason, one element or a list, the
+  one that matters most first. Give what is drawn (the figure), not its cell:
+  a head may stand out of it. With no clear side, staying on the stage comes
+  first. It is a function, asked as the label is laid out: a figure that
+  shakes may be drawn anew by the very refusal.
+- **Taps go through it** to the cell under it, and take it away.
+- **Without `at`**, or when that has left the page, it comes out of the
+  stage's edge like news, in the refusal's colours.
+
+It comes only from a press, never while the player looks around (a hover, the
+cursor moving). Mark the refused cell too, for as long as the label is there:
+`useNotificationShown()` says whether a message is showing.
+The label lies under a `Dialog`, so it is for a board on the `Screen`. In a
+menu, a row says why itself (`refusal` on a `PickerItem`).
+
+<Canvas of={NotificationStories.Refusal} />
+
+<Canvas of={NotificationStories.RefusedSeat} />
+
 ## Moving on
 
 A message stays until the player moves on: their next key press (not a
-modifier alone) or tap, on the layer the notification is on, so a key in a
+modifier alone) or tap, one the focused part uses itself too (an arrow on a
+`Grid`), on the layer the notification is on, so a key in a
 `Dialog` over the screen leaves it. It is the kit's `useAnyKey`, so a tap
 counts on its click, and the press that brought the message does not take it
 away. A new `notify` replaces what is there, so the latest buy is the news.
@@ -81,12 +121,15 @@ twice. Say the gold left in the message and keep the `Readout` next to it
 ## Sound
 
 Each message plays `notify` through `useFeedback()` as it appears, the
-next of a list too.
+next of a list too. A refusal plays `refuse`, by default the sound of a
+disabled menu row (`bump`); a game changes it alone with
+`overrides={{ refuse: … }}` and plays no second sound beside it.
 
 ## Motion
 
 The drawer slides out of its edge four pixels (whole device pixels) while it fades in, 200 ms
-on `ease-bui-out`, with none for reduced motion. It leaves with none.
+on `ease-bui-out`, with none for reduced motion; a refusal's label rises the same way
+from what it points at. It leaves with none.
 
 ## Usage
 
@@ -95,6 +138,8 @@ on `ease-bui-out`, with none for reduced motion. It leaves with none.
 - **Do** give several pieces of news as a list, `notify(news)`; they show in
   turn.
 - **Don't** join them into one message (`news.join(' ')`).
+- **Do** make why a press on a board did nothing a refusal, with `at`.
+- **Don't** show a refusal before the press, on a hover or a cursor move.
 - **Don't** put a question in it: that is a `Confirm`.
 - **Don't** put it in a `Window` or the `Screen`'s column: it is a toast.
 

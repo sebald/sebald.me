@@ -156,6 +156,10 @@ const FOCUS_ALLOWED: Record<string, string> = {
   'button/button.styles.ts group-focus-visible:opacity-100': 'cursor',
   // A button's word turns `--b-lit` (white, the danger word keeps its colour) with the focus, as with hover: its second cue, beside the cursor
   'button/button.styles.ts focus-visible:text-(--b-lit)': 'word',
+  // On paper the word's underline turns solid and thick instead, inside the box: ink stays ink
+  'button/button.styles.ts group-focus-visible:decoration-solid': 'underline',
+  'button/button.styles.ts group-focus-visible:decoration-[length:var(--b-px)]':
+    'underline',
   // An icon button's cursor shows, as a button's
   'icon-button/icon-button.styles.ts group-focus-visible:opacity-100': 'cursor',
   // An action bar button's cursor shows, as an icon button's

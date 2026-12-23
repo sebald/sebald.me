@@ -64,6 +64,24 @@ a `Form` is refused while building. The title names the list, always: a
 
 <Canvas of={WindowStories.AMenu} />
 
+### Size
+
+`size="large"` is for one place, a title screen's menu: the only window on
+an empty stage, read from further away and picked from once. Its rows and
+its legend grow together (1.35em, 1.1em held upright, where the text is
+large already). The frame, the padding and the cursor stay, as they
+are drawn in stage pixels, and so does a row's note. The call before it
+(`Press Enter to play`) is `Text variant="call" size="large"`, so the two
+are one size. Every other window, in the game or over the title (options, a
+`Dialog`), keeps the default: more fits, and a menu that is larger than the
+rest says it matters more.
+
+The game's own name is the title over such a menu, so the window has no
+`Title` and the `Picker` takes a `label`.
+
+<Canvas of={WindowStories.Overview} />
+<Canvas of={WindowStories.ATitleMenu} />
+
 ### Opening
 
 A window is there at once. The one that opens is the first menu after a
