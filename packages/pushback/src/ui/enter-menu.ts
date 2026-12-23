@@ -1,7 +1,9 @@
-import { useReducedMotion } from '@sebald/blip-ui';
+import {
+  type WindowOpening,
+  openWindow,
+  useReducedMotion,
+} from '@sebald/blip-ui';
 import { type RefObject, useLayoutEffect, useState } from 'react';
-
-import { type Entrance, openWindow } from './open-window';
 
 /** How long the call answers the press, before the window opens */
 const ANSWER = 150;
@@ -32,7 +34,7 @@ const pressLogo = (logo: HTMLElement) =>
     { duration: 250 },
   );
 
-const enterMenu = (stage: HTMLElement): Entrance => {
+const enterMenu = (stage: HTMLElement): WindowOpening => {
   const part = (name: string) => [
     ...stage.querySelectorAll<HTMLElement>(`[data-title="${name}"]`),
   ];
