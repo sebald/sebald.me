@@ -227,6 +227,38 @@ test.describe('hints', () => {
     await expect.poll(placed).toEqual(before);
   });
 
+  test('with keys alone too, and the keyboard is back on the board after it', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
+    const spot = beforePlacing('first');
+    const { incident, member } = spot;
+    const { name } = incident.cast.find(({ id }) => id === member)!;
+    await onBoard(page, saveWith(skipOnboarding, atPlacing(spot)));
+    const isPlaced = async () =>
+      member in
+      ((await storedSave(page)).incidents[incident.id]?.current?.board
+        .placements ?? {});
+    const focused = screen(page, 'Board').locator('[role=gridcell]:focus');
+
+    await page.keyboard.press('h');
+    const place = button(page, new RegExp(`^Place ${name}$`));
+    await expect(place).toBeVisible();
+    for (let i = 0; i < 40; i++) {
+      if (await place.evaluate(e => e === document.activeElement)) break;
+      await page.keyboard.press('Tab');
+    }
+    await expect(place).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(ghost(page)).toBeHidden();
+    await expect.poll(isPlaced).toBe(true);
+    await expect(focused).toHaveCount(1);
+
+    await page.keyboard.press('u');
+    await expect.poll(isPlaced).toBe(false);
+    await expect(focused).toHaveCount(1);
+  });
+
   test('places the last one too, and the ghost then asks its question', async ({
     page,
   }) => {
