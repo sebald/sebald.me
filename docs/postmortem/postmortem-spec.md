@@ -463,6 +463,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 - Statements carry no faces: the names are underlined, and a comma or full stop never leaves its name.
 - The order holds while a pointer is on the list, so a press never lands on another statement, and a statement with the keyboard’s focus keeps it when it moves.
 - The full list of statements is one tap away (a window over the board on a phone, a column beside it on a wide screen).
+- On a wide screen the faces, the statements and the actions stand well apart, and a thin line separates the actions from the keys under them. Where the window is too low for that, the spacing shrinks before a statement is left out.
 
 ### Undo and reset
 
