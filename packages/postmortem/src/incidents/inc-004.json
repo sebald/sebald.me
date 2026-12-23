@@ -121,7 +121,7 @@
       "subject": "bo",
       "type": "aloneWith",
       "other": "nadia",
-      "text": "Bo was alone with Nadia, a biscuit in each hand."
+      "text": "Bo was alone with Nadia."
     },
     {
       "subject": "ines",
@@ -141,7 +141,7 @@
       "type": "rowOrColumn",
       "axis": "column",
       "index": 6,
-      "text": "Arne was in the last column, out of sticky notes."
+      "text": "Arne was in the last column."
     },
     {
       "subject": "inbox",
