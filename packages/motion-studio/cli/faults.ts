@@ -428,7 +428,7 @@ const FLOW_FAULTS: MotionFault[] = [
       const held = move.pictures[from + 2];
       // The other one goes on breathing
       const statue = Array.from({ length: STATUE }, (_, i) => ({
-        ...held,
+        frozen: held.frozen,
         sides: held.sides.map((place, s) =>
           s === side ? place : { ...place, sink: (i >> 3) % 2 },
         ) as typeof held.sides,

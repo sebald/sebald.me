@@ -23,7 +23,7 @@ const RESTED = 10;
 // Sixtieths of a second. Three is Pushback's shortest pose
 const TOO_SHORT = 2;
 // Pushback's usual moves hold still for 65 at most
-const TOO_LONG = 90;
+export const TOO_LONG = 90;
 
 /** Judges how one person's movement flows. `guard` is the drawing a blink belongs to */
 export function breaksIn(
@@ -45,6 +45,17 @@ export function breaksIn(
       )
         return false;
     return true;
+  };
+  /** The other one moves, or something else does. A breath or a blink is not enough to look at */
+  const elsewhere = (i: number) => {
+    const now = pictures[i].sides[1 - side];
+    const before = pictures[i - 1].sides[1 - side];
+    return (
+      pictures[i].stir ||
+      drawingOf(now) !== drawingOf(before) ||
+      now.x !== before.x ||
+      now.y !== before.y
+    );
   };
   const speed = (i: number, axis: 'x' | 'y') =>
     track[i][axis] - track[i - 1][axis];
@@ -84,13 +95,14 @@ export function breaksIn(
       now.x === before.x &&
       now.y === before.y &&
       now.sink === before.sink &&
-      !now.off;
+      !now.off &&
+      !elsewhere(i);
     if (!held && still >= TOO_LONG && !before.off)
       breaks.push({
         rule: 'stiff',
         key: before.f,
         score: still,
-        text: `does not move at all for ${(still / 60).toFixed(1)} seconds, not even a breath`,
+        text: `does not move at all for ${(still / 60).toFixed(1)} seconds, and nothing else on the stage does`,
         at: i - 1,
       });
     still = held ? still + 1 : 1;
@@ -153,7 +165,7 @@ export function breaksIn(
       rule: 'stiff',
       key: track.at(-1)!.f,
       score: still,
-      text: `does not move at all for ${(still / 60).toFixed(1)} seconds, not even a breath`,
+      text: `does not move at all for ${(still / 60).toFixed(1)} seconds, and nothing else on the stage does`,
       at: track.length - 1,
     });
   return breaks;

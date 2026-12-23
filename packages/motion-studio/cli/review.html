@@ -202,7 +202,7 @@
         sliding: 'Someone glides over the floor without a step or a hop.',
         flash: 'A pose is shown for only one or two pictures.',
         stiff:
-          'Someone stands still for a second and a half or longer, without a breath.',
+          'Someone stands still for a second and a half or longer, and nothing else moves either.',
       };
       /** What to look for in one finding, in words for someone who did not write the rules */
       const LOOK = {
@@ -226,8 +226,7 @@
         sliding:
           'Do the feet slide as if on ice? Being pushed or washed away is fine.',
         flash: 'Can you see this pose at all, or does it only flicker?',
-        stiff:
-          'Does the person look frozen, or is so much happening around them that it is fine?',
+        stiff: 'Does the scene look frozen, or is it a pause on purpose?',
       };
       const $ = id => document.getElementById(id);
       const make = (tag, properties = {}, ...children) => {

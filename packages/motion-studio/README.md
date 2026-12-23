@@ -34,10 +34,10 @@ cast, without a browser.
 | `jerky`       | the body jumps, or halts for a moment, in the middle of a movement           |
 | `sliding`     | someone glides 24 px or more over the floor in one drawing, without a hop    |
 | `flash`       | a pose is shown for only one or two pictures                                 |
-| `stiff`       | someone does not move at all for a second and a half, not even a breath      |
+| `stiff`       | someone does not move for 1.5 seconds, and nothing else on the stage does    |
 
 The last four judge how a move flows. They only say where to look: a shove may
-slide, and a giant hand beside someone excuses their standing still. Who is hit
+slide, for example. For `stiff` a breath of the other one is no movement. Who is hit
 by the same attack shares a script, so its mistake is reported once.
 
 ## Reviewing by eye

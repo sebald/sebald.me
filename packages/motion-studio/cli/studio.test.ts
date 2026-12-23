@@ -316,6 +316,31 @@ test('lets a chair on wheels glide, and nobody off the stage', () => {
   assert.deepEqual(rulesOf(walk([0, 0, 0, 400, 400, 400], { off: true })), []);
 });
 
+test('calls someone a statue only while the rest of the stage is still', () => {
+  const statue = walk(Array.from({ length: 100 }, () => 0));
+  const breathing = statue.map((picture, i) => ({
+    ...picture,
+    sides: [
+      picture.sides[0],
+      { ...picture.sides[1], sink: (i >> 3) % 2 },
+    ] as typeof picture.sides,
+  }));
+  assert.deepEqual(rulesOf(statue), ['stiff']);
+  assert.deepEqual(rulesOf(breathing), ['stiff']);
+  const walking = statue.map((picture, i) => ({
+    ...picture,
+    sides: [
+      picture.sides[0],
+      { ...picture.sides[1], x: i },
+    ] as typeof picture.sides,
+  }));
+  assert.deepEqual(rulesOf(walking), []);
+  const effect = statue.map((picture, i) =>
+    i % 10 === 0 ? { ...picture, stir: true as const } : picture,
+  );
+  assert.deepEqual(rulesOf(effect), []);
+});
+
 test('reports a mistake in one script once, whoever is hit', () => {
   const hit = (who: string, rule = 'sliding') => ({
     who,
