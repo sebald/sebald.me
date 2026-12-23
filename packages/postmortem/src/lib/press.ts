@@ -325,18 +325,13 @@ export interface Statement {
   about: boolean;
 }
 
-/** The incident's statements, those that name the selected person first */
+/** The incident's statements in its own order, whoever is selected */
 export const statementsFor = (
   incident: Incident,
   selected: CastId | null,
-): readonly Statement[] => {
-  const all = incident.clues.map((clue, index) => ({
+): readonly Statement[] =>
+  incident.clues.map((clue, index) => ({
     clue,
     index,
     about: namedIn(incident, clue).some(({ id }) => id === selected),
   }));
-  return [
-    ...all.filter(({ about }) => about),
-    ...all.filter(({ about }) => !about),
-  ];
-};

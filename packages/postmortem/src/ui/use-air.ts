@@ -13,10 +13,7 @@ export const STATEMENTS_ROOM = 'data-statements-room';
 /** The height the statements leave free in their room, negative where some are cut */
 export const freeIn = (room: Element) => {
   const lines = room.querySelector('ul')!;
-  const above = lines.previousElementSibling;
-  const need =
-    lines.scrollHeight + (above?.getBoundingClientRect().height ?? 0);
-  return room.getBoundingClientRect().height - need;
+  return room.getBoundingClientRect().height - lines.scrollHeight;
 };
 
 /** Lets go of a pixel, or rounding could cut the last statement */
