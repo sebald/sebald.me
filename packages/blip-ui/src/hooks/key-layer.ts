@@ -203,10 +203,13 @@ export const focusTakes = (event: KeyboardEvent) => {
   if (target.closest('input,textarea,select,[contenteditable=true]'))
     return true;
   // A focused stepper steps on Enter and Space itself, a grid's cell
-  // presses on them
+  // presses on them, a tab not open yet opens. On the open tab they are
+  // the menu's: it keeps the focus after a click
   if (
     (event.key === 'Enter' || event.key === ' ') &&
-    target.closest('[role=switch],[data-slot=stepper],[role=gridcell]')
+    target.closest(
+      '[role=switch],[data-slot=stepper],[role=gridcell],[role=tab][aria-selected=false]',
+    )
   )
     return true;
   const widget = target.closest<HTMLElement>(SELECTOR);
