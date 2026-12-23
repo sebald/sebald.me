@@ -3,32 +3,41 @@
 import { BitmapText } from '@sebald/blip-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { type Arena, TICKS } from '../lib/arena/arena';
-import { ARENA, type DrawingId } from '../lib/arena/cast';
+import {
+  ARENA,
+  type ArenaCast,
+  type DrawingId,
+  TICKS,
+} from '../lib/arena/cast';
 import type { Side } from '../lib/duel';
 import type { Pose } from '../lib/sprites';
-import { type ArenaPainter, createArenaPainter } from './arena-draw';
-import { ARENA_ROOM, ARENA_SHEETS } from './arena-sheets';
+import { type Fight, loadFight } from './arena-load';
 import { useArtPixels } from './art-pixels';
-import { loadImage } from './sheets';
 import { px } from './stage';
 import { cn } from './styles.utils';
 import { runTicks } from './ticks';
 
-let painter: Promise<ArenaPainter> | null = null;
-
-const loadPainter = () =>
-  (painter ??= (async () => {
-    const [room, jo, bo] = await Promise.all([
-      loadImage(ARENA_ROOM.src),
-      loadImage(ARENA_SHEETS['pm-jo'].src),
-      loadImage(ARENA_SHEETS['dev-bo'].src),
-    ]);
-    return createArenaPainter({
-      room,
-      people: { 'pm-jo': jo, 'dev-bo': bo },
-    });
-  })());
+/**
+ * The fight of this cast, null until it is there. `failed` when it could
+ * not be fetched: the duel then goes on with the sheets the page has
+ */
+export const useFight = (cast: ArenaCast | null) => {
+  const [loaded, setLoaded] = useState<{
+    cast: ArenaCast;
+    fight: Fight | null;
+  } | null>(null);
+  useEffect(() => {
+    if (!cast) return;
+    let live = true;
+    const settle = (fight: Fight | null) => live && setLoaded({ cast, fight });
+    loadFight(cast).then(settle, () => settle(null));
+    return () => {
+      live = false;
+    };
+  }, [cast]);
+  const mine = loaded?.cast === cast ? loaded : null;
+  return { fight: mine?.fight ?? null, failed: mine?.fight === null };
+};
 
 /** The drawing that stands for a pose when nothing moves */
 const STILL: Record<Pose, DrawingId> = {
@@ -41,7 +50,7 @@ const STILL: Record<Pose, DrawingId> = {
 };
 
 interface ArenaBandProps {
-  arena: Arena;
+  fight: Fight | null;
   /** Reduced motion: these poses, held */
   still?: Record<Side, Pose>;
   paused?: boolean;
@@ -52,41 +61,29 @@ interface ArenaBandProps {
  * arena's ticks and shows each as whole pixels. The rules are elsewhere;
  * this only tells the time.
  */
-export const ArenaBand = ({ arena, still, paused = false }: ArenaBandProps) => {
+export const ArenaBand = ({ fight, still, paused = false }: ArenaBandProps) => {
   const { backing, crisp } = useArtPixels();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState<ArenaPainter | null>(null);
   const [title, setTitle] = useState<string | null>(null);
 
   useEffect(() => {
-    let live = true;
-    loadPainter()
-      .then(loaded => live && setReady(loaded))
-      .catch(() => {
-        painter = null;
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  useEffect(() => {
+    if (!fight) return;
+    const { arena } = fight;
     arena.listen({ onTitle: setTitle });
     return () => arena.listen({ onTitle: undefined });
-  }, [arena]);
+  }, [fight]);
 
   const player = still?.player;
   const opponent = still?.opponent;
   useLayoutEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
-    // Without its drawings the arena still runs: the duel waits for the end
-    // of a strike, and a picture that never loads must not hold it up
+    if (!ctx || !fight) return;
+    const { arena, painter } = fight;
     const draw = () => {
-      if (!ready || !ctx) return;
-      ready.paint(arena);
+      painter.paint(arena);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(
-        ready.canvas,
+        painter.canvas,
         0,
         0,
         ARENA.width * backing,
@@ -102,7 +99,7 @@ export const ArenaBand = ({ arena, still, paused = false }: ArenaBandProps) => {
     draw();
     if (paused) return;
     return runTicks(TICKS, () => arena.step(), draw);
-  }, [ready, arena, backing, paused, player, opponent]);
+  }, [fight, backing, paused, player, opponent]);
 
   return (
     <>
@@ -114,7 +111,7 @@ export const ArenaBand = ({ arena, still, paused = false }: ArenaBandProps) => {
         className={cn(
           'pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-250 ease-bui-out',
           crisp && '[image-rendering:pixelated]',
-          ready ? 'opacity-100' : 'opacity-0',
+          fight ? 'opacity-100' : 'opacity-0',
         )}
       />
       {title && <MoveTitle>{title}</MoveTitle>}

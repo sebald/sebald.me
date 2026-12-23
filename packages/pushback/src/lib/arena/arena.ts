@@ -1,10 +1,6 @@
-import { ACTORS, type ArenaCast, type ArenaId, type DrawingId } from './cast';
+import type { Actor, DrawingId } from './cast';
 import type { Effect, EffectInit } from './effects';
 import { type GestureId, GESTURES, idle } from './gestures';
-import { ATTACKS, EPICS } from './moves';
-
-/** How many ticks a second the arena runs at: every hold is in these */
-export const TICKS = 60;
 
 /**
  * What a fighter does, one `yield` a tick. The rules every move keeps:
@@ -14,7 +10,7 @@ export const TICKS = 60;
 export type Act = Generator<undefined, void, undefined>;
 
 export interface Fighter {
-  who: ArenaId;
+  actor: Actor;
   side: 0 | 1;
   /** Which way it faces: 1 right, -1 left; `x` counts that way */
   dir: 1 | -1;
@@ -30,6 +26,8 @@ export interface Fighter {
   from: number;
   /** Bo's cannonball, in quarter turns */
   turns: number;
+  /** Inside something: not drawn, casts no shadow */
+  hidden: boolean;
   /** A note sticks to the face */
   stuck: boolean;
   act: Act | null;
@@ -39,8 +37,8 @@ export interface Fighter {
   blink: number;
 }
 
-const fighter = (who: ArenaId, side: 0 | 1): Fighter => ({
-  who,
+const fighter = (actor: Actor, side: 0 | 1): Fighter => ({
+  actor,
   side,
   dir: side ? -1 : 1,
   base: side ? 390 : 90,
@@ -51,6 +49,7 @@ const fighter = (who: ArenaId, side: 0 | 1): Fighter => ({
   sink: 0,
   from: 0,
   turns: 0,
+  hidden: false,
   stuck: false,
   act: null,
   busy: false,
@@ -58,6 +57,12 @@ const fighter = (who: ArenaId, side: 0 | 1): Fighter => ({
   talking: false,
   blink: 60 + side * 47,
 });
+
+/** Both, loaded (`load.ts`) */
+export interface Actors {
+  left: Actor;
+  right: Actor;
+}
 
 export type StrikeKind = 'attack' | 'epic';
 
@@ -115,8 +120,8 @@ export class Arena {
     Object.assign(this.events, events);
   }
 
-  constructor(readonly cast: ArenaCast) {
-    this.fighters = [fighter(cast.left, 0), fighter(cast.right, 1)];
+  constructor(readonly actors: Actors) {
+    this.fighters = [fighter(actors.left, 0), fighter(actors.right, 1)];
   }
 
   foe(f: Fighter): Fighter {
@@ -185,7 +190,7 @@ export class Arena {
    */
   strike(side: 0 | 1, kind: StrikeKind, short: boolean) {
     this.reset();
-    const { toHit, length } = lengthOf(this.cast, side, kind);
+    const { toHit, length } = lengthOf(this.actors, side, kind);
     this.strikeNow = { short, toHit, length, hitAt: null, ticks: 0 };
     this.start(side, kind);
   }
@@ -193,7 +198,7 @@ export class Arena {
   start(side: 0 | 1, kind: StrikeKind) {
     const f = this.fighters[side];
     this.front = f;
-    const move = (kind === 'epic' ? EPICS : ATTACKS)[f.who];
+    const move = kind === 'epic' ? f.actor.epic : f.actor.attack;
     this.run(f, move(this, f), 'attack');
   }
 
@@ -203,7 +208,7 @@ export class Arena {
 
   /** Everybody at their place, nothing in the air */
   reset() {
-    for (const f of this.fighters) Object.assign(f, fighter(f.who, f.side));
+    for (const f of this.fighters) Object.assign(f, fighter(f.actor, f.side));
     this.effects = [];
     this.frozen = 0;
     this.shaken = null;
@@ -223,7 +228,7 @@ export class Arena {
   pose(side: 0 | 1, drawing: DrawingId) {
     Object.assign(
       this.fighters[side],
-      fighter(this.cast[side ? 'right' : 'left'], side),
+      fighter(this.actors[side ? 'right' : 'left'], side),
       { drawing },
     );
   }
@@ -282,11 +287,11 @@ export class Arena {
 
 /** A move's ticks to the hit and to the end, measured by running it once */
 export const lengthOf = (
-  cast: ArenaCast,
+  actors: Actors,
   side: 0 | 1,
   kind: StrikeKind,
 ): { toHit: number; length: number } => {
-  const arena = new Arena(cast);
+  const arena = new Arena(actors);
   let ticks = 0;
   let toHit: number | null = null;
   arena.listen({ onHit: () => (toHit ??= ticks) });
@@ -298,4 +303,4 @@ export const lengthOf = (
   return { toHit: toHit ?? ticks, length: ticks };
 };
 
-export const drawingOf = (f: Fighter) => ACTORS[f.who].drawings[f.drawing];
+export const drawingOf = (f: Fighter) => f.actor.drawings[f.drawing];

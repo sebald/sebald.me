@@ -1,7 +1,19 @@
 import { type Arena, type Fighter, drawingOf } from '../lib/arena/arena';
-import { ACTORS, ARENA, type ArenaId } from '../lib/arena/cast';
-import type { Effect, NoteBit } from '../lib/arena/effects';
+import { ARENA, type ArenaId } from '../lib/arena/cast';
+import type { Effect } from '../lib/arena/effects';
 import { easeOut, pointOf } from '../lib/arena/steps';
+import type { SceneId } from '../lib/characters';
+import {
+  type Effects,
+  GLOW,
+  INK,
+  type Kit,
+  LIGHT,
+  type MakeProps,
+  NOTES,
+  canvasOf,
+  lazy,
+} from './arena-props/kit';
 
 /**
  * Paints the arena on a canvas of its own size, one canvas pixel an art
@@ -9,27 +21,20 @@ import { easeOut, pointOf } from '../lib/arena/steps';
  * drawings and flat blocks at whole pixels only, so nothing is blended.
  */
 export interface ArenaArt {
+  scene: SceneId;
   room: HTMLImageElement;
-  people: Record<ArenaId, HTMLImageElement>;
+  people: ReadonlyMap<ArenaId, { sheet: HTMLImageElement; props: MakeProps }>;
 }
 
 const { width: W, height: H, floor: FLOOR } = ARENA;
-const INK = '#211a36';
-const LIGHT = '#fff3c4';
-const GLOW = '#ffb63d';
 
-/** The open floor's own dust */
-const DUST = ['#e6b88f', '#fbe0bd'] as const;
-
-/** A sticky note's paper and its shaded corner: gold, orange, pink, blue */
-const NOTES = [
-  ['#ffd84f', '#ecaa34'],
-  ['#ff7b3d', '#c9512a'],
-  ['#e8468f', '#a82c6c'],
-  ['#35b8d0', '#22809c'],
-] as const;
-
-type Colours = Record<string, string>;
+/** Each room's own dust, and its lit top */
+const DUST: Record<SceneId, readonly [string, string]> = {
+  floor: ['#e6b88f', '#fbe0bd'],
+  meeting: ['#6fa9ac', '#a9d3cc'],
+  studio: ['#d9b488', '#f8e2c0'],
+  office: ['#4b4350', '#84684c'],
+};
 
 const NOTE = [
   [
@@ -94,31 +99,6 @@ const DIM = [
   [0.42, 0.39, 0.54],
 ] as const;
 
-/** Drawn under the fighters */
-const UNDER = new Set<Effect['kind']>([
-  'wave',
-  'streak',
-  'crack',
-  'ring',
-  'shade',
-  'dust',
-  'swing',
-]);
-
-const context = (canvas: HTMLCanvasElement) => {
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) throw new Error('No 2d context');
-  ctx.imageSmoothingEnabled = false;
-  return ctx;
-};
-
-const canvasOf = (width: number, height: number) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  return { canvas, ctx: context(canvas) };
-};
-
 const dimmed = (room: HTMLImageElement, tone: readonly number[]) => {
   const { canvas, ctx } = canvasOf(W, H);
   ctx.drawImage(room, 0, 0);
@@ -130,142 +110,54 @@ const dimmed = (room: HTMLImageElement, tone: readonly number[]) => {
   return canvas;
 };
 
-/** Bo's cannonball in its four quarter turns: exact pixels, no turning while drawn */
-const BALL = { size: 74, middle: 37 } as const;
+const STAR = ['..y..', '..y..', 'yywyy', '.ywy.', '.y.y.'];
 
-const ballTurns = (sheet: HTMLImageElement) => {
-  const { x, y, width, height } = ACTORS['dev-bo'].drawings.e5;
-  return [0, 1, 2, 3].map(turn => {
-    const { canvas, ctx } = canvasOf(BALL.size, BALL.size);
-    ctx.translate(BALL.middle, BALL.middle);
-    ctx.rotate((turn * Math.PI) / 2);
-    ctx.drawImage(
-      sheet,
-      x,
-      y,
-      width,
-      height,
-      1 - BALL.middle,
-      BALL.size - height - BALL.middle,
-      width,
-      height,
-    );
-    // A turned canvas may leave a hair of see-through at an edge
-    const image = ctx.getImageData(0, 0, BALL.size, BALL.size);
-    for (let i = 3; i < image.data.length; i += 4)
-      image.data[i] = image.data[i]! > 127 ? 255 : 0;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.putImageData(image, 0, 0);
-    return canvas;
-  });
-};
-
-/** The wave's notes, from lit to deep in its shade */
-const WAVE_NOTES = [
-  ['#ffe787', '#ffd84f', '#ecaa34', '#c07a26', '#8a4f22'],
-  ['#ffa66b', '#ff7b3d', '#c9512a', '#96361f', '#66231c'],
-  ['#ff86b8', '#e8468f', '#a82c6c', '#7a1f55', '#541742'],
-  ['#7fdfe8', '#35b8d0', '#22809c', '#1b5c78', '#163f58'],
+const CRACKS = [
+  [
+    1,
+    [
+      [0, 0],
+      [22, -3],
+      [40, -1],
+      [62, -7],
+      [80, -6],
+    ],
+  ],
+  [
+    -1,
+    [
+      [0, 0],
+      [18, -1],
+      [36, -6],
+      [58, -5],
+      [84, -11],
+    ],
+  ],
+  [
+    1,
+    [
+      [8, -2],
+      [26, -10],
+      [42, -13],
+    ],
+  ],
+  [
+    -1,
+    [
+      [10, -1],
+      [20, 4],
+      [44, 6],
+    ],
+  ],
+  [
+    1,
+    [
+      [14, 1],
+      [34, 5],
+      [58, 5],
+    ],
+  ],
 ] as const;
-
-/**
- * Jo's wave, drawn once: a hill of sticky notes with a curled crest. Its
- * outline is a curve, its body notes thrown at random (always the same
- * ones), each shaded by how deep under the crest it lies.
- */
-const waveOf = (small: boolean) => {
-  const back = small ? 96 : 330;
-  const peak = small ? 44 : 120;
-  const k = small ? 0.34 : 1;
-  const w = back + (small ? 30 : 90);
-  const h = peak + 4;
-  const { canvas, ctx } = canvasOf(w, h);
-  let seed = 11;
-  const random = () => (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647;
-
-  const top = (x: number) =>
-    x <= back
-      ? (24 * k + (peak - 24 * k) * (x / back) ** 2.2) *
-        Math.min(1, x / (40 * k))
-      : x < back + 52 * k
-        ? peak - ((x - back) / (52 * k)) ** 2 * 50 * k
-        : 0;
-  // The hollow under the crest
-  const hollow = (x: number, y: number) =>
-    (x - back - 47 * k) ** 2 + (y - 50 * k) ** 2;
-  const inside = (x: number, y: number) =>
-    x >= 0 &&
-    y >= 0 &&
-    x < w &&
-    !(hollow(x, y) < (44 * k) ** 2) &&
-    (y < top(x) ||
-      (x >= back + 40 * k &&
-        y < 12 * k * (1 - (x - back - 46 * k) / (44 * k))));
-  const tone = (x: number, y: number) => {
-    const depth = top(x) - y;
-    const t = depth < 16 * k ? 0 : depth < 44 * k ? 1 : depth < 74 * k ? 2 : 3;
-    return x > back - 30 * k &&
-      Math.sqrt(hollow(x, y)) - 44 * k < 13 * k &&
-      y < peak * 0.86
-      ? Math.max(t, 3)
-      : t;
-  };
-
-  const NONE = 255;
-  const cells = new Uint8Array(w * h).fill(NONE);
-  for (let i = 0; i < (small ? 260 : 1500); i++) {
-    const x = Math.floor(random() * w);
-    const y = Math.floor(random() * h);
-    const q = random();
-    const colour = q < 0.55 ? 0 : q < 0.72 ? 1 : q < 0.86 ? 2 : 3;
-    const slant = Math.floor(random() * 3) - 1;
-    if (!inside(x, y)) continue;
-    const t = tone(x, y);
-    for (let a = -1; a <= 11; a++) {
-      for (let b = -1; b <= 8; b++) {
-        const px = x + a - 5 + Math.round((slant * (b - 4)) / 3);
-        const py = y + b - 4 + Math.round((slant * (a - 5)) / 5);
-        if (px < 0 || py < 0 || px >= w || py >= h) continue;
-        const edge = a < 0 || b < 0 || a === 11 || b === 8;
-        const shade = edge
-          ? Math.min(4, t + 2)
-          : b === 7
-            ? t
-            : b < 2
-              ? Math.min(4, t + 1)
-              : t;
-        cells[py * w + px] = colour * 8 + shade;
-      }
-    }
-  }
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (!inside(x, y)) continue;
-      const cell = cells[y * w + x]!;
-      const edge =
-        (!inside(x - 1, y) && x > 0) || !inside(x + 1, y) || !inside(x, y + 1);
-      const crest =
-        !edge &&
-        x < back + 52 * k &&
-        x > 30 * k &&
-        top(x) - y < (small ? 3 : 5) + ((x * 7) % 11 > 6 ? 2 : 0);
-      ctx.fillStyle = edge
-        ? INK
-        : crest
-          ? LIGHT
-          : cell === NONE
-            ? WAVE_NOTES[0][tone(x, y) as 0]
-            : WAVE_NOTES[(cell >> 3) as 0][(cell & 7) as 0];
-      ctx.fillRect(x, h - 1 - y, 1, 1);
-    }
-  }
-  return canvas;
-};
-
-const lazy = <T>(make: () => T) => {
-  let made: T | undefined;
-  return () => (made ??= make());
-};
 
 export interface ArenaPainter {
   canvas: HTMLCanvasElement;
@@ -273,25 +165,21 @@ export interface ArenaPainter {
 }
 
 export const createArenaPainter = ({
+  scene,
   room,
   people,
 }: ArenaArt): ArenaPainter => {
   const { canvas, ctx } = canvasOf(W, H);
   const rooms = DIM.map(tone => lazy(() => dimmed(room, tone)));
   const roomAt = (dark: number) => rooms[Math.max(0, dark)]!();
-  const waves = {
-    small: lazy(() => waveOf(true)),
-    big: lazy(() => waveOf(false)),
-  };
-  const ball = lazy(() => ballTurns(people['dev-bo']));
+  const dusty = DUST[scene];
 
-  const box = (x: number, y: number, w: number, h: number, colour: string) => {
+  const box: Kit['box'] = (x, y, w, h, colour) => {
     ctx.fillStyle = colour;
     ctx.fillRect(Math.round(x), Math.round(y), w, h);
   };
 
-  /** A small picture written as text, with an ink line round it */
-  const art = (rows: readonly string[], x: number, y: number, c: Colours) => {
+  const art: Kit['art'] = (rows, x, y, c) => {
     const w = rows[0]!.length;
     const h = rows.length;
     const left = Math.round(x) - (w >> 1);
@@ -309,18 +197,12 @@ export const createArenaPainter = ({
     }
   };
 
-  const note = (fold: number, x: number, y: number, colour = 0) => {
+  const note: Kit['note'] = (fold, x, y, colour = 0) => {
     const [paper, shade] = NOTES[colour]!;
     art(NOTE[fold]!, x, y, { y: paper, o: shade });
   };
 
-  const line = (
-    x0: number,
-    y0: number,
-    x1: number,
-    y1: number,
-    dot: (x: number, y: number) => void,
-  ) => {
+  const line: Kit['line'] = (x0, y0, x1, y1, dot) => {
     const [ax, ay, bx, by] = [x0, y0, x1, y1].map(Math.round) as [
       number,
       number,
@@ -332,6 +214,7 @@ export const createArenaPainter = ({
       dot(
         Math.round(ax + ((bx - ax) * i) / n),
         Math.round(ay + ((by - ay) * i) / n),
+        i,
       );
   };
 
@@ -342,7 +225,7 @@ export const createArenaPainter = ({
   };
 
   const shadow = (f: Fighter) => {
-    if (f.y > 110 || f.x < -200) return;
+    if (f.hidden || f.y > 110 || f.x < -200) return;
     const l = pointOf(f, 4, 0)[0];
     const r = pointOf(f, drawingOf(f).width - 4, 0)[0];
     const w = Math.min(Math.abs(r - l) / 2, 48);
@@ -353,8 +236,20 @@ export const createArenaPainter = ({
     );
   };
 
+  const disc: Kit['disc'] = (x, y, r, colour) => {
+    ctx.fillStyle = colour;
+    for (let j = -r; j <= r; j++) {
+      const w = Math.round(Math.sqrt(r * r - j * j));
+      if (w) ctx.fillRect(Math.round(x) - w, Math.round(y) + j, w * 2, 1);
+    }
+  };
+
+  const kit: Kit = { ctx, box, art, note, line, disc };
+  const props = [...people.values()].map(p => p.props(kit, p.sheet));
+
   const person = (arena: Arena, f: Fighter) => {
-    const sheet = people[f.who];
+    if (f.hidden) return;
+    const sheet = people.get(f.actor.id)!.sheet;
     const at = (by: number) => f.base + f.dir * (f.x + by);
     const shake =
       arena.shaken === f && arena.frozen > 0
@@ -363,11 +258,14 @@ export const createArenaPainter = ({
           : -1
         : 0;
     const d = drawingOf(f);
-    if (f.turns && f.drawing === 'e5') {
+    for (const { instead } of props) {
+      const picture = instead?.(f);
+      if (!picture) continue;
+      const half = picture.width / 2;
       ctx.save();
-      ctx.translate(at(BALL.middle - 1 - d.anchor), 0);
+      ctx.translate(at(half - 1 - d.anchor), 0);
       ctx.scale(f.dir, 1);
-      ctx.drawImage(ball()[f.turns]!, -BALL.middle, FLOOR - f.y - BALL.size);
+      ctx.drawImage(picture, -half, FLOOR - f.y - picture.height);
       ctx.restore();
       return;
     }
@@ -404,7 +302,7 @@ export const createArenaPainter = ({
     }
     ctx.restore();
     if (f.stuck) {
-      const [x, y] = pointOf(f, ...ACTORS[f.who].face);
+      const [x, y] = pointOf(f, ...f.actor.face);
       art(NOTE_READ, x + shake, y, {
         y: NOTES[0][0],
         o: NOTES[0][1],
@@ -413,117 +311,10 @@ export const createArenaPainter = ({
     }
   };
 
-  const bit = (e: NoteBit & { t: number; life: number }) => {
-    const ground = FLOOR + 1 + (e.seed % 4) * 2;
-    const y = e.y + e.vy * e.t + (e.gravity * e.t * e.t) / 2;
-    const down = y >= ground && !e.rises;
-    if (down && !e.landedAt) e.landedAt = e.t;
-    if (e.t > e.life - 18 && (e.t >> 2) % 2) return;
-    const t = e.landedAt || e.t;
-    const sway = e.sways && !down ? Math.sin(t / 10 + e.seed) * 9 : 0;
-    note(
-      down ? 2 : Math.floor((e.t + e.seed * 3) / 5) % 4,
-      e.x + e.vx * t + sway,
-      down ? ground : y,
-      e.colour,
-    );
-  };
-
-  const CRACKS = [
-    [
-      1,
-      [
-        [0, 0],
-        [22, -3],
-        [40, -1],
-        [62, -7],
-        [80, -6],
-      ],
-    ],
-    [
-      -1,
-      [
-        [0, 0],
-        [18, -1],
-        [36, -6],
-        [58, -5],
-        [84, -11],
-      ],
-    ],
-    [
-      1,
-      [
-        [8, -2],
-        [26, -10],
-        [42, -13],
-      ],
-    ],
-    [
-      -1,
-      [
-        [10, -1],
-        [20, 4],
-        [44, 6],
-      ],
-    ],
-    [
-      1,
-      [
-        [14, 1],
-        [34, 5],
-        [58, 5],
-      ],
-    ],
-  ] as const;
-
-  const effect = (e: Effect) => {
-    const { t } = e;
-    switch (e.kind) {
-      case 'wave': {
-        const picture = (e.small ? waves.small : waves.big)();
-        ctx.save();
-        ctx.translate(Math.round(e.x), 0);
-        ctx.scale(e.d, 1);
-        ctx.drawImage(picture, -picture.width, H - picture.height);
-        ctx.restore();
-        return;
-      }
-      case 'bit':
-        return bit(e);
-      case 'puff': {
-        const i = t >> 2;
-        const s = i < 2 ? 2 : i < 4 ? 4 : 5 - (i >> 2);
-        const x = e.x + e.d * (4 + i * 3);
-        const y = e.y - i * 3 - (s >> 1);
-        box(x - s, y, s * 2, s, LIGHT);
-        box(x - s + 1, y - 2, s * 2 - 2, 2, LIGHT);
-        return;
-      }
-      case 'streak': {
-        const age = e.fadeFrom === undefined ? 0 : t - e.fadeFrom;
-        const w = age < 5 ? 15 : age < 10 ? 9 : age < 15 ? 5 : 2;
-        const n = Math.max(1, Math.round(Math.hypot(e.x1 - e.x0, e.y1 - e.y0)));
-        for (const [k, colour] of [
-          [1, '#c98418'],
-          [0.72, GLOW],
-          [0.34, LIGHT],
-        ] as const) {
-          for (let i = 0; i <= n; i += 2) {
-            const q = i / n;
-            const h = Math.round(w * k * (0.35 + 0.65 * q));
-            if (h)
-              box(
-                e.x0 + (e.x1 - e.x0) * q,
-                e.y0 + (e.y1 - e.y0) * q - h / 2,
-                2,
-                h,
-                colour,
-              );
-          }
-        }
-        return;
-      }
-      case 'dust': {
+  const common: { under: Effects; over: Effects } = {
+    under: {
+      dust(e) {
+        const { t } = e;
         const i = t >> 2;
         for (const [dx, dy, r] of [
           [0, 0, 3],
@@ -534,12 +325,12 @@ export const createArenaPainter = ({
           if (s <= 0) continue;
           const x = e.x + e.d * (dx + i * 2);
           const y = FLOOR - 1 + dy - i - (s >> 1);
-          box(x - s, y, s * 2, s, DUST[0]);
-          box(x - s + 1, y - 1, Math.max(1, s * 2 - 2), 1, DUST[1]);
+          box(x - s, y, s * 2, s, dusty[0]);
+          box(x - s + 1, y - 1, Math.max(1, s * 2 - 2), 1, dusty[1]);
         }
-        return;
-      }
-      case 'swing': {
+      },
+      swing(e) {
+        const { t } = e;
         const fast = t < 3;
         const from = fast ? 3.8 : 4.9;
         const rings: readonly (readonly [number, string])[] = fast
@@ -567,29 +358,70 @@ export const createArenaPainter = ({
               );
           }
         }
-        return;
-      }
-      case 'note': {
-        const q = Math.min(1, t / e.ticks);
-        const x = e.x0 + (e.x1 - e.x0) * q;
-        const y = e.y0 + (e.y1 - e.y0) * q;
-        const l = Math.min(34, Math.abs(x - e.x0));
-        for (const [k, h, colour] of [
-          [1, 4, GLOW],
-          [0.7, 2, LIGHT],
-        ] as const)
+      },
+      ring(e) {
+        const { t } = e;
+        const q = easeOut(Math.min(1, t / 20));
+        const thick = t < 8 ? 3 : t < 16 ? 2 : 1;
+        for (let i = 0; i < 720; i++) {
+          const a = (i * Math.PI) / 360;
           box(
-            e.d > 0 ? x - l * k : x,
-            y - h / 2 + 1,
-            Math.round(l * k),
-            h,
-            colour,
+            e.x + Math.cos(a) * (14 + q * 120),
+            FLOOR + 1 + Math.sin(a) * (2 + q * 6),
+            thick,
+            thick > 1 ? 2 : 1,
+            t < 8 ? LIGHT : GLOW,
           );
-        note(1, x, y);
-        return;
-      }
-      case 'pop': {
-        const s = e.big ? 1.5 : 1;
+        }
+      },
+      crack(e) {
+        const { t } = e;
+        if (t > e.life - 24 && (t >> 2) % 2) return;
+        const grown = Math.min(1, t / 6);
+        for (const [side, points] of CRACKS) {
+          for (let i = 1; i < points.length; i++) {
+            if (i / points.length > grown) break;
+            const [ax, ay] = points[i - 1]!;
+            const [bx, by] = points[i]!;
+            const thick = i < 3 ? 2 : 1;
+            line(
+              e.x + side * ax,
+              FLOOR + ay,
+              e.x + side * bx,
+              FLOOR + by,
+              (x, y) => {
+                box(x, y, 2, thick, INK);
+                box(x, y + thick, 1, 1, dusty[0]);
+              },
+            );
+          }
+        }
+      },
+      shade(e) {
+        const w = Math.min(62, 6 + e.t * 1.3);
+        oval(e.x, w, 0.5);
+        oval(e.x, w * 0.6, 0.4);
+      },
+    },
+    over: {
+      bit(e) {
+        const ground = FLOOR + 1 + (e.seed % 4) * 2;
+        const y = e.y + e.vy * e.t + (e.gravity * e.t * e.t) / 2;
+        const down = y >= ground && !e.rises;
+        if (down && !e.landedAt) e.landedAt = e.t;
+        if (e.t > e.life - 18 && (e.t >> 2) % 2) return;
+        const t = e.landedAt || e.t;
+        const sway = e.sways && !down ? Math.sin(t / 10 + e.seed) * 9 : 0;
+        note(
+          down ? 2 : Math.floor((e.t + e.seed * 3) / 5) % 4,
+          e.x + e.vx * t + sway,
+          down ? ground : y,
+          e.colour,
+        );
+      },
+      pop(e) {
+        const { t } = e;
+        const s = e.big ? 1.5 : e.small ? 0.6 : 1;
         const r = (t < 3 ? 7 : t < 6 ? 13 : 17) * s;
         const l = (t < 3 ? 6 : t < 6 ? 7 : 3) * s;
         const n = e.big ? 10 : 8;
@@ -606,9 +438,9 @@ export const createArenaPainter = ({
             );
           }
         }
-        return;
-      }
-      case 'tick': {
+      },
+      tick(e) {
+        const { t } = e;
         const r = 3 + (t >> 1);
         for (const [dx, dy] of [
           [0, -1],
@@ -618,28 +450,9 @@ export const createArenaPainter = ({
           [-1, 0],
         ] as const)
           box(e.x + dx * r, e.y + dy * r, 2, 2, LIGHT);
-        return;
-      }
-      case 'leaf': {
-        const landing = Math.floor((FLOOR - e.y) / 1.45);
-        const q = Math.min(t, landing);
-        if (t > e.life - 28 && (t >> 2) % 2) return;
-        note(
-          t >= landing ? 2 : Math.floor(q / 7) % 4,
-          e.x + e.d * q * 0.22 + Math.sin(q / 9) * 9,
-          Math.min(FLOOR + 1, e.y + q * 1.48),
-        );
-        return;
-      }
-      case 'drop': {
-        const y = e.y - 1.6 * t + 0.11 * t * t;
-        if (y < FLOOR) {
-          box(e.x, y - 1, 2, 3, '#5a3320');
-          box(e.x, y - 2, 1, 1, '#8a5a3a');
-        } else if (t % 4 < 3) box(e.x - 2, FLOOR, 6, 1, '#5a3320');
-        return;
-      }
-      case 'sound': {
+      },
+      sound(e) {
+        const { t } = e;
         const k = t >> 2;
         for (let j = 0; j < 2; j++) {
           const x = e.x + e.d * (6 + k * 5 + j * 10);
@@ -653,24 +466,24 @@ export const createArenaPainter = ({
               j ? '#ff8f5a' : LIGHT,
             );
         }
-        return;
-      }
-      case 'ring': {
-        const q = easeOut(Math.min(1, t / 20));
-        const thick = t < 8 ? 3 : t < 16 ? 2 : 1;
-        for (let i = 0; i < 720; i++) {
-          const a = (i * Math.PI) / 360;
-          box(
-            e.x + Math.cos(a) * (14 + q * 120),
-            FLOOR + 1 + Math.sin(a) * (2 + q * 6),
-            thick,
-            thick > 1 ? 2 : 1,
-            t < 8 ? LIGHT : GLOW,
-          );
+      },
+      stars(e) {
+        const { over: f, t } = e;
+        const { width } = drawingOf(f);
+        const [x, y] =
+          f.drawing === 'h3'
+            ? pointOf(f, width * 0.62, 8)
+            : pointOf(f, width * 0.55, 6);
+        for (let i = 0; i < 3; i++) {
+          const a = t / 9 + i * 2.09;
+          art(STAR, x + Math.cos(a) * 19, y - 8 + Math.sin(a) * 5, {
+            y: '#ffd23f',
+            w: '#fff6cf',
+          });
         }
-        return;
-      }
-      case 'quake': {
+      },
+      quake(e) {
+        const { t } = e;
         if (t >= e.ticks || t <= 1) return;
         const front = (t / 22) * 300;
         for (const side of [-1, 1]) {
@@ -688,9 +501,9 @@ export const createArenaPainter = ({
             if (h > 8) box(x, FLOOR + 1, 1, 2, '#c98418');
           }
         }
-        return;
-      }
-      case 'burst': {
+      },
+      burst(e) {
+        const { t } = e;
         const q = easeOut(Math.min(1, t / 16));
         const thick = Math.round(9 * (t < 4 ? 1 : 1 - (t - 4) / 16));
         if (thick < 1) return;
@@ -708,9 +521,9 @@ export const createArenaPainter = ({
             );
           }
         }
-        return;
-      }
-      case 'chips': {
+      },
+      chips(e) {
+        const { t } = e;
         if (t <= 2 || (t > e.life - 16 && (t >> 2) % 2)) return;
         for (let i = 0; i < 12; i++) {
           const vx = (i - 5.5) * 0.62 + ((i % 3) - 1) * 0.3;
@@ -719,39 +532,25 @@ export const createArenaPainter = ({
           const x = e.x + vx * Math.min(t, (vy + 0.3) / 0.13);
           const r = i % 3 ? 2 : 3;
           box(x - 1, y - 1, r + 2, r + 2, INK);
-          box(x, y, r, r, DUST[1]);
+          box(x, y, r, r, dusty[1]);
         }
-        return;
-      }
-      case 'crack': {
-        if (t > e.life - 24 && (t >> 2) % 2) return;
-        const grown = Math.min(1, t / 6);
-        for (const [side, points] of CRACKS) {
-          for (let i = 1; i < points.length; i++) {
-            if (i / points.length > grown) break;
-            const [ax, ay] = points[i - 1]!;
-            const [bx, by] = points[i]!;
-            const thick = i < 3 ? 2 : 1;
-            line(
-              e.x + side * ax,
-              FLOOR + ay,
-              e.x + side * bx,
-              FLOOR + by,
-              (x, y) => {
-                box(x, y, 2, thick, INK);
-                box(x, y + thick, 1, 1, DUST[0]);
-              },
-            );
-          }
-        }
-        return;
-      }
-      case 'shade': {
-        const w = Math.min(62, 6 + t * 1.3);
-        oval(e.x, w, 0.5);
-        oval(e.x, w * 0.6, 0.4);
-      }
-    }
+      },
+    },
+  };
+
+  type Painter = ((e: Effect) => void) | undefined;
+  const under: Effects = Object.assign(
+    common.under,
+    ...props.map(own => own.under),
+  );
+  const over: Effects = Object.assign(
+    common.over,
+    ...props.map(own => own.over),
+  );
+  const behind = (e: Effect) =>
+    ((e.behind ? over : under)[e.kind] as Painter)?.(e);
+  const before = (e: Effect) => {
+    if (!e.behind) (over[e.kind] as Painter)?.(e);
   };
 
   /** The room in its light. A spot is the brighter room again, in a hard-edged cone */
@@ -785,11 +584,11 @@ export const createArenaPainter = ({
     const [left, right] = arena.fighters;
     shadow(left);
     shadow(right);
-    for (const e of arena.effects) if (UNDER.has(e.kind)) effect(e);
+    arena.effects.forEach(behind);
     const leftOver =
       arena.front === left || (!arena.front && left.doing === 'attack');
     for (const f of leftOver ? [right, left] : [left, right]) person(arena, f);
-    for (const e of arena.effects) if (!UNDER.has(e.kind)) effect(e);
+    arena.effects.forEach(before);
   };
 
   return { canvas, paint };

@@ -41,7 +41,7 @@ const ART = {
     sheet: wideLayers,
     layers: {
       sky: { from: [0, 0], size: [480, 226], to: [0, 0] },
-      boss: { from: [0, 226], size: [20, 19], to: [230, 135] },
+      boss: { from: [300, 226], size: [23, 23], to: [229, 131] },
       bolt: { from: [21, 226], size: [35, 191], to: [423, 0] },
       lampOut: { from: [57, 226], size: [175, 188], to: [0, 133] },
       redOut: { from: [233, 226], size: [25, 21], to: [409, 137] },
@@ -54,7 +54,7 @@ const ART = {
     sheet: tallLayers,
     layers: {
       sky: { from: [0, 0], size: [320, 357], to: [0, 0] },
-      boss: { from: [0, 357], size: [20, 19], to: [150, 181] },
+      boss: { from: [290, 357], size: [23, 23], to: [149, 177] },
       bolt: { from: [21, 357], size: [39, 237], to: [275, 0] },
     },
     // The picture's own last rows: a taller phone's stage goes on in them

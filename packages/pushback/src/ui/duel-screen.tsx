@@ -37,7 +37,6 @@ import {
   useState,
 } from 'react';
 
-import { Arena } from '../lib/arena/arena';
 import { arenaCast } from '../lib/arena/cast';
 import { DEMO_END_MS, DEMO_PICK_MS, demoAction } from '../lib/attract';
 import { duelCue } from '../lib/audio/music';
@@ -86,8 +85,8 @@ import {
   typingDuration,
   viewFor,
 } from '../lib/stage';
-import { ArenaBand } from './arena';
-import { ARENA_ROOM } from './arena-sheets';
+import { ArenaBand, useFight } from './arena';
+import { ARENA_ROOMS } from './arena-sheets';
 import { Burst } from './burst';
 import { Character } from './character';
 import { Controls } from './controls';
@@ -244,14 +243,16 @@ export const DuelScreen = ({
   const { character } = state.setup;
   const scene = SCENE_OF[character.role];
   const playerSheet = PLAYER_SHEETS[state.setup.role][look];
-  // Both and the room are drawn for the arena: the duel is fought there.
+  // Both are drawn for the arena: the duel is fought there.
   // Under reduced motion it holds their poses and nobody attacks
-  const cast = useMemo(
+  const wanted = useMemo(
     () => arenaCast(playerSheet, character.sheet, scene),
     [playerSheet, character.sheet, scene],
   );
-  const arena = useMemo(() => cast && new Arena(cast), [cast]);
-  const fought = arena !== null && !reduced;
+  const { fight, failed } = useFight(wanted);
+  const cast = failed ? null : wanted;
+  const arena = fight?.arena ?? null;
+  const fought = cast !== null && !reduced;
 
   const stateRef = useRef(state);
   const clockRef = useRef(clock);
@@ -529,13 +530,13 @@ export const DuelScreen = ({
   const model: FrameModel = {
     scene,
     view,
-    room: cast ? ARENA_ROOM : undefined,
+    room: cast ? ARENA_ROOMS[cast.scene] : undefined,
   };
   const micDropBy = (side: Side) =>
     state.exchange?.micDrop === true && state.exchange.by === side;
-  const band = arena ? (
+  const band = cast ? (
     <ArenaBand
-      arena={arena}
+      fight={fight}
       still={reduced ? poses : undefined}
       paused={paused}
     />

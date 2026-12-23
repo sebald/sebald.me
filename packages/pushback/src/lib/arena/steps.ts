@@ -1,5 +1,6 @@
 import type { Act, Arena, Fighter } from './arena';
-import { ACTORS, ARENA, type DrawingId } from './cast';
+import { ARENA, type DrawingId } from './cast';
+import type { NoteBit } from './effects';
 
 /** The building blocks of every move: holds, slides, jumps, and what they stir up */
 
@@ -14,7 +15,7 @@ export const easeOut: Ease = q => 1 - (1 - q) * (1 - q);
 export const easeIn: Ease = q => q * q;
 export const linear: Ease = q => q;
 
-const drawing = (f: Fighter, id: DrawingId) => ACTORS[f.who].drawings[id];
+const drawing = (f: Fighter, id: DrawingId) => f.actor.drawings[id];
 
 export function* glide(
   f: Fighter,
@@ -124,9 +125,33 @@ export function* breathe(
   }
 }
 
+/** Down with both legs, for this many ticks, and up again */
+export function* squash(f: Fighter, ticks: number, depth = 2): Act {
+  yield* breathe(f, [depth], ticks);
+  f.sink = 0;
+}
+
+/** Breathing at an even pace, and up again */
+export function* nod(
+  f: Fighter,
+  depths: readonly number[],
+  ticks: number,
+): Act {
+  yield* breathe(f, depths, ticks);
+  f.sink = 0;
+}
+
+/** The drawing for being hit: whoever sits in a chair only throws up the arms */
+export const reel = (f: Fighter, id: 'h1' | 'h2' | 'h4'): DrawingId =>
+  f.actor.seated ? 'k4' : id;
+
+/** The middle of the body, whatever is shown */
+export const middle = (f: Fighter): number =>
+  pointOf(f, drawing(f, f.drawing).width >> 1, 0)[0];
+
 /** Back to the own place in small guard hops, with a crouch and a landing */
 export function* home(arena: Arena, f: Fighter): Act {
-  const { heavy } = ACTORS[f.who];
+  const { heavy } = f.actor;
   let hops = Math.ceil(Math.abs(f.x) / 46);
   if (Math.abs(f.x) < 3) {
     f.x = 0;
@@ -149,9 +174,14 @@ export function* home(arena: Arena, f: Fighter): Act {
 export const watch = (arena: Arena, by: Fighter, act: Act) =>
   arena.run(arena.foe(by), act, 'look');
 
+/** Whoever is free looks up at what is coming, for as long as it takes */
+export const gaze = (arena: Arena, by: Fighter, id: DrawingId) => {
+  if (!arena.foe(by).busy) watch(arena, by, still(arena.foe(by), id));
+};
+
 export function* still(f: Fighter, id: DrawingId, flip = false): Act {
   show(f, id, flip);
-  yield* hold(900);
+  yield* hold(Infinity);
 }
 
 /** The other one sees it coming and trembles */
@@ -160,7 +190,29 @@ export const scare = (arena: Arena, f: Fighter) =>
 
 function* tremble(f: Fighter): Act {
   for (;;) {
-    show(f, 'h2');
+    show(f, reel(f, 'h2'));
     yield* breathe(f, [0, 1], 3);
   }
 }
+
+/** One sticky note in the air */
+export const bit = (
+  arena: Arena,
+  x: number,
+  y: number,
+  vx: number,
+  vy: number,
+  rest: Partial<Omit<NoteBit, 'kind'>> & { life?: number } = {},
+) =>
+  arena.add({
+    kind: 'bit',
+    x,
+    y,
+    vx,
+    vy,
+    gravity: 0.12,
+    colour: 0,
+    seed: arena.effects.length,
+    life: 90,
+    ...rest,
+  });

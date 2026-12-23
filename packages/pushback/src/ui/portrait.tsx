@@ -1,4 +1,4 @@
-import { ACTORS, type ArenaId, PORTRAIT } from '../lib/arena/cast';
+import { type ArenaId, PORTRAIT, PORTRAITS } from '../lib/arena/cast';
 import type { Facing, SheetId } from '../lib/sprites';
 import { LAYOUT } from '../lib/stage';
 import { ARENA_SHEETS } from './arena-sheets';
@@ -49,8 +49,7 @@ export const ArenaPortrait = ({
   who: ArenaId;
   facing?: Facing;
 }) => {
-  const { drawings, portrait } = ACTORS[who];
-  const { x, y } = drawings.k1;
+  const [x, y] = PORTRAITS[who];
   const image = ARENA_SHEETS[who];
   const size = LAYOUT.arenaHeads;
   const art = size / PORTRAIT;
@@ -63,7 +62,7 @@ export const ArenaPortrait = ({
         height: px(size),
         backgroundImage: `url(${image.src})`,
         backgroundSize: `${px(image.width * art)} ${px(image.height * art)}`,
-        backgroundPosition: `${px(-(x + portrait[0]) * art)} ${px(-(y + portrait[1]) * art)}`,
+        backgroundPosition: `${px(-x * art)} ${px(-y * art)}`,
         backgroundRepeat: 'no-repeat',
         transform: facing === 'left' ? 'scaleX(-1)' : undefined,
       }}

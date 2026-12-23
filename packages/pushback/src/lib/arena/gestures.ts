@@ -1,5 +1,5 @@
 import type { Act, Arena, Fighter } from './arena';
-import { ACTORS, type DrawingId } from './cast';
+import type { DrawingId } from './cast';
 import { breathe, hold, home, jump, land, show } from './steps';
 
 /** Breathing and, now and then, a blink: what a fighter does between things */
@@ -50,7 +50,8 @@ function* speak(f: Fighter, drawing: DrawingId): Act {
   yield* breathe(f, [1], 3);
 }
 
-function* hop(
+/** Up with both arms, and down into a crouch */
+export function* hop(
   arena: Arena,
   f: Fighter,
   height: number,
@@ -58,7 +59,7 @@ function* hop(
   then: DrawingId,
 ): Act {
   show(f, 'k5');
-  const { drop } = ACTORS[f.who].drawings.k5;
+  const { drop } = f.actor.drawings.k5;
   yield* jump(f, 0, height, ticks, Math.round(drop * 0.6));
   show(f, then);
   f.sink = 2;
@@ -69,16 +70,7 @@ function* hop(
 
 function* win(arena: Arena, f: Fighter): Act {
   yield* breathe(f, [2], 6);
-  if (f.who === 'pm-jo') {
-    yield* hop(arena, f, 28, 28, 'k1');
-    yield* hop(arena, f, 20, 24, 'k1');
-    yield* hop(arena, f, 28, 28, 'k1');
-  } else {
-    yield* hop(arena, f, 9, 17, 'k1');
-    yield* hold(8);
-    show(f, 'k3');
-    yield* hold(60);
-  }
+  yield* f.actor.win(arena, f);
   yield* home(arena, f);
 }
 
