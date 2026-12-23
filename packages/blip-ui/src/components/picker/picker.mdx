@@ -317,7 +317,10 @@ pattern [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
   cursor to the row it reaches, so the two are never apart
 - Left and right, or A and D, step a `PickerSetting`
 - Enter or Space picks the current item
-- Hovering a row moves the cursor; a click or tap picks it
+- Moving the mouse over a row moves the cursor, and so does the wheel, to
+  the row it brings under the mouse; a click or tap picks it. A mouse that
+  lies still moves nothing: a list opened or scrolled by the keys under it
+  keeps its cursor
 - Under a finger there is no cursor: only a row with a note is marked
 
 ### Several pickers on one layer
