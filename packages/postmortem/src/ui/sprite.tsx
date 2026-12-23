@@ -5,6 +5,7 @@ import {
   type CSSProperties,
   type RefObject,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -250,14 +251,23 @@ export const useBoardPixel = (size: number): string => {
 /** A sign's letters on the wide stage, in the kit's pixels: as high as its small text */
 const WIDE_SIGN_FONT = 4;
 
+/** A sign's letters on a small phone, in CSS pixels, the first that fits its room */
+const TALL_SIGN_FONTS = [12, 11];
+
 /**
- * How much smaller than drawn the room signs are (`signSize`): on the wide
- * stage they keep the size of the text beside the board, however large that is
+ * How large the room signs are against how they are drawn (`roomSignsOf`),
+ * the best first: on the wide stage they keep the size of the text beside
+ * the board, however large that is, on a small phone they grow to be read
  */
-export const useSignScale = (size: number): number => {
+export const useSignScales = (size: number): readonly number[] => {
   const { tall, scale } = usePixels();
   const board = parseFloat(useBoardPixel(size));
-  return tall ? 1 : Math.min(1, (WIDE_SIGN_FONT * scale) / (SIGN_FONT * board));
+  return useMemo(() => {
+    const drawn = SIGN_FONT * board;
+    return tall
+      ? [...TALL_SIGN_FONTS.map(font => font / drawn).filter(k => k > 1), 1]
+      : [Math.min(1, (WIDE_SIGN_FONT * scale) / drawn)];
+  }, [tall, scale, board]);
 };
 
 /**

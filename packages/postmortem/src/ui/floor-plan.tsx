@@ -79,7 +79,7 @@ import {
   spriteBackground,
   useBoardPixel,
   useOnDevicePixels,
-  useSignScale,
+  useSignScales,
 } from './sprite';
 import { isSeat, standOf } from './stand';
 import { cn } from './styles.utils';
@@ -528,15 +528,7 @@ const NameTag = ({
  * player's own marks. Not for a screen reader: every cell's label names
  * its room
  */
-const Sign = ({
-  sign,
-  scale,
-  out,
-}: {
-  sign: RoomSign;
-  scale: number;
-  out: boolean;
-}) => {
+const Sign = ({ sign, out }: { sign: RoomSign; out: boolean }) => {
   const { name, plate } = ROOM_SIGNS[sign.kind];
   return (
     <span
@@ -551,10 +543,10 @@ const Sign = ({
         top: artPx(sign.y),
         width: artPx(sign.width),
         height: artPx(sign.height),
-        fontSize: artPx(SIGN_FONT * scale),
+        fontSize: artPx(SIGN_FONT * sign.scale),
         color: SIGN_TEXT,
         backgroundColor: plate,
-        boxShadow: `inset 0 0 0 ${artPx(0.5 * scale)} ${SIGN_RIM}`,
+        boxShadow: `inset 0 0 0 ${artPx(0.5 * sign.scale)} ${SIGN_RIM}`,
       }}
     >
       {name}
@@ -629,7 +621,7 @@ export const FloorPlan = ({
   const { size, cells } = incident.board;
   const building = buildingSize(size);
   const art = useBoardPixel(size);
-  const signScale = useSignScale(size);
+  const signScales = useSignScales(size);
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   useEffect(() => {
@@ -664,9 +656,9 @@ export const FloorPlan = ({
           ...board.placements.values(),
           ...(hint?.could.flatMap(({ cells }) => cells) ?? []),
         ],
-        signScale,
+        signScales,
       ),
-    [incident, board, signScale, hint],
+    [incident, board, signScales, hint],
   );
   // Too dark to read with the lights down, and one alone would point at
   // the answer: the culprit's room gets its sign back with its lights
@@ -1018,12 +1010,7 @@ export const FloorPlan = ({
         </Grid>
       </div>
       {signs.map(sign => (
-        <Sign
-          key={sign.room}
-          sign={sign}
-          scale={signScale}
-          out={isSignOut(sign)}
-        />
+        <Sign key={sign.room} sign={sign} out={isSignOut(sign)} />
       ))}
       {ghost && <GhostFigure move={ghost} />}
       {answering && targetAt && (

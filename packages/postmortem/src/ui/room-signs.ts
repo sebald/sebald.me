@@ -39,9 +39,14 @@ export const SIGN_FONT = 5;
 const LETTER = 3;
 const HEIGHT = 6.5;
 
-/** `scale` makes it smaller than drawn: a large board would blow it up */
+/**
+ * `scale` makes it smaller than drawn, since a large board would blow it
+ * up, or larger, for a small phone. There its sides are narrow, or six
+ * letters would no longer fit over one cell
+ */
 export const signSize = (kind: RoomKind, scale = 1): Size => ({
-  width: (ROOM_SIGNS[kind].name.length * LETTER + 3) * scale,
+  width:
+    ROOM_SIGNS[kind].name.length * LETTER * scale + (scale > 1 ? 1 : 3 * scale),
   height: HEIGHT * scale,
 });
 
@@ -54,6 +59,7 @@ export interface Box extends Size {
 export interface RoomSign extends Box {
   room: RoomId;
   kind: RoomKind;
+  scale: number;
 }
 
 const WALL_HALF = 1.5;
@@ -216,18 +222,23 @@ export const roomsWithoutSign = (board: Board): RoomId[] =>
  * Each room's sign: at the bottom of the room, on the front wall where the
  * room reaches it and else on its last strip of floor, out of the way of
  * everyone on the board, the target too. Where they leave it no place it
- * hides as little of them as it can, and `tagLift` moves the name tag there
+ * hides as little of them as it can, and `tagLift` moves the name tag there.
+ * Of `scales` it takes the first that fits the room, whoever stands there,
+ * so a sign keeps its size while people move
  */
 export const roomSignsOf = (
   board: Board,
   people: readonly Position[],
-  scale = 1,
+  scales: readonly number[] = [1],
 ): RoomSign[] =>
   board.rooms.flatMap(({ id, kind }) => {
-    const [place] = placesOf(board, id, signSize(kind, scale))
-      .map(box => ({ box, hidden: hides(box, people) }))
-      .sort((a, b) => a.hidden - b.hidden);
-    return place ? [{ room: id, kind, ...place.box }] : [];
+    for (const scale of scales) {
+      const [place] = placesOf(board, id, signSize(kind, scale))
+        .map(box => ({ box, hidden: hides(box, people) }))
+        .sort((a, b) => a.hidden - b.hidden);
+      if (place) return [{ room: id, kind, scale, ...place.box }];
+    }
+    return [];
   });
 
 /** How far up a person's name tag moves so that no sign covers it, in stage pixels */
