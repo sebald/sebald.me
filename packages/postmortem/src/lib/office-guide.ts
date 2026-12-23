@@ -6,7 +6,7 @@ export const RULES = [
   'Chairs, sofas and beanbags can be sat on. All other furniture fills its cell.',
   'Put an X on every cell where nobody can be. When someone has one cell left, that is where they were.',
   'Every statement is true. Rows count from the top, columns from the left.',
-  '“Beside” means directly left, right, above or below, in the same room. Never diagonal, never through a wall or a door.',
+  '“Beside” means directly left, right, above or below, in the same room. Never diagonal, never through a wall or a door. Standing and sitting both count, but nobody is beside the seat they are on.',
   '“By a window” means on a cell that has one.',
   '“The column just left of Ines’s” is one column further left than Ines, in any row.',
   '“Alone” means nobody and nothing else from the cast is in the room. A coffee pot counts too. The open space and the hallway are rooms as well.',

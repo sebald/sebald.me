@@ -24,6 +24,7 @@ Statements get these words from `src/lib/phrases.ts`, and a test there checks th
 
 - **“The” or “a” for furniture:** “the” when the board has one of it, “a” when it has more.
 - **“Beside” is the one word for people, furniture and things.** On today’s boards a statement can only use it for furniture: two of the cast directly beside each other would share a row or a column, and each holds only one.
+- **“Beside” is about the place, not about standing or sitting.** Someone on a seat directly next to the fridge was beside the fridge. Beside an office chair means beside that chair, not on it. Someone sitting on one office chair is beside an office chair only if another one is directly next to them.
 - **No plain “chair”** in a statement on a board that has office chairs too, since an office chair is also a chair.
 - **“By” is only for windows,** “beside” for everything else. Mixing them makes two rules look like one.
 
