@@ -189,7 +189,12 @@ export { Screen, type ScreenProps } from './components/screen/screen';
 export { Stage, type StageProps, TALL_BAR } from './components/stage/stage';
 export { useScale } from './components/stage/use-scale';
 export { Confirm, type ConfirmProps } from './components/confirm/confirm';
-export { Dialog, type DialogProps } from './components/dialog/dialog';
+export {
+  Dialog,
+  type DialogProps,
+  TabsDialog,
+  type TabsDialogProps,
+} from './components/dialog/dialog';
 export {
   Actions,
   Content,
