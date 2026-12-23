@@ -1419,6 +1419,22 @@ const Play = ({
           onClick={hint}
         />
       </ActionBarGroup>
+      {tall && (
+        <ActionBarGroup>
+          <ActionBarButton
+            icon="list"
+            label="Statements"
+            // How many there are, beside the icon: a phone never shows them
+            // all, and a line that says so takes the room of a statement
+            data-count={statementCount}
+            aria-label={`Statements, ${statementCount} in all`}
+            className="after:absolute after:top-[calc(50%-1.25rem)] after:left-[calc(50%+0.9rem)] after:text-[0.8em] after:leading-5 after:content-[attr(data-count)]"
+            aria-keyshortcuts="S"
+            disabled={statementCount === 0}
+            onClick={() => setOverlay('statements')}
+          />
+        </ActionBarGroup>
+      )}
       <ActionBarGroup>
         <ActionBarMenu
           label="More"
@@ -1429,17 +1445,6 @@ const Play = ({
             else setOverlay(now => (now === 'more' ? null : now));
           }}
         >
-          {tall && (
-            <>
-              <MenuItem
-                disabled={statementCount === 0}
-                onClick={() => setOverlay('statements')}
-              >
-                {`All statements (${statementCount})`}
-              </MenuItem>
-              <MenuDivider />
-            </>
-          )}
           <MenuSwitch checked={allNames} onCheckedChange={setShowNames}>
             Names on the board
           </MenuSwitch>
