@@ -1,11 +1,14 @@
 'use client';
 
+import { useRef } from 'react';
+
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { FaceTile, shortName } from './cast';
 import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
 import { pointAt } from './floating-ghost';
 import { CrossFace } from './marks';
+import { useFaceTile } from './sprite';
 import { cn } from './styles.utils';
 
 interface CastRowProps {
@@ -40,9 +43,9 @@ interface CastRowProps {
  */
 const SLOT = 'relative flex w-min min-w-(--slot) flex-col items-center';
 
-/** A face's width, on a phone 42 CSS pixels at 360 and 46 from 393 on, and its slot's least */
+/** A face's width, on a phone 42 CSS pixels at 360 and 46 from 393 on (on the wide stage `useFaceTile`), and its slot's least */
 const TILE =
-  '[--slot:calc(var(--px)*22)] [--tile:calc(var(--px)*21)] [--line:max(2px,calc(var(--px)*0.5))] tall:[--slot:min(2.75rem,100vw-20rem)] tall:[--tile:min(2.875rem,11.7vw)]';
+  '[--slot:calc(var(--tile)+var(--px))] [--line:max(2px,calc(var(--px)*0.5))] tall:[--slot:min(2.75rem,100vw-20rem)] tall:[--tile:min(2.875rem,11.7vw)]';
 
 /** A tile a little wider than its slot takes no room from the names */
 const IN_SLOT = 'relative mx-[calc((var(--slot)-var(--tile))/2)]';
@@ -80,10 +83,14 @@ export const CastRow = ({
   onCross,
   onLook,
 }: CastRowProps) => {
+  const row = useRef<HTMLDivElement>(null);
+  const tile = useFaceTile(row, incident.cast.length + 1);
   return (
     <div
+      ref={row}
       role="group"
       aria-label="Cast"
+      style={tile}
       className={cn(
         'flex items-start justify-between self-stretch tall:-mx-[calc(var(--px)*6)]',
         TILE,

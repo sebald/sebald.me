@@ -975,6 +975,34 @@ test.describe('the board', () => {
     ).toBeVisible();
   });
 
+  test('a low window shows all eight statements, the spacing gives way', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone never shows them all');
+    const index = incidents.findIndex(({ clues }) => clues.length === 8);
+    const { id, clues } = incidents[index]!;
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, ...solvedBefore(index), save =>
+        startIncident(save, id),
+      ),
+    );
+    const actions = (await action(page, 'Hint').boundingBox())!;
+    for (const { text } of clues) {
+      const line = statementLines(page).getByRole('button', {
+        name: text,
+        exact: true,
+      });
+      await expect(line).toBeVisible();
+      const { y, height } = (await line.boundingBox())!;
+      expect(y + height).toBeLessThanOrEqual(actions.y);
+    }
+    await expect(
+      screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
+    ).toHaveCount(0);
+  });
+
   test('no name on the board breaks a word or leaves its cell', async ({
     page,
   }) => {

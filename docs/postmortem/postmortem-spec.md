@@ -463,6 +463,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 - Statements carry no faces: the names are underlined, and a comma or full stop never leaves its name.
 - The order holds while a pointer is on the list, so a press never lands on another statement, and a statement with the keyboard’s focus keeps it when it moves.
 - The full list of statements is one tap away (a window over the board on a phone, a column beside it on a wide screen).
+- On a wide screen the faces, the statements and the actions stand well apart, and a thin line separates the actions from the keys under them. Where the window is too low for that, the spacing shrinks before a statement is left out.
 
 ### Undo and reset
 
@@ -813,7 +814,7 @@ Each incident is briefed by hand before the generator runs: the floor plan templ
 | INC-010 The Roadmap Heist        | Meeting room, design studio, open space, Boss office, kitchen            | The Q3 roadmap              | Theo    | “I didn’t steal it. I redesigned it. It’s on a mood board.” |
 | INC-011 Out of Office            | Open space, IT corner, kitchen, Boss office, reception                   | Piet (holiday cancelled)    | Uwe     | “The security training was due today. It’s mandatory.”      |
 
-Culprits are spread across the cast, and every role is guilty at least once; Bo, Lena, Ines and Kim stay suspects for now and get their turn in later incidents.
+Culprits are spread across the cast, and every role is guilty at least once. Anyone can be the culprit, and having been one before rules nobody out.
 
 ### Incident casts
 
