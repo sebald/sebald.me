@@ -100,7 +100,6 @@ const Queue = ({
       // At its end the wheel stays in the list, the page never moves under it
       className="overscroll-contain"
       columns={['Incident', tall ? 'SEV' : 'Severity']}
-      position
       initial={next}
     >
       {incidents.map(incident => {
@@ -131,11 +130,14 @@ const Queue = ({
           </PickerItem>
         );
       })}
-      <PickerGroup pinned="bottom">
-        <PickerItem id="back" variant="back" onSelect={onBack}>
-          Back
-        </PickerItem>
-      </PickerGroup>
+      {/* Upright the bar of controls has Back, and the list its room */}
+      {!tall && (
+        <PickerGroup pinned="bottom">
+          <PickerItem id="back" variant="back" onSelect={onBack}>
+            Back
+          </PickerItem>
+        </PickerGroup>
+      )}
     </Picker>
   );
 };

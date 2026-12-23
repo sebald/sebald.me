@@ -124,7 +124,7 @@ test.describe('the incident list', () => {
       .toEqual([true, true, true]);
   });
 
-  test('says which incident of how many, and brings each into view with its whole description', async ({
+  test('brings each incident into view with its whole description', async ({
     page,
   }, { project }) => {
     await openWith(
@@ -146,9 +146,6 @@ test.describe('the incident list', () => {
     await page.keyboard.press('ArrowUp');
     for (let at = 0; at < count; at++) {
       const line = lines.nth(at);
-      await expect(
-        list.getByText(`${at + 1} of ${count}`, { exact: true }),
-      ).toBeVisible();
       await expect(line).toBeFocused();
       await expect(line).toBeInViewport({ ratio: 0.99 });
       const id = (await line.textContent())!.slice(0, 7);
@@ -183,9 +180,33 @@ test.describe('the incident list', () => {
     await expect(lines.nth(upTo)).toBeInViewport({ ratio: 0.99 });
     await expect(lines.nth(upTo - 1)).toBeInViewport({ ratio: 0.99 });
     await expect(lines.first()).not.toBeInViewport();
-    await expect(
-      list.getByRole('listitem').getByRole('button', { name: 'Back' }),
-    ).toBeInViewport({ ratio: 0.99 });
+    const back = list.getByRole('listitem').getByRole('button', {
+      name: 'Back',
+    });
+    if (project.name === 'phone') await expect(back).toHaveCount(0);
+    else await expect(back).toBeInViewport({ ratio: 0.99 });
+  });
+
+  test('goes back by the keys alone, on a phone from the bar', async ({
+    page,
+  }, { project }) => {
+    await openWith(page, saveWith(dayOneResolved));
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    await expect(list).toBeVisible();
+    const back = list.getByRole('button', { name: 'Back' }).last();
+    if (project.name === 'phone')
+      await expect(list.getByRole('button', { name: 'Back' })).toHaveCount(1);
+    await expect(async () => {
+      await page.keyboard.press('Tab');
+      await expect(back).toBeFocused({ timeout: 50 });
+    }).toPass();
+    await page.keyboard.press('Enter');
+    await expect(screen(page, 'Title')).toBeVisible();
+    await choose(page, 'Incidents');
+    await expect(list).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(screen(page, 'Title')).toBeVisible();
   });
 
   test('the mouse wheel moves the list, never the page', async ({ page }, {

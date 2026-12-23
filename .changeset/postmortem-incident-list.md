@@ -2,4 +2,4 @@
 '@sebald/postmortem': patch
 ---
 
-The incident list says which incident of how many the cursor is on, and on a phone an incident's description is no longer cut off
+The incident list opens on the next incident, and on a phone it shows more incidents and each one's whole description
