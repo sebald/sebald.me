@@ -1,5 +1,5 @@
 import { usePixels } from '@sebald/blip-ui';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { artFor } from '../assets/art';
 import { POSE_CELL, REVEAL, SCENE } from '../assets/manifest';
@@ -34,6 +34,7 @@ interface RevealProps {
   /** Laid over the picture, placed by itself */
   children?: ReactNode;
   className?: string;
+  style?: CSSProperties;
 }
 
 /**
@@ -49,6 +50,7 @@ export const Reveal = ({
   zoom = 1,
   children,
   className,
+  style,
 }: RevealProps) => {
   const { scale } = usePixels();
   const dpr = useDevicePixelRatio();
@@ -70,6 +72,7 @@ export const Reveal = ({
       data-slot="reveal"
       className={cn('relative overflow-hidden', className)}
       style={{
+        ...style,
         ...artUnit(`${art}px`),
         ...picture,
         height: artPx(rows),

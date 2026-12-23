@@ -8,7 +8,6 @@ import {
   Picker,
   PickerGroup,
   PickerItem,
-  Screen,
   ScreenTitle,
   Text,
   Title,
@@ -23,7 +22,7 @@ import type { Incident } from '../lib/incident';
 import { Face, lineStart } from './cast';
 import { Controls } from './controls';
 import { SEVERITY_LABELS } from './incidents';
-import { Stage } from './stage';
+import { Page, Stage } from './stage';
 
 interface BriefingProps {
   incident: Incident;
@@ -52,14 +51,14 @@ export const Briefing = ({
   const target = incident.cast.find(member => member.id === incident.target);
 
   return (
-    <Stage name="Briefing">
-      <Screen>
+    <Stage name="Briefing" wholeWindow>
+      <Page>
         <ScreenTitle
           blurb={`${incident.id}, ${SEVERITY_LABELS[incident.severity]}`}
         >
           {incident.title}
         </ScreenTitle>
-        <Window>
+        <Window className="not-tall:max-w-[calc(var(--px)*304)]">
           <Title>Briefing</Title>
           <Content>
             <p className="m-0">
@@ -130,7 +129,7 @@ export const Briefing = ({
             touch="Tap a line"
           />
         </Window>
-      </Screen>
+      </Page>
       <Controls escape={{ kind: 'back', onPress: onBack }} />
       {asking && (
         <Confirm
