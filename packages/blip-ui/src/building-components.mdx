@@ -332,7 +332,8 @@ game: what it does, not how.
 
 `foundations/uniformity.test.ts` fails on spacing written as a number
 instead of a role (`foundations/spacing.mdx`), a text
-size outside the scale, an opacity of its own instead of `bui-disabled`,
+size outside the scale (the one exception, `size="large"` of a title screen's
+`Window` and `Text`, is in `foundations/text-size.ts`), an opacity of its own instead of `bui-disabled`,
 a component root without its `data-slot`, and motion that breaks the rule
 above: a transition without named properties, the kit's curve, or a
 duration of 300 ms or under, or keyframes that don't step.

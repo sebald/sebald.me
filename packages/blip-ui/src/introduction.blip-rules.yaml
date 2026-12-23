@@ -30,7 +30,7 @@ rules:
     fix: |
       <div className="bg-bui-primary" />
   - id: F-TEXT-1
-    text: Size text at 0.75em, 0.85em, 1em or 2em.
+    text: Size text at 0.75em, 0.85em, 1em or 2em (a title screen's menu and call take size="large", C-WINDOW-14, never a size written by hand).
     web: contradicts
     severity: warning
     check: text-size-scale
