@@ -54,7 +54,7 @@ describe('pressCell', () => {
     assert.deepEqual(press(at(2, 3), it_), {
       kind: 'act',
       action: place(it_, at(2, 3)),
-      select: intern,
+      select: laptop,
     });
   });
 
@@ -220,9 +220,9 @@ describe('pressCell', () => {
 
 describe('nextUnplaced', () => {
   it('follows the cast order from the given person', () => {
-    assert.equal(nextUnplaced(incident, emptyBoard(), null), it_);
-    assert.equal(nextUnplaced(incident, emptyBoard(), jo), laptop);
-    assert.equal(nextUnplaced(incident, emptyBoard(), laptop), it_);
+    assert.equal(nextUnplaced(incident, emptyBoard(), null), jo);
+    assert.equal(nextUnplaced(incident, emptyBoard(), it_), laptop);
+    assert.equal(nextUnplaced(incident, emptyBoard(), laptop), jo);
   });
 });
 
@@ -287,7 +287,7 @@ describe('cellLabel', () => {
       { kind: 'mark', member: intern, position: at(3, 4) },
     );
     assert.match(cellLabel(incident, state, at(3, 3)), /, marked empty$/);
-    assert.match(cellLabel(incident, state, at(3, 4)), /, maybe Finn, Jo$/);
+    assert.match(cellLabel(incident, state, at(3, 4)), /, maybe Jo, Finn$/);
   });
 });
 

@@ -44,9 +44,9 @@
     "entrance": [4, 3]
   },
   "cast": [
-    { "id": "it", "character": "it" },
-    { "id": "intern", "character": "intern" },
     { "id": "jo", "character": "pm-jo" },
+    { "id": "intern", "character": "intern" },
+    { "id": "it", "character": "it" },
     { "id": "laptop", "character": "laptop" }
   ],
   "target": "laptop",

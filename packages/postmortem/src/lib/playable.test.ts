@@ -42,6 +42,8 @@ const example = (
 ): Incident => {
   const result = parseIncident({
     ...structuredClone(inc005),
+    // In the guide's order: which of two equal steps comes first follows the cast
+    cast: Object.keys(SOLUTION).map(id => inc005.cast.find(m => m.id === id)),
     severity,
     solution,
     clues: clues.map(clue => ({ text: '.', ...clue })),

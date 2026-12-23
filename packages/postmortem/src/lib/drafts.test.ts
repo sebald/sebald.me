@@ -50,6 +50,15 @@ describe('the drafts', () => {
       assert.deepEqual(playability(parsed.incident).faults, []);
     });
 
+    it(`${file.id} has its statements in the order of the cast`, () => {
+      const order = file.cast.map(({ id }) => id);
+      const said = file.clues.map(({ subject }) => order.indexOf(subject));
+      assert.deepEqual(
+        said,
+        said.toSorted((a, b) => a - b),
+      );
+    });
+
     it(`${file.id} still matches its template`, () => {
       const template = templates.find(({ id }) => id === file.id)!;
       const { crimeRoom, tails: _tails, ...brief } = template;

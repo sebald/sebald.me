@@ -83,8 +83,8 @@
   },
   "cast": [
     {
-      "id": "leni",
-      "character": "leni"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
       "id": "nadia",
@@ -95,12 +95,12 @@
       "character": "dev-bo"
     },
     {
-      "id": "jo",
-      "character": "pm-jo"
-    },
-    {
       "id": "boss",
       "character": "boss"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
     },
     {
       "id": "yoghurt",

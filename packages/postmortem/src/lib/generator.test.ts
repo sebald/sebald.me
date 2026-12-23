@@ -68,7 +68,7 @@ describe('generate', () => {
   it('says nothing a player cannot use or would misread', () => {
     // Office chairs and plain chairs on one floor plan
     const twoKinds = inc005 as unknown as TemplateFile;
-    for (const seed of [149, 154, 169]) {
+    for (const seed of [6, 14, 16]) {
       const result = generate(twoKinds, {
         seed,
         template: 'inc-005',

@@ -116,9 +116,23 @@
       "text": "Sam was beside the coffee machine, blaming the cache."
     },
     {
+      "subject": "sam",
+      "type": "roomCount",
+      "room": "P",
+      "count": 0,
+      "text": "None of the cast was in the phone booth."
+    },
+    {
       "subject": "lena",
       "type": "byWindow",
       "text": "Lena was by a window, labelling the labels."
+    },
+    {
+      "subject": "lena",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Lena was in the top row."
     },
     {
       "subject": "theo",
@@ -138,20 +152,6 @@
       "type": "notInRoom",
       "room": "O",
       "text": "Production was not in the open space."
-    },
-    {
-      "subject": "lena",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 1,
-      "text": "Lena was in the top row."
-    },
-    {
-      "subject": "sam",
-      "type": "roomCount",
-      "room": "P",
-      "count": 0,
-      "text": "None of the cast was in the phone booth."
     }
   ],
   "solution": {

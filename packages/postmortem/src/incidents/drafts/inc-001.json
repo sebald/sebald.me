@@ -83,8 +83,8 @@
   },
   "cast": [
     {
-      "id": "leni",
-      "character": "leni"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
       "id": "nadia",
@@ -95,12 +95,12 @@
       "character": "dev-bo"
     },
     {
-      "id": "jo",
-      "character": "pm-jo"
-    },
-    {
       "id": "boss",
       "character": "boss"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
     },
     {
       "id": "yoghurt",
@@ -112,11 +112,10 @@
   "culprit": "leni",
   "clues": [
     {
-      "subject": "leni",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 2,
-      "text": "Leni was in the second row, wagging politely."
+      "subject": "jo",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Jo was beside an office chair, booking a follow-up."
     },
     {
       "subject": "nadia",
@@ -131,10 +130,11 @@
       "text": "Bo was beside the printer, a biscuit in each hand."
     },
     {
-      "subject": "jo",
-      "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Jo was beside an office chair, booking a follow-up."
+      "subject": "bo",
+      "type": "roomCount",
+      "room": "M",
+      "count": 0,
+      "text": "None of the cast was in the meeting room."
     },
     {
       "subject": "boss",
@@ -143,16 +143,16 @@
       "text": "Walter was beside the server rack, full of ideas."
     },
     {
+      "subject": "leni",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 2,
+      "text": "Leni was in the second row, wagging politely."
+    },
+    {
       "subject": "yoghurt",
       "type": "byWindow",
       "text": "Nadia’s yoghurt was by a window, strawberry, probably."
-    },
-    {
-      "subject": "bo",
-      "type": "roomCount",
-      "room": "M",
-      "count": 0,
-      "text": "None of the cast was in the meeting room."
     }
   ],
   "solution": {

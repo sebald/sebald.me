@@ -87,12 +87,12 @@
       "character": "designer-kim"
     },
     {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
       "id": "boss",
       "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
     },
     {
       "id": "coach",
