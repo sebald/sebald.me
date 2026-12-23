@@ -17,6 +17,10 @@ import { iconButton } from './icon-button.styles';
 // leaves a demo: it stays with the control
 const keep = (event: PointerEvent) => event.stopPropagation();
 
+// Enter and Space press the focused button (`focusTakes`): after a click they
+// are still the menu's
+const takeNoFocus = (event: MouseEvent) => event.preventDefault();
+
 export interface IconButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'aria-label' | 'slot'
@@ -70,6 +74,7 @@ export const IconButton = ({
       slot={slot}
       className={iconButton.root({ layout, className })}
       onPointerDown={keep}
+      onMouseDown={takeNoFocus}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
         event.stopPropagation();
         onClick?.(event);
