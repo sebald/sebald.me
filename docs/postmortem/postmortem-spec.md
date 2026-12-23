@@ -505,15 +505,15 @@ A hint is one picture. The board goes dark but for the cells the step needs, and
 - where the X goes; when a cell is ruled out for one person only, their small face stands beside it
 - the statements the step uses, lit and first in the list
 
-“Got it” (Esc) closes the hint. A step that rules cells out for everyone also has “Add the X”; what it wrote blinks once, and one Undo takes it back. A step that finds someone’s only cell has nothing more: “Uwe is still missing. This is the only free cell beside the coffee machine.”, and the player places them. H opens a hint and closes it, but never does the step.
+“I’ll do it myself” (Esc) closes a hint that shows a step: nobody should think the ghost has done it. A step that rules cells out for everyone also has “Add the X”; what it wrote blinks once, and one Undo takes it back. A step that finds someone’s only cell has nothing more: “Uwe is still missing. This is the only free cell beside the coffee machine.”, and the player places them. H opens a hint and closes it, but never does the step.
 
-A step that first needs **a fact about one person** comes in two pictures, never more. The first has the fact: “Walter was in the column just right of Nadia’s. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left, so Piet wasn’t.”, with a line round what would end up empty. “What then?” (H) goes on to the X or the only cell it leads to. Two facts at once share the first picture. Beside a “what if”, the other fact only lights its statement. Where the fact itself leaves one cell, there is no second picture.
+A step that first needs **a fact about one person** comes in two pictures, never more. The first has the fact: “Walter was in the column just right of Nadia’s. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left, so Piet wasn’t.”, with a yellow line round what would end up empty and a thin, pale dashed one round everyone the picture only assumes, so nobody takes them for placed. “What then?” (H) goes on to the X or the only cell it leads to, “Got it” (Esc) closes it. Two facts at once share the first picture. Beside a “what if”, the other fact only lights its statement. Where the fact itself leaves one cell, there is no second picture.
 
 If the board holds a wrong placement, the next hint says so first (“This doesn’t fit yet. Kim was beside a desk.”), with a red frame on whoever the statement is about, before any new deduction. Then there is only “Got it”: the ghost never moves a person back.
 
 Hint details:
 
-- The ghost and its bubble never cover a cell the hint draws on. The bubble may lie over the dark part of the board. On a phone the list of statements moves down by what the bubble covers, so those the step uses stay readable.
+- The ghost and its bubble never cover a cell the hint draws on, and as little as they can of the other lit cells, which are the reason, and of the faces. The bubble may lie over the dark part of the board or beside it. In a “what if” the ghost points at the cell of the one who would be there. On a phone the list of statements moves down by what the bubble covers, so those the step uses stay readable.
 - The cursor’s yellow corners are hidden while a hint is open, until the player moves on by keys.
 - A screen reader hears the sentence and the names of the cells it points at.
 - Hints read the player’s X marks and the people placed.

@@ -266,6 +266,48 @@ export const FloorMark = ({
   );
 };
 
+/** In half stage pixels, so four dashes and three gaps come out even on both sides */
+const DASHES = { width: 2 * CELL, height: 2 * CELL_HEIGHT, gap: 8, thick: 2 };
+
+/** A dash with ink around it, inside the cell: the lit floors are as pale as the dash */
+const dash = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): readonly Block[] => [
+  [x - 1, y - 1, width + 2, height + 2, INK],
+  [x, y, width, height, PAPER],
+];
+
+const ASSUMED_FRAME = (() => {
+  const { width, height, gap, thick } = DASHES;
+  const across = (width - 3 * gap) / 4;
+  const down = (height - 3 * gap) / 4;
+  const blocks = [0, 1, 2, 3].flatMap(i => [
+    ...[0, height - thick].flatMap(y =>
+      dash(i * (across + gap), y, across, thick),
+    ),
+    ...[0, width - thick].flatMap(x => dash(x, i * (down + gap), thick, down)),
+  ]);
+  // All the ink first, or a corner's would lie on the dash beside it
+  return pixels(
+    width,
+    blocks.toSorted((a, b) => Number(b[4] === INK) - Number(a[4] === INK)),
+    height,
+  );
+})();
+
+/** Around someone a “what if” only assumes: nobody has placed them */
+export const AssumedFrame = () => (
+  <span
+    aria-hidden
+    data-slot="assumed"
+    className="absolute inset-0 z-11"
+    style={ASSUMED_FRAME}
+  />
+);
+
 /** Light on the floor a statement names: softer than the tape, which is for the cursor and hints */
 export const FloorLight = ({ depth }: { depth: MarkerHeight }) => (
   <span
