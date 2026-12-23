@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { isResult, MEASURES, timedOut } from './aggregate.mjs';
-import { codeCheck, judgeCheck } from './bounds.mjs';
-import { against, BASELINE } from './compare.mjs';
+import { codeCheck, judgeCheck, secondCodeCheck } from './bounds.mjs';
+import { against, BASELINE, contrast } from './compare.mjs';
 import { unlogged } from './scoring.mjs';
 
 export const RULE = {
@@ -355,8 +355,14 @@ export const LADDER_RULE = {
   judgeCheck: 'bound',
   /** sha256 (12) of `ladder-statements.json`, the statements' tags */
   statements: 'e06c29c70d1b',
-  /** The owner's answers the checks read, in `labels/ladder/` */
-  answers: { code: 'code-check', settle: 'settle' },
+  /**
+   * What the checks read, in `labels/ladder/`: the second reading of every
+   * judge pass and of code's verdicts in the cells the code check reads
+   * (`second`), and the owner's answers where it disagrees (`settle`)
+   */
+  answers: { second: 'second', settle: 'settle' },
+  /** Code's verdicts are read a second time, not sampled (`secondCodeCheck`) */
+  codeCheck: 'second',
   /**
    * `docsHash` of what each setup's agent reads of the docs (README and
    * `docs/`), applied to `tarball`
@@ -495,16 +501,17 @@ export const fourArmVerdict = (
  * each of `pairs` on `measure`, Holm across them at `alpha`. The pairs are
  * taken in the order of their `p` (the share of bootstrap draws with no lead
  * for `baseline`); the i-th (from 0) is shown when its interval at
- * 1 - alpha / (pairs - i) has its lower end above 0 and both checks
- * (`lib/bounds.mjs`), computed at that level, stand. The first that isn't
- * shown, or whose check fails, stops the family: it and every later pair are
- * not shown. Every pair's 95% interval is reported beside it. Nothing is read
- * while a run is missing or unjudged in any of the five setups
+ * 1 - alpha / (pairs - i) has its lower end above 0; the first that doesn't
+ * stops the family. Holm reads the intervals alone. Each pair it shows is then
+ * checked by itself at its level (`secondCodeCheck`, `judgeCheck`): one whose
+ * check fails is not read, and the others keep their result, so a check can
+ * only take results away. Every pair's 95% interval is reported beside it.
+ * Nothing is read while a run is missing or unjudged in any of the five setups
  */
 export const ladderVerdict = (
   runs,
   {
-    answers = { code: null, settle: null },
+    answers = { second: null, settle: null },
     rule = LADDER_RULE,
     measure = MEASURES.find(m => m.id === rule.measure),
     draws,
@@ -558,35 +565,42 @@ export const ladderVerdict = (
       return;
     }
     const one = at(pair, level);
-    if (one.outcome !== 'win') {
-      stopped = pair;
-      pairs[pair] = { ...one, level };
-      return;
-    }
+    if (one.outcome !== 'win') stopped = pair;
+    pairs[pair] = { ...one, level };
+  });
+  const read = answers.second;
+  const settled = answers.settle;
+  for (const pair of order) {
+    if (pairs[pair].outcome !== 'win') continue;
     const comparison = {
       measure,
       config: rule.baseline,
       baseline: pair,
-      level,
+      level: pairs[pair].level,
       minDiff: 0,
       draws,
       samples,
     };
-    const code = codeCheck(mine, answers.code, comparison);
-    const judge = judgeCheck(mine, answers.settle, comparison);
+    const code = secondCodeCheck(
+      mine,
+      read && settled ? { read, settled } : null,
+      comparison,
+    );
+    const judge = read
+      ? judgeCheck(mine, settled, comparison, read)
+      : { stands: false, why: 'the second reading is not done' };
     const why = [code, judge]
       .map(
         (c, k) =>
           c.why &&
-          `the ${k ? 'judge' : 'code'} check fails at ${100 * level}%: ${c.why}`,
+          `the ${k ? 'judge' : 'code'} check fails at ${100 * pairs[pair].level}%: ${c.why}`,
       )
       .filter(Boolean)
       .join('; ');
-    if (why) stopped = pair;
     pairs[pair] = why
-      ? { outcome: 'not read', why, result: one.result, code, judge, level }
-      : { ...one, code, judge, level };
-  });
+      ? { ...pairs[pair], outcome: 'not read', why, code, judge }
+      : { ...pairs[pair], code, judge };
+  }
   return { outcome: 'read', order, pairs, reported };
 };
 
@@ -629,8 +643,10 @@ const kitShareOf = (id, keep) => {
  * Ladder's reported reads, never decided, each `baseline` against a pair at
  * 95%: the statement share over the statements tagged `does`, `avoids` and
  * `both` (`ladder-statements.json`), the decision's measure on the runs that
- * use the kit only, and `no-rules` without the statements that cite a rule
- * the docs pages cover only partly or not at all
+ * use the kit only, the same without the runs that left their folder,
+ * `no-rules` without the statements that cite a rule the docs pages cover
+ * only partly or not at all (and without those resting on such rules alone),
+ * and the 2×2 of docs pages and rules: both main effects and the interaction
  */
 export const ladderReported = (
   runs,
@@ -670,11 +686,59 @@ export const ladderReported = (
       ),
     ]),
   );
+  // `no-rules` without the statements citing a weakly covered rule (70), and
+  // without those resting on such rules alone (15)
   const withoutWeak = read(
     kitShareOf('statements-covered', s => !statements.get(s.key)?.weakRules),
     'no-rules',
   );
-  return { byTag, kitUsers, withoutWeak };
+  const withoutWeakOnly = read(
+    kitShareOf(
+      'statements-not-weak-only',
+      s => !statements.get(s.key)?.weakOnly,
+    ),
+    'no-rules',
+  );
+  // The decision once more without the runs that left their folder: `.base`
+  // holds the full docs, which matters most for `types-only`
+  const leaves = MEASURES.find(m => m.id === 'leavesRun');
+  const stayed = mine.filter(r => !(leaves.of(r) && leaves.value(r)));
+  const withoutLeavers = Object.fromEntries(
+    rule.pairs.map(pair => [pair, read(decision, pair, stayed)]),
+  );
+  // The 2×2 of the docs pages and the rules: `pages` both, `no-rules` the
+  // pages, `rules-only` the rules, `types-only` neither
+  const twoByTwo = weights =>
+    contrast(mine, decision, weights, { level: 0.95 });
+  const effects = {
+    rules: twoByTwo({
+      pages: 0.5,
+      'rules-only': 0.5,
+      'no-rules': -0.5,
+      'types-only': -0.5,
+    }),
+    docsPages: twoByTwo({
+      pages: 0.5,
+      'no-rules': 0.5,
+      'rules-only': -0.5,
+      'types-only': -0.5,
+    }),
+    interaction: twoByTwo({
+      pages: 1,
+      'types-only': 1,
+      'no-rules': -1,
+      'rules-only': -1,
+    }),
+  };
+  return {
+    byTag,
+    kitUsers,
+    withoutWeak,
+    withoutWeakOnly,
+    withoutLeavers,
+    left: mine.length - stayed.length,
+    effects,
+  };
 };
 
 /** Every committed rule, one per label */

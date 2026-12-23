@@ -61,16 +61,18 @@ the CLI, naming only the docs that setup has (`readmeFor`, `lib/docs-setup.mjs`)
   four at 5% (`ladderVerdict`). Each pair's difference `pages` minus the other is bootstrapped over tasks,
   then runs (`against()`, 10,000 samples, seed 1). The pairs are taken in the order of their bootstrap p, the
   share of draws with no lead for `pages`. The first is read at 98.75%, the next at 98.33%, then 97.5%, then
-  95%. A pair is shown when its interval's lower end is above 0 and both hand checks stand at that level. The
-  first pair not shown, or not read after a check, stops the rest. No minimum lead; a shown lead under 3 pp
-  is called small.
+  95%. Holm reads the intervals alone: a pair passes when its interval's lower end is above 0, and the first
+  that doesn't stops the rest. Each pair Holm passes is then checked by itself at its level; one whose check
+  fails is not read, and the others keep their result, so a check can only take results away. No minimum
+  lead; a shown lead under 3 pp is called small.
 - **Nothing is read** while a run of any of the five setups is missing or unjudged, or when the rubrics,
   tickets, scorer or statement tags changed since this rule (each by hash).
 - **Reported, never decided,** each at 95%: every pair's interval; the statement share over the statements
   tagged `does`, `avoids` and `both` (`ladder-statements.json`); the decision read on the runs that use the
-  kit only; `no-rules` without the 70 statements that cite a rule the docs pages cover only partly or not at
-  all; the 2×2 main effects and their interaction; kit share, the feature and `validate`; cost and time per
-  run. The largest lead is named as an estimate with its interval, never as decided.
+  kit only (a part counts when the run's lines add it or sit inside it); the decision without the runs that
+  left their folder; `no-rules` without the 70 statements that cite a rule the docs pages cover only partly
+  or not at all, and without the 15 that rest on such rules alone; the 2×2 main effects of docs pages and
+  rules and their interaction (`contrast()`); kit share, the feature and `validate`; cost and time per run. The largest lead is named as an estimate with its interval, never as decided.
 
 **The odds** (simulated on four-arm-5-6's runs resampled per task, each task's drop spread by τ = 5 pp, 200
 rounds of 500 bootstrap samples, about ±3 pp of noise; Holm across four):
@@ -84,8 +86,26 @@ rounds of 500 bootstrap samples, about ±3 pp of noise; Holm across four):
 | Only rules matter: rules 6, pages 0 | 84%        | 0%           | 78%          | 0%              |
 | Nothing                             | 0%         | 0%           | 0%           | 0%              |
 
-Each pair reaches 80% at about 5–6 pp. The interaction is shown in at most 3% of rounds, so it is reported
-only.
+Each pair reaches 80% at about 5–6 pp on its interval. The interaction is shown in at most 3% of rounds, so it
+is reported only.
+
+**With both checks** (one pair, four-arm-5-6's `full` runs resampled per task as both setups, one of them
+dropped by the given amount, the second reader agreeing with every verdict; 24 rounds each, so about ±10 pp
+of noise):
+
+| Drop | Level  | Interval shown | Shown after both checks | Median lowest tipping rate |
+| ---- | ------ | -------------- | ----------------------- | -------------------------- |
+| 0 pp | 98.33% | 0 of 24        | 0                       | –                          |
+| 3 pp | 98.33% | 5              | 3                       | 0.9%                       |
+| 4 pp | 98.33% | 15             | 10                      | 1.2%                       |
+| 5 pp | 98.33% | 21             | 19                      | 2.2%                       |
+| 7 pp | 98.33% | 21             | 20                      | 3.2%                       |
+| 5 pp | 98.75% | 18             | 16                      | 2.4%                       |
+| 7 pp | 98.75% | 23             | 23                      | 3.3%                       |
+
+The checks cost little from 5 pp; under that, the pair's own code fails (about 50 per setup, a bound near 6%
+with none wrong) stop some leads the interval shows. With the 36-pick code round planned before, none of
+these leads could have been read (bound 8%).
 
 **What may be said**, fixed now. "Shown" means it passes Holm and its hand checks; a pair not read counts as
 not shown here, and the write-up says which check failed.
@@ -109,13 +129,21 @@ used to overturn it. "Not shown" means the run couldn't tell at this size, never
 As four-arm's (`lib/bounds.mjs`), for every pair the rule reads, with `pages` in `full`'s place and computed at
 the level the pair is read at:
 
-- **Code's verdicts:** the exact one-sided 95% upper bound on code's wrong rate, from a 100-pick code round in
-  `labels/ladder/code-check/` weighted to the cell that tips first, must be below that cell's tipping rate.
-- **The judge:** a second reading of every judge pass (`labels.mjs second`), its disagreements settled blind
-  by the owner in `labels/ladder/settle/`. The upper bound on how much more often the judge passes wrongly in
-  `pages` than in the other setup must be below the tipping rate of `pages`' judge passes.
+- **The second reading** (`labels.mjs second`) reads every judge pass of every run, every code pass in
+  `pages` and every code fail in the four pairs (about 2,200 questions to the second reader, about $26 at
+  four-arm-5-6's rate). The owner settles each disagreement blind in `labels/ladder/settle/`; a verdict the
+  second reader agreed with counts as right.
+- **Code's verdicts** (`secondCodeCheck`): in each of the two cells, code's passes in `pages` and its fails in
+  the pair, the exact one-sided 95% upper bound on code's wrong rate over all its verdicts must be below the
+  cell's tipping rate. With none wrong of about 460 the bound is about 0.7%. No sampled code round: with 36
+  picks the bound could not drop below 8%, while a 5–7 pp lead tips at 2–4%, so no such lead could have been
+  read.
+- **The judge:** the upper bound on how much more often the judge passes wrongly in `pages` than in the other
+  setup must be below the tipping rate of `pages`' judge passes.
+- Either check leaves its pair not read when a verdict it needs wasn't read a second time.
 - **A 40-statement cold round** first, to measure agreement on statements not picked for a disagreement.
-- One round of each, no second. A check whose answers are missing leaves its pair not read.
+- **Known limit:** where code (or the judge) and the second reader are wrong in the same way, nothing catches
+  it. The cold round is the only measure of that.
 
 ## Limits, named in the write-up
 
@@ -129,7 +157,8 @@ the level the pair is read at:
 - **Type comments in `dist`:** about 74k characters, the same in every setup, with no rule text and one rule
   id (`C-STAMP-2`) and a mention of `blip validate` in code comments.
 - **The label's `.base`** holds the full docs. An agent that leaves its folder could read them; that is
-  flagged, not prevented, as in four-arm.
+  flagged, not prevented, as in four-arm. Such runs count as they are, and the decision is reported once more
+  without them.
 - **Docs left as shipped:** three places where the pages contradict each other, the missing motion page, and
   five links into a Storybook that isn't there.
 - **`text-max`** now accepts `LETTER.max` (for write-home), and so also in signpost, which asks for 32.
@@ -144,5 +173,5 @@ machine, an API error before the first edit, the subscription's limit), named in
 
 1. Freeze: this file, `LADDER_RULE` and the code merged into `blip-harness`, tagged `ladder-frozen`.
 2. The 600 runs, five batches, after the owner's yes.
-3. Collect and judge (`collect.mjs --judge`), then the second reading, the cold round, the code round and
-   the settling, then the decision.
+3. Collect and judge (`collect.mjs --judge`), then the second reading, the cold round and the settling, then
+   the decision.

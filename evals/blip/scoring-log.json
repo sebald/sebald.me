@@ -235,5 +235,20 @@
     "runsChanged": [],
     "scoring": "755c38817cb4",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583, second round): code verdicts read a second time for ladder (secondCodeCheck, every cell must stand), the judge check refuses unread passes when given what was read, Holm on the intervals alone with each shown pair checked by itself, upper() and lower() in logs so large counts no longer underflow (small counts unchanged), ladder kit use counts Blip parts the run works inside, new reported reads (2x2 contrast, weak-only, without leavers). None changes a pilot run",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "183de89d2eb4",
+    "validator": "01024b1d647a"
   }
 ]

@@ -514,6 +514,35 @@ const answersIn = (label, folder) => {
 };
 
 /**
+ * `run|id` of every statement a label's second reading read (`labels.mjs
+ * second`), from its files; null while there are none
+ */
+const secondReadIn = (label, folder) => {
+  const files = readJsonFiles(join(HERE, 'labels', label, folder));
+  if (!files.length) return null;
+  return new Set(
+    files.flatMap(({ run, statements }) =>
+      statements.map(s => `${run}|${s.id}`),
+    ),
+  );
+};
+
+/** What a rule's checks read: the owner's answers, ladder's second reading */
+const answersOf = label => {
+  const rule = runRuleFor(label);
+  if (!rule?.answers) return null;
+  return rule.codeCheck === 'second'
+    ? {
+        second: secondReadIn(label, rule.answers.second),
+        settle: answersIn(label, rule.answers.settle),
+      }
+    : {
+        code: answersIn(label, rule.answers.code),
+        settle: answersIn(label, rule.answers.settle),
+      };
+};
+
+/**
  * The hand labels' agreement with the judge that answered this collect
  * (`model`); a label file that doesn't parse leaves the rule not read, not
  * the collect failed
@@ -612,18 +641,7 @@ const main = async () => {
         ? readJsonFiles(join(HERE, 'labels', values.label, 'spot'))
         : [],
       rechecks: readJsonFiles(join(HERE, 'labels', values.label, 'recheck')),
-      fourArm: runRuleFor(values.label)?.answers
-        ? {
-            code: answersIn(
-              values.label,
-              runRuleFor(values.label).answers.code,
-            ),
-            settle: answersIn(
-              values.label,
-              runRuleFor(values.label).answers.settle,
-            ),
-          }
-        : null,
+      fourArm: answersOf(values.label),
     });
     if (judgeClaude) done.results.judge.claudeVersion = judgeClaude;
     const dir = write(done, outRoot, date);

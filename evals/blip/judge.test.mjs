@@ -53,7 +53,6 @@ import {
   pickColdRound,
   mixName,
   FOUR_ARM_CODE_QUOTA,
-  LADDER_CODE_QUOTA,
   pickRound,
   pickSplitSpots,
   pickRun,
@@ -1551,21 +1550,6 @@ describe('the skeptic and spot labels', () => {
       'no-cli-review fail',
     ])
       assert.ok(FOUR_ARM_CODE_QUOTA[cell] >= 15, cell);
-  });
-
-  it("ladder's code quota covers the cells each of its pairs reads", () => {
-    assert.equal(
-      Object.values(LADDER_CODE_QUOTA).reduce((a, b) => a + b, 0),
-      100,
-    );
-    assert.ok(LADDER_CODE_QUOTA['pages pass'] >= 30);
-    for (const pair of [
-      'no-rules',
-      'rules-only',
-      'types-only',
-      'hand-starters',
-    ])
-      assert.ok(LADDER_CODE_QUOTA[`${pair} fail`] >= 13, pair);
   });
 
   it('a cold round: every setup alike, whoever decided, by a hash', () => {

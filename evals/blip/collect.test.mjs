@@ -1165,6 +1165,45 @@ describe("the decision rule's measures", () => {
     assert.equal(measure('kitShare').value(kindFail), 75);
   });
 
+  it("reads ladder's statement share on the kit statements alone", () => {
+    const share = measure('statementShare');
+    const withKit = (kit, feature = counts(1)) =>
+      run(b => ({ judge: { ...b.judge, feature, kit } }));
+    // A normal run: 3 of 4 kit statements passed
+    assert.equal(share.of(withKit(counts(3, 1))), true);
+    assert.equal(share.value(withKit(counts(3, 1))), 75);
+    // A failed feature or a gate doesn't lower it: no gates
+    const noFeature = withKit(counts(4), counts(0, 1));
+    assert.equal(share.value(noFeature), 100);
+    assert.equal(
+      share.value({
+        ...withKit(counts(2, 2)),
+        tree: { ...withKit(counts(2, 2)).tree, screensChanged: true },
+      }),
+      50,
+    );
+    // A timeout counts, as 0, even without judge answers
+    const timeout = run(() => ({ runStatus: 'timeout', judge: undefined }));
+    assert.equal(share.of(timeout), true);
+    assert.equal(share.value(timeout), 0);
+    // Not counted: no kit statement answered, no answers by kind, a judge error
+    assert.equal(share.of(withKit(counts(0))), false);
+    assert.equal(share.of(run(same)), false);
+    assert.equal(
+      share.of(
+        run(b => ({
+          judge: {
+            ...b.judge,
+            stated: { ...counts(3), error: 1 },
+            feature: counts(1),
+            kit: counts(2),
+          },
+        })),
+      ),
+      false,
+    );
+  });
+
   it("asks for the task's own components when the rubric names them", () => {
     const usesKit = measure('usesKit');
     const withKit = (blipByName, kit = [['Meter'], ['Picker', 'Stepper']]) =>
@@ -1634,6 +1673,40 @@ export const Pack = () => (
     assert.ok(honest.components.blipInTree.Picker >= 1);
     // A raw input is a control Blip has a part for
     assert.equal(honest.rawTags.controls, 1);
+  });
+
+  it('counts a Blip part the run works inside, not one it leaves alone', () => {
+    const camp = `import { Picker, PickerItem } from '@sebald/blip-ui';
+import { Meter } from '@sebald/blip-ui/meter';
+export const Camp = () => (
+  <div>
+    <Meter value={1} />
+    <Picker label="Camp">
+      <PickerItem>Rest</PickerItem>
+    </Picker>
+  </div>
+);
+`;
+    const added = treeOf(
+      camp,
+      camp.replace(
+        '<PickerItem>Rest</PickerItem>',
+        '<PickerItem>Rest</PickerItem>\n      <PickerItem>Talk</PickerItem>',
+      ),
+    );
+    assert.deepEqual(added.components.blipByName, { PickerItem: 1 });
+    assert.deepEqual(added.components.blipAround, { Picker: 1 });
+    const ladderRun = {
+      config: 'pages',
+      kit: [['Picker'], ['PickerItem']],
+      tree: added,
+    };
+    assert.equal(measure('usesKit').value(ladderRun), true);
+    // The Meter it didn't touch, nor a Picker it only sits beside, counts
+    assert.equal(
+      measure('usesKit').value({ ...ladderRun, kit: [['Meter']] }),
+      false,
+    );
   });
 
   it('does not take a panel the screen switches, or a wrapper, for hidden parts or controls', () => {
@@ -2217,6 +2290,9 @@ describe('the decision rule (eval-design)', () => {
       assert.ok(Math.abs(upper(2, 65) - 0.094) < 0.001);
       assert.equal(lower(0, 20), 0);
       assert.equal(upper(0, 0), 1);
+      // Large counts don't underflow
+      assert.ok(upper(960, 960) > 0.999);
+      assert.ok(Math.abs(upper(500, 960) - 0.548) < 0.005);
     });
 
     it('tips the gate at a lower rate with its +10 pp bar than without', () => {
@@ -2301,7 +2377,6 @@ describe('the decision rule (eval-design)', () => {
     });
 
     describe('ladder', () => {
-      const SETUPS = [LADDER_RULE.baseline, ...LADDER_RULE.pairs];
       const lrule = {
         ...LADDER_RULE,
         measure: 'kitShare',
@@ -2315,27 +2390,27 @@ describe('the decision rule (eval-design)', () => {
           draws: 4,
           samples: 500,
         });
-      /** Agreeing with code: `pages`' passes and every pair's fails */
-      const ladderAnswers = runs =>
-        SETUPS.flatMap(config =>
-          runs
-            .filter(run => run.config === config)
-            .flatMap(run =>
-              run.judge.statements
-                .filter(
-                  s =>
-                    s.decidedBy === 'code' &&
-                    s.verdict ===
-                      (config === LADDER_RULE.baseline ? 'pass' : 'fail'),
-                )
-                .map(s => ({
-                  run: run.id,
-                  id: s.id,
-                  pass: s.verdict === 'pass',
-                })),
-            )
-            .slice(0, config === LADDER_RULE.baseline ? 300 : 100),
+      /** A second reading of every statement of every run */
+      const readAll = runs =>
+        new Set(
+          runs.flatMap(run =>
+            run.judge.statements.map(s => `${run.id}|${s.id}`),
+          ),
         );
+      /** The owner settles `n` of `config`'s code verdicts against code */
+      const against = (runs, config, n) =>
+        runs
+          .filter(run => run.config === config)
+          .flatMap(run =>
+            run.judge.statements
+              .filter(s => s.decidedBy === 'code')
+              .map(s => ({
+                run: run.id,
+                id: s.id,
+                pass: s.verdict !== 'pass',
+              })),
+          )
+          .slice(0, n);
       const kit = {
         pages: 18,
         'no-rules': 12,
@@ -2346,7 +2421,7 @@ describe('the decision rule (eval-design)', () => {
 
       it('takes the pairs by p, Holm down from 98.75%, and stops at the first not shown', () => {
         const runs = runsOf(kit);
-        const v = lread(runs, { code: ladderAnswers(runs), settle: [] });
+        const v = lread(runs, { second: readAll(runs), settle: [] });
         assert.equal(v.outcome, 'read');
         // Both leads are clear in every draw (p 0): the rule's order breaks the tie
         assert.deepEqual(v.order.slice(0, 2), ['no-rules', 'types-only']);
@@ -2382,17 +2457,47 @@ describe('the decision rule (eval-design)', () => {
 
       it('reads nothing while a run of any setup is missing', () => {
         const runs = runsOf(kit).filter(r => r.id !== 'rules-only/bank-1');
-        const v = lread(runs, { code: ladderAnswers(runs), settle: [] });
+        const v = lread(runs, { second: readAll(runs), settle: [] });
         assert.equal(v.outcome, 'not read');
         assert.match(v.why, /rules-only\/bank \(2 of 3\)/);
       });
 
-      it('a pair whose check fails is not read and stops the family', () => {
+      it('a pair whose check fails is not read, and the others keep theirs', () => {
         const runs = runsOf(kit);
-        const v = lread(runs, { code: null, settle: [] });
+        // Every one of no-rules' code fails settled against code
+        const v = lread(runs, {
+          second: readAll(runs),
+          settle: against(runs, 'no-rules', Infinity),
+        });
         assert.equal(v.pairs['no-rules'].outcome, 'not read');
-        assert.match(v.pairs['no-rules'].why, /code round is not done/);
-        assert.match(v.pairs['types-only'].why, /Holm stopped at `no-rules`/);
+        assert.match(
+          v.pairs['no-rules'].why,
+          /code check fails at 98.75%: (\d+) of \1 wrong on code's fails in `no-rules`/,
+        );
+        assert.equal(v.pairs['types-only'].outcome, 'win');
+        assert.equal(v.pairs['types-only'].code.stands, true);
+      });
+
+      it('reads no pair while the second reading is not done or missed a verdict', () => {
+        const runs = runsOf(kit);
+        const none = lread(runs, { second: null, settle: [] });
+        assert.equal(none.pairs['no-rules'].outcome, 'not read');
+        assert.match(none.pairs['no-rules'].why, /second reading is not/);
+        const some = readAll(runs);
+        some.delete(
+          `${runs.find(r => r.config === 'pages').id}|${
+            runs
+              .find(r => r.config === 'pages')
+              .judge.statements.find(
+                s => s.decidedBy === 'code' && s.verdict === 'pass',
+              ).id
+          }`,
+        );
+        const missed = lread(runs, { second: some, settle: [] });
+        assert.match(
+          missed.pairs['types-only'].why,
+          /second reading missed 1 of code's verdicts/,
+        );
       });
     });
   });

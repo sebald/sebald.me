@@ -9,15 +9,20 @@ import { against } from './compare.mjs';
 
 /** P(X <= k) for X ~ Binomial(n, p) */
 const atMost = (k, n, p) => {
-  if (p <= 0) return 1;
-  if (p >= 1) return k >= n ? 1 : 0;
-  let sum = 0;
-  let term = Math.pow(1 - p, n);
+  if (p <= 0 || k >= n) return 1;
+  if (p >= 1) return 0;
+  // In logs: (1 - p)^n underflows to 0 for a large n
+  const logs = [];
+  let log = n * Math.log1p(-p);
   for (let i = 0; i <= k; i++) {
-    sum += term;
-    term *= ((n - i) / (i + 1)) * (p / (1 - p));
+    logs.push(log);
+    log += Math.log((n - i) / (i + 1)) + Math.log(p / (1 - p));
   }
-  return sum;
+  const top = Math.max(...logs);
+  return Math.min(
+    1,
+    Math.exp(top) * logs.reduce((s, l) => s + Math.exp(l - top), 0),
+  );
 };
 
 const bisect = below => {
@@ -199,6 +204,71 @@ export const codeCheck = (runs, answers, comparison) => {
 };
 
 /**
+ * Code's verdicts read a second time (ladder): every code verdict in the two
+ * cells is read by the second reader, the owner settles where they differ
+ * (`settled`, `[{ run, id, pass }]`), and a verdict the second reading agreed
+ * with counts as right. It stands when in each cell the upper bound on
+ * code's wrong rate, over all its verdicts, stays below the cell's tipping
+ * rate. `read` holds `run|id` of every statement read a second time; a
+ * code verdict of a cell outside it leaves the check unfinished. Null: not done
+ */
+export const secondCodeCheck = (runs, answers, comparison) => {
+  if (!answers)
+    return { stands: false, why: 'the second reading is not settled' };
+  const settled = new Map(
+    answers.settled.map(a => [`${a.run}|${a.id}`, a.pass]),
+  );
+  const cells = [
+    { by: 'code', config: comparison.config, verdict: 'pass' },
+    { by: 'code', config: comparison.baseline, verdict: 'fail' },
+  ].map(cell => {
+    let n = 0;
+    let wrong = 0;
+    let unread = 0;
+    for (const run of runs)
+      for (const s of run.judge?.statements ?? [])
+        if (inCell(cell, run, s)) {
+          const key = `${run.id}|${s.id}`;
+          if (!answers.read.has(key)) {
+            unread++;
+            continue;
+          }
+          n++;
+          if (settled.has(key) && settled.get(key) !== (s.verdict === 'pass'))
+            wrong++;
+        }
+    return {
+      ...cell,
+      rate: tippingRate(runs, { ...comparison, cell }),
+      wrong,
+      n,
+      unread,
+      bound: upper(wrong, n),
+    };
+  });
+  const missed = cells.reduce((sum, c) => sum + c.unread, 0);
+  if (missed)
+    return {
+      stands: false,
+      cells,
+      why: `the second reading missed ${missed} of code's verdicts`,
+    };
+  // Every verdict is read, so each cell must stand, not only the first to tip
+  const cell = cells.find(c => !(c.n > 0 && c.bound < c.rate));
+  if (!cell) return { stands: true, cells, why: null };
+  const where = `code's ${cell.verdict === 'pass' ? 'passes' : 'fails'} in \`${cell.config}\``;
+  return {
+    stands: false,
+    cell,
+    cells,
+    why:
+      cell.n === 0
+        ? `no verdicts on ${where}`
+        : `${cell.wrong} of ${cell.n} wrong on ${where}, at most ${pc(cell.bound)}, not below the ${pc(cell.rate)} that tips it`,
+  };
+};
+
+/**
  * The judge: how much more often it passes wrongly in `config` than in
  * `baseline`, by the owner's settle answers where the second reading
  * disagreed (`[{ run, id, pass }]`; every judge pass is read twice, so a pass
@@ -206,9 +276,31 @@ export const codeCheck = (runs, answers, comparison) => {
  * that excess stays below the share of the judge's passes in `config` that,
  * turned, would stop the comparison winning. Null answers: not done
  */
-export const judgeCheck = (runs, answers, comparison) => {
+export const judgeCheck = (runs, answers, comparison, read) => {
   if (!answers)
     return { stands: false, why: 'the second reading is not settled' };
+  // Ladder's: every judge pass of the two setups must have been read again
+  if (read) {
+    const missed = runs
+      .filter(
+        run =>
+          run.config === comparison.config ||
+          run.config === comparison.baseline,
+      )
+      .flatMap(run =>
+        (run.judge?.statements ?? []).filter(
+          s =>
+            !byCode(s) &&
+            s.verdict === 'pass' &&
+            !read.has(`${run.id}|${s.id}`),
+        ),
+      ).length;
+    if (missed)
+      return {
+        stands: false,
+        why: `the second reading missed ${missed} of the judge's passes`,
+      };
+  }
   const settledFail = new Set(
     answers.filter(a => a.pass === false).map(a => `${a.run}|${a.id}`),
   );

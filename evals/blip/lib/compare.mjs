@@ -116,3 +116,63 @@ export const against = (
     byTask,
   };
 };
+
+/**
+ * A contrast of several configurations' means on `measure`, `weights` by
+ * configuration (`{ a: 0.5, b: 0.5, c: -0.5, d: -0.5 }`: a main effect;
+ * `{ a: 1, b: -1, c: -1, d: 1 }`: an interaction), with the same bootstrap
+ * as `against`: the tasks, then the runs within each. Only tasks every
+ * configuration has answers for count. Null when there is no such task
+ */
+export const contrast = (
+  runs,
+  measure,
+  weights,
+  { level = 0.95, samples = 10000, seed = 1 } = {},
+) => {
+  const configs = Object.keys(weights);
+  const values = (who, task) =>
+    runs
+      .filter(
+        run =>
+          run.config === who &&
+          run.task === task &&
+          (measure.of ? measure.of(run) : true),
+      )
+      .map(run =>
+        measure.percent ? measure.value(run) / 100 : measure.value(run) ? 1 : 0,
+      );
+  const tasks = [...new Set(runs.map(run => run.task))]
+    .sort()
+    .map(task => configs.map(c => values(c, task)))
+    .filter(cells => cells.every(cell => cell.length > 0));
+  if (tasks.length === 0) return null;
+  const of = drawn =>
+    configs.reduce(
+      (sum, c, k) => sum + weights[c] * share(drawn.map(cells => cells[k])),
+      0,
+    );
+  const rand = random(seed);
+  const draws = [];
+  for (let i = 0; i < samples; i++)
+    draws.push(
+      of(
+        tasks
+          .map(() => pick(rand, tasks))
+          .map(cells => cells.map(cell => cell.map(() => pick(rand, cell)))),
+      ),
+    );
+  draws.sort((a, b) => a - b);
+  const tail = (1 - level) / 2;
+  const at = q =>
+    draws[Math.min(draws.length - 1, Math.floor(q * draws.length))];
+  return {
+    measure: measure.id,
+    weights,
+    diff: of(tasks),
+    low: at(tail),
+    high: at(1 - tail),
+    level,
+    tasks: tasks.length,
+  };
+};

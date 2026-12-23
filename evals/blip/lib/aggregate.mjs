@@ -95,12 +95,17 @@ export const isResult = run => run.status === 'complete' || timedOut(run);
 const usesKit = run => {
   // The whole tree: a part the template already has (the party's Picker)
   // counts when the run keeps it. Older results only have the run's lines.
-  // Ladder's setups count only the run's lines: their starters differ, and
-  // Blip's would meet some tasks' kit by themselves
+  // Ladder's setups count the run's lines and the parts they sit inside:
+  // their starters differ, and Blip's would meet some tasks' kit by themselves
   const { components } = run.tree;
   const used =
     (SETUPS[run.config]?.docs
-      ? components.blipByName
+      ? Object.fromEntries(
+          [
+            ...Object.keys(components.blipByName ?? {}),
+            ...Object.keys(components.blipAround ?? {}),
+          ].map(name => [name, 1]),
+        )
       : (components.blipInTree ?? components.blipByName)) ?? {};
   const needs = run.kit ?? [];
   return (

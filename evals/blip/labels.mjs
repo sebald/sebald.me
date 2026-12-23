@@ -92,7 +92,6 @@ import {
   pickRound,
   mixName,
   FOUR_ARM_CODE_QUOTA,
-  LADDER_CODE_QUOTA,
   recheckTemplate,
   pickSplitSpots,
   pickRun,
@@ -487,6 +486,10 @@ const main = async () => {
     // the judge's mistakes the second reading catches); otherwise one run
     // per task and configuration, every statement the judge answers
     // The first round's spots too: more answers of the owner to check it with
+    // Ladder's: every run, every judge pass and code's verdicts in the cells
+    // its code check reads (passes in the baseline, fails in the pairs)
+    const ladderRule = runRuleFor(values.label);
+    const everyRun = ladderRule?.codeCheck === 'second' && !values.round;
     const roundSpots = values.round
       ? [...readJsonFiles(SPOTS), ...readJsonFiles(join(LABELS, 'spot'))]
       : [];
@@ -502,26 +505,36 @@ const main = async () => {
       );
       for (const spot of roundSpots)
         if (spot.run === run.id) ids.add(spot.statements[0].id);
+      if (everyRun)
+        for (const s of results.find(r => r.id === run.id)?.judge?.statements ??
+          [])
+          if (
+            s.decidedBy === 'code' &&
+            ((run.config === ladderRule.baseline && s.verdict === 'pass') ||
+              (ladderRule.pairs.includes(run.config) && s.verdict === 'fail'))
+          )
+            ids.add(s.id);
       return ids;
     };
     const statementsOf = run =>
-      values.round
+      values.round || everyRun
         ? rubricFor(run.task).rubric.statements.filter(s =>
             askedIds(run).has(s.id),
           )
         : judgeOnly(run.task);
-    const picked = values.round
-      ? runs
-          .filter(run => statementsOf(run).length > 0)
-          .sort((a, b) => (a.id < b.id ? -1 : 1))
-      : pickSecondRuns(
-          runs.map(run => ({
-            id: run.id,
-            task: run.task,
-            config: run.config,
-            chars: srcDiff(run.dir).length,
-          })),
-        ).map(id => runs.find(run => run.id === id));
+    const picked =
+      values.round || everyRun
+        ? runs
+            .filter(run => statementsOf(run).length > 0)
+            .sort((a, b) => (a.id < b.id ? -1 : 1))
+        : pickSecondRuns(
+            runs.map(run => ({
+              id: run.id,
+              task: run.task,
+              config: run.config,
+              chars: srcDiff(run.dir).length,
+            })),
+          ).map(id => runs.find(run => run.id === id));
     for (const run of picked) {
       const answered = results.find(r => r.id === run.id)?.judge?.statements;
       if (!answered)
@@ -544,9 +557,11 @@ const main = async () => {
       0,
     );
     console.log(
-      values.round
-        ? `${questions} questions to ${secondModel}: every pass the judge decided and the ${roundSpots.length} spots of ${values.round}/ and spot/, on ${picked.length} runs; ${cachedBefore} answered before in the cache`
-        : `${questions} questions to ${secondModel}: the judge's statements on ${picked.length} runs, one per task and configuration (${picked.map(r => r.id).join(', ')})`,
+      everyRun
+        ? `${questions} questions to ${secondModel}: every pass the judge decided and code's passes in \`${ladderRule.baseline}\` and fails in the pairs, on ${picked.length} runs; ${cachedBefore} answered before in the cache`
+        : values.round
+          ? `${questions} questions to ${secondModel}: every pass the judge decided and the ${roundSpots.length} spots of ${values.round}/ and spot/, on ${picked.length} runs; ${cachedBefore} answered before in the cache`
+          : `${questions} questions to ${secondModel}: the judge's statements on ${picked.length} runs, one per task and configuration (${picked.map(r => r.id).join(', ')})`,
     );
     if (values.dry) return;
     let spent = 0;
@@ -776,6 +791,10 @@ const main = async () => {
     );
     if (values.cold && values.code)
       throw new Error('`round` takes --cold or --code, not both');
+    if (values.code && runRuleFor(values.label)?.codeCheck === 'second')
+      throw new Error(
+        `Label "${values.label}" reads every code verdict a second time (\`second\`): it has no code round`,
+      );
     // Four-arm's and ladder's rounds are seeded by their label; ladder's cold
     // round is 40 statements over its five setups, as four-arm's over four
     const pinned = runRuleFor(values.label)?.answers ? values.label : undefined;
@@ -792,11 +811,7 @@ const main = async () => {
           taken,
           quota:
             CODE_QUOTAS[values.round] ??
-            (values.code && pinned
-              ? ladder
-                ? LADDER_CODE_QUOTA
-                : FOUR_ARM_CODE_QUOTA
-              : undefined),
+            (values.code && pinned ? FOUR_ARM_CODE_QUOTA : undefined),
           seed: values.code ? pinned : undefined,
         });
     const written = picks.filter(pick =>

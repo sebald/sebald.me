@@ -307,13 +307,13 @@ export const writeSummary = ({
   if (label === LADDER_RULE.label) {
     const L = LADDER_RULE;
     const v = ladderVerdict(runs, {
-      answers: fourArm ?? { code: null, settle: null },
+      answers: fourArm ?? { second: null, settle: null },
     });
     const interval = r =>
       `${pp(r.diff)}, interval ${pp(r.low)} to ${pp(r.high)}, tasks better / same / worse ${r.better} / ${r.same} / ${r.worse}`;
     out.push('## Decision');
     out.push(
-      `The rule written before this label was collected (\`lib/rule.mjs\`, \`docs/blip-harness/tasks/ladder.md\`), on \`${L.measure}\`, ${L.tasks.length} tasks × ${L.reps} repetitions in each of five setups. \`${L.baseline}\` against each of ${L.pairs.map(p => `\`${p}\``).join(', ')}, Holm across the four at ${100 * L.alpha}%: taken in the order of their bootstrap p, the first read at ${(100 * (1 - L.alpha / 4)).toFixed(2)}%, the next at ${(100 * (1 - L.alpha / 3)).toFixed(2)}%, and so on; one is shown when its interval's lower end is above 0 and the code and judge checks (\`lib/bounds.mjs\`, the owner's answers in \`labels/${L.label}/${L.answers.code}/\` and \`${L.answers.settle}/\`) stand at its level. The first not shown stops the rest. "Not shown" means the run couldn't tell at this size, never that there is no difference.`,
+      `The rule written before this label was collected (\`lib/rule.mjs\`, \`docs/blip-harness/tasks/ladder.md\`), on \`${L.measure}\`, ${L.tasks.length} tasks × ${L.reps} repetitions in each of five setups. \`${L.baseline}\` against each of ${L.pairs.map(p => `\`${p}\``).join(', ')}, Holm across the four at ${100 * L.alpha}%: taken in the order of their bootstrap p, the first read at ${(100 * (1 - L.alpha / 4)).toFixed(2)}%, the next at ${(100 * (1 - L.alpha / 3)).toFixed(2)}%, and so on; one is shown when its interval's lower end is above 0; the first not shown stops the rest. Each pair shown is then checked by itself at its level (\`lib/bounds.mjs\`: the second reading in \`labels/${L.label}/${L.answers.second}/\`, the owner's answers in \`${L.answers.settle}/\`); one whose check fails is not read, the others keep theirs. "Not shown" means the run couldn't tell at this size, never that there is no difference.`,
     );
     if (v.outcome === 'not read') out.push(`**Not read**: ${v.why}.`);
     else
@@ -341,7 +341,7 @@ export const writeSummary = ({
       const cell = r =>
         r ? `${pp(r.diff)} (${pp(r.low)} to ${pp(r.high)})` : '–';
       out.push(
-        'Also reported, never decided, each at 95% (`ladder-statements.json`): the statement share over the kit statements tagged `does`, `avoids` and `both`; the decision read on the runs that use the kit only; and `no-rules` without the statements citing a rule the docs pages cover only partly or not at all.',
+        `Also reported, never decided, each at 95% (\`ladder-statements.json\`): the statement share over the kit statements tagged \`does\`, \`avoids\` and \`both\`; the decision read on the runs that use the kit only; the decision without the ${more.left} runs that left their folder; and \`no-rules\` without the statements citing a rule the docs pages cover only partly or not at all.`,
       );
       out.push(
         table(
@@ -351,6 +351,7 @@ export const writeSummary = ({
             'avoids',
             'both',
             'kit users only',
+            'without leavers',
           ],
           L.pairs.map(pair => [
             `\`${pair}\``,
@@ -358,11 +359,15 @@ export const writeSummary = ({
             cell(more.byTag.avoids[pair]),
             cell(more.byTag.both[pair]),
             cell(more.kitUsers[pair]),
+            cell(more.withoutLeavers[pair]),
           ]),
         ),
       );
       out.push(
-        `\`${L.baseline}\` against \`no-rules\` without those statements: ${cell(more.withoutWeak)}.`,
+        `\`${L.baseline}\` against \`no-rules\` without those statements (70): ${cell(more.withoutWeak)}; without the 15 that rest on such rules alone: ${cell(more.withoutWeakOnly)}.`,
+      );
+      out.push(
+        `The 2×2 of docs pages and rules, on \`${L.measure}\`, reported only (the interaction can't be shown at this size): rules ${cell(more.effects.rules)}, docs pages ${cell(more.effects.docsPages)}, interaction ${cell(more.effects.interaction)} (negative: each adds less when the other is there).`,
       );
     }
   }

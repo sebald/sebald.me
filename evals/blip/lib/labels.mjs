@@ -413,21 +413,6 @@ export const FOUR_ARM_CODE_QUOTA = {
   'full fail': 3,
 };
 
-// Ladder's code round, the same idea over its four pairs (set 2026-12-23,
-// before any run): `pages`' passes and each pair's fails, 100 picks in all
-export const LADDER_CODE_QUOTA = {
-  'pages pass': 36,
-  'no-rules fail': 13,
-  'rules-only fail': 13,
-  'types-only fail': 13,
-  'hand-starters fail': 13,
-  'no-rules pass': 2,
-  'rules-only pass': 2,
-  'types-only pass': 2,
-  'hand-starters pass': 2,
-  'pages fail': 4,
-};
-
 // `seed` (the label, for four-arm's two) keeps two labels' rounds from picking
 // the same statements on the same run ids; without one the hash is as before
 const verdictsOf = (runs, { labelled, taken, salt, seed, decided }) =>
