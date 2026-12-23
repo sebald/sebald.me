@@ -111,7 +111,7 @@ import {
   WAVE_SOUNDS_AT,
   WAVE_STEPS,
 } from './late-wave';
-import { type Shaker, previewOf, shakerOf } from './mark-layout';
+import { hasSign, type Shaker, previewOf, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { SHORT_ROWS, Stage } from './stage';
@@ -636,18 +636,19 @@ const Play = ({
     stageRef.current?.querySelector(selector) ?? null;
   /** Where a refusal's label points: at the cell, or at what to pick first, where nothing is wrong with the cell */
   const pointsAt = (
-    { reason }: PressRefusal,
+    refusal: PressRefusal,
     position: Position,
     text: string,
   ): { at: Element | null; cell: Position | null } => {
     const point = (name: string) =>
       onStage(`[data-point="${CSS.escape(name)}"]`);
-    const onCell = { at: point(pointAt.cell(position)), cell: position };
-    if (reason !== 'nobody') return onCell;
+    const at = point(pointAt.cell(position));
+    if (refusal.reason !== 'nobody')
+      return { at, cell: hasSign(refusal) ? position : null };
     if (text === EVERYONE_PLACED) return { at: null, cell: null };
     const now = doneRef.current === undefined ? null : beatAt(doneRef.current);
     const goal = now?.move.kind === 'do' ? now.move.goal.kind : null;
-    if (goal === 'look') return onCell;
+    if (goal === 'look') return { at, cell: position };
     if (goal === 'cross') return { at: point(pointAt.button('x')), cell: null };
     const face = now?.targets.find(target => target.kind === 'cast');
     return {
