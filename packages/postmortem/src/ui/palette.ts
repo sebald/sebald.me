@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
 
+import { GROUND } from '../lib/ground';
+
 /**
  * Blip UI's roles, set on Postmortem's stage (spec, Site wiring). Every
  * one Pushback's stylesheet sets on any `[data-stage]` is set here too,
@@ -8,7 +10,7 @@ import type { CSSProperties } from 'react';
  */
 export const PALETTE = {
   '--bui-font': 'var(--font-mono), ui-monospace, monospace',
-  '--bui-ground': '#07080d',
+  '--bui-ground': GROUND,
   '--bui-ink': '#0b0d16',
   '--bui-surface': '#131829',
   '--bui-surface-light': '#232b4a',

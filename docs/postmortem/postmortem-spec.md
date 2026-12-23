@@ -561,19 +561,21 @@ On the wide stage the incidents, the briefing and the result take the whole wind
 
 Every screen has the same size, from the first paint on: the loading screen fills the window before the game's code has arrived. With a mouse, scrolling near the game snaps the page so that the stage fills the window. It also rests at its own top and bottom, so the site's header and footer stay in reach. No snapping on touch devices, where it kept a swipe from reaching the header, nor where the stage may be higher than the window.
 
+The game can be installed as an app, only the game and not the site: its page links a web app manifest of its own. Installed, only the game shows, without the site's header and footer, and inside the phone's safe areas, with the game's ground around it. It needs the network: there is no offline play yet. On an iPhone, an iPad and in Safari on a Mac the app has a save of its own, and Options say so.
+
 A first visit goes Title, then straight into INC-000 Day One; later visits go Title, Incidents, Briefing, Board, Postmortem result, and back to Incidents.
 
-| Screen            | What it shows                                                                                                             | Blip UI parts                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Title             | First the logo and “Press Enter to play” (“Tap to play”), then the menu: Continue, Incidents, How to play, Options        | `Picker` on the case wall, `Text` as the call           |
-| Incidents         | The incident list as a ticket queue: ID, title, severity, Open or Resolved                                                | Filtered list pattern, `Tag`                            |
-| Briefing          | The incident’s intro, the cast with portraits, each person’s job in small text under their name, the target               | `Window`, `Portrait`, `Typewriter`                      |
-| Board             | The floor plan, cast row, statements, bottom bar                                                                          | Game’s own board, `Controls`, `Legend`                  |
-| Statements        | All witness statements, ticked or not                                                                                     | `Window` over the board (tall), column beside it (wide) |
-| Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                                                       | `Stamp`, `Ledger`, `Readout`                            |
-| Pause             | Resume, Rules, Restart incident, Leave                                                                                    | Pause pattern                                           |
-| Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting); from the title also Erase save | Options pattern, `Setting`                              |
-| How to play       | Three pages, also reachable from Pause: Rules; Furniture (what can be sat on, what fills its cell); Doors (windows too)   | `TabsDialog`                                            |
+| Screen            | What it shows                                                                                                                                      | Blip UI parts                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Title             | First the logo and “Press Enter to play” (“Tap to play”), then the menu: Continue, Incidents, How to play, Options                                 | `Picker` on the case wall, `Text` as the call           |
+| Incidents         | The incident list as a ticket queue: ID, title, severity, Open or Resolved                                                                         | Filtered list pattern, `Tag`                            |
+| Briefing          | The incident’s intro, the cast with portraits, each person’s job in small text under their name, the target                                        | `Window`, `Portrait`, `Typewriter`                      |
+| Board             | The floor plan, cast row, statements, bottom bar                                                                                                   | Game’s own board, `Controls`, `Legend`                  |
+| Statements        | All witness statements, ticked or not                                                                                                              | `Window` over the board (tall), column beside it (wide) |
+| Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                                                                                | `Stamp`, `Ledger`, `Readout`                            |
+| Pause             | Resume, Rules, Restart incident, Leave                                                                                                             | Pause pattern                                           |
+| Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting), how to install the game; from the title also Erase save | Options pattern, `Setting`                              |
+| How to play       | Three pages, also reachable from Pause: Rules; Furniture (what can be sat on, what fills its cell); Doors (windows too)                            | `TabsDialog`                                            |
 
 ### Board layout
 
