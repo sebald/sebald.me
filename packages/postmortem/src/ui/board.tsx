@@ -1527,10 +1527,10 @@ const Play = ({
     </p>
   );
 
-  const enter = crossing ? 'put an X' : maybe ? 'maybe' : 'place';
+  const enter = crossing ? 'cross out' : maybe ? 'maybe' : 'place';
   const isFull = check !== 'open';
   const forX: [string, string][] =
-    canCross && !crossing ? [['put an X', '(X)']] : [];
+    canCross && !crossing ? [['cross out', '(X)']] : [];
   const legend = (
     <Legend
       // The name first, then its key, as on the buttons above it
