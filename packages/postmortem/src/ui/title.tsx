@@ -21,7 +21,7 @@ import { Options } from './options';
 import { Rules } from './rules';
 import { px } from './sprite';
 import { Stage } from './stage';
-import { TALL, wideTitle } from './title-layout';
+import { tallTitle, wideTitle } from './title-layout';
 import { useTrack } from './tracking';
 
 const FICTION =
@@ -69,7 +69,7 @@ const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
 /** Where the title's parts go on this stage */
 const useLayout = (splash: boolean) => {
   const { tall, columns, rows } = usePixels();
-  if (tall) return TALL;
+  if (tall) return tallTitle({ rows });
   const { splash: large, menu, ...rest } = wideTitle({ columns, rows });
   return { ...rest, logo: splash ? large : menu };
 };

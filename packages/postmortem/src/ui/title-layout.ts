@@ -16,11 +16,20 @@ const WIDE = {
   lines: 98,
 } as const;
 
-export const TALL = {
+const TALL = {
   logo: { top: 90, width: 270 },
   call: 226,
   lines: 196,
 } as const;
+
+/** The rows of a 375 by 553 phone, where the menu's window has no room to spare */
+const LOW = 472;
+
+/** The tall title: on a higher phone the menu's window stands further from the logo, up to a gap that still ties them */
+export const tallTitle = ({ rows }: Pick<Room, 'rows'>) => ({
+  ...TALL,
+  lines: TALL.lines + Math.max(0, Math.min(24, (rows - LOW) / 6)),
+});
 
 /**
  * Where the wide title's parts go, in stage pixels. A window larger than
