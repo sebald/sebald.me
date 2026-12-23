@@ -814,7 +814,7 @@ Each incident is briefed by hand before the generator runs: the floor plan templ
 | INC-010 The Roadmap Heist        | Meeting room, design studio, open space, Boss office, kitchen            | The Q3 roadmap              | Theo    | “I didn’t steal it. I redesigned it. It’s on a mood board.” |
 | INC-011 Out of Office            | Open space, IT corner, kitchen, Boss office, reception                   | Piet (holiday cancelled)    | Uwe     | “The security training was due today. It’s mandatory.”      |
 
-Culprits are spread across the cast, and every role is guilty at least once; Bo, Lena, Ines and Kim stay suspects for now and get their turn in later incidents.
+Culprits are spread across the cast, and every role is guilty at least once. Anyone can be the culprit, and having been one before rules nobody out.
 
 ### Incident casts
 
