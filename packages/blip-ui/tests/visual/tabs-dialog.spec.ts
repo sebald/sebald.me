@@ -58,6 +58,32 @@ test.describe('a dialog with tabs', () => {
       expect(boxes.popup.top).toBeGreaterThanOrEqual(boxes.stage.top);
     });
 
+  for (const [where, globals, viewport] of [
+    ['wide', 'scale:3', undefined],
+    ['on a phone', PHONE, { width: 402, height: 714 }],
+  ] as const)
+    test(`${where}, Back stands at the window's foot, in one place on every tab`, async ({
+      page,
+    }) => {
+      if (viewport) await page.setViewportSize(viewport);
+      await open(page, globals);
+      const places = [];
+      for (const name of ['Rules', 'Furniture', 'Doors']) {
+        await page.getByRole('tab', { name }).click();
+        const panel = page.getByRole('tabpanel', { name });
+        const back = panel.getByRole('button', { name: 'Back' });
+        await expect(back).toBeInViewport();
+        const { x, y, height } = (await back.boundingBox())!;
+        const legend = (await panel
+          .locator('[data-slot=legend]')
+          .boundingBox())!;
+        expect(legend.y - (y + height)).toBeLessThan(height);
+        places.push({ x, y });
+      }
+      expect(places[1]).toEqual(places[0]);
+      expect(places[2]).toEqual(places[0]);
+    });
+
   test('a page that fits has nothing to scroll', async ({ page }) => {
     await open(page);
     expect((await scrolled(page)).end).toBe(0);
