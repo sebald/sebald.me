@@ -72,6 +72,45 @@ test.describe('the title', () => {
     await expect(call).toHaveCount(0);
   });
 
+  test('the menu keeps clear of the logo and the line at the bottom, on low windows too', async ({
+    page,
+  }, { project }) => {
+    const sizes =
+      project.name === 'phone'
+        ? [
+            [360, 640],
+            [375, 553],
+            [390, 844],
+          ]
+        : [
+            [1024, 600],
+            [1280, 640],
+            [1497, 850],
+          ];
+    await open(page);
+    const title = screen(page, 'Title');
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await expect(async () => {
+        // The heading is only the name, for a screen reader; its box holds the picture
+        const logo = (await title
+          .getByRole('heading')
+          .locator('xpath=..')
+          .boundingBox())!;
+        expect(logo.height).toBeGreaterThan(50);
+        const menu = (await title
+          .getByRole('button', { name: 'Start' })
+          .locator('xpath=ancestor::*[@data-slot="window"]')
+          .boundingBox())!;
+        const line = (await title
+          .getByText(/^All characters are fictional/)
+          .boundingBox())!;
+        expect(logo.y + logo.height).toBeLessThan(menu.y);
+        expect(menu.y + menu.height).toBeLessThan(line.y);
+      }, `${width} by ${height}`).toPass({ timeout: 5000 });
+    }
+  });
+
   test('sound can be switched before the game starts', async ({ page }) => {
     await arrive(page);
     const sound = screen(page, 'Title').getByRole('button', { name: /^Sound/ });

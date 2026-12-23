@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { LOGO, TITLE } from '../assets/manifest';
-import { type Room, wideTitle } from './title-layout';
+import { type Room, tallTitle, wideTitle } from './title-layout';
 
 /** The menu's four lines and the line at the bottom, in stage pixels */
 const MENU = 4 * 15;
@@ -43,4 +43,14 @@ describe('wideTitle', () => {
       assert.ok(menu.top + height(menu.width) < lines);
       assert.ok(lines + MENU < room.rows - FICTION);
     });
+});
+
+describe('tallTitle', () => {
+  it('moves the menu down on high phones only, never far from the logo', () => {
+    const lines = (rows: number) => tallTitle({ rows }).lines;
+    assert.equal(lines(440), 196);
+    assert.equal(lines(472), 196);
+    assert.ok(lines(692) > 210);
+    assert.equal(lines(800), lines(900));
+  });
 });

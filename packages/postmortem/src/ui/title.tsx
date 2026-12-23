@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Legend,
   Picker,
   PickerItem,
   Text,
@@ -9,6 +10,7 @@ import {
   useFeedback,
   useInputKind,
   usePixels,
+  Window,
 } from '@sebald/blip-ui';
 import { useEffect, useState } from 'react';
 
@@ -19,7 +21,7 @@ import { Options } from './options';
 import { Rules } from './rules';
 import { px } from './sprite';
 import { Stage } from './stage';
-import { TALL, wideTitle } from './title-layout';
+import { tallTitle, wideTitle } from './title-layout';
 import { useTrack } from './tracking';
 
 const FICTION =
@@ -56,10 +58,12 @@ const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
   return (
     <button
       type="button"
-      className="absolute inset-x-0 mx-auto w-max cursor-pointer text-[1.35em] outline-none tall:text-[1.1em]"
+      className="absolute inset-x-0 mx-auto w-max cursor-pointer outline-none"
       style={{ top: px(top) }}
     >
-      <Text variant="call">{call}</Text>
+      <Text variant="call" size="large">
+        {call}
+      </Text>
     </button>
   );
 };
@@ -67,7 +71,7 @@ const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
 /** Where the title's parts go on this stage */
 const useLayout = (splash: boolean) => {
   const { tall, columns, rows } = usePixels();
-  if (tall) return TALL;
+  if (tall) return tallTitle({ rows });
   const { splash: large, menu, ...rest } = wideTitle({ columns, rows });
   return { ...rest, logo: splash ? large : menu };
 };
@@ -97,6 +101,7 @@ const TitleView = ({
   };
   const close = () => setView('menu');
   const { logo, call, lines } = useLayout(splash);
+  const touch = useInputKind() === 'touch';
   return (
     <div className="absolute inset-0">
       <CaseWall />
@@ -106,12 +111,9 @@ const TitleView = ({
       {splash ? (
         <Call top={call} onPlay={onPlay} />
       ) : (
-        <div
-          // No window, but a line's note goes under or beside the nearest one,
-          // and without one over the lines below
-          data-slot="window"
-          // The words in the middle, without the cursor's column on their left
-          className="absolute right-cursor-clear left-0 mx-auto w-max text-[1.35em] tall:text-[1.1em]"
+        <Window
+          size="large"
+          className="absolute inset-x-0 mx-auto"
           style={{ top: px(lines) }}
         >
           <Picker label="Menu" active={view === 'menu'}>
@@ -134,7 +136,16 @@ const TitleView = ({
               Options
             </PickerItem>
           </Picker>
-        </div>
+          {!touch && (
+            <Legend
+              keys={[
+                ['↑↓', 'choose'],
+                ['Enter', 'confirm'],
+              ]}
+              touch=""
+            />
+          )}
+        </Window>
       )}
       <p className="absolute inset-x-0 bottom-[calc(var(--px)*6)] m-0 px-edge text-center text-[0.85em] text-balance text-(--bui-text-bright) tall:bottom-[calc(var(--bui-bar)+var(--px)*8)] tall:px-[calc(var(--px)*13)] tall:text-[0.7em]">
         {FICTION}

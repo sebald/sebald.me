@@ -7,14 +7,12 @@ import { useRef } from 'react';
 import type { PostmortemEvent } from '../lib/events';
 import { CheatsProvider } from './cheats';
 import { Loading } from './loading';
+import { SOUNDS } from './sounds';
 import { TrackingProvider } from './tracking';
 
 const SOUND_KEY = 'postmortem:sound';
 
-// Every notification the game shows comes with an effect of its own (a
-// refusal, the ghost's answer to a wrong guess), and the kit's sound guide says to
-// replace a kit sound, never play a second one over it
-const OVERRIDES = { notify: null };
+const OVERRIDES = { refuse: SOUNDS.refuse };
 
 // Rendered by the server too, though the game itself starts in the browser
 // (`Postmortem`): so the page names its code, which loads with the page's own

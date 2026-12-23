@@ -25,6 +25,8 @@ export const pointAt = {
   cell: ([row, column]: Position) => `cell ${row} ${column}`,
   clue: (index: number) => `clue ${index}`,
   cast: (member: CastId) => `cast ${member}`,
+  /** The whole row of them */
+  faces: 'faces',
   button: (name: 'hint' | 'undo' | 'x') => `button ${name}`,
   /** The statements' boxes, on a phone: from the board's edge, over the faces between */
   boxes: 'boxes',
