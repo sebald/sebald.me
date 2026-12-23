@@ -177,6 +177,18 @@ const updated = (done: number) => (sheet: Sheet) => {
   g.fillRect(bar.x, bar.y + 1, done, 2);
 };
 
+/** Nadia, with or without the mute sign beside her hair */
+const onMute = (muted: boolean) => (sheet: Sheet) => {
+  if (muted) return whole(sheet);
+  const { copy, size } = sheet;
+  const left = 26;
+  const bottom = 22;
+  copy({ x: 0, y: 0, width: left, height: bottom });
+  // The strand of hair that touches the sign
+  copy({ x: left, y: 18, width: 1, height: bottom - 18 });
+  copy({ x: 0, y: bottom, width: size.width, height: size.height - bottom });
+};
+
 const NOTES = ['#ff7fb0', '#b9e34b', '#5fb4f0', '#ff7fb0'];
 
 export const ANSWERS: Record<TargetId, Answer> = {
@@ -508,6 +520,24 @@ export const ANSWERS: Record<TargetId, Answer> = {
         pulse(0.375, 77, 0.05, 0.13),
         pulse(0.5, 84, 0.12, 0.13),
         pulse(0.75, 67, 0.2, 0.13, 0.25, { slideTo: 55 }),
+      ],
+    },
+    peak: 4,
+  },
+  'pm-nadia': {
+    at: step => ({
+      paint: onMute([0, 2].includes(step)),
+      up: held([0, 0, 0, 0, 3, 0, 2, 0], step),
+    }),
+    // Muffled while the sign is there, then heard
+    sound: {
+      notes: [
+        triangle(0, 48, 0.1, 0.3),
+        triangle(0.125, 50, 0.1, 0.3),
+        noise(0.375, 0.03, 0.12, 1, true),
+        pulse(0.5, 74, 0.08, 0.13),
+        pulse(0.625, 79, 0.08, 0.13),
+        pulse(0.75, 76, 0.15, 0.13),
       ],
     },
     peak: 4,
