@@ -109,6 +109,18 @@ export const Overview: Story = {
   ),
 };
 
+export const WithTabs: Story = {
+  parameters: { controls: { disable: true } },
+  decorators: [
+    Story => (
+      <Stage>
+        <Story />
+      </Stage>
+    ),
+  ],
+  render: () => <OfficeGuide defaultOpen />,
+};
+
 const Presses = ({ role }: Pick<DialogProps, 'role'>) => {
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState(0);
@@ -149,16 +161,4 @@ export const SmallAlert: Story = {
   // Read from the source: a spread does not carry them
   tags: ['no-vrt'],
   render: () => <Presses role="alertdialog" />,
-};
-
-export const WithTabs: Story = {
-  parameters: { controls: { disable: true } },
-  decorators: [
-    Story => (
-      <Stage>
-        <Story />
-      </Stage>
-    ),
-  ],
-  render: () => <OfficeGuide defaultOpen />,
 };
