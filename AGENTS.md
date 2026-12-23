@@ -52,7 +52,7 @@ Vercel builds `main` and a preview of every other branch except `blip-harness` a
 - Every test fails on an error in the console
 - A test starts deep in a run by opening the game on a save (`openWith(page, saveWith({ beaten, mode, glossary }))`): written to storage before the page loads, as a returning player's, built with the game's own save functions. No test-only code in the game
 - `screens.spec.ts` (`@screens`): a screenshot of each screen's stage, desktop and phone, baselines in `tests/game/__screenshots__`. Linux only (the Playwright image or CI); on a Mac they are skipped, `GAME_SCREENS=1` runs them to try a change, never to commit its PNGs. The clock is held (`holdClock`) and moves only by `press`/`settle`, which wait for the page to rest first, so animations show the same frame every run. `pnpm vrt:update:ci` regenerates them with the site's and Blip UI's
-- The "Game" workflow runs it on pull requests that touch the game, Blip UI (the screens are built from it) or the suite, and by hand (`workflow_dispatch`)
+- The "Game" workflow runs it on pull requests that touch the game, Blip UI (the screens are built from it), the site's `src/css`, the game's page or the suite, and by hand (`workflow_dispatch`)
 
 ### Visual Regression Tests
 
