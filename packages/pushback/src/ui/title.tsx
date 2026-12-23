@@ -33,6 +33,7 @@ import {
 } from '../lib/lines';
 import { SHEET_IDS } from '../lib/sprites';
 import { STAGE, TITLE_VIEW } from '../lib/stage';
+import { VERSION } from '../lib/version';
 import { Controls } from './controls';
 import { endMask } from './dither';
 import { Room } from './frame';
@@ -331,6 +332,16 @@ export const TitleScreen = ({
           }}
         >
           {FICTION}
+        </p>
+      )}
+      {!covered && (
+        <p
+          className="absolute m-0 text-[0.7em] leading-none text-(--pb-muted)"
+          style={{ left: px(6), top: px(tall ? 10 : 6) }}
+        >
+          <span className="sr-only">Version </span>
+          <span aria-hidden>v</span>
+          {VERSION}
         </p>
       )}
       {(tall || !covered) && (

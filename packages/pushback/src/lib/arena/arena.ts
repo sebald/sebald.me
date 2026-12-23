@@ -1,0 +1,301 @@
+import { ACTORS, type ArenaCast, type ArenaId, type DrawingId } from './cast';
+import type { Effect, EffectInit } from './effects';
+import { type GestureId, GESTURES, idle } from './gestures';
+import { ATTACKS, EPICS } from './moves';
+
+/** How many ticks a second the arena runs at: every hold is in these */
+export const TICKS = 60;
+
+/**
+ * What a fighter does, one `yield` a tick. The rules every move keeps:
+ * only whole drawings are shown, at whole pixels, never turned, stretched
+ * or faded, and the room never moves.
+ */
+export type Act = Generator<undefined, void, undefined>;
+
+export interface Fighter {
+  who: ArenaId;
+  side: 0 | 1;
+  /** Which way it faces: 1 right, -1 left; `x` counts that way */
+  dir: 1 | -1;
+  base: number;
+  x: number;
+  /** Above the floor */
+  y: number;
+  drawing: DrawingId;
+  flip: boolean;
+  /** Rows the breath takes out: 0, 1 or 2 */
+  sink: number;
+  /** Where the next jump starts from, when the last drawing stood higher */
+  from: number;
+  /** Bo's cannonball, in quarter turns */
+  turns: number;
+  /** A note sticks to the face */
+  stuck: boolean;
+  act: Act | null;
+  busy: boolean;
+  doing: string;
+  talking: boolean;
+  blink: number;
+}
+
+const fighter = (who: ArenaId, side: 0 | 1): Fighter => ({
+  who,
+  side,
+  dir: side ? -1 : 1,
+  base: side ? 390 : 90,
+  x: 0,
+  y: 0,
+  drawing: 'k1',
+  flip: false,
+  sink: 0,
+  from: 0,
+  turns: 0,
+  stuck: false,
+  act: null,
+  busy: false,
+  doing: 'idle',
+  talking: false,
+  blink: 60 + side * 47,
+});
+
+export type StrikeKind = 'attack' | 'epic';
+
+/** While frozen, only the flash of the hit goes on */
+const THROUGH_FREEZE = new Set<Effect['kind']>(['pop', 'tick', 'burst']);
+
+/** How long a finishing move's name stays up, in ticks */
+const TITLE_TICKS = 84;
+
+/**
+ * An everyday attack hurries up to the hit and home again (never through
+ * the hit itself), so it stays under the line it belongs to: the ticks
+ * the way there and back are brought down to, and the most they are sped
+ * up by.
+ */
+const SHORT = { before: 42, hit: 26, after: 54, most: 2 } as const;
+
+/** Confirm during an attack hurries it, rather than cutting it off */
+const RUSH = 5;
+
+interface Strike {
+  short: boolean;
+  /** Ticks to the hit and to the end, from a run without a picture */
+  toHit: number;
+  length: number;
+  hitAt: number | null;
+  ticks: number;
+}
+
+export interface ArenaEvents {
+  onHit?: () => void;
+  onTitle?: (title: string | null) => void;
+}
+
+export class Arena {
+  readonly fighters: readonly [Fighter, Fighter];
+  effects: Effect[] = [];
+  private events: ArenaEvents = {};
+  /** Ticks everything still holds after a hit, and who trembles in it */
+  frozen = 0;
+  shaken: Fighter | null = null;
+  /** Who is drawn over the other */
+  front: Fighter | null = null;
+  /** The room's light: 0 as it is, 3 the darkest */
+  dark = 0;
+  spot: Fighter | null = null;
+  private title: { text: string; ticks: number } | null = null;
+  private strikeNow: Strike | null = null;
+  private rushed = false;
+  private rate = 0;
+  private seed = 7;
+
+  /** Who is told of a hit and a title: one listener each, the last to ask */
+  listen(events: ArenaEvents) {
+    Object.assign(this.events, events);
+  }
+
+  constructor(readonly cast: ArenaCast) {
+    this.fighters = [fighter(cast.left, 0), fighter(cast.right, 1)];
+  }
+
+  foe(f: Fighter): Fighter {
+    return this.fighters[f.side ? 0 : 1];
+  }
+
+  get busy(): boolean {
+    return this.fighters.some(f => f.busy);
+  }
+
+  /** Even, repeatable: only the blinking uses it */
+  random(): number {
+    this.seed = (this.seed * 16_807) % 2_147_483_647;
+    return this.seed / 2_147_483_647;
+  }
+
+  add(effect: EffectInit): Effect {
+    const added = { t: 0, ...effect } as Effect;
+    this.effects.push(added);
+    return added;
+  }
+
+  run(f: Fighter, act: Act, doing: string) {
+    f.busy = true;
+    f.doing = doing;
+    f.stuck = false;
+    f.act = act;
+  }
+
+  freeze(ticks: number, who: Fighter | null) {
+    this.frozen = ticks;
+    this.shaken = who;
+  }
+
+  call(text: string) {
+    this.title = { text, ticks: 0 };
+    this.events.onTitle?.(text);
+  }
+
+  /** The other one is hit: from this very tick it does what the move does to it */
+  hit(by: Fighter, reaction: (arena: Arena, f: Fighter) => Act, ticks: number) {
+    const f = this.foe(by);
+    f.y = 0;
+    this.run(f, reaction(this, f), 'hit');
+    f.act?.next();
+    if (ticks) this.freeze(ticks, f);
+    if (this.strikeNow && this.strikeNow.hitAt === null)
+      this.strikeNow.hitAt = this.strikeNow.ticks;
+    this.events.onHit?.();
+  }
+
+  gesture(side: 0 | 1, id: GestureId) {
+    const f = this.fighters[side];
+    f.talking = false;
+    this.run(f, GESTURES[id](this, f), id);
+  }
+
+  /** Whoever talks closes their mouth and goes back to their guard */
+  hush() {
+    for (const f of this.fighters) f.talking = false;
+  }
+
+  /**
+   * One side attacks. A short one hurries to the hit and home; the full
+   * one takes its time (a finishing move, or the blow that ends a duel).
+   */
+  strike(side: 0 | 1, kind: StrikeKind, short: boolean) {
+    this.reset();
+    const { toHit, length } = lengthOf(this.cast, side, kind);
+    this.strikeNow = { short, toHit, length, hitAt: null, ticks: 0 };
+    this.start(side, kind);
+  }
+
+  start(side: 0 | 1, kind: StrikeKind) {
+    const f = this.fighters[side];
+    this.front = f;
+    const move = (kind === 'epic' ? EPICS : ATTACKS)[f.who];
+    this.run(f, move(this, f), 'attack');
+  }
+
+  rush() {
+    this.rushed = true;
+  }
+
+  /** Everybody at their place, nothing in the air */
+  reset() {
+    for (const f of this.fighters) Object.assign(f, fighter(f.who, f.side));
+    this.effects = [];
+    this.frozen = 0;
+    this.shaken = null;
+    this.front = null;
+    this.dark = 0;
+    this.spot = null;
+    this.strikeNow = null;
+    this.rushed = false;
+    this.rate = 0;
+    if (this.title) {
+      this.title = null;
+      this.events.onTitle?.(null);
+    }
+  }
+
+  /** One drawing held still, for reduced motion */
+  pose(side: 0 | 1, drawing: DrawingId) {
+    Object.assign(
+      this.fighters[side],
+      fighter(this.cast[side ? 'right' : 'left'], side),
+      { drawing },
+    );
+  }
+
+  private pace(): number {
+    const s = this.strikeNow;
+    if (!s || !this.busy) return 1;
+    if (this.rushed) return RUSH;
+    if (!s.short) return 1;
+    const by = (ticks: number, target: number) =>
+      Math.min(SHORT.most, Math.max(1, ticks / target));
+    if (s.hitAt === null) return by(s.toHit, SHORT.before);
+    if (s.ticks - s.hitAt < SHORT.hit) return 1;
+    return by(s.length - s.toHit - SHORT.hit, SHORT.after);
+  }
+
+  /** One sixtieth of a second of the game: a tick, or more in a hurry */
+  step() {
+    this.rate += this.pace();
+    while (this.rate >= 1) {
+      this.rate -= 1;
+      this.tick();
+    }
+  }
+
+  tick() {
+    if (this.strikeNow) this.strikeNow.ticks++;
+    if (this.frozen > 0) {
+      this.frozen--;
+      for (const e of this.effects) if (THROUGH_FREEZE.has(e.kind)) e.t++;
+      return;
+    }
+    if (this.title && ++this.title.ticks > TITLE_TICKS) {
+      this.title = null;
+      this.events.onTitle?.(null);
+    }
+    this.shaken = null;
+    const [left, right] = this.fighters;
+    const order = this.front === left ? [right, left] : [left, right];
+    for (const f of order) this.advance(f);
+    if (!this.busy) this.front = null;
+    for (const e of this.effects) e.t++;
+    this.effects = this.effects.filter(e => e.t < e.life);
+    if (!this.busy) {
+      this.dark = 0;
+      this.spot = null;
+    }
+  }
+
+  private advance(f: Fighter) {
+    if (f.act && !f.act.next().done) return;
+    f.act = idle(this, f);
+    f.act.next();
+  }
+}
+
+/** A move's ticks to the hit and to the end, measured by running it once */
+export const lengthOf = (
+  cast: ArenaCast,
+  side: 0 | 1,
+  kind: StrikeKind,
+): { toHit: number; length: number } => {
+  const arena = new Arena(cast);
+  let ticks = 0;
+  let toHit: number | null = null;
+  arena.listen({ onHit: () => (toHit ??= ticks) });
+  arena.start(side, kind);
+  do {
+    ticks++;
+    arena.tick();
+  } while (arena.busy);
+  return { toHit: toHit ?? ticks, length: ticks };
+};
+
+export const drawingOf = (f: Fighter) => ACTORS[f.who].drawings[f.drawing];

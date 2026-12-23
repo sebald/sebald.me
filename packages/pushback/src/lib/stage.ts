@@ -103,6 +103,8 @@ export const LAYOUT = {
    * deliberate exception to whole-pixel art.
    */
   heads: { x: 6, y: 5, scale: 2 / 3, size: 16, gap: 4 },
+  /** The arena's faces: 30 of its art pixels, so they are whole ones too */
+  arenaHeads: 20,
   pips: { width: 8, height: 5, gap: 2 },
   names: { y: 12, height: 9 },
   hud: 30,
@@ -147,9 +149,12 @@ export const scaleBeam = (options: {
   scale: number;
   toWin: number;
   toLose: number;
+  /** The faces' size at its ends */
+  heads?: number;
 }): Beam => {
   const { y, height } = LAYOUT.beam;
-  const { x: inset, size, gap } = LAYOUT.heads;
+  const { x: inset, gap } = LAYOUT.heads;
+  const size = options.heads ?? LAYOUT.heads.size;
   const steps = options.toWin + options.toLose;
   const room = STAGE.width - 2 * (inset + size + gap);
   const step = Math.floor(room / steps);
@@ -187,6 +192,13 @@ export const PACE = {
   holdMax: 3200,
   holdBeforeMenu: 700,
   resolveBeat: 1500,
+  /**
+   * In the arena the attack comes after the line: a short breath between
+   * them, and another before the next line. The line stays up through the
+   * attack, so its reading time and the attack run at once
+   */
+  beforeStrike: 350,
+  afterStrike: 250,
   reveal: 2400,
   endBeat: 800,
 } as const;
@@ -291,6 +303,18 @@ export type Step =
   | { kind: 'line'; speaker: Side; text: string; hold?: number }
   | { kind: 'reveal'; text: string; ms: number }
   | { kind: 'beat'; ms: number }
+  | {
+      kind: 'strike';
+      by: Side;
+      /** The mic drop's own move, not the everyday one */
+      epic: boolean;
+      /** Hurried, so an exchange stays about its lines */
+      short: boolean;
+      /** The line it belongs to, still on screen, and the least it stays */
+      speaker: Side;
+      text: string;
+      ms: number;
+    }
   | { kind: 'menu' }
   | { kind: 'wait' };
 
@@ -304,7 +328,11 @@ export const counterText = (picked: PairId | 'fallback' | null): string =>
 export const phraseText = (id: PairId | BossPairId): string =>
   isBossPairId(id) ? bossPairById(id).phrase : pairById(id).phrase;
 
-export const scriptFor = (state: DuelState): Step[] => {
+/**
+ * What a phase shows, step by step. `arena`: the duel is fought out in
+ * the arena, so an exchange's last line is followed by its winner's attack
+ */
+export const scriptFor = (state: DuelState, arena = false): Step[] => {
   const { exchange, outcome } = state;
   switch (state.phase) {
     case 'intro':
@@ -349,6 +377,20 @@ export const scriptFor = (state: DuelState): Step[] => {
           text: counterText(outcome.picked),
         });
       }
+      const line = steps.at(-1);
+      const strikes = arena && !outcome.offline && line?.kind === 'line';
+      if (strikes) {
+        line.hold = PACE.beforeStrike;
+        steps.push({
+          kind: 'strike',
+          by: outcome.winner,
+          epic: exchange.micDrop && exchange.by === outcome.winner,
+          short: !exchange.micDrop && state.winner === null,
+          speaker: line.speaker,
+          text: line.text,
+          ms: Math.max(0, holdFor(line.text) - PACE.beforeStrike),
+        });
+      }
       const playerMissed =
         exchange.by === 'opponent' && outcome.winner === 'opponent';
       if (playerMissed) {
@@ -358,7 +400,10 @@ export const scriptFor = (state: DuelState): Step[] => {
           ms: PACE.reveal,
         });
       }
-      steps.push({ kind: 'beat', ms: PACE.resolveBeat });
+      steps.push({
+        kind: 'beat',
+        ms: strikes ? PACE.afterStrike : PACE.resolveBeat,
+      });
       return steps;
     }
     case 'end': {

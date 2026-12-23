@@ -2,11 +2,12 @@
 
 import { useClock } from '@sebald/blip-ui';
 
+import type { ArenaCast } from '../lib/arena/cast';
 import type { Side } from '../lib/duel';
 import type { SheetId } from '../lib/sprites';
 import { LAYOUT, STAGE, bob, scaleBeam } from '../lib/stage';
 import { PALETTE } from './palette';
-import { Portrait } from './portrait';
+import { ArenaPortrait, Portrait } from './portrait';
 import { px } from './stage';
 import { cn, cva } from './styles.utils';
 
@@ -103,13 +104,17 @@ const SLIDE =
 const ScaleBeam = ({
   beam,
   heads,
+  arena,
 }: {
   beam: ReturnType<typeof scaleBeam>;
   heads?: Record<Side, SheetId>;
+  arena?: ArenaCast | null;
 }) => {
   const { x, y, width, height, spark, notches } = beam;
   const head = (side: Side, sheet: SheetId) => {
-    const { x: inset, y: top, size } = LAYOUT.heads;
+    const { x: inset, y: top } = LAYOUT.heads;
+    const size = arena ? LAYOUT.arenaHeads : LAYOUT.heads.size;
+    const facing = side === 'opponent' ? 'left' : 'right';
     return (
       <span
         className="absolute bg-(--pb-frame-inner)"
@@ -119,11 +124,14 @@ const ScaleBeam = ({
           boxShadow: `0 0 0 var(--px) ${SIDE[side].mid}, 0 0 0 ${px(2)} ${PALETTE.ink}`,
         }}
       >
-        <Portrait
-          sheet={sheet}
-          scale={LAYOUT.heads.scale}
-          facing={side === 'opponent' ? 'left' : 'right'}
-        />
+        {arena ? (
+          <ArenaPortrait
+            who={side === 'player' ? arena.left : arena.right}
+            facing={facing}
+          />
+        ) : (
+          <Portrait sheet={sheet} scale={LAYOUT.heads.scale} facing={facing} />
+        )}
       </span>
     );
   };
@@ -201,6 +209,8 @@ export interface HudProps {
   momentumTotal: number;
   names: Record<Side, string>;
   heads?: Record<Side, SheetId>;
+  /** The arena's cast: its own faces instead of the sheets' */
+  arena?: ArenaCast | null;
   crop?: number;
   still?: boolean;
   className?: string;
@@ -214,13 +224,19 @@ export const Hud = ({
   momentumTotal,
   names,
   heads,
+  arena,
   crop = 0,
   still = false,
   className,
 }: HudProps) => {
   const clock = useClock(!still);
   const blinkOn = !still && bob(clock) === 0;
-  const beam = scaleBeam({ scale, toWin, toLose });
+  const beam = scaleBeam({
+    scale,
+    toWin,
+    toLose,
+    heads: arena ? LAYOUT.arenaHeads : undefined,
+  });
   const plate = (side: Side) => {
     const { width, height, gap } = LAYOUT.pips;
     const full = momentum[side] >= momentumTotal;
@@ -272,7 +288,7 @@ export const Hud = ({
       {plate('player')}
       {plate('opponent')}
 
-      <ScaleBeam beam={beam} heads={heads} />
+      <ScaleBeam beam={beam} heads={heads} arena={arena} />
     </div>
   );
 };

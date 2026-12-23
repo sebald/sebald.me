@@ -218,6 +218,37 @@ describe('scriptFor', () => {
     assert.ok(texts.includes(OFFLINE));
   });
 
+  it('strikes after the last line in the arena, and only there', () => {
+    let s = reduce(start(), { type: 'begin' });
+    s = reduce(s, { type: 'counter', phrase: s.exchange!.answer });
+    assert.ok(scriptFor(s).every(step => step.kind !== 'strike'));
+    const steps = scriptFor(s, true);
+    assert.deepEqual(
+      steps.map(step => step.kind),
+      ['line', 'strike', 'beat'],
+    );
+    const strike = steps[1] as Extract<
+      (typeof steps)[number],
+      { kind: 'strike' }
+    >;
+    assert.equal(strike.by, 'player');
+    assert.equal(strike.epic, false);
+    assert.equal(strike.short, true);
+    assert.equal(strike.text, (steps[0] as { text: string }).text);
+  });
+
+  it('lets the opponent strike after a miss, and shows the right answer after it', () => {
+    let s = reduce(start(), { type: 'begin' });
+    const wrong = s.menu.find(id => id !== s.exchange!.answer)!;
+    s = reduce(s, { type: 'counter', phrase: wrong });
+    const steps = scriptFor(s, true);
+    assert.deepEqual(
+      steps.map(step => step.kind),
+      ['line', 'strike', 'reveal', 'beat'],
+    );
+    assert.equal((steps[1] as { by: string }).by, 'opponent');
+  });
+
   it('ends with the barks and a wait', () => {
     let s = reduce(start(), { type: 'begin' });
     for (let guard = 0; guard < 20 && s.phase !== 'end'; guard++) {

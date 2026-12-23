@@ -1,13 +1,15 @@
 'use client';
 
 import { prefersReducedMotion, usePixels } from '@sebald/blip-ui';
-import NextImage from 'next/image';
+import NextImage, { type StaticImageData } from 'next/image';
 import type { CSSProperties, PropsWithChildren, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { ARENA } from '../lib/arena/cast';
 import type { SceneId } from '../lib/characters';
 import { FRAME_MS } from '../lib/sprites';
 import { LAYOUT, SCENE, STAGE, roomBox } from '../lib/stage';
+import { useArtPixels } from './art-pixels';
 import { fadeMask } from './dither';
 import { type FrameModel, drawFrame } from './draw';
 import { SCENE_ASSETS, loopFor } from './scenes';
@@ -85,9 +87,32 @@ export const Room = ({ scene, view }: RoomProps) => {
   );
 };
 
+/**
+ * The arena's room, still, over the whole band: the ground its canvas is
+ * laid on, there before the fighters are, and what the floor mirrors
+ */
+export const StillRoom = ({ image }: { image: StaticImageData }) => {
+  const { crisp } = useArtPixels();
+  return (
+    <NextImage
+      src={image}
+      alt=""
+      width={ARENA.width}
+      height={ARENA.height}
+      unoptimized
+      loading="eager"
+      className={cn(
+        'absolute inset-0 h-full w-full',
+        crisp && '[image-rendering:pixelated]',
+      )}
+    />
+  );
+};
+
 interface ReflectionProps {
   scene: SceneId;
   view: { x: number; y: number };
+  room?: StaticImageData;
   x?: number;
   rows?: number;
   className?: string;
@@ -97,6 +122,7 @@ interface ReflectionProps {
 export const Reflection = ({
   scene,
   view,
+  room,
   x = 0,
   rows = 30,
   className,
@@ -119,10 +145,19 @@ export const Reflection = ({
       }}
     >
       <div className="absolute inset-0 -scale-y-100">
-        <Room
-          scene={scene}
-          view={{ x: view.x + x, y: view.y + LAYOUT.band - rows }}
-        />
+        {room ? (
+          <div
+            className="absolute inset-x-0 bottom-0"
+            style={{ height: `calc(var(--px) * ${LAYOUT.band})` }}
+          >
+            <StillRoom image={room} />
+          </div>
+        ) : (
+          <Room
+            scene={scene}
+            view={{ x: view.x + x, y: view.y + LAYOUT.band - rows }}
+          />
+        )}
       </div>
     </div>
   );
@@ -200,7 +235,11 @@ const FrameBody = ({
         className="absolute inset-x-0 top-0 overflow-hidden"
         style={{ height: `calc(var(--px) * ${LAYOUT.band})` }}
       >
-        <Room scene={model.scene} view={model.view} />
+        {model.room ? (
+          <StillRoom image={model.room} />
+        ) : (
+          <Room scene={model.scene} view={model.view} />
+        )}
         {band}
       </div>
       {/* `pixelated` would round the art's pixels to uneven widths */}
@@ -223,6 +262,7 @@ const FrameBody = ({
       <Reflection
         scene={model.scene}
         view={model.view}
+        room={model.room}
         style={{ top: `calc(var(--px) * ${LAYOUT.band})` }}
       />
       <div className="absolute inset-0">{children}</div>

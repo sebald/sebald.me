@@ -1,4 +1,5 @@
 import { BACKING } from '@sebald/blip-ui';
+import type { StaticImageData } from 'next/image';
 
 import type { SceneId } from '../lib/characters';
 import { type Facing, POSE_CELL } from '../lib/sprites';
@@ -11,6 +12,8 @@ export const GHOST_ALPHA = 0.7;
 export interface FrameModel {
   scene: SceneId;
   view: { x: number; y: number };
+  /** The arena's room, in place of the scene's window */
+  room?: StaticImageData;
 }
 
 const rect = (
