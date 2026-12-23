@@ -10,12 +10,12 @@ import {
   useInputKind,
   useKeys,
   usePixels,
+  useSound,
 } from '@sebald/blip-ui';
 import { useCallback, useMemo } from 'react';
 
-import { canPlay, effect, toggleSound } from './audio/engine';
 import { px } from './stage';
-import { useSoundSettings } from './use-sound';
+import { canPlay, useSfx } from './use-sound';
 
 export interface Escape {
   kind: 'back' | 'pause';
@@ -23,11 +23,12 @@ export interface Escape {
 }
 
 export const useBack = (onBack: () => void) => {
+  const effect = useSfx();
   useKeys(useMemo(() => ({ Escape: onBack }), [onBack]));
   return useCallback(() => {
     effect('cancel');
     onBack();
-  }, [onBack]);
+  }, [effect, onBack]);
 };
 
 const ESCAPE_LABELS = { back: 'Back', pause: 'Pause' } as const;
@@ -45,7 +46,7 @@ export const Controls = ({
 }: ControlsProps) => {
   const { tall } = usePixels();
   const touch = useInputKind() === 'touch';
-  const sound = useSoundSettings();
+  const { settings: sound, toggle } = useSound();
   const full = useFullscreen();
   const centred = !tall && centreAt !== undefined;
   return (
@@ -79,8 +80,8 @@ export const Controls = ({
           label="Sound off"
           pressedLabel="Sound on"
           aria-label="Sound (M)"
-          pressed={sound.music || sound.effects}
-          onPressedChange={toggleSound}
+          pressed={sound.music || sound.sound}
+          onPressedChange={toggle}
         />
       )}
     </BlipControls>

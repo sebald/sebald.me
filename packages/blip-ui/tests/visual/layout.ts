@@ -210,15 +210,17 @@ export const cursorRoom = (
             what = label;
           }
         };
-        // A cursor in a dialog is measured against the dialog alone: what
+        // A cursor in a dialog or a menu is measured against that alone: what
         // lies under it is covered and can't be pointed at
         const layer =
-          cursor.closest('[role="dialog"], [role="alertdialog"]') ?? root;
+          cursor.closest(
+            '[role="dialog"], [role="alertdialog"], [role="menu"]',
+          ) ?? root;
         for (const other of cursors)
           if (other !== cursor && layer.contains(other))
             consider(target(other), `"${name(other)}"`);
         const control =
-          cursor.closest('button, [role="option"], li') ??
+          cursor.closest('button, [role="option"], [role^="menuitem"], li') ??
           cursor.parentElement!;
         const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {

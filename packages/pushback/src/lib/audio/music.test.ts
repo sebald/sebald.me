@@ -1,7 +1,3 @@
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-
-import { DUEL_CUES, MUSIC, duelCue } from './music';
 import {
   STEPS_PER_BAR,
   chordOf,
@@ -9,7 +5,11 @@ import {
   fitsChip,
   lineSteps,
   parseLine,
-} from './notes';
+} from '@sebald/blip-ui/sound';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { DUEL_CUES, MUSIC, duelCue } from './music';
 
 describe('the soundtrack', () => {
   for (const [cue, piece] of Object.entries(MUSIC)) {

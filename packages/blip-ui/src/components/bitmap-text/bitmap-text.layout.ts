@@ -53,13 +53,28 @@ const FONT: Font = {
   ':': ['.....', '.##..', '.##..', '.....', '.##..', '.##..', '.....'],
   '/': ['....#', '....#', '...#.', '..#..', '.#...', '#....', '#....'],
   '&': ['.##..', '#..#.', '#.#..', '.#...', '#.#.#', '#..#.', '.##.#'],
+  '"': ['.#.#.', '.#.#.', '.....', '.....', '.....', '.....', '.....'],
+  ';': ['.....', '.##..', '.##..', '.....', '.##..', '..#..', '.#...'],
+  '…': ['.....', '.....', '.....', '.....', '.....', '.....', '#.#.#'],
+  '(': ['...#.', '..#..', '.#...', '.#...', '.#...', '..#..', '...#.'],
+  ')': ['.#...', '..#..', '...#.', '...#.', '...#.', '..#..', '.#...'],
+  '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+  '%': ['##..#', '##..#', '...#.', '..#..', '.#...', '#..##', '#..##'],
+  '#': ['.#.#.', '.#.#.', '#####', '.#.#.', '#####', '.#.#.', '.#.#.'],
   ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....'],
 };
 
 /** The letters the font can draw, for the docs */
 export const BITMAP_GLYPHS = supported(FONT);
 
-const ALIASES: Readonly<Record<string, string>> = { '–': '-', '—': '-' };
+const ALIASES: Readonly<Record<string, string>> = {
+  '–': '-',
+  '—': '-',
+  '’': "'",
+  '‘': "'",
+  '“': '"',
+  '”': '"',
+};
 
 const GLYPH = { width: 5, height: 7, gap: 1 } as const;
 
@@ -101,10 +116,10 @@ const partOf = (y: number): BitmapPart =>
   y === 0 ? 'light' : y >= GLYPH.height - 2 ? 'shade' : 'main';
 
 /**
- * A word laid out at `scale` units a letter pixel (upper-cased; a
- * dash drawn as the hyphen; any other character the font lacks blank):
- * letter by letter its drop, its ink line, then its pixels, in units of
- * the box it fills
+ * A word laid out at `scale` units a letter pixel (upper-cased; a dash
+ * drawn as the hyphen, a curly quote as the straight one; any other
+ * character the font lacks blank): letter by letter its drop, its ink
+ * line, then its pixels, in units of the box it fills
  */
 export const bitmapTextLayout = (text: string, scale: number): BitmapLayout => {
   const chars = [...text.toUpperCase()];

@@ -20,20 +20,42 @@ where the game puts it.
 ## Anatomy
 
 1. **Icon**, a [PixelIcon](?path=/docs/components-pixelicon--docs) at a thumb's size on the tall stage, at the stage's pixels on the wide one
-2. **Key**, the key the game binds to it, before the label, on the wide stage for a keyboard only
-3. **Label**, always shown: an action bar's icons are new to a player, so the word says what they do
+2. **Label**, always shown: an action bar's icons are new to a player, so the word says what they do
+3. **Key**, the key the game binds to it, in brackets after the label and quieter, on the wide stage for a keyboard only: "Undo (U)"
 4. **Lamp**, a toggle's state: hollow while off, filled while on; before the label on the wide stage, right of the icon held upright
+
+A framed bar has three more parts:
+
+5. **Group**, `ActionBarGroup`: tools that belong together, a thin line between one group and the next on the wide stage
+6. **Menu**, `ActionBarMenu`: a button, three dots and "More", that opens a [Menu](?path=/docs/components-menu--docs) of what the bar has no room for
+7. **Main step**, `ActionBarPrimary`: the one step the screen is for, or nothing
 
 <Canvas of={ActionBarStories.Overview} />
 
+## Variants
+
+| Variant  | For                                                                                |
+| -------- | ---------------------------------------------------------------------------------- |
+| `plain`  | Actions alone, on the screen's own ground                                          |
+| `framed` | A screen's tools on a panel, in groups, with a menu, and a main step if it has one |
+
 ## Layouts
 
-It has no variant: the stage sets its look, so the same JSX works in both.
+The stage sets the layout, so the same JSX works in both.
 
 | Stage | Looks like                                                                                                                       |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Wide  | Side by side, icon beside label, a cursor's room between them and before the first                                               |
+| Wide  | Side by side, icon beside label, a cursor's room between them and before the first; what doesn't fit wraps                       |
 | Tall  | Across the width, each button its label's width and a share of the rest, icon over label, 44 CSS pixels high; a long label wraps |
+
+Framed, it is as wide as its parent, and the game puts it at the stage's
+bottom: edge to edge held upright, inside the stage's margin on the wide
+one.
+
+| Stage | Framed looks like                                                                                                                                                                  |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wide  | One row, the groups from the left, the main step at the right end; without one, the last group is there. On a narrower stage the keys go first, then icons stand over their labels |
+| Tall  | The tools in even shares of one row, no lines; the main step below them across the width                                                                                           |
 
 ## Usage
 
@@ -49,9 +71,19 @@ so the player who just undid the last move is still on Undo, not thrown
 back to the top of the page. A toggle's label
 stays the same in both states; the lamp and `aria-pressed` say whether it
 is on. Five buttons fit a phone held upright with their labels; a long one
-(File postmortem) wraps onto two lines, and past five the labels crowd. A
-step that only comes later (File postmortem once everyone is placed) takes
-the place of one that is done with, so the bar keeps its five.
+(File postmortem) wraps onto two lines, and past five the labels crowd:
+what is rare goes in an `ActionBarMenu`.
+
+A screen's one main step is an `ActionBarPrimary`, not a sixth button. While
+it can't be taken it says why (`reason`: "3 of 6 placed") in the same place
+and size, so a player sees what is missing and nothing jumps when it is
+ready. It has room for 17 characters, or for the longer of `label` and
+`reason`, so pass both always and keep every text it may show to 17: then it
+can say something else later ("It was the Intern") and stay as it is. It never
+shrinks, and a bar of five tools leaves it no more than that at 3x.
+
+In a framed bar every button sits in an `ActionBarGroup`, one that stands alone
+too: the group gives its cursor room.
 
 <Rules for="action-bar" />
 
@@ -78,10 +110,14 @@ useKeys({ u: undo, n: () => setNotes(!notes) });
 
 <Canvas of={ActionBarStories.BoardActions} />
 
+On a panel, with a menu and a main step:
+
+<Canvas of={ActionBarStories.MainStep} />
+
 ## Input
 
 A tap stays with the button: `pointerdown` and `click` do not bubble, so
-pressing it does not also tap the board behind it. The key before a label
+pressing it does not also tap the board behind it. The key after a label
 shows only on the wide stage, while the last input was a keyboard or a
 pointer: never under a finger, and not across a phone held upright, where
 the labels need the room.
@@ -89,7 +125,9 @@ the labels need the room.
 ## Accessibility
 
 - A group (`role="group"`) named by its `aria-label`, of native `<button>`s named by their visible label
+- Where the phone has room for a shorter label only ("File"), `aria-label` gives the whole name ("File postmortem"), starting with the word shown (WCAG 2.5.3)
 - `keys` sets `aria-keyshortcuts` unless it is given; a toggle sets `aria-pressed`
+- A main step that waits is named by its `reason` and described by its `label` (`aria-description`), `aria-disabled` and still in the tab order
 - A disabled button is `aria-disabled`, still in the tab order (as in a toolbar), so the focus stays where the player was
 - Its state is the lamp's shape, not only a colour (WCAG 1.4.1), and not yellow, which is the cursor's
 - Focus (`foundations/focus.mdx`) shows for the keyboard only (`:focus-visible`): the menus' cursor, 3 pixels left of the icon, as on an `IconButton`. On the wide stage the buttons sit a cursor's room apart for it; on the tall one the icon is centred over its label in a share of at least 44 CSS pixels, so the cursor has the room the label leaves. The button does not grow

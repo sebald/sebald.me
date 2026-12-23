@@ -39,6 +39,7 @@ export {
   crisp,
   crispScale,
   fitFor,
+  grownFor,
   fontSizeFor,
   scaleFor,
   tallFor,
@@ -48,9 +49,40 @@ export { Announcer, useAnnounce } from './providers/announcer';
 export {
   type Feedback,
   type FeedbackEvent,
-  FeedbackProvider,
   useFeedback,
 } from './providers/feedback';
+export {
+  type Sound,
+  type SoundOverrides,
+  SoundProvider,
+  type SoundProviderProps,
+  useSound,
+} from './providers/sound';
+export {
+  type ChipNote,
+  type Duck,
+  type Effect,
+  LILT,
+  type Voice,
+} from './sound/effect';
+export { type MusicOptions } from './sound/engine';
+export {
+  type BarChord,
+  CHIP,
+  PATTERNS,
+  type Pattern,
+  type Piece,
+  STEPS_PER_BAR,
+  type Track,
+  chordOf,
+  compile,
+  fitsChip,
+  hz,
+  lineSteps,
+  midiOf,
+  parseLine,
+} from './sound/notes';
+export { type SoundSettings } from './sound/settings';
 export {
   DEFAULT_PIXELS,
   Pixels,
@@ -219,10 +251,24 @@ export {
   ActionBar,
   ActionBarButton,
   type ActionBarButtonProps,
+  ActionBarGroup,
+  type ActionBarGroupProps,
+  ActionBarMenu,
+  type ActionBarMenuProps,
+  ActionBarPrimary,
+  type ActionBarPrimaryProps,
   type ActionBarProps,
   ActionBarToggle,
   type ActionBarToggleProps,
 } from './components/action-bar/action-bar';
+export {
+  MenuDivider,
+  type MenuDividerProps,
+  MenuItem,
+  type MenuItemProps,
+  MenuSwitch,
+  type MenuSwitchProps,
+} from './components/menu/menu';
 export { Form, type FormProps } from './components/form/form';
 export {
   FormPage,

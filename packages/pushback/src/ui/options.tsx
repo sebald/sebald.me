@@ -9,19 +9,22 @@ import {
   PickerItem,
   PickerSetting,
   Title,
+  useSound,
 } from '@sebald/blip-ui';
 import { useState } from 'react';
 
 import { MODE_LABELS, type Mode, nextMode, stepMode } from '../lib/characters';
 import { ROLE_LABELS, type Role } from '../lib/lines';
-import { canPlay, effect, setSettings } from './audio/engine';
-import { useSoundSettings } from './use-sound';
+import { canPlay, useSfx } from './use-sound';
 
 const MODE_NOTES: Record<Mode, string> = {
   easy: 'A ghost helps you and nothing rushes you. The place to start.',
   normal: 'No ghost. From the second colleague on, a bar times every answer.',
   hard: 'Less time and longer menus to pick from. The score counts double.',
 };
+
+/** Which of the kit's switches each row sets: the effects are its `sound` */
+const SETTING = { music: 'music', effects: 'sound' } as const;
 
 const SOUND_NOTES = {
   music: undefined,
@@ -75,22 +78,23 @@ export const Options = ({
     else onMode(target);
   };
 
-  const sound = useSoundSettings();
+  const { settings: sound, setSettings } = useSound();
+  const effect = useSfx();
   const playable = canPlay();
   const flip = (key: 'music' | 'effects', on: boolean) => {
-    if (sound[key] === on) return;
-    setSettings({ ...sound, [key]: on });
+    if (sound[SETTING[key]] === on) return;
+    setSettings({ ...sound, [SETTING[key]]: on });
     if (key === 'effects' && on) effect('confirm');
   };
   const soundSwitch = (key: 'music' | 'effects', label: string) => (
     <PickerSetting
       id={key}
-      value={sound[key] ? 'On' : 'Off'}
+      value={sound[SETTING[key]] ? 'On' : 'Off'}
       values={['Off', 'On']}
       disabled={!playable}
       note={playable ? SOUND_NOTES[key] : SOUND_NOTES.none}
-      onSelect={() => flip(key, !sound[key])}
-      onStep={() => flip(key, !sound[key])}
+      onSelect={() => flip(key, !sound[SETTING[key]])}
+      onStep={() => flip(key, !sound[SETTING[key]])}
     >
       {label}
     </PickerSetting>

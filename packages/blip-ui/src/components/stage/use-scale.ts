@@ -11,8 +11,12 @@ import {
   crisp,
   crispScale,
   fitFor,
+  grownFor,
   scaleFor,
+  PHONE_ROWS,
+  smallTallFor,
   tallFor,
+  wholeWindowFor,
 } from '../../foundations/scale';
 import type { PixelsValue } from '../../providers/pixels';
 import { watchPixelRatio } from './watch-pixel-ratio';
@@ -28,7 +32,13 @@ const UPRIGHT = '(orientation: portrait)';
 const SIDEWAYS =
   '(orientation: landscape) and (pointer: coarse) and (max-height: 500px)';
 
-const SETTLED = { crop: 0, tall: false, turn: false, small: false } as const;
+const SETTLED = {
+  crop: 0,
+  tall: false,
+  turn: false,
+  small: false,
+  scrolls: false,
+} as const;
 
 const same = (a: PixelsValue, b: PixelsValue) =>
   a.scale === b.scale &&
@@ -38,6 +48,7 @@ const same = (a: PixelsValue, b: PixelsValue) =>
   a.rows === b.rows &&
   a.turn === b.turn &&
   a.small === b.small &&
+  a.scrolls === b.scrolls &&
   a.crisp === b.crisp &&
   a.backing === b.backing;
 
@@ -59,16 +70,25 @@ const smallViewportHeight = () => {
 /**
  * The scale a stage is shown at. Held upright (the orientation, not a
  * width), the stage is as wide as the window and as tall as its small
- * viewport (`tallFor`). Otherwise 3 wherever it fits with the gutter,
- * below that whatever the window allows, snapped to the screen's device
- * pixels where that keeps the game large enough (`fitFor`,
- * `crispScale`). `fixed` pins the scale (docs, a workbench). The device
- * pixel ratio is read again on resize and when it changes (another
- * screen, a page zoom).
+ * viewport (`tallFor`). Otherwise 3 wherever it fits with the gutter, below
+ * that whatever the window allows, snapped to the screen's device pixels
+ * where that keeps the game large enough (`fitFor`, `crispScale`). `fixed`
+ * pins the scale (docs, a workbench). The device pixel ratio is read again
+ * on resize and when it changes (another screen, a page zoom). With
+ * `tallWhenSmall` a window under `MIN_SCALE` gets the tall stage too, but
+ * not a phone on its side, and so does one held upright, but no phone, too
+ * low for the tall screens. `fill` lets it grow past 3 to that scale
+ * (`grownFor`), and the tall one take the whole width. `wholeWindow` gives
+ * the wide stage as many stage pixels as the window holds, at the same
+ * scale. Called outside a `Stage`, it needs what that `Stage` is given, or
+ * the two measure different stages.
  */
 export const useScale = (
   fixed?: number,
   native: Native = NATIVE,
+  tallWhenSmall = false,
+  fill?: number,
+  wholeWindow = false,
 ): PixelsValue => {
   const { width, height } = native;
   const [state, setState] = useState<PixelsValue>({
@@ -83,11 +103,13 @@ export const useScale = (
     const size = { width, height };
     const upright = window.matchMedia(UPRIGHT);
     const sideways = window.matchMedia(SIDEWAYS);
+    const touch = window.matchMedia('(pointer: coarse)');
     const measure = () => {
       const dpr = window.devicePixelRatio || 1;
       const settle = (
         scale: number,
-        rest: Omit<PixelsValue, 'scale' | 'columns' | 'crisp' | 'backing'>,
+        rest: Omit<PixelsValue, 'scale' | 'columns' | 'crisp' | 'backing'> &
+          Partial<Pick<PixelsValue, 'columns'>>,
       ) =>
         setState(previous => {
           const next = {
@@ -99,18 +121,41 @@ export const useScale = (
           };
           return same(previous, next) ? previous : next;
         });
+      const settleTall = () => {
+        const { innerWidth, innerHeight } = window;
+        const { scale, rows } = smallTallFor(
+          innerWidth,
+          innerHeight,
+          dpr,
+          size,
+        );
+        settle(scale, { ...SETTLED, tall: true, rows, scrolls: true });
+      };
       if (fixed) {
         settle(fixed, { ...SETTLED, rows: height });
         return;
       }
       if (upright.matches) {
-        const tall = tallFor(
-          window.innerWidth,
-          smallViewportHeight(),
-          3,
-          dpr,
-          size,
-        );
+        const tallest = (filled: boolean) =>
+          tallFor(
+            window.innerWidth,
+            smallViewportHeight(),
+            3,
+            dpr,
+            size,
+            filled,
+          );
+        // Upright, but no phone: a window a screen's words may not fit. The
+        // same windows with `fill`, whose wider stage has fewer rows
+        if (
+          tallWhenSmall &&
+          !touch.matches &&
+          tallest(false).rows < PHONE_ROWS
+        ) {
+          settleTall();
+          return;
+        }
+        const tall = tallest(fill !== undefined);
         settle(tall.scale, { ...SETTLED, tall: true, rows: tall.rows });
         return;
       }
@@ -118,6 +163,34 @@ export const useScale = (
       // page to scroll, so all of it fits, uncropped; a phone on its side
       // can play
       const full = document.fullscreenElement !== null;
+      const gutter = full ? 0 : STAGE_GUTTER * 2;
+      const wide = (scale: number, crop: number) =>
+        wholeWindow
+          ? {
+              crop: 0,
+              ...wholeWindowFor(
+                // Without the page's scrollbar, which `innerWidth` counts
+                full ? window.innerWidth : document.documentElement.clientWidth,
+                smallViewportHeight(),
+                scale,
+                size,
+              ),
+            }
+          : { crop, rows: height };
+      const grown =
+        fill === undefined
+          ? null
+          : grownFor(
+              window.innerWidth - gutter,
+              window.innerHeight - gutter,
+              fill,
+              dpr,
+              size,
+            );
+      if (grown !== null) {
+        settle(grown, { ...SETTLED, ...wide(grown, 0) });
+        return;
+      }
       const fit = full
         ? {
             scale: crispScale(
@@ -133,12 +206,18 @@ export const useScale = (
             dpr,
             size,
           );
-      settle(Math.max(MIN_SCALE, fit.scale), {
-        crop: fit.crop,
+      const small = fit.scale < MIN_SCALE;
+      if (small && tallWhenSmall && !sideways.matches) {
+        settleTall();
+        return;
+      }
+      const scale = Math.max(MIN_SCALE, fit.scale);
+      settle(scale, {
+        ...wide(scale, fit.crop),
         tall: false,
-        rows: height,
         turn: sideways.matches && !full,
-        small: fit.scale < MIN_SCALE,
+        small,
+        scrolls: false,
       });
     };
     measure();
@@ -147,13 +226,17 @@ export const useScale = (
     upright.addEventListener('change', measure);
     sideways.addEventListener('change', measure);
     document.addEventListener('fullscreenchange', measure);
+    // The page's scrollbar comes and goes without a resize of the window
+    const page = wholeWindow ? new ResizeObserver(measure) : null;
+    page?.observe(document.documentElement);
     return () => {
+      page?.disconnect();
       document.removeEventListener('fullscreenchange', measure);
       window.removeEventListener('resize', measure);
       upright.removeEventListener('change', measure);
       sideways.removeEventListener('change', measure);
       unwatch();
     };
-  }, [fixed, width, height]);
+  }, [fixed, width, height, tallWhenSmall, fill, wholeWindow]);
   return state;
 };
