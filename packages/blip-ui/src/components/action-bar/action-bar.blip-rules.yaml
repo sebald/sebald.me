@@ -19,11 +19,27 @@ rules:
     text: Keep an action bar to five buttons, so their labels fit a phone held upright.
     web: neutral
     markers: [review]
+  - id: C-ACTION-BAR-5
+    text: Give a framed bar one ActionBarPrimary at most, and always both its label and its reason.
+    web: neutral
+    markers: [review]
+    fix: |
+      <ActionBarPrimary label="File postmortem" reason="3 of 6 placed" disabled />
+  - id: C-ACTION-BAR-6
+    text: Keep every text an ActionBarPrimary may show to 17 characters, so it never changes its size.
+    web: neutral
+    markers: [review]
+  - id: C-ACTION-BAR-7
+    text: Put every button of a framed bar in an ActionBarGroup, one that stands alone too.
+    web: neutral
+    markers: [review]
   - id: A-ACTION-BAR-1
     text: Keep an ActionBarToggle's label the same in both states; the lamp and aria-pressed say whether it is on.
     web: aligns
     markers: [review]
 when-not:
+  - text: A rare action or a switch goes in the bar's menu, as a MenuItem or a MenuSwitch.
+    use: menu
   - text: Back, Pause, the sound or fullscreen is an IconButton in Controls.
     use: controls
   - text: A window's or a dialog's choice (Continue, Retry) is a Button.
