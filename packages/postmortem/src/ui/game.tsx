@@ -7,11 +7,12 @@ import {
   Text,
 } from '@sebald/blip-ui';
 import dynamic from 'next/dynamic';
-import { useRef } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 
 import type { PostmortemEvent } from '../lib/events';
 import { CheatsProvider } from './cheats';
 import { Stage } from './stage';
+import { TrackingProvider } from './tracking';
 
 const SOUND_KEY = 'postmortem:sound';
 
@@ -19,7 +20,29 @@ const SOUND_KEY = 'postmortem:sound';
 // refusal, the ghost's answer to a wrong guess), and the kit's sound guide says to
 // replace a kit sound, never play a second one over it
 const OVERRIDES = { notify: null };
-import { TrackingProvider } from './tracking';
+const never = () => () => {};
+
+/**
+ * The stage measures the window only in the browser. Until then, in the
+ * server's page, `data-opening` gives it the window's size by CSS alone, so
+ * the game is as large from the first paint as on every screen after it
+ */
+const Loading = () => {
+  const opening = useSyncExternalStore(
+    never,
+    () => false,
+    () => true,
+  );
+  return (
+    <div data-opening={opening || undefined}>
+      <Stage name="Loading" wholeWindow>
+        <BlipStage.Center>
+          <Text>Loading…</Text>
+        </BlipStage.Center>
+      </Stage>
+    </div>
+  );
+};
 
 // The game reads `localStorage` on mount, which the server has not;
 // `ssr: false` is only allowed in a Client Component, hence this wrapper
@@ -27,13 +50,7 @@ const Postmortem = dynamic(
   () => import('./postmortem').then(module => module.Postmortem),
   {
     ssr: false,
-    loading: () => (
-      <Stage name="Loading">
-        <BlipStage.Center>
-          <Text>Loading…</Text>
-        </BlipStage.Center>
-      </Stage>
-    ),
+    loading: () => <Loading />,
   },
 );
 
@@ -65,7 +82,7 @@ export interface GameProps {
 export const Game = ({ onEvent, cheats = false, drafts }: GameProps) => {
   const root = useRef<HTMLDivElement>(null);
   return (
-    <div ref={root} data-fullscreen-root>
+    <div ref={root} data-fullscreen-root data-postmortem>
       <TrackingProvider onEvent={onEvent} target={root}>
         <SoundProvider storageKey={SOUND_KEY} overrides={OVERRIDES}>
           <Announcer>

@@ -10,6 +10,55 @@
   text-box: normal;
 }
 
+/* The page comes to rest with the stage filling the window, where the stage
+   cannot be higher than that (`data-scrolls`). The page's two ends are
+   resting places as well: with the stage alone Chrome pulls even a jump to
+   the top back to it, and nobody reaches the page's header */
+html:has([data-postmortem] [data-slot='stage']:not([data-scrolls])) {
+  scroll-snap-type: y proximity;
+
+  & [data-postmortem] [data-slot='stage'] {
+    scroll-snap-align: center;
+  }
+
+  & body::before,
+  & body::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  /* Not while the page opens: the stage's pull is what brings it into view
+     before the game's code has arrived */
+  &:not(:has([data-opening])) body::before {
+    top: 0;
+    scroll-snap-align: start;
+  }
+
+  & body::after {
+    bottom: 0;
+    scroll-snap-align: end;
+  }
+}
+
+/* Over the size the stage writes on itself before it has measured the
+   window */
+[data-opening] [data-slot='stage'] {
+  width: 100vw !important;
+  height: 100svh !important;
+  margin-inline: calc(50% - 50vw) !important;
+}
+
+html:has([data-opening]) {
+  /* In a low window the header is too high for `proximity` to pull */
+  scroll-snap-type: y mandatory !important;
+  /* 100vw counts a scrollbar that takes room */
+  overflow-x: hidden;
+}
+
 @theme {
   /* At the spec's 8 frames a second, 3 frames, so a placed figure answers
      fast: up in the air, touching down in the landing picture, a last
