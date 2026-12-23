@@ -81,24 +81,6 @@ describe('hint', () => {
     });
   });
 
-  it('leads from an empty board to the solution, one changing step at a time', () => {
-    let state = emptyBoard();
-    for (let n = 0; n < 20; n++) {
-      const next = hint({ incident, board: state });
-      if (next.kind === 'file') break;
-      assert.equal(next.kind, 'step');
-      if (next.kind !== 'step') return;
-      const after = act(state, stepAction(next.step));
-      assert.notDeepEqual(after, state, 'a hint always changes the board');
-      assert.ok(explain(incident, next.step).length > 0);
-      state = after;
-    }
-    assert.deepEqual(
-      Object.fromEntries(state.placements),
-      Object.fromEntries(Object.entries(solution)),
-    );
-  });
-
   it('names the statement that led to a placement', () => {
     const next = hint({ incident, board: emptyBoard() });
     assert.equal(next.kind, 'step');
@@ -135,69 +117,41 @@ describe('hint', () => {
   });
 });
 
-const steps = (start: BoardState) => {
-  const found: Step[] = [];
-  let state = start;
-  for (let n = 0; n < 30; n++) {
-    const next = hint({ incident, board: state });
-    if (next.kind !== 'step') break;
-    found.push(next.step);
-    state = act(state, stepAction(next.step));
-  }
-  return found;
-};
-
 const holds = (cells: readonly Position[], [row, column]: Position) =>
   cells.some(cell => cell[0] === row && cell[1] === column);
 
-describe('hint, ruling out cells for one person', () => {
-  it('writes that person’s maybes on the cells still open to them', () => {
-    const narrows = steps(emptyBoard()).filter(
-      step => step.deduction.kind === 'narrow',
-    );
-    assert.ok(narrows.length > 0);
-    for (const step of narrows) {
-      assert.ok(step.deduction.kind === 'narrow');
-      const { member, cells } = step.deduction;
-      assert.ok(holds(cells, incident.solution.get(member)!));
-      assert.ok(step.cells.every(cell => !holds(cells, cell)));
-    }
-  });
-
-  it('never marks a crossed cell', () => {
-    const crossed: Position[] = [
-      [1, 1],
-      [2, 2],
-    ];
-    for (const { deduction } of steps(board({}, crossed)))
-      if (deduction.kind === 'narrow')
-        assert.ok(crossed.every(cell => !holds(deduction.cells, cell)));
-  });
-
-  it('only drops marks a player already made', () => {
-    const first = steps(emptyBoard()).find(
-      step => step.deduction.kind === 'narrow',
-    );
-    assert.ok(first && first.deduction.kind === 'narrow');
-    const { member } = first.deduction;
-    let state: BoardState = {
-      ...emptyBoard(),
-      marks: new Map([[member, allCells(incident.board)]]),
-    };
-    let narrowed = 0;
-    for (let n = 0; n < 30; n++) {
-      const next = hint({ incident, board: state });
-      if (next.kind !== 'step') break;
-      const { deduction } = next.step;
-      if (deduction.kind === 'narrow' && deduction.member === member) {
-        const before = state.marks.get(member)!;
-        assert.ok(deduction.cells.every(cell => holds(before, cell)));
-        assert.ok(deduction.cells.length < before.length);
-        narrowed++;
+describe('hint, without anything to note about one person', () => {
+  it('always ends in an X or a placement, and lists the facts it needs first', () => {
+    let facts = 0;
+    for (const one of incidents)
+      for (const { step } of played(one, emptyBoard()).made) {
+        assert.ok(['place', 'exclude'].includes(step.deduction.kind));
+        for (const { marks } of step.facts) {
+          assert.ok(marks.kind === 'narrow');
+          assert.ok(holds(marks.cells, one.solution.get(marks.member)!));
+          facts++;
+        }
       }
-      state = act(state, stepAction(next.step));
+    assert.ok(facts > 0);
+  });
+
+  it('asks for a “what if” on SEV-1 only', () => {
+    for (const one of incidents.filter(({ severity }) => severity !== 'SEV-1'))
+      for (const { step } of played(one, emptyBoard()).made)
+        for (const { technique } of step.facts)
+          assert.notEqual(technique, 'whatIf', one.id);
+  });
+
+  it('does not read marks an older save still has', () => {
+    for (const one of incidents) {
+      const marks = new Map(
+        one.cast.map(({ id: member }) => [member, [[1, 1]] as Position[]]),
+      );
+      assert.deepEqual(
+        hint({ incident: one, board: { ...emptyBoard(), marks } }),
+        hint({ incident: one, board: emptyBoard() }),
+      );
     }
-    assert.ok(narrowed > 0);
   });
 });
 
@@ -205,7 +159,7 @@ describe('explain', () => {
   it('quotes every statement a step used but the one the nudge shows', () => {
     for (const one of incidents)
       for (const { step } of played(one, emptyBoard()).made) {
-        if (step.because?.kind !== 'person') continue;
+        if (step.because.kind !== 'person') continue;
         const sentence = explain(one, step);
         for (const clue of step.because.clues)
           assert.equal(
@@ -213,17 +167,6 @@ describe('explain', () => {
             clue !== step.clue,
           );
       }
-  });
-
-  it('names cells by the floor plan’s row and column names', () => {
-    const sentence = explain(incident, {
-      technique: 'whatIf',
-      clue: null,
-      cells: [[1, 2]],
-      deduction: { kind: 'exclude', member: id('laptop'), cells: [[1, 2]] },
-    });
-    assert.match(sentence, /were in the window row, in the second column,/);
-    assert.match(sentence, /the laptop/i);
   });
 });
 
@@ -254,7 +197,6 @@ describe('hint, on an incident solved by marking', () => {
       const { made, end } = played(one, emptyBoard());
       assert.equal(end, 'file');
       for (const { step } of made) {
-        assert.ok(step.because, 'comes from the marking solver');
         assert.ok(step.cells.length > 0);
         const sentence = explain(one, step);
         assert.doesNotMatch(sentence, /undefined|\s\s| \./);
@@ -274,57 +216,9 @@ describe('hint, on an incident solved by marking', () => {
     assert.ok(next.kind === 'step');
     assert.notDeepEqual(next.step, first.step);
   });
-
-  it('is not led astray by marks that leave out the right cell', () => {
-    for (const one of incidents) {
-      const wrong = new Map(
-        one.cast.map(({ id: member }) => [
-          member,
-          [[...one.solution].find(([other]) => other !== member)![1]],
-        ]),
-      );
-      const { made, end } = played(one, { ...emptyBoard(), marks: wrong });
-      assert.equal(end, 'file', one.id);
-      for (const { step } of made)
-        if (step.deduction.kind === 'place')
-          assert.deepEqual(
-            step.deduction.position,
-            one.solution.get(step.deduction.member),
-          );
-    }
-  });
 });
 
-describe('hint, whatever the player noted', () => {
-  // Guesses on and off an X, for everyone still to be placed
-  const guesses = (of: typeof incident, state: BoardState, turn: number) => {
-    const cells = allCells(of.board);
-    return new Map(
-      of.cast
-        .filter(({ id: member }) => !state.placements.has(member))
-        .map(({ id: member }, i) => [
-          member,
-          cells.filter((_, n) => (n * 7 + i * 5 + turn * 3) % 4 === 0),
-        ]),
-    );
-  };
-
-  for (const of of incidents)
-    it(`${of.id}: only ever writes marks that hold, off the X marks`, () => {
-      played(of, emptyBoard()).made.forEach(({ before }, turn) => {
-        const marks = guesses(of, before, turn);
-        const next = hint({ incident: of, board: { ...before, marks } });
-        assert.ok(next.kind === 'step');
-        const { deduction } = next.step;
-        if (deduction.kind !== 'narrow') return;
-        assert.ok(
-          holds(deduction.cells, of.solution.get(deduction.member)!),
-          'keeps the right cell',
-        );
-        assert.ok(deduction.cells.every(cell => !holds(before.crossed, cell)));
-      });
-    });
-
+describe('explain, on every floor plan', () => {
   it('explains every step in whole sentences whatever the floor plan', () => {
     for (const of of incidents)
       for (const { step } of played(of, emptyBoard()).made)
@@ -332,5 +226,65 @@ describe('hint, whatever the player noted', () => {
           explain(of, step),
           /undefined|needs? (in|by) |(in|by) (in|by) |,\s*\.|\s\s/,
         );
+  });
+});
+
+describe('hint, on a board the player filled in part', () => {
+  // Everyone placed or not, with some right X marks: small, seeded, and every case gets the same ones
+  const partly = (of: typeof incident): BoardState[] => {
+    let seed = 7;
+    const chance = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const right = [...of.solution];
+    const empty = allCells(of.board).filter(
+      cell => !holds([...of.solution.values()], cell),
+    );
+    return Array.from({ length: 100 }, () => {
+      const density = chance() * chance();
+      return {
+        ...emptyBoard(),
+        placements: new Map(right.filter(() => chance() < 0.35)),
+        crossed: empty.filter(() => chance() < density),
+      };
+    });
+  };
+
+  for (const one of incidents)
+    it(`${one.id}: always has a next step`, () => {
+      for (const state of partly(one)) {
+        const { kind } = hint({ incident: one, board: state });
+        const isFull = state.placements.size === one.cast.length;
+        assert.equal(kind, isFull ? 'file' : 'step');
+      }
+    });
+});
+
+describe('hints and the player’s person marks', () => {
+  it('says the same with and without them, and an X from a hint leaves them alone', () => {
+    let crossed = 0;
+    for (const one of incidents) {
+      const marks = new Map(
+        incident.cast.map(({ id }) => [
+          id,
+          [
+            [1, 1],
+            [2, 2],
+          ] as Position[],
+        ]),
+      );
+      let now = emptyBoard();
+      for (;;) {
+        const plain = hint({ incident: one, board: now });
+        const noted = { ...now, marks };
+        assert.deepEqual(hint({ incident: one, board: noted }), plain);
+        if (plain.kind !== 'step') break;
+        const action = stepAction(plain.step);
+        if (plain.step.deduction.kind === 'exclude') {
+          assert.deepEqual(act(noted, action).marks, marks);
+          crossed++;
+        }
+        now = act(now, action);
+      }
+    }
+    assert.ok(crossed > 0);
   });
 });

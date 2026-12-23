@@ -6,6 +6,7 @@ import {
   type MarkingState,
   type MarkingStep,
   applyMarks,
+  imagineMarks,
   cellsFor,
   markingStart,
   sheetOf,
@@ -27,6 +28,9 @@ export interface Support {
 interface Moment {
   step: MarkingStep;
   before: MarkingState;
+  after: MarkingState;
+  /** Only imagined, inside a “what if” */
+  imagined: boolean;
 }
 
 type Reason = { clues: readonly number[]; steps: readonly number[] };
@@ -39,12 +43,13 @@ const sameLine = (a: Position, b: Position) => a[0] === b[0] || a[1] === b[1];
 const timeline = (
   steps: readonly MarkingStep[],
   start: MarkingState = markingStart(),
+  imagined = false,
 ): Moment[] => {
   let state = start;
   return steps.map(step => {
     const before = state;
-    state = applyMarks(state, step.marks);
-    return { step, before };
+    state = (imagined ? imagineMarks : applyMarks)(state, step.marks);
+    return { step, before, after: state, imagined };
   });
 };
 
@@ -57,10 +62,14 @@ const placedAt = (past: readonly Moment[], member: CastId) =>
 const placementsOf = (past: readonly Moment[], members: Iterable<CastId>) =>
   [...members].map(id => placedAt(past, id)).filter(i => i >= 0);
 
-const stateAfter = (past: readonly Moment[]): MarkingState => {
-  const last = past.at(-1);
-  return last ? applyMarks(last.before, last.step.marks) : markingStart();
-};
+const stateAfter = (past: readonly Moment[]): MarkingState =>
+  past.at(-1)?.after ?? markingStart();
+
+/** Facts from before this were forgotten with the X or placement they led to */
+const heldFrom = (past: readonly Moment[]) =>
+  past.findLastIndex(
+    ({ step, imagined }) => !imagined && step.marks.kind !== 'narrow',
+  ) + 1;
 
 /** Dark lines and X marks: what keeps everyone off the cell */
 const closedBy = (past: readonly Moment[], cell: Position): Reason[] =>
@@ -85,7 +94,9 @@ const reasonsAgainst = (
   const roommates = [...placed]
     .filter(([, where]) => roomAt(board, where) === roomAt(board, cell))
     .map(([id]) => id);
+  const from = heldFrom(past);
   const narrowed = past.flatMap(({ step: { marks }, before }, i) =>
+    i >= from &&
     marks.kind === 'narrow' &&
     marks.member === member &&
     !has(marks.cells, cell) &&
@@ -241,7 +252,10 @@ const directly = (
           position: because.cell,
         },
       };
-      const imagined = [...past, ...timeline([guess, ...because.steps], state)];
+      const imagined = [
+        ...past,
+        ...timeline([guess, ...because.steps], state, true),
+      ];
       const clues = new Set<number>();
       const outside = new Set<number>();
       const follow = (upTo: number, why: Because, wrote: Marks | null) => {

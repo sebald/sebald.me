@@ -51,7 +51,7 @@ export const stepList = (incident: Incident): string => {
       case 'cross':
         return `X on ${at(marks.cells)}`;
       case 'narrow':
-        return `${name(marks.member)}'s marks: ${at(marks.cells)}`;
+        return `keep in mind: ${name(marks.member)} only at ${at(marks.cells)}`;
     }
   };
   const plan = Array.from({ length: board.size }, (_, r) =>

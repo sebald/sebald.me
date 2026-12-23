@@ -3,14 +3,14 @@ import { describe, it } from 'node:test';
 
 import { INCIDENT_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
-import type { Position } from './board';
-import { type CharacterId, NAMES, OBJECTS, PEOPLE } from './cast';
+import { FURNITURE, type Position } from './board';
+import { isPerson } from './cast';
 import { type Step, hint, stepAction } from './engine';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type CastId, type Incident, parseIncident } from './incident';
 import { type BoardState, act, emptyBoard } from './play';
-import { samePosition } from './rules';
-import { type ShownHint, shownHintKey, showHint } from './shown-hint';
+import { clueStatus, furnitureAt, refusingAt, samePosition } from './rules';
+import { type ShownHint, isWhatIf, shownHintKey, showHint } from './shown-hint';
 
 const read = (file: unknown): Incident => {
   const result = parseIncident(file);
@@ -26,6 +26,14 @@ const show = (incident: Incident, board: BoardState) =>
 
 const holds = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
+
+const canStand = (incident: Incident, id: CastId, at: Position) =>
+  refusingAt(incident, id, at) === null;
+
+const nounAt = (incident: Incident, at: Position) => {
+  const furniture = furnitureAt(incident.board, at);
+  return furniture ? FURNITURE[furniture.type].name : 'cell';
+};
 
 const placing = (placements: Record<string, Position>): BoardState => ({
   ...emptyBoard(),
@@ -50,7 +58,7 @@ const turnsOf = (incident: Incident): Turn[] => {
     if (found.kind !== 'step') return turns;
     const view = showHint(incident, board, found);
     turns.push({ incident, step: found.step, view, before: board });
-    board = act(board, view.action!.make);
+    board = act(board, stepAction(found.step));
   }
 };
 
@@ -60,119 +68,150 @@ const all = incidents.flatMap(turnsOf);
 const picturesOf = (view: ShownHint) =>
   view.next ? [view, view.next] : [view];
 
+/** The picture of the step itself, after those of its facts */
+const last = (view: ShownHint) => view.next ?? view;
+
+/** Steps for this reason; one that follows from a single fact can be told by the fact alone */
 const because = (kind: string) =>
-  all.filter(({ step }) => step.because?.kind === kind);
+  all.filter(
+    ({ step, view }) =>
+      step.because.kind === kind &&
+      (view.next !== null || step.facts.length === 0),
+  );
+
+const withFact = (kind: string) =>
+  all.filter(
+    ({ step }) =>
+      step.facts.length === 1 && step.facts[0]!.because.kind === kind,
+  );
 
 describe('showHint, on every step of every incident', () => {
   it('says at most two short sentences, and leaves the pointing to the ghost', () => {
     for (const { incident, view } of all) {
-      const text = picturesOf(view)
-        .map(picture => picture.text)
-        .join(' ');
-      assert.ok(text.split(/[.!?](?:\s|$)/).length - 1 <= 2, text);
-      assert.ok(text.length <= 130, `${text.length}: ${text}`);
-      assert.match(text, /^[A-Z].*\.$/);
-      assert.doesNotMatch(text, /undefined|\s\s/);
       const lines = [...incident.board.rowNames, ...incident.board.columnNames];
-      for (const line of lines) assert.ok(!text.includes(line), text);
-    }
-  });
-
-  it('offers the step under a label that says what it does', () => {
-    for (const { step, view } of all) {
-      assert.deepEqual(view.action!.make, stepAction(step));
-      const label = {
-        place: /^Place /,
-        exclude: /^Add the X$/,
-        narrow: /^Mark /,
-      }[step.deduction.kind];
-      assert.match(view.action!.label, label);
-    }
-  });
-
-  it('keeps every label short enough for a phone, whoever it is about', () => {
-    const labelsOf = (character: CharacterId, name: string) => {
-      const [first, ...others] = dayOne.cast;
-      const member = first!.id;
-      const incident = {
-        ...dayOne,
-        cast: [{ ...first!, character, name }, ...others],
-      };
-      const cells: Position[] = [[2, 2]];
-      const deductions: Step['deduction'][] = [
-        { kind: 'place', member, position: [2, 2] },
-        { kind: 'narrow', member, cells },
-      ];
-      return deductions.map(
-        deduction =>
-          showHint(incident, emptyBoard(), {
-            kind: 'step',
-            step: {
-              technique: 'oneCell',
-              clue: null,
-              cells,
-              deduction,
-              because: {
-                kind: 'person',
-                member,
-                clues: [],
-                culpritRule: false,
-                cells,
-              },
-            },
-          }).action!.label,
-      );
-    };
-    for (const id of [...PEOPLE, ...OBJECTS])
-      for (const label of labelsOf(id, NAMES[id]))
-        assert.ok(label.length <= 17, label);
-    assert.deepEqual(labelsOf('yoghurt', 'Nadia’s yoghurt'), [
-      'Place the yoghurt',
-      'Mark the yoghurt',
-    ]);
-    assert.deepEqual(labelsOf('pm-piet', 'Piet'), [
-      'Place Piet',
-      'Mark Piet’s cells',
-    ]);
-    assert.deepEqual(labelsOf('pm-nadia', 'Nadia'), [
-      'Place Nadia',
-      'Mark Nadia',
-    ]);
-  });
-
-  it('never rules out where someone was, nor draws a cell already crossed', () => {
-    for (const { incident, view, before } of all) {
-      const out = view.next ? view.next.out : view.out;
-      if (!out) continue;
-      const { member, cells } = out;
-      assert.ok(cells.length > 0);
-      for (const cell of cells) assert.ok(!holds(before.crossed, cell));
-      const those = member ? [member] : incident.cast.map(({ id }) => id);
-      for (const id of those)
-        assert.ok(!holds(cells, incident.solution.get(id)!));
-    }
-  });
-
-  it('shows figures only where they could be, the right cell among them', () => {
-    for (const { incident, step, view } of all) {
-      if (step.because?.kind === 'whatIf') continue;
-      for (const { member, cells, assumed } of view.could) {
-        assert.equal(assumed, undefined);
-        assert.ok(holds(cells, incident.solution.get(member)!));
+      for (const { text } of picturesOf(view)) {
+        assert.ok(text.split(/[.!?](?:\s|$)/).length - 1 <= 2, text);
+        assert.ok(text.length <= 130, `${text.length}: ${text}`);
+        assert.match(text, /^[A-Z].*\.$/);
+        assert.doesNotMatch(text, /undefined|\s\s/);
+        for (const line of lines) assert.ok(!text.includes(line), text);
       }
     }
   });
 
-  it('shows the cells its marks leave someone', () => {
-    for (const { step, view } of all) {
-      const { deduction } = step;
-      if (deduction.kind !== 'narrow' || step.because?.kind === 'whatIf')
-        continue;
-      if (step.because?.kind === 'group') continue;
-      assert.deepEqual(view.could, [
-        { member: deduction.member, cells: deduction.cells },
-      ]);
+  it('adds an X when asked, and leaves placing to the player', () => {
+    for (const { step, view } of all)
+      assert.deepEqual(
+        view.action,
+        step.deduction.kind === 'place'
+          ? null
+          : { label: 'Add the X', make: stepAction(step) },
+      );
+  });
+
+  it('points at a cell for someone only when it is the last one, and says who is missing', () => {
+    let where = 0;
+    for (const { incident, step, view } of all) {
+      if (step.deduction.kind !== 'place') continue;
+      const { member, position } = step.deduction;
+      const { could, text } = view.next ?? view;
+      assert.deepEqual(could, [{ member, cells: [position] }]);
+      const name = incident.cast.find(({ id }) => id === member)!.name;
+      if (/still/.test(text))
+        assert.equal(
+          / is still missing\./.test(text),
+          isPerson(incident.cast.find(({ id }) => id === member)!.character),
+        );
+      if (step.facts.length === 0)
+        assert.match(
+          text,
+          new RegExp(
+            `${name} (is still missing|still needs a place)\\.|So ${name} fits only on`,
+            'i',
+          ),
+        );
+      if (/only free cell/.test(text)) where++;
     }
+    assert.ok(where > 0);
+  });
+
+  it('never rules out where someone was, nor draws a cell already crossed', () => {
+    for (const { incident, view, before } of all) {
+      for (const { out } of picturesOf(view)) {
+        if (!out) continue;
+        const { member, cells } = out;
+        assert.ok(cells.length > 0);
+        for (const cell of cells) assert.ok(!holds(before.crossed, cell));
+        const those = member ? [member] : incident.cast.map(({ id }) => id);
+        for (const id of those)
+          assert.ok(!holds(cells, incident.solution.get(id)!));
+      }
+    }
+  });
+
+  it('shows figures only where they could be, the right cell among them', () => {
+    for (const { incident, view } of all)
+      for (const { could } of picturesOf(view)) {
+        // In a “what if” someone stands where they were not
+        if (could.some(({ assumed }) => assumed)) continue;
+        for (const { member, cells } of could)
+          assert.ok(holds(cells, incident.solution.get(member)!));
+      }
+  });
+
+  it('calls a cell the only free one only where no other of its kind is', () => {
+    let next = 0;
+    for (const { incident, step, view, before } of all) {
+      const [, noun, where] =
+        /only free (cell|.+?)( (?:in|beside|by|on) .+)?\.$/.exec(view.text) ??
+        [];
+      if (!noun || step.deduction.kind !== 'place') continue;
+      const { member, position } = step.deduction;
+      const clue = incident.clues.find(
+        c => c.subject === member && c.type !== 'roomCount',
+      );
+      const placed = [...before.placements.values()];
+      const free = incident.board.cells
+        .flat()
+        .map(cell => cell.position)
+        .filter(
+          at =>
+            !holds(before.crossed, at) &&
+            !placed.some(by => by[0] === at[0] || by[1] === at[1]) &&
+            incident.cast.some(({ id }) => canStand(incident, id, at)),
+        );
+      const fits = (at: Position) => {
+        if (!where || !clue) return true;
+        if (clue.type !== 'relativePosition' || !/just/.test(where))
+          return (
+            clueStatus(incident, clue, new Map([[member, at]])) !== 'broken'
+          );
+        next++;
+        const other = incident.solution.get(clue.other)!;
+        const axis = /row/.test(where) ? 0 : 1;
+        const by = /above|left/.test(where) ? -1 : 1;
+        return at[axis] === other[axis] + by;
+      };
+      const named = (at: Position) =>
+        noun === 'cell' || nounAt(incident, at) === noun;
+      assert.deepEqual(
+        free.filter(at => fits(at) && named(at)),
+        [position],
+        `${incident.id}: ${view.text}`,
+      );
+    }
+    assert.ok(next > 0);
+  });
+
+  it('draws nobody twice, and no two people on one cell of a “what if”', () => {
+    for (const { incident, view } of all)
+      for (const picture of picturesOf(view)) {
+        const members = picture.could.map(({ member }) => member);
+        assert.equal(new Set(members).size, members.length, incident.id);
+        if (!isWhatIf(picture)) continue;
+        const cells = picture.could.flatMap(figure => figure.cells).map(String);
+        assert.equal(new Set(cells).size, cells.length, incident.id);
+      }
   });
 
   it('keeps everything it draws lit', () => {
@@ -197,20 +236,20 @@ describe('showHint, by the reason', () => {
     );
     assert.ok(locks.length > 0);
     for (const { step, view } of locks) {
-      assert.ok(step.because?.kind === 'person');
-      assert.deepEqual(view.could, [
+      assert.ok(step.because.kind === 'person');
+      assert.deepEqual(last(view).could, [
         { member: step.because.member, cells: step.because.cells },
       ]);
-      assert.match(view.text, /nobody else fits/);
+      assert.match(last(view).text, /stays empty|nobody else fits/);
     }
   });
 
   it('lights every statement it uses, and says so from three on', () => {
     for (const { step, view } of because('person')) {
-      assert.ok(step.because?.kind === 'person');
-      assert.deepEqual(view.clues, step.because.clues);
-      if (view.clues.length >= 3 && !step.because.culpritRule)
-        assert.match(view.text, /^Together these statements leave /);
+      assert.ok(step.because.kind === 'person');
+      assert.deepEqual(last(view).clues, step.because.clues);
+      if (last(view).clues.length >= 3 && !step.because.culpritRule)
+        assert.match(last(view).text, /Together these statements leave |^So /);
     }
   });
 
@@ -230,12 +269,13 @@ describe('showHint, by the reason', () => {
             culpritRule: false,
             cells,
           },
+          facts: [],
         },
       }).text;
     const member = 'it' as CastId;
     assert.equal(
       told({ kind: 'place', member, position: [2, 2] }, [[2, 2]]),
-      'Together these statements leave Uwe only this chair.',
+      'Uwe is still missing. Together these statements leave only this chair.',
     );
     const out = { kind: 'exclude', member: null, cells: [[2, 4]] } as const;
     assert.equal(
@@ -243,16 +283,17 @@ describe('showHint, by the reason', () => {
         [2, 2],
         [2, 3],
       ]),
-      'Together these statements leave Uwe only these two chairs. So nobody else fits in this row.',
+      'Together these statements leave Uwe only these two chairs. So the rest of this row stays empty.',
     );
   });
 
   it('shows two unplaced people as figures of one and lit cells of the other', () => {
-    const pairs = because('pair');
+    const pairs = withFact('pair');
     assert.ok(pairs.length > 0);
     for (const { step, view } of pairs) {
-      assert.ok(step.because?.kind === 'pair');
-      const { member, partner } = step.because;
+      const reason = step.facts[0]!.because;
+      assert.ok(reason.kind === 'pair');
+      const { member, partner } = reason;
       assert.deepEqual(
         view.could.map(figure => figure.member),
         [member],
@@ -264,47 +305,50 @@ describe('showHint, by the reason', () => {
 
   it('shows everyone of a group on their own cells', () => {
     for (const { step, view } of because('group')) {
-      assert.ok(step.because?.kind === 'group');
+      assert.ok(step.because.kind === 'group');
+      const { could } = last(view);
       assert.deepEqual(
-        view.could.map(({ member }) => member),
+        could.map(({ member }) => member),
         step.because.members,
       );
-      for (const { cells } of view.could)
+      for (const { cells } of could)
         for (const cell of cells) assert.ok(holds(step.because.cells, cell));
     }
   });
 
-  it('plays a “what if” out in two pictures: first who is assumed, then what goes wrong', () => {
-    const guesses = because('whatIf');
+  it('shows a “what if” in one picture: who is assumed, and what goes wrong', () => {
+    const guesses = withFact('whatIf');
     assert.ok(guesses.length > 0);
     for (const { step, view } of guesses) {
-      assert.ok(step.because?.kind === 'whatIf');
-      const { member, cell, stuck } = step.because;
-      const assumed = { member, cells: [cell], assumed: true };
-      assert.match(view.text, /^Say .* stood here\.$/);
-      assert.deepEqual(view.could, [assumed]);
-      assert.deepEqual(view.lit, [cell]);
-      assert.deepEqual(view.clues, []);
-      assert.equal(view.out, null);
-
-      const { next } = view;
-      assert.ok(next);
-      assert.deepEqual(next.could[0], assumed);
-      assert.ok(next.could.slice(1).every(figure => !figure.assumed));
-      assert.deepEqual(next.out, { member, cells: [cell] });
+      const reason = step.facts[0]!.because;
+      assert.ok(reason.kind === 'whatIf');
+      const { member, cell, stuck } = reason;
+      assert.deepEqual(view.could[0], { member, cells: [cell], assumed: true });
+      assert.ok(view.could.slice(1).every(figure => !figure.assumed));
+      assert.deepEqual(view.out, { member, cells: [cell] });
       assert.match(
-        next.text,
-        stuck.kind === 'person' && stuck.culpritRule
-          ? /^Only one suspect was alone with .*, so /
-          : /^Then /,
+        view.text,
+        /If .* were here, .* (no cell left|could stand in this \w+), so .* wasn’t\.$/,
       );
-      assert.ok(next.lit.length > next.could.length, 'lights what goes wrong');
+      assert.equal(
+        view.text.startsWith('The culprit was alone with '),
+        stuck.kind === 'person' && stuck.culpritRule,
+      );
+      assert.ok(view.lit.length > view.could.length, 'lights what goes wrong');
     }
   });
 
-  it('has a second picture for a “what if” only', () => {
-    for (const { step, view } of all)
-      assert.equal(view.next !== null, step.because?.kind === 'whatIf');
+  it('has a second picture only after a fact, unless the fact says it all', () => {
+    let alone = 0;
+    for (const { step, view } of all) {
+      const facts = step.facts.length;
+      if (facts === 0) assert.equal(view.next, null);
+      else if (view.next === null) {
+        assert.match(view.text, /fits only on this |is the only free /);
+        alone++;
+      }
+    }
+    assert.ok(alone > 0);
   });
 });
 
@@ -379,10 +423,9 @@ describe('showHint, on a wrong board', () => {
 describe('shownHintKey', () => {
   it('tells apart steps that read the same but are about other cells', () => {
     for (const incident of incidents) {
-      // A statement about two people can narrow the same one again: that is one hint
-      const keys = turnsOf(incident)
-        .filter(({ step }) => step.because?.kind !== 'pair')
-        .map(({ before, view }) => shownHintKey(before, view));
+      const keys = turnsOf(incident).map(({ before, view }) =>
+        shownHintKey(before, view),
+      );
       assert.equal(new Set(keys).size, keys.length, incident.id);
     }
   });
@@ -408,12 +451,9 @@ describe('shownHintKey', () => {
     assert.ok(checked > 0);
   });
 
-  it('is another one once a “what if” goes wrong in another way', () => {
-    const { before, view } = because('whatIf')[0]!;
-    const next = {
-      ...view.next!,
-      text: 'Then someone would have no cell left.',
-    };
+  it('is another one once its second picture says something else', () => {
+    const { before, view } = all.find(turn => turn.view.next)!;
+    const next = { ...view.next!, text: 'Something else.' };
     assert.notEqual(
       shownHintKey(before, { ...view, next }),
       shownHintKey(before, view),

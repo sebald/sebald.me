@@ -1,7 +1,7 @@
 import type { FurnitureType, Position } from './board';
 import { accuseOn, explainStep, hintOn } from './hints';
 import type { CastId, ClueTier, Incident, Severity } from './incident';
-import type { Because, MarkingTechnique } from './marking';
+import type { Because, MarkingStep, MarkingTechnique } from './marking';
 import type { Action, BoardState } from './play';
 import { rateRecord } from './rating';
 import { clueStatus, refusingAt, samePosition } from './rules';
@@ -28,14 +28,11 @@ export type Refusal =
 export type PlacementCheck = { ok: true } | ({ ok: false } & Refusal);
 
 /**
- * What a step establishes: the actions a hint's third level makes. The
- * solver rules cells out with `exclude`; a hint turns one that concerns a
- * single person into `narrow`, that person's maybes on the cells still open
+ * What a step establishes: the actions a hint's third level makes. The step
+ * solver also rules cells out for one person; a hint never does, as the
+ * board could not show it
  */
-export type Deduction = Extract<
-  Action,
-  { kind: 'place' | 'exclude' | 'narrow' }
->;
+export type Deduction = Extract<Action, { kind: 'place' | 'exclude' }>;
 
 interface Deduced {
   /** The statement it used, an index into `incident.clues`, or null */
@@ -48,18 +45,16 @@ interface Deduced {
 /** A step of the step solver, which knows more than the board shows */
 export interface SolverStep extends Deduced {
   technique: Technique;
-  because?: undefined;
 }
 
-/** A step of the marking solver, which the player can see on the board */
-export interface SeenStep extends Deduced {
+/** One deduction as a person would make it, which the player can see on the board: a ready-made hint */
+export interface Step extends Deduced {
   technique: MarkingTechnique;
   /** What the player looks at to see it */
   because: Because;
+  /** What has to be found out first, in order: facts about one person each, which the board does not show */
+  facts: readonly MarkingStep[];
 }
-
-/** One deduction as a person would make it: a ready-made hint */
-export type Step = SolverStep | SeenStep;
 
 export interface SolveRecord {
   steps: readonly SolverStep[];
@@ -78,10 +73,8 @@ export interface Rating {
 }
 
 /**
- * The ghost's next hint. A `step` has three levels: the statement or
- * cells light up, the reasoning (`explain`), then the step is made
- * (`stepAction`). `wrong`, `misplaced` and `wrongNote` have the first two
- * only: the ghost never moves a person back or clears a note for the player
+ * The ghost's next hint. It adds X marks when asked (`stepAction`), but
+ * never places anyone, moves them back or clears an X: that is the player's
  */
 export type Hint =
   /** The board breaks this statement; said before any new deduction */
@@ -91,6 +84,8 @@ export type Hint =
   /** An X sits on someone's cell: the room to look at */
   | { kind: 'wrongNote'; cells: readonly Position[] }
   | { kind: 'step'; step: Step }
+  /** No step in sight: never on a board of ours without a mistake (tested), so a case that needs guessing says so instead of giving a cell away */
+  | { kind: 'none' }
   /** Full and correct: file the postmortem */
   | { kind: 'file' };
 
@@ -103,8 +98,7 @@ export type Verdict =
 
 /**
  * The incident and the board in progress. A hint reads what the player
- * sees: the placements, the X marks and the person marks. Everything
- * else reads the placements alone
+ * sees: the placements and the X marks. Everything else reads the placements alone
  */
 export interface Play {
   incident: Incident;

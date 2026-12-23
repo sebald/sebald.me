@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { INCIDENT_FILES } from '../incidents';
+import { DRAFT_FILES } from '../incidents/drafts';
 import inc001 from '../incidents/inc-001.json' with { type: 'json' };
 import lastCoffee from '../incidents/inc-006.json' with { type: 'json' };
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
@@ -274,6 +276,24 @@ describe('what a step rests on', () => {
     const names = [...trace.clues].map(i => incident.clues[i]!.subject).sort();
     for (const needed of ['bo', 'ines', 'pot'])
       assert.ok(names.includes(needed as never), names.join());
+  });
+
+  it('never credits a fact forgotten since', () => {
+    let facts = 0;
+    for (const file of [...INCIDENT_FILES, ...DRAFT_FILES]) {
+      const result = parseIncident(file);
+      assert.ok(result.ok);
+      const { steps } = solveByMarking(result.incident);
+      supportsOf(result.incident, steps).forEach((support, i) =>
+        support.steps.forEach(j => {
+          if (steps[j]!.marks.kind !== 'narrow') return;
+          facts++;
+          for (const { marks } of steps.slice(j, i))
+            assert.equal(marks.kind, 'narrow', result.incident.id);
+        }),
+      );
+    }
+    assert.ok(facts > 0);
   });
 
   it('only ever points back', () => {
