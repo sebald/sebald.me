@@ -55,8 +55,6 @@ const ALLOWED: Record<string, string> = {
   'picker/picker.styles.ts mt-[calc((1lh-var(--bui-px)*5)/2)]': 'on the text',
   // Art on the grid: neighbouring window tabs share their ink column
   'tabs/tabs.styles.ts -ml-(--px)': 'art',
-  // The darkened inside of a stamp, not a disabled state
-  'stamp/stamp.styles.ts opacity-70': 'art',
 };
 
 const allowed = ({ file, utility }: { file: string; utility: string }) =>
