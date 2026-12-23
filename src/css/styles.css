@@ -1,11 +1,14 @@
-@import 'tailwindcss';
+/* Only the site's own classes: by default Tailwind scans the whole repository,
+   and every page then carries the CSS of the games, the evals and the docs.
+   A lab page that needs a package's styles imports its own superset of this
+   file, see `lab/pushback/pushback.css` */
+@import 'tailwindcss' source(none);
+@source '../';
+@source '../../content';
 @plugin 'tailwind-scrollbar';
 
 @import './theme.css';
 @import './prose.css';
-
-@import '@sebald/blip-ui/styles.css';
-@import '@sebald/pushback/styles.css';
 
 ::selection {
   background-color: oklch(0.74 0.1 65 / 0.5);
