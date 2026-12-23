@@ -1535,7 +1535,7 @@ const SWEEP_CHECKS = {
     const [fields, none] = needs(run, ['TextField', 'TextInput']);
     if (none) return none;
     const set = fields.filter(f =>
-      /SIGN_MAX|^\{?32\}?$/.test(attrText(f, 'maxLength') ?? ''),
+      /SIGN_MAX|LETTER\.max|^\{?32\}?$/.test(attrText(f, 'maxLength') ?? ''),
     );
     return set.length
       ? pass(`${where(set[0])} maxLength=${attrText(set[0], 'maxLength')}`)

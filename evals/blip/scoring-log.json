@@ -115,5 +115,20 @@
     "runsChanged": [],
     "scoring": "b8d746a4066e",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "`text-max` also accepts `maxLength={LETTER.max}`: write-home asks for `LETTER.max`, but the check knew only signpost’s `SIGN_MAX` or 32, so it failed the right code in all 24 write-home runs of four-arm and four-arm-5-6, in every setup alike. For the next run only; both four-arm labels keep their committed results.",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "59f74447e62b",
+    "validator": "01024b1d647a"
   }
 ]

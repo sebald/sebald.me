@@ -976,8 +976,15 @@ const SWEEP = {
     ],
   },
   'text-max': {
-    pass: [screenOf('<TextField maxLength={SIGN_MAX}>Words</TextField>')],
-    fail: [screenOf('<TextField>Words</TextField>'), screenOf('<input />')],
+    pass: [
+      screenOf('<TextField maxLength={SIGN_MAX}>Words</TextField>'),
+      screenOf('<TextField maxLength={LETTER.max}>Message</TextField>'),
+    ],
+    fail: [
+      screenOf('<TextField>Words</TextField>'),
+      screenOf('<TextField maxLength={60}>Message</TextField>'),
+      screenOf('<input />'),
+    ],
   },
   timer: {
     pass: [screenOf('<Timer duration={8000} remaining={left} />')],
