@@ -65,7 +65,7 @@ Some behaviour came forward from the tracks, because two tracks would otherwise 
 
 ### Decisions made here
 
-- **Excluding cells for one person:** a step that rules cells out for everyone writes X marks, as the spec says. One that rules them out for one person only drops that person's marks there, since an X would claim the cell holds nobody at all.
+- **Excluding cells for one person:** a step writes X marks only when it rules cells out for everyone, since an X says the cell holds nobody. What it rules out for one person is a fact: the hint shows it, and nothing is written.
 - **What a hint shows** (A computes, D draws): `showHint` returns one picture, and `next`, the second, where the step rests on facts about one person: those come first, all in one picture. Only a `step` that rules cells out has an `action` (“Add the X”). For a person's only cell, as for `wrong`, `misplaced` and `wrongNote`, it is null: the ghost never places anyone, moves them back or clears an X.
 - **Hint order:** `wrong` (a broken statement), `misplaced` (a person on the wrong cell), `wrongNote` (an X on someone's cell), `file`, then `step`. `none` says that no step is in sight; no incident reaches it on a board without a mistake (tested).
 - **Steps:** a step crosses cells for everyone (`exclude`, member null) or finds the only cell left for someone (`place`). What it needs to know about one person first is in `facts`, in order, and is not written on the board. A step the board already shows is skipped.
