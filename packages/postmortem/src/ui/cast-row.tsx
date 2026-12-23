@@ -99,7 +99,8 @@ const Name = ({
           fontSize: `min(${tall ? 0.74 : 0.84}em, calc(${lineRoom(tall)} / ${children.length * LETTER}))`,
         }}
         className={cn(
-          'leading-[1.1] whitespace-nowrap group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
+          'leading-[1.1] whitespace-nowrap group-aria-pressed:font-bold',
+          FOCUSED,
           quiet && 'text-(--bui-muted)',
         )}
       >
@@ -109,6 +110,10 @@ const Name = ({
     </span>
   );
 };
+
+/** The kit's line, closer to the name: at its own distance it ran behind the key */
+const FOCUSED =
+  'group-focus-visible:bui-focus-line group-focus-visible:underline-offset-[calc(var(--px)*0.25)]! tall:group-focus-visible:underline-offset-[calc(var(--px)*0.75)]!';
 
 const LINES_EDGE = 'py-[calc(var(--px)*1)]';
 const LINES_EDGE_SHORT = 'py-[calc(var(--px)*0.5)]';
@@ -340,7 +345,7 @@ const CrossTool = ({
           <span
             data-name
             className={cn(
-              'flex flex-auto flex-col items-center justify-between text-[0.74em] leading-none group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
+              'flex flex-auto flex-col items-center justify-between text-[0.74em] leading-none group-aria-pressed:font-bold',
               edge,
               disabled && 'text-(--bui-muted)',
               nameless && 'invisible',
@@ -348,7 +353,8 @@ const CrossTool = ({
           >
             <span>Cross </span>
             <span className={BESIDE_KEY}>
-              out
+              {/* Under both lines it would strike this one through */}
+              <span className={FOCUSED}>out</span>
               <KeyCap className="invisible" />
             </span>
           </span>
