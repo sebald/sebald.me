@@ -979,13 +979,13 @@ test.describe('the board', () => {
     page,
   }, { project }) => {
     test.skip(project.name === 'phone', 'a phone never shows them all');
-    const index = incidents.findIndex(({ id }) => id === 'INC-004');
-    const { clues } = incidents[index]!;
+    const index = incidents.findIndex(({ clues }) => clues.length === 8);
+    const { id, clues } = incidents[index]!;
     await page.setViewportSize({ width: 1280, height: 720 });
     await onBoard(
       page,
       saveWith(skipOnboarding, ...solvedBefore(index), save =>
-        startIncident(save, 'INC-004'),
+        startIncident(save, id),
       ),
     );
     const actions = (await action(page, 'Hint').boundingBox())!;
