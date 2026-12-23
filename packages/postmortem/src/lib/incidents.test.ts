@@ -10,6 +10,12 @@ import { playability } from './playable';
 import { listed } from './progress';
 import { soundness } from './validate';
 
+/**
+ * All statements of a case together: INC-007's 379 characters only just fit
+ * a window of 1280 by 800 without one dropping out of sight
+ */
+const MOST_CHARACTERS = 380;
+
 const shipped = INCIDENT_FILES as readonly IncidentFile[];
 const drafts = DRAFT_FILES as readonly IncidentFile[];
 const templates = TEMPLATE_FILES as readonly TemplateFile[];
@@ -31,6 +37,11 @@ describe('every incident, shipped or a draft', () => {
     });
 
   for (const file of cases) {
+    it(`${file.id} has statements short enough to show all at once`, () => {
+      const length = file.clues.reduce((sum, { text }) => sum + text.length, 0);
+      assert.ok(length <= MOST_CHARACTERS, `${length} characters`);
+    });
+
     it(`${file.id} has its statements in the order of the cast`, () => {
       const order = file.cast.map(({ id }) => id);
       const said = file.clues.map(({ subject }) => order.indexOf(subject));

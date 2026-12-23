@@ -219,6 +219,35 @@ export const TITLE = {
   'tall-photos': { width: 320, height: 384 },
 } as const satisfies Record<string, Size>;
 
+/**
+ * The phone that turns upright, over the message a phone held sideways shows,
+ * one art pixel per stage pixel. `x` is where each picture starts in its file
+ */
+export const TURN_PHONE = {
+  sideways: { x: 0, width: 62, height: 62 },
+  tilted: { x: 62, width: 62, height: 62 },
+  rising: { x: 124, width: 62, height: 62 },
+  upright: { x: 186, width: 62, height: 62 },
+  still: { x: 248, width: 84, height: 42 },
+} as const satisfies Record<string, Size & { x: number }>;
+
+export type TurnPhonePose = keyof typeof TURN_PHONE;
+
+export const TURN_PHONE_POSES = Object.keys(TURN_PHONE) as TurnPhonePose[];
+
+/**
+ * One turn. After `TURN_PHONE_ROUNDS` of them it rests on `still`, which is
+ * also all that reduced motion shows
+ */
+export const TURN_PHONE_STEPS = [
+  { pose: 'sideways', ms: 900 },
+  { pose: 'tilted', ms: 130 },
+  { pose: 'rising', ms: 130 },
+  { pose: 'upright', ms: 1200 },
+] as const satisfies readonly { pose: TurnPhonePose; ms: number }[];
+
+export const TURN_PHONE_ROUNDS = 3;
+
 /** Who is a person target somewhere, and how they are found */
 export const TARGET_POSES = {
   boss: 'dozing',
@@ -305,7 +334,8 @@ export type SpriteName =
   | 'ghost'
   | `ghost/${GhostPose}`
   | 'logo'
-  | `title/${keyof typeof TITLE}`;
+  | `title/${keyof typeof TITLE}`
+  | `turn-phone/${TurnPhonePose}`;
 
 const FLOOR: Size = { width: CELL, height: CELL_HEIGHT };
 
@@ -346,6 +376,10 @@ export const sizeOf = (name: SpriteName): Size => {
       return LOGO;
     case 'title':
       return TITLE[type as keyof typeof TITLE];
+    case 'turn-phone': {
+      const { width, height } = TURN_PHONE[type as TurnPhonePose];
+      return { width, height };
+    }
   }
   throw new Error(`No size for ${name}`);
 };

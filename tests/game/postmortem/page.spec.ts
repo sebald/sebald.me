@@ -114,6 +114,24 @@ test.describe('the page around the game', () => {
     ).toBeInViewport({ ratio: 1 });
   });
 
+  test('asks to turn a phone held sideways, all of it in sight', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'only a phone is turned');
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.goto('/lab/postmortem');
+    const ask = screen(page, 'Title');
+    const words = ask.getByText('Turn your phone upright.');
+    await expect(words).toBeVisible();
+    // Its picture only repeats the words, so a screen reader hears them alone
+    await expect(ask.getByRole('img')).toHaveCount(0);
+    const { y, height } = (await ask.boundingBox())!;
+    expect(height).toBeLessThanOrEqual(320);
+    expect((await words.boundingBox())!.y).toBeGreaterThan(y + height / 3);
+    await page.setViewportSize({ width: 412, height: 839 });
+    await expect(words).toBeHidden();
+  });
+
   test('rests on the game, on its header and on its footer', async ({ page }, {
     project,
   }) => {
