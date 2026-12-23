@@ -81,6 +81,16 @@ Style, exactly as in the finished sprites: production sprites for a polished mod
 Pixels: every pixel is a square of exactly 14 by 14 image pixels, all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow, no text, no letters, no logos. Remove the grey guide boxes.
 ```
 
+The rubber duck came later, with its mark, from the duck on the app icon's photo:
+
+```text
+Image 1 is a guide canvas with two grey boxes on a transparent background: paint the same rubber duck once into each box, filling it from edge to edge, standing on its bottom edge. Image 2 shows finished art of our own office detective game: top row three objects, bottom row the same objects as tiny map markers. Image 3 shows the duck on a photo: paint this very duck, a complete one now, with its round belly closed at the bottom and an outline all around, without photo, pin or thread.
+LEFT box: the duck as an object like the top row of image 2: only 28 pixels wide and 27 pixels high, every pixel an upright square of exactly 20 by 20 image pixels. Plump and simple: big round head, orange beak pointing left, one dark eye with a white highlight, a small wing, a short tail pointing up. Recognised at once by its shape and its strong warm yellow, large quiet areas, few lines, three tones, outline one pixel wide in dark brown all around.
+RIGHT box: the same duck as a map marker, extremely small pixel art: only 14 pixels wide and 14 pixels high, every pixel an upright square of exactly 40 by 40 image pixels, nothing finer. 5 to 6 colours, the eye just one dark pixel, the beak three or four orange pixels, a dark brown outline.
+```
+
+The paragraphs on camera, style and pixels follow as above. It is the one yellow object: a rubber duck in another colour is not recognised.
+
 ## Person marks
 
 ```text
@@ -92,7 +102,7 @@ Row 3: Kim, black hair with a round bun on top, a pencil through it. The Boss, b
 One warm light from the top left, one darker outline pixel around each head in a dark tone of its colour. All pixels on one grid, hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background: no tile, no shadow, no text. Remove the grey guide squares.
 ```
 
-The marks come out about 20 pixels a side and are taken to 14 with `scripts/fit.mjs`. The objects’ marks are the objects themselves, scaled down and sharpened.
+The marks come out about 20 pixels a side and are taken to 14 with `scripts/fit.mjs`. The objects’ marks are the objects themselves, scaled down and sharpened; the duck’s is drawn at its size.
 
 ## A small sprite
 
