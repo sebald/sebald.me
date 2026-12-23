@@ -1254,6 +1254,10 @@ const Play = ({
     </div>
   );
 
+  // On the front wall, where it hides neither a statement nor the keys.
+  // The kit would stand it on the tall stage's bar, which is not here
+  const notice = <Notification className={cn(tall && '[--bui-bar:0px]')} />;
+
   const cast = (
     <CastRow
       nameless={covered}
@@ -1456,7 +1460,8 @@ const Play = ({
       // On the phone the bar's button leads there
       onAll={!tall ? () => setOverlay('statements') : undefined}
       tight={short}
-      className="w-full"
+      // Down to the bar: three lines need every pixel
+      className={cn('w-full', short && '-mb-related')}
     />
   );
 
@@ -1482,14 +1487,17 @@ const Play = ({
           ref={stageRef}
           className={cn(
             'absolute inset-0 flex flex-col items-center px-window',
-            short ? 'gap-related pt-related' : 'gap-regular pt-window',
+            short ? 'gap-related pt-joined' : 'gap-regular pt-window',
           )}
         >
           <div className="w-full">
             {heading}
             {goalLine}
           </div>
-          {plan}
+          <div className="relative">
+            {plan}
+            {notice}
+          </div>
           {cast}
           {short && ghostSays ? (
             // From the bar up, over the faces if it is long: the bar stays put
@@ -1517,8 +1525,7 @@ const Play = ({
         >
           <div className="relative shrink-0 self-center">
             {plan}
-            {/* On the front wall, where it hides neither a cell nor the keys */}
-            <Notification />
+            {notice}
           </div>
           <div
             ref={columnRef}
@@ -1555,7 +1562,6 @@ const Play = ({
       {talking && !open && (
         <RestingGhost size={incident.board.size} onCall={callGhost} />
       )}
-      {tall && <Notification />}
       {overlay === 'statements' && (
         <StatementsDialog
           incident={told}
