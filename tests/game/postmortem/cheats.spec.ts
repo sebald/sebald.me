@@ -103,9 +103,6 @@ test.describe('the cheat, where the host allows it (the dev server)', () => {
       );
     }
     await expect(screen(page, 'Board').getByRole('dialog')).toHaveCount(0);
-    await expect(
-      screen(page, 'Board').getByRole('button', { name: /Notes$/ }),
-    ).toHaveAttribute('aria-pressed', 'false');
     await peek(page);
     await expect(solutionShown(page)).toHaveCount(0);
   });

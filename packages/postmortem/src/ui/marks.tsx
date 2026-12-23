@@ -89,6 +89,33 @@ export const NoSign = () => (
   />
 );
 
+const MAYBE_ROWS = [
+  ' ##### ',
+  '#ooooo#',
+  '#o###o#',
+  ' # #oo#',
+  '  #oo# ',
+  '  #o#  ',
+  '  ###  ',
+  '  #o#  ',
+  '  ###  ',
+] as const;
+const MAYBE = drawn(MAYBE_ROWS, { '#': INK, o: PAPER });
+/** The muted text's blue at full strength: it lies on hair and hats */
+const MAYBE_OFF = drawn(MAYBE_ROWS, { '#': INK, o: '#a9b0dc' });
+
+/** On the picked face: press again for a maybe, bright once it is one */
+export const MaybeSign = ({ on }: { on: boolean }) => (
+  <span
+    aria-hidden
+    className="absolute top-[5%] right-[5%] h-[42%]"
+    style={{
+      aspectRatio: MAYBE_ROWS[0].length / MAYBE_ROWS.length,
+      ...(on ? MAYBE : MAYBE_OFF),
+    }}
+  />
+);
+
 const CROSS_ALONE = drawn(CROSS.alone, CROSS.colours);
 const CROSS_BESIDE = drawn(CROSS.beside, CROSS.colours);
 /** The X without its shadow, which stands in the middle of the cell */
@@ -166,11 +193,14 @@ export const CellNotes = ({
   preview = null,
   dim = false,
   blinks = false,
+  ruledOut = false,
 }: {
   /** Under a hint the player's own notes step back */
   dim?: boolean;
   /** Once: a hint wrote it, not the player */
   blinks?: boolean;
+  /** The faces are who the X is about, not who may be there */
+  ruledOut?: boolean;
   crossed: boolean;
   maybes: readonly CastMember[];
   tags: ReadonlyMap<string, string>;
@@ -223,6 +253,23 @@ export const CellNotes = ({
           <MarkTile member={member} tag={tags.get(member.id)} />
         </span>
       ))}
+      {/* After every tile, or the next one would lie on it */}
+      {!ruledOut &&
+        maybes.map((member, i) => {
+          const { x, y } = slots[i + (crossed ? 1 : 0)]!;
+          return (
+            <span
+              key={member.id}
+              className={cn('absolute', isFaint(member.id) && FAINT)}
+              style={{
+                left: artPx(x + TILE - 4 * LINE),
+                top: artPx(y - 3 * LINE),
+                ...sizeOf(MAYBE_ROWS),
+                ...MAYBE,
+              }}
+            />
+          );
+        })}
       {crossed && (
         <span
           className={cn('absolute', faintCross)}
