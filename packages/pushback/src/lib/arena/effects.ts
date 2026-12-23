@@ -1,4 +1,5 @@
 import type { Fighter } from './arena';
+import type { ArenaId } from './cast';
 
 /**
  * What flies, bursts and lies about beside the fighters. Each is drawn
@@ -152,6 +153,24 @@ type Kinds =
       y: number;
     }
   | { kind: 'lost-ball'; x: number; d: number }
+  | {
+      /** The org chart, `y` below where it hangs; the other one's box is loose */
+      kind: 'chart';
+      foe: ArenaId;
+      side: 1 | -1;
+      y: number;
+      box: { x: number; y: number };
+      /** The box still hangs on its line */
+      tied: boolean;
+      /** Rows of the new line, down to the very bottom */
+      line: number;
+    }
+  | {
+      /** Two flaps in the floor, 0 shut to 4 wide open */
+      kind: 'hatch';
+      x: number;
+      open: number;
+    }
   | WaveInit
   | NoteBit;
 

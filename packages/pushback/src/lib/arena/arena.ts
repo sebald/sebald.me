@@ -34,6 +34,8 @@ export interface Fighter {
   dyed: boolean;
   /** Inside something: not drawn, casts no shadow */
   hidden: boolean;
+  /** Down a hole: cut off at the floor's edge, casts no shadow */
+  below: boolean;
   /** A note sticks to the face */
   stuck: boolean;
   act: Act | null;
@@ -58,6 +60,7 @@ const fighter = (actor: Actor, side: 0 | 1): Fighter => ({
   chair: null,
   dyed: false,
   hidden: false,
+  below: false,
   stuck: false,
   act: null,
   busy: false,
@@ -312,4 +315,4 @@ export const lengthOf = (
   return { toHit: toHit ?? ticks, length: ticks };
 };
 
-export const drawingOf = (f: Fighter) => f.actor.drawings[f.drawing];
+export const drawingOf = (f: Fighter) => f.actor.drawings[f.drawing]!;

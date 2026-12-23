@@ -69,14 +69,17 @@ describe('a strike', () => {
           Number.isInteger(f.x) && Number.isInteger(f.y),
           'whole pixels',
         );
-        assert.ok(f.y >= 0, 'nobody sinks into the floor');
+        assert.ok(f.y >= 0 || f.below, 'nobody sinks into the floor');
         assert.ok(drawingOf(f), 'a drawing there is');
       }
     }
     assert.equal(hits, 1, 'it lands once');
     // Everybody is back where they stood, in the light
     for (const f of arena.fighters)
-      assert.deepEqual([f.x, f.y, f.flip, f.stuck], [0, 0, false, false]);
+      assert.deepEqual(
+        [f.x, f.y, f.flip, f.stuck, f.below],
+        [0, 0, false, false, false],
+      );
     assert.equal(arena.dark, 0);
     for (let i = 0; i < 300; i++) arena.tick();
     assert.deepEqual(arena.effects, [], 'nothing is left lying about');

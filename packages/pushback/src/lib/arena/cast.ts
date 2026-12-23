@@ -47,9 +47,10 @@ export interface Drawing {
  * pleased, 4 shocked, 5 cheering, 6 beaten), `a` the attack, `h` being
  * hit, `e` the finishing move, each in the order they are first seen.
  */
-export type DrawingId =
-  | `${'k' | 'a' | 'h' | 'e'}${1 | 2 | 3 | 4 | 5 | 6}`
-  | 'blink';
+type SharedId = `${'k' | 'a' | 'h' | 'e'}${1 | 2 | 3 | 4 | 5 | 6}` | 'blink';
+/** The Stakeholder's drive: his `a` is an older attack, `a6` still his smugness */
+type DriveId = `d${1 | 2 | 3 | 4 | 5 | 6}`;
+export type DrawingId = SharedId | DriveId;
 
 export type ArenaId = SheetId;
 
@@ -58,7 +59,7 @@ export type Move = (arena: Arena, f: Fighter) => Act;
 /** Everything about one person in the arena: a file each in `people/` */
 export interface Actor {
   id: ArenaId;
-  drawings: Record<DrawingId, Drawing>;
+  drawings: Record<SharedId, Drawing> & Partial<Record<DriveId, Drawing>>;
   /** The face in `h1`, where a thrown note lands and sticks */
   face: readonly [number, number];
   /** The back of the head in `k1`, for what comes from above or behind */
@@ -73,7 +74,7 @@ export interface Actor {
   heavy: boolean;
   /** The everyday attack */
   attack: Move;
-  /** The mic drop: allowed to steal the show */
+  /** The mic drop, or the last opponent's winning blow: allowed to steal the show */
   epic: Move;
   /** Their own way to celebrate */
   win: Move;

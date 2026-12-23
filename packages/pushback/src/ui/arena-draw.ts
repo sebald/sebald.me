@@ -227,7 +227,7 @@ export const createArenaPainter = ({
   const chairAt = (f: Fighter) => f.base + f.dir * ((f.chair?.x ?? 0) + 4);
 
   const shadow = (f: Fighter) => {
-    if (f.hidden || f.y > 110 || f.x < -200) return;
+    if (f.hidden || f.below || f.y > 110 || f.x < -200) return;
     const l = pointOf(f, 4, 0)[0];
     const r = pointOf(f, drawingOf(f).width - 4, 0)[0];
     const w = Math.min(Math.abs(r - l) / 2, 48);
@@ -272,7 +272,8 @@ export const createArenaPainter = ({
           : -1
         : 0;
     const d = drawingOf(f);
-    if (f.chair) for (const { chair } of props) chair?.(chairAt(f), f, sheet);
+    if (f.chair && !f.below)
+      for (const { chair } of props) chair?.(chairAt(f), f, sheet);
     for (const { instead } of props) {
       const picture = instead?.(f);
       if (!picture) continue;
@@ -286,6 +287,11 @@ export const createArenaPainter = ({
     }
     const anchor = f.flip ? d.turn : d.anchor;
     ctx.save();
+    if (f.below) {
+      ctx.beginPath();
+      ctx.rect(0, 0, W, FLOOR + 3);
+      ctx.clip();
+    }
     ctx.translate(
       at(f.flip ? d.turn - d.anchor : 0) + shake,
       FLOOR - f.y + d.down,
