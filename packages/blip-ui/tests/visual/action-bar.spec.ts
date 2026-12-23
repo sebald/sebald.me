@@ -49,7 +49,40 @@ test.describe('an action bar', () => {
       'aria-pressed',
       'false',
     );
-    await expect(button(page, 'Undo')).toContainText('U');
+  });
+
+  test('shows the key in brackets after the label, quieter and readable', async ({
+    page,
+  }) => {
+    const undo = button(page, 'Undo');
+    await expect(undo).toHaveText('Undo(U)');
+    const key = undo.getByText('(U)');
+    const contrast = await key.evaluate(element => {
+      const luminance = (color: string) => {
+        const [r, g, b] = color
+          .match(/[\d.]+/g)!
+          .slice(0, 3)
+          .map(part => {
+            const v = Number(part) / 255;
+            return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+          });
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      let ground = element.parentElement;
+      while (
+        ground &&
+        getComputedStyle(ground).backgroundColor === 'rgba(0, 0, 0, 0)'
+      )
+        ground = ground.parentElement;
+      const on = luminance(getComputedStyle(ground!).backgroundColor);
+      const against = (of: Element) => {
+        const own = luminance(getComputedStyle(of).color);
+        return (Math.max(own, on) + 0.05) / (Math.min(own, on) + 0.05);
+      };
+      return { key: against(element), label: against(element.parentElement!) };
+    });
+    expect(contrast.key).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.label).toBeGreaterThan(contrast.key);
   });
 
   test('a disabled action does nothing and keeps the focus', async ({
@@ -163,6 +196,32 @@ test.describe('on a phone held upright', () => {
 test.describe('five across a phone held upright', () => {
   test.use({ viewport: { width: 402, height: 714 } });
 
+  test('the labels stand on one line, whatever the height of their icons', async ({
+    page,
+  }) => {
+    await page.goto(
+      `/iframe.html?id=components-actionbar--overview&viewMode=story&globals=scale:${402 / 320};layout:tall`,
+    );
+    const bar = page
+      .locator('[data-slot=action-bar][data-layout=bar]')
+      .filter({ hasText: 'Statements' })
+      .last();
+    await bar.waitFor();
+    const icons = await bar
+      .locator('svg')
+      .evaluateAll(all => all.map(icon => icon.getBoundingClientRect().height));
+    expect(
+      new Set(icons).size,
+      'icons of more than one height',
+    ).toBeGreaterThan(1);
+    const tops = await bar
+      .getByRole('button')
+      .evaluateAll(all =>
+        all.map(button => button.lastElementChild!.getBoundingClientRect().top),
+      );
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(0.1);
+  });
+
   test('a long label wraps and every button stays inside the bar', async ({
     page,
   }) => {
@@ -182,5 +241,26 @@ test.describe('five across a phone held upright', () => {
     await expect(
       page.getByRole('button', { name: 'File postmortem' }).first(),
     ).toBeVisible();
+  });
+});
+
+test.describe('five with their keys on the smallest wide stage', () => {
+  test.use({ viewport: { width: 768, height: 480 } });
+
+  test('wrap rather than run past its edge', async ({ page }) => {
+    await page.goto(
+      '/iframe.html?id=components-actionbar--overview&viewMode=story&globals=scale:2.25',
+    );
+    const bar = page.locator('[data-slot=action-bar][data-layout=row]');
+    await bar.waitFor();
+    await expect(bar).toContainText('Statements(S)');
+    expect(
+      await bar.evaluate(element => element.scrollWidth),
+    ).toBeLessThanOrEqual(await bar.evaluate(element => element.clientWidth));
+    const stage = (await page.locator('#storybook-root').boundingBox())!;
+    for (const action of await bar.getByRole('button').all()) {
+      const own = (await action.boundingBox())!;
+      expect(own.x + own.width).toBeLessThanOrEqual(stage.x + stage.width);
+    }
   });
 });
