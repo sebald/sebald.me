@@ -29,6 +29,8 @@ export const OBJECTS = [
   'birthday-cake',
   'remote',
   'parcel',
+  'label-maker',
+  'clock',
 ] as const;
 
 export type ObjectId = (typeof OBJECTS)[number];
@@ -75,6 +77,8 @@ export const NAMES: Record<CharacterId, string> = {
   'birthday-cake': 'the birthday cake',
   remote: 'the remote',
   parcel: 'the parcel',
+  'label-maker': 'the label maker',
+  clock: 'the office clock',
 };
 
 /** What a person does in the office, for the small line under their name. Statements never use it */
