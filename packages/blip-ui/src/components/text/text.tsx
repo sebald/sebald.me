@@ -100,10 +100,11 @@ export interface TextProps extends BaseProps {
   /**
    * How much it says: `default`, the line itself; `small`, a line under
    * something it belongs to, saying less (a blurb under a title, a
-   * field's description, a count under a meter), at 0.85em
+   * field's description, a count under a meter), at 0.85em; `large`, a
+   * title screen's call, the size of the large `Window` its menu is in
    * @default 'default'
    */
-  size?: 'default' | 'small';
+  size?: 'default' | 'small' | 'large';
 }
 
 /** A line of text by what it is for: a hint, or the call to act */

@@ -13,7 +13,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-PICKER-3
-    text: Give a Picker under a Window's or Dialog's Title no label; the title names the list, always, and a label is only for a Picker with no window.
+    text: Give a Picker under a Window's or Dialog's Title no label; the title names the list, always, and a label is only for a Picker with no Title over it: one with no window, or a title screen's menu (C-WINDOW-14).
     web: neutral
     severity: warning
     check: picker-named-by-title

@@ -79,6 +79,15 @@ rules:
     text: Put no Screen, Dialog or second window in a Window.
     web: neutral
     markers: [review]
+  - id: C-WINDOW-14
+    text: Give only a title screen's menu size="large", the one window under the game's name; keep every window in the game, and the dialogs over the title, at the default. Never set a font size on a Window yourself.
+    web: neutral
+    markers: [review]
+    fix: |
+      <Window size="large">
+        <Picker label="Menu">…</Picker>
+        <Legend keys={[['↑↓', 'choose'], ['Enter', 'confirm']]} touch="Tap a line" />
+      </Window>
 when-not:
   - text: A window with pages is Tabs, not a Window with tabs put on it.
     use: tabs
