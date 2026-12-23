@@ -882,17 +882,13 @@ const Play = ({
     leaveGhost();
     setLine(null);
   };
-  const escape = (event: KeyboardEvent) => {
+  const escape = () => {
     if (ghost) closeHint();
     else if (doubted) setKeptLookingAt(placements);
     // Where it explains there is nothing to put away but its Next
     else if (open && !explains) hushGhost();
     else if (lineShows) closeLine();
-    else {
-      // Heard on, the same press would close the menu it opens
-      event.stopPropagation();
-      more();
-    }
+    else more();
   };
   useKeys({ Escape: escape }, overlay === null && named === null, true);
 
@@ -1446,6 +1442,8 @@ const Play = ({
       <ActionBarGroup>
         <ActionBarMenu
           label="More"
+          keys="Esc"
+          aria-keyshortcuts="Escape"
           open={overlay === 'more'}
           onOpenChange={next => {
             if (next) more();
