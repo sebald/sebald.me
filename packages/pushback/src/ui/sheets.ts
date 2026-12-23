@@ -67,7 +67,11 @@ export const loadImage = (src: string): Promise<HTMLImageElement> => {
     pending = new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error(`Could not load ${src}`));
+      image.onerror = () => {
+        // The next one to ask tries again
+        images.delete(src);
+        reject(new Error(`Could not load ${src}`));
+      };
       image.src = src;
     });
     images.set(src, pending);

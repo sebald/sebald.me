@@ -1,28 +1,41 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { Arena, type StrikeKind, drawingOf, lengthOf } from './arena';
-import { ACTORS, type ArenaCast, type ArenaId, arenaCast } from './cast';
+import {
+  type Actors,
+  Arena,
+  type StrikeKind,
+  drawingOf,
+  lengthOf,
+} from './arena';
+import { type ArenaId, PORTRAIT, PORTRAITS, arenaCast } from './cast';
+import { loadActor } from './load';
 
-const IDS = Object.keys(ACTORS) as ArenaId[];
-const CASTS: ArenaCast[] = IDS.flatMap(left =>
-  IDS.map(right => ({ left, right })),
+const people = await Promise.all(
+  (Object.keys(PORTRAITS) as ArenaId[]).map(loadActor),
 );
+const CASTS: Actors[] = people.flatMap(left =>
+  people.map(right => ({ left, right })),
+);
+const JO_BO: Actors = {
+  left: await loadActor('pm-jo'),
+  right: await loadActor('dev-bo'),
+};
 const KINDS: StrikeKind[] = ['attack', 'epic'];
 
 const everyStrike = (
-  check: (cast: ArenaCast, side: 0 | 1, kind: StrikeKind) => void,
+  check: (cast: Actors, side: 0 | 1, kind: StrikeKind) => void,
 ) => {
   for (const cast of CASTS)
     for (const side of [0, 1] as const)
       for (const kind of KINDS)
-        it(`${side ? cast.right : cast.left} against ${side ? cast.left : cast.right}, ${side ? 'from the right' : 'from the left'}: ${kind}`, () =>
+        it(`${(side ? cast.right : cast.left).id} against ${(side ? cast.left : cast.right).id}, ${side ? 'from the right' : 'from the left'}: ${kind}`, () =>
           check(cast, side, kind));
 };
 
 /** Sixtieths of a second a strike takes in the game, to its hit and to its end */
 const played = (
-  cast: ArenaCast,
+  cast: Actors,
   side: 0 | 1,
   kind: StrikeKind,
   short: boolean,
@@ -83,16 +96,14 @@ describe('the pace', () => {
   });
 
   it('runs a full one as it is drawn', () => {
-    const cast = { left: 'pm-jo', right: 'dev-bo' } as const;
     assert.equal(
-      played(cast, 0, 'epic', false).steps,
-      lengthOf(cast, 0, 'epic').length,
+      played(JO_BO, 0, 'epic', false).steps,
+      lengthOf(JO_BO, 0, 'epic').length,
     );
   });
 
   it('hurries on when asked, and still lands', () => {
-    const cast = { left: 'pm-jo', right: 'dev-bo' } as const;
-    const rushed = played(cast, 0, 'epic', false, true);
+    const rushed = played(JO_BO, 0, 'epic', false, true);
     assert.ok(rushed.steps < 130, `${rushed.steps}`);
     assert.notEqual(rushed.hit, null);
   });
@@ -100,7 +111,7 @@ describe('the pace', () => {
 
 describe('a finishing move', () => {
   it('says its name, and takes it down again', () => {
-    const arena = new Arena({ left: 'pm-jo', right: 'dev-bo' });
+    const arena = new Arena(JO_BO);
     const said: (string | null)[] = [];
     arena.listen({ onTitle: title => said.push(title) });
     arena.strike(0, 'epic', false);
@@ -109,7 +120,7 @@ describe('a finishing move', () => {
   });
 
   it('gives way to the next thing: a new strike starts from the guard', () => {
-    const arena = new Arena({ left: 'pm-jo', right: 'dev-bo' });
+    const arena = new Arena(JO_BO);
     arena.strike(0, 'epic', false);
     for (let i = 0; i < 200; i++) arena.tick();
     arena.strike(1, 'attack', true);
@@ -121,7 +132,7 @@ describe('a finishing move', () => {
 
 describe('a gesture', () => {
   it('talks until it is hushed', () => {
-    const arena = new Arena({ left: 'pm-jo', right: 'dev-bo' });
+    const arena = new Arena(JO_BO);
     arena.gesture(1, 'talk');
     for (let i = 0; i < 500; i++) arena.tick();
     assert.equal(arena.fighters[1].drawing, 'k2');
@@ -131,7 +142,7 @@ describe('a gesture', () => {
   });
 
   it('leaves the loser on the floor', () => {
-    const arena = new Arena({ left: 'pm-jo', right: 'dev-bo' });
+    const arena = new Arena(JO_BO);
     arena.gesture(0, 'lose');
     for (let i = 0; i < 2000; i++) arena.tick();
     assert.equal(arena.fighters[0].drawing, 'k6');
@@ -139,13 +150,22 @@ describe('a gesture', () => {
 });
 
 describe('who fights in the arena', () => {
-  it('takes a duel only when both and the room are drawn for it', () => {
-    assert.deepEqual(arenaCast('pm-jo', 'dev-bo', 'floor'), {
+  it('takes a duel only when both are drawn for it', () => {
+    assert.deepEqual(arenaCast('pm-jo', 'dev-bo', 'meeting'), {
       left: 'pm-jo',
       right: 'dev-bo',
+      scene: 'meeting',
     });
-    assert.equal(arenaCast('pm-jo', 'dev-sam', 'floor'), null);
-    assert.equal(arenaCast('pm-piet', 'dev-bo', 'floor'), null);
-    assert.equal(arenaCast('pm-jo', 'dev-bo', 'meeting'), null);
+    assert.equal(arenaCast('pm-jo', 'boss', 'office'), null);
+    assert.equal(arenaCast('boss', 'dev-bo', 'floor'), null);
+  });
+
+  it('knows each face without the drawings, inside the guard', () => {
+    for (const { id, drawings } of people) {
+      const [x, y] = PORTRAITS[id];
+      const { k1 } = drawings;
+      assert.ok(x >= k1.x && x + PORTRAIT <= k1.x + k1.width, id);
+      assert.ok(y >= k1.y && y + PORTRAIT <= k1.y + k1.height, id);
+    }
   });
 });
