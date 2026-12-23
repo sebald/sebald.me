@@ -3,7 +3,6 @@
 import { useReducedMotion } from '@sebald/blip-ui';
 import { useEffect, useState } from 'react';
 
-import { artFor } from '../assets/art';
 import {
   sizeOf,
   TURN_PHONE,
@@ -11,6 +10,7 @@ import {
   TURN_PHONE_STEPS,
   type TurnPhonePose,
 } from '../assets/manifest';
+import { OPENING_ART } from '../assets/opening';
 import { artPx, artUnit, spriteBackground } from './sprite';
 
 /** Room for every pose: the last one is wider and lower than the turn */
@@ -38,7 +38,7 @@ export const TurnPhone = () => {
 
   const name =
     `turn-phone/${now?.pose ?? ('still' satisfies TurnPhonePose)}` as const;
-  const art = artFor(name);
+  const art = OPENING_ART[name];
   const { width, height } = sizeOf(name);
   return (
     <span
@@ -55,7 +55,7 @@ export const TurnPhone = () => {
         style={{
           width: artPx(width),
           height: artPx(height),
-          ...(art && spriteBackground(art, width)),
+          ...spriteBackground(art, width),
         }}
       />
     </span>

@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { DAY_ONE_BEATS } from '../incidents/day-one';
 import { type ScreenName, saveErased } from '../lib/events';
@@ -37,13 +44,11 @@ import {
   loadSave,
   writeSave,
 } from '../lib/save';
-import { BoardScreen } from './board';
-import { Briefing } from './briefing';
-import { IncidentList } from './incident-list';
 import { INCIDENTS, parseIncidents } from './incidents';
-import { Result } from './result';
+import { Loading, LoadingScreens } from './loading';
 import { TitleScreen } from './title';
 import { Untracked, useTrack } from './tracking';
+import { useScreens } from './use-screens';
 
 type Screen =
   | { name: 'title' }
@@ -93,9 +98,11 @@ const Shelf = ({
     [saveKey],
   );
 
-  const [screen, setScreen] = useState<Screen>(
+  const [first] = useState<Screen>(
     drafts ? { name: 'incidents' } : { name: 'title' },
   );
+  const [screen, setScreen] = useState(first);
+  const screens = useScreens();
   const opened = useRef(back);
   const [splash, setSplash] = useState(!back);
   const track = useTrack();
@@ -140,33 +147,40 @@ const Shelf = ({
     else toIncidents();
   };
 
+  if (screen.name === 'title') {
+    const target = continueTarget(save, incidents);
+    const title = (
+      <TitleScreen
+        splash={splash}
+        onPlay={() => setSplash(false)}
+        start={hasProgress(save) ? 'continue' : 'start'}
+        done={target === null}
+        onContinue={() => {
+          if (!target) return;
+          if (target.resume) setScreen({ name: 'board', id: target.id });
+          else brief(target.id, 'title');
+        }}
+        onIncidents={toIncidents}
+        onErase={() => {
+          track(saveErased(saveRef.current));
+          update(emptySave);
+          setPeeked(null);
+        }}
+        onDrafts={onDrafts}
+      />
+    );
+    return screen === first && !back ? (
+      <div data-first-screen>{title}</div>
+    ) : (
+      title
+    );
+  }
+  if (!screens) return <LoadingScreens />;
+
   switch (screen.name) {
-    case 'title': {
-      const target = continueTarget(save, incidents);
-      return (
-        <TitleScreen
-          splash={splash}
-          onPlay={() => setSplash(false)}
-          start={hasProgress(save) ? 'continue' : 'start'}
-          done={target === null}
-          onContinue={() => {
-            if (!target) return;
-            if (target.resume) setScreen({ name: 'board', id: target.id });
-            else brief(target.id, 'title');
-          }}
-          onIncidents={toIncidents}
-          onErase={() => {
-            track(saveErased(saveRef.current));
-            update(emptySave);
-            setPeeked(null);
-          }}
-          onDrafts={onDrafts}
-        />
-      );
-    }
     case 'incidents':
       return (
-        <IncidentList
+        <screens.IncidentList
           incidents={incidents}
           save={save}
           drafts={drafts}
@@ -179,7 +193,7 @@ const Shelf = ({
       if (!incident) return null;
       const back = screen.from === 'title' ? toTitle : toIncidents;
       return (
-        <Briefing
+        <screens.Briefing
           key={incident.id}
           incident={incident}
           playing={inProgress(save, incident.id)}
@@ -198,7 +212,7 @@ const Shelf = ({
       const assisted = peeked === id;
       return (
         <Untracked when={assisted}>
-          <BoardScreen
+          <screens.BoardScreen
             key={id}
             incident={incident}
             board={fromSaved(incident, current.board)}
@@ -292,7 +306,7 @@ const Shelf = ({
           : nextUp(save, incidents, drafts);
       return (
         <Untracked when={screen.assisted}>
-          <Result
+          <screens.Result
             incident={incident}
             run={screen.run}
             best={screen.best}
@@ -312,8 +326,24 @@ interface PostmortemProps {
   drafts?: readonly unknown[];
 }
 
+const never = () => () => {};
+
+/**
+ * The game, or in the server's page what shows until its code is there: the
+ * save is only in the browser. Rendered by the server at all, so the page
+ * names the game's code and the browser loads it along with the page's own
+ */
+export const Postmortem = (props: PostmortemProps) => {
+  const inBrowser = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+  return inBrowser ? <Shelves {...props} /> : <Loading />;
+};
+
 /** The game's own incidents, or the drafts in their place, which count for nothing */
-export const Postmortem = ({ drafts: files }: PostmortemProps) => {
+const Shelves = ({ drafts: files }: PostmortemProps) => {
   const [drafting, setDrafting] = useState(false);
   const [back, setBack] = useState(false);
   const drafts = useMemo(
