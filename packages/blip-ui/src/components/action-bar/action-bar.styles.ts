@@ -172,10 +172,16 @@ export const actionBar = {
     variants: { layout: { bar: '', row: 'text-(--bui-text)' } },
     defaultVariants: { layout: 'row' },
   }),
-  // Quieter than its label, and still read: 4.5:1 or more
+  // Quieter than its label, and still read: 4.5:1 or more. Hidden to make
+  // room for a main step; with none the tools have the room
   key: cva({
     base: 'text-(--bui-muted)',
-    variants: { framed: { true: '@max-[864px]:hidden', false: '' } },
+    variants: {
+      framed: {
+        true: '[[data-slot=action-bar]:has(>[data-slot=action-bar-primary])_&]:@max-[864px]:hidden',
+        false: '',
+      },
+    },
     defaultVariants: { framed: false },
   }),
   lamp: cva({

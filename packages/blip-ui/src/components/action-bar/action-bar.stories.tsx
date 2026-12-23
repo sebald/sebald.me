@@ -14,6 +14,7 @@ import {
 } from './action-bar';
 import { BoardActions as BoardActionsExample } from './examples/board-actions';
 import { MainStep as MainStepExample } from './examples/main-step';
+import { ToolsAlone as ToolsAloneExample } from './examples/tools-alone';
 
 const Every = ({ last = 'statements' }: { last?: 'statements' | 'file' }) => (
   <ActionBar aria-label="Actions">
@@ -151,4 +152,10 @@ export const MainStep: Story = {
   name: 'Main step',
   parameters: { controls: { disable: true } },
   render: () => <MainStepExample />,
+};
+
+export const ToolsAlone: Story = {
+  name: 'Tools alone',
+  parameters: { controls: { disable: true } },
+  render: () => <ToolsAloneExample />,
 };

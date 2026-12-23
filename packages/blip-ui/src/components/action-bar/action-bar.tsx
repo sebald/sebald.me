@@ -323,6 +323,16 @@ export interface ActionBarMenuProps {
    * @default 'more'
    */
   icon?: IconName;
+  /**
+   * The key the game binds to open it ("Esc"), shown in brackets after the
+   * label as on an `ActionBarButton`
+   */
+  keys?: string;
+  /**
+   * That key for assistive technology, where its name there is another than
+   * the one shown ("Escape" for "Esc"); `keys` if not given
+   */
+  'aria-keyshortcuts'?: string;
   /** Its `MenuItem`s, `MenuSwitch`es and `MenuDivider`s */
   children: ReactNode;
   /** Whether it is open, where the game holds that (to stop a clock) */
@@ -343,6 +353,8 @@ export interface ActionBarMenuProps {
 export const ActionBarMenu = ({
   label,
   icon = 'more',
+  keys,
+  'aria-keyshortcuts': shortcuts = keys,
   children,
   open,
   onOpenChange,
@@ -357,6 +369,8 @@ export const ActionBarMenu = ({
         kind="action-bar-menu"
         icon={icon}
         label={label}
+        keys={keys}
+        aria-keyshortcuts={shortcuts}
         className={className}
       />
     }
