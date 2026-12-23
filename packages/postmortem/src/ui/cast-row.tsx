@@ -185,6 +185,9 @@ export const CastRow = ({
       className={cn(
         'flex items-stretch self-stretch [--apart:max(7px,calc(var(--px)*3))] tall:-mx-[calc(var(--px)*6)]',
         SIZES,
+        // Chrome on Linux else rounds each letter up to a whole pixel, and a
+        // long name in bold sticks out of its card
+        '[text-rendering:geometricPrecision]',
       )}
     >
       <div
