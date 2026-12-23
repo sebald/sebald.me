@@ -10,6 +10,7 @@ import {
 import { isPerson } from './cast';
 import type { CastId, Clue, Incident } from './incident';
 import type { BoardState } from './play';
+import { samePosition } from './position';
 
 export type Placements = BoardState['placements'];
 
@@ -19,8 +20,7 @@ export type Placements = BoardState['placements'];
  */
 export type Status = 'holds' | 'broken' | 'open';
 
-export const samePosition = (a: Position, b: Position) =>
-  a[0] === b[0] && a[1] === b[1];
+export { samePosition };
 
 export const cellAt = (board: Board, [row, column]: Position): Cell =>
   board.cells[row - 1]![column - 1]!;
