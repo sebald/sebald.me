@@ -19,6 +19,24 @@ import { menu } from './menu.styles';
 
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 
+/**
+ * A key of the game's opens the menu with the focus nowhere. Its button takes
+ * it then, before the menu does: a dialog a row opens gives the focus back to
+ * what had it before the menu, as the row is gone by then. A sibling before
+ * the menu, as effects run in that order.
+ */
+const FocusFrom = ({
+  button,
+}: {
+  button: RefObject<HTMLButtonElement | null>;
+}) => {
+  useLayoutEffect(() => {
+    if (document.activeElement === document.body)
+      button.current?.focus({ preventScroll: true });
+  }, [button]);
+  return null;
+};
+
 interface MenuProps {
   /** The button that opens it; it names the menu */
   trigger: ReactElement;
@@ -89,6 +107,7 @@ export const Menu = ({
       }}
     >
       <BaseMenu.Trigger ref={button} render={trigger} />
+      {shown && <FocusFrom button={button} />}
       {stage !== null && (
         <BaseMenu.Portal container={stage}>
           <BaseMenu.Backdrop className={menu.scrim()} />

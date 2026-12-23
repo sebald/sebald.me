@@ -708,14 +708,18 @@ const pinDown = (wall, [x, y], { light, base, dark }) => {
   );
 };
 
+/** How much brighter the lamp burns while it flares */
+const FLARE = 1.9;
+
 /** One continuous falloff: steps would show as rings around the lamp */
-const shine = ({ width, height, light }, [lampX, lampY], reach) => {
+const shine = ({ width, height, light }, [lampX, lampY], reach, power) => {
   const [bulbX, bulbY] = [lampX + 27, lampY + 36];
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const drop = (y - bulbY) * (y < bulbY ? 1.5 : 0.95);
       const far = Math.hypot(x - bulbX, drop) / reach;
-      const warm = Math.max(0, (1 / (1 + (far * 2.6) ** 2) - 0.12) / 0.88);
+      const warm =
+        power * Math.max(0, (1 / (1 + (far * 2.6) ** 2) - 0.12) / 0.88);
       light(x, y, [0.44 + 0.98 * warm, 0.44 + 0.71 * warm, 0.55 + 0.23 * warm]);
     }
 };
@@ -754,6 +758,7 @@ const paint = (
   width,
   height,
   { lamp, reach, logo, photos: places, thread, seeThrough },
+  power = 1,
 ) => {
   const wall = canvas(width, height);
   if (!seeThrough) cork(wall);
@@ -772,7 +777,7 @@ const paint = (
     stops.slice(1).forEach((to, i) => tie(wall, end(stops[i]), end(to)));
   for (const name of Object.keys(hung))
     pinDown(wall, end(name), PINS[PIECES[name].red ? 'red' : 'blue']);
-  shine(wall, lamp, reach);
+  shine(wall, lamp, reach, power);
   // The cord goes on up to the picture's edge
   for (let y = 0; y < lamp[1]; y++)
     for (let x = 0; x < lampShade.width; x++)
@@ -782,16 +787,39 @@ const paint = (
   return develop(wall);
 };
 
-await Promise.all(
-  Object.entries(WALLS).map(([name, wall]) => {
-    const [width, height] = [TITLE[name].width, TITLE[name].height].map(
-      side => (side * wall.fineness) / 32,
-    );
-    return sharp(paint(width, height, wall), {
-      raw: { width, height, channels: 4 },
-    })
-      .resize({ width: width * wall.enlarged, kernel: 'nearest' })
-      .webp({ lossless: true })
-      .toFile(here(`../title/${name}.webp`));
-  }),
-);
+/** Only where the flare can be told from the wall it lies on: elsewhere see-through, which keeps the file small */
+const onlyLit = (lit, wall) => {
+  for (let i = 0; i < lit.length; i += 4) {
+    const seen = [0, 1, 2].some(k => lit[i + k] - wall[i + k] > 2);
+    if (!seen) lit.fill(0, i, i + 4);
+  }
+  return lit;
+};
+
+const write = (pixels, name, file) => {
+  const { fineness, enlarged } = WALLS[name];
+  const [width, height] = [TITLE[name].width, TITLE[name].height].map(
+    side => (side * fineness) / 32,
+  );
+  return sharp(pixels(width, height), { raw: { width, height, channels: 4 } })
+    .resize({ width: width * enlarged, kernel: 'nearest' })
+    .webp({ lossless: true })
+    .toFile(here(`../title/${file}.webp`));
+};
+
+await Promise.all([
+  ...Object.entries(WALLS).map(([name, wall]) =>
+    write((width, height) => paint(width, height, wall), name, name),
+  ),
+  ...Object.keys(WALLS).map(name =>
+    write(
+      (width, height) =>
+        onlyLit(
+          paint(width, height, WALLS[name], FLARE),
+          paint(width, height, WALLS[name]),
+        ),
+      name,
+      `${name}-lit`,
+    ),
+  ),
+]);

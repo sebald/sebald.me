@@ -25,6 +25,26 @@ test('an action that asks first: the question takes the focus, and gives it back
   await expect(button(page, 'More')).toBeFocused();
 });
 
+for (const from of ['nowhere', 'a button of the screen'])
+  test(`opened by the game's key with the focus on ${from}, a question from a row gives it back`, async ({
+    page,
+  }) => {
+    await page.goto(
+      '/iframe.html?id=components-menu--more-menu&viewMode=story&globals=scale:3',
+    );
+    await button(page, 'More').waitFor();
+    if (from !== 'nowhere') await button(page, 'Hint').focus();
+    await page.keyboard.press('o');
+    await page.getByRole('menuitem', { name: 'Leave' }).click();
+    const question = page.getByRole('alertdialog');
+    await expect(question).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(question).toBeHidden();
+    await expect(
+      button(page, from === 'nowhere' ? 'More' : 'Hint'),
+    ).toBeFocused();
+  });
+
 test.describe('on a page zoomed to 200%', () => {
   // A laptop's window, 1280 by 800
   test.use({ viewport: { width: 640, height: 400 } });

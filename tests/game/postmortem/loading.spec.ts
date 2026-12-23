@@ -20,6 +20,9 @@ test.describe('the game while it loads', () => {
     await page.route(CODE, () => {});
     await page.goto(PATH, { waitUntil: 'commit' });
     const wall = page.locator('[data-opening-wall]');
+    // React sends it twice, the second hidden, and puts that in the first's
+    // place a frame later
+    await expect(wall).toHaveCount(1);
     await expect(wall).toHaveCSS('background-image', /title|tall|wide/);
     await expect(screen(page, 'Loading')).toBeInViewport({ ratio: 0.99 });
     const box = (await wall.boundingBox())!;
@@ -57,5 +60,68 @@ test.describe('the game while it loads', () => {
     offline = false;
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(screen(page, 'Briefing')).toBeVisible();
+  });
+
+  test.describe('the light of the title’s lamp', () => {
+    const LIT = /-lit\./;
+
+    test('waits for the screens, and nobody waits for it', async ({ page }) => {
+      test.skip(!BUILT, 'the dev server names its scripts another way');
+      const scripts = await named(page);
+      const lit: string[] = [];
+      page.on('request', request => {
+        if (LIT.test(request.url())) lit.push(request.url());
+      });
+      await page.route(CODE, route =>
+        isNamed(scripts, route.request().url()) ? route.continue() : undefined,
+      );
+      await arrive(page);
+      await callToPlay(page).click();
+      await expect(
+        screen(page, 'Title').getByRole('button', { name: 'Start' }),
+      ).toBeVisible();
+      expect(lit).toEqual([]);
+    });
+
+    test.describe('with motion', () => {
+      test.use({ reducedMotion: 'no-preference' });
+
+      test('without it the call still goes for good', async ({ page }) => {
+        test.skip(!BUILT, 'the dev server names its scripts another way');
+        const scripts = await named(page);
+        await page.route(CODE, route =>
+          isNamed(scripts, route.request().url())
+            ? route.continue()
+            : undefined,
+        );
+        await arrive(page);
+        const back = page.evaluate(
+          () =>
+            new Promise<boolean>(resolve => {
+              let gone = 0;
+              let shown = false;
+              const look = () => {
+                const call = document.querySelector('p[data-title="call"]');
+                const blink = call?.getAnimations()[0];
+                if (call && (!blink || blink.playState === 'finished')) {
+                  gone++;
+                  shown ||= getComputedStyle(call).opacity !== '0';
+                }
+                if (gone && !call) resolve(shown);
+                else requestAnimationFrame(look);
+              };
+              look();
+            }),
+        );
+        await callToPlay(page).click();
+        expect(await back).toBe(false);
+      });
+    });
+
+    test('is there for whoever takes a moment', async ({ page }) => {
+      const loaded = page.waitForResponse(LIT);
+      await arrive(page);
+      expect((await loaded).ok()).toBe(true);
+    });
   });
 });
