@@ -79,6 +79,10 @@
       "character": "dev-lena"
     },
     {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
       "id": "kim",
       "character": "designer-kim"
     },
@@ -89,10 +93,6 @@
     {
       "id": "intern",
       "character": "intern"
-    },
-    {
-      "id": "ines",
-      "character": "designer-ines"
     },
     {
       "id": "duck",

@@ -79,6 +79,10 @@
       "character": "dev-lena"
     },
     {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
       "id": "kim",
       "character": "designer-kim"
     },
@@ -89,10 +93,6 @@
     {
       "id": "intern",
       "character": "intern"
-    },
-    {
-      "id": "ines",
-      "character": "designer-ines"
     },
     {
       "id": "duck",
@@ -108,10 +108,10 @@
       "text": "Lena was by a window."
     },
     {
-      "subject": "intern",
+      "subject": "ines",
       "type": "besideFurniture",
-      "furniture": "desk",
-      "text": "Finn was beside a desk, saying thanks again."
+      "furniture": "officeChair",
+      "text": "Ines was beside an office chair."
     },
     {
       "subject": "kim",
@@ -127,17 +127,10 @@
       "text": "Walter was in the fourth row."
     },
     {
-      "subject": "ines",
+      "subject": "intern",
       "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Ines was beside an office chair."
-    },
-    {
-      "subject": "duck",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 4,
-      "text": "The rubber duck was in the fourth column, listening closely."
+      "furniture": "desk",
+      "text": "Finn was beside a desk, saying thanks again."
     },
     {
       "subject": "intern",
@@ -145,6 +138,13 @@
       "axis": "column",
       "index": 2,
       "text": "Finn was in the second column."
+    },
+    {
+      "subject": "duck",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 4,
+      "text": "The rubber duck was in the fourth column, listening closely."
     }
   ],
   "solution": {

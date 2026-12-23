@@ -151,7 +151,7 @@ test.describe('the drafts, where the host hands them over (the dev server)', () 
       list.getByRole('heading', { name: 'Draft incidents' }),
     ).toBeVisible();
     const drafts = list.getByRole('button', { name: /^INC-/ });
-    await expect(drafts).toHaveCount(10);
+    await expect(drafts).toHaveCount(11);
     for (const draft of await drafts.all())
       await expect(draft).not.toHaveAttribute('aria-disabled', 'true');
     const sent = (await events()).length;
