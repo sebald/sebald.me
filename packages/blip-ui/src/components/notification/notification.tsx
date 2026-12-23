@@ -105,6 +105,14 @@ const targetOf = (options: NotifyOptions): Target | null => {
 export const useNotify = (): Notify =>
   useContext(NotificationContext)?.notify ?? NOTHING;
 
+/**
+ * Whether a message is showing, news or a refusal, for what comes and goes
+ * with it: the mark on a refused cell. False outside a
+ * `NotificationProvider`.
+ */
+export const useNotificationShown = (): boolean =>
+  Boolean(useContext(NotificationContext)?.message);
+
 export type NotificationProviderProps = PropsWithChildren;
 
 /**
@@ -148,16 +156,21 @@ export const NotificationProvider = ({
     [announce, play],
   );
   const message = queue[0] ?? null;
-  usePresses(started => {
-    if (!message || started <= asked.current) return false;
-    const next = queue[1];
-    if (next) {
-      announce(next.text);
-      play(soundOf(next));
-    }
-    setQueue(queue.slice(1));
-    return true;
-  });
+  usePresses(
+    started => {
+      if (!message || started <= asked.current) return false;
+      const next = queue[1];
+      if (next) {
+        announce(next.text);
+        play(soundOf(next));
+      }
+      setQueue(queue.slice(1));
+      return true;
+    },
+    true,
+    // An arrow the focused grid moves on is moving on as well
+    { alongside: true },
+  );
   const value = useMemo(() => ({ notify, message }), [notify, message]);
   return <NotificationContext value={value}>{children}</NotificationContext>;
 };
