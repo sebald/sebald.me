@@ -1,4 +1,4 @@
-import NextImage from 'next/image';
+import { getImageProps } from 'next/image';
 import type { AriaAttributes, PropsWithChildren } from 'react';
 
 import { cva } from '@/lib/styles.utils';
@@ -77,6 +77,16 @@ const ImageSection = ({ src, aspect = '5/2' }: ImageSectionProps) => {
     );
   }
 
+  const { props } = getImageProps({
+    src,
+    alt: '',
+    fill: true,
+    loading: 'eager',
+    fetchPriority: 'high',
+    sizes: '(min-width: 768px) 720px, 100vw',
+    className: 'object-cover',
+  });
+
   return (
     <div
       className={styles.image({
@@ -85,14 +95,8 @@ const ImageSection = ({ src, aspect = '5/2' }: ImageSectionProps) => {
       style={{ aspectRatio: aspect }}
       aria-hidden="true"
     >
-      <NextImage
-        src={src}
-        alt=""
-        fill
-        preload
-        sizes="(min-width: 768px) 720px, 100vw"
-        className="object-cover"
-      />
+      {/* oxlint-disable-next-line nextjs/no-img-element, jsx-a11y/alt-text -- optimized through `getImageProps`, which spares the page next/image's client code */}
+      <img {...props} />
     </div>
   );
 };

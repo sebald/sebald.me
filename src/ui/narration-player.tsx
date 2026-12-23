@@ -1,12 +1,12 @@
 'use client';
 
-import { Slider } from '@base-ui/react/slider';
 import {
   HeadphonesIcon,
   PauseIcon,
   PlayIcon,
   XIcon,
 } from '@phosphor-icons/react/ssr';
+import type { ComponentType } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -19,6 +19,8 @@ import {
 import { formatDuration } from '@/lib/string.utils';
 import { cva } from '@/lib/styles.utils';
 import { Button } from '@/ui/button';
+
+import type { NarrationSliderProps } from './narration-slider';
 
 const RATES = [1, 1.25, 1.5, 0.75] as const;
 const SKIP_SECONDS = 15;
@@ -77,24 +79,6 @@ const styles = {
       'text-xs text-mist-400 tabular-nums',
     ],
   }),
-  slider: cva({
-    base: ['flex-1'],
-  }),
-  control: cva({
-    base: ['flex h-5 w-full touch-none items-center select-none'],
-  }),
-  track: cva({
-    base: ['h-1 w-full rounded-full bg-mist-500/40'],
-  }),
-  indicator: cva({
-    base: ['rounded-full bg-mist-100'],
-  }),
-  thumb: cva({
-    base: [
-      'size-3 rounded-full bg-mist-50',
-      'outline-none has-[:focus-visible]:ui-focus',
-    ],
-  }),
   rate: cva({
     base: [
       '[grid-area:rate] justify-self-end',
@@ -135,12 +119,19 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [Slider, setSlider] = useState<ComponentType<NarrationSliderProps>>();
   const [rate, setRate] = useState<(typeof RATES)[number]>(1);
 
   const play = () => {
     const el = audio.current;
     if (!el) return;
     setOpen(true);
+    // Only shown once someone listens. Not `lazy`: a chunk that fails to load
+    // would take the page with it, here the next press of play retries
+    import('./narration-slider').then(
+      module => setSlider(() => module.default),
+      () => {},
+    );
     el.play().catch(() => setPlaying(false));
     if (note && !sent.current.has('listen')) {
       sent.current.add('listen');
@@ -271,29 +262,16 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
 
             <div className={styles.progress()}>
               <span>{formatDuration(time)}</span>
-              <Slider.Root
-                className={styles.slider()}
-                value={time}
-                min={0}
-                max={duration || 1}
-                step={1}
-                largeStep={SKIP_SECONDS}
-                onValueChange={value => seek(value)}
-                disabled={!duration}
-              >
-                <Slider.Control className={styles.control()}>
-                  <Slider.Track className={styles.track()}>
-                    <Slider.Indicator className={styles.indicator()} />
-                    <Slider.Thumb
-                      className={styles.thumb()}
-                      getAriaLabel={() => 'Position'}
-                      getAriaValueText={(_, value) =>
-                        `${formatDuration(value)} of ${formatDuration(duration)}`
-                      }
-                    />
-                  </Slider.Track>
-                </Slider.Control>
-              </Slider.Root>
+              {Slider ? (
+                <Slider
+                  time={time}
+                  duration={duration}
+                  step={SKIP_SECONDS}
+                  onSeek={seek}
+                />
+              ) : (
+                <div className="h-5 flex-1" />
+              )}
               <span>{duration ? formatDuration(duration) : '–:––'}</span>
             </div>
 
