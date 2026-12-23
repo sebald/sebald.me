@@ -51,9 +51,75 @@ test('a buy says so, and it stays until the next key or tap; only the latest sho
   await expect(said(page)).toHaveCount(0);
 });
 
+test('the next press takes it away however soon, before any timer has run', async ({
+  page,
+}) => {
+  await open(page);
+  const shown = await page.evaluate(async () => {
+    const news = () => document.querySelector('[data-slot=notification] p');
+    const press = (key: string) =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      );
+    // Microtasks only, so no timer gets its turn between the two presses
+    const until = async (done: () => boolean) => {
+      for (let at = 0; at < 1000 && !done(); at++) await Promise.resolve();
+      return done();
+    };
+    press('Enter');
+    const came = await until(() => news() !== null);
+    const { timeStamp } = new Event('now');
+    while (new Event('now').timeStamp - timeStamp < 2);
+    press('ArrowDown');
+    return { came, went: await until(() => news() === null) };
+  });
+  expect(shown).toEqual({ came: true, went: true });
+});
+
+test('the press that made it leaves it: the rest of a tap, and a held key', async ({
+  page,
+}) => {
+  await open(page);
+  const rope = page.getByText('Rope', { exact: true });
+  // A game that sells on the press, not on the click
+  await rope.evaluate(row =>
+    row.addEventListener('pointerdown', () =>
+      row.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      ),
+    ),
+  );
+  await rope.hover();
+  await page.mouse.down();
+  await expect(said(page, 'Bought a Rope')).toBeVisible();
+  // Let go beside the row, where the click buys nothing anew
+  await page.mouse.move(550, 650);
+  await page.waitForTimeout(300);
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  await expect(said(page, 'Bought a Rope')).toBeVisible();
+  await page.mouse.click(550, 650);
+  await expect(said(page)).toHaveCount(0);
+
+  await page.keyboard.down('Enter');
+  await expect(said(page)).toBeVisible();
+  for (let at = 0; at < 3; at++) {
+    await page.waitForTimeout(50);
+    await page.keyboard.down('Enter');
+  }
+  await page.keyboard.up('Enter');
+  await page.waitForTimeout(100);
+  await expect(said(page)).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(said(page)).toHaveCount(0);
+});
+
 test('no timer takes it away, however long', async ({ page }) => {
   await page.clock.install();
   await open(page);
+  // Held still: Playwright's running clock stamps an event when its time is
+  // first read, which makes a press newer than the message it brought
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.keyboard.press('Enter');
   await expect(said(page)).toBeVisible();
   await page.clock.fastForward(60_000);
@@ -359,4 +425,40 @@ test('a refusal whose cell has left the page comes out of the edge instead', asy
   await seat(page, '2-3').evaluate(el => el.remove());
   await expect(label(page)).toHaveCount(0);
   await expect(said(page, 'Jo is already in this row.')).toBeVisible();
+});
+
+test('a key the focused grid moves on takes a refusal away too, and still moves', async ({
+  page,
+}) => {
+  await refused(page);
+  const cursor = () =>
+    page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  await seat(page, '2-3').click();
+  await expect(label(page)).toHaveCount(1);
+  await expect(seat(page, '2-3')).toHaveText('×');
+  await page.keyboard.press('ArrowDown');
+  await expect(label(page)).toHaveCount(0);
+  await expect(seat(page, '2-3')).toHaveText('');
+  expect(await cursor()).toBe('Row 3, seat 3');
+});
+
+test('Enter held on a refused cell leaves its refusal; pressed again, it brings a new one', async ({
+  page,
+}) => {
+  await refused(page);
+  await seat(page, '2-3').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(label(page)).toHaveCount(0);
+  await page.keyboard.down('Enter');
+  await expect(label(page)).toHaveCount(1);
+  for (let at = 0; at < 3; at++) {
+    await page.waitForTimeout(50);
+    await page.keyboard.down('Enter');
+  }
+  await page.keyboard.up('Enter');
+  await expect(label(page)).toHaveCount(1);
+  await label(page).evaluate(el => el.setAttribute('data-first', ''));
+  await page.keyboard.press('Enter');
+  await expect(label(page)).toHaveCount(1);
+  await expect(page.locator('[data-first]')).toHaveCount(0);
 });
