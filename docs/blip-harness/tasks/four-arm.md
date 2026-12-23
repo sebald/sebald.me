@@ -139,6 +139,15 @@ Both checks cover every comparison the rule decides: the gate and the two of the
   rate of the judge's passes in `full`. Known limit: the second reader (`claude-sonnet-5-5`) is the agent's
   model, so it may share the agent's blind spots where the judge (`claude-opus-5-5`) doesn't; a second
   reader of another family isn't available here.
+
+  Note 2026-12-23 (docs only, found in ladder's review, PR 583): the second reading ran on one run per task
+  and setup (160 files of 480 runs in each label), while this check counts every judge pass of the setups
+  as read, so a pass never read again counted as right and the bound came out lower than it was. No result
+  changes: in both labels the gate's interval wasn't shown (+3 pp, −8 to +14; +4 pp, −5 to +13), so the
+  check never ran. Ladder reads every judge pass and refuses a pair when one it needs wasn't read (`judgeCheck`
+  with what was read). The same review found `upper()` and `lower()` underflowing for large counts; the
+  counts here were small, so no bound changes.
+
 - A check whose answers are missing, or have one unanswered, leaves its comparison not read.
 - **The owner's own round:** 40 statements by hash across setups, answered cold before either check, so
   agreement with the judge and with code is measured on statements not picked for a disagreement.
