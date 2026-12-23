@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { parseIncident } from '@sebald/postmortem/lib/incident';
 import {
   resolveIncident,
@@ -280,5 +281,87 @@ test.describe('the title', () => {
       noteBox.y >= last.y + last.height || noteBox.x >= last.x + last.width,
       'the note hides no line of the menu',
     ).toBe(true);
+  });
+});
+
+test.describe('the way into the menu', () => {
+  /** How many animations the game has started by script since the last call */
+  const started = async (page: Page) =>
+    page.evaluate(() => {
+      const counter = globalThis as unknown as { started: number };
+      const count = counter.started;
+      counter.started = 0;
+      return count;
+    });
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const counter = globalThis as unknown as { started: number };
+      counter.started = 0;
+      const { animate } = Element.prototype;
+      Element.prototype.animate = function (...args) {
+        counter.started++;
+        return animate.apply(this, args);
+      };
+    });
+  });
+
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('ends on the menu’s first line, and is not shown again on coming back', async ({
+      page,
+    }) => {
+      await open(page);
+      expect(await started(page)).toBeGreaterThan(0);
+      const title = screen(page, 'Title');
+      const start = title.getByRole('button', { name: 'Start' });
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              document
+                .getAnimations()
+                .filter(animation => !(animation instanceof CSSAnimation))
+                .length,
+          ),
+        )
+        .toBe(0);
+      await expect(start).toHaveAttribute('aria-current', 'true');
+      await expect(title.getByText(/to play$/)).toHaveCount(1);
+
+      await choose(page, 'Incidents');
+      await press(
+        page,
+        screen(page, 'Incidents').getByRole('button', { name: 'Back (Esc)' }),
+      );
+      await expect(start).toBeVisible();
+      expect(await started(page)).toBe(0);
+    });
+
+    test('a press on the way counts', async ({ page }, { project }) => {
+      await arrive(page);
+      const incidents = screen(page, 'Title').getByRole('button', {
+        name: 'Incidents',
+      });
+      if (project.name === 'phone') {
+        await page.touchscreen.tap(60, 480);
+        const box = (await incidents.boundingBox())!;
+        await page.touchscreen.tap(
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+        );
+      } else {
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+      }
+      await expect(screen(page, 'Incidents')).toBeVisible();
+    });
+  });
+
+  test('with reduced motion the menu is there at once', async ({ page }) => {
+    await open(page);
+    expect(await started(page)).toBe(0);
   });
 });
