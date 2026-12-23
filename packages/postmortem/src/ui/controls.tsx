@@ -21,18 +21,27 @@ export interface Escape {
 interface ControlsProps {
   /** What Esc does on this screen, as a button for a finger */
   escape?: Escape;
+  /** Over a picture: the tall stage's bar without its ground and line */
+  bare?: boolean;
 }
 
 /**
  * The stage's own buttons: Back or Pause, fullscreen on the tall stage,
  * and the sound, at most three to a slot (spec, Board layout)
  */
-export const Controls = ({ escape }: ControlsProps) => {
+export const Controls = ({ escape, bare = false }: ControlsProps) => {
   const { tall } = usePixels();
   const full = useFullscreen();
   const { settings, toggle } = useSound();
   return (
-    <BlipControls show="always">
+    <BlipControls
+      show="always"
+      className={
+        bare // The muted label is too weak on a picture (contracts, Title background)
+          ? 'tall:border-0 tall:bg-transparent tall:[--bui-muted:var(--bui-text)]'
+          : undefined
+      }
+    >
       {escape && (
         <IconButton
           slot="leave"

@@ -110,7 +110,7 @@ import {
 import { type Shaker, previewOf, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
-import { SHORT_ROWS, Stage } from './stage';
+import { SHORT_ROWS, Stage, useStageInView } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
 import { setShowNames, useShowNames } from './switches';
@@ -306,14 +306,9 @@ const Play = ({
     return () => cancelAnimationFrame(frame);
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `onGrid` as it was when the layout changed: React sends no blur for a cell that is gone
   }, [restarted, tall]);
-  // At once, before the first press: the stage glides to the window's middle
-  // when it takes the focus, and a second tap meanwhile would hit another row
-  useEffect(() => {
-    if (!scrolls)
-      stageRef.current
-        ?.closest('[data-stage]')
-        ?.scrollIntoView({ block: 'center' });
-  }, [scrolls, scale, rows]);
+  // Before the first press: a second tap while the stage still glides
+  // would hit another row
+  useStageInView(stageRef);
   const allNames = useShowNames();
 
   const { pause: hush } = sound;

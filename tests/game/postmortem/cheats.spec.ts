@@ -20,6 +20,7 @@ import {
   test,
   touching,
   startDayOne,
+  reload,
 } from './game';
 
 const incident = dayOne();
@@ -165,7 +166,7 @@ test.describe('the drafts, where the host hands them over (the dev server)', () 
     );
     expect(parseSave(own).last).toBe('INC-010');
 
-    await page.reload();
+    await reload(page);
     await choose(page, 'Options');
     await choose(page, 'Draft incidents');
     await choose(page, /^INC-010/);

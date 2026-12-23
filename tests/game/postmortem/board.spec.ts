@@ -32,6 +32,7 @@ import {
   test,
   touching,
   startDayOne,
+  reload,
 } from './game';
 
 const incident = dayOne();
@@ -590,7 +591,7 @@ test.describe('the board', () => {
       .poll(async () => plain.equals(await taken.screenshot()))
       .toBe(false);
 
-    await page.reload();
+    await reload(page);
     await choose(page, 'Options');
     await expect(dots).toContainText('On');
   });

@@ -47,7 +47,8 @@ To drive something no flow covers, write a flow with the helpers of `tests/game/
 
 | Helper                                | What it does                                                          |
 | ------------------------------------- | --------------------------------------------------------------------- |
-| `open(page)`                          | Opens the title with an empty save                                    |
+| `arrive(page)`                        | Opens on the splash with an empty save                                |
+| `open(page)`                          | Opens the title's menu, past the splash, with an empty save           |
 | `openWith(page, saveWith(...steps))`  | Opens on a save built by the game's own functions (`lib/progress`)    |
 | `choose(page, name)`                  | Picks a line of a menu or dialog: arrows and Enter, or a tap          |
 | `press(page, target)`                 | Clicks, or taps on the phone                                          |

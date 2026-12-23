@@ -8,7 +8,9 @@ import {
   canFullscreen,
   fullscreenFits,
   toggleFullscreen,
+  usePixels,
 } from '@sebald/blip-ui';
+import { type RefObject, useEffect } from 'react';
 
 import { paletteStyle } from './palette';
 
@@ -59,3 +61,16 @@ export const Stage = ({ name, ...props }: StageProps) => (
     {...props}
   />
 );
+
+/**
+ * The stage around `ref` in the middle of the window, at once: it starts
+ * under the page's header, and glides there by itself only when it takes
+ * the focus. Not where it may be higher than the window (`scrolls`)
+ */
+export const useStageInView = (ref: RefObject<HTMLElement | null>) => {
+  const { scrolls, scale, rows } = usePixels();
+  useEffect(() => {
+    if (!scrolls)
+      ref.current?.closest('[data-stage]')?.scrollIntoView({ block: 'center' });
+  }, [ref, scrolls, scale, rows]);
+};

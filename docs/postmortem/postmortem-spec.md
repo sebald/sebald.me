@@ -554,11 +554,13 @@ Postmortem runs on Blip UI’s `Stage`, like Pushback: one pixel grid that scale
 
 ### Screens
 
+The title opens on a splash: the large logo and the call to play on the case wall. Any key or a tap brings the menu, on the wide stage under a smaller logo. The splash shows once per visit to the page; whoever comes back from the incidents sees the menu. On the wide stage the title takes the whole window, the logo and the distances grow with it, and the text stays as large as on the other screens. At the bottom of both: “All characters are fictional. Any resemblance to actual persons or teams is coincidental.”, with nothing dark behind it.
+
 A first visit goes Title, then straight into INC-000 Day One; later visits go Title, Incidents, Briefing, Board, Postmortem result, and back to Incidents.
 
 | Screen            | What it shows                                                                                                             | Blip UI parts                                           |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Title             | Logo, Continue, Incidents, How to play, Options                                                                           | Menu screen pattern, `Picker`                           |
+| Title             | First the logo and “Press Enter to play” (“Tap to play”), then the menu: Continue, Incidents, How to play, Options        | `Picker` on the case wall, `Text` as the call           |
 | Incidents         | The incident list as a ticket queue: ID, title, severity, Open or Resolved                                                | Filtered list pattern, `Tag`                            |
 | Briefing          | The incident’s intro, the cast with portraits, each person’s job in small text under their name, the target               | `Window`, `Portrait`, `Typewriter`                      |
 | Board             | The floor plan, cast row, statements, bottom bar                                                                          | Game’s own board, `Controls`, `Legend`                  |
