@@ -6,6 +6,7 @@ import { unusedExceptions, withReasons } from './check';
 import { checkDrawings } from './drawings';
 import { DRAWING_FAULTS, MOTION_FAULTS, seeded } from './faults';
 import { checkMotion, unmarkedSeats } from './motion';
+import { pixelsOf, shotOf } from './review';
 import { parseShot } from './strip';
 import type { Move } from './trace';
 
@@ -210,4 +211,33 @@ test('reads a move for a film strip', () => {
   assert.throws(() => parseShot('ann:ben:win', set), /is no move/);
   assert.throws(() => parseShot('ann:dan:win:1', set), /is no move/);
   assert.throws(() => parseShot('ann:ben:win:1,x', set), /is no move/);
+});
+
+test('points at the pixels a finding is about', () => {
+  const drawing = set.cast.ben.k1;
+  const pixels = Buffer.from(drawing.pixels);
+  const hole = 50 * drawing.width + 34;
+  pixels[hole * 4 + 3] = 0;
+  const torn = {
+    ...set,
+    cast: {
+      ...set.cast,
+      ben: { ...set.cast.ben, k1: { ...drawing, pixels } },
+    },
+  };
+  const finding = { who: 'ben', key: 'k1', rule: 'holes' };
+  assert.deepEqual(pixelsOf(torn, finding), [hole]);
+  assert.deepEqual(pixelsOf(set, finding), []);
+});
+
+test('finds the pictures around a moment', () => {
+  assert.deepEqual(shotOf('cat win t4', set), {
+    left: 'cat',
+    right: 'ann',
+    name: 'win',
+    times: [4, 5, 6],
+    room: 'hall',
+  });
+  assert.equal(shotOf('ann attack against cat t0', set).right, 'cat');
+  assert.throws(() => shotOf('ann', set), /no moment/);
 });

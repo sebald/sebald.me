@@ -3,7 +3,7 @@ import { type Drawing, guardOf, isProp } from './art-set';
 import { type Lab, distance, labOf, median, rgbAt } from './colour';
 import type { Face } from './face';
 import { FACE_LEFT, HEAD, faces } from './face';
-import { type Measures, measure } from './measure';
+import { type Measures, edgePixels, measure } from './measure';
 
 export interface Finding {
   who: string;
@@ -28,25 +28,16 @@ const RIM = 0.14;
 
 /** The pixels around the top of the head, down to the eyes: below, collars and shoulders come and go with the pose */
 export const headEdge = (
-  { width, height, pixels }: Drawing,
+  drawing: Drawing,
   { x: left, y: top }: Pick<Face, 'x' | 'y'>,
-) => {
-  const on = (x: number, y: number) =>
-    x >= 0 &&
-    y >= 0 &&
-    x < width &&
-    y < height &&
-    pixels[(y * width + x) * 4 + 3] > 0;
-  const edge: number[] = [];
-  for (let y = top; y < top + HEAD.eyes; y++)
-    for (let x = left; x < left + HEAD.width; x++)
-      if (
-        on(x, y) &&
-        !(on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))
-      )
-        edge.push(y * width + x);
-  return edge;
-};
+) =>
+  edgePixels(drawing).filter(i => {
+    const x = i % drawing.width;
+    const y = Math.floor(i / drawing.width);
+    return (
+      x >= left && x < left + HEAD.width && y >= top && y < top + HEAD.eyes
+    );
+  });
 
 const middleColour = (colours: Lab[]) =>
   [0, 1, 2].map(i => median(colours.map(colour => colour[i]))) as Lab;

@@ -6,7 +6,7 @@ import { checkSet } from './check';
 import { GESTURES, LEAD_IN } from './player';
 
 /** `<` would end the page's script early if it came as part of `</script>` */
-const inScript = (value: unknown) =>
+export const inScript = (value: unknown) =>
   JSON.stringify(value).replaceAll('<', '\\u003c');
 
 /** Writes one self-contained page to step through every move, an older set beside the new one */

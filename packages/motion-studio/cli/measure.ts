@@ -31,6 +31,27 @@ const LINE = 0.08;
 // Two feet stand at different depths, so the back one ends a few rows higher
 const FOOT_DEPTH = 8;
 
+/** An edge darker than this (OKLab lightness) counts as an outline */
+export const DARK = 0.45;
+
+export const edgePixels = ({ width, height, pixels }: Drawing) => {
+  const on = (x: number, y: number) =>
+    x >= 0 &&
+    y >= 0 &&
+    x < width &&
+    y < height &&
+    pixels[(y * width + x) * 4 + 3] > 0;
+  const edge: number[] = [];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (
+        on(x, y) &&
+        !(on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))
+      )
+        edge.push(y * width + x);
+  return edge;
+};
+
 /** Empty pixels closed in by the body, up to five together: more is a gap that was drawn */
 export const missingPixels = ({ width, height, pixels }: Drawing) => {
   const seen = new Uint8Array(width * height);
@@ -140,7 +161,7 @@ function count(drawing: Drawing): Measures {
       const down = y < height - 1 && on(i + width) ? i + width : -1;
       if (left < 0 || right < 0 || up < 0 || down < 0) {
         edge++;
-        if (colours[i][0] < 0.45) dark++;
+        if (colours[i][0] < DARK) dark++;
       }
       for (const next of [right, down]) {
         if (next < 0) continue;
