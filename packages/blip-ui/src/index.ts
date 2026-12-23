@@ -313,5 +313,10 @@ export {
   Window,
   type WindowProps,
 } from './components/window/window';
+export {
+  openWindow,
+  type OpenWindowOptions,
+  type WindowOpening,
+} from './components/window/open-window';
 
 export { cn, cva, type VariantProps } from './utils/styles';

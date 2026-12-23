@@ -4,6 +4,7 @@ import { onAStage } from '../../../.storybook/stage';
 import { Picker, PickerItem } from '../picker/picker';
 import { AMenu as AMenuExample } from './examples/a-menu';
 import { OnTheStage as OnTheStageExample } from './examples/on-the-stage';
+import { Opening as OpeningExample } from './examples/opening';
 import { TitleMenu } from './examples/title-menu';
 import { WithLegend as WithLegendExample } from './examples/with-legend';
 import { Legend, Window, type WindowProps } from './window';
@@ -90,4 +91,12 @@ export const ATitleMenu: Story = {
       <TitleMenu />
     </div>
   ),
+};
+
+export const Opening: Story = {
+  // At rest it is a window like the others: what moves is in window-opening.spec.ts
+  tags: ['no-vrt'],
+  decorators: onAStage,
+  parameters: { controls: { disable: true } },
+  render: () => <OpeningExample />,
 };
