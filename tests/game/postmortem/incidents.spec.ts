@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
+  listed,
   resolveIncident,
   skipOnboarding,
   startIncident,
@@ -185,11 +186,13 @@ test.describe('the incident list', () => {
     await openWith(
       page,
       saveWith(save =>
-        INCIDENTS.slice(0, upTo).reduce<Save>(
-          (all, { id }) =>
-            resolveIncident(startIncident(all, id), id)?.save ?? all,
-          save,
-        ),
+        listed(INCIDENTS)
+          .slice(0, upTo)
+          .reduce<Save>(
+            (all, { id }) =>
+              resolveIncident(startIncident(all, id), id)?.save ?? all,
+            save,
+          ),
       ),
     );
     await choose(page, 'Incidents');
@@ -219,7 +222,8 @@ test.describe('the incident list', () => {
     await expect(async () => {
       await page.keyboard.press('Tab');
       await expect(back).toBeFocused({ timeout: 50 });
-    }).toPass();
+      // One Tab per incident: the usual pauses between tries add up
+    }).toPass({ intervals: [0] });
     await page.keyboard.press('Enter');
     await expect(screen(page, 'Title')).toBeVisible();
     await choose(page, 'Incidents');
