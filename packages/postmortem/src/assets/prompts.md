@@ -103,6 +103,8 @@ The remote, 16 by 32 pixels: “an old TV remote control standing upright, facin
 
 Corrected on the grid afterwards: the cake’s plate was wider than the 32 pixels an object may have, so it was cut to the cake’s width. The parcel came out with pixels half as large again and an arrow that read as a cross, so it is drawn pixel by pixel in the render’s colours, and so are the marks of the cake and the parcel. An arrow needs a head at least three times as wide as its shaft.
 
+The label maker, the clock and the marker were asked for the same way. The first two came out with half as many pixels again as fit, the marker too thin beside the others, so all three and their marks are drawn pixel by pixel after the renders: the same shapes, light and colours. The marker is violet because no other object is.
+
 ## Person marks
 
 ```text
