@@ -12,6 +12,8 @@ import {
   type RefObject,
 } from 'react';
 
+import { moved } from '../utils/pointer';
+
 const stack: symbol[] = [];
 
 /** The layer a part is in; `null` is the screen under every dialog */
@@ -94,13 +96,17 @@ export const joinKeyScope = (
     scope.claimed = element;
     emit();
   };
+  const claimMoved = (event: PointerEvent) => {
+    if (moved(event)) claim();
+  };
   element.addEventListener('pointerdown', claim, true);
-  element.addEventListener('pointerenter', claim);
+  // Not `pointerenter`: a menu that opens under a resting mouse gets one
+  element.addEventListener('pointermove', claimMoved);
   element.addEventListener('focusin', claim);
   emit();
   return () => {
     element.removeEventListener('pointerdown', claim, true);
-    element.removeEventListener('pointerenter', claim);
+    element.removeEventListener('pointermove', claimMoved);
     element.removeEventListener('focusin', claim);
     scope.members.splice(scope.members.indexOf(element), 1);
     if (scope.claimed === element) scope.claimed = null;
@@ -203,10 +209,13 @@ export const focusTakes = (event: KeyboardEvent) => {
   if (target.closest('input,textarea,select,[contenteditable=true]'))
     return true;
   // A focused stepper steps on Enter and Space itself, a grid's cell
-  // presses on them
+  // presses on them, a tab not open yet opens. On the open tab they are
+  // the menu's: it keeps the focus after a click
   if (
     (event.key === 'Enter' || event.key === ' ') &&
-    target.closest('[role=switch],[data-slot=stepper],[role=gridcell]')
+    target.closest(
+      '[role=switch],[data-slot=stepper],[role=gridcell],[role=tab][aria-selected=false]',
+    )
   )
     return true;
   const widget = target.closest<HTMLElement>(SELECTOR);

@@ -88,6 +88,21 @@ describe('bitmapTextLayout groups', () => {
     assert.deepEqual(bitmapTextLayout('—', 1).letters, hyphen);
   });
 
+  it('draws the quotes of set text as the straight ones', () => {
+    const draws = (char: string) => bitmapTextLayout(char, 1).letters;
+    for (const quote of ['’', '‘']) assert.deepEqual(draws(quote), draws("'"));
+    for (const quote of ['“', '”']) assert.deepEqual(draws(quote), draws('"'));
+    assert.deepEqual(
+      bitmapTextLayout('You’re on Mute', 3),
+      bitmapTextLayout("YOU'RE ON MUTE", 3),
+    );
+  });
+
+  it('has the marks a title may need, none of them blank', () => {
+    for (const char of `.,;:!?'"’‘“”…-–—()/&+%#`)
+      assert.ok(bitmapTextLayout(char, 1).letters[0]!.length > 0, char);
+  });
+
   it('sizes without laying out the same as with', () => {
     const { width, height } = bitmapTextLayout('5,690', 3);
     assert.deepEqual(bitmapTextSize('5,690', 3), { width, height });
