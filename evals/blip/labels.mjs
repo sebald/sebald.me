@@ -486,8 +486,9 @@ const main = async () => {
     // the judge's mistakes the second reading catches); otherwise one run
     // per task and configuration, every statement the judge answers
     // The first round's spots too: more answers of the owner to check it with
-    // Ladder's: every run, every judge pass and code's verdicts in the cells
-    // its code check reads (passes in the baseline, fails in the pairs)
+    // Ladder's: every kit verdict of every run, code's and the judge's, passes
+    // and fails, since its decision is read on the corrected verdicts and a
+    // correction read in one direction or in some setups only would bias it
     const ladderRule = runRuleFor(values.label);
     const everyRun = ladderRule?.codeCheck === 'second' && !values.round;
     const roundSpots = values.round
@@ -498,22 +499,20 @@ const main = async () => {
         `No spots in ${relative(HERE, SPOTS)}/: run \`round\` first`,
       );
     const askedIds = run => {
+      const answered =
+        results.find(r => r.id === run.id)?.judge?.statements ?? [];
       const ids = new Set(
-        (results.find(r => r.id === run.id)?.judge?.statements ?? [])
-          .filter(s => s.decidedBy !== 'code' && s.verdict === 'pass')
+        answered
+          .filter(s =>
+            everyRun
+              ? s.kind === 'kit' &&
+                (s.verdict === 'pass' || s.verdict === 'fail')
+              : s.decidedBy !== 'code' && s.verdict === 'pass',
+          )
           .map(s => s.id),
       );
       for (const spot of roundSpots)
         if (spot.run === run.id) ids.add(spot.statements[0].id);
-      if (everyRun)
-        for (const s of results.find(r => r.id === run.id)?.judge?.statements ??
-          [])
-          if (
-            s.decidedBy === 'code' &&
-            ((run.config === ladderRule.baseline && s.verdict === 'pass') ||
-              (ladderRule.pairs.includes(run.config) && s.verdict === 'fail'))
-          )
-            ids.add(s.id);
       return ids;
     };
     const statementsOf = run =>

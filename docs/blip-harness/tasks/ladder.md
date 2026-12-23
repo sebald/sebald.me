@@ -62,12 +62,13 @@ the CLI, naming only the docs that setup has (`readmeFor`, `lib/docs-setup.mjs`)
   then runs (`against()`, 10,000 samples, seed 1). The pairs are taken in the order of their bootstrap p, the
   share of draws with no lead for `pages`. The first is read at 98.75%, the next at 98.33%, then 97.5%, then
   95%. Holm reads the intervals alone: a pair passes when its interval's lower end is above 0, and the first
-  that doesn't stops the rest. Each pair Holm passes is then checked by itself at its level; one whose check
-  fails is not read, and the others keep their result, so a check can only take results away. No minimum
+  that doesn't stops the rest. All of it is read on the corrected verdicts (see the checks below). No minimum
   lead; a shown lead under 3 pp is called small.
-- **Nothing is read** while a run of any of the five setups is missing or unjudged, or when the rubrics,
-  tickets, scorer or statement tags changed since this rule (each by hash).
-- **Reported, never decided,** each at 95%: every pair's interval; the statement share over the statements
+- **Nothing is read** while a run of any of the five setups is missing or unjudged, the second reading or its
+  settling is unfinished, the cold round is unfinished or trips, or when the rubrics, tickets, scorer or
+  statement tags changed since this rule (each by hash).
+- **Reported, never decided,** each at 95%: every pair's interval, corrected and on the verdicts as they
+  came, and how many verdicts the owner's answers changed; the statement share over the statements
   tagged `does`, `avoids` and `both` (`ladder-statements.json`); the decision read on the runs that use the
   kit only (a part counts when the run's lines add it or sit inside it); the decision without the runs that
   left their folder; `no-rules` without the 70 statements that cite a rule the docs pages cover only partly
@@ -89,26 +90,26 @@ rounds of 500 bootstrap samples, about ±3 pp of noise; Holm across four):
 Each pair reaches 80% at about 5–6 pp on its interval. The interaction is shown in at most 3% of rounds, so it
 is reported only.
 
-**With both checks** (one pair, four-arm-5-6's `full` runs resampled per task as both setups, one of them
-dropped by the given amount, the second reader agreeing with every verdict; 24 rounds each, so about ±10 pp
-of noise):
+**On corrected verdicts** (one pair, four-arm-5-6's `full` runs resampled per task as both setups, one of them
+dropped by the given amount; code wrong on 6% of its passes and 24% of its fails, the judge on 3.5% of its
+passes, as in four-arm's hand rounds; the second reader catches 80% of those mistakes and the owner fixes them,
+the rest stay; the cold round trips at more than 4 of 40; 200 rounds each, about ±3–4 pp of noise):
 
-| Drop | Level  | Interval shown | Shown after both checks | Median lowest tipping rate |
-| ---- | ------ | -------------- | ----------------------- | -------------------------- |
-| 0 pp | 98.33% | 0 of 24        | 0                       | –                          |
-| 3 pp | 98.33% | 5              | 3                       | 0.9%                       |
-| 4 pp | 98.33% | 15             | 10                      | 1.2%                       |
-| 5 pp | 98.33% | 21             | 19                      | 2.2%                       |
-| 7 pp | 98.33% | 21             | 20                      | 3.2%                       |
-| 5 pp | 98.75% | 18             | 16                      | 2.4%                       |
-| 7 pp | 98.75% | 23             | 23                      | 3.3%                       |
+| Drop | 98.75% | 98.33% | 95% |
+| ---- | ------ | ------ | --- |
+| 3 pp | 22%    | 26%    | 49% |
+| 4 pp | 35%    | 40%    | 56% |
+| 5 pp | 58%    | 60%    | 78% |
+| 7 pp | 92%    | 93%    | 99% |
 
-The checks cost little from 5 pp; under that, the pair's own code fails (about 50 per setup, a bound near 6%
-with none wrong) stop some leads the interval shows. With the 36-pick code round planned before, none of
-these leads could have been read (bound 8%).
+With no mistakes at all a 5 pp lead is shown in about 78% of rounds at 98.33%: the mistakes left after
+correcting shrink a lead, since a wrong pass in the dropped setup hides part of its drop. With a second reader
+that catches only half, a 5 pp lead is shown in 36% and a 7 pp one in 59% at 98.33%, and the cold round trips
+in 2–3% of rounds. The check fixes below lower code's mistakes, so these are cautious. Bounding the mistakes
+instead (the checks planned before) showed a 5 pp lead in 6–10 of 100 rounds.
 
-**What may be said**, fixed now. "Shown" means it passes Holm and its hand checks; a pair not read counts as
-not shown here, and the write-up says which check failed.
+**What may be said**, fixed now. "Shown" means it passes Holm on the corrected verdicts; when nothing is read,
+the write-up says why.
 
 | `types-only` | `no-rules` | `rules-only` | What we say                                                                                       |
 | ------------ | ---------- | ------------ | ------------------------------------------------------------------------------------------------- |
@@ -126,24 +127,49 @@ used to overturn it. "Not shown" means the run couldn't tell at this size, never
 
 ## The checks, fixed before the runs
 
-As four-arm's (`lib/bounds.mjs`), for every pair the rule reads, with `pages` in `full`'s place and computed at
-the level the pair is read at:
+The decision is read on corrected verdicts, not checked against bounds on the verdicts' mistakes
+(`correctedRuns`, `ladderVerdict`):
 
-- **The second reading** (`labels.mjs second`) reads every judge pass of every run, every code pass in
-  `pages` and every code fail in the four pairs (about 2,200 questions to the second reader, about $26 at
-  four-arm-5-6's rate). The owner settles each disagreement blind in `labels/ladder/settle/`; a verdict the
-  second reader agreed with counts as right.
-- **Code's verdicts** (`secondCodeCheck`): in each of the two cells, code's passes in `pages` and its fails in
-  the pair, the exact one-sided 95% upper bound on code's wrong rate over all its verdicts must be below the
-  cell's tipping rate. With none wrong of about 460 the bound is about 0.7%. No sampled code round: with 36
-  picks the bound could not drop below 8%, while a 5–7 pp lead tips at 2–4%, so no such lead could have been
-  read.
-- **The judge:** the upper bound on how much more often the judge passes wrongly in `pages` than in the other
-  setup must be below the tipping rate of `pages`' judge passes.
-- Either check leaves its pair not read when a verdict it needs wasn't read a second time.
-- **A 40-statement cold round** first, to measure agreement on statements not picked for a disagreement.
-- **Known limit:** where code (or the judge) and the second reader are wrong in the same way, nothing catches
-  it. The cold round is the only measure of that.
+- **The second reading** (`labels.mjs second`) reads every kit verdict of every run, code's and the judge's,
+  passes and fails, in all five setups: about 3,000 questions, about $36 at four-arm-5-6's rate. Both
+  directions and every setup, since a correction read in one direction or some setups only would bias the
+  decision.
+- **Settling:** the owner answers each disagreement blind in `labels/ladder/settle/`, and that answer
+  replaces the verdict. A verdict the second reader agreed with stays. At four-arm's rates (the second reader
+  against the judge on 3.3–4.2% of passes; code wrong on 2–4 of 52 passes and 11–12 of 48 fails in the hand
+  rounds, before the check fixes) that would be 200–300 settles. With the fixes about 100–200: 60–90 of
+  code's passes, 10–20 of its fails, 20–25 of the judge's passes and 15–30 of its fails (the judge's fails
+  were never read a second time in four-arm, so that last is a guess).
+- **The cold round:** 40 statements, 8 per setup, answered by the owner before any verdict or disagreement is
+  seen. More than 4 of the 40 against the corrected verdicts and nothing is read (`LADDER_RULE.cold`).
+- **Why not bound the mistakes, as four-arm does:** with every verdict read a second time there is no sample
+  to bound; the mistakes found are all there are to find, so they are fixed. Bounding them stopped almost every
+  pair in simulation: at four-arm's rates code is wrong on about 6% of its passes and 24% of its fails, and
+  with about 50 code fails per setup the bound on that rate is about ±15 points wide, against the 2–4% at
+  which a 5–7 pp lead tips. Comparing the rate between the two setups of a pair didn't help (a 5 pp lead
+  stood in 6–10 of 100 rounds).
+- **The cold round looking bad:** more than 4 of 40 against the corrected verdicts and nothing is read. The
+  write-up then names the statements, and the second reading is not trusted for this label; a new reader or a
+  larger hand round is a new rule, written before it is run.
+- **Code's checks fixed before the freeze** (`lib/checks.mjs`, logged in `scoring-log.json`): where code
+  can't tell, it hands the statement to the judge. Every code verdict the owner overruled in four-arm's hand
+  rounds and cold rounds (27 in 12 statements, beside `text-max`'s, fixed before) now goes to the judge:
+  - `on-off-setting`: values from the game's data (`setting.values`), which code can't read
+  - `row-parts`: a value in another kit row (`LedgerRow`), or a state in brackets after the name (`(hired)`);
+    a value run into the name with `·`, `—`, `|` or `:` still fails
+  - `stage-lengths`: CSS units only on text's size or a frame's line; a box sized in `px` still fails
+  - `unavailable`: a `PickerItem` that takes its attributes by a spread (`{...offer(plot)}`)
+  - `form-submit`, `field-error`: a pass (whether the values are read from `onSubmit`, whether the error says
+    the right thing while it is so); their fails stay code's
+  - `one-accent-at-most`: any accent row (whether it marks the next step or what is chosen); two fixed accent
+    rows or yellow of the run's own still fail
+
+  On four-arm's 960 runs that moves 358 code verdicts to the judge; every owner-labelled verdict code still
+  decides agrees with the owner. Four-arm keeps its numbers.
+
+- **Known limit:** where code (or the judge) and the second reader are wrong in the same way, nothing fixes
+  it. The cold round is the only measure of that, and 40 answers can't rule out a shared rate of 1–3%
+  (none wrong of 40 bounds it at about 7%). It catches a second reader that misses a lot, nothing finer.
 
 ## Limits, named in the write-up
 
@@ -173,5 +199,5 @@ machine, an API error before the first edit, the subscription's limit), named in
 
 1. Freeze: this file, `LADDER_RULE` and the code merged into `blip-harness`, tagged `ladder-frozen`.
 2. The 600 runs, five batches, after the owner's yes.
-3. Collect and judge (`collect.mjs --judge`), then the second reading, the cold round and the settling, then
+3. Collect and judge (`collect.mjs --judge`), then the cold round, the second reading and the settling, then
    the decision.

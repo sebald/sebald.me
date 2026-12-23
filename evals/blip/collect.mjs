@@ -514,20 +514,21 @@ const answersIn = (label, folder) => {
 };
 
 /**
- * `run|id` of every statement a label's second reading read (`labels.mjs
- * second`), from its files; null while there are none
+ * The second reader's verdict on each statement a label's second reading
+ * read (`labels.mjs second`), by `run|id`, from its files; null while there
+ * are none
  */
 const secondReadIn = (label, folder) => {
   const files = readJsonFiles(join(HERE, 'labels', label, folder));
   if (!files.length) return null;
-  return new Set(
+  return new Map(
     files.flatMap(({ run, statements }) =>
-      statements.map(s => `${run}|${s.id}`),
+      statements.map(s => [`${run}|${s.id}`, s.second?.verdict]),
     ),
   );
 };
 
-/** What a rule's checks read: the owner's answers, ladder's second reading */
+/** What a rule's checks read: the owner's answers, ladder's second reading and cold round */
 const answersOf = label => {
   const rule = runRuleFor(label);
   if (!rule?.answers) return null;
@@ -535,6 +536,7 @@ const answersOf = label => {
     ? {
         second: secondReadIn(label, rule.answers.second),
         settle: answersIn(label, rule.answers.settle),
+        cold: answersIn(label, rule.answers.cold),
       }
     : {
         code: answersIn(label, rule.answers.code),

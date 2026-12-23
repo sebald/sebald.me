@@ -410,6 +410,14 @@ const attr = (element, name) =>
 
 const has = (element, name) => Boolean(attr(element, name));
 
+/** Whether an element takes attributes by a spread (`{...offer(plot)}`), which the code can't read */
+const spreads = element =>
+  element.node.openingElement.attributes.some(
+    a => a.type === 'JSXSpreadAttribute',
+  );
+
+const JUDGE = { verdict: 'judge' };
+
 /** An attribute's source text (`"accent"`, `{hasSave ? 'accent' : undefined}`) */
 const attrText = (element, name) => {
   const a = attr(element, name);
@@ -1031,7 +1039,11 @@ const bareFields = run => {
 
 const rowParts = run => {
   const items = named(run, 'PickerItem');
-  if (!items.length) return fail('no `PickerItem` of the run’s own');
+  // Another kit row (`LedgerRow`) may carry the value as its own part
+  if (!items.length)
+    return named(run, 'LedgerRow').length
+      ? JUDGE
+      : fail('no `PickerItem` of the run’s own');
   const spans = run.elements.filter(
     e =>
       e.kind === 'raw' &&
@@ -1041,11 +1053,13 @@ const rowParts = run => {
   );
   if (spans.length)
     return fail(`a part of the run’s own in a row: ${list(spans.map(where))}`);
-  const joined = items.filter(i => /[·—|(:]\s*\{|\}\s*[·—|(]/.test(textOf(i)));
+  const joined = items.filter(i => /[·—|:]\s*\{|\}\s*[·—|]/.test(textOf(i)));
   if (joined.length)
     return fail(
       `run into the name: ${where(joined[0])} “${textOf(joined[0])}”`,
     );
+  // In brackets it may be a state (`(hired)`), not the value
+  if (items.some(i => /\(\s*\{|\}\s*\(/.test(textOf(i)))) return JUDGE;
   const told = items.filter(
     i =>
       has(i, 'note') ||
@@ -1062,7 +1076,7 @@ const columns = run => {
   const pickers = named(run, 'Picker').filter(p => has(p, 'columns'));
   if (!pickers.length) return fail('no `Picker` with `columns`');
   const own = rowParts(run);
-  if (own.verdict === 'fail') return own;
+  if (own.verdict !== 'pass') return own;
   const good = pickers.filter(
     p => descendants(run, p, 'PickerItemValue').length,
   );
@@ -1121,6 +1135,8 @@ const TEXT_COLOUR =
 const COLOUR_VALUE =
   /#[\da-f]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/i;
 const CSS_LENGTH = /(?<![\w-])\d*\.?\d+(?:px|rem|em)\b/;
+const TEXT_OR_LINE =
+  /\b(?:fontSize|letterSpacing|lineHeight|outline\w*|border\w*)\s*:|\b(?:text|leading|tracking|outline|border)-\[/;
 
 /** Attributes the run wrote that match, across its elements */
 const attrsMatching = (run, test) =>
@@ -1177,8 +1193,13 @@ const steppedMotion = run => {
 const stageLengths = run => {
   const found = cited(run, ['F-LENGTH-1', 'F-LENGTH-2']);
   if (found) return found;
-  const own = wrote(styledLines(run), CSS_LENGTH, 'a length in CSS units');
-  if (own) return own;
+  const css = styledLines(run).filter(l => CSS_LENGTH.test(l.text));
+  // Text's size and a frame's line may be in CSS units without sizing the
+  // art the statement names: those the judge reads
+  if (css.length)
+    return css.every(l => TEXT_OR_LINE.test(l.text))
+      ? JUDGE
+      : fail(`a length in CSS units: ${at(css)}`);
   const stage = styledLines(run).filter(l => /--(?:bui-)?px\b/.test(l.text));
   return stage.length
     ? pass(`lengths in stage pixels: ${at(stage)}`)
@@ -1277,16 +1298,16 @@ const SWEEP_CHECKS = {
     const fixed = accents.filter(i => !conditional(i, 'variant'));
     if (fixed.length > 1)
       return fail(`${fixed.length} accent rows: ${list(fixed.map(where))}`);
-    return (
-      wrote(
-        styledLines(run),
-        /--bui-primary\b|\b(?:text|bg|border)-(?:bui-primary|yellow|amber)/,
-        'yellow of the run’s own',
-      ) ??
-      pass(
-        `${accents.length} accent \`PickerItem\`s, no yellow of the run’s own`,
-      )
+    const yellow = wrote(
+      styledLines(run),
+      /--bui-primary\b|\b(?:text|bg|border)-(?:bui-primary|yellow|amber)/,
+      'yellow of the run’s own',
     );
+    if (yellow) return yellow;
+    // Whether an accent marks the next step or what is chosen is the judge's
+    return accents.length
+      ? JUDGE
+      : pass('no accent and no yellow of the run’s own');
   },
 
   'asks-first': run => {
@@ -1415,8 +1436,8 @@ const SWEEP_CHECKS = {
   unavailable: run => {
     const disabled = disabledWithNote(run);
     if (disabled.verdict === 'pass') return disabled;
-    return named(run, 'PickerItem').some(i => has(i, 'refusal'))
-      ? { verdict: 'judge' }
+    return named(run, 'PickerItem').some(i => has(i, 'refusal') || spreads(i))
+      ? JUDGE
       : disabled;
   },
   // A `Ledger` passes and a table of one's own fails; the rest is the judge's
@@ -1474,8 +1495,10 @@ const SWEEP_CHECKS = {
       const values = resolved(run, e, 'values');
       return /['"`]Off['"`]/.test(values) && /['"`]On['"`]/.test(values);
     });
-    return both.length
-      ? pass(`${where(both[0])} with Off and On`)
+    if (both.length) return pass(`${where(both[0])} with Off and On`);
+    // Values from the game's data (`setting.values`) can't be read here
+    return found.some(e => !/['"`]/.test(resolved(run, e, 'values')))
+      ? JUDGE
       : fail(`${where(found[0])}: its \`values\` aren’t Off and On`);
   },
   range: run => {
@@ -1514,8 +1537,9 @@ const SWEEP_CHECKS = {
           b => attrString(b, 'type') === 'submit',
         ),
     );
+    // Whether its values are read from `onSubmit` is the judge's to say
     return good.length
-      ? pass(`${where(good[0])} with \`onSubmit\` and a submit \`Button\``)
+      ? JUDGE
       : fail(
           `${where(forms[0])}: no \`onSubmit\` or no \`Button type="submit"\` in it`,
         );
@@ -1527,8 +1551,9 @@ const SWEEP_CHECKS = {
         f => has(f, 'error') && !always(f, 'error'),
       ),
     ];
+    // Whether it says the right thing, while it is so, is the judge's to say
     return errors.length
-      ? pass(`${where(errors[0])} says what is wrong`)
+      ? JUDGE
       : fail('no `error` on a field and no `FieldError`');
   },
   'text-max': run => {

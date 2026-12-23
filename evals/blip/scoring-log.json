@@ -250,5 +250,45 @@
     "runsChanged": [],
     "scoring": "183de89d2eb4",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583, third round): secondCodeCheck compares code's wrong verdicts between the two setups of a pair, like the judge check (wrong passes in the baseline against the pair's, wrong fails in the pair against the baseline's), so a mistake code makes as often in both no longer stops a pair; the ladder second reading reads every code verdict. None changes a pilot run",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "38aee602f9f6",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583, fourth round): ladder is decided on corrected verdicts (`correctedRuns`), so `secondCodeCheck` is gone and `judgeCheck` reads no second reading; the ladder second reading reads every kit verdict. Code's checks hand to the judge where four-arm's owner overruled them: `on-off-setting` (values from data), `row-parts` (a `LedgerRow`, a state in brackets), `stage-lengths` (CSS units only on text or a frame's line), `unavailable` (a spread), `form-submit` and `field-error` (their passes), `one-accent-at-most` (any accent row). The 9 pilot runs below now have 13 statements for the judge that were never asked (cached answers only), so their score is left out until a judge run",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 79.1
+    },
+    "runsChanged": [
+      "no-cli/night-watch",
+      "no-cli/party-fallen",
+      "no-cli/send-cart",
+      "no-cli/signpost",
+      "cli/bess-thanks",
+      "cli/night-watch",
+      "cli/party-fallen",
+      "cli/send-cart",
+      "cli/signpost"
+    ],
+    "scoring": "8c699cb5b4cb",
+    "validator": "01024b1d647a"
   }
 ]

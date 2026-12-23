@@ -1234,6 +1234,22 @@ describe("the decision rule's measures", () => {
     for (const config of ['pages', 'hand-starters'])
       assert.equal(usesKit.value({ ...kept, config }), false);
     assert.equal(usesKit.value({ ...kept, config: 'no-cli' }), true);
+    // …and the Blip parts those lines sit inside, a new row in the camp's Picker
+    const inside = run(b => ({
+      config: 'pages',
+      kit: [['Picker']],
+      tree: {
+        ...b.tree,
+        components: {
+          blip: 0,
+          blipByName: {},
+          blipAround: { Picker: 1 },
+          blipInTree: { Picker: 1 },
+        },
+      },
+    }));
+    assert.equal(usesKit.value(inside), true);
+    assert.equal(usesKit.value({ ...inside, kit: [['Meter']] }), false);
     // So does a change inside its rows that adds no Blip tag (`camp-ailing`);
     // without `kit` there is nothing else to go by, and it doesn't pass
     const noNewTag = kit =>
@@ -2383,22 +2399,33 @@ describe('the decision rule (eval-design)', () => {
         scoringLogged: false,
       };
       const lread = (runs, answers) =>
-        ladderVerdict(runs, {
-          rule: lrule,
-          measure,
-          answers,
-          draws: 4,
-          samples: 500,
-        });
-      /** A second reading of every statement of every run */
+        ladderVerdict(runs, { rule: lrule, measure, answers });
+      /** A second reading that agrees with every verdict */
       const readAll = runs =>
-        new Set(
+        new Map(
           runs.flatMap(run =>
-            run.judge.statements.map(s => `${run.id}|${s.id}`),
+            run.judge.statements.map(s => [`${run.id}|${s.id}`, s.verdict]),
           ),
         );
-      /** The owner settles `n` of `config`'s code verdicts against code */
-      const against = (runs, config, n) =>
+      /** `n` cold answers, the first `wrong` of them against the verdict */
+      const coldOf = (runs, n = 40, wrong = 0) =>
+        runs
+          .flatMap(run =>
+            run.judge.statements.map(s => ({
+              run: run.id,
+              id: s.id,
+              pass: s.verdict === 'pass',
+            })),
+          )
+          .slice(0, n)
+          .map((a, i) => (i < wrong ? { ...a, pass: !a.pass } : a));
+      const agreed = runs => ({
+        second: readAll(runs),
+        settle: [],
+        cold: coldOf(runs),
+      });
+      /** Code's verdicts in `config`, each the second reader and the owner turn */
+      const turned = (runs, config) =>
         runs
           .filter(run => run.config === config)
           .flatMap(run =>
@@ -2409,8 +2436,7 @@ describe('the decision rule (eval-design)', () => {
                 id: s.id,
                 pass: s.verdict !== 'pass',
               })),
-          )
-          .slice(0, n);
+          );
       const kit = {
         pages: 18,
         'no-rules': 12,
@@ -2421,7 +2447,7 @@ describe('the decision rule (eval-design)', () => {
 
       it('takes the pairs by p, Holm down from 98.75%, and stops at the first not shown', () => {
         const runs = runsOf(kit);
-        const v = lread(runs, { second: readAll(runs), settle: [] });
+        const v = lread(runs, agreed(runs));
         assert.equal(v.outcome, 'read');
         // Both leads are clear in every draw (p 0): the rule's order breaks the tie
         assert.deepEqual(v.order.slice(0, 2), ['no-rules', 'types-only']);
@@ -2457,46 +2483,73 @@ describe('the decision rule (eval-design)', () => {
 
       it('reads nothing while a run of any setup is missing', () => {
         const runs = runsOf(kit).filter(r => r.id !== 'rules-only/bank-1');
-        const v = lread(runs, { second: readAll(runs), settle: [] });
+        const v = lread(runs, agreed(runs));
         assert.equal(v.outcome, 'not read');
         assert.match(v.why, /rules-only\/bank \(2 of 3\)/);
       });
 
-      it('a pair whose check fails is not read, and the others keep theirs', () => {
+      it("decides on the owner's answers where the second reading disagreed", () => {
         const runs = runsOf(kit);
-        // Every one of no-rules' code fails settled against code
+        // The second reader and the owner turn every code fail of no-rules
+        const turns = turned(runs, 'no-rules').filter(a => a.pass);
+        assert.ok(turns.length > 10);
+        const second = readAll(runs);
+        for (const a of turns) second.set(`${a.run}|${a.id}`, 'pass');
         const v = lread(runs, {
-          second: readAll(runs),
-          settle: against(runs, 'no-rules', Infinity),
+          second,
+          settle: turns,
+          cold: coldOf(runs),
         });
-        assert.equal(v.pairs['no-rules'].outcome, 'not read');
-        assert.match(
-          v.pairs['no-rules'].why,
-          /code check fails at 98.75%: (\d+) of \1 wrong on code's fails in `no-rules`/,
+        assert.equal(v.outcome, 'read');
+        assert.equal(v.changed, turns.length);
+        assert.equal(v.asCame['no-rules'].outcome, 'win');
+        assert.ok(
+          v.reported['no-rules'].result.diff < v.asCame['no-rules'].result.diff,
         );
-        assert.equal(v.pairs['types-only'].outcome, 'win');
-        assert.equal(v.pairs['types-only'].code.stands, true);
+        // An answer that agrees with the verdict changes nothing
+        const same = lread(runs, {
+          second,
+          settle: turns.map(a => ({ ...a, pass: !a.pass })),
+          cold: coldOf(runs),
+        });
+        assert.equal(same.changed, 0);
+        assert.equal(same.pairs['no-rules'].outcome, 'win');
       });
 
-      it('reads no pair while the second reading is not done or missed a verdict', () => {
+      it('reads nothing while the second reading or its settling is unfinished', () => {
         const runs = runsOf(kit);
-        const none = lread(runs, { second: null, settle: [] });
-        assert.equal(none.pairs['no-rules'].outcome, 'not read');
-        assert.match(none.pairs['no-rules'].why, /second reading is not/);
+        const none = lread(runs, { ...agreed(runs), second: null });
+        assert.equal(none.outcome, 'not read');
+        assert.match(none.why, /second reading is not done/);
+        const pages = runs.find(r => r.config === 'pages');
+        const code = pages.judge.statements.find(s => s.decidedBy === 'code');
         const some = readAll(runs);
-        some.delete(
-          `${runs.find(r => r.config === 'pages').id}|${
-            runs
-              .find(r => r.config === 'pages')
-              .judge.statements.find(
-                s => s.decidedBy === 'code' && s.verdict === 'pass',
-              ).id
-          }`,
-        );
-        const missed = lread(runs, { second: some, settle: [] });
+        some.delete(`${pages.id}|${code.id}`);
         assert.match(
-          missed.pairs['types-only'].why,
-          /second reading missed 1 of code's verdicts/,
+          lread(runs, { ...agreed(runs), second: some }).why,
+          /second reading missed 1 verdicts/,
+        );
+        const differs = readAll(runs);
+        differs.set(
+          `${pages.id}|${code.id}`,
+          code.verdict === 'pass' ? 'fail' : 'pass',
+        );
+        assert.match(
+          lread(runs, { ...agreed(runs), second: differs }).why,
+          /1 disagreements not settled/,
+        );
+      });
+
+      it('reads nothing when the cold round is unfinished or goes against more than 4 of 40', () => {
+        const runs = runsOf(kit);
+        assert.deepEqual(LADDER_RULE.cold, { count: 40, wrong: 4 });
+        const at = cold => lread(runs, { ...agreed(runs), cold });
+        assert.match(at(null).why, /cold round is unfinished: 0 of 40/);
+        assert.match(at(coldOf(runs, 39)).why, /39 of 40 answered/);
+        assert.equal(at(coldOf(runs, 40, 4)).outcome, 'read');
+        assert.match(
+          at(coldOf(runs, 40, 5)).why,
+          /against the corrected verdicts on 5 of 40, more than 4/,
         );
       });
     });

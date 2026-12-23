@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { isResult, MEASURES, timedOut } from './aggregate.mjs';
-import { codeCheck, judgeCheck, secondCodeCheck } from './bounds.mjs';
+import { codeCheck, judgeCheck, withVerdicts } from './bounds.mjs';
 import { against, BASELINE, contrast } from './compare.mjs';
 import { unlogged } from './scoring.mjs';
 
@@ -356,13 +356,21 @@ export const LADDER_RULE = {
   /** sha256 (12) of `ladder-statements.json`, the statements' tags */
   statements: 'e06c29c70d1b',
   /**
-   * What the checks read, in `labels/ladder/`: the second reading of every
-   * judge pass and of code's verdicts in the cells the code check reads
-   * (`second`), and the owner's answers where it disagrees (`settle`)
+   * What the decision reads, in `labels/ladder/`: the second reading of every
+   * kit verdict, code's and the judge's, passes and fails (`second`), the owner's answers
+   * where it disagrees (`settle`), which replace those verdicts
+   * (`correctedRuns`), and the cold round (`cold`)
    */
-  answers: { second: 'second', settle: 'settle' },
-  /** Code's verdicts are read a second time, not sampled (`secondCodeCheck`) */
+  answers: { second: 'second', settle: 'settle', cold: 'cold' },
+  /** Code's verdicts are read a second time, not sampled */
   codeCheck: 'second',
+  /**
+   * The cold round: `count` statements the owner answers before seeing any
+   * verdict (8 per setup); more than `wrong` against the corrected verdicts
+   * and nothing is read. It catches a second reader that shares code's or the
+   * judge's mistakes often; 40 answers can't bound a shared rate of 1–3%
+   */
+  cold: { count: 40, wrong: 4 },
   /**
    * `docsHash` of what each setup's agent reads of the docs (README and
    * `docs/`), applied to `tarball`
@@ -496,30 +504,95 @@ export const fourArmVerdict = (
   return { gate, pair, reported };
 };
 
+/** What ladder's second reading reads: every kit verdict, code's and the judge's, pass and fail */
+const secondReads = s =>
+  s.kind === 'kit' && (s.verdict === 'pass' || s.verdict === 'fail');
+
 /**
- * Ladder's decision (docs/blip-harness/tasks/ladder.md): `baseline` against
- * each of `pairs` on `measure`, Holm across them at `alpha`. The pairs are
- * taken in the order of their `p` (the share of bootstrap draws with no lead
- * for `baseline`); the i-th (from 0) is shown when its interval at
- * 1 - alpha / (pairs - i) has its lower end above 0; the first that doesn't
- * stops the family. Holm reads the intervals alone. Each pair it shows is then
- * checked by itself at its level (`secondCodeCheck`, `judgeCheck`): one whose
- * check fails is not read, and the others keep their result, so a check can
- * only take results away. Every pair's 95% interval is reported beside it.
- * Nothing is read while a run is missing or unjudged in any of the five setups
+ * Ladder's runs with the owner's answer in place of each verdict the second
+ * reading disagreed with. `second` maps `run|id` to the second reader's
+ * verdict, `settle` holds the owner's answers. The second reading must have
+ * read every kit verdict of the five setups' runs, and every
+ * disagreement must be settled; until then `why` says what is missing
+ */
+export const correctedRuns = (runs, { second, settle }, rule = LADDER_RULE) => {
+  if (!second)
+    return { why: 'the second reading is not done (`labels.mjs second`)' };
+  const owner = new Map((settle ?? []).map(a => [`${a.run}|${a.id}`, a.pass]));
+  const setups = [rule.baseline, ...rule.pairs];
+  let missed = 0;
+  let open = 0;
+  const fix = new Map();
+  for (const run of runs) {
+    if (!setups.includes(run.config) || !rule.tasks.includes(run.task))
+      continue;
+    for (const s of run.judge?.statements ?? []) {
+      if (!secondReads(s)) continue;
+      const key = `${run.id}|${s.id}`;
+      const again = second.get(key);
+      if (again !== 'pass' && again !== 'fail') missed++;
+      else if (again === s.verdict) continue;
+      else if (!owner.has(key)) open++;
+      else if ((owner.get(key) ? 'pass' : 'fail') !== s.verdict)
+        fix.set(key, owner.get(key) ? 'pass' : 'fail');
+    }
+  }
+  const why = [
+    missed && `the second reading missed ${missed} verdicts`,
+    open && `${open} disagreements not settled (\`labels.mjs serve --settle\`)`,
+  ]
+    .filter(Boolean)
+    .join('; ');
+  if (why) return { why };
+  return {
+    runs: runs.map(run =>
+      withVerdicts(run, s => fix.get(`${run.id}|${s.id}`) ?? s.verdict),
+    ),
+    changed: fix.size,
+  };
+};
+
+/**
+ * Why the cold round doesn't let ladder be read, or null when it does: fewer
+ * than `rule.cold.count` answered, or more than `rule.cold.wrong` of them
+ * against the corrected verdict
+ */
+const coldTripped = (runs, cold, rule) => {
+  const { count, wrong } = rule.cold;
+  if (!cold || cold.length < count)
+    return `the cold round is unfinished: ${cold?.length ?? 0} of ${count} answered (\`labels.mjs round --cold\`)`;
+  const byId = new Map(runs.map(r => [r.id, r]));
+  const against = cold.filter(({ run, id, pass }) => {
+    const s = byId.get(run)?.judge?.statements?.find(x => x.id === id);
+    return s && (s.verdict === 'pass') !== pass;
+  }).length;
+  return against > wrong
+    ? `the cold round goes against the corrected verdicts on ${against} of ${cold.length}, more than ${wrong}`
+    : null;
+};
+
+/**
+ * Ladder's decision (docs/blip-harness/tasks/ladder.md), on the corrected
+ * verdicts (`correctedRuns`): `baseline` against each of `pairs` on
+ * `measure`, Holm across them at `alpha`. The pairs are taken in the order of
+ * their `p` (the share of bootstrap draws with no lead for `baseline`); the
+ * i-th (from 0) is shown when its interval at 1 - alpha / (pairs - i) has its
+ * lower end above 0; the first that doesn't stops the family. Every pair's
+ * 95% interval is reported beside it, corrected and as the verdicts came.
+ * Nothing is read while a run is missing or unjudged in any of the five
+ * setups, the second reading or its settling is unfinished, or the cold round
+ * trips (`coldTripped`)
  */
 export const ladderVerdict = (
   runs,
   {
-    answers = { second: null, settle: null },
+    answers = { second: null, settle: null, cold: null },
     rule = LADDER_RULE,
     measure = MEASURES.find(m => m.id === rule.measure),
-    draws,
-    samples,
   } = {},
 ) => {
-  const at = (pair, level) =>
-    verdict(runs, {
+  const at = (on, pair, level) =>
+    verdict(on, {
       rule: {
         ...rule,
         config: rule.baseline,
@@ -529,24 +602,34 @@ export const ladderVerdict = (
       },
       measure,
     });
-  const reported = Object.fromEntries(
-    rule.pairs.map(pair => [pair, at(pair, 0.95)]),
+  const asCame = Object.fromEntries(
+    rule.pairs.map(pair => [pair, at(runs, pair, 0.95)]),
   );
-  const unread = rule.pairs.filter(p => reported[p].outcome === 'not read');
+  const notRead = why => ({
+    outcome: 'not read',
+    why,
+    pairs: {},
+    reported: asCame,
+    asCame,
+  });
+  const unread = rule.pairs.filter(p => asCame[p].outcome === 'not read');
   const tags =
     rule.statements &&
     statementsHash() !== rule.statements &&
     'the statement tags changed since the rule was committed (`statementsHash`)';
   if (unread.length || tags)
-    return {
-      outcome: 'not read',
-      why: [...new Set(unread.map(p => reported[p].why)), tags]
+    return notRead(
+      [...new Set(unread.map(p => asCame[p].why)), tags]
         .filter(Boolean)
         .join('; '),
-      pairs: {},
-      reported,
-    };
-  const mine = runs.filter(r => isResult(r) && rule.tasks.includes(r.task));
+    );
+  const fixed = correctedRuns(runs, answers, rule);
+  if (fixed.why) return notRead(fixed.why);
+  const cold = coldTripped(fixed.runs, answers.cold, rule);
+  if (cold) return notRead(cold);
+  const reported = Object.fromEntries(
+    rule.pairs.map(pair => [pair, at(fixed.runs, pair, 0.95)]),
+  );
   const order = [...rule.pairs].sort(
     (a, b) =>
       reported[a].result.p - reported[b].result.p ||
@@ -564,44 +647,19 @@ export const ladderVerdict = (
       };
       return;
     }
-    const one = at(pair, level);
+    const one = at(fixed.runs, pair, level);
     if (one.outcome !== 'win') stopped = pair;
     pairs[pair] = { ...one, level };
   });
-  const read = answers.second;
-  const settled = answers.settle;
-  for (const pair of order) {
-    if (pairs[pair].outcome !== 'win') continue;
-    const comparison = {
-      measure,
-      config: rule.baseline,
-      baseline: pair,
-      level: pairs[pair].level,
-      minDiff: 0,
-      draws,
-      samples,
-    };
-    const code = secondCodeCheck(
-      mine,
-      read && settled ? { read, settled } : null,
-      comparison,
-    );
-    const judge = read
-      ? judgeCheck(mine, settled, comparison, read)
-      : { stands: false, why: 'the second reading is not done' };
-    const why = [code, judge]
-      .map(
-        (c, k) =>
-          c.why &&
-          `the ${k ? 'judge' : 'code'} check fails at ${100 * pairs[pair].level}%: ${c.why}`,
-      )
-      .filter(Boolean)
-      .join('; ');
-    pairs[pair] = why
-      ? { ...pairs[pair], outcome: 'not read', why, code, judge }
-      : { ...pairs[pair], code, judge };
-  }
-  return { outcome: 'read', order, pairs, reported };
+  return {
+    outcome: 'read',
+    order,
+    pairs,
+    reported,
+    asCame,
+    changed: fixed.changed,
+    runs: fixed.runs,
+  };
 };
 
 /** `ladder-statements.json`: each kit statement's tag and weak rules, by key */

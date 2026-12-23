@@ -307,13 +307,13 @@ export const writeSummary = ({
   if (label === LADDER_RULE.label) {
     const L = LADDER_RULE;
     const v = ladderVerdict(runs, {
-      answers: fourArm ?? { second: null, settle: null },
+      answers: fourArm ?? { second: null, settle: null, cold: null },
     });
     const interval = r =>
       `${pp(r.diff)}, interval ${pp(r.low)} to ${pp(r.high)}, tasks better / same / worse ${r.better} / ${r.same} / ${r.worse}`;
     out.push('## Decision');
     out.push(
-      `The rule written before this label was collected (\`lib/rule.mjs\`, \`docs/blip-harness/tasks/ladder.md\`), on \`${L.measure}\`, ${L.tasks.length} tasks × ${L.reps} repetitions in each of five setups. \`${L.baseline}\` against each of ${L.pairs.map(p => `\`${p}\``).join(', ')}, Holm across the four at ${100 * L.alpha}%: taken in the order of their bootstrap p, the first read at ${(100 * (1 - L.alpha / 4)).toFixed(2)}%, the next at ${(100 * (1 - L.alpha / 3)).toFixed(2)}%, and so on; one is shown when its interval's lower end is above 0; the first not shown stops the rest. Each pair shown is then checked by itself at its level (\`lib/bounds.mjs\`: the second reading in \`labels/${L.label}/${L.answers.second}/\`, the owner's answers in \`${L.answers.settle}/\`); one whose check fails is not read, the others keep theirs. "Not shown" means the run couldn't tell at this size, never that there is no difference.`,
+      `The rule written before this label was collected (\`lib/rule.mjs\`, \`docs/blip-harness/tasks/ladder.md\`), on \`${L.measure}\`, ${L.tasks.length} tasks × ${L.reps} repetitions in each of five setups. \`${L.baseline}\` against each of ${L.pairs.map(p => `\`${p}\``).join(', ')}, Holm across the four at ${100 * L.alpha}%: taken in the order of their bootstrap p, the first read at ${(100 * (1 - L.alpha / 4)).toFixed(2)}%, the next at ${(100 * (1 - L.alpha / 3)).toFixed(2)}%, and so on; one is shown when its interval's lower end is above 0; the first not shown stops the rest. It is read on the corrected verdicts: the second reading (\`labels/${L.label}/${L.answers.second}/\`) read every kit verdict again, code's and the judge's, passes and fails, and where it disagreed the owner's answer (\`${L.answers.settle}/\`) replaces the verdict. The cold round (\`${L.answers.cold}/\`, ${L.cold.count} statements answered before any verdict was seen) stops the decision when more than ${L.cold.wrong} go against the corrected verdicts. "Not shown" means the run couldn't tell at this size, never that there is no difference.`,
     );
     if (v.outcome === 'not read') out.push(`**Not read**: ${v.why}.`);
     else
@@ -329,15 +329,18 @@ export const writeSummary = ({
           }`,
         );
       }
+    if (v.outcome === 'read')
+      out.push(`The owner's answers changed ${v.changed} verdicts.`);
     for (const pair of L.pairs) {
       const r = v.reported[pair].result;
+      const raw = v.asCame[pair].result;
       if (r)
         out.push(
-          `Reported, not decided, \`${L.baseline}\` against \`${pair}\` at 95%: ${interval(r)}.`,
+          `Reported, not decided, \`${L.baseline}\` against \`${pair}\` at 95%: ${interval(r)}${v.outcome === 'read' && raw ? `; on the verdicts as they came, ${interval(raw)}` : ''}.`,
         );
     }
     if (v.outcome === 'read') {
-      const more = ladderReported(runs);
+      const more = ladderReported(v.runs);
       const cell = r =>
         r ? `${pp(r.diff)} (${pp(r.low)} to ${pp(r.high)})` : '–';
       out.push(
