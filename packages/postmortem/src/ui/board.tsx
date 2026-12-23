@@ -12,7 +12,6 @@ import {
   useInputKind,
   useKeydown,
   useKeys,
-  useNotify,
   useSound,
   usePixels,
   useReducedMotion,
@@ -118,6 +117,7 @@ import { cn } from './styles.utils';
 import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
 import { useAir } from './use-air';
+import { useRefused } from './use-refused';
 import { useStep } from './use-step';
 
 interface BoardScreenProps {
@@ -265,7 +265,7 @@ const Play = ({
 }: BoardScreenProps & { restarted: boolean }) => {
   const { tall, rows, scale, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
-  const notify = useNotify();
+  const { refuse, showing: refusing } = useRefused();
   const announce = useAnnounce();
   const track = useTrack();
   const sound = useSound();
@@ -527,8 +527,7 @@ const Play = ({
       setLine(lineOn('placed'));
       setAbout(action.member);
     }
-    if (action?.kind === 'tick' && line?.when.kind === 'placedSomeone')
-      setLine(null);
+    if (action?.kind === 'tick' && isTickLine) setLine(null);
     setFresh([]);
     setDenied([]);
     setFlight(null);
@@ -658,7 +657,7 @@ const Play = ({
             : refusalText(incident, result.refusal);
         if (!text) return;
         sound.effect(SOUNDS.refuse);
-        notify(text);
+        refuse(text);
         return;
       }
       case 'act': {
@@ -769,6 +768,7 @@ const Play = ({
     if (beatAt(doneRef.current ?? 0)?.move.kind !== 'next') leaveGhost();
   };
   const isMaybeLine = line?.when.kind === 'openedSeverity';
+  const isTickLine = line?.when.kind === 'placedSomeone';
   const lineShows =
     line !== null &&
     ending === null &&
@@ -776,7 +776,9 @@ const Play = ({
     !ghost &&
     !doubted &&
     // It is about the picked face
-    (!isMaybeLine || (waiting && !crossing));
+    (!isMaybeLine || (waiting && !crossing)) &&
+    // The message may lie over the box it is about
+    !(isTickLine && refusing);
   const closeLine = () => {
     leaveGhost();
     setLine(null);
@@ -1018,13 +1020,15 @@ const Play = ({
   const toldClue = incident.clues.findIndex(({ subject }) => subject === about);
   const lineSays =
     line && sayTo(line, selected === null ? '' : nameOf(selected));
+  const justPlaced = about === null ? undefined : placements.get(about);
   const lineTarget = (): string[] => {
     switch (line?.when.kind) {
       case 'openedSeverity':
         return selected === null ? [] : [pointAt.cast(selected)];
       case 'placedSomeone':
-        // On a phone the ghost would stand on the statement above it
-        return tall || toldClue < 0 ? [] : [pointAt.clue(toldClue)];
+        if (toldClue < 0) return [];
+        // On a phone theirs may be out of sight by now: the boxes are in one column
+        return tall ? [pointAt.boxes] : [pointAt.clue(toldClue)];
       default:
         return [];
     }
@@ -1037,7 +1041,7 @@ const Play = ({
       together
       says={lineSays}
       targets={lineTarget()}
-      needed={[]}
+      needed={isTickLine && justPlaced ? [pointAt.cell(justPlaced)] : []}
       controls={
         <>
           {line.when.kind === 'countedHint' && (

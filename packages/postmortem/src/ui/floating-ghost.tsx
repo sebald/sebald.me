@@ -26,6 +26,8 @@ export const pointAt = {
   clue: (index: number) => `clue ${index}`,
   cast: (member: CastId) => `cast ${member}`,
   button: (name: 'hint' | 'undo' | 'x') => `button ${name}`,
+  /** The statements' boxes, on a phone: from the board's edge, over the faces between */
+  boxes: 'boxes',
 };
 
 /** How far the statements move down, out from under the bubble (`statements.tsx`) */
@@ -45,8 +47,8 @@ const PLAN = { tall: '[role=grid]', wide: '[data-plan]' };
 const PLAN_WEIGHT = 5;
 /** The dark part of the board under a hint, which nobody needs to see */
 const DARK_WEIGHT = 1;
-/** A cell the hint needs: covered only where there is no other place at all */
-const HINT_NEEDED = 500;
+/** A cell the words are about: covered only where there is no other place at all */
+const CELL_NEEDED = 500;
 /** The buttons under a bubble that stays with the ghost: Undo is worth more than that */
 const ACTIONS = 60;
 /** The other lit cells: a whole row or column can be the reason, and a phone may have no room beside it */
@@ -55,6 +57,8 @@ const HINT_LIT = 60;
 const FACES = 20;
 /** Beside the ghost even over much of the board or the faces */
 const TOGETHER = 5;
+/** Beside the faces, where a tail has no room: near enough to belong to the ghost */
+const CLOSE = 20;
 /** How far the figures on a cell reach over it, of its height */
 const HEAD = 0.5;
 
@@ -122,7 +126,10 @@ export const FloatingGhost = ({
   reading = [],
 }: FloatingGhostProps) => {
   const { tall, scale, scrolls } = usePixels();
-  const art = useGhostPixel(size);
+  const atFace = !tall && (targets[0]?.startsWith('cast ') ?? false);
+  const usual = useGhostPixel(size);
+  // One step smaller it fits between a wide stage's top and the faces
+  const art = atFace ? `${Math.max(1, parseFloat(usual) - 1)}px` : usual;
   const edge = useAnswersEdge();
   const box = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
@@ -158,34 +165,55 @@ export const FloatingGhost = ({
             ...root.querySelectorAll(`[data-point="${CSS.escape(name)}"]`),
           ])
           .map(boxOf);
-      const pointed = find(points);
+      const column = root
+        .querySelector('[aria-label=Statements] > li > button')
+        ?.getBoundingClientRect();
+      const cast = root.querySelector('[aria-label=Cast]');
+      const pointed =
+        points === pointAt.boxes
+          ? column && cast
+            ? [
+                {
+                  x: column.left - from.left,
+                  y: boxOf(cast).y,
+                  width: column.width,
+                  height: 0,
+                },
+              ]
+            : []
+          : find(points);
+      const stays = overBoard || (together && !atFace);
+      const figures = overBoard || together;
       const obstacles: Obstacle[] = [
-        ...[...pointed, ...find(needs)].map(box => ({
+        ...pointed.map(box => ({
           box,
-          weight: overBoard ? HINT_NEEDED : NEEDED,
+          weight: overBoard ? CELL_NEEDED : NEEDED,
+        })),
+        ...find(needs).map(box => ({
+          box,
+          weight: figures ? CELL_NEEDED : NEEDED,
         })),
         ...(tall
           ? []
-          : find(read).map(box => ({ box, weight: HINT_NEEDED / 5 }))),
+          : find(read).map(box => ({ box, weight: CELL_NEEDED / 5 }))),
         ...find(bright).map(box => ({ box, weight: HINT_LIT })),
-        ...(overBoard
+        ...(figures
           ? find(needs).map(box => ({
               box: {
                 ...box,
                 y: box.y - box.height * HEAD,
                 height: box.height * HEAD,
               },
-              weight: HINT_NEEDED / 5,
+              weight: CELL_NEEDED / 5,
             }))
           : []),
         ...[
           ...REST.filter(([name]) => !(overBoard && name === '[data-taken]')),
-          ...(overBoard || together
-            ? [['[aria-label=Actions]', ACTIONS] as const]
-            : []),
-          // Pointing at a face on a wide stage it stands over a neighbour rather than far away
-          ...(overBoard || (together && (tall || !points.startsWith('cast ')))
-            ? [['[aria-label=Cast]', FACES] as const]
+          ...(figures
+            ? ([
+                ['[aria-label=Actions]', ACTIONS],
+                ['[aria-label=Cast]', FACES],
+              ] as const)
             : []),
           [
             tall ? PLAN.tall : PLAN.wide,
@@ -205,7 +233,10 @@ export const FloatingGhost = ({
         bubble: { width: bubble.offsetWidth, height: bubble.offsetHeight },
         art: parseFloat(art),
         px: scale,
-        ...((overBoard || together) && { noTail: TOGETHER }),
+        // Beside the faces of a wide stage there is only the title to lie on, and no room for a tail
+        ...(stays && { noTail: TOGETHER }),
+        ...(atFace && { apart: CLOSE }),
+        ...(points === pointAt.boxes && { only: 'down' as const }),
       });
       setAt(last => (samePlace(last, next) ? last : next));
       const foot = next ? next.bubble.y + bubble.offsetHeight : 0;
@@ -233,6 +264,7 @@ export const FloatingGhost = ({
     art,
     scale,
     tall,
+    atFace,
     overBoard,
     together,
   ]);

@@ -128,6 +128,27 @@ test.describe('what the ghost says after Day One', () => {
     await quiet(page);
   });
 
+  test('waits while a message says why a press was refused', async ({
+    page,
+  }) => {
+    await onBoard(page, 'INC-001', 'tick');
+    await placeJo(page);
+    await says(page, 'Tick it off');
+    const incident = byId('INC-001');
+    const jo = incident.cast.find(({ name }) => name === 'Jo')!;
+    const [row, column] = incident.solution.get(jo.id)!;
+    // Jo's column, or their row: taken, and in the top row the bubble leaves it free
+    const taken = cell(
+      page,
+      incident,
+      row === 1 ? [1, column === 1 ? 2 : 1] : [1, column],
+    );
+    await press(page, taken);
+    await quiet(page);
+    await press(page, castMember(page, 'Bo'));
+    await says(page, 'Tick it off');
+  });
+
   test('instead of the first hint that counts, which then costs nothing', async ({
     page,
   }) => {

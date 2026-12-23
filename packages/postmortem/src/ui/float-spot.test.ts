@@ -93,6 +93,21 @@ describe('where the floating ghost goes', () => {
     assert.equal(at?.ghost.pose, 'talk');
   });
 
+  it('points only the way it may, over whatever that hides', () => {
+    const { stage, art, px } = stages.phone;
+    const target = { x: 0, y: 360, width: 44, height: 0 };
+    const room = {
+      stage,
+      art,
+      px,
+      bubble: { width: 250, height: 110 },
+      targets: [target],
+      obstacles: [{ box: { x: 0, y: 0, width: 375, height: 360 }, weight: 50 }],
+    };
+    assert.notEqual(floatSpot(room)?.ghost.pose, 'down');
+    assert.equal(floatSpot({ ...room, only: 'down' })?.ghost.pose, 'down');
+  });
+
   it('finds a gap just high enough for the ghost with its bubble beside it', () => {
     const { stage, art, px } = stages.phone;
     const bubble = { width: 250, height: 110 };
