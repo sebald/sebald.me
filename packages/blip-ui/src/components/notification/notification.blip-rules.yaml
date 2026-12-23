@@ -11,7 +11,7 @@ rules:
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html
   - id: C-NOTIFICATION-5
-    text: Keep a Notification plain, the kit's drawer out of the stage's edge with no Title, no keys and no icon; it is news laid over the stage, never a window, and no yellow frame or fill. A refusal has the kit's own look (`variant: 'refusal'`), never classes of yours.
+    text: Keep a Notification plain, the kit's drawer out of the stage's edge with no Title, no keys and no icon; it is news laid over the stage, never a window, and no yellow frame or fill. A refusal has the kit's own look, never classes of yours.
     web: neutral
     markers: [review]
   - id: C-NOTIFICATION-3
@@ -26,9 +26,8 @@ rules:
     text: "Say why a press on a board did nothing with `notify(why, { variant: 'refusal', at, avoid })`: `at` is what was pressed, `avoid` who or what is the reason, as drawn. Call it from the press only, never from a hover or a cursor move."
     web: neutral
     markers: [review]
-    do:
-      - code: |
-          notify('Jo is already in this row.', { variant: 'refusal', at: cell, avoid: figure });
+    fix: |
+      notify('Jo is already in this row.', { variant: 'refusal', at: cell, avoid: figure });
   - id: A-NOTIFICATION-1
     text: Announce a Notification once and politely, through useNotify; make its place no live region, so a screen reader does not hear it twice.
     web: aligns
