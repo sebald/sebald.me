@@ -6,7 +6,7 @@ import { type Sprite, artFor } from '../assets/art';
 import { PORTRAIT, TARGET_OBJECT } from '../assets/manifest';
 import { isPerson } from '../lib/cast';
 import type { CastMember } from '../lib/incident';
-import { PORTRAIT_SIZES, SpriteImage } from './sprite';
+import { FILL_CROP, PORTRAIT_SIZES, SpriteImage } from './sprite';
 import { cn } from './styles.utils';
 
 const initials = (name: string) =>
@@ -61,10 +61,6 @@ export const Face = ({
     </Portrait>
   );
 };
-
-// No portrait draws on its outer 4 of 48 art pixels but shoulders, a hand and
-// a hood's edge. An object fills its art and may only lose what a face does
-const FILL_CROP = 1 / 6;
 
 /**
  * A cast member's face filling a tile `--tile` wide, without a frame: the

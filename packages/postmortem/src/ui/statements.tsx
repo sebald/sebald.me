@@ -25,6 +25,7 @@ import { namedIn, statementsFor } from '../lib/press';
 import { lineStart } from './cast';
 import { pointAt } from './floating-ghost';
 import { cn } from './styles.utils';
+import { freeIn, STATEMENTS_ROOM } from './use-air';
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -205,6 +206,7 @@ export const StatementLines = ({
   });
   /** The cut line goes on below */
   const [more, setMore] = useState(false);
+  const opensAll = onAll !== undefined;
   const measure = useCallback(() => {
     const root = list.current;
     if (!root) return;
@@ -221,9 +223,11 @@ export const StatementLines = ({
       const { top, bottom } = line.getBoundingClientRect();
       return top >= box.top - 1 && bottom <= box.bottom + 1;
     });
-    const cut = !whole.includes(true) && !keep;
-    const from = Math.max(0, whole.indexOf(true));
-    const to = cut ? 1 : whole.lastIndexOf(true) + 1;
+    // The way to all of them takes a line's room itself: without it, all may fit
+    const all = opensAll && freeIn(root.closest(`[${STATEMENTS_ROOM}]`)!) >= 0;
+    const cut = !all && !whole.includes(true) && !keep;
+    const from = all ? 0 : Math.max(0, whole.indexOf(true));
+    const to = all ? whole.length : cut ? 1 : whole.lastIndexOf(true) + 1;
     // Only words cut off count, not the room under them; and a list with no
     // height at all has no line to go on
     const words = root.firstElementChild?.lastElementChild;
@@ -234,7 +238,7 @@ export const StatementLines = ({
         ? last
         : { from, to, cut },
     );
-  }, []);
+  }, [opensAll]);
   useLayoutEffect(measure);
   useEffect(() => {
     if (!list.current) return;
@@ -249,7 +253,10 @@ export const StatementLines = ({
   }, [top]);
 
   return (
-    <div className={cn('flex min-h-0 flex-1 flex-col gap-related', className)}>
+    <div
+      {...{ [STATEMENTS_ROOM]: '' }}
+      className={cn('flex min-h-0 flex-1 flex-col gap-related', className)}
+    >
       <div className="relative flex min-h-0 flex-col tall:-mx-window tall:flex-1">
         {about && lines[0]?.about && (
           <p className="m-0 shrink-0 bg-(--bui-surface) px-related pt-related text-[0.8em] text-(--bui-muted) tall:hidden">
@@ -300,8 +307,8 @@ export const StatementLines = ({
                   event.pointerType === 'mouse' && onLook(null)
                 }
                 className={cn(
-                  'group/line relative flex shrink-0 cursor-pointer items-center px-related py-[calc(var(--px)*1)] text-(--bui-text)',
-                  'tall:min-h-11 tall:pr-window tall:pl-0',
+                  'group/line relative flex shrink-0 cursor-pointer items-center px-related py-[calc(var(--px)*(1+1.75*var(--air,1)))] text-(--bui-text)',
+                  'tall:min-h-11 tall:py-[calc(var(--px)*1)] tall:pr-window tall:pl-0',
                   'data-about:bg-(--bui-surface) data-about:text-(--bui-text-bright)',
                   !mine && lines[n - 1]?.about && 'not-tall:mt-related',
                   'data-hinted:bg-(--bui-surface-light) data-hinted:text-(--bui-text-bright) data-hinted:shadow-[inset_var(--px)_0_0_var(--bui-primary)]',

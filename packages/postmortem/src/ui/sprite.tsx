@@ -12,6 +12,7 @@ import {
 
 import type { Sprite } from '../assets/art';
 import { CELL, MIN_DENSITY, PORTRAIT, TALL_CELL } from '../assets/manifest';
+import { faceRoom } from './air';
 import {
   artPixel,
   boardPixel,
@@ -110,6 +111,34 @@ export const SpriteImage = ({
   );
 };
 
+/**
+ * `--tile` for the cast's faces on the wide stage: as large as the column
+ * allows (`faceRoom`), and no wider than the face, whose art grows in whole
+ * device pixels, or it stood in the tile with a gap under the shoulders.
+ * None on the tall one, where a face's size comes from the phone's width
+ */
+export const useFaceTile = (
+  row: RefObject<HTMLElement | null>,
+  faces: number,
+): CSSProperties | undefined => {
+  const { tall, scale } = usePixels();
+  const dpr = useDevicePixelRatio();
+  const width = useWidth(row);
+  if (tall) return undefined;
+  const space = faceRoom({ width: (width ?? Infinity) / scale, faces });
+  const art = artPixel({
+    space,
+    art: PORTRAIT.width,
+    scale,
+    dpr,
+    density: MIN_DENSITY,
+    crop: FILL_CROP,
+  });
+  return {
+    '--tile': `${Math.min(space * scale, art * PORTRAIT.width)}px`,
+  } as CSSProperties;
+};
+
 /** `ref`'s width in CSS pixels as laid out, or null before it is */
 const useWidth = (ref: RefObject<HTMLElement | null>) => {
   const [width, setWidth] = useState<number | null>(null);
@@ -129,6 +158,10 @@ const useWidth = (ref: RefObject<HTMLElement | null>) => {
 // 3 of 48 art pixels, rather than halve it on a phone, whose small frame
 // gives 1.9 device pixels an art pixel
 const FACE_CROP = 1 / 16;
+
+// No portrait draws on its outer 4 of 48 art pixels but shoulders, a hand and
+// a hood's edge. An object fills its art and may only lose what a face does
+export const FILL_CROP = 1 / 6;
 
 /** Blip UI's `Portrait` padding, in stage pixels */
 export const PORTRAIT_PADDING = 2;
