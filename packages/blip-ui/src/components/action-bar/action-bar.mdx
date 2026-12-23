@@ -52,10 +52,10 @@ Framed, it is as wide as its parent, and the game puts it at the stage's
 bottom: edge to edge held upright, inside the stage's margin on the wide
 one.
 
-| Stage | Framed looks like                                                                                                                                                                  |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Wide  | One row, the groups from the left, the main step at the right end; without one, the last group is there. On a narrower stage the keys go first, then icons stand over their labels |
-| Tall  | The tools in even shares of one row, no lines; the main step below them across the width                                                                                           |
+| Stage | Framed looks like                                                                                                                                                                                          |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wide  | One row, the groups from the left, the main step at the right end; without one, the last group is there. On a narrower stage icons stand over their labels, and beside a main step the keys go before that |
+| Tall  | The tools in even shares of one row, no lines; the main step below them across the width                                                                                                                   |
 
 ## Usage
 
@@ -81,6 +81,9 @@ ready. It has room for 17 characters, or for the longer of `label` and
 `reason`, so pass both always and keep every text it may show to 17: then it
 can say something else later ("It was the Intern") and stay as it is. It never
 shrinks, and a bar of five tools leaves it no more than that at 3x.
+
+A menu the game opens with a key shows it too: `keys="Esc"`, and
+`aria-keyshortcuts="Escape"`, the key's name for assistive technology.
 
 In a framed bar every button sits in an `ActionBarGroup`, one that stands alone
 too: the group gives its cursor room.
@@ -113,6 +116,10 @@ useKeys({ u: undo, n: () => setNotes(!notes) });
 On a panel, with a menu and a main step:
 
 <Canvas of={ActionBarStories.MainStep} />
+
+On a panel with no main step, every tool with its key:
+
+<Canvas of={ActionBarStories.ToolsAlone} />
 
 ## Input
 
