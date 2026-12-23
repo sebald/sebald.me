@@ -444,33 +444,29 @@ const factsPicture = (
   start: MarkingState,
   facts: readonly MarkingStep[],
 ): Picture | null => {
+  const hasGuess = facts.some(({ because }) => because.kind === 'whatIf');
   let state = start;
   const pictures = facts.map(fact => {
-    const picture = seenPicture(incident, state, fact, facts.length > 1);
+    const picture = seenPicture(
+      incident,
+      state,
+      fact,
+      facts.length > 1 && !hasGuess,
+    );
     state = applyMarks(state, fact.marks);
     return picture;
   });
   const last = pictures.at(-1);
   if (!last) return null;
-  // Lit cells nobody stands on are what a “what if” would leave empty, so another fact lights none beside it
+  const clues = [...new Set(pictures.flatMap(({ clues }) => clues))];
+  // A “what if” already shows where the others would have to go, and frames what it leaves empty: a second person's cells beside that would be mistaken for it
   const guess = pictures.find(isWhatIf);
-  // Whom the “what if” puts somewhere is drawn there only, and nobody else on their cells
-  const assumed = guess?.could ?? [];
-  const apart = pictures
-    .filter(picture => picture !== guess)
-    .flatMap(({ could }) => could)
-    .filter(({ member }) => !assumed.some(figure => figure.member === member))
-    .map(figure => ({
-      ...figure,
-      cells: figure.cells.filter(
-        cell => !assumed.some(({ cells }) => has(cells, cell)),
-      ),
-    }));
+  if (guess) return { ...guess, clues };
   return {
     text: pictures.map(({ text }) => text).join(' '),
-    clues: [...new Set(pictures.flatMap(({ clues }) => clues))],
-    lit: guess?.lit ?? pictures.flatMap(({ lit }) => lit),
-    could: [...assumed, ...apart],
+    clues,
+    lit: pictures.flatMap(({ lit }) => lit),
+    could: pictures.flatMap(({ could }) => could),
     out: last.out,
   };
 };
