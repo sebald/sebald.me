@@ -55,6 +55,11 @@ export interface LinkProps
   href: NextLinkProps<'a'>['href'] | string;
 }
 
+// Other sites, and files like `/rss.xml` or `/notes/x.md`: Next.js would
+// prefetch those as if they were pages
+const isPlainHref = (href: string) =>
+  /^(https?:|\/\/|mailto:)/.test(href) || /\.[a-z]+$/.test(href);
+
 export const Link = ({
   variant,
   children,
@@ -65,9 +70,7 @@ export const Link = ({
   ...props
 }: LinkProps) => {
   const Component =
-    typeof href === 'string' && /^(https?:|\/\/|mailto:)/.test(href)
-      ? 'a'
-      : NextLink;
+    typeof href === 'string' && isPlainHref(href) ? 'a' : NextLink;
 
   const externalProps =
     target === '_blank'

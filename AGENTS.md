@@ -11,6 +11,7 @@ Personal blog and portfolio built with Next.js 16, React 19, TypeScript, and Fum
 ```bash
 pnpm dev              # Start dev server (port 3000)
 pnpm build            # Production build
+pnpm perf:check       # Fail if a built page is over its performance budget (run `pnpm build` first), see Performance
 pnpm lint             # oxlint
 pnpm format           # oxfmt formatting
 pnpm format:check     # oxfmt check (no writes)
@@ -39,7 +40,7 @@ pnpm vrt:blip-ui       # Visual regression tests of Blip UI's stories (Docker)
 pnpm vrt:blip-ui:update # Regenerate Blip UI's baselines (Docker)
 ```
 
-CI runs `lint`, `format:check`, `test`, Blip UI's docs build (`pnpm --filter @sebald/blip-ui run prepack`, what the `blip` CLI reads) and, in their own jobs, `narrate:check` and the changeset check (see Versioning) on every pull request (keep the jobs' commands in sync with the scripts). Lint warnings don't fail CI; errors do. The visual regression workflow also runs on every pull request.
+CI runs `lint`, `format:check`, `test`, Blip UI's docs build (`pnpm --filter @sebald/blip-ui run prepack`, what the `blip` CLI reads) and, in their own jobs, `narrate:check`, the performance budget (`pnpm build && pnpm perf:check`) and the changeset check (see Versioning) on every pull request (keep the jobs' commands in sync with the scripts). Lint warnings don't fail CI; errors do. The visual regression workflow also runs on every pull request.
 
 Vercel builds `main` and a preview of every other branch except `blip-harness` and branches named `no-build/<name>` (`vercel.json` `git.deploymentEnabled`); a preview is skipped when nothing the site renders changed (`scripts/vercel-ignore-build.sh`). Name a branch `no-build/...` when it needs no preview: every pull request into `blip-harness` does.
 
@@ -107,7 +108,7 @@ Vercel builds `main` and a preview of every other branch except `blip-harness` a
 - Verifying Blip UI work locally, in order of cost: `pnpm blip:check` (`scripts/blip-check.mjs`) runs in parallel what CI does, by what changed against `origin/blip-harness` and the working tree: docs, MDX, rules and examples only run the docs build (`prepack`), format and the changeset check; any `.ts`/`.tsx` under a package's `src` or `cli` adds typecheck, the site's `types:check` (what `next build` type-checks, packages included), lint and the unit tests; `--all` runs every step. One line per step with its time, exit 1 on a failure. `pnpm blip:spec [name ...]` (`pnpm --filter @sebald/blip-ui test:spec`) builds Storybook once (about 15 s) and runs the behaviour specs of `tests/visual` (all but `stories.spec`, the Linux-only screenshots) against the static build, first project, no retries, line reporter, in the installed Chrome off Linux; names match a spec or a prefix (`picker` runs every `picker*`), `--changed` runs the specs of the changed folders (`src/components/<x>/` and `src/patterns/<x>/` run `<x>*.spec.ts`; something shared, tokens, styles, stage, hooks, utils, `index.ts`, `.storybook`, runs all), `--no-build` reuses `storybook-static`. No temp config, no dev server. `pnpm blip:shots <story-id> ...` screenshots stories at 720x405 (scale 2.25), 960x540 (3) and the phone's 402x714 (tall) from the running Storybook, or the static build when none answers, runs `escapes` and `cursorRoom` on each and prints the paths and the faults; `pnpm blip:sheet [<rev>]` writes one HTML page with the baselines a commit changed, old beside new. A hook in `.claude/settings.json` formats a file with oxfmt after an edit
 - Blip UI's docs are its Storybook (`packages/blip-ui/.storybook`, Vite): per component a story file and an MDX page with the guidelines. Stories: one `Default` whose args are the props' defaults, one `Overview` with every variant × size and state side by side (what the visual tests cover), and otherwise only compositions, each rendering an example file from the page's `examples/` folder (the pack step copies those to `docs/examples/` for `blip examples`, see `building-components.mdx`); never a story per variant or size. Its visual regression tests (`packages/blip-ui/tests/visual`) screenshot every story from the built Storybook's index, wide at 3x and 1x and tall on a 402 × 714 phone at its scale (402 / 320), in the same Docker image as the site's; a story tagged `no-vrt` is left out, one tagged `no-vrt-<shot>` (`no-vrt-1x`) skips that shot. A baseline is only what the story looked like when it was taken, faults included, so each shot also fails when part of the story lies outside `#storybook-root` or a part of the kit or its text is cut off by a container that hides its overflow, a window past the stage's edge (`tests/visual/layout.ts`), and new or changed baselines are looked at before they are committed. The "Blip UI Visual Regression" workflow runs them on pull requests that touch the kit
 - `packages/pushback` (`@sebald/pushback`): the lab's game, built on Dither (its `styles.css` maps the palette onto Blip UI's roles), mounted at `/lab/pushback`. Its logic in `src/lib`, its UI in `src/ui`, its art in `src/assets`
-- Independent of the site: no `@/` imports (its own `tsc` run, `pnpm --filter @sebald/pushback typecheck`, fails on one), its own `cn`/`cva` copy, and its own CSS (`src/styles.css`: the `tall:`/`touch:` variants, the stage's leading, the game's keyframes), which `src/css/styles.css` imports after Blip UI's
+- Independent of the site: no `@/` imports (its own `tsc` run, `pnpm --filter @sebald/pushback typecheck`, fails on one), its own `cn`/`cva` copy, and its own CSS (`src/styles.css`: the `tall:`/`touch:` variants, the stage's leading, the game's keyframes), which the game's page imports after Blip UI's (`src/app/(page)/lab/pushback/pushback.css`, a superset of `src/css/styles.css`, so no other page carries the games' CSS)
 - The site imports only `Game` and its event types from the package root (and its CSS); the game's flows read its rules by subpath (`@sebald/pushback/lib/<module>`). There is no workbench page: Blip UI's pieces are tuned in its Storybook, the game's in the game
 - Tracking: `Game`'s `onEvent` gets a typed `PushbackEvent` (`src/lib/events.ts`: the game opened, a screen or title view shown, a run started, continued or finished, a duel started, paused, left or ended, the mode switched, the save erased, the result shared); the same event bubbles from the game's root as the DOM event `pushback:event` (`PUSHBACK_EVENT`), which the flows record (`recordEvents`). Builders are pure, from the save and the duel; a screen sends through `useTrack()` from a handler, never inside a state updater. The demo sends nothing. The site's wrapper (`src/app/(page)/lab/pushback/game.tsx`) forwards a few to Vercel Analytics through `pushbackAnalytics` (`src/lib/analytics.ts`), two properties each
 - `pnpm test` runs the packages' tests too
@@ -142,6 +143,16 @@ topics: string[] (optional)
 - Every `src/ui` component that renders a styled element accepts `className` and merges it last:
   - Plain elements: pass it to the cva call, `styles({ variant, className })`
   - Base UI parts: `mergeClassName(styles(...), className)`, which also handles Base UI's `className={state => ...}` form
+
+### Performance
+
+The first paint waits for nothing but the document. `pnpm perf:check` holds every built page to a budget (`scripts/perf-budget/budget.ts`: first-load JavaScript, inlined CSS, no blocking stylesheet); a new page gets the tightest one. Over budget, look for the cause before raising a number:
+
+- What a reader has to ask for loads when they do: the note's menu, the toasts and the narration's slider are split with `import()` or `lazy`. Split from a client component, `dynamic` in a server component doesn't split the client code it reaches
+- The root layout and `not-found.tsx` are part of every page's first load. Keep Base UI and `cva` (it brings tailwind-merge) out of their client components; merge classes in a server component and pass the string down (`logo-time.tsx`)
+- Images render on the server: `getImageProps` and an `<img>` rather than `next/image`, which adds client code
+- Nothing above the fold starts hidden until JavaScript runs (`opacity-0` until loaded), and what is measured in the browser has its room reserved (the Pushback stage). The budget can't see either
+- `src/css/styles.css` names its sources; a package's styles are imported by the page that needs them, never there
 
 ### Comments
 

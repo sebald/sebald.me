@@ -1,0 +1,7 @@
+/* The site's styles again, with the game's: a superset, not only the game's
+   part. Utilities of two stylesheets don't sort against each other, so a
+   second sheet with just the game's `pt-10` would win over the site's
+   `md:pt-32` */
+@import '../../../../css/styles.css';
+@import '@sebald/blip-ui/styles.css';
+@import '@sebald/pushback/styles.css';

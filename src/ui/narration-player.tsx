@@ -1,13 +1,12 @@
 'use client';
 
-import { Slider } from '@base-ui/react/slider';
 import {
   HeadphonesIcon,
   PauseIcon,
   PlayIcon,
   XIcon,
 } from '@phosphor-icons/react/ssr';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import type { ProgressMilestone } from '@/lib/analytics';
@@ -19,6 +18,9 @@ import {
 import { formatDuration } from '@/lib/string.utils';
 import { cva } from '@/lib/styles.utils';
 import { Button } from '@/ui/button';
+
+// Only shown once someone listens
+const NarrationSlider = lazy(() => import('./narration-slider'));
 
 const RATES = [1, 1.25, 1.5, 0.75] as const;
 const SKIP_SECONDS = 15;
@@ -75,24 +77,6 @@ const styles = {
       '[grid-area:progress] min-w-0',
       'flex items-center gap-3.5',
       'text-xs text-mist-400 tabular-nums',
-    ],
-  }),
-  slider: cva({
-    base: ['flex-1'],
-  }),
-  control: cva({
-    base: ['flex h-5 w-full touch-none items-center select-none'],
-  }),
-  track: cva({
-    base: ['h-1 w-full rounded-full bg-mist-500/40'],
-  }),
-  indicator: cva({
-    base: ['rounded-full bg-mist-100'],
-  }),
-  thumb: cva({
-    base: [
-      'size-3 rounded-full bg-mist-50',
-      'outline-none has-[:focus-visible]:ui-focus',
     ],
   }),
   rate: cva({
@@ -271,29 +255,14 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
 
             <div className={styles.progress()}>
               <span>{formatDuration(time)}</span>
-              <Slider.Root
-                className={styles.slider()}
-                value={time}
-                min={0}
-                max={duration || 1}
-                step={1}
-                largeStep={SKIP_SECONDS}
-                onValueChange={value => seek(value)}
-                disabled={!duration}
-              >
-                <Slider.Control className={styles.control()}>
-                  <Slider.Track className={styles.track()}>
-                    <Slider.Indicator className={styles.indicator()} />
-                    <Slider.Thumb
-                      className={styles.thumb()}
-                      getAriaLabel={() => 'Position'}
-                      getAriaValueText={(_, value) =>
-                        `${formatDuration(value)} of ${formatDuration(duration)}`
-                      }
-                    />
-                  </Slider.Track>
-                </Slider.Control>
-              </Slider.Root>
+              <Suspense fallback={<div className="h-5 flex-1" />}>
+                <NarrationSlider
+                  time={time}
+                  duration={duration}
+                  step={SKIP_SECONDS}
+                  onSeek={seek}
+                />
+              </Suspense>
               <span>{duration ? formatDuration(duration) : '–:––'}</span>
             </div>
 

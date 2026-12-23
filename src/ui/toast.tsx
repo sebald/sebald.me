@@ -1,70 +1,50 @@
 'use client';
 
-import { Toast as Primitive } from '@base-ui/react/toast';
-import { CheckIcon, WarningIcon, XIcon } from '@phosphor-icons/react/ssr';
-import type { PropsWithChildren } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 
-import { cva } from '@/lib/styles.utils';
+import type { ToastManager } from './toast-region';
 
-import { styles as buttonStyles } from './button';
+const ToastRegion = lazy(() => import('./toast-region'));
 
-const styles = {
-  viewport: cva({
-    base: ['z-110', 'fixed inset-x-4 bottom-4'],
-  }),
-  root: cva({
-    base: [
-      'ui-panel-light',
-      'flex items-center gap-3 py-2 pr-2 pl-4',
-      'text-sm text-mist-800',
-      // Stack upwards with transforms instead of layout, so the older
-      // toasts glide up when a new one arrives instead of jumping
-      'absolute bottom-0 left-1/2 w-max max-w-full [--gap:0.5rem]',
-      'z-[calc(1000-var(--toast-index))]',
-      '[translate:-50%_calc(-1*(var(--toast-offset-y)+var(--toast-index)*var(--gap)))]',
-      'transition-[translate,opacity,scale] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-      'data-starting-style:[translate:-50%_150%] data-starting-style:opacity-0',
-      'data-ending-style:opacity-0 data-ending-style:scale-95',
-      'data-limited:opacity-0',
-      '[&_svg]:size-4 [&_svg]:shrink-0',
-    ],
-  }),
-  close: cva({
-    base: [
-      buttonStyles({ variant: 'icon' }),
-      'size-8 bg-transparent text-mist-500',
-      'hover:bg-mist-800/10 hover:text-mist-900',
-    ],
-  }),
+type ToastOptions = Parameters<ToastManager['add']>[0];
+
+let manager: ToastManager | undefined;
+const waiting: ToastOptions[] = [];
+
+const handleReady = (ready: ToastManager) => {
+  manager = ready;
+  for (const options of waiting.splice(0)) ready.add(options);
 };
 
-export const toast = Primitive.createToastManager();
-
-const ToastList = () => {
-  const { toasts } = Primitive.useToastManager();
-
-  return toasts.map(t => (
-    <Primitive.Root key={t.id} toast={t} className={styles.root()}>
-      {t.type === 'error' ? (
-        <WarningIcon weight="bold" aria-hidden />
-      ) : (
-        <CheckIcon weight="bold" aria-hidden />
-      )}
-      <Primitive.Title />
-      <Primitive.Close aria-label="Dismiss" className={styles.close()}>
-        <XIcon aria-hidden />
-      </Primitive.Close>
-    </Primitive.Root>
-  ));
+export const toast = {
+  add: (options: ToastOptions) => {
+    if (manager) manager.add(options);
+    else waiting.push(options);
+  },
 };
 
-export const Toaster = ({ children }: PropsWithChildren) => (
-  <Primitive.Provider toastManager={toast} timeout={3000}>
-    {children}
-    <Primitive.Portal>
-      <Primitive.Viewport className={styles.viewport()}>
-        <ToastList />
-      </Primitive.Viewport>
-    </Primitive.Portal>
-  </Primitive.Provider>
-);
+// Every toast answers a press or a key, so the first one of either loads the
+// region: no page waits for it, and it is in the document before a toast
+// lands in it, which a live region needs to be announced
+const WAKE_EVENTS = ['pointerdown', 'keydown'] as const;
+
+export const Toaster = () => {
+  const [awake, setAwake] = useState(false);
+
+  useEffect(() => {
+    const wake = () => setAwake(true);
+    const options = { once: true, capture: true, passive: true };
+    for (const event of WAKE_EVENTS)
+      window.addEventListener(event, wake, options);
+    return () => {
+      for (const event of WAKE_EVENTS)
+        window.removeEventListener(event, wake, options);
+    };
+  }, []);
+
+  return awake ? (
+    <Suspense fallback={null}>
+      <ToastRegion onReady={handleReady} />
+    </Suspense>
+  ) : null;
+};
