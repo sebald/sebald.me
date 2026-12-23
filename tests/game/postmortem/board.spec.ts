@@ -1012,6 +1012,29 @@ test.describe('the board', () => {
     ).toHaveCount(0);
   });
 
+  test('a hint leaves the buttons in sight', async ({ page }, { project }) => {
+    test.skip(project.name === 'phone', 'its bar is far below the board');
+    // Its first hint points at the lowest rows, right beside the buttons
+    const index = incidents.findIndex(({ id }) => id === 'INC-002');
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, ...solvedBefore(index), save =>
+        startIncident(save, 'INC-002'),
+      ),
+    );
+    await action(page, 'Hint').click();
+    const hint = page.getByRole('region', { name: 'Hint' });
+    await expect(hint).toBeVisible();
+    const bubble = (await hint.boundingBox())!;
+    for (const name of ['Undo', 'Redo', 'Hint']) {
+      const { x, y, height } = (await action(page, name).boundingBox())!;
+      const isBeside = bubble.x + bubble.width <= x;
+      const isAbove = bubble.y + bubble.height <= y;
+      const isBelow = bubble.y >= y + height;
+      expect(isBeside || isAbove || isBelow, name).toBe(true);
+    }
+  });
+
   test('no name on the board breaks a word or leaves its cell', async ({
     page,
   }) => {
