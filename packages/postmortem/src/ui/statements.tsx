@@ -276,7 +276,7 @@ export const StatementLines = ({
             'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1 tall:pt-(--statements-lowered,0px)',
             fitting.cut && 'overflow-y-auto overscroll-contain',
             tight
-              ? 'leading-[1.3]'
+              ? 'leading-[1.2]'
               : 'leading-[calc(1.4+0.25*var(--air,1))] tall:leading-[1.65]',
           )}
         >
@@ -310,7 +310,9 @@ export const StatementLines = ({
                 }
                 className={cn(
                   'group/line relative flex shrink-0 cursor-pointer items-center px-related py-[calc(var(--px)*(1+1.75*var(--air,1)))] text-(--bui-text)',
-                  'tall:min-h-11 tall:py-[calc(var(--px)*1)] tall:pr-window tall:pl-0',
+                  'tall:min-h-11 tall:pr-window tall:pl-0',
+                  !tight && 'tall:py-[calc(var(--px)*1)]',
+                  tight && 'tall:py-0',
                   'data-about:bg-(--bui-surface) data-about:text-(--bui-text-bright)',
                   !mine && lines[n - 1]?.about && 'not-tall:mt-related',
                   'data-hinted:bg-(--bui-surface-light) data-hinted:text-(--bui-text-bright) data-hinted:shadow-[inset_var(--px)_0_0_var(--bui-primary)]',

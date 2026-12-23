@@ -122,6 +122,10 @@ const bare = (name: string) => name.replace(/^the /i, '');
 /** A name where room is short, as statements name them without "the": "Laptop" */
 export const shortName = (name: string) => lineStart(bare(name));
 
+/** A name on one line where even that is too long: "Yoghurt", not whose it is */
+export const shortestName = (name: string) =>
+  shortName(name.replace(/^.*[’']s /, ''));
+
 /**
  * Each member's tag on the board and in the notes: the first letter of
  * a person's name or of an object's last word (the yoghurt, not Nadia's),
