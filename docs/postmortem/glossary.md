@@ -40,7 +40,7 @@ Statements get these words from `src/lib/phrases.ts`, and a test there checks th
 | statement   | one true sentence about where someone was                                                                                                                                                     | clue, hint                  |
 | hint        | help from the ghost                                                                                                                                                                           | tip, clue                   |
 | X           | on a cell where nobody can be. It counts for everyone                                                                                                                                         | cross, block                |
-| mark        | on a cell where one person could be. It counts only for them                                                                                                                                  | note, pencil                |
+| maybe       | on a cell where one of the cast could be: their small face with a “?”. It counts only for them. Only in SEV-2 and SEV-1. Tapping the picked face again switches to it                         | note, mark, pencil          |
 
 ## A new board
 
