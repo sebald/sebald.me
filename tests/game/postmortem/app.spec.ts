@@ -7,15 +7,17 @@ const PATH = '/lab/postmortem';
 
 /**
  * The page as in the installed app. No browser lets a test set the display
- * mode, so what asks for it is changed: the stylesheets and `matchMedia`
+ * mode, so what asks for it is changed: the styles, in the document of a
+ * build and in files on the dev server, and `matchMedia`
  */
 const installed = async (page: Page) => {
-  await page.route(/\.css(\?|$)/, async route => {
+  await page.route(/\.css(\?|$)|\/lab\/postmortem$/, async route => {
     const response = await route.fetch();
-    const css = await response.text();
+    const text = await response.text();
     await route.fulfill({
       response,
-      body: css.replace(/display-mode:\s*standalone/g, 'display-mode:browser'),
+      // As long as before: the document gives the length of the styles it holds
+      body: text.replace(/(display-mode:\s*)standalone/g, '$1browser   '),
     });
   });
   await page.addInitScript(() => {
