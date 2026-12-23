@@ -275,7 +275,9 @@ export const StatementLines = ({
           className={cn(
             'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1 tall:pt-(--statements-lowered,0px)',
             fitting.cut && 'overflow-y-auto overscroll-contain',
-            tight ? 'leading-[1.3]' : 'leading-[1.65]',
+            tight
+              ? 'leading-[1.3]'
+              : 'leading-[calc(1.4+0.25*var(--air,1))] tall:leading-[1.65]',
           )}
         >
           {lines.map(({ clue, index, about: mine }, n) => {
@@ -340,7 +342,7 @@ export const StatementLines = ({
                   className="absolute inset-y-0 left-0 w-[calc(var(--px)*10)] cursor-pointer outline-none tall:w-11"
                 />
                 <span className="flex w-full">
-                  <span className="flex h-[1.65em] shrink-0 items-center text-(--bui-muted) group-hover/line:text-(--bui-text-bright) group-data-looked/line:text-(--bui-text-bright) tall:w-11 tall:justify-center">
+                  <span className="flex h-lh shrink-0 items-center text-(--bui-muted) group-hover/line:text-(--bui-text-bright) group-data-looked/line:text-(--bui-text-bright) tall:h-[1.65em] tall:w-11 tall:justify-center">
                     <TickBox ticked={ticked} />
                   </span>
                   <span className="ml-[1ch] min-w-0 flex-1 text-pretty group-has-[>button:focus-visible]/line:bui-focus-line tall:ml-0">
