@@ -106,7 +106,7 @@ The MVP ships 11 puzzles (an onboarding incident plus 10 regular ones), called *
 | Escalation | Level 1 to 4              | Funny, but awkward in a list (“Escalation 7”)     |
 | Bug report | Severity                  | Narrow to software; a crime is not a bug          |
 
-All 10 incidents use the 6×6 board. Objects and people alternate as targets; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). Severity rises across the set, with INC-000 as the tutorial and INC-001 as the first real incident.
+All incidents after Day One use the 6×6 board. Objects and people alternate as targets; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). Severity rises across the set, with INC-000 as the tutorial and INC-001 as the first real incident.
 
 | ID      | Incident                 | What happened                                                                           | Target | Severity |
 | ------- | ------------------------ | --------------------------------------------------------------------------------------- | ------ | -------- |
@@ -120,8 +120,9 @@ All 10 incidents use the 6×6 board. Objects and people alternate as targets; wh
 | INC-008 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                           | Person | SEV-2    |
 | INC-009 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.         | Object | SEV-1    |
 | INC-010 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.        | Person | SEV-1    |
+| INC-011 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug. A draft for now.    | Object | SEV-4    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content; floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (INC-011’s only in its template until it has been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
