@@ -78,10 +78,16 @@ Sound, Display, Game) have one `TabPanel` holding `FormPages`, so the form's
 buttons stay in one place on every tab: [Form pages](?path=/docs/components-form-pages--docs#window-tabs-or-form-pages),
 [Options](?path=/docs/patterns-options--docs).
 
+Over a screen, tabs go in a
+[`TabsDialog`](?path=/docs/components-dialog--docs#with-tabs), never in a
+plain `Dialog`: the panel is the window already.
+
 ## Input
 
 - Click or tap a tab
-- Left and right (or Home and End) on a focused tab, as Base UI does
+- Left and right (or Home and End) on a focused tab move along the row, as
+  Base UI does; Enter or Space opens the one they reach. On the open tab
+  those two are the menu's on its page
 - With `keys="arrows"`, left and right (or A and D) switch from anywhere
   and wrap around; with `keys="shoulders"`, Q and E do, and the arrows are
   left to the rows. Never while a text field has the focus, which types them.
