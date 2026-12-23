@@ -81,6 +81,8 @@ export const AMenu: Story = {
 };
 
 export const ATitleMenu: Story = {
+  // A game never shows a stage at 1x (under `MIN_SCALE`, 2.25)
+  tags: ['no-vrt-1x'],
   parameters: { controls: { disable: true } },
   decorators: onAStage,
   render: () => (
