@@ -1,0 +1,115 @@
+{
+  "id": "INC-014",
+  "title": "Signed For",
+  "severity": "SEV-4",
+  "intro": "A parcel was delivered at nine and gone by ten. Nobody can read the signature.",
+  "reveal": "Leni sits in the empty box. It is a very good box.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["IIIOOO", "IIIOOO", "MMMOOO", "MMMKKK", "RRRKKK", "RRRRKK"],
+    "furniture": ["Rd.dod", "fo..p.", "Bc.od.", "mm.F.K", "s..c.W", "..odcp"],
+    "roomLegend": {
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 6],
+      [2, 6],
+      [4, 1],
+      [5, 1]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [3, 3],
+        [3, 4]
+      ],
+      [
+        [4, 3],
+        [5, 3]
+      ],
+      [
+        [5, 3],
+        [5, 4]
+      ]
+    ],
+    "entrance": [6, 2]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "parcel",
+      "character": "parcel"
+    }
+  ],
+  "target": "parcel",
+  "culprit": "leni",
+  "crimeRoom": "R",
+  "tails": {
+    "parcel": [
+      {
+        "text": "this way up"
+      },
+      {
+        "text": "handle with care"
+      }
+    ]
+  }
+}

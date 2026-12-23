@@ -1,0 +1,159 @@
+{
+  "id": "INC-012",
+  "title": "Piece of Cake",
+  "severity": "SEV-4",
+  "intro": "The birthday cake is gone, an hour before the birthday. Only the candles are left.",
+  "reveal": "It needed feedback. I was on slice seven.",
+  "revealScene": "studio",
+  "board": {
+    "rooms": ["KKKDDD", "KKKDDD", "KKOODD", "OOOOBB", "MMMOBB", "MMMOBB"],
+    "furniture": ["FK.pdB", "c..bo.", "W.do.b", "do..p.", "mmc.do", "c.B..f"],
+    "roomLegend": {
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 4],
+      [3, 6],
+      [4, 6],
+      [5, 1]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [3, 2],
+        [3, 3]
+      ],
+      [
+        [3, 4],
+        [3, 5]
+      ],
+      [
+        [4, 4],
+        [4, 5]
+      ],
+      [
+        [4, 2],
+        [5, 2]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "cake",
+      "character": "birthday-cake"
+    }
+  ],
+  "target": "cake",
+  "culprit": "kim",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "inRoom",
+      "room": "B",
+      "text": "Jo was in the Boss’s office, double-booked again."
+    },
+    {
+      "subject": "sam",
+      "type": "alone",
+      "room": "M",
+      "text": "Sam had the meeting room to themselves."
+    },
+    {
+      "subject": "kim",
+      "type": "besideFurniture",
+      "furniture": "plant",
+      "text": "Kim was beside a plant."
+    },
+    {
+      "subject": "boss",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Walter was sitting on an office chair, full of ideas."
+    },
+    {
+      "subject": "leni",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Leni was in the top row."
+    },
+    {
+      "subject": "cake",
+      "type": "inRoom",
+      "room": "D",
+      "text": "The birthday cake was in the design studio, candles not included."
+    }
+  ],
+  "solution": {
+    "cake": [3, 5],
+    "kim": [2, 4],
+    "jo": [5, 6],
+    "sam": [6, 1],
+    "boss": [4, 2],
+    "leni": [1, 3]
+  },
+  "generator": {
+    "seed": 17,
+    "template": "inc-012"
+  }
+}
