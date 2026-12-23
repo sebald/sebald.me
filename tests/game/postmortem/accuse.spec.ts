@@ -281,7 +281,6 @@ test.describe('the ending', () => {
     await onBoard(page, saveWith(placedAt(SOLVED)));
     await asked(page);
     await expect(action(page, 'Hint')).toBeDisabled();
-    await expect(action(page, 'Notes')).toBeDisabled();
     await expect(at(page, 'laptop')).not.toHaveAccessibleName(/press to name/);
     await press(page, at(page, 'laptop'));
     await press(page, castMember(page, 'the laptop'));

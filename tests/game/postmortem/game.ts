@@ -180,7 +180,7 @@ export const choose = async (page: Page, name: string | RegExp) => {
     () => matchMedia('(pointer: coarse)').matches,
   );
   if (touch) return line.tap();
-  for (let i = 0; i < 12; i++) {
+  for (let left = await page.getByRole('button').count(); left > 0; left--) {
     if ((await line.getAttribute('aria-current')) === 'true') break;
     await page.keyboard.press('ArrowDown');
   }

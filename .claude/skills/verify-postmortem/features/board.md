@@ -1,12 +1,13 @@
 # The board
 
-The floor plan where the player places people by the rules: one per row and column, nobody on a desk. It keeps notes and undoes.
+The floor plan where the player places people by the rules: one per row and column, nobody on a desk. It keeps an X and maybes, and undoes.
 
 ## Sub-features
 
 - `board-place`: place the selected person, pick them up again
 - `board-refuse`: a move the rules forbid says why
-- `board-notes`: an X for empty, a small face for maybe
+- `board-x`: an X for empty
+- `board-maybe`: a small face with a “?” for maybe, in SEV-2 and SEV-1
 - `board-undo`: undo and redo
 - `board-statements`: tick a statement, point at its people
 - `board-pause`: pause, restart, leave
@@ -24,7 +25,8 @@ Preconditions: the flows open Day One's board from a save (`onBoard`).
 - **Everything on it.** `R board.spec.ts`
 - **Placing.** `-g "places the selected person"`. The cell's name then ends with the person, and the next one is selected
 - **Refusing.** `-g "refuses a move"`. The reason is on screen and in the live region
-- **Notes.** `-g "takes notes"`
+- **The X.** `-g "X"`
+- **Maybe.** `R maybe.spec.ts`: the picked face pressed again, its number or N
 - **By keys only.** `-g "plays by keys alone"`
 - **Statements.** `-g "statement"`
 - **Pause.** `-g "pauses"`. Restarting asks first

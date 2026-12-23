@@ -144,7 +144,7 @@ test.describe('accessibility', () => {
     expect(await faults(page)).toEqual([]);
   });
 
-  test('the board with notes, names, the statements and a refusal', async ({
+  test('the board with names, the statements and a refusal', async ({
     page,
   }) => {
     await openWith(
@@ -153,7 +153,6 @@ test.describe('accessibility', () => {
     );
     await choose(page, 'Continue');
     await expect(board(page)).toBeVisible();
-    await press(page, action(page, 'Notes'));
     await press(page, board(page).getByRole('gridcell').first());
     await page.keyboard.press('l');
     expect(await faults(page)).toEqual([]);

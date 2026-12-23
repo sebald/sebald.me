@@ -115,13 +115,13 @@
       "subject": "jo",
       "type": "besideFurniture",
       "furniture": "officeChair",
-      "text": "Jo was beside an office chair, booking a follow-up."
+      "text": "Jo was beside an office chair."
     },
     {
       "subject": "nadia",
       "type": "onFurniture",
       "furniture": "officeChair",
-      "text": "Nadia was sitting on an office chair, with a slide for that."
+      "text": "Nadia was sitting on an office chair."
     },
     {
       "subject": "bo",
@@ -147,7 +147,7 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 2,
-      "text": "Leni was in the second row, wagging politely."
+      "text": "Leni was in the second row."
     },
     {
       "subject": "yoghurt",

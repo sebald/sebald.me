@@ -105,7 +105,7 @@
       "subject": "bo",
       "type": "aloneWith",
       "other": "theo",
-      "text": "Bo was alone with Theo, a biscuit in each hand."
+      "text": "Bo was alone with Theo."
     },
     {
       "subject": "ines",
@@ -117,7 +117,7 @@
       "subject": "theo",
       "type": "onFurniture",
       "furniture": "officeChair",
-      "text": "Theo was sitting on an office chair, collecting references."
+      "text": "Theo was sitting on an office chair."
     },
     {
       "subject": "theo",
@@ -131,7 +131,7 @@
       "type": "rowOrColumn",
       "axis": "column",
       "index": 1,
-      "text": "Arne was in the first column, out of sticky notes."
+      "text": "Arne was in the first column."
     },
     {
       "subject": "leni",
