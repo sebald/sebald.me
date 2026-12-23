@@ -1,6 +1,6 @@
 # How a good incident solves
 
-Read this before generating, editing or reviewing an incident, and before changing the solver, the rating, the hints or the notes. It says what the solve should feel like, what the research and our own measurements say, and the rules that follow. Where it disagrees with `postmortem-spec.md`, this file is newer.
+Read this before generating, editing or reviewing an incident, and before changing the solver, the rating, the hints or the maybes. It says what the solve should feel like, what the research and our own measurements say, and the rules that follow. Where it disagrees with `postmortem-spec.md`, this file is newer.
 
 ## The experience
 
@@ -10,7 +10,7 @@ The player reads a statement and sees the few cells it leaves. They don't know w
 
 - Every X and every placement has a reason the player can say out loud.
 - There is always a next step that can be found by looking, never by trying.
-- The board remembers. What is learned is an X or a person on it. Only on SEV-2 and SEV-1 does the player keep a fact about one person in mind, and only until the next X or placement.
+- The board remembers. What is learned is an X or a person on it. Only on SEV-2 and SEV-1 does the player need a fact about one person as well, and only until the next X or placement. They can keep it in mind, or put it on the board as a **maybe**.
 
 Trial and error is a fault of the incident, not of the player.
 
@@ -41,7 +41,7 @@ In order of difficulty. The first six use only the statements, the X marks and t
 | 8   | Group lock                           | “These two share two rows, so nobody else is in them”                                                           | X on the rest of both rows, or a fact about someone else                                             |
 | 9   | What if                              | “If Jo were here, nobody could be in that room”                                                                 | One look ahead, never a chain                                                                        |
 
-An X means **empty for everyone**. Techniques 3 to 5 are always true for everyone, which is why the X alone is enough for them. 3 is a special case of 4, listed on its own because it is the first one to teach.
+An X means **nobody can be here**, and it counts for everyone. A maybe counts only for one person and rules nothing out, so the marking solver and the hints don't read it. Techniques 3 to 5 are always true for everyone, which is why the X alone is enough for them. 3 is a special case of 4, listed on its own because it is the first one to teach.
 
 Other one-per-row-and-column games order them the same way. In the 1,800 Queens puzzles one site counted, forced cells and line locks alone solve 9%, group locks are needed in about 74%, testing one cell in 55%, and following a chain of tests in none: even their hardest dailies stay below it ([Queens techniques](https://www.playqueensgame.com/techniques), [solver heuristics](https://mspiegel.github.io/queens-without-backtracking/HEURISTICS.html)).
 
