@@ -18,10 +18,13 @@ that with `useKeys`.
 
 1. **Letter**, in the size and font of the line it is in, `--bui-muted`
    (5.78:1 on a window)
-2. **Edge**, a stage pixel in `--bui-frame-dim`, two along the
-   bottom, so it reads as a key and not as a box
-3. **Room**, `control` on each side of the letter and a little over and under
-   it. A single letter is about square, a word (`Esc`) grows with it
+2. **Edge**, half a stage pixel in `--bui-frame-dim`, a whole one along the
+   bottom, so it reads as a key and not as a box. The one line in the kit
+   thinner than a stage pixel: a whole one is louder than the name the key
+   stands under, and a border can't blur, as a browser draws it in whole
+   device pixels
+3. **Room**, by the letter: a single one stands in a box a little wider than
+   it is high, a word (`Esc`) grows with it
 
 <Canvas of={KeyCapStories.Overview} />
 
