@@ -181,6 +181,9 @@ const notesOf = (action: Action): readonly Position[] =>
   action.kind === 'exclude' || action.kind === 'narrow' ? action.cells : [];
 
 /** Keys that say nothing on their own, nor move past the ending */
+/** Empty ground under a card's last line, in CSS pixels: a bubble may touch that much */
+const CARD_EDGE = 2;
+
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
 /**
@@ -307,9 +310,17 @@ const Play = ({
     /** A “what if” on its second picture */
     further: boolean;
   } | null>(null);
-  const lineOn = (moment: LineMoment, picked = selected) =>
+  /** Faces picked with the mouse in this incident, or null once a number key was pressed */
+  const faceClicks = useRef<number | null>(0);
+  const lineOn = (moment: LineMoment, picked = selected, clicks = 0) =>
     beats === undefined
-      ? lineFor(moment, { incident, picked, said: heardLines, hasMadeMaybe })
+      ? lineFor(moment, {
+          incident,
+          picked,
+          said: heardLines,
+          hasMadeMaybe,
+          clicks,
+        })
       : null;
   /** What the ghost says after Day One, until the player goes on or closes it */
   const [line, setLine] = useState<GhostLine | null>(() => lineOn('opened'));
@@ -317,9 +328,13 @@ const Play = ({
   const [about, setAbout] = useState<CastId | null>(null);
   const isMoveLine = line?.when.kind === 'undoneNext';
   const isBesideLine = line?.when.kind === 'pickedBeside';
+  const isKeysLine = line?.when.kind === 'clickedFaces';
   /** A line about whoever is picked comes and goes with them, but never takes another's place */
-  const meet = (member: CastId) => {
-    if (line === null || isBesideLine) setLine(lineOn('picked', member));
+  const meet = (member: CastId, clicks = 0) => {
+    if (line !== null && !isBesideLine) return;
+    const met = lineOn(clicks > 0 ? 'clicked' : 'picked', member, clicks);
+    setLine(met);
+    if (met?.when.kind === 'clickedFaces') setAbout(member);
   };
   /** Where a hint's step just wrote its notes */
   const [fresh, setFresh] = useState<readonly Position[]>([]);
@@ -601,6 +616,9 @@ const Play = ({
 
   const nameOf = (id: CastId) =>
     incident.cast.find(member => member.id === id)!.name;
+  /** The number that picks them, while it is one digit */
+  const keyOf = (id: CastId) =>
+    incident.cast.findIndex(member => member.id === id) + 1;
 
   const waiting = selected !== null && !placements.has(selected);
   const maybe = canMaybe && twice && waiting && !crossing && ending === null;
@@ -766,7 +784,7 @@ const Play = ({
     say(changeText(incident, board, record(history, action).present));
   };
 
-  const select = (member: CastId) => {
+  const select = (member: CastId, by?: 'mouse' | 'number') => {
     setLooking(null);
     lastPlaced.current = null;
     if (point(member) || !mayPick(member)) return;
@@ -774,8 +792,13 @@ const Play = ({
     setTwice(false);
     setCrossing(false);
     setSelected(member);
-    meet(member);
+    if (by === 'number') faceClicks.current = null;
+    // Nine numbers: whoever has none can't be the example
+    const counts = by === 'mouse' && faceClicks.current !== null;
+    if (counts) faceClicks.current! += 1;
+    meet(member, counts && keyOf(member) <= 9 ? faceClicks.current! : 0);
     if (isMoveLine && member === about) setLine(null);
+    if (isKeysLine && by === 'number') setLine(null);
   };
 
   const switchMaybe = (on: boolean) => {
@@ -927,7 +950,7 @@ const Play = ({
         const member = incident.cast[digit - 1];
         if (!member) return;
         event.preventDefault();
-        select(member.id);
+        select(member.id, 'number');
         return;
       }
       const keys: Record<string, () => void> = {
@@ -1110,9 +1133,10 @@ const Play = ({
     </FloatingGhost>
   );
   const toldClue = incident.clues.findIndex(({ subject }) => subject === about);
-  const lineName = isMoveLine ? about : selected;
+  const lineName = isMoveLine || isKeysLine ? about : selected;
   const lineSays =
-    line && sayTo(line, lineName === null ? '' : nameOf(lineName));
+    line &&
+    sayTo(line, lineName && { name: nameOf(lineName), key: keyOf(lineName) });
   const justPlaced = about === null ? undefined : placements.get(about);
   const lineTarget = (): string[] => {
     switch (line?.when.kind) {
@@ -1125,6 +1149,8 @@ const Play = ({
         if (toldClue < 0) return [];
         // On a phone theirs may be out of sight by now: the boxes are in one column
         return tall ? [pointAt.boxes] : [pointAt.clue(toldClue)];
+      case 'clickedFaces':
+        return about === null ? [] : [pointAt.cast(about)];
       case 'undoneNext':
         return justPlaced ? [pointAt.cell(justPlaced)] : [];
       default:
@@ -1267,8 +1293,13 @@ const Play = ({
   const hintRef = useRef<HTMLDivElement>(null);
   const [covered, setCovered] = useState(false);
   useLayoutEffect(() => {
-    const box = hintRef.current;
-    setCovered(!!box && box.offsetHeight > box.parentElement!.clientHeight);
+    const top = hintRef.current?.getBoundingClientRect().top;
+    const faces = onStage(`[data-point="${pointAt.faces}"]`);
+    setCovered(
+      top !== undefined &&
+        !!faces &&
+        top < faces.getBoundingClientRect().bottom - CARD_EDGE,
+    );
   }, [ghost, doubted, ending, answered, rows, tall]);
 
   // What the ghost says comes into sight when it is new: on a stage higher
@@ -1373,7 +1404,9 @@ const Play = ({
       pointed={facesPointed}
       canPick={member => ending !== null || mayPick(member)}
       canCross={canCross}
-      onSelect={select}
+      onSelect={(member, byPointer) =>
+        select(member, byPointer && !touch ? 'mouse' : undefined)
+      }
       onCross={pickCross}
       onLook={lookFrom('cast')}
     />
@@ -1509,8 +1542,7 @@ const Play = ({
               ['person', '(1–9)'],
             ]
           : tall
-            ? // One line's room: the numbers stand under the faces
-              [['move', '(arrows)'], [enter, '(Enter)'], ...forX]
+            ? [['move', '(arrows)'], [enter, '(Enter)'], ...forX]
             : [
                 ['move', '(arrows)'],
                 [enter, '(Enter)'],
@@ -1519,8 +1551,6 @@ const Play = ({
                 canMaybe
                   ? [maybe ? 'place' : 'maybe', '(N)']
                   : ['names', '(L)'],
-                // Last: a narrow column has no room for it, and the numbers stand under the faces
-                ['person', '(1–9)'],
               ]
       }
       className={cn(
