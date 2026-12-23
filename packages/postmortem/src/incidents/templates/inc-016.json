@@ -1,0 +1,115 @@
+{
+  "id": "INC-016",
+  "title": "Out of Sync",
+  "severity": "SEV-3",
+  "intro": "The office clock is gone from the wall. Three meetings have not ended since.",
+  "reveal": "It hung one pixel too far right. I’m still measuring.",
+  "revealScene": "studio",
+  "board": {
+    "rooms": ["DDDDMM", "DDDDMM", "HHHHMM", "OOOHKK", "OOOHKK", "OOOOKK"],
+    "furniture": ["do.pB.", ".b.dmm", "f..W.c", "do....", ".d.pFK", "po.o.c"],
+    "roomLegend": {
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 3],
+      [2, 6],
+      [4, 1],
+      [6, 6]
+    ],
+    "doors": [
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [3, 4],
+        [3, 5]
+      ],
+      [
+        [3, 3],
+        [4, 3]
+      ],
+      [
+        [4, 4],
+        [4, 5]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "clock",
+      "character": "clock"
+    }
+  ],
+  "target": "clock",
+  "culprit": "ines",
+  "crimeRoom": "D",
+  "tails": {
+    "clock": [
+      {
+        "text": "ticking loudly"
+      },
+      {
+        "text": "running late"
+      }
+    ]
+  }
+}
