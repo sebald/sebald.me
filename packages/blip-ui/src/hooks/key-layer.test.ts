@@ -55,6 +55,26 @@ describe('keys between menus on one layer', () => {
     leaves.forEach(leave => leave());
   });
 
+  it('go to a menu the pointer moves over, not one that opens under it at rest', () => {
+    const a = menu(1);
+    const b = menu(2);
+    const leaves = [
+      joinKeyScope('menu', null, a),
+      joinKeyScope('menu', null, b),
+    ];
+    const moveTo = (element: HTMLElement, clientX: number) =>
+      element.dispatchEvent(
+        Object.assign(new Event('pointermove'), { clientX, clientY: 0 }),
+      );
+    moveTo(a, 5);
+    press(b, 'pointerenter');
+    moveTo(b, 5);
+    assert.equal(holdsKeys('menu', null, a), true);
+    moveTo(b, 6);
+    assert.equal(holdsKeys('menu', null, b), true);
+    leaves.forEach(leave => leave());
+  });
+
   it('fall back to the first when the claimed menu goes', () => {
     const a = menu(1);
     const b = menu(2);
