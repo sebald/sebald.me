@@ -268,7 +268,7 @@ const Play = ({
 }: BoardScreenProps & { restarted: boolean }) => {
   const { tall, rows, scale, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
-  const { refuse, refused } = useRefused();
+  const { refuse, showing: refusing, cell: refused } = useRefused();
   const announce = useAnnounce();
   const track = useTrack();
   const sound = useSound();
@@ -856,7 +856,7 @@ const Play = ({
     // It is about the picked face
     (!isMaybeLine || (waiting && !crossing)) &&
     // The message may lie over the box it is about
-    !(isTickLine && refused);
+    !(isTickLine && refusing);
   const closeLine = () => {
     leaveGhost();
     setLine(null);
@@ -1322,7 +1322,7 @@ const Play = ({
         onLook={lookFrom('board')}
         active={active}
         preview={preview}
-        refused={refused?.cell ?? null}
+        refused={refused}
         bare={bare}
         onActiveChange={position => {
           cover();

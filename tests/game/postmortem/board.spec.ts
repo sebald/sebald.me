@@ -147,6 +147,7 @@ test.describe('the board', () => {
     page,
   }, { project }) => {
     await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'Jo'));
     const at = (row: number, column: number) =>
       cell(page, incident, [row, column]);
     const [row, column] = IT_CELL;
@@ -162,7 +163,6 @@ test.describe('the board', () => {
       ] as const) {
         if (target[0] === row && target[1] === column) continue;
         const pressed = at(...target);
-        await press(page, castMember(page, 'Jo'));
         if (project.name !== 'phone') {
           await pressed.hover();
           await expect(message).toHaveCount(0);
@@ -189,7 +189,8 @@ test.describe('the board', () => {
           page.viewportSize()!.width,
         );
         expect(label.y).toBeLessThan(board.y + board.height + label.height);
-        await press(page, castMember(page, 'Uwe'));
+        // The grid takes the arrows itself, and the label goes all the same
+        await page.keyboard.press('ArrowDown');
         await expect(message).toHaveCount(0);
       }
     expect(refusals).toBeGreaterThan(2);
