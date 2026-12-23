@@ -87,8 +87,10 @@ rounds of 500 bootstrap samples, about ±3 pp of noise; Holm across four):
 | Only rules matter: rules 6, pages 0 | 84%        | 0%           | 78%          | 0%              |
 | Nothing                             | 0%         | 0%           | 0%           | 0%              |
 
-Each pair reaches 80% at about 5–6 pp on its interval. The interaction is shown in at most 3% of rounds, so it
-is reported only.
+Without verdict mistakes each pair reaches 80% at about 5–6 pp on its interval. On corrected verdicts (below)
+it is about 6–7 pp: a 5 pp lead is shown in about 60% of rounds at 98.33%. That assumes the second reader
+catches 80% of the mistakes, which is not measured for code's verdicts yet. The interaction is shown in at
+most 3% of rounds, so it is reported only.
 
 **On corrected verdicts** (one pair, four-arm-5-6's `full` runs resampled per task as both setups, one of them
 dropped by the given amount; code wrong on 6% of its passes and 24% of its fails, the judge on 3.5% of its
@@ -135,8 +137,11 @@ The decision is read on corrected verdicts, not checked against bounds on the ve
   directions and every setup, since a correction read in one direction or some setups only would bias the
   decision.
 - **Settling:** the owner answers each disagreement blind in `labels/ladder/settle/`, and that answer
-  replaces the verdict. A verdict the second reader agreed with stays. At four-arm's rates (the second reader
-  against the judge on 3.3–4.2% of passes; code wrong on 2–4 of 52 passes and 11–12 of 48 fails in the hand
+  replaces the verdict. Blind means the settle page (`labels.mjs serve --settle`) shows neither the setup nor
+  the run's name (the file is named by task, statement and a hash of the run), and both readings in an order
+  set by a hash, not which reader said which. The JSON file itself names the run, so settling goes through the
+  page. Ladder has one label and one model, so there is nothing else to hide. A verdict the second reader
+  agreed with stays. At four-arm's rates (the second reader against the judge on 3.3–4.2% of passes; code wrong on 2–4 of 52 passes and 11–12 of 48 fails in the hand
   rounds, before the check fixes) that would be 200–300 settles. With the fixes about 100–200: 60–90 of
   code's passes, 10–20 of its fails, 20–25 of the judge's passes and 15–30 of its fails (the judge's fails
   were never read a second time in four-arm, so that last is a guess).
@@ -187,6 +192,12 @@ The decision is read on corrected verdicts, not checked against bounds on the ve
   without them.
 - **Docs left as shipped:** three places where the pages contradict each other, the missing motion page, and
   five links into a Storybook that isn't there.
+- **The check fixes are in-sample:** code's checks were fixed on the very verdicts the owner overruled in
+  four-arm, so "every owner-labelled verdict code still decides agrees with the owner" holds by construction.
+  How often code is wrong on new runs is unknown; the cold round is the only check out of sample.
+- **The power assumes a catch rate:** the odds on corrected verdicts assume the second reader catches 80% of
+  the mistakes; at 50% a 5 pp lead is shown in about 36% of rounds. The rate on code's verdicts is measured
+  once on four-arm's 200 owner-answered code verdicts before the freeze.
 - **`text-max`** now accepts `LETTER.max` (for write-home), and so also in signpost, which asks for 32.
 
 ## Runs and their failures

@@ -149,6 +149,14 @@ Both checks cover every comparison the rule decides: the gate and the two of the
   unread or unsettled. The same review found `upper()` and `lower()` underflowing for large counts; the
   counts here were small, so no bound changes.
 
+  Note 2026-12-23 (docs only, found in ladder's review, PR 583): the reported "uses the kit" measure
+  (`usesKit`) reads the whole tree, the template's parts included. In 9 of the 40 tasks (bridge-lamps,
+  cider-stand, daily-chores, fortune-teller, herb-patch, journey-log, lost-and-found, song-requests, stable,
+  each asking for a `Picker`) the Blip starter screens meet the task's kit before the agent changes anything,
+  so there a run passes it by not adding a raw control. The starters were the same in every setup, so the
+  setups are compared alike; the measure's level is too high, not its differences. It was reported only, never
+  the gate. Ladder counts the run's lines and the parts they sit in.
+
 - A check whose answers are missing, or have one unanswered, leaves its comparison not read.
 - **The owner's own round:** 40 statements by hash across setups, answered cold before either check, so
   agreement with the judge and with code is measured on statements not picked for a disagreement.
