@@ -1392,7 +1392,12 @@ const Play = ({
 
   const audible = sound.settings.sound || sound.settings.music;
   const actions = (
-    <ActionBar variant="framed" aria-label="Actions">
+    <ActionBar
+      variant="framed"
+      aria-label="Actions"
+      // The room goes to the statements there
+      className={short ? 'py-0' : undefined}
+    >
       <ActionBarGroup>
         <ActionBarButton
           icon="undo"
