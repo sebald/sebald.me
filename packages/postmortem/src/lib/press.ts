@@ -149,6 +149,9 @@ export const sentenceName = (name: string) =>
 
 const article = (name: string) => (/^[aeiou]/.test(name) ? 'an' : 'a');
 
+/** A press on free floor with nobody selected, once there is nobody left to pick */
+export const EVERYONE_PLACED = 'Everyone is placed. Pick who to move.';
+
 /** Why the board said no, in one short sentence */
 export const refusalText = (
   incident: Incident,
@@ -180,15 +183,8 @@ export const refusalText = (
   }
 };
 
-/**
- * A cell as a screen reader hears it: its row and column as statements
- * name them, its room, its furniture, then who or what is on it
- */
-export const cellLabel = (
-  incident: Incident,
-  board: BoardState,
-  position: Position,
-): string => {
+/** Which cell, for a screen reader: its row and column as statements name them, its room, its furniture */
+export const placeLabel = (incident: Incident, position: Position): string => {
   const { rowNames, columnNames, rooms } = incident.board;
   const [row, column] = position;
   const cell = incident.board.cells[row - 1]![column - 1]!;
@@ -200,16 +196,45 @@ export const cellLabel = (
   const piece = furnitureAt(incident.board, position);
   if (piece) parts.push(FURNITURE[piece.type].name);
   if (cell.window) parts.push('window');
+  return parts.join(', ');
+};
+
+/** What the dark floor of a taken row or column says */
+const takenText = (
+  incident: Incident,
+  board: BoardState,
+  [row, column]: Position,
+): string | null => {
+  if (blockingAt(incident.board, [row, column])) return null;
+  const standing = [...board.placements.values()];
+  const taken = [
+    standing.some(at => at[0] === row) && 'row',
+    standing.some(at => at[1] === column) && 'column',
+  ].filter(Boolean);
+  return taken.length > 0 ? `${taken.join(' and ')} taken` : null;
+};
+
+/**
+ * A cell as a screen reader hears it: which it is, who or what is on it,
+ * and whether its row or column is taken
+ */
+export const cellLabel = (
+  incident: Incident,
+  board: BoardState,
+  position: Position,
+): string => {
+  const parts = [placeLabel(incident, position)];
   const there = standingAt(board, position);
   if (there !== null) parts.push(nameOf(incident, there));
   else {
-    if (board.crossed.some(at => samePosition(at, position)))
-      parts.push('marked empty');
+    if (board.crossed.some(at => samePosition(at, position))) parts.push('X');
     const maybe = incident.cast.filter(member =>
       board.marks.get(member.id)?.some(at => samePosition(at, position)),
     );
     if (maybe.length > 0)
       parts.push(`maybe ${maybe.map(member => member.name).join(', ')}`);
+    const taken = takenText(incident, board, position);
+    if (taken) parts.push(taken);
   }
   return parts.join(', ');
 };

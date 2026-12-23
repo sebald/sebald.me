@@ -2,7 +2,7 @@ import { GHOST_LINES, type GhostLine } from '../incidents/ghost-lines';
 import type { Incident } from '../lib/incident';
 
 /** What just happened on a board after Day One */
-export type LineMoment = 'opened' | 'placed' | 'countedHint';
+export type LineMoment = 'opened' | 'placed' | 'countedHint' | 'undoneNext';
 
 export interface Listener {
   incident: Pick<Incident, 'id' | 'severity'>;
@@ -29,6 +29,8 @@ const isDue = (
       return moment === 'placed';
     case 'countedHint':
       return moment === 'countedHint';
+    case 'undoneNext':
+      return moment === 'undoneNext';
     default: {
       const unhandled: never = when;
       return unhandled;

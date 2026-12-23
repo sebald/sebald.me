@@ -304,8 +304,30 @@ describe('cellLabel', () => {
       { kind: 'mark', member: jo, position: at(3, 4) },
       { kind: 'mark', member: intern, position: at(3, 4) },
     );
-    assert.match(cellLabel(incident, state, at(3, 3)), /, marked empty$/);
+    assert.match(cellLabel(incident, state, at(3, 3)), /, X$/);
     assert.match(cellLabel(incident, state, at(3, 4)), /, maybe Jo, Finn$/);
+  });
+});
+
+describe('a taken row or column', () => {
+  const state = board(place(jo, at(4, 1)));
+
+  it('is said where someone could stand otherwise', () => {
+    assert.match(cellLabel(incident, state, at(4, 3)), /, row taken$/);
+    assert.match(cellLabel(incident, state, at(3, 1)), /, column taken$/);
+    assert.match(
+      cellLabel(
+        incident,
+        board(place(jo, at(4, 1)), place(laptop, at(3, 3))),
+        at(4, 3),
+      ),
+      /, row and column taken$/,
+    );
+  });
+
+  it('is not said of the one who takes it, nor of furniture nobody can be on', () => {
+    assert.match(cellLabel(incident, state, at(4, 1)), /, Jo$/);
+    assert.doesNotMatch(cellLabel(incident, state, at(1, 1)), /taken/);
   });
 });
 

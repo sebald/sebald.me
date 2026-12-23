@@ -128,7 +128,7 @@ test.describe('maybe', () => {
 
   test('whoever is picked next is certain again', async ({ page }) => {
     await onBoard(page, HARD);
-    for (const other of ['Lena', 'Empty']) {
+    for (const other of ['Lena', 'X']) {
       await press(page, castMember(page, 'Kim'));
       await press(page, castMember(page, 'Kim'));
       await isMaybe(page, 'Kim');

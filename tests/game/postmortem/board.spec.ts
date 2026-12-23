@@ -728,7 +728,7 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placed));
-    const x = castMember(page, 'Empty');
+    const x = castMember(page, 'X');
     const jo = castMember(page, 'Jo');
     await press(page, jo);
     await press(page, x);
@@ -738,12 +738,12 @@ test.describe('the board', () => {
     for (const position of [FLOOR, SOFA]) {
       await press(page, cell(page, incident, position));
       await expect(cell(page, incident, position)).toHaveAccessibleName(
-        /, marked empty$/,
+        /, X(, |$)/,
       );
     }
     await press(page, cell(page, incident, FLOOR));
     await expect(cell(page, incident, FLOOR)).not.toHaveAccessibleName(
-      /marked empty/,
+      /, X(, |$)/,
     );
 
     await press(page, cell(page, incident, IT_CELL));
@@ -795,7 +795,7 @@ test.describe('the board', () => {
       else await page.mouse.move(0, 0);
     };
 
-    for (const picked of ['Uwe', 'Empty']) {
+    for (const picked of ['Uwe', 'X']) {
       await press(page, castMember(page, picked));
       await atRest(page);
       // The cursor goes along with the mouse: its tape is there before and after
@@ -831,23 +831,23 @@ test.describe('the board', () => {
         .toBe(true);
     };
 
-    await press(page, castMember(page, 'Empty'));
+    await press(page, castMember(page, 'X'));
     await press(page, target);
-    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await expect(target).toHaveAccessibleName(/, X(, |$)/);
     await expect(target).toBeFocused();
     await tapeComesWithAKey();
 
     await press(page, castMember(page, 'Uwe'));
     await longPress(page, target);
-    await expect(target).not.toHaveAccessibleName(/marked empty/);
+    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
     await longPress(page, target);
-    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await expect(target).toHaveAccessibleName(/, X(, |$)/);
     await tapeComesWithAKey();
 
     // Made with the keys, an X leaves the tape where it is
     await page.keyboard.press('x');
     await page.keyboard.press('x');
-    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await expect(target).toHaveAccessibleName(/, X(, |$)/);
     await atRest(page);
     const byKeys = await target.screenshot();
     await page.keyboard.press('Shift');
@@ -917,12 +917,55 @@ test.describe('the board', () => {
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
   });
 
+  test('a screen reader hears what each move changed, and who is next', async ({
+    page,
+  }) => {
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    );
+    const parsed = parseIncident(inc001);
+    if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+    const of = parsed.incident;
+    const [first, second] = of.cast;
+    const spot = of.solution.get(first!.id)!;
+    const heard = (text: string | RegExp) =>
+      expect(
+        page.locator('[aria-live]').filter({ hasText: text }).first(),
+      ).toBeAttached();
+    const place = `${of.board.rowNames[spot[0] - 1]}, ${of.board.columnNames[spot[1] - 1]}`;
+
+    await press(page, cell(page, of, spot));
+    await heard(
+      new RegExp(`^${place}, .*${first!.name}\\. ${second!.name} is next\\.$`),
+    );
+    await press(page, action(page, 'Undo'));
+    await heard(`Undone. ${first!.name} is not placed.`);
+    await press(page, action(page, 'Redo'));
+    await heard(`Redone. ${first!.name} is back: ${place}`);
+
+    // The same row, on floor somebody could stand on
+    const beside = of.board.cells
+      .flat()
+      .find(
+        ({ position: [row, column], furniture }) =>
+          row === spot[0] && column !== spot[1] && furniture === null,
+      )!.position;
+    await expect(cell(page, of, beside)).toHaveAccessibleName(/, row taken$/);
+    await press(page, castMember(page, 'X'));
+    await press(page, cell(page, of, beside));
+    await heard(/^X: /);
+    await expect(cell(page, of, beside)).toHaveAccessibleName(
+      /, X, row taken$/,
+    );
+    await press(page, cell(page, of, beside));
+    await heard(/^No X: /);
+  });
+
   test('takes an X by a long press', async ({ page }) => {
     await onBoard(page, saveWith(placed));
     await longPress(page, cell(page, incident, FLOOR));
-    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(
-      /, marked empty$/,
-    );
+    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(/, X(, |$)/);
     expect((await boardIn(page))?.crossed).toEqual([FLOOR]);
   });
 
@@ -1164,17 +1207,13 @@ test.describe('the board', () => {
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('x');
-    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(
-      /, marked empty$/,
-    );
+    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(/, X(, |$)/);
     await page.keyboard.press('u');
     await expect(cell(page, incident, FLOOR)).not.toHaveAccessibleName(
-      /, marked empty$/,
+      /, X(, |$)/,
     );
     await page.keyboard.press('ControlOrMeta+Shift+z');
-    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(
-      /, marked empty$/,
-    );
+    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(/, X(, |$)/);
 
     await page.keyboard.press('s');
     const all = page.getByRole('dialog', { name: 'Statements' });
