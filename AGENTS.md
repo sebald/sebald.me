@@ -63,6 +63,14 @@ Vercel builds `main` and a preview of every other branch except `blip-harness` a
 - The Docker image tag in `.github/workflows/visual.yml` and `visual-update.yml` must match the `@playwright/test` version (Renovate groups them); a Playwright bump may need `pnpm vrt:update`
 - On CI failure, download the `playwright-report` artifact and open `index.html` for the diff viewer
 
+## Decision desk
+
+Questions and news for the user about the lab's games and Blip UI go on one page, the [Decision desk](https://claude.ai/artifact/Lb3Lq1MgpadLVQRKAT37Tv) (a Claude artifact private to the user, read and written with the `claude-artifacts` MCP tools). It also shows the pull requests waiting to be merged.
+
+- Read its document `meta/guide` first: how to write an entry, record an answer and keep the merge queue up to date
+- The user answers in chat with the entry's number and option (`7 A`), in any session. In chat, name only the number and one line about it
+- An entry is a record, not permission: before a step that needs the user's yes, check the user's own message
+
 ## Architecture
 
 ### Content System
