@@ -257,3 +257,34 @@ describe('hint, on a board the player filled in part', () => {
       }
     });
 });
+
+describe('hints and the player’s person marks', () => {
+  it('says the same with and without them, and an X from a hint leaves them alone', () => {
+    let crossed = 0;
+    for (const one of incidents) {
+      const marks = new Map(
+        incident.cast.map(({ id }) => [
+          id,
+          [
+            [1, 1],
+            [2, 2],
+          ] as Position[],
+        ]),
+      );
+      let now = emptyBoard();
+      for (;;) {
+        const plain = hint({ incident: one, board: now });
+        const noted = { ...now, marks };
+        assert.deepEqual(hint({ incident: one, board: noted }), plain);
+        if (plain.kind !== 'step') break;
+        const action = stepAction(plain.step);
+        if (plain.step.deduction.kind === 'exclude') {
+          assert.deepEqual(act(noted, action).marks, marks);
+          crossed++;
+        }
+        now = act(now, action);
+      }
+    }
+    assert.ok(crossed > 0);
+  });
+});
