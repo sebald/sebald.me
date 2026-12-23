@@ -90,7 +90,8 @@ notify('Jo is already in this row.', {
   stage's edge like news, in the refusal's colours.
 
 It comes only from a press, never while the player looks around (a hover, the
-cursor moving). Mark the refused cell too, for as long as the label is there.
+cursor moving). Mark the refused cell too, for as long as the label is there:
+`useNotificationShown()` says whether a message is showing.
 The label lies under a `Dialog`, so it is for a board on the `Screen`. In a
 menu, a row says why itself (`refusal` on a `PickerItem`).
 
@@ -101,7 +102,8 @@ menu, a row says why itself (`refusal` on a `PickerItem`).
 ## Moving on
 
 A message stays until the player moves on: their next key press (not a
-modifier alone) or tap, on the layer the notification is on, so a key in a
+modifier alone) or tap, one the focused part uses itself too (an arrow on a
+`Grid`), on the layer the notification is on, so a key in a
 `Dialog` over the screen leaves it. It is the kit's `useAnyKey`, so a tap
 counts on its click, and the press that brought the message does not take it
 away. A new `notify` replaces what is there, so the latest buy is the news.
