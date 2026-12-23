@@ -26,7 +26,7 @@
   },
   "sortPackageJson": false,
   "sortTailwindcss": {
-    "stylesheet": "./src/css/styles.css"
+    "stylesheet": "./src/app/(page)/lab/pushback/pushback.css"
   },
   "ignorePatterns": [
     "**/node_modules/**",
