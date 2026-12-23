@@ -1,12 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Pixels, usePixels } from '../../providers/pixels';
 import { Button } from '../button/button';
+import { Controls } from '../controls/controls';
+import { IconButton } from '../icon-button/icon-button';
 import { Actions, Content, Title } from '../parts/parts';
+import { Screen } from '../screen/screen';
+import { Stage as GameStage } from '../stage/stage';
 import { Text } from '../text/text';
 import { Legend } from '../window/window';
-import { Dialog } from './dialog';
+import { Dialog, type DialogProps } from './dialog';
 import { Options } from './examples/options';
 
 const Stage = ({ children }: { children: ReactNode }) => {
@@ -102,4 +106,46 @@ export const Overview: Story = {
       </Stage>
     </>
   ),
+};
+
+const Presses = ({ role }: Pick<DialogProps, 'role'>) => {
+  const [open, setOpen] = useState(false);
+  const [count, setCount] = useState(0);
+  return (
+    <GameStage label="Stage" tallWhenSmall>
+      <Screen variant="centered">
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Text>{`Pressed ${count}`}</Text>
+      </Screen>
+      <Controls>
+        <IconButton
+          slot="leave"
+          icon="back"
+          label="Under"
+          aria-label="Under"
+          onClick={() => setCount(n => n + 1)}
+        />
+      </Controls>
+      <Dialog role={role} open={open} onOpenChange={setOpen}>
+        <Title>Asked</Title>
+        <Actions>
+          <Button onClick={() => setOpen(false)}>Answer</Button>
+        </Actions>
+      </Dialog>
+    </GameStage>
+  );
+};
+
+/** Over a button of the bar, in a small window: `dialog.spec.ts` presses it */
+export const Small: Story = {
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true }, layout: 'fullscreen' },
+  render: () => <Presses />,
+};
+
+export const SmallAlert: Story = {
+  ...Small,
+  // Read from the source: a spread does not carry them
+  tags: ['no-vrt'],
+  render: () => <Presses role="alertdialog" />,
 };
