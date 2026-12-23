@@ -179,11 +179,18 @@ test.describe('a dialog with tabs, by touch', () => {
     await page.getByRole('tab', { name: 'Furniture' }).tap();
     const box = (await page.getByText(/^Desk/).boundingBox())!;
     const client = await page.context().newCDPSession(page);
-    await client.send('Input.synthesizeScrollGesture', {
-      x: box.x + box.width / 2,
-      y: box.y,
-      yDistance: -80,
-      gestureSourceType: 'touch',
+    // A finger, move by move: Chrome's own scroll gesture
+    // (`Input.synthesizeScrollGesture`) moves nothing on CI's Linux
+    const touch = (type: 'touchStart' | 'touchMove', by: number) =>
+      client.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: [{ x: box.x + box.width / 2, y: box.y - by }],
+      });
+    await touch('touchStart', 0);
+    for (let by = 8; by <= 80; by += 8) await touch('touchMove', by);
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
     });
     await expect.poll(() => top(page)).toBeGreaterThan(0);
   });
