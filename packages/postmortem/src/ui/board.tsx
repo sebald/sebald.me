@@ -1285,15 +1285,20 @@ const Play = ({
             : [
                 ['move', '(arrows)'],
                 [enter, '(Enter)'],
-                ['person', '(1–9)'],
                 ...forX,
                 // No room for both; Options shows the names too
                 canMaybe
                   ? [maybe ? 'place' : 'maybe', '(N)']
                   : ['names', '(L)'],
+                // Last: a narrow column has no room for it, and the numbers stand under the faces
+                ['person', '(1–9)'],
               ]
       }
-      className="tall:text-right tall:whitespace-nowrap"
+      className={cn(
+        'tall:text-right tall:whitespace-nowrap',
+        // One line: an entry that does not fit is left out whole
+        'not-tall:max-h-lh not-tall:overflow-hidden not-tall:*:inline-block not-tall:*:whitespace-pre',
+      )}
       touch={
         ending
           ? 'Tap who it was'
