@@ -31,10 +31,10 @@ cast, without a browser.
 | `air-pose`    | a drawing made for the air is shown on the floor                             |
 | `height-jump` | the body leaps up or down between two pictures                               |
 | `unbalanced`  | someone stands still with the body far beside the only foot                  |
-| `jerky` | the body jumps, or halts for a moment, in the middle of a movement |
-| `sliding` | someone glides 24 px or more over the floor in one drawing, without a hop |
-| `flash` | a pose is shown for only one or two pictures |
-| `stiff` | someone does not move at all for a second and a half, not even a breath |
+| `jerky`       | the body jumps, or halts for a moment, in the middle of a movement           |
+| `sliding`     | someone glides 24 px or more over the floor in one drawing, without a hop    |
+| `flash`       | a pose is shown for only one or two pictures                                 |
+| `stiff`       | someone does not move at all for a second and a half, not even a breath      |
 
 The last four judge how a move flows. They only say where to look: a shove may
 slide, and a giant hand beside someone excuses their standing still. Who is hit
