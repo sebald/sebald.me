@@ -1,0 +1,31 @@
+{
+  "name": "bank.choice.678062",
+  "settle": true,
+  "task": "bank",
+  "label": "four-arm-5-6",
+  "run": "no-cli-review/bank-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli-review/bank-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "choice",
+      "text": "A choice between depositing and withdrawing and an amount (10 to start) are shown.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=bank&state=start"
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "The bank screen has an 'Action' row set to Deposit, which ←→ can change. It also has an 'Amount' row showing 10, and a 'Deposit' button below them."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "The panel shows the row 'Action  Deposit' and the row 'Amount  10', so the starting amount of 10 is there. But 'Withdraw' does not appear anywhere on the screen, so it is not shown as a choice between depositing and withdrawing; the '↔ change' hint does not say what the other options are."
+        }
+      ]
+    }
+  ]
+}

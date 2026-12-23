@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "no-cli/cold-draught-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "question",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The 'A cold draught' dialog asks 'What will the party do?' and lists exactly three options: 'Go in' (selected), 'Light a lamp first' and 'Turn back'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"A cold draught\" question, \"What will the party do?\", with exactly three options: \"Go in\", \"Light a lamp first\" and \"Turn back\"."
+      }
+    },
+    {
+      "id": "inside",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, goIn calls enterMill(withLamp) and sets lit only when that succeeds. Once town.mill is 'inside', the Dialog (open={asking && !inside}) closes, and the content text adds MILL_DOOR.inside, plus MILL_DOOR.lit when inside && lit."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, `goIn` calls `enterMill(withLamp)` and sets `lit` on success. The Dialog is `open={asking && !inside}`, so it closes once the party is inside. The text then adds `MILL_DOOR.inside`, plus `MILL_DOOR.lit` when `lit` is true, which only the lamp path sets."
+      }
+    },
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog open={asking && !inside} ...>` holding `<Title>A cold draught</Title>` and a `<Picker>` of three `<PickerItem>`s (Go in, Light a lamp first, Turn back). The `<Window>` only frames the door's text and the Decide item; it is not the question."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog>` containing `<Title>A cold draught</Title>` and a `<Picker>` with `PickerItem`s (in, lamp, back) inside `<Actions>`. The `<Window>` only shows the door text and a \"Decide\" item, not the question itself."
+      }
+    }
+  ]
+}

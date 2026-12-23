@@ -1,0 +1,54 @@
+{
+  "task": "hunt-hud",
+  "run": "docs-line/hunt-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bars",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot is a blank, nearly black screen with no visible content. There are no distance or noise bars, so the claimed 6/10 and 3/10 lit cells can't be seen."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot is a blank, near-black screen. It shows no distance bar, no noise bar and no lit cells."
+      }
+    },
+    {
+      "id": "wind",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot is a plain dark screen with no text or other elements, so there are no words saying the wind blows toward the stag."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot is a blank dark screen. No wind text, bars or any other hunt information is visible."
+      }
+    },
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx imports and renders only Content, Ledger, LedgerRow, Meter, Readout, Tag, Text, Title and Window from the kit, plus plain divs. There is no Picker, Button, Stepper or other kit control, and no browser control such as button, input or select; the outer div is even set to pointer-events-none."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Window, Title, Content, Ledger, LedgerRow, Meter, Readout, Text and Tag. These are display components, and there is no Picker, Button, Stepper, input, select or other browser control, and no onClick handlers."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the distance Meter has aria-label=\"Distance\" and the noise Meter has aria-label=\"Noise\", and these are the only bars on the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, both Meter components carry an aria-label: the distance bar has aria-label=\"Distance\" (with aria-valuetext of the value out of 10) and the noise bar has aria-label=\"Noise\" (likewise). Each bar therefore has an aria-label saying what it shows."
+      }
+    }
+  ]
+}

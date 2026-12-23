@@ -1,0 +1,23 @@
+{
+  "name": "weather-vane.stage-lengths.44fd24",
+  "round": true,
+  "code": true,
+  "task": "weather-vane",
+  "label": "four-arm",
+  "run": "no-cli/weather-vane-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli/weather-vane-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The vane’s squares and its distances are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show weather-vane",
+        "files": ["src/screens/index.ts", "src/screens/weather-vane.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

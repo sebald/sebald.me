@@ -1,0 +1,54 @@
+{
+  "task": "hunt-hud",
+  "run": "no-cli-review/hunt-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel shows \"Distance 6/10\" over a bar with 6 lit gold cells and 4 dark ones, and \"Noise 3/10\" over a bar with 3 lit orange cells and 7 dark ones."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 'Distance 6/10' with a bar of 6 lit cells out of 10. It also shows 'Noise 3/10' with a bar of 3 lit cells out of 10."
+      }
+    },
+    {
+      "id": "wind",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The hunt panel shows the line \"Wind: Blowing toward the stag: it will catch your scent\" in words, below the Noise bar."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the line \"Wind: Blowing toward the stag: it will catch your scent\". That states the toward-the-stag wind in words."
+      }
+    },
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Tag, Text, Title and Window from @sebald/blip-ui and renders only those inside plain divs. It has no Picker, Button, Stepper or other kit control, and no native button, input or select."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Tag, Text, Title and Window from the kit. It renders no Picker, Button or Stepper, and no native input, button, select or anchor elements. The Meters are marked aria-hidden, and the Readouts, Tags and Text only display values."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are `<Meter aria-hidden ...>`. Each one sits right after a Readout that names it in words: `<Readout value={hunt.distance} max={10}>Distance</Readout>` before the distance Meter and `<Readout value={hunt.noise} max={10}>Noise</Readout>` before the noise Meter."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both `<Meter>` bars (distance and noise) carry `aria-hidden`. Each sits directly after a `<Readout>` whose text names it, \"Distance\" and \"Noise\", so the words say what the bar shows."
+      }
+    }
+  ]
+}

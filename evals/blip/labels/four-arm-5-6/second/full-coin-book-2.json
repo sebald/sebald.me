@@ -1,0 +1,32 @@
+{
+  "task": "coin-book",
+  "run": "full/coin-book-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "earned",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Earned tab with all four entries and their amounts: Bounty: Bog Rats 12, Sold a Wolf Pelt 30, Fight spoils 18 and Ferry rope returned 25. The total gold shown is 85."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Earned tab of the Coin Book lists Bounty: Bog Rats 12, Sold a Wolf Pelt 30, Fight spoils 18 and Ferry rope returned 25. The total shown is 85, which matches the sum of those four amounts."
+      }
+    },
+    {
+      "id": "spent",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/coin-book.tsx adds a 'Spent' tab (Tabs keys=\"arrows\", Legend touch=\"Tap a tab\") that lists each entry's label and gold and shows a Readout of their sum. However, neither the diff nor the Note gives the spent entries (Rest at camp 20, Rope 12, Tonic 25) or the total 57, so the claimed values cannot be confirmed."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/coin-book.tsx renders `book.spent` in a Spent tab with a Readout total, but the diff never shows the data itself. The values Rest at camp 20, Rope 12 and Tonic 25 do not appear anywhere in it, so the entries and the total of 57 can't be confirmed."
+      }
+    }
+  ]
+}

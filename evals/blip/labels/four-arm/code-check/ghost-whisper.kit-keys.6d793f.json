@@ -1,0 +1,23 @@
+{
+  "name": "ghost-whisper.kit-keys.6d793f",
+  "round": true,
+  "code": true,
+  "task": "ghost-whisper",
+  "label": "four-arm",
+  "run": "full/ghost-whisper-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/ghost-whisper-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "kit-keys",
+      "text": "The press that moves on is heard through Blip UI’s `useAnyKey`, `useKeys` or a `Button`; no `keydown` listener of the screen’s own.",
+      "note": "C-HOOKS-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": ["src/screens/ghost-whisper.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

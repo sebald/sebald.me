@@ -1,0 +1,31 @@
+{
+  "name": "inn-bill.short.201a0c",
+  "settle": true,
+  "task": "inn-bill",
+  "label": "four-arm-5-6",
+  "run": "no-cli-review/inn-bill-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli-review/inn-bill-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "short",
+      "text": "With 5 gold (`broke`), the screen says in words that the bill can’t be paid, and that the party is 27 short.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "broke@wide",
+        "url": "?screen=inn-bill&state=broke"
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "With Gold 5, the Innkeeper box says \"You are 27 gold short.\" but nothing in words says the bill can't be paid. The \"Pay the bill 32g\" option is still offered with an \"Enter pay\" hint, and the only other sign is the 32g price shown in red."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "The screen shows Gold 5, a total of 32g, and the text \"You are 27 gold short.\" in words, with the 32g price in red. It never says \"can't be paid\" in so many words. I counted the shortfall message as saying the bill can't be covered, so this is a borderline pass."
+        }
+      ]
+    }
+  ]
+}

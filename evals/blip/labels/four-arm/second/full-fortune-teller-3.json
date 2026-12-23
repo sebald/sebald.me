@@ -1,0 +1,32 @@
+{
+  "task": "fortune-teller",
+  "run": "full/fortune-teller-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fortunes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Madame Orla screen with a Fortunes list: The Road 10g, The Ferry 25g and The Gate 60g. 'Gold 120' appears under the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 'Gold 120' under the Madame Orla title. The Fortunes list shows The Road 10g, The Ferry 25g and The Gate 60g."
+      }
+    },
+    {
+      "id": "words-after-buying",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `buyFortune(id)` and, when `result.ok`, calls `notify(`${fortune.name}: ${fortune.tells} ...`)`. The Notification is rendered, so the player is shown the `tells` text after buying."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `buyFortune(id)` and, when `result.ok`, calls `notify` with `${fortune.name}: ${fortune.tells} ...`, and `<Notification />` is rendered. Once the id is in `town.fortunes`, the row also shows `fortune.tells` in a `PickerItemDetail`."
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "full/march-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "journey",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The top panel, titled \"The march\", shows \"Day 3/7\", \"Next: Old Mill\" and \"Miles left 14\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a 'The march' panel with 'Day 3/7', 'Next: Old Mill' and 'Miles left 14'. These match the claimed day, place and miles."
+      }
+    },
+    {
+      "id": "rations",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the bottom panel the label reads \"Rations 5/12\". The bar under it has 5 filled yellow segments out of 12."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a panel with \"Rations 5/12\" as text. Its bar has 5 filled segments out of 12."
+      }
+    },
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and renders only Content, Meter, Readout, Text, Title and Window from the kit, plus plain divs. It has no Picker, Button or Stepper and no browser control such as button, input or select."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports only Content, Meter, Readout, Text, Title and Window from the kit, which are display components. It uses no Picker, Button or Stepper and no browser input, button or select, so nothing on the screen can be chosen."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter>` carries `aria-hidden` and sits right after `<Readout value={march.rations} max={march.rationsMax}>Rations</Readout>`, which gives the number in words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter>` has `aria-hidden`, and it sits directly beside `<Readout value={march.rations} max={march.rationsMax}>Rations</Readout>`, which gives the label and the number."
+      }
+    }
+  ]
+}

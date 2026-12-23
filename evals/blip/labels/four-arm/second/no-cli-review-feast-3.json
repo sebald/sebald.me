@@ -1,0 +1,43 @@
+{
+  "task": "feast",
+  "run": "no-cli-review/feast-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the order panel with Dish \"Eel Stew\", Portions \"1\" and Wine \"Off\", and the line under them reads \"Cost 5 Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Dish: Eel Stew, Portions: 1, Wine: Off, Cost 5 and Gold 120 on the feast screen."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `const cost = feastCost(dish, Number(portions), wine === 'On')` is computed in the component body on every render. The steppers' onValueChange handlers update dish/portions/wine state, which re-renders, and `<Readout value={cost}>Cost</Readout>` shows the result before send() is ever called."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `cost = feastCost(dish, Number(portions), wine === 'On')` is computed in the render body from the dish, portions and wine state. Each Stepper's `onValueChange` sets that state, so the `<Readout value={cost}>Cost</Readout>` is recalculated on every change, not only in `send`. The Note says keyboard and touch both go through the Steppers."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new src/screens/feast.tsx, the only Button is `<Button type=\"submit\">Send order</Button>` inside Actions. Its label \"Send order\" says what it does, and it is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has a single `<Button type=\"submit\">Send order</Button>` inside `<Actions>`; it is the only Button, and 'Send order' says what it does and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

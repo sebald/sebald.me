@@ -1,0 +1,54 @@
+{
+  "task": "stable",
+  "run": "no-cli/stable-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "mounts",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Mule 15g (\"The pack, and no more.\"), Pony 40g (\"The pack and one tired rider.\") and Warhorse 150g (\"Wren, in full armour.\"), and shows \"Gold 120\" under the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Mule 15g, Pony 40g and Warhorse 150g. Each has a description of what it carries: 'The pack, and no more.', 'The pack and one tired rider.' and 'Wren, in full armour.' The header shows 'Gold 120'."
+      }
+    },
+    {
+      "id": "others-held",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, when an animal is hired every other PickerItem gets `refusal={... hired ? `Return the ${hired.name} first.` ...}`, so with the Pony hired the Mule and the Warhorse are refused with \"Return the Pony first.\" The hired Pony itself gets \"The Pony is hired already.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, each mount that is not the hired one gets `refusal` set to `Return the ${hired.name} first.` whenever `hired` is set (`isHired ? ... : hired ? ...`). So with the Pony hired, the Mule and Warhorse are refused. The hired animal itself gets a separate 'hired already' refusal."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the hired row renders `{isHired && <Tag>Hired</Tag>}` inside its PickerItem, a Tag with no className or style; the screen adds no tick or span of its own to mark the hired row."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, the row of the hired mount (`isHired`, which includes the Pony when hired) renders `{isHired && <Tag>Hired</Tag>}` inside the `PickerItem`. That `Tag` has no `className` or `style`, and the row has no custom tick or span marking it."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows 'Gold 5' and lists all three animals: Mule 15g, Pony 40g and Warhorse 150g. Each one has its own line saying 'Not enough gold' (10g, 35g and 145g short)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gold 5 with Mule (15g), Pony (40g) and Warhorse (150g) all listed. Each has a line in words: \"Not enough gold: 10g short.\", \"35g short.\" and \"145g short.\""
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "lost-and-found",
+  "run": "no-cli-review/lost-and-found-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bfe1ec2a7db48792",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "things",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen lists Rope 1, Leather Cap 1 and Herb 2, but only one note is visible: \"Frayed at one end.\" for the selected Rope. The Leather Cap and Herb notes do not appear on screen."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen lists Rope (1), Leather Cap (1) and Herb (2), but only the selected Rope's note, 'Frayed at one end.', is shown. The notes for Leather Cap and Herb aren't visible, so the screenshot doesn't show each item listed with its note."
+      }
+    },
+    {
+      "id": "leaves-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `waiting` is `LOST_AND_FOUND.filter(l => town.unclaimed.includes(l.id))`, so a claimed id drops out of `town.unclaimed` and leaves the list. Because the rows come from filtering LOST_AND_FOUND, the remaining rows keep their original order when `waiting.map` renders the PickerItems."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `waiting` is `LOST_AND_FOUND.filter(l => town.unclaimed.includes(l.id))`. A claimed id drops out of `town.unclaimed`, so its row leaves the list. The filter keeps the original `LOST_AND_FOUND` order for the remaining rows."
+      }
+    }
+  ]
+}

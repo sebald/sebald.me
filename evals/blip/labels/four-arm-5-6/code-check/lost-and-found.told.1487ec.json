@@ -1,0 +1,23 @@
+{
+  "name": "lost-and-found.told.1487ec",
+  "round": true,
+  "code": true,
+  "task": "lost-and-found",
+  "label": "four-arm-5-6",
+  "run": "no-cli-review/lost-and-found-1",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli-review/lost-and-found-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "told",
+      "text": "What was claimed is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show lost-and-found",
+        "files": ["src/screens/index.ts", "src/screens/lost-and-found.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

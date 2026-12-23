@@ -1,0 +1,43 @@
+{
+  "task": "pawn-sword",
+  "run": "no-cli-review/pawn-sword-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "offer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a panel titled \"Wren's father's sword\" with the option \"Pawn the sword 200g\", which is Gus's offer of 200. Below the \"GUS S PAWNSHOP\" title it shows \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Wren’s father’s sword\" in the panel. The option reads \"Pawn the sword 200g\", so the offer is 200. The header shows \"Gold 120\"."
+      }
+    },
+    {
+      "id": "gone",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, the panel under the 'Wren's father's sword' heading reads 'The sword is pawned. You have nothing left to pawn.' So the screen says in words that the sword is gone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Gus's Pawnshop screen with the text \"The sword is pawned. You have nothing left to pawn.\" under \"Wren's father's sword\". That says in words that the sword is gone."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx, the Confirm body reads \"Gus pays {HEIRLOOM.offer} gold. Wren will never see his father’s sword again.\" It names the sword being given up and the gold received. The amount comes from HEIRLOOM.offer, not a hardcoded 200, so the diff itself does not show the number 200."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm is titled \"Pawn the sword?\" and its body reads \"Gus pays {HEIRLOOM.offer} gold. Wren will never see his father’s sword again.\" That names the sword and the gold received in the question's own text. The diff never shows the value of HEIRLOOM.offer, so I took 200 from the claim."
+      }
+    }
+  ]
+}

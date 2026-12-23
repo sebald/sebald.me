@@ -1,0 +1,43 @@
+{
+  "task": "ferry-bell",
+  "run": "no-cli-review/ferry-bell-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bell",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a yellow bell built from hard-edged rectangular blocks, hanging from a grey bar. The text \"Rung 12 times\" appears to its right."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a bell built from hard-edged yellow blocks, hung from a grey beam. The text \"Rung 12 times\" is beside it."
+      }
+    },
+    {
+      "id": "unrung",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Ferry Bell screen shows the bell hanging still, with the text \"Rung 0 times\" next to it, so the ring count reads 0."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Ferry Bell screen shows the blocky bell with the text \"Rung 0 times\" beside it. The count is 0, which matches a bell that has never been rung."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx adds `<ActionBar aria-label=\"Bell\"><ActionBarButton icon=\"soundOn\" label=\"Ring\" keys=\"B\" onClick={ring} /></ActionBar>` as the touch way to ring. `Controls` holds only the Back `IconButton`, and the bell drawing's divs are `aria-hidden` with no click handler."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx wraps an `ActionBarButton` with `label=\"Ring\"` and `keys=\"B\"` inside an `<ActionBar aria-label=\"Bell\">`. The `Controls` holds only a single `IconButton` for Back, and there is no hand-made button or tap handler on the drawing."
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "stable",
+  "run": "full/stable-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "mounts",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows Gold 120 and lists Mule 15g, Pony 40g and Warhorse 150g. What an animal carries appears only in a side panel for the selected Mule (\"The pack, and no more.\"), and nothing on screen says what the Pony or Warhorse carries."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen shows Mule 15g, Pony 40g and Warhorse 150g, with Gold 120. The list has no column for what each animal carries. The side box beside it reads 'The pack, and no more.' and that is only for the selected Mule, so Pony and Warhorse show no carry information."
+      }
+    },
+    {
+      "id": "others-held",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, when an animal is hired every other PickerItem gets `refusal` set to `The ${hired.name} is hired: give it back first.`, so with the Pony hired the Mule and the Warhorse are refused. The `hire` handler also reports 'Only one animal at a time.' when `hireMount` refuses for a reason other than gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, when `hired` is set, every non-hired PickerItem gets `refusal` = `The ${hired.name} is hired: give it back first.`, so with the Pony hired the Mule and Warhorse are refused. Even if a select got through, `hire` calls the game's `hireMount`, and its non-ok result falls through to the 'Only one animal at a time.' notice. The animal names are not in the diff, but the logic applies to every animal other than the hired one."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx the hired row is marked only by the label text `${animal.name} (hired)` and the `note` prop text 'Hired. Select to give it back.'. No `Tag`, `PickerItemValue` or `PickerItemDetail` marks it: the only `PickerItemValue` shows the fee, and `Tag`/`PickerItemDetail` are not imported."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx the hired Pony row is marked by changing the label text to `${animal.name} (hired)` in the PickerItem children, plus text in the `note` prop. The only PickerItemValue shows `{animal.fee}g` with variant 'short' or undefined, not a hired marker, and there is no Tag or PickerItemDetail marking hired."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5 all three animals (Mule 15g, Pony 40g, Warhorse 150g) are listed with red fees, but only the selected Mule says in words that the party can't pay (\"10g short.\" in the side panel). Pony and Warhorse show no such text, only a red fee colour."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen shows Gold 5 and all three animals (Mule 15g, Pony 40g, Warhorse 150g). Only the highlighted Mule has a detail note in words, \"10g short\". Pony and Warhorse have no words saying the party can't pay. Their fees are only coloured red."
+      }
+    }
+  ]
+}

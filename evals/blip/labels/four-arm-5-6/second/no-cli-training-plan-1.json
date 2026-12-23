@@ -1,0 +1,43 @@
+{
+  "task": "training-plan",
+  "run": "no-cli/training-plan-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows Wren selected and Gold 120, and the subtitle reads \"10 gold a day at the ford.\" No focus (Strength), no day count (1) and no booking cost are shown, only the party list."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen shows the Party list with Gold 120 and the members Wren, Oda and Pim. The subtitle says 10 gold a day. It shows no focus (Strength), no day count (1) and no booking total of 10, so the claim isn't met."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `days` is state that the Days Stepper updates on every change (`onValueChange={value => setDays(Number(value))}`). `const cost = days * TRAINING.dayCost` is computed on each render, and `<Readout value={cost}>Cost</Readout>` shows it in the form, so the cost is not only worked out when the booking is sent."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, the Days Stepper is controlled (`value={String(days)}`, `onValueChange={value => setDays(Number(value))}`). `const cost = days * TRAINING.dayCost` is computed on every render, and `<Readout value={cost}>Cost</Readout>` shows it. So the shown cost is recalculated each time the days change, not only when the booking is sent."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the form's Actions hold one main `<Button type=\"submit\">Book</Button>`, which names the action rather than saying OK, Submit or Confirm. The only other button is `<Button variant=\"secondary\" onClick={close}>Back</Button>`, which is secondary."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the form has one primary `<Button type=\"submit\">Book</Button>`, and the other button is `variant=\"secondary\"` labelled \"Back\". \"Book\" names the action, and it is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

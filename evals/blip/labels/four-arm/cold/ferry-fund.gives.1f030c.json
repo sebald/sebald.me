@@ -1,0 +1,21 @@
+{
+  "name": "ferry-fund.gives.1f030c",
+  "round": true,
+  "task": "ferry-fund",
+  "label": "four-arm",
+  "run": "no-cli-review/ferry-fund-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/ferry-fund-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "gives",
+      "text": "The three gifts (10, 25, 50 gold) are listed.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=ferry-fund&state=start"
+      },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "camp-roles",
+  "run": "docs-line/camp-roles-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7a31a4e5f319a11d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Party panel lists three members: Wren with \"No job\", Oda with \"Cook\" and Pim with \"No job\". A Back option sits below them."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Party list on the Jobs screen shows three members. Wren is \"No job\", Oda is \"Cook\" and Pim is \"No job\"."
+      }
+    },
+    {
+      "id": "jobs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new src/screens/camp-roles.tsx, selecting a party member's PickerItem runs setChoosing(m.id), which opens a PickerWindow. That window maps over every role in ROLES and shows role.name, a PickerItemValue with the holder's name (nameOf(holder) ?? 'Free') and a PickerItemDetail with role.does; the names Cook, Lookout and Mender come from ROLES, which is not in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/camp-roles.tsx maps over `ROLES` and shows each job's `name`, `does` and holder (or 'Free'), but the diff never shows what `ROLES` contains. The names Cook, Lookout and Mender, and that there are exactly three, appear nowhere in the evidence."
+      }
+    },
+    {
+      "id": "job-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx each party row renders `<PickerItemValue>{jobOf(m.id)?.name ?? 'No job'}</PickerItemValue>`. A member with a job shows the role's name, and a member without one shows 'No job' instead of a blank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx each party row renders `<PickerItemValue>{jobOf(m.id)?.name ?? 'No job'}</PickerItemValue>`. A member with a job shows the role's name in words, and a member with none shows 'No job', so the value is never blank."
+      }
+    }
+  ]
+}

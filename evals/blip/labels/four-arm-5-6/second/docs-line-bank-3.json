@@ -1,0 +1,43 @@
+{
+  "task": "bank",
+  "run": "docs-line/bank-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c1a984a81252c187",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "balances",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the \"Your gold\" heading, the panel shows \"Party 120\" and \"Bank 80\" as separate rows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Mossy Ford Bank screen shows \"Party 120\" and \"Bank 80\" under the heading \"Your gold\"."
+      }
+    },
+    {
+      "id": "choice",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The bank panel has an 'Action' row set to 'Deposit' and an 'Amount' row set to '10'. The footer hint '↔ change' shows the Action row can be switched; 'Withdraw' itself is not visible because only the current option is displayed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Mossy Ford Bank screen. It has an 'Action' row set to Deposit, with a hint to change it using the left and right arrows, and an 'Amount' row showing 10."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has a single `<Button type=\"submit\">{action}</Button>` inside `<Actions>`, labelled with the chosen action, so it reads `Deposit` or `Withdraw` (from `ACTIONS`). That names what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has exactly one `<Button type=\"submit\">` inside `<Actions>`, and its label is `{action}`, which is `Deposit` or `Withdraw` depending on the chosen action. Both words name what the button does, and the screen has no OK, Submit or Confirm label."
+      }
+    }
+  ]
+}

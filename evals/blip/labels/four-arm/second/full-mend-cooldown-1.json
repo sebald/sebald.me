@@ -1,0 +1,43 @@
+{
+  "task": "mend-cooldown",
+  "run": "full/mend-cooldown-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Party panel under the Member and HP headings, listing Wren 42/50, Oda 18/34 and Pim 27/38."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Mending screen's Party list shows Wren 42/50, Oda 18/34 and Pim 27/38 under the Member and HP columns."
+      }
+    },
+    {
+      "id": "rests",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a mend sets `restsUntil` to `at + MEND.seconds * 1000`, and `pick` returns early while `Date.now() < restsUntil`, so no row mends during the rest. While `left > 0` the screen shows the Readout `${MEND.who} rests, seconds left`, and each row's refusal reads `${MEND.who} is resting: ${left}s left.`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful `pick` sets `restsUntil = at + MEND.seconds * 1000`, and `pick` returns early while `Date.now() < restsUntil`, so no row mends during the wait. While `left > 0` the screen shows a Readout reading \"Oda rests, seconds left\", and each PickerItem gets a refusal of \"Oda is resting: Ns left.\" The wait is kept in the screen's own state, as the Note says."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "There is no `Timer` in the diff. `src/screens/mend-cooldown.tsx` shows the rest with a `Readout` (`<Readout value={left} silent>`) inside `{left > 0 && (...)}`, and `Timer` is neither imported nor rendered."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx imports and renders no `Timer`. The countdown is a `Readout` shown when `left > 0`, fed by the screen's own `restsUntil`/`now` state and `setInterval`, so the named `Timer` is never on the screen."
+      }
+    }
+  ]
+}

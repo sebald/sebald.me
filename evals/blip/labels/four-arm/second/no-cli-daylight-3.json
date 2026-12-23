@@ -1,0 +1,43 @@
+{
+  "task": "daylight",
+  "run": "no-cli/daylight-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "hour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Hour 15\" with a bar of 5 filled segments, and below it the text \"5 hours of daylight left, until 20:00.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Hour 15\" and the text \"5 hours of daylight left, until 20:00.\" The bar has 5 filled segments out of 12."
+      }
+    },
+    {
+      "id": "night",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With the sun down (Hour 20, daylight bar empty), the panel says \"It is night. The sun went down at 20:00.\" A side box also says \"It is night: the party cannot walk on.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows hour 20 with an empty bar. The panel says \"It is night. The sun went down at 20:00.\" A second box says \"It is night: the party cannot walk on.\""
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is `<Meter aria-label=\"Hours of daylight left\" ... />`, an aria-label naming what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx: the `<Meter>` has `aria-label=\"Hours of daylight left\"`, which says what the bar shows."
+      }
+    }
+  ]
+}

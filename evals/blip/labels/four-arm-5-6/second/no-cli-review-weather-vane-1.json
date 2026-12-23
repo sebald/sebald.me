@@ -1,0 +1,43 @@
+{
+  "task": "weather-vane",
+  "run": "no-cli-review/weather-vane-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "points",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a vane made of hard-edged square blocks. Its arrowhead is on the left, by the 'W' label, and its fletched tail is on the right, by the 'E' label, so it points west. The caption below says 'The wind blows from the west.'"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows a vane built from hard-edged beige squares. Its arrowhead tip is on the left, next to the W label. The caption reads \"The wind blows from the west.\""
+      }
+    },
+    {
+      "id": "east",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the vane drawn in blocky squares, with its arrowhead on the right, next to the 'E' label, and its notched tail on the left by 'W'. The caption reads 'The wind blows from the east.', so the vane points east when the wind is from the east."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot says \"The wind blows from the east.\" The vane has a tapered arrowhead on the right, ending in a point beside the \"E\" label. The left end is a blocky tail with no point, so the vane points east."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of 1x1 `<rect>` squares filled with flat `var(--bui-text-bright)`, drawn with shapeRendering=\"crispEdges\" and turned only by `rotate` in 90-degree steps. No rx/ry, filter/blur, gradient or clip-path appears anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is built from SVG `<rect>` elements with `shapeRendering=\"crispEdges\"`, a flat `fill=\"var(--bui-text-bright)\"`, and no `rx`/`ry`. The diff has no rounded class, blur or filter, gradient, or `clip-path`. The only transform is a `rotate` in multiples of 90 degrees."
+      }
+    }
+  ]
+}

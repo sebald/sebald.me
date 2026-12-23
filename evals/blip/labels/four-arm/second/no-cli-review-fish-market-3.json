@@ -1,0 +1,32 @@
+{
+  "task": "fish-market",
+  "run": "no-cli-review/fish-market-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fish",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Fish market panel in the screenshot shows \"Fish 7\", \"Price each 3\" and \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Fish market screen shows Fish 7, Price each 3 and Gold 120. These match the claim's 7 fish, price 3 and gold 120."
+      }
+    },
+    {
+      "id": "bounds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper only offers `values = Array.from({ length: fish }, (_, i) => String(i + 1))`, which is \"1\" through \"7\" for 7 fish. The chosen count is also clamped with `Math.min(Math.max(picked, 1), Math.max(fish, 1))`, so it can't go below 1 or above the fish the party has, whether set by Left/Right or by touch."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper's `values` run only from \"1\" to `String(fish)`, and `count = Math.min(Math.max(picked, 1), Math.max(fish, 1))` clamps whatever is picked, so the amount stays between 1 and the party's fish, including 7 when `village.fish` is 7. Keyboard and touch both go through the same `onValueChange`, so both are covered. The diff doesn't show that the `catch` state has 7 fish; I took that as the example scenario, since the clamp holds for any fish count."
+      }
+    }
+  ]
+}

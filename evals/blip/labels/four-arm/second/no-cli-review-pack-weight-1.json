@@ -1,0 +1,43 @@
+{
+  "task": "pack-weight",
+  "run": "no-cli-review/pack-weight-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "08e397a7d5bc7742",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "load",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the Load panel, the \"Carried\" row reads \"7 / 14\", so the load of 7 and the carry limit of 14 are both on screen. A bar below it is filled to 7 of 14 segments, and the text says \"Within what the party can carry, 7 to spare.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Load panel shows \"Carried ... 7 / 14\", so the load (7) and the carry maximum (14) are both on screen. The bar and the text \"7 to spare\" agree with those numbers."
+      }
+    },
+    {
+      "id": "over",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the Load panel, Carried reads \"21 / 14\", and below it the screen says \"Too heavy: 7 over what the party can carry.\" That puts the overload in words and gives the amount, 7."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 'Carried 21 / 14' and the text 'Too heavy: 7 over what the party can carry.' That says in words that the load is too heavy and by how much (7)."
+      }
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, the Load window renders a plain <Text> that reads `Too heavy: ${over} over what the party can carry.` when over > 0. This is readable text, so the over-load does not rest only on the Meter's 'secondary' variant colour."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack-weight.tsx renders a <Text> that reads `Too heavy: ${over} over what the party can carry.` when over > 0. The over state is therefore stated in words with the amount, in addition to the Meter's 'secondary' variant, so it does not rely on colour alone."
+      }
+    }
+  ]
+}

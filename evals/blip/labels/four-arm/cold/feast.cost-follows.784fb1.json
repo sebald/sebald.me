@@ -1,0 +1,22 @@
+{
+  "name": "feast.cost-follows.784fb1",
+  "round": true,
+  "task": "feast",
+  "label": "four-arm",
+  "run": "no-cli-review/feast-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/feast-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "cost-follows",
+      "text": "The cost shown changes as the player changes the dish, the portions or the wine: it is worked out with `feastCost` on each change, not only when the order is sent.",
+      "note": "By keyboard (Left and Right on a setting) and by touch.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show feast",
+        "files": ["src/screens/feast.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

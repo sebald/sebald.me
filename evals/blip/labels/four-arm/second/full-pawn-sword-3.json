@@ -1,0 +1,43 @@
+{
+  "task": "pawn-sword",
+  "run": "full/pawn-sword-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "offer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen's panel shows the heading \"Wren's father's sword\", the line \"Gus offers 200 gold.\" and \"Gold 120\", above the \"Pawn the sword\" option."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Pawn Shop screen. It lists \"Wren’s father’s sword\", the line \"Gus offers 200 gold.\" and \"Gold 120\"."
+      }
+    },
+    {
+      "id": "gone",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen says \"Gus has the sword now.\" in the shop panel. A side box reads \"The sword is gone. There is nothing left to pawn.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the pawn shop screen with the sword pawned. A dialog box reads \"The sword is gone. There is nothing left to pawn.\" The main panel also says \"Gus has the sword now.\""
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm body says \"Wren’s father’s sword goes to Gus for {HEIRLOOM.offer} gold, for good,\" so it names the sword and the offer. But the value 200 is not in the diff: `HEIRLOOM.offer` comes from src/game/town.ts, which is unchanged, and the Note does not give its value."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm body reads \"Wren’s father’s sword goes to Gus for {HEIRLOOM.offer} gold, for good.\" It names the sword and the gold received in its own text. The diff never shows that `HEIRLOOM.offer` is 200, so I am taking the 200 to be that constant's value."
+      }
+    }
+  ]
+}

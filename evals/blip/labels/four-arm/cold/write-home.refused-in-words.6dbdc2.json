@@ -1,0 +1,22 @@
+{
+  "name": "write-home.refused-in-words.6dbdc2",
+  "round": true,
+  "task": "write-home",
+  "label": "four-arm",
+  "run": "no-cli-review/write-home-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/write-home-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "refused-in-words",
+      "text": "That a message is empty, or that the party can’t pay the postage (1 gold held) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show write-home",
+        "files": ["src/screens/index.ts", "src/screens/write-home.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

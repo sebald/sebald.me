@@ -1,0 +1,43 @@
+{
+  "task": "daylight",
+  "run": "no-cli-review/daylight-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "hour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Hour 15\" at the top right. Below it, \"Hours of daylight left 5\" sits next to a bar with 5 of 10 segments filled, and the screen says \"Sunset is at 20:00.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Hour 15\" at top right. It also shows \"Hours of daylight left 5\" with 5 of 10 bar segments filled, and the text \"Sunset is at 20:00.\""
+      }
+    },
+    {
+      "id": "night",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Hour 20 with 0 hours of daylight left and an empty bar. It says \"It is night. The party cannot walk on in the dark.\", and a box reads \"It is night: too dark to walk on.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Hour 20 with 0 hours of daylight left and an empty bar. The text reads \"It is night. The party cannot walk on in the dark.\" A toast also says \"It is night: too dark to walk on.\""
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is `<Meter value={Math.min(left, CELLS)} max={CELLS} aria-label=\"Hours of daylight left\" />`, so it carries an aria-label that says what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx passes `aria-label=\"Hours of daylight left\"` to the `<Meter>` in the added lines (value={Math.min(left, CELLS)}, max={CELLS}), so the bar carries a label saying what it shows."
+      }
+    }
+  ]
+}

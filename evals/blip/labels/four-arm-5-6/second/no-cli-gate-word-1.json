@@ -1,0 +1,43 @@
+{
+  "task": "gate-word",
+  "run": "no-cli/gate-word-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Tam's question, “The word, or turn around.”, under the \"Tam's gate\" panel. Below it are \"Tries left 3/3\" and a \"Word\" text field with a 16-character counter."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Tam's line “The word, or turn around.”, a \"Word\" input field with a 16-character counter, and \"Tries left 3/3\"."
+      }
+    },
+    {
+      "id": "opens",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say()` passes the typed `word` unchanged to `speakWord`, which ignores capitals according to the Note. When `gate.open` is true, the Text line renders `{gate.open ? GATE.opens : ...}`, and on `result.ok` the screen also announces `GATE.opens`. The word `marigold` itself is not in the diff; the screen leaves checking it to `speakWord`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say` calls `speakWord(word)` with the raw typed text, so capitals and spaces are left to `speakWord`. On `result.ok` it announces `GATE.opens`. The window text renders `GATE.opens` whenever `gate.open` (from `useTown()`) is true, and the form is hidden once `done`."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the form has a single `<Button type=\"submit\">Say it</Button>` inside `<Actions>`, and its label names the action rather than OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one `Button` (`<Button type=\"submit\">Say it</Button>` inside `Actions`), and its word names the action of saying the word, not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

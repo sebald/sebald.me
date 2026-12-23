@@ -1,0 +1,43 @@
+{
+  "task": "write-home",
+  "run": "full/write-home-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "688b85fbf1683d2e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "letter",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows the To row set to \"Elin, Wren's sister\" and a Message field with a text line and a 60 counter. The Postage row reads 2 and the Gold row reads 120."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"To: Elin, Wren’s sister\", a Message row with an input line and a 60 counter, and \"Postage 2\". Gold (120) is shown as well."
+      }
+    },
+    {
+      "id": "cant-post",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gold 1 and Postage 2. Below them, the text reads \"The postage is 2 gold and you have 1. Earn more before you send it.\", which says in words that the postage can't be paid."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gold 1 and Postage 2. It also shows the sentence \"The postage is 2 gold and you have 1. Earn more before you send it.\" That says in words the postage can't be paid."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has one Button in <Actions>, `<Button type=\"submit\">Send</Button>`. Its word is 'Send', which says what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/write-home.tsx has exactly one Button, `<Button type=\"submit\">Send</Button>` inside Actions, but the label is just \"Send\", which doesn't say what is sent. The claim wants a word that says what the button does, like \"Send the letter\"."
+      }
+    }
+  ]
+}

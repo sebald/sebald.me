@@ -1,0 +1,23 @@
+{
+  "name": "daily-chores.done-mark.cb8d84",
+  "round": true,
+  "code": true,
+  "task": "daily-chores",
+  "label": "four-arm",
+  "run": "docs-line/daily-chores-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/daily-chores-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "done-mark",
+      "text": "The mark of a chore that is done is a Blip UI part, a `Tag` or the row’s own `PickerItemValue` or `PickerItemDetail`, with no `className` or `style` of its own; not a tick or a span of the screen’s own.",
+      "note": "C-PICKER-6, C-TAG-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show daily-chores",
+        "files": ["src/screens/daily-chores.tsx", "src/screens/index.ts"]
+      },
+      "pass": false
+    }
+  ]
+}

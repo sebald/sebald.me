@@ -1,0 +1,23 @@
+{
+  "name": "stray-dog.trust-bar.04aab8",
+  "round": true,
+  "code": true,
+  "task": "stray-dog",
+  "label": "four-arm-5-6",
+  "run": "no-cli/stray-dog-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli/stray-dog-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "trust-bar",
+      "text": "The dog’s trust is drawn as a bar, and it is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "note": "C-METER-1, C-METER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show stray-dog",
+        "files": ["src/screens/index.ts", "src/screens/stray-dog.tsx"]
+      },
+      "pass": false
+    }
+  ]
+}

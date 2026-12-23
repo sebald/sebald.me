@@ -1,0 +1,32 @@
+{
+  "task": "stray-dog",
+  "run": "docs-line/stray-dog-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel under the STRAY DOG title shows \"Biscuit\" as the name and the line \"Trust 4/10  Fish 0\", which gives the trust as 4 of 10 and the fish count as 0."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the dog's name \"Biscuit\", \"Trust 4/10\" and \"Fish 0\" on the stray dog screen."
+      }
+    },
+    {
+      "id": "no-fish",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With Fish showing 0, the Feed row (\"Feed 1 fish\") has the text \"No fish left\" directly under it, which says in words that there are no fish."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "With Fish 0 shown in the header, the Feed row has a line directly under it that reads \"No fish left\", so the screen says in words that there are none."
+      }
+    }
+  ]
+}

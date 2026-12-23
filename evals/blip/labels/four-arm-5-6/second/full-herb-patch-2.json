@@ -1,0 +1,43 @@
+{
+  "task": "herb-patch",
+  "run": "full/herb-patch-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7076cdbe368d9e53",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "plots",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a \"Pim's plots\" panel with three rows: \"Plot 1 Ready\", \"Plot 2 Growing\" and \"Plot 3 Empty\", in that order."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Herb Patch screen listing Plot 1 as Ready, Plot 2 as Growing and Plot 3 as Empty."
+      }
+    },
+    {
+      "id": "herbs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Herbs 3\" under the \"HERB PATCH\" title, so the screen shows 3 herbs in the pack."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Herbs 3\" under the \"Herb Patch\" title, so the pack count of 3 is displayed."
+      }
+    },
+    {
+      "id": "state-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx each plot's row says its state through `<PickerItemValue>{STATE[plot]}</PickerItemValue>` ('Empty', 'Growing', 'Ready'), which has no className or style. No span or colour of the screen's own carries the state; the only className is on the Readout."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx, each plot's state is rendered as `<PickerItemValue>{STATE[plot]}</PickerItemValue>` (Empty/Growing/Ready) inside the PickerItem, with no className or style on it, and no custom span or colour is used for the state."
+      }
+    }
+  ]
+}

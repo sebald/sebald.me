@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "docs-line/march-hud-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "journey",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"On the road\" panel shows \"Day 3/7\", \"Next: Old Mill\" and \"Miles left 14\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Day 3/7\", \"Next: Old Mill\" and \"Miles left 14\" on the \"On the road\" panel."
+      }
+    },
+    {
+      "id": "rations",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"On the road\" panel shows \"Rations 5/12\". Under it is a bar of 12 segments with 5 filled in orange and 7 empty."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Rations 5/12\" as text, and the bar below it has 5 filled segments out of 12."
+      }
+    },
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new src/screens/march-hud.tsx, the only kit imports are Content, Meter, Readout, Text, Title and Window, all used for display. The JSX holds only divs and these components, with no Picker, Button, Stepper, button, input or other browser control."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and renders only Content, Meter, Readout, Text, Title and Window from the kit, plus plain divs. There is no Picker, Button, Stepper or other control, and no browser input, button or select."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations Meter is rendered with `aria-hidden`, and the `<Readout value={rations} max={rationsMax}>Rations</Readout>` right above it gives the rations as a number."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter aria-hidden ... value={rations} max={rationsMax} />` is hidden from assistive tech. It sits directly after `<Readout value={rations} max={rationsMax}>Rations</Readout>`, which gives the labelled number."
+      }
+    }
+  ]
+}

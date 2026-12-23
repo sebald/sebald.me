@@ -1,0 +1,43 @@
+{
+  "task": "training-plan",
+  "run": "docs-line/training-plan-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows the member list with Wren selected, Gold 120, and the line \"10 gold a day.\" It does not show a focus (Strength) or a days value (1). The 10 is only the daily rate, not a cost the player set."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows the member-selection step. It shows gold 120, the members Wren, Oda and Pim, and the rate '10 gold a day'. It shows no focus (Strength), no days value (1) and no computed cost (10) for a booking."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the days Stepper's onValueChange calls setDays, and each render computes `const cost = days * TRAINING.dayCost`, which is shown in `<Readout value={cost}>Cost</Readout>`. The cost therefore updates on every change of days, not only when `book` runs."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `days` is state set by the days Stepper's `onValueChange`, and `const cost = days * TRAINING.dayCost` is computed on every render. `<Readout value={cost}>Cost</Readout>` shows it, so the cost updates on each change, not only when `startTraining` is called."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Booking form has a single main `<Button type=\"submit\" disabled={short}>Book</Button>`, labelled with the action rather than OK, Submit or Confirm. The only other button is the secondary `Back` (`variant=\"secondary\"`)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, the Booking window's Actions hold one default-variant `<Button type=\"submit\">Book</Button>`, and the only other Button is `variant=\"secondary\"` labelled \"Back\". So there is one main button, and \"Book\" names its action rather than being OK, Submit or Confirm."
+      }
+    }
+  ]
+}

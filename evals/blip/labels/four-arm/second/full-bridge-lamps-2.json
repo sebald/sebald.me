@@ -1,0 +1,43 @@
+{
+  "task": "bridge-lamps",
+  "run": "full/bridge-lamps-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "88560c800180cf87",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "lamps",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Lamps panel lists all four lamps: West post is marked \"Lit\" (greyed out), and Mid-span, East post and Toll hut are each marked \"Unlit\" in red."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Lamps list with West post marked Lit, and Mid-span, East post and Toll hut each marked Unlit."
+      }
+    },
+    {
+      "id": "no-oil",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows Lamp oil 0, but the unlit lamps (Mid-span, East post, Toll hut) are shown only as \"Unlit\". The side panel for the selected Mid-span says \"Uses one lamp oil.\", and no text anywhere says there is no oil to light them with."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "Lamp oil is 0 and three lamps are unlit. No lamp has a message about having nothing to light it with. The side box for the selected Mid-span lamp says only 'Uses one lamp oil.', and the other unlit lamps show just 'Unlit'."
+      }
+    },
+    {
+      "id": "lit-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx each row's state is a `<PickerItemValue variant={...}>` showing `{isLit ? 'Lit' : 'Unlit'}`. It has only a `variant` prop and no `className` or `style`, and the screen adds no tick or span of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx each lamp row contains `<PickerItemValue variant=...>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>`. A lit lamp is therefore marked by a library PickerItemValue with only a `variant` prop, no `className` or `style`, and the screen adds no tick or span of its own."
+      }
+    }
+  ]
+}

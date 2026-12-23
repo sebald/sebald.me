@@ -1,0 +1,23 @@
+{
+  "name": "bank.steppers.aa4ee4",
+  "round": true,
+  "code": true,
+  "task": "bank",
+  "label": "four-arm-5-6",
+  "run": "no-cli/bank-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli/bank-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "steppers",
+      "text": "Each choice (deposit or withdraw, and the amount) is a Blip UI `Stepper` (or a `Field` with a `StepperControl`) with its choices as `values`; not a drop-down, a row of buttons or a list for each.",
+      "note": "C-STEPPER-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bank",
+        "files": ["src/screens/bank.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

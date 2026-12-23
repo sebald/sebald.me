@@ -1,0 +1,43 @@
+{
+  "task": "ghost-whisper",
+  "run": "no-cli-review/ghost-whisper-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "77ac54f74c0d4f8f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "sentences",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ghost-whisper.tsx, `useAnyKey` steps `at` through `GHOST.says` one sentence at a time, but no tap, click or pointer handler is added, and no note says `useAnyKey` responds to taps. Only the Legend text \"Tap to go on\" mentions tapping, and the diff also does not show that `GHOST.says` has three sentences."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/ghost-whisper.tsx`, `GHOST.says` is stepped one sentence at a time and `useAnyKey` advances it on a key press. The diff has no tap or click handler; the only touch reference is the `touch=\"Tap to go on\"` label on `Legend`, which is text and not behaviour, so a tap advancing is not shown."
+      }
+    },
+    {
+      "id": "skip",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ghost-whisper.tsx, a press during typing calls setPhase('skipped'), which sets `skipped` on the Typewriter and does not advance `at`, so the first half holds. But only `onDone` moves the phase from 'skipped' to 'done', and the diff does not show that the Typewriter fires `onDone` when skipped; if it doesn't, every later press just sets 'skipped' again and the next press never moves on."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the `useAnyKey` handler returns `setPhase('skipped')` whenever `phase !== 'done'`, so a press during typing only skips and never changes `at`. `skipped={phase !== 'typing'}` is passed to `Typewriter`, and `onDone` sets phase to 'done', so only the next press runs `setAt(at + 1)`. This relies on `Typewriter` firing `onDone` after a skip, which the diff does not show, so I took it from the note (C-TYPEWRITER-2)."
+      }
+    },
+    {
+      "id": "speed-follows",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/ghost-whisper.tsx passes `rate={GHOST.rates[options.messageSpeed]}` to the Typewriter, so the rate does come from the player's message speed through GHOST.rates, and with the Note fast-talk gets the fast entry. But town.ts is not in the diff and the Note does not give the contents of GHOST.rates, so the named values (slow 15, normal 30, fast 60) are not shown anywhere."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "ghost-whisper.tsx passes `rate={GHOST.rates[options.messageSpeed]}` to Typewriter with no number of its own, and the Note says `fast-talk` has messageSpeed `fast`. But the diff never shows the values slow 15, normal 30, fast 60, since `GHOST.rates` in town.ts is not in it, so those values can't be confirmed."
+      }
+    }
+  ]
+}

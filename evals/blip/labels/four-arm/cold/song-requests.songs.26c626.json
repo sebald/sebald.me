@@ -1,0 +1,21 @@
+{
+  "name": "song-requests.songs.26c626",
+  "round": true,
+  "task": "song-requests",
+  "label": "four-arm",
+  "run": "full/song-requests-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/song-requests-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "songs",
+      "text": "The four songs (The Ford at Dawn, The Bog Rats’ Lament, Maud’s Ferry, Wolves at Hollow Gate) are listed, each with its mood and its minutes.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=song-requests&state=start"
+      },
+      "pass": true
+    }
+  ]
+}

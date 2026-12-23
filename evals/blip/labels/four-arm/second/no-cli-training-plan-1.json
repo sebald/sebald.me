@@ -1,0 +1,43 @@
+{
+  "task": "training-plan",
+  "run": "no-cli/training-plan-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The 'Book training' panel shows Member Wren, Focus Strength and Days 1, and below them the line 'Cost: 10g (10g a day) · Gold: 120g'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Member Wren, Focus Strength and Days 1. The line below them reads \"Cost: 10g (10g a day) · Gold: 120g\", so the cost is 10 and the party's gold is 120."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the cost is computed in the render body as `const cost = Number(days) * TRAINING.dayCost;`, and the days Stepper's onValueChange calls setDays(v). So each change of days re-renders and recomputes the cost, which is shown in `<Text>Cost: {cost}g ({TRAINING.dayCost}g a day) · Gold: {game.gold}g</Text>`. It is not only worked out in book()."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `const cost = Number(days) * TRAINING.dayCost;` is computed on every render. The Days Stepper's `onValueChange` calls `setDays`, so the displayed `Cost: {cost}g ({TRAINING.dayCost}g a day)` updates each time days changes, before booking. The Note says Stepper changes come by Left/Right keys and by touch."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx adds a single `<Button type=\"submit\" ...>Book</Button>` inside `<Actions>`. Its word, 'Book', names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx there is exactly one `Button` (`<Button type=\"submit\" disabled={!!current || short}>Book</Button>` inside `Actions`), and its word \"Book\" says what it does, not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

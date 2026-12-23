@@ -1,0 +1,32 @@
+{
+  "name": "coin-book.spent.0df201",
+  "settle": true,
+  "task": "coin-book",
+  "label": "four-arm-5-6",
+  "run": "no-cli-review/coin-book-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli-review/coin-book-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "spent",
+      "text": "The spent entries (Rest at camp 20, Rope 12, Tonic 25) and their total (57) are shown on the other view, which the player reaches by keyboard and by touch.",
+      "note": "`town.book.spent`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show coin-book",
+        "files": ["src/screens/coin-book.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/coin-book.tsx renders `book.spent` in a second tab reachable by arrow keys (`keys=\"arrows\"`) and by tapping the Tab, with each entry's `gold` summed into a Total row. But the diff never shows the entries Rest at camp 20, Rope 12, Tonic 25 or the total 57, and the Note gives no data, so those named values cannot be confirmed."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/coin-book.tsx renders a Tabs view with 'earned' (default) and 'spent' panels from `book[page.id]`. Each panel lists the entries as LedgerRows and a Total row summing `gold`, so the `town.book.spent` entries (20+12+25) show with a total of 57. Tabs use `keys=\"arrows\"` for the keyboard, and the Tab elements with the 'Tap a tab' legend cover touch."
+        }
+      ]
+    }
+  ]
+}

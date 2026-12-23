@@ -1,0 +1,32 @@
+{
+  "task": "stray-dog",
+  "run": "docs-line/stray-dog-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen's title reads \"BISCUIT\" and the subtitle says \"Biscuit is still making up its mind about you.\" The panel shows \"Trust 4/10\" with 4 of 10 bar segments filled, and \"Fish 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the title \"BISCUIT\", \"Trust 4/10\" with 4 of 10 bar segments filled, and \"Fish 0\"."
+      }
+    },
+    {
+      "id": "no-fish",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows Fish 0, and the 'Feed a fish' row is only greyed out. That row has no words saying there are no fish."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "Fish is 0 and the 'Feed a fish' row is greyed out. Its label has no words saying there are none, such as 'no fish'. The 'Fish 0' line is a separate stat, not part of the feed row."
+      }
+    }
+  ]
+}

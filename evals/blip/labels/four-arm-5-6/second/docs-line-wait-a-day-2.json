@@ -1,0 +1,32 @@
+{
+  "task": "wait-a-day",
+  "run": "docs-line/wait-a-day-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "today",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel heading on screen reads \"Day 1: Clear\". That shows the first day (town.day 0, displayed as Day 1) and its weather, Clear."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the panel heading \"Day 1: Clear\". That is the first day (day 0 shown as Day 1) with Clear weather."
+      }
+    },
+    {
+      "id": "both-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `wait()` calls `waitADay()`, reads the new day from `getTown().day`, and calls `announce` with `told.title` (which holds `DAYS[next].weather`) joined with `told.news` (`DAYS[next].news`). So the notice names both the new day's weather and its news."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/wait-a-day.tsx`, `wait()` calls `waitADay()`, reads the new `getTown().day`, and passes `announce(...)` a string built from `tell(next)`. That string joins `told.title` (`Day N: <weather>`) with `told.news`, so the notice names both the new day's weather and its news."
+      }
+    }
+  ]
+}

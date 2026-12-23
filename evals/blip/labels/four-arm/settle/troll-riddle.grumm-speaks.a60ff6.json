@@ -1,0 +1,32 @@
+{
+  "name": "troll-riddle.grumm-speaks.a60ff6",
+  "settle": true,
+  "task": "troll-riddle",
+  "label": "four-arm",
+  "run": "no-cli-review/troll-riddle-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/troll-riddle-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "grumm-speaks",
+      "text": "Grumm’s riddle is said in a `Line` (with `variant=\"secondary\"` as the other side) or in a `SpeechBubble`, and Grumm is named in words; not as plain text on the stage.",
+      "note": "P-DUEL-2, C-LINE-1, A-LINE-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show troll-riddle",
+        "files": ["src/screens/index.ts", "src/screens/troll-riddle.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/troll-riddle.tsx the riddle (`said`, which is `riddle?.says` while a riddle is asked) is rendered inside `<SpeechBubble side=\"bottom\" align=\"start\">`, not as plain text on the stage. The speaker is named in words by `<Title>{TROLL.who}</Title>` in the Window, assuming `TROLL.who` holds Grumm's name; the diff does not show its value."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/troll-riddle.tsx the riddle text (`said`) is inside a `<SpeechBubble>`, which satisfies the first part. The only naming is `<Title>{TROLL.who}</Title>` in the action Window, and the diff never shows what `TROLL.who` holds, so it does not show that Grumm is named in words."
+        }
+      ]
+    }
+  ]
+}

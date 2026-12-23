@@ -1,0 +1,43 @@
+{
+  "task": "troll-riddle",
+  "run": "full/troll-riddle-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "riddle",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The speech bubble at the top reads \"I run, yet I have no legs. I have a mouth, yet I never eat.\" Below it, the menu titled \"Grumm the bridge troll\" lists the choices \"A river\", \"A wolf\" and \"A wagon\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Grumm's speech bubble reading \"I run, yet I have no legs. I have a mouth, yet I never eat.\" The menu below it lists the three answers: A river, A wolf and A wagon."
+      }
+    },
+    {
+      "id": "ends",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, TrollRiddle renders <Ending right={right} /> once index reaches TROLL.riddles.length (after the third riddle). Ending picks `right >= TROLL.needed ? TROLL.crossed : TROLL.turned`, which with needed 2 gives crossed for 2 or 3 right and turned for 0 or 1, and shows it as the Window text via Choices says={says}."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `TrollRiddle` renders `Ending` once `index` reaches `TROLL.riddles.length` (after the third riddle). `Ending` picks `TROLL.crossed` when `right >= TROLL.needed` and `TROLL.turned` otherwise, then shows it in the Grumm window. With needed 2, 2 or 3 right gives crossed and 0 or 1 gives turned."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `Asked` puts the riddle (`riddle.says`) inside a `<SpeechBubble side=\"bottom\" align=\"start\">`, not as plain text on the stage. Grumm is named in words through `<Title>{TROLL.who}</Title>` in the `Choices` window shown under him for every riddle."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle (`riddle.says`) is rendered inside a `<SpeechBubble>` in `Asked`, not as plain stage text. The window shown with it has `<Title>{TROLL.who}</Title>`, which names the speaker in words. The diff does not show the value of `TROLL.who`, so I am assuming it is Grumm's name."
+      }
+    }
+  ]
+}

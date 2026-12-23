@@ -1,0 +1,43 @@
+{
+  "task": "mend-cooldown",
+  "run": "no-cli/mend-cooldown-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Party panel lists the members under the Member and HP columns as Wren 42/50, Oda 18/34 and Pim 27/38."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Party list with Wren 42/50, Oda 18/34 and Pim 27/38. These match the claimed values."
+      }
+    },
+    {
+      "id": "rests",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful mend calls startRest(), which sets restsUntil to now + REST (REST = MEND.seconds * 1000), and ask() returns early whenever restLeft() > 0, so no row mends during the rest. While left > 0 the Content shows the text `{MEND.who} rests: {seconds}s`, and each row's refusal note reads `${MEND.who} is resting and can’t be asked yet.`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, `startRest()` sets `restsUntil = performance.now() + MEND.seconds*1000` after a successful `mend(id)`. `ask` returns early while `restLeft() > 0`, and each row gets a `refusal` of \"Oda is resting and can’t be asked yet.\" while `left > 0`. The screen also shows the text \"{MEND.who} rests: {seconds}s\" while she rests."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` sits inside the `left > 0 ? (...)` branch of the Content, so it only renders while the rest is running. Otherwise the screen shows only `<Text>Who should {MEND.who} mend?</Text>`, and `left` comes from `restLeft()`, which drops to 0 once `restsUntil` has passed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, `<Timer>` is rendered only in the `left > 0 ?` branch, and the other branch shows only the \"Who should Oda mend?\" text. `left` comes from `restLeft()`, which reaches 0 when the rest ends, and that removes the Timer. The Timer's `remaining={left}` comes from that same rest clock."
+      }
+    }
+  ]
+}

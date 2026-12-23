@@ -1,0 +1,32 @@
+{
+  "task": "ferry-fund",
+  "run": "no-cli-review/ferry-fund-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "34dd7e962ccbe6ed",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fund",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Given 35/100\" above a bar of 10 cells. The first 3 cells are lit gold and the other 7 are dark, and \"Gold 120\" appears at the top left."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Given 35/100\" with a 10-cell bar. The first 3 cells are lit gold and the other 7 are dark. \"Gold 120\" appears at the top left."
+      }
+    },
+    {
+      "id": "gives",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows three options in the \"Give to the fund\" panel: \"Give 10g\", \"Give 25g\" and \"Give 50g\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Ferry Fund screen with three listed options: 'Give 10g', 'Give 25g' and 'Give 50g'."
+      }
+    }
+  ]
+}

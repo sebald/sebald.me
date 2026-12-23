@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "no-cli-review/march-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "journey",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The top-left panel reads \"The road to Old Mill\", \"Day 3/7\" and \"Miles left 14\", so the day, the next place and the miles are all on screen with the values the claim names."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the title \"The road to Old Mill\", \"Day 3/7\" and \"Miles left 14\". These are the day, the next place and the miles the claim names."
+      }
+    },
+    {
+      "id": "rations",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The bottom-left panel reads \"Rations 5/12\". The bar under it has 5 of its 12 segments filled in gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The rations panel reads \"Rations 5/12\". Its bar has 5 of 12 segments filled."
+      }
+    },
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and renders only Content, Meter, Readout, Text, Title and Window from @sebald/blip-ui, plus plain divs. There is no Picker, Button or Stepper, and no button, input, select or other browser control."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and uses only Window, Title, Content, Readout, Meter and Text, which are containers and displays. There is no Picker, Button, Stepper, input, select or other control, kit or browser."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter>` is given `aria-hidden` and sits beside `<Readout value={rations} max={rationsMax}>Rations</Readout>`, the number that names what the bar shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter>` has `aria-hidden`, and right beside it is `<Readout value={rations} max={rationsMax}>Rations</Readout>`, which gives the label and the number."
+      }
+    }
+  ]
+}

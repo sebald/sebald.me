@@ -1,0 +1,32 @@
+{
+  "name": "mend-cooldown.timer-while-resting.32d8b0",
+  "settle": true,
+  "task": "mend-cooldown",
+  "label": "four-arm-5-6",
+  "run": "full/mend-cooldown-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/full/mend-cooldown-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "timer-while-resting",
+      "text": "The `Timer` is on the screen only while Oda rests.",
+      "note": "C-TIMER-1: it is fed from the one clock that counts the rest.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mend-cooldown",
+        "files": ["src/screens/index.ts", "src/screens/mend-cooldown.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is always mounted, but its className is `resting ? 'self-center' : 'invisible self-center'`, where `resting = rest.left > 0`. It is therefore hidden (visibility: hidden, so not shown and not announced) whenever Oda is not resting, and visible only while the rest counts down."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is rendered unconditionally; when Oda is not resting it only gets `className='invisible self-center'` and keeps its room. It is hidden by a CSS class rather than shown only while `resting`, and nothing in the diff shows that class is defined or has any effect."
+        }
+      ]
+    }
+  ]
+}

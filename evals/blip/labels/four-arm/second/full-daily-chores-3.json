@@ -1,0 +1,32 @@
+{
+  "task": "daily-chores",
+  "run": "full/daily-chores-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a3a36cd1245a7478",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "chores",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot's \"Today's chores\" list shows all four chores with their pay: Fetch water 3g (marked Done), Mend the nets 6g, Chop wood 5g and Mind the goats 4g."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Fetch water 3g (marked Done), Mend the nets 6g, Chop wood 5g and Mind the goats 4g. These are the four chores with the claimed pay."
+      }
+    },
+    {
+      "id": "done-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the 'Today's chores' list, the row 'Fetch water' is dimmed and has the word 'Done' right after the name, before its 3g pay."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, the 'Fetch water' row is dimmed and has the word 'Done' in small text right after the name. So it is marked as done in words."
+      }
+    }
+  ]
+}

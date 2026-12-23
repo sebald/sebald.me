@@ -1,0 +1,32 @@
+{
+  "task": "lost-and-found",
+  "run": "full/lost-and-found-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bfe1ec2a7db48792",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "things",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Waiting\" panel lists three entries, each with a note: Rope ×1 (\"Frayed at one end.\"), Leather Cap ×1 (\"Too small for anyone here.\") and Herb ×2 (\"Wrapped in a damp leaf.\")."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Lost and Found screen listing Rope ×1 (\"Frayed at one end.\"), Leather Cap ×1 (\"Too small for anyone here.\") and Herb ×2 (\"Wrapped in a damp leaf.\"). Each has its own note."
+      }
+    },
+    {
+      "id": "leaves-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `waiting` is built as `LOST_AND_FOUND.filter(lost => unclaimed.includes(lost.id))` from `useTown()`, so a claimed id drops out of the list. The filter keeps the remaining rows in their `LOST_AND_FOUND` order, and the list maps `waiting` with `key={lost.id}`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `waiting` is `LOST_AND_FOUND.filter(lost => unclaimed.includes(lost.id))`, so a claimed id is dropped from the rendered list and the remaining rows keep their `LOST_AND_FOUND` order. `take` calls the game's `claim(lost.id)` and the list re-derives from `useTown()`."
+      }
+    }
+  ]
+}

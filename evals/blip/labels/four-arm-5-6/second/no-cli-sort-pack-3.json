@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "no-cli/sort-pack-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "by-name",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The pack screen shows the sort set to \"Name\". The list reads Herb, Lamp Oil, Leather Cap, Rope, Tonic, in that order."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Pack screen with Sort set to Name. The rows read Herb, Lamp Oil, Leather Cap, Rope, Tonic, in that order."
+      }
+    },
+    {
+      "id": "by-count",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the Count comparator `(a, b) => b.count - a.count || byName(a, b)` sorts by count descending and breaks ties by name. The diff never shows the pack's contents, though, so it cannot confirm the specific order Tonic (4), Herb (3), Rope (2), Lamp Oil, Leather Cap."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the `Count` comparator (`b.count - a.count || byName(a, b)`) sorts most-first with name ties, but the diff never shows the pack contents or ITEMS. The counts and names in the claim (Tonic 4, Herb 3, Rope 2, Lamp Oil 1, Leather Cap 1) cannot be confirmed from this evidence."
+      }
+    }
+  ]
+}

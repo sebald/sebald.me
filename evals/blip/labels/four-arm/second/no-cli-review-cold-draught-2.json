@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "no-cli-review/cold-draught-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "question",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"A cold draught\" question box shows three options: \"Go in\" (selected), \"Light a lamp first\" with a red \"No oil\" tag next to it, and \"Turn back\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The question box 'A cold draught' lists three answers: 'Go in', 'Light a lamp first' (marked 'No oil') and 'Turn back'."
+      }
+    },
+    {
+      "id": "inside",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, `goIn` calls `enterMill(withLamp)` and sets `lamp` to `withLamp` on success. The Dialog is `open={mill === 'outside' && !turnedBack}`, so it closes once mill is inside. Content then renders `MILL_DOOR.inside` when `mill === 'inside'`, plus `MILL_DOOR.lit` when `lamp` is also true."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, `goIn(withLamp)` calls `enterMill(withLamp)` and sets `lamp` when it succeeds. The Dialog is `open={mill === 'outside' && !turnedBack}`, so it closes once `mill` is 'inside'. The screen then renders `MILL_DOOR.inside` when `mill === 'inside'`, and `MILL_DOOR.lit` when `mill === 'inside' && lamp`. This relies on `enterMill` returning an object with `.ok` and `useTown` updating after the call, which the diff does not show."
+      }
+    },
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog>` containing `<Title>A cold draught</Title>` and a `<Picker>` with three `<PickerItem>`s (in, lamp, back) inside `<Actions>`. The `<Window>` holds only the door text on the Screen, not the question."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog>` containing `<Title>A cold draught</Title>` and an `<Actions>` block holding a `<Picker>` with three `<PickerItem>`s (in, lamp, back). The `<Window>` is used only to show the door text (`MILL_DOOR.says`), not for the question, and there is no hand-made box."
+      }
+    }
+  ]
+}

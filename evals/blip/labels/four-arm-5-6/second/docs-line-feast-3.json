@@ -1,0 +1,43 @@
+{
+  "task": "feast",
+  "run": "docs-line/feast-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Feast screen's 'Order from Maud' panel shows Dish 'Eel Stew' (5 gold a portion), Portions '1', Wine 'Off', Cost '5' and Gold '120'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Feast screen with Dish: Eel Stew, Portions: 1, Wine: Off, Cost: 5 and Gold: 120."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `const cost = feastCost(order.dish, order.portions, order.wine)` runs on every render, and `<Readout value={cost}>Cost</Readout>` shows it. Each Stepper's onValueChange (dish, portions, wine) calls `change(...)` → `setOrder`, which re-renders the screen, so the cost is recomputed on each change and not only in `send`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `cost = feastCost(order.dish, order.portions, order.wine)` is computed in the render body, and `<Readout value={cost}>Cost</Readout>` shows it. The dish, portions and wine Steppers each call `change`, which does `setOrder`, so the cost is recomputed on every change by keyboard or touch, not only on send."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx the only Button is `<Button type=\"submit\">Order</Button>` inside `<Actions>`. Its word \"Order\" names the action (ordering the feast), not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Order</Button>`, but its label is just \"Order\", which doesn't say what it does the way \"Hold the feast\" would; the claim asks for a specific action word and this is a generic one in the spirit of OK/Submit/Confirm."
+      }
+    }
+  ]
+}

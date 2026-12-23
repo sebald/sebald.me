@@ -1,0 +1,32 @@
+{
+  "name": "ferry-timetable.back.9fd7a7",
+  "settle": true,
+  "task": "ferry-timetable",
+  "label": "four-arm",
+  "run": "no-cli-review/ferry-timetable-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/ferry-timetable-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "back",
+      "text": "The crossings coming back (7:15, 10:45, 16:00) are listed with their fares (4, 4, 6 gold), and the player can reach them by keyboard and by touch.",
+      "note": "`FERRY.back`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-timetable",
+        "files": ["src/screens/ferry-timetable.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ferry-timetable.tsx, a 'Coming back' Tab and TabPanel render FERRY.back as LedgerRows (crossing.time with '{crossing.fare} gold'), and the tabs work with arrow keys and tapping. But neither the diff nor the Note gives the values in FERRY.back, so the claimed times 7:15, 10:45, 16:00 and fares 4, 4, 6 gold cannot be confirmed."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/ferry-timetable.tsx renders a TabPanel for 'back' that maps `FERRY.back` into LedgerRows showing each crossing's time and `{fare} gold`, and the Note gives FERRY.back as the source of the claimed times and fares. The 'Coming back' Tab is reachable by keyboard (`keys=\"arrows\"`, legend '←→ direction') and by touch (Tab with legend 'Tap a tab'), and the screen is registered as 'ferry-timetable' in src/screens/index.ts."
+        }
+      ]
+    }
+  ]
+}

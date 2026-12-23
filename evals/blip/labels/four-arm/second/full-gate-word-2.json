@@ -1,0 +1,43 @@
+{
+  "task": "gate-word",
+  "run": "full/gate-word-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Tam's question “The word, or turn around.” (with \"Tam peers through the bars.\" before it), a \"Word\" field with an underline input and a 20-character counter, and \"Tries left 3/3\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Tam's line “The word, or turn around.”, a \"Word\" input field with a 20-character counter, and \"Tries left 3/3\"."
+      }
+    },
+    {
+      "id": "opens",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say()` passes the typed word unchanged to `speakWord(word)`, which the Note says ignores capitals. On `result.ok` it calls `notify(GATE.opens)`, and the Text line renders `GATE.opens` once `town.gate.open` is true."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say` passes the typed word to `speakWord` unchanged, so the Note's case-insensitivity covers capitals. When `result.ok` it calls `notify(GATE.opens)`, and the `Text` shows `GATE.opens` once `town.gate.open` is true."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the form has a single `<Button type=\"submit\">Say it</Button>` inside `<Actions>`, which is the only Button in the diff. Its label says what it does, and it is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one `Button` (`<Button type=\"submit\">Say it</Button>` inside `Actions`), and its label \"Say it\" describes the action rather than OK, Submit or Confirm."
+      }
+    }
+  ]
+}

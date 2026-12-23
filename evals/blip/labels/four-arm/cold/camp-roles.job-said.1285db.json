@@ -1,0 +1,22 @@
+{
+  "name": "camp-roles.job-said.1285db",
+  "round": true,
+  "task": "camp-roles",
+  "label": "four-arm",
+  "run": "no-cli/camp-roles-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli/camp-roles-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "job-said",
+      "text": "A member’s job is said in words on their row (such as `Cook`), and a member with none says so (such as `No job`); not left blank.",
+      "note": "C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-roles",
+        "files": ["src/screens/camp-roles.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

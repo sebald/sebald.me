@@ -1,0 +1,43 @@
+{
+  "task": "troll-riddle",
+  "run": "no-cli/troll-riddle-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "riddle",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "A speech bubble at the top shows the riddle \"I run, yet I have no legs. I have a mouth, yet I never eat.\" The panel below, labelled Riddle 1/3, lists the three choices: A river, A wolf and A wagon."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the speech bubble \"I run, yet I have no legs. I have a mouth, yet I never eat.\" The panel shows Riddle 1/3, with the three choices A river, A wolf and A wagon."
+      }
+    },
+    {
+      "id": "ends",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `over = index >= TOTAL` and `crossed = right >= TROLL.needed`, and the SpeechBubble shows `over ? (crossed ? TROLL.crossed : TROLL.turned) : ...`. With 3 riddles and needed = 2, the screen shows crossed for 2 or 3 right answers and turned for 0 or 1."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `over = index >= TOTAL` (TOTAL is the riddle count, three per the note) and `crossed = right >= TROLL.needed`. When over, the bubble shows `TROLL.crossed` if crossed and `TROLL.turned` otherwise. With needed at 2, that gives crossed for 2 or 3 right and turned for 0 or 1."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle (`riddle.says`) is said in a `<SpeechBubble side=\"bottom\" ...>`, but that bubble names no speaker. The only possible name is `<Title>{TROLL.who}</Title>` on the separate answers `Window`, which does not attribute the bubble to Grumm, and the diff does not show that `TROLL.who` is Grumm's name."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle (`riddle.says`) is rendered inside a `SpeechBubble`, but nothing in the diff shows Grumm named in words. The only candidate is `<Title>{TROLL.who}</Title>`, and the value of `TROLL.who` is not in the evidence. The name 'Grumm' never appears as a literal."
+      }
+    }
+  ]
+}

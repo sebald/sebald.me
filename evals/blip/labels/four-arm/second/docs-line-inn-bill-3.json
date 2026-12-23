@@ -1,0 +1,32 @@
+{
+  "task": "inn-bill",
+  "run": "docs-line/inn-bill-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "entries",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Bill panel lists \"Beds, three nights 18g\", \"Eel stew 9g\" and \"A broken stool 5g\", followed by \"Total 32g\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Beds, three nights 18g, Eel stew 9g and A broken stool 5g. The Total line shows 32g, and 18+9+5 is 32."
+      }
+    },
+    {
+      "id": "short",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows Gold 5 and a total of 32g, with \"Pay the bill 32g\" in red. No words say the bill can't be paid, and nothing says the party is 27 short."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows Gold 5 and a total of 32g, but no text says the bill can't be paid or that the party is 27 short. The 'Pay the bill 32g' button is in red, and that is all."
+      }
+    }
+  ]
+}

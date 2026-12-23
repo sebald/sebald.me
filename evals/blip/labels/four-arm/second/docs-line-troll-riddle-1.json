@@ -1,0 +1,43 @@
+{
+  "task": "troll-riddle",
+  "run": "docs-line/troll-riddle-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "riddle",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The speech bubble at the top shows \"I run, yet I have no legs. I have a mouth, yet I never eat.\" The \"Riddle 1 of 3\" panel lists all three answers: A river, A wolf and A wagon."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the speech bubble \"I run, yet I have no legs. I have a mouth, yet I never eat.\" The panel is labelled \"Riddle 1 of 3\" and lists the three choices A river, A wolf and A wagon."
+      }
+    },
+    {
+      "id": "ends",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `done` is `index >= TROLL.riddles.length`. Once done, the speech bubble shows `right >= TROLL.needed ? TROLL.crossed : TROLL.turned`, so with needed = 2 it shows crossed for 2 or 3 right and turned for 0 or 1. `right` only goes up in `answer` when `choice === riddle.right`, and a riddle that runs out of time moves on without adding to it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `done` is `index >= TROLL.riddles.length`, and then `says` is `TROLL.crossed` if `right >= TROLL.needed` and `TROLL.turned` otherwise. With three riddles and `needed` at 2, that gives crossed for 2 or 3 right and turned for 0 or 1. A timeout on the last riddle also advances the index to done, and the `right` count stays as it was."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle text `{says}` is shown in a `<SpeechBubble side=\"bottom\" align=\"start\">`, but the bubble has no speaker name. Grumm is only named through `<Title>{TROLL.who}</Title>`, which renders only when `done` is true, so he is not named in words while he asks his riddles."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle text (`says`) is in a `SpeechBubble`, but Grumm is named only when `done` is true, where `<Title>{TROLL.who}</Title>` appears. While riddles are asked, the Window title is `Riddle {index + 1} of ...` and no name appears anywhere, so the speaker is not named in words."
+      }
+    }
+  ]
+}

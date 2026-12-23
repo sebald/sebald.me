@@ -1,0 +1,43 @@
+{
+  "task": "pack-weight",
+  "run": "no-cli/pack-weight-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "08e397a7d5bc7742",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "load",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "At the bottom of the screen, \"Load 7 / 14\" appears above a progress bar, which shows the load of 7 against a carry limit of 14. Below it, the text \"Within what the party can carry (7 to spare)\" agrees with those numbers."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Load 7 / 14\" at the bottom, with a half-filled bar and the text \"Within what the party can carry (7 to spare)\". Both the load (7) and the maximum (14) are visible."
+      }
+    },
+    {
+      "id": "over",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Load 21 / 14\" and under it the words \"Too heavy: 7 over what the party can carry.\", so it says in words that the load is too much and by 7."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Load 21 / 14\" and the text \"Too heavy: 7 over what the party can carry.\" Both the words and the amount (7) are there."
+      }
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, the role=\"status\" block renders the text `Too heavy: ${over} over what the party can carry.` when over > 0. That text sits outside the aria-hidden bar, so a screen reader hears it, and the colour change (`var(--bui-heading)` on the text and bar) is only an extra cue alongside the words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/pack-weight.tsx`, when `over > 0` a plain text line reads \"Too heavy: ${over} over what the party can carry.\" It sits inside the `role=\"status\"` container and is not `aria-hidden` (only the bar is), so a screen reader hears it and it does not depend on the colour change."
+      }
+    }
+  ]
+}

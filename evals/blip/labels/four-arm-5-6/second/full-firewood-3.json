@@ -1,0 +1,43 @@
+{
+  "task": "firewood",
+  "run": "full/firewood-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the Camp Fire screen, each member's warmth is drawn as a 10-segment bar. Wren has 6 segments filled and 4 empty, Oda has 4 filled and 6 empty, and Pim has 2 filled and 8 empty."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 10-segment bars for each member. Wren has 6 segments filled, Oda has 4 and Pim has 2, which matches 6, 4 and 2 out of 10. The screen shows no numerals, so the \"out of 10\" comes from the segment count alone."
+      }
+    },
+    {
+      "id": "wood",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the Camp Fire screen, the 'Wood' row shows a bar of 10 segments with 4 of them filled. No number is printed, but the bar shows 4 out of 10."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Wood row shows a bar with 4 filled segments out of 10 total. There is no numeric label, but the bar reads as 4 out of 10."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the 'Add a log' PickerItem always renders and gets `refusal={blocked}`. `blocked` is 'No wood left.' when `fire.wood <= 0`, and the same text goes to `note` and a PickerItemDetail, so the control itself gives the reason; it is not hidden and not a separate screen message."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the `log` PickerItem is always rendered and gets `refusal={blocked}`. `blocked` is 'No wood left.' whenever `fire.wood <= 0`, checked before the everyone-is-warm case. The screen shows no separate message of its own; the `PickerItemDetail` just repeats the same text inside the item."
+      }
+    }
+  ]
+}

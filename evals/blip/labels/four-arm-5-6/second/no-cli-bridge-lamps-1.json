@@ -1,0 +1,43 @@
+{
+  "task": "bridge-lamps",
+  "run": "no-cli/bridge-lamps-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "88560c800180cf87",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "lamps",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Lamps panel lists all four lamps: West post is marked \"Lit\" (greyed out), and Mid-span, East post and Toll hut are each marked \"Unlit\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Lamps panel lists West post as \"Lit\", and Mid-span, East post and Toll hut each as \"Unlit\". All four lamps are shown."
+      }
+    },
+    {
+      "id": "no-oil",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows Lamp oil 0, and the rows Mid-span, East post and Toll hut each say only \"Unlit\". The words \"No lamp oil in the pack.\" appear only in the side panel for the selected Mid-span, and the header line \"No lamp oil: no lamp can be lit.\" covers the whole screen, so not every unlit lamp says it."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The Mid-span, East post and Toll hut rows each show only \"Unlit\". The words \"No lamp oil in the pack\" appear once in a side panel, which looks like it belongs to the selected lamp (Mid-span). A banner at the top says \"No lamp oil: no lamp can be lit.\" No unlit lamp row says this itself."
+      }
+    },
+    {
+      "id": "lit-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx each lamp row has `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>` and no `className` or `style`, so a lit lamp shows 'Lit' through the picker's own part. No tick or span of the screen's own is added."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx, the lit state is shown by `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>` inside each PickerItem row, with no className or style on it, and there is no custom tick or span marking lit lamps."
+      }
+    }
+  ]
+}

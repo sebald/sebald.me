@@ -1,0 +1,23 @@
+{
+  "name": "fish-market.count-range.0ee26a",
+  "round": true,
+  "code": true,
+  "task": "fish-market",
+  "label": "four-arm",
+  "run": "full/fish-market-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/fish-market-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "count-range",
+      "text": "How many to sell is a range of the kit that stops at its ends: a `Stepper` with `range`, or a `PickerSetting` with `first` and `last`; not a number field, a slider, or two buttons for more and less.",
+      "note": "C-STEPPER-4, C-SETTING-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show fish-market",
+        "files": ["src/screens/fish-market.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

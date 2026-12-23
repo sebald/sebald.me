@@ -1,0 +1,54 @@
+{
+  "task": "stable",
+  "run": "no-cli-review/stable-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "mounts",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Mule 15g (\"The pack, and no more.\"), Pony 40g (\"The pack and one tired rider.\") and Warhorse 150g (\"Wren, in full armour.\"). \"Gold 120\" appears under the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Mule 15g, Pony 40g and Warhorse 150g. Each has a description of what it carries ('The pack, and no more.', 'The pack and one tired rider.', 'Wren, in full armour.'). 'Gold 120' is shown at the top."
+      }
+    },
+    {
+      "id": "others-held",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, every non-hired mount gets `blocked = !!hired && !isHired` and is rendered with `disabled={blocked}` and the note \"Give back the {hired.name} first.\". So with the Pony hired, the Mule and Warhorse are disabled; if one were still selected, hireMount's refusal falls through to \"Only one animal at a time.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `blocked = !!hired && !isHired` is passed as `disabled={blocked}` on every mount's PickerItem, so with any animal hired (Pony included) all the others are disabled. The note reads 'Give back the … first.' and the `hire` handler falls back to 'Only one animal at a time.' if hireMount refuses. The diff does not show the names in MOUNTS, so Mule and Warhorse are assumed to be the other entries."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the hired row is marked by `<PickerItemDetail>{isHired ? `Hired · ${mount.carries}` : mount.carries}</PickerItemDetail>`, which has no className or style of its own. The row uses no tick or span of the screen's own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, when `isHired` is true the row's `<PickerItemDetail>` renders `Hired · ${mount.carries}`. It has no `className` or `style`, and there is no custom tick or span. This applies to whichever mount is hired, including the Pony."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, Mule (15g), Pony (40g) and Warhorse (150g) are all still listed. Only the selected Mule has a words message, the side panel reading \"Not enough gold: 10g short.\" Pony and Warhorse show only their fees in red, with no words saying the party can't pay."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, Mule, Pony and Warhorse are all listed. Only a side panel for the focused Mule says \"Not enough gold: 10g short.\" Pony and Warhorse have no such wording, only a red fee, so each animal does not say in words that it can't be paid for."
+      }
+    }
+  ]
+}

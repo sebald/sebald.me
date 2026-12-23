@@ -1,0 +1,43 @@
+{
+  "task": "song-requests",
+  "run": "no-cli-review/song-requests-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "songs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists all four songs, each with its mood and minutes below it: The Ford at Dawn (calm · 3 min), The Bog Rats’ Lament (merry · 2 min), Maud’s Ferry (sad · 4 min) and Wolves at Hollow Gate (grim · 5 min)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists all four songs, each with a mood and minutes: The Ford at Dawn (calm · 3 min), The Bog Rats’ Lament (merry · 2 min), Maud’s Ferry (sad · 4 min) and Wolves at Hollow Gate (grim · 5 min)."
+      }
+    },
+    {
+      "id": "replaces",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx each PickerItem's `onSelect={() => requestSong(song.id)}` sets the single id, and the 'Tonight' Tag renders only where `song.id === town.song`, so after a new request only that song is marked. The Enter and tap paths go through the blip-ui Picker's onSelect, which the diff itself does not show."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx each PickerItem has `onSelect={() => requestSong(song.id)}`. Since `requestSong` sets a single id, a new request replaces the old one. The `Tonight` Tag renders only where `song.id === town.song`, so only the newest song is marked. The diff shows no separate key or tap handlers, so Enter and tap both depend on the Picker's own `onSelect`, which I take to cover both."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx the mark is `{song.id === town.song && <Tag variant=\"done\">Tonight</Tag>}` inside the PickerItem row. That Tag has no className or style, and the screen adds no tick or span of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx the mark for tonight's song is `{song.id === town.song && <Tag variant=\"done\">Tonight</Tag>}` inside the PickerItem row, with no className or style. No custom tick or span is used for the mark."
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "march-hud.rations-number.e6429f",
+  "round": true,
+  "code": true,
+  "task": "march-hud",
+  "label": "four-arm",
+  "run": "no-cli/march-hud-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli/march-hud-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "rations-number",
+      "text": "The rations as a number out of a most (5 of 12) are a `Readout` with a `max`, not the value and the most written into a label or text of the screen’s own.",
+      "note": "C-READOUT-2, P-HUD-109.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show march-hud",
+        "files": ["src/screens/index.ts", "src/screens/march-hud.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

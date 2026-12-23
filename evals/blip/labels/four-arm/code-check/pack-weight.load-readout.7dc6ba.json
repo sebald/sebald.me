@@ -1,0 +1,23 @@
+{
+  "name": "pack-weight.load-readout.7dc6ba",
+  "round": true,
+  "code": true,
+  "task": "pack-weight",
+  "label": "four-arm",
+  "run": "no-cli-review/pack-weight-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/pack-weight-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "load-readout",
+      "text": "The load (a number out of a most) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen’s own.",
+      "note": "C-READOUT-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show pack-weight",
+        "files": ["src/screens/index.ts", "src/screens/pack-weight.tsx"]
+      },
+      "pass": false
+    }
+  ]
+}

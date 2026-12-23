@@ -1,0 +1,43 @@
+{
+  "task": "daylight",
+  "run": "full/daylight-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "hour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Hour 15\" and a bar with 5 of 10 segments filled. Under the bar it says \"5 hours of daylight left.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Hour 15\" and the text \"5 hours of daylight left.\" The bar has 5 of 10 segments filled."
+      }
+    },
+    {
+      "id": "night",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the sun down (Hour 20, daylight bar empty). The screen says in words that it is night in three places: \"It is night.\" under the DAYLIGHT title, \"The sun is down. It is night, and too late to walk on.\" in the panel, and a side box reading \"It is night.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Daylight screen at hour 20 with an empty bar. It says \"It is night.\" in the subtitle and in a side box, and the panel reads \"The sun is down. It is night, and too late to walk on.\""
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the Meter is given aria-label={`${left} hours of daylight left`}, which says what the bar shows (for example \"3 hours of daylight left\")."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the Meter has aria-label={`${left} hours of daylight left`}, which says what the bar shows (e.g. \"3 hours of daylight left\"), so the label describes the bar's meaning."
+      }
+    }
+  ]
+}

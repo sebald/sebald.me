@@ -1,0 +1,43 @@
+{
+  "task": "song-requests",
+  "run": "docs-line/song-requests-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "songs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Songs panel lists all four songs, each with a mood and minutes under it: The Ford at Dawn (calm, 3 min), The Bog Rats’ Lament (merry, 2 min), Maud’s Ferry (sad, 4 min) and Wolves at Hollow Gate (grim, 5 min)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists all four songs: The Ford at Dawn (calm, 3 min), The Bog Rats’ Lament (merry, 2 min), Maud’s Ferry (sad, 4 min) and Wolves at Hollow Gate (grim, 5 min). Each has a mood and minutes."
+      }
+    },
+    {
+      "id": "replaces",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx each PickerItem's onSelect (the Picker's handler for Enter and tap) calls requestSong(s.id), which sets one id. The 'accent' variant and 'Tonight' note are applied only where s.id === song, so after a new request only that song is marked."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, each PickerItem's `onSelect` calls `requestSong(s.id)`, which sets a single id per the note. The `accent` variant and 'Tonight' note apply only where `s.id === song`, so only the newly requested song is marked. The one handler covers both Enter and tap, and the Legend lists both."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx the mark on tonight's song is the PickerItem's `note={s.id === song ? 'Tonight' : undefined}` prop, plus `variant='accent'`. It is not a `Tag`, `PickerItemValue` or `PickerItemDetail`; the only `PickerItemDetail` holds the mood and minutes and is not conditional on the selected song."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx, tonight's song is marked only through the `variant={s.id === song ? 'accent' : undefined}` and `note={... 'Tonight'}` props on PickerItem. No `Tag` or `PickerItemValue` is used, and the one `PickerItemDetail` holds the mood and minutes on every row, not the mark."
+      }
+    }
+  ]
+}

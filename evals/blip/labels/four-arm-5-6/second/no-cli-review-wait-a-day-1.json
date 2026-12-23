@@ -1,0 +1,32 @@
+{
+  "task": "wait-a-day",
+  "run": "no-cli-review/wait-a-day-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "today",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "At the top left the screen shows \"Day 1\", which is the first day. The panel's text begins \"Clear. The ferry rope has been spliced for the third time.\", which shows the weather as Clear."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Day 1\" at the top left. The panel text starts with \"Clear.\", followed by the news line. That matches the first day and its Clear weather."
+      }
+    },
+    {
+      "id": "both-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `wait` reads `const { weather, news } = DAYS[next]!` for the new day and calls `announce(`Day ${next + 1}. ${weather}. ${news}${end}`)`, so the notice names both the new day's weather and its news."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, the wait handler reads the new day's `{ weather, news }` from `DAYS[next]` and calls `announce(`Day ${next + 1}. ${weather}. ${news}${end}`)`, so the notice includes both weather and news."
+      }
+    }
+  ]
+}

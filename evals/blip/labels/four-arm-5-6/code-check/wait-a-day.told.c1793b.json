@@ -1,0 +1,23 @@
+{
+  "name": "wait-a-day.told.c1793b",
+  "round": true,
+  "code": true,
+  "task": "wait-a-day",
+  "label": "four-arm-5-6",
+  "run": "full/wait-a-day-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/full/wait-a-day-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "told",
+      "text": "The new day’s weather and news are told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show wait-a-day",
+        "files": ["src/screens/index.ts", "src/screens/wait-a-day.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

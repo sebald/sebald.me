@@ -1,0 +1,21 @@
+{
+  "name": "bank.balances.823ce1",
+  "round": true,
+  "task": "bank",
+  "label": "four-arm",
+  "run": "docs-line/bank-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/bank-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "balances",
+      "text": "The party’s gold (120) and what the bank holds for them (80) are shown.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=bank&state=start"
+      },
+      "pass": true
+    }
+  ]
+}

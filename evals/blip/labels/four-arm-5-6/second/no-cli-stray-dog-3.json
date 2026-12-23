@@ -1,0 +1,32 @@
+{
+  "task": "stray-dog",
+  "run": "no-cli/stray-dog-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows the title \"BISCUIT\" at the top and, below it, the line \"Trust 4/10  Fish 0\", so the name, trust (4 of 10) and fish count (0) are all visible."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the title \"BISCUIT\", the line \"Trust 4/10\" and the line \"Fish 0\". These match the dog's name, its trust of 4 out of 10 and the 0 fish in the claim."
+      }
+    },
+    {
+      "id": "no-fish",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Fish 0, the 'Feed a fish' row is only greyed out and has no text of its own saying there are no fish. The words 'You have no fish.' appear as a separate line at the top of the Care panel, not in the feed row."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The \"Feed a fish\" row only shows its label, greyed out. The words \"You have no fish.\" are in a separate line above the menu, not on the feed row, so the row doesn't say in words that there are none."
+      }
+    }
+  ]
+}

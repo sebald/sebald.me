@@ -1,0 +1,23 @@
+{
+  "name": "inn-bill.refused.9e4239",
+  "round": true,
+  "code": true,
+  "task": "inn-bill",
+  "label": "four-arm",
+  "run": "docs-line/inn-bill-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/inn-bill-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "refused",
+      "text": "With too little gold (5 held), paying takes a `refusal` saying how much is short, and its price shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "note": "C-PICKER-11, C-PICKER-19, P-SHOP-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show inn-bill",
+        "files": ["src/screens/index.ts", "src/screens/inn-bill.tsx"]
+      },
+      "pass": false
+    }
+  ]
+}

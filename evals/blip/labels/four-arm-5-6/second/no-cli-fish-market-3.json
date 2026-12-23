@@ -1,0 +1,32 @@
+{
+  "task": "fish-market",
+  "run": "no-cli/fish-market-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fish",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Fish Market panel lists Gold 120, Fish 7 and Gold per fish 3, which are the three values the claim names."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Fish Market screen with Gold 120, Fish 7 and Gold per fish 3. These match the claim. The screenshot doesn't show how the 7 fish were obtained, so I took that from the claim."
+      }
+    },
+    {
+      "id": "bounds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper's only values are `Array.from({ length: fish }, (_, i) => String(i + 1))`, which is \"1\" to \"7\" when the party has 7 fish, and that same Stepper is what the keyboard (←→) and touch arrows use. The count is also clamped with `Math.max(1, Math.min(picked, fish))`, so it cannot go below 1 or above the fish the party has."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper values are `Array.from({ length: fish }, ...)`, which gives 1 to `village.fish`, and `count = Math.max(1, Math.min(picked, fish))` clamps whatever is picked, from keyboard or touch. The diff does not show the party having 7 fish in `catch`, but the bounds follow `village.fish` whatever its value."
+      }
+    }
+  ]
+}

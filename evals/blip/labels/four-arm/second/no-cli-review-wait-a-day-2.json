@@ -1,0 +1,32 @@
+{
+  "task": "wait-a-day",
+  "run": "no-cli-review/wait-a-day-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "today",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Wait a Day panel shows \"Day 0\", which is the first day since `town.day` starts at 0, and under it the weather \"Clear.\" appears above the \"Wait a day\" option."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the panel with \"Day 0\", which is the first day (town.day counts from 0), and \"Clear.\" on the line below it."
+      }
+    },
+    {
+      "id": "both-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `wait()` calls `waitADay()` and then `notify(`A new day: ${next.weather}. ${next.news}`)`, where `next = DAYS[town.day + 1]`. `town` is the value from before the wait, so `next` is the new day, and the notice includes both its weather and its news."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `wait` calls `waitADay()`, then takes `DAYS[town.day + 1]` (the new day, since `town` is the pre-wait render value) and notifies `A new day: ${next.weather}. ${next.news}`, so the notice includes both the weather and the news."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "pawn-sword.says-what-goes.ba4182",
+  "settle": true,
+  "task": "pawn-sword",
+  "label": "four-arm-5-6",
+  "run": "docs-line/pawn-sword-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/docs-line/pawn-sword-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "says-what-goes",
+      "text": "The question says what is given up (the sword) and what is got for it (200 gold), in its own words.",
+      "note": "T-CONFIRM-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show pawn-sword",
+        "files": ["src/screens/index.ts", "src/screens/pawn-sword.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/pawn-sword.tsx the Confirm body reads `Wren will never see his father’s sword again. Gus pays ${HEIRLOOM.offer} gold.`, so it names the sword. The amount comes from HEIRLOOM.offer, and nothing in the diff or the Note shows that it is 200."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/pawn-sword.tsx the Confirm is titled \"Pawn the sword?\" and its body reads \"Wren will never see his father’s sword again. Gus pays ${HEIRLOOM.offer} gold.\" This names the sword and the gold in the question's own words. The diff does not show that `HEIRLOOM.offer` is 200, so I took the claim's \"200 gold\" to be that constant's value."
+        }
+      ]
+    }
+  ]
+}

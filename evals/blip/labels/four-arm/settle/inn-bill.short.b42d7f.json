@@ -1,0 +1,31 @@
+{
+  "name": "inn-bill.short.b42d7f",
+  "settle": true,
+  "task": "inn-bill",
+  "label": "four-arm",
+  "run": "no-cli-review/inn-bill-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/inn-bill-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "short",
+      "text": "With 5 gold (`broke`), the screen says in words that the bill can’t be paid, and that the party is 27 short.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "broke@wide",
+        "url": "?screen=inn-bill&state=broke"
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "With 5 gold in the party, the Pay panel reads \"The party is 27 gold short of the 32 gold owed.\", so the 27 short part holds. No words say the bill can't be paid: \"Pay all 32g\" is still shown as a choice with the cursor on it, and only the red 32g hints that it can't be paid."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "The screenshot shows the party's gold at 5g and the text \"The party is 27 gold short of the 32 gold owed.\" The \"Pay all 32g\" label is in red. It never literally says \"can't be paid\", but being 27 short of the total says the bill can't be covered."
+        }
+      ]
+    }
+  ]
+}

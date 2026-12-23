@@ -1,0 +1,23 @@
+{
+  "name": "ferry-bell.stage-lengths.24e113",
+  "round": true,
+  "code": true,
+  "task": "ferry-bell",
+  "label": "four-arm",
+  "run": "docs-line/ferry-bell-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/ferry-bell-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The bell’s squares and its swing are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-bell",
+        "files": ["src/screens/ferry-bell.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

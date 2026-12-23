@@ -1,0 +1,32 @@
+{
+  "task": "journey-log",
+  "run": "docs-line/journey-log-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "legs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The first row of the journey log list reads \"Mossy Ford to Hollow Gate\" with 2 days and 18 miles. The second row reads \"Hollow Gate to Reedmarsh\" with 3 days and 26 miles."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The journey log screen lists \"Mossy Ford to Hollow Gate\" with 2 days and 18 miles as the first row. The second row is \"Hollow Gate to Reedmarsh\" with 3 days and 26 miles."
+      }
+    },
+    {
+      "id": "totals",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the JOURNEY LOG title the screen shows \"Days 29 Miles 246\". The seven legs in view add up to 27 days and 228 miles, and the counter reads \"1 of 8\", so one leg is off screen. The shown totals would be right if that leg is 2 days and 18 miles, which the screenshot can't confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The header under the title reads \"Days 29 Miles 246\". The seven visible legs sum to 27 days and 228 miles, and the list says \"1 of 8\", so a hidden eighth leg of 2 days and 18 miles would make the totals match."
+      }
+    }
+  ]
+}

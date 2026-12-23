@@ -1,0 +1,43 @@
+{
+  "task": "weather-vane",
+  "run": "docs-line/weather-vane-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "points",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a vane built from hard-edged cream squares, with its arrowhead on the left by the W label and its tail feathers on the right by E. That means it points west, and the caption below reads \"The wind blows from the west.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows a weather vane built from hard-edged cream and lavender squares. Its arrowhead is on the left, beside the 'W' label, and the tail fins are on the right. The text below reads 'The wind blows from the west.'"
+      }
+    },
+    {
+      "id": "east",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot says \"The wind blows from the east.\" and shows the blocky arrow lying horizontally, with its arrowhead at the E label on the right and its fletched tail at W, so the vane points east."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Weather vane screen with the text 'The wind blows from the east.' The arrow's head is on the right, next to the 'E' label, and its fletched tail is on the left. So the vane points east."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is plain SVG <rect> elements with no rx/ry, flat fills (var(--bui-heading), var(--bui-neutral)) and shapeRendering=\"crispEdges\". The post is a div with a solid background. There is no rounded class, border-radius, filter/blur, gradient or clip-path anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is built from plain `<rect>` elements with no `rx`/`ry`, `shapeRendering=\"crispEdges\"`, and solid `var(--bui-*)` fills. There is no `rounded` class, blur or filter, gradient, or `clip-path` anywhere in the added lines, and the rotations are only 0/90/180/270."
+      }
+    }
+  ]
+}

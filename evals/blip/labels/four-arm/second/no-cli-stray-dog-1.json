@@ -1,0 +1,32 @@
+{
+  "task": "stray-dog",
+  "run": "no-cli/stray-dog-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen's title is \"BISCUIT\". The Trust panel shows 4 of 10 pips filled and the text \"Trust 4/10 · Fish 0\", along with \"You have no fish to feed it.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the title \"BISCUIT\". Under it, the text reads \"Trust 4/10 · Fish 0\", and the trust bar has 4 of 10 segments filled."
+      }
+    },
+    {
+      "id": "no-fish",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Fish 0, the 'Feed a fish' row in the 'Look after it' menu is only greyed out and has no text about having no fish. The words 'You have no fish to feed it.' appear in the Trust panel above, not in the feed row."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The 'Feed a fish' row is greyed out but its label has no words about there being no fish. The 'You have no fish to feed it.' message is in the Trust panel above the menu."
+      }
+    }
+  ]
+}

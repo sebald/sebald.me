@@ -1,0 +1,43 @@
+{
+  "task": "bank",
+  "run": "full/bank-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c1a984a81252c187",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "balances",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Bank screen has a 'Your gold' panel with the row 'Party 120' and the row 'Bank 80', so both values are on screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The bank screen shows a panel titled \"Your gold\" with \"Party 120\" and \"Bank 80\"."
+      }
+    },
+    {
+      "id": "choice",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The bank panel shows an \"Action\" row set to \"Deposit\" and an \"Amount\" row set to 10. The footer hint \"↔ change\" shows the action can be switched, although \"Withdraw\" itself is not on screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The bank screen shows an \"Action\" row set to Deposit, with ←→ to change it, and an \"Amount\" row set to 10. The first amount on screen is 10."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has a single `<Button type=\"submit\">{kind}</Button>` inside `<Actions>`. Its word is the chosen action, `Deposit` or `Withdraw` (from `KINDS`), and never OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has exactly one `Button` (`<Button type=\"submit\">{kind}</Button>` inside `Actions`). Its label is `Deposit` or `Withdraw`, which names the action, and it is never OK, Submit or Confirm."
+      }
+    }
+  ]
+}

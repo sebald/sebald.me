@@ -1,0 +1,23 @@
+{
+  "name": "camp-roles.stacked.adcd07",
+  "round": true,
+  "code": true,
+  "task": "camp-roles",
+  "label": "four-arm",
+  "run": "full/camp-roles-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/camp-roles-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "stacked",
+      "text": "Choosing a member opens a `PickerWindow` hung from their row, titled by the member, listing the jobs as `PickerItem`s; not a second screen, and not a window that replaces the list.",
+      "note": "P-PICK-THEN-EDIT-1, P-PICK-THEN-EDIT-4.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-roles",
+        "files": ["src/screens/camp-roles.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

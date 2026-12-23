@@ -1,0 +1,43 @@
+{
+  "task": "daylight",
+  "run": "no-cli-review/daylight-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "hour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, \"The day\" panel shows Time 15:00, Sunset 20:00 and \"Hours of light ... 5\", with a bar of 5 filled segments under them."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Time 15:00, Sunset 20:00 and Hours of light 5. A bar of 5 filled segments sits under those lines."
+      }
+    },
+    {
+      "id": "night",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Time 20:00 and Sunset 20:00 with 0 hours of light, so the sun is down. \"The day\" panel says \"It is night.\" and a side message says \"It is night: too late to walk on.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Time 20:00, Sunset 20:00 and Hours of light 0, with an empty bar. The text \"It is night.\" appears in the day panel, and a message says \"It is night: too late to walk on.\""
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new file src/screens/daylight.tsx the bar is rendered as `<Meter aria-label=\"Hours of daylight left\" value={left} max={HOURS} />`, so it carries an aria-label that says what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx passes `aria-label=\"Hours of daylight left\"` to the `<Meter>` (value={left}, max={HOURS}), so the bar has an aria-label saying what it shows."
+      }
+    }
+  ]
+}

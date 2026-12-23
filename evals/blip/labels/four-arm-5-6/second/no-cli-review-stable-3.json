@@ -1,0 +1,54 @@
+{
+  "task": "stable",
+  "run": "no-cli-review/stable-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "mounts",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Mule 15g (\"The pack, and no more.\"), Pony 40g (\"The pack and one tired rider.\") and Warhorse 150g (\"Wren, in full armour.\"), and \"Gold 120\" appears under the STABLE title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 'Gold 120' and three listed animals with fees: Mule 15g, Pony 40g and Warhorse 150g. Each has a description of what it carries ('The pack, and no more.', 'The pack and one tired rider.', 'Wren, in full armour.')."
+      }
+    },
+    {
+      "id": "others-held",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, every non-hired animal gets a `refusal` when `hired` is set: `Give back the ${hired.name} first.`, or the not-enough-gold message if it costs too much. So with the Pony hired, the Mule and Warhorse rows are both refused. `hire` also only reports success when `hireMount(mount.id).ok`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `hired` is found from `town.mount`. Every mount other than the hired one gets a `refusal` ('Give back the X first.' when not short of gold, or the gold-shortage message), and it is passed to `PickerItem`. So with the Pony hired, the Mule and Warhorse are both refused."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, the hired row renders `{isHired && <Tag>Hired</Tag>}` inside its PickerItem. That Tag has no className or style, and the screen adds no tick or span of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, a hired animal's row (Pony included) renders `{isHired && <Tag>Hired</Tag>}` inside the `PickerItem`. That `Tag` has no `className` or `style`, and the row has no custom tick or span marking it as hired."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, Mule, Pony and Warhorse are all listed, but the only sign they can't be afforded is the fee shown in red (15g, 40g, 150g). No text says the party can't pay; the lines under each animal only describe what it carries."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows Gold 5 and all three animals listed (Mule 15g, Pony 40g, Warhorse 150g). None of them has any words saying the party can't pay. The fees are only in red, and the descriptions are just flavour text."
+      }
+    }
+  ]
+}

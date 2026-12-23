@@ -1,0 +1,32 @@
+{
+  "name": "camp-roles.jobs.3b1fbc",
+  "settle": true,
+  "task": "camp-roles",
+  "label": "four-arm",
+  "run": "full/camp-roles-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/camp-roles-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "jobs",
+      "text": "Choosing a member shows the three jobs (Cook, Lookout, Mender), each with what it does and who has it now.",
+      "note": "By keyboard (Enter) and by touch (a tap).",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-roles",
+        "files": ["src/screens/camp-roles.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/camp-roles.tsx, selecting a member (PickerItem onSelect) sets `choosing` and opens a PickerWindow that maps over `ROLES`. Each job shows `r.name`, the current holder via `nameOf(holder) ?? 'Nobody'`, and `r.does` in a PickerItemDetail. The diff does not show the contents of ROLES, so the names Cook, Lookout and Mender are assumed from the ticket and the claim."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/camp-roles.tsx, choosing a member (onSelect sets choosing) opens a PickerWindow that maps ROLES, showing each r.name, r.does in PickerItemDetail, and the holder via nameOf(holder) ?? 'Nobody'. But the job names Cook, Lookout and Mender appear nowhere in the diff, and the Note does not say what ROLES contains, so the evidence does not show that these three jobs are listed."
+        }
+      ]
+    }
+  ]
+}

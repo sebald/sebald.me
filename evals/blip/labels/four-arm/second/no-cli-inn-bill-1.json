@@ -1,0 +1,32 @@
+{
+  "task": "inn-bill",
+  "run": "no-cli/inn-bill-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "entries",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the bill with three entries: \"Beds, three nights\" 18, \"Eel stew\" 9 and \"A broken stool\" 5. Below them is a \"Total\" row of 32."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists \"Beds, three nights\" 18, \"Eel stew\" 9 and \"A broken stool\" 5, followed by a Total row of 32. The beds label is \"Beds, three nights\" and the claim writes it as \"Beds, three nights 18\", so the wording matches."
+      }
+    },
+    {
+      "id": "short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows 5 gold at the top right and a total of 32. Under the total it reads \"Too little gold: the party is short by 27 gold.\" This says in words that the party cannot pay and that it is 27 short, though it never literally says \"can't be paid\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 5 gold at the top right and the text \"Too little gold: the party is short by 27 gold.\" The total is 32. The text never says \"can't be paid\" outright, but \"too little gold\" with a 27-gold shortfall conveys it."
+      }
+    }
+  ]
+}

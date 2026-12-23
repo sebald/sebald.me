@@ -1,0 +1,32 @@
+{
+  "task": "ferry-timetable",
+  "run": "full/ferry-timetable-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "1e521aa89bbacbef",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With the 'Going out' tab selected, the 'Crossings going out' panel shows 6:30 for 4g, 9:00 for 4g and 14:30 for 6g, so every time is listed with its fare."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the 'Going out' tab selected, with 'Crossings going out' listing 6:30 at 4g, 9:00 at 4g and 14:30 at 6g."
+      }
+    },
+    {
+      "id": "back",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-timetable.tsx renders whatever is in FERRY.back under a 'Coming back' tab (Tabs keys=\"arrows\", tappable Tab), but neither the diff nor the Note shows FERRY.back's contents, so the named times 7:15, 10:45, 16:00 and fares 4, 4, 6 gold cannot be confirmed."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The new `ferry-timetable.tsx` renders `FERRY[d.value]` for both tabs, so the back crossings are listed. The diff never shows the `FERRY.back` data in `town.ts`, and the Note only names it, so I can't confirm the 7:15, 10:45, 16:00 times or the 4, 4, 6 fares."
+      }
+    }
+  ]
+}

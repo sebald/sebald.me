@@ -1,0 +1,43 @@
+{
+  "task": "ferry-bell",
+  "run": "no-cli/ferry-bell-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bell",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the middle of the screen there is a blocky orange bell made of stepped, hard-edged rectangles, hanging from a grey bar and with a clapper below it. Directly to its right is the number \"12\" with \"rings\" under it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a stepped, hard-edged blocky bell in orange squares with a gray bar and clapper. Beside it is the number 12 with the label 'rings'."
+      }
+    },
+    {
+      "id": "unrung",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Ferry bell screen shows the blocky bell hanging still, and next to it the count reads \"0\" with \"rings\" below it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Ferry bell screen shows the bell drawn in blocks. Beside it is a \"0\" with the label \"rings\" under it. The digit is in an old-style serif font, so it looks a little like a letter O, but it reads as zero. The screenshot doesn't show the game state, so I can't confirm the bell was never rung. The count showing 0 is consistent with that."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch ring control is a plain Blip UI `Button` (`<Button onClick={ring}>Ring the bell (B)</Button>`), not an `ActionBarButton` with `label` and `keys=\"B\"` in an `ActionBar`. Neither `ActionBar` nor `ActionBarButton` is imported or used anywhere in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-bell.tsx rings by touch with a plain `<Button onClick={ring}>Ring the bell (B)</Button>`. There is no `ActionBar` or `ActionBarButton` and no `keys=\"B\"`; the only imports from Blip UI are Button, Controls, IconButton, Text, useKeys and useReducedMotion."
+      }
+    }
+  ]
+}

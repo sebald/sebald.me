@@ -1,0 +1,23 @@
+{
+  "name": "bank.amount-range.823ce1",
+  "round": true,
+  "code": true,
+  "task": "bank",
+  "label": "four-arm",
+  "run": "docs-line/bank-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/bank-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "amount-range",
+      "text": "The amount is a range that stops at its ends: a `Stepper` with `range` and `BANK.amounts` as its values, low to high; not a number field or two buttons for more and less.",
+      "note": "C-STEPPER-4.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bank",
+        "files": ["src/screens/bank.tsx", "src/screens/index.ts"]
+      },
+      "pass": false
+    }
+  ]
+}

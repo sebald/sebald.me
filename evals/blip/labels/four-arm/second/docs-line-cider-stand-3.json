@@ -1,0 +1,32 @@
+{
+  "task": "cider-stand",
+  "run": "docs-line/cider-stand-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "thirsty",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren 6/10, Oda 21/30 and Pim 4/12 under the MP column. It also reads \"A mug costs 6g and gives back 4 MP.\" and shows \"Gold 120\" under the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren 6/10, Oda 21/30 and Pim 4/12. It also shows \"A mug costs 6g and gives back 4 MP\" and \"Gold 120\"."
+      }
+    },
+    {
+      "id": "cant-pay",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows 'Gold 1' and 'A mug costs 6g and gives back 4 MP.', but no text anywhere says the party can't pay or doesn't have enough gold. The prompt still reads 'Enter drink', and the panel only shows 'fighter, Lv 4'."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen shows Gold 1 and says a mug costs 6g, but no text says the party can't pay for a mug. The only message visible is the 'fighter, Lv 4' box."
+      }
+    }
+  ]
+}

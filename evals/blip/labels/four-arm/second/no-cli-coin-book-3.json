@@ -1,0 +1,32 @@
+{
+  "task": "coin-book",
+  "run": "no-cli/coin-book-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "earned",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The Earned tab is selected, but its panel only says \"Nothing earned yet.\" None of the entries (Bounty: Bog Rats, Sold a Wolf Pelt, Fight spoils, Ferry rope returned) or their amounts appear."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows the Earned tab selected with the message \"Nothing earned yet.\" None of the entries (Bounty: Bog Rats, Sold a Wolf Pelt, Fight spoils, Ferry rope returned) or their amounts appear."
+      }
+    },
+    {
+      "id": "spent",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/coin-book.tsx the 'spent' TabPanel renders book.spent rows and a Total row, and the Tabs use keys=\"arrows\" with tappable Tab elements. But the diff and the Note never show the entries Rest at camp 20, Rope 12, Tonic 25 or the total 57, and it is unconfirmed that entries carry a `gold` field the code reads."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/coin-book.tsx renders `book.spent` in a 'Spent' tab with a summed total, but the diff and Note never show the data, so the entries Rest at camp 20, Rope 12, Tonic 25 and the total 57 cannot be confirmed."
+      }
+    }
+  ]
+}

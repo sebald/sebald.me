@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "full/cold-draught-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "question",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a \"What do you do?\" dialog over the door with exactly three options: \"Go in\" (selected), \"Light a lamp first\" and \"Turn back\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the question \"What do you do?\" with exactly three options listed: \"Go in\", \"Light a lamp first\" and \"Turn back\"."
+      }
+    },
+    {
+      "id": "inside",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, `go(withLamp)` calls `enterMill(withLamp)`, then sets `lit` and `asking` to false, and the Dialog only renders while `outside`, so it closes. Once `mill` is 'inside', Content renders `MILL_DOOR.inside`, and `MILL_DOOR.lit` too when `lit` is true."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, `go(withLamp)` calls `enterMill(withLamp)`, then `setLit(withLamp)` and `setAsking(false)`. Once `mill` is 'inside', the Dialog is no longer rendered, and the Content shows `MILL_DOOR.inside`, plus `MILL_DOOR.lit` when `lit` is true."
+      }
+    },
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is `<Dialog open={asking} onOpenChange={setAsking}>` with `<Title>What do you do?</Title>`, and inside it a `<Picker>` holding the `PickerItem`s \"Go in\", \"Light a lamp first\" and \"Turn back\". The `Window` in the file holds only the door text and the \"Face the door\" item, not the question."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is `<Dialog open={asking} ...>` containing `<Title>What do you do?</Title>` and a `<Picker>` with `<PickerItem>`s (Go in, Light a lamp first, Turn back). The `Window` is used only for the door content, not for the question, and no hand-made box is used."
+      }
+    }
+  ]
+}

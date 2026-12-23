@@ -1,0 +1,32 @@
+{
+  "task": "ferry-timetable",
+  "run": "no-cli/ferry-timetable-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "1e521aa89bbacbef",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the 'Going out' tab selected, listing 6:30 at 4 coins, 9:00 at 4 coins and 14:30 at 6 coins. The amounts match the claim, though the screen labels them 'coins', not 'gold'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"Going out\" tab selected. It lists 6:30 for 4 coins, 9:00 for 4 coins and 14:30 for 6 coins. The screen says \"coins\" where the claim says \"gold\", and I read them as the same currency."
+      }
+    },
+    {
+      "id": "back",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-timetable.tsx renders `FERRY[d.value]` in a 'Coming back' tab, reachable with the arrow keys or by tapping a tab, but no times or fares appear anywhere. The diff never shows that `FERRY.back` holds 7:15, 10:45, 16:00 at 4, 4, 6 gold, and the note only names `FERRY.back`, not its values."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "ferry-timetable.tsx renders `FERRY[d.value]` for the 'back' tab, with arrow-key tabs and a tap legend. But `src/game/town.ts` is not in the diff, and the Note gives no values, so 7:15, 10:45, 16:00 and fares 4, 4, 6 are never shown. The fares also render as \"N coins\", not gold."
+      }
+    }
+  ]
+}

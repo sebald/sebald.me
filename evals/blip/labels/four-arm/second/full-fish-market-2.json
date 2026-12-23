@@ -1,0 +1,32 @@
+{
+  "task": "fish-market",
+  "run": "full/fish-market-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fish",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Fish Market screen shows \"Fish 7\" and \"Gold 120\" in the panel. The price appears in the subtitle \"A fish sells for 3g.\" and again in the line \"1 fish for 3g\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Fish Market screen with \"Fish 7\", \"Gold 120\" and the subtitle \"A fish sells for 3g.\" That covers the 7 fish, the price of 3 and the gold of 120."
+      }
+    },
+    {
+      "id": "bounds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper takes `values={counts}`, where `counts` is '1' up to `fish` (so '1'..'7' with 7 fish). Its `value` is `chosen`, which `Math.min(Math.max(Number(count) || 1, 1), Math.max(fish, 1))` clamps to 1..fish. Left/Right and the touch arrows both go through that Stepper."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx builds the Stepper `values` as 1..`game.village.fish` and clamps `chosen` with `Math.min(Math.max(Number(count) || 1, 1), Math.max(fish, 1))`. So the count cannot go below 1 or above the fish owned (7 in `catch`), whether it is changed by keys or by touch."
+      }
+    }
+  ]
+}

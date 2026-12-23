@@ -1,0 +1,32 @@
+{
+  "task": "lost-and-found",
+  "run": "full/lost-and-found-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bfe1ec2a7db48792",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "things",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot lists Rope, Leather Cap and Herb ×2. Only one note is visible, \"Frayed at one end.\", and it belongs to the selected Rope. The notes for the Leather Cap and the Herbs are not shown, so the claim that each thing is listed with its note does not hold."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen lists Rope, Leather Cap and Herb ×2, but it shows only one note, 'Frayed at one end.', and that note is for the highlighted Rope. The Leather Cap and Herb entries have no visible note, so 'each with its note' is not shown."
+      }
+    },
+    {
+      "id": "leaves-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx the rows are built fresh on each render as `LOST_AND_FOUND.filter(l => unclaimed.includes(l.id))`, with `unclaimed` read from `useTown()`, and the ticket says `unclaimed` holds only what is still there. A claimed id therefore drops out, and `filter` keeps the remaining rows in their `LOST_AND_FOUND` order, keyed by `l.id`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "lost-and-found.tsx builds the rows with `LOST_AND_FOUND.filter(l => unclaimed.includes(l.id))` from `useTown()`, so a claimed id drops out once `claim` updates `unclaimed`, and the remaining rows stay in `LOST_AND_FOUND` order. Rows are keyed by id, and the `Empty` state shows when none are left."
+      }
+    }
+  ]
+}

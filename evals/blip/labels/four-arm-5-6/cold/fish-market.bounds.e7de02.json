@@ -1,0 +1,22 @@
+{
+  "name": "fish-market.bounds.e7de02",
+  "round": true,
+  "task": "fish-market",
+  "label": "four-arm-5-6",
+  "run": "docs-line/fish-market-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/docs-line/fish-market-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "bounds",
+      "text": "How many to sell can’t be set below 1 or above the fish the party has (7 in `catch`).",
+      "note": "By keyboard (Left and Right) and by touch.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show fish-market",
+        "files": ["src/screens/fish-market.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

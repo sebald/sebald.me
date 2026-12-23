@@ -1,0 +1,23 @@
+{
+  "name": "sort-pack.goes-round.f3653c",
+  "round": true,
+  "code": true,
+  "task": "sort-pack",
+  "label": "four-arm",
+  "run": "docs-line/sort-pack-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/sort-pack-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "goes-round",
+      "text": "The sort is a choice that goes round with the values `Name`, `Count` and `Price`: a `Stepper` or a `PickerSetting` with no `range`, `first` or `last`; not a row of buttons or a drop-down.",
+      "note": "C-SETTING-4, C-STEPPER-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show sort-pack",
+        "files": ["src/screens/pack.tsx"]
+      },
+      "pass": false
+    }
+  ]
+}

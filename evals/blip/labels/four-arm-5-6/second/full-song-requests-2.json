@@ -1,0 +1,43 @@
+{
+  "task": "song-requests",
+  "run": "full/song-requests-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "songs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists all four songs, each with its mood and minutes: The Ford at Dawn (calm, 3 min), The Bog Rats’ Lament (merry, 2 min), Maud’s Ferry (sad, 4 min) and Wolves at Hollow Gate (grim, 5 min)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists all four songs: The Ford at Dawn (calm, 3 min), The Bog Rats’ Lament (merry, 2 min), Maud’s Ferry (sad, 4 min) and Wolves at Hollow Gate (grim, 5 min). Each one shows a mood and minutes."
+      }
+    },
+    {
+      "id": "replaces",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx each PickerItem's onSelect calls requestSong(s.id), which sets a single id. The <Tag>Tonight</Tag> appears only where s.id === song from useTown(), so only the newly asked-for song is marked. The Legend lists 'Enter' to request and 'Tap a song' for touch."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, each PickerItem's onSelect calls requestSong(s.id), which sets a single id per the Note. The `<Tag>Tonight</Tag>` shows only where `s.id === song` and the header text uses the single `tonight` match, so a new request leaves only the new song marked. Enter and tap both go through the same `onSelect` handler."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, tonight's row is marked by `{s.id === song && <Tag>Tonight</Tag>}` inside the PickerItem, a plain `Tag` with no className or style. The screen adds no tick or span of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx the tonight mark is `{s.id === song && <Tag>Tonight</Tag>}` inside the PickerItem row, a library `Tag` with no `className` or `style` prop; no custom tick or span is used for it."
+      }
+    }
+  ]
+}

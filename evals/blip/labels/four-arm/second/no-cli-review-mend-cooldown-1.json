@@ -1,0 +1,43 @@
+{
+  "task": "mend-cooldown",
+  "run": "no-cli-review/mend-cooldown-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"Oda's mending\" screen listing Wren with HP 42/50, Oda with HP 18/34 and Pim with HP 27/38."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Oda's mending screen listing Wren with HP 42/50, Oda with HP 18/34 and Pim with HP 27/38."
+      }
+    },
+    {
+      "id": "rests",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful mend sets `restUntil = Date.now() + MEND.seconds * 1000`, and `pick` returns without calling `mend` while `left() > 0`, so no row mends during the rest. While resting, the header shows a Readout labelled \"Resting, seconds left\", and each PickerItem's refusal reads `${MEND.who} is resting: ${seconds}s until she can mend again.`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful `mend` sets `restUntil = Date.now() + MEND.seconds * 1000`. `pick` returns early while `left() > 0`, and each PickerItem gets a `refusal` of \"Oda is resting: Ns until she can mend again.\" while resting. The header shows a Readout labelled \"Resting, seconds left\", so the screen says in words that she is resting."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx never renders a `Timer`: the countdown in the header is a `<Readout value={seconds} silent>` shown when `resting`, otherwise 'Ready'. `Timer` is never imported from '@sebald/blip-ui' or used; the only `timer` is the setInterval handle in the useEffect."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx imports and renders no `Timer`. The countdown is a `Readout` shown under `resting ? ... : <div>Ready</div>`, so the named `Timer` does not appear anywhere in the diff."
+      }
+    }
+  ]
+}

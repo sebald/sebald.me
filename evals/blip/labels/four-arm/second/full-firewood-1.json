@@ -1,0 +1,43 @@
+{
+  "task": "firewood",
+  "run": "full/firewood-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the Warmth panel, Wren is shown at 6/10, Oda at 4/10 and Pim at 2/10. Each has a 10-segment bar with 6, 4 and 2 segments filled."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Warmth panel shows Wren 6/10, Oda 4/10 and Pim 2/10. Each has a bar with the matching number of filled segments out of 10."
+      }
+    },
+    {
+      "id": "wood",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, the Warmth panel has a \"Wood\" row with 4 of 10 orange segments filled and the label \"4/10\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Camp Fire screen has a 'Wood' row with 4 of 10 bar segments filled and the label '4/10'."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the 'Add a log' PickerItem is always rendered with `refusal={reason || undefined}`, and `reason` is 'No wood left.' when `fire.wood <= 0`, so with no wood the control itself carries the refusal and is not hidden. The screen also shows the same reason in a `<Text>`, but the control does not depend on that message."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the `PickerItem id=\"log\"` is always rendered with `refusal={reason || undefined}`, and `reason` is 'No wood left.' whenever `fire.wood <= 0`, checked before the all-warm case. The control is neither hidden nor handled only by a custom handler. The screen also shows the same text in a `<Text>`, but that is extra and the refusal is still on the control."
+      }
+    }
+  ]
+}

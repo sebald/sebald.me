@@ -1,0 +1,32 @@
+{
+  "task": "fish-market",
+  "run": "full/fish-market-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fish",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Fish Market screen has a 'Your catch' panel that shows Gold 120, Fish 7 and Price each 3, which are the three values the claim names."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Fish Market screen shows Gold 120, Fish 7 and Price each 3, which matches the claim."
+      }
+    },
+    {
+      "id": "bounds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper's values are `Array.from({ length: fish }, (_, i) => `${i + 1}`)`, which is \"1\" through \"7\" for a catch of 7, so neither Left/Right nor touch can step outside 1–7. The shown value is also clamped with `Math.min(picked, fish)`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper is given `range` and `values={Array.from({ length: fish }, (_, i) => `${i + 1}`)}`, so the only choices are 1 to `village.fish`. `count = Math.min(picked, fish)` also caps the pick, and the empty branch handles zero fish. The diff never shows the 7 in `catch`; it only appears in the claim, so the upper bound is shown only as `fish`."
+      }
+    }
+  ]
+}

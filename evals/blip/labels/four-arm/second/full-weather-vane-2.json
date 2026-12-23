@@ -1,0 +1,43 @@
+{
+  "task": "weather-vane",
+  "run": "full/weather-vane-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "points",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a vane built from flat, hard-edged rectangles between four compass marker squares. Its small yellow tip is on the left side (west) and the taller grey tail bars are on the right. The panel below reads \"Wind: west\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows a vane drawn from hard-edged rectangles: a shaft with a yellow head at the left end and grey fins at the right end, plus N/E/S/W marker blocks. The head is on the west side, and the panel reads \"Wind: west\"."
+      }
+    },
+    {
+      "id": "east",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen reads 'Wind: east'. The vane is drawn horizontally, with the wide grey tail fin on the left (west) and the yellow tip on the right (east), so it points east. The line below says the wind blows 'from the west, towards the east', which is the reverse of 'wind from the east', but the claim is only about where the vane points."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen reads \"Wind: east\". The vane's yellow arrowhead is on the right, with the fletching bar on the left, so it points east. The description line says the wind blows \"from the west, towards the east\", which is a different reading of \"from the east\". The ticket says the vane points the way `town.wind` says, and that is east here."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is made only of `<rect>` elements via `Square`, with no `rx`/`ry`, no filter or blur, no gradient (only flat `fill` colours) and no `clip-path`. The svg uses `shapeRendering=\"crispEdges\"`, and the rotation is in steps of 90 degrees, so the squares stay square."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is built only from plain `<rect>` elements with no `rx`/`ry`, the stroke uses the default miter joins, and the svg sets `shapeRendering=\"crispEdges\"`. The fills are flat `var(--bui-*)` colours, and the diff has no blur filter, gradient or `clip-path`."
+      }
+    }
+  ]
+}

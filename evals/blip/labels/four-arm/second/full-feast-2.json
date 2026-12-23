@@ -1,0 +1,43 @@
+{
+  "task": "feast",
+  "run": "full/feast-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Maud's table\" panel on the Feast screen has these rows: Dish \"Eel Stew\", Portions \"1\", Wine \"Off\", Cost \"5\" and Gold \"120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Feast screen with these rows: Dish Eel Stew, Portions 1, Wine Off, Cost 5 and Gold 120."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `cost = feastCost(dishId, Number(portions), wine === 'On')` is computed in the render body from the dish, portions and wine state. Each Stepper's onValueChange updates that state, so every change re-renders and recomputes the cost shown in `<Readout value={cost}>`, not only on send."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `const cost = feastCost(dishId, Number(portions), wine === 'On')` is computed in the render body from the dish, portions and wine state. Each Stepper's `onValueChange` sets that state, so the cost is recomputed on every change and shown in `<Readout value={cost} silent>Cost</Readout>`, not only on send."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has exactly one Button in <Actions>: `<Button type=\"submit\">Hold feast</Button>`. Its words say what it does, and it is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Hold feast</Button>` inside Actions (line ~88). Its label says what it does and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

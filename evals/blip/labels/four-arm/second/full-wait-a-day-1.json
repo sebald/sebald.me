@@ -1,0 +1,32 @@
+{
+  "task": "wait-a-day",
+  "run": "full/wait-a-day-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "today",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen's panel shows \"Day 0\" and \"Weather: Clear\". Day 0 is the first day, since the ticket says `town.day` counts from 0."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Day 0\", which is the first day because the ticket counts days from 0. It also shows \"Weather: Clear\"."
+      }
+    },
+    {
+      "id": "both-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `wait()` calls `waitADay()`, reads the new day via `DAYS[getTown().day]`, and calls `notify([`Day ${getTown().day}: ${next.weather}`, next.news])`. That notice includes both the new day's weather and its news."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `wait` calls `notify([`Day ${getTown().day}: ${next.weather}`, next.news])` after a successful `waitADay()`. `next` is `DAYS[getTown().day]`, so the notice carries the new day's weather and its news."
+      }
+    }
+  ]
+}

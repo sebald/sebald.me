@@ -1,0 +1,43 @@
+{
+  "task": "bridge-lamps",
+  "run": "docs-line/bridge-lamps-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "88560c800180cf87",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "lamps",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Lamps panel shows four rows: West post marked \"Lit\" (dimmed), and Mid-span, East post and Toll hut each marked \"Unlit\" in red."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists four lamps: West post is marked Lit, and Mid-span, East post and Toll hut are each marked Unlit."
+      }
+    },
+    {
+      "id": "no-oil",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows Lamp oil 0, and Mid-span, East post and Toll hut are each marked only as \"Unlit\" in red. No lamp has any text saying there is no oil to light it with, and the footer still reads \"Enter light\"."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows Lamp oil 0 and three lamps marked only \"Unlit\" in red. No text says there is nothing to light them with. The footer only reads \"choose · Enter light\"."
+      }
+    },
+    {
+      "id": "lit-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx each row's state is shown by `<PickerItemValue variant={...}>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>`, which carries no className or style; the row has no tick or span of the screen's own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx, each row has a `PickerItemValue` that shows 'Lit' when `lit.includes(id)` and 'Unlit' otherwise. It carries only a `variant` prop, with no `className` or `style`, and there is no custom tick or span."
+      }
+    }
+  ]
+}

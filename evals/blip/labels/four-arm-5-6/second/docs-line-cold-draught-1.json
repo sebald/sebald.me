@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "docs-line/cold-draught-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "question",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"A cold draught\" dialog asks \"What does the party do?\" and lists exactly three options: \"Go in\", \"Light a lamp first\" (with an \"Oil 0\" tag next to it) and \"Turn back\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a question box with three choices: \"Go in\", \"Light a lamp first\" (with a red \"Oil 0\" tag), and \"Turn back\"."
+      }
+    },
+    {
+      "id": "inside",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, goIn calls enterMill(withLamp), and on ok runs setLit(withLamp) and setAsking(false), which closes the dialog. The content then renders {!outside && <p>{MILL_DOOR.inside}</p>}, using mill from useTown(), and {lit && <p>{MILL_DOOR.lit}</p>}."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, `goIn` calls `enterMill(withLamp)`, then `setLit(withLamp)` and `setAsking(false)`, which closes the dialog. The window renders `MILL_DOOR.inside` when `mill` is not 'outside' and `MILL_DOOR.lit` when `lit` is true, so a lamp shows both. The diff does not show `enterMill`'s return shape (`.ok`) or `useTown`'s reactivity; I assumed both work as the code expects."
+      }
+    },
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is `<Dialog role=\"alertdialog\" open={asking}>` with `<Title>A cold draught</Title>` and a `<Picker>` of three `<PickerItem>`s (go, lamp, back) inside it. The `Window` there holds only the door screen, not the question, and no hand-made box is drawn."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question \"What does the party do?\" is inside `<Dialog role=\"alertdialog\">` with `<Title>A cold draught</Title>`, and its answers (Go in, Light a lamp first, Turn back) are `PickerItem`s in a `Picker` within that Dialog. The `Window` only shows the door and the party's state, and the question is not drawn as a Window or a hand-made box."
+      }
+    }
+  ]
+}

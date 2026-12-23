@@ -1,0 +1,43 @@
+{
+  "task": "firewood",
+  "run": "no-cli/firewood-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the 'Warmth' heading, the Camp Fire screen lists Wren with 6/10, Oda with 4/10 and Pim with 2/10. Each has a bar filled to match: 6, 4 and 2 of 10 segments."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Camp Fire screen shows Wren 6/10 with 6 filled bar segments, Oda 4/10 with 4 filled, and Pim 2/10 with 2 filled. Each is shown out of 10."
+      }
+    },
+    {
+      "id": "wood",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the Camp Fire screen, the row labelled \"Wood\" has a bar with 4 of 10 segments filled and the text \"4/10\" next to it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Camp Fire screen has a row labelled \"Wood\" with 4 filled bars out of 10 and the text \"4/10\"."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the single PickerItem \"Add a log\" is always rendered and gets refusal={why} (and note={why ?? ...}), where why is 'No wood left.' when fire.wood <= 0. The control is not hidden, and the screen shows no message of its own for this case."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the only log control is a `PickerItem` with `refusal={why}`. `why` is 'No wood left.' whenever `fire.wood <= 0`, and that case is checked before the warmth case. The item is not hidden, and the screen shows no separate message of its own for the empty case."
+      }
+    }
+  ]
+}

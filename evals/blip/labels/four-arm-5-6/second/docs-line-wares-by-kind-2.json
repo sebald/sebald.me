@@ -1,0 +1,32 @@
+{
+  "task": "wares-by-kind",
+  "run": "docs-line/wares-by-kind-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a5bb307829ff150f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "all",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The All tab is selected, and the first rows read Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g. The Food, Tools and Gear tabs appear next to All, so the player can pick a kind."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the All tab selected with Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g as the first rows. The Food, Tools and Gear tabs are shown beside All as choices."
+      }
+    },
+    {
+      "id": "narrows",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wares-by-kind.tsx, picking a tab filters with `WARES.filter(ware => show === 'all' || ware.kind === show)`, so narrowing to a kind and going back to 'all' is coded. But src/game/town.ts is not in the diff and the Note does not describe its contents, so nothing shows that Tools holds Hatchet, Fishing Net and Flint or that there are nine wares."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "wares-by-kind.tsx (lines ~22-23) filters `WARES` by `ware.kind === show`, so Tools would narrow the list and All would show everything. But `src/game/town.ts` is not in the diff and no Note describes it, so nothing here shows that the tools are Hatchet, Fishing Net and Flint or that there are nine wares. Nothing shows the tab ids match the kind values or that Left/Right changes the tab either."
+      }
+    }
+  ]
+}

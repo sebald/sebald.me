@@ -1,0 +1,31 @@
+{
+  "name": "gate-word.asks.7815df",
+  "settle": true,
+  "task": "gate-word",
+  "label": "four-arm",
+  "run": "no-cli/gate-word-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli/gate-word-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "asks",
+      "text": "Tam’s question (“The word, or turn around.”), a place to type the word and the tries left (3 of 3) are shown.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=gate-word&state=start"
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "The screenshot shows Tam's line \"The word, or turn around.\", a Word input field and a \"Say it\" button. Below the field it says only \"3 tries left\" (with 24 on the right), so the total of 3 is never shown and the \"3 of 3\" value in the claim is not on screen."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "The screen shows Tam's line \"The word, or turn around.\", a \"Word\" input field with the placeholder \"The word\", and \"3 tries left\". The \"24\" at the right edge is probably a character counter."
+        }
+      ]
+    }
+  ]
+}

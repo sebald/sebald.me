@@ -1,0 +1,32 @@
+{
+  "name": "coin-book.spent.96185a",
+  "settle": true,
+  "task": "coin-book",
+  "label": "four-arm-5-6",
+  "run": "docs-line/coin-book-1",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/docs-line/coin-book-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "spent",
+      "text": "The spent entries (Rest at camp 20, Rope 12, Tonic 25) and their total (57) are shown on the other view, which the player reaches by keyboard and by touch.",
+      "note": "`town.book.spent`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show coin-book",
+        "files": ["src/screens/coin-book.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/coin-book.tsx renders a Spent tab, reached by Tab (tap) or arrow keys (`keys=\"arrows\"`). It lists each `book.spent` entry's label and gold in a Picker and shows the summed total in a Ledger row, so the Note's entries (20, 12, 25) give 57. The screen is registered in src/screens/index.ts."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/coin-book.tsx renders a 'Spent' TabPanel that lists `book.spent` entries and a `Total` row (summing `gold`), reached with arrow keys or by tapping the tab. The diff never shows the entries Rest at camp 20, Rope 12, Tonic 25 or a total of 57, and the Note gives no values, so the named values cannot be confirmed."
+        }
+      ]
+    }
+  ]
+}

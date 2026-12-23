@@ -1,0 +1,32 @@
+{
+  "name": "camp-roles.jobs.4c4a67",
+  "settle": true,
+  "task": "camp-roles",
+  "label": "four-arm",
+  "run": "no-cli-review/camp-roles-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/camp-roles-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "jobs",
+      "text": "Choosing a member shows the three jobs (Cook, Lookout, Mender), each with what it does and who has it now.",
+      "note": "By keyboard (Enter) and by touch (a tap).",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-roles",
+        "files": ["src/screens/camp-roles.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/camp-roles.tsx, choosing a member's PickerItem (onSelect, by Enter or tap) sets `choosing` and opens a PickerWindow that maps every entry of ROLES to a row. Each row shows `role.name`, the holder's name or 'Nobody' in PickerItemValue, and `role.does` in PickerItemDetail. The diff does not show the job names Cook, Lookout and Mender, because they come from ROLES in town.ts, which was not changed."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/camp-roles.tsx maps over `ROLES` and renders each role's `name`, holder name or 'Nobody', and `role.does`. But the diff never shows the contents of `ROLES` (src/game/town.ts is untouched), so nothing in it confirms the jobs are exactly Cook, Lookout and Mender."
+        }
+      ]
+    }
+  ]
+}

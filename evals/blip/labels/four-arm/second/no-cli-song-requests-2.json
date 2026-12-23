@@ -1,0 +1,43 @@
+{
+  "task": "song-requests",
+  "run": "no-cli/song-requests-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "songs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows all four songs, each with its mood and minutes underneath: The Ford at Dawn (calm, 3 min), The Bog Rats' Lament (merry, 2 min), Maud's Ferry (sad, 4 min) and Wolves at Hollow Gate (grim, 5 min)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists all four songs, each with a mood and minutes: The Ford at Dawn (calm, 3 min), The Bog Rats' Lament (merry, 2 min), Maud's Ferry (sad, 4 min), Wolves at Hollow Gate (grim, 5 min)."
+      }
+    },
+    {
+      "id": "replaces",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx every PickerItem's onSelect calls requestSong(song.id), which per the Note sets one id. The '♪ ' prefix and the 'Asked for tonight.' note appear only where song.id === town.song, so after a new request only that song is marked. The same onSelect handler is the item's activation for both Enter and tap."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx: each PickerItem has `onSelect={() => void requestSong(song.id)}`, and the '♪ ' prefix, the 'Asked for tonight.' note and the 'Tonight:' status all depend on `song.id === town.song`. Since `requestSong` sets a single id, asking for another song leaves only the new one marked. The same `onSelect` handler is used for Enter and tap, and the diff adds no custom key or touch handling that could split them."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx, tonight's song is marked by `{song.id === town.song ? '♪ ' : ''}`, a bare text glyph the screen adds before the name. It is not a Tag, PickerItemValue or PickerItemDetail; the only PickerItemDetail holds the mood and minutes for every row."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx the mark on tonight's song is a '♪ ' text string put directly in the PickerItem children (`{song.id === town.song ? '♪ ' : ''}`), not a Tag, PickerItemValue or PickerItemDetail. The only PickerItemDetail shows mood and minutes, not the mark."
+      }
+    }
+  ]
+}

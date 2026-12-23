@@ -1,0 +1,43 @@
+{
+  "task": "ferry-bell",
+  "run": "docs-line/ferry-bell-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bell",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The middle of the screen shows a bell built from hard-edged rectangles (a beam, a body, a lip and a clapper). Just to its right is the text \"Rings 12\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a bell built from hard-edged golden rectangles (a beam, a body with highlight and shade, and a clapper). The text \"Rings 12\" sits beside it."
+      }
+    },
+    {
+      "id": "unrung",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Ferry Bell screen with the subtitle \"Nobody has rung it in years.\", which matches the never-rung state. Next to the bell, the counter reads \"Rings 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Ferry Bell screen with the bell drawn in blocks. Beside it is the text \"Rings 0\", and the subtitle reads \"Nobody has rung it in years.\""
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is a plain Blip UI `<Button onClick={ring} aria-keyshortcuts=\"B\">Ring (B)</Button>` inside a hand-laid flex div. No `ActionBar` or `ActionBarButton` with `keys=\"B\"` is imported or used anywhere."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is a plain `Button` (`<Button onClick={ring} aria-keyshortcuts=\"B\">Ring (B)</Button>`) inside a `Screen` div. There is no `ActionBar` or `ActionBarButton` with `keys=\"B\"`; only a Back `IconButton` in `Controls`."
+      }
+    }
+  ]
+}

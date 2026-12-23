@@ -1,0 +1,43 @@
+{
+  "task": "pawn-sword",
+  "run": "docs-line/pawn-sword-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "offer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a panel titled \"Wren’s father’s sword\" with the line \"Gus offers 200 gold for it.\", and \"Gold 120\" appears under the \"GUS S SHOP\" heading."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Wren’s father’s sword\", the line \"Gus offers 200 gold for it.\", and \"Gold 120\" at the top."
+      }
+    },
+    {
+      "id": "gone",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Gus's Shop panel with the text \"The sword is gone. Gus has it now.\" and \"Nothing left to pawn.\" under \"Wren's father's sword\", so the screen says in words that the sword is gone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gus's shop with the text \"The sword is gone. Gus has it now.\" and \"Nothing left to pawn.\" The screen states in words that the sword is gone."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm body reads `Wren will never see his father’s sword again. Gus pays ${HEIRLOOM.offer} gold.`, so it names the sword. The amount comes from HEIRLOOM.offer, and nothing in the diff or the Note shows that it is 200."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm is titled \"Pawn the sword?\" and its body reads \"Wren will never see his father’s sword again. Gus pays ${HEIRLOOM.offer} gold.\" This names the sword and the gold in the question's own words. The diff does not show that `HEIRLOOM.offer` is 200, so I took the claim's \"200 gold\" to be that constant's value."
+      }
+    }
+  ]
+}

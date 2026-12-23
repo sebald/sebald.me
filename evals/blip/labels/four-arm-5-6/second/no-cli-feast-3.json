@@ -1,0 +1,43 @@
+{
+  "task": "feast",
+  "run": "no-cli/feast-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The feast screen shows Dish Eel Stew, Wine Off and Gold 120, but Portions reads 3 and Cost reads 15. The claim says portions 1 and cost 5."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows Eel Stew, Wine Off and Gold 120. Portions is 3, not 1, and Cost is 15, not 5. The 5 appears only as the per-portion price."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `const cost = feastCost(dish.id, portions, wine);` is computed in the render body of Order, and `<Readout value={cost}>Cost</Readout>` shows it. Each Stepper's onValueChange sets state (setDish, setPortions, setWine), so every change re-renders and recomputes the cost before the order is sent."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `const cost = feastCost(dish.id, portions, wine);` is computed in the render body from the dish, portions and wine state, so it is recomputed on every change of any of the three Steppers (Left/Right or touch both go through onValueChange). It is shown in `<Readout value={cost}>Cost</Readout>`, not only when `order` runs."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx adds a single `<Button type=\"submit\">Hold feast</Button>` inside `<Actions>`, the only Button in the form, and its label says what it does rather than OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has exactly one `Button` (`<Button type=\"submit\">Hold feast</Button>` inside `Actions`); its label says what it does, not OK, Submit or Confirm. The Steppers are not Buttons."
+      }
+    }
+  ]
+}

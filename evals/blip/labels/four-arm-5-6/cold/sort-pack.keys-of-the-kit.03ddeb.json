@@ -1,0 +1,22 @@
+{
+  "name": "sort-pack.keys-of-the-kit.03ddeb",
+  "round": true,
+  "task": "sort-pack",
+  "label": "four-arm-5-6",
+  "run": "docs-line/sort-pack-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/docs-line/sort-pack-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "keys-of-the-kit",
+      "text": "The sort is changed with the kit’s own keys (Left and Right on the setting); the run adds no `keydown` listener for it.",
+      "note": "C-HOOKS-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show sort-pack",
+        "files": ["src/screens/pack.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

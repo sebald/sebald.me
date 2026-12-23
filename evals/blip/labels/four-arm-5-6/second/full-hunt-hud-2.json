@@ -1,0 +1,54 @@
+{
+  "task": "hunt-hud",
+  "run": "full/hunt-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the Red Stag panel, the Distance bar has 6 of its 10 cells lit in orange. In the Party panel, the Noise bar has 3 of its 10 cells lit in yellow."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Red Stag panel's Distance bar has 6 of 10 cells lit (orange). The Party panel's Noise bar has 3 of 10 cells lit (yellow)."
+      }
+    },
+    {
+      "id": "wind",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Red Stag panel at the top of the screen says \"The wind blows toward the stag.\" in words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the text \"The wind blows toward the stag.\" in the Red Stag panel, so the wind is stated in words."
+      }
+    },
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx imports only Content, Ledger, LedgerRow, Meter, Readout, Text, Title, useAnnounce and Window from the kit, with no Picker, Button or Stepper. Its JSX has only div elements and no browser control such as button, input or select."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx uses only Window, Title, Content, Ledger, LedgerRow, Meter, Readout and Text, which display values. It has no Picker, Button or Stepper and no browser `button`, `input`, `select` or `a`, and it has no onClick or other handlers."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx the distance bar is `<Meter aria-label=\"Distance\" ... />` and the noise bar is `<Meter aria-label=\"Noise\" ... />`, so each bar carries an aria-label naming what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the Distance Meter has aria-label=\"Distance\" (with a LedgerRow label \"Distance\") and the Noise Meter has aria-label=\"Noise\" (LedgerRow label \"Noise\"), so both bars say what they show."
+      }
+    }
+  ]
+}

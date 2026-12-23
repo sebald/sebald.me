@@ -1,0 +1,54 @@
+{
+  "task": "hunt-hud",
+  "run": "full/hunt-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bars",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot is a blank, nearly black screen. It shows no bars, no lit cells and no text, so neither the 6-of-10 distance bar nor the 3-of-10 noise bar is visible."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot is a blank, near-black screen. It shows no bars, no distance or noise values, and no hunt screen."
+      }
+    },
+    {
+      "id": "wind",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot is a blank, nearly black screen with no text on it, so the wind direction (toward the stag) is not shown in words."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot is a blank, nearly black screen. It shows no text, so there is no wind wording for 'toward'."
+      }
+    },
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Window, Title, Content, Ledger, LedgerRow, Meter, Text, Tag and Readout from the kit, with no Picker, Button or Stepper. Its JSX uses only plain <div> wrappers, with no <button>, <input>, <select> or other browser control."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Window, Title, Content, Ledger, LedgerRow, Meter, Text, Readout and Tag. There is no Picker, Button or Stepper, and no native button, input, select or anchor element, so nothing on the screen can be chosen."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars have an aria-label saying what they show: the distance Meter has aria-label={`Distance ${hunt.distance} of 10`} and the noise Meter has aria-label={`Noise ${hunt.noise} of 10`}."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both Meter components carry an aria-label: `Distance ${hunt.distance} of 10` and `Noise ${hunt.noise} of 10`, so each bar's label names what it shows."
+      }
+    }
+  ]
+}

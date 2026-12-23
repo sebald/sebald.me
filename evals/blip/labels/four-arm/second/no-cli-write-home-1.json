@@ -1,0 +1,43 @@
+{
+  "task": "write-home",
+  "run": "no-cli/write-home-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "688b85fbf1683d2e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "letter",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a 'To' row reading 'Elin, Wren’s sister' as the starting choice, a 'Message' row with an empty text field and a 60-character count, and 'Postage (gold) 2'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"To: Elin, Wren’s sister\", a Message row with an input line (max 60), and \"Postage (gold) 2\". Party gold 120 is shown too."
+      }
+    },
+    {
+      "id": "cant-post",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Party gold 1 and Postage (gold) 2. Below them is the text \"Postage is 2 gold and the party has 1. Earn some more first.\", which says in words that the postage can't be paid."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Party gold 1 and Postage 2. A line of text reads \"Postage is 2 gold and the party has 1. Earn some more first.\" That says in words that the party can't pay the postage."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has one main button, `<Button type=\"submit\">Send</Button>`, alongside a `variant=\"secondary\"` Clear button. 'Send' names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the Actions block has one default (main) `<Button type=\"submit\">Send</Button>`, and the only other button is `variant=\"secondary\"` labelled Clear. \"Send\" names what the button does and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

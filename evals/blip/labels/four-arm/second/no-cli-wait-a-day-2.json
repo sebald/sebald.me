@@ -1,0 +1,32 @@
+{
+  "task": "wait-a-day",
+  "run": "no-cli/wait-a-day-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "today",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The header reads \"Day 0\", which is the first day because `town.day` counts from 0. \"Clear\" appears at the top right as the weather, above a \"Wait a day\" option."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Day 0\" in the header at top left and \"Clear\" at top right, so the first day and its weather are both visible."
+      }
+    },
+    {
+      "id": "both-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, the aria-live notice shown after a successful `waitADay()` renders `A day passes. The weather: {today.weather}.` and `<Text>{today.news}</Text>`, where `today = DAYS[day]` is the current day from `useTown()`, so it shows the new day's weather and news."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, once `told` is set after `waitADay().ok`, the notice renders \"A day passes. The weather: {today.weather}.\" followed by `<Text>{today.news}</Text>`. `today` is `DAYS[day]` with `day` from `useTown()`, so both come from the new day."
+      }
+    }
+  ]
+}

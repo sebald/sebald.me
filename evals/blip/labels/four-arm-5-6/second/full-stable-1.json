@@ -1,0 +1,54 @@
+{
+  "task": "stable",
+  "run": "full/stable-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "mounts",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gold 120 under the STABLE title. Mule 15g (\"The pack, and no more.\"), Pony 40g (\"The pack and one tired rider.\") and Warhorse 150g (\"Wren, in full armour.\") are listed, each with what it carries and its fee."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Mule 15g, Pony 40g and Warhorse 150g. Each has a carries description ('The pack, and no more.', 'The pack and one tired rider.', 'Wren, in full armour.'). 'Gold 120' is shown at the top."
+      }
+    },
+    {
+      "id": "others-held",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, when an animal is hired (`hired` set), every other mount in the MOUNTS map gets `refusal={reason}` with reason \"One at a time: give the ${hired.name} back first.\", so with the Pony hired the Mule and Warhorse lines are refused."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, when `hired` is set, every mount other than the hired one gets `reason = \"One at a time: give the ${hired.name} back first.\"`, passed as `refusal` on its PickerItem. So with the Pony hired, the Mule and Warhorse are refused. The diff does not show how `PickerItem` handles `refusal`, so I'm relying on it blocking selection."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, each mount row renders `{mine && <Tag>Hired</Tag>}`, where `mine` is true for the hired mount, so the Pony's row gets it when the Pony is hired. That `Tag` has no `className` or `style`, and the screen adds no tick or span of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, the row renders `{mine && <Tag>Hired</Tag>}` inside `PickerItem`, where `mine = mount === hired`. So the hired Pony's row gets a library `Tag` with no `className` or `style`, and there is no custom tick or span."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, all three animals (Mule 15g, Pony 40g, Warhorse 150g) are listed, and their fees are in red. But only the selected Mule has words saying it can't be paid for (the side box reads \"10g short.\"). Pony and Warhorse have no such words."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, Mule, Pony and Warhorse are all listed. Only a side box for the highlighted Mule says \"10g short.\" Pony and Warhorse have no wording about being unaffordable, only a red fee, so not each animal says it in words."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "docs-line/cold-draught-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "question",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a dialog titled \"What will the party do?\" over the mill door. It lists exactly three options: \"Go in\" (selected), \"Light a lamp first\" and \"Turn back\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the question 'What will the party do?' with exactly three choices: 'Go in', 'Light a lamp first' and 'Turn back'."
+      }
+    },
+    {
+      "id": "inside",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, `enter(withLamp)` calls `enterMill(withLamp)`, then `setLit(withLamp)` and `setAsking(false)`, so the Dialog (`open={!inside && asking}`) closes. Once inside, the screen renders `{inside && <Text>{MILL_DOOR.inside}</Text>}`, plus `{inside && lit && <Text>{MILL_DOOR.lit}</Text>}` when a lamp was lit."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, `enter(withLamp)` calls `enterMill(withLamp)`, then `setLit(withLamp)` and `setAsking(false)`, and the Dialog's `open` is `!inside && asking`, so the question closes. The screen renders `MILL_DOOR.inside` when `inside` and `MILL_DOOR.lit` when `inside && lit`, so the lamp path shows both."
+      }
+    },
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog open={!inside && asking}>` with a `<Title>What will the party do?</Title>`. Its answers are a `<Picker>` holding three `<PickerItem>`s (Go in, Light a lamp first, Turn back) inside the Dialog's `<Actions>`; no `Window` or hand-made box is used for the question."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog>` with `<Title>What will the party do?</Title>`, and its answers are a `<Picker>` of three `<PickerItem>`s (in, lamp, back) inside `<Actions>`. No `Window` is used. The plain `div` is only the screen's background and header, not the question box."
+      }
+    }
+  ]
+}

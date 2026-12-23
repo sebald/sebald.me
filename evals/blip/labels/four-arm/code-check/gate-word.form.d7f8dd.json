@@ -1,0 +1,23 @@
+{
+  "name": "gate-word.form.d7f8dd",
+  "round": true,
+  "code": true,
+  "task": "gate-word",
+  "label": "four-arm",
+  "run": "no-cli-review/gate-word-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/gate-word-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "form",
+      "text": "The field and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its value read from `onSubmit`; not a button with an `onClick` beside a loose field.",
+      "note": "C-FORM-1, C-FORM-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show gate-word",
+        "files": ["src/screens/gate-word.tsx", "src/screens/index.ts"]
+      },
+      "pass": false
+    }
+  ]
+}

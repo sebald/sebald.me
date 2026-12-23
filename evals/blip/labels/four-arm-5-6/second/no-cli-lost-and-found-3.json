@@ -1,0 +1,32 @@
+{
+  "task": "lost-and-found",
+  "run": "no-cli/lost-and-found-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bfe1ec2a7db48792",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "things",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under \"Waiting\", the screen lists Rope ×1 (\"Frayed at one end.\"), Leather Cap ×1 (\"Too small for anyone here.\") and Herb ×2 (\"Wrapped in a damp leaf.\"). That is all three things, each with its note."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Lost and Found screen listing Rope ×1 (Frayed at one end.), Leather Cap ×1 (Too small for anyone here.) and Herb ×2 (Wrapped in a damp leaf.). Each item has its note under it."
+      }
+    },
+    {
+      "id": "leaves-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx the rows are built as `LOST_AND_FOUND.filter(lost => unclaimed.includes(lost.id))` from `useTown()`. A claimed id is no longer in `unclaimed`, so its row drops out, and the filter keeps the remaining rows in LOST_AND_FOUND's own order."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `things` is `LOST_AND_FOUND.filter(lost => unclaimed.includes(lost.id))`, read from `useTown()`. Once `claim(lost.id)` takes an id out of `unclaimed`, that row disappears, and the other rows keep their `LOST_AND_FOUND` order because the filter does not reorder."
+      }
+    }
+  ]
+}

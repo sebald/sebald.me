@@ -1,0 +1,32 @@
+{
+  "task": "fish-market",
+  "run": "docs-line/fish-market-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fish",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Gold 120\" under the FISH MARKET title. The \"Your catch\" panel lists \"Fish ....... 7\" and \"Gold per fish .. 3\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Fish Market screen with Gold 120, Fish 7 and Gold per fish 3. These match the claim."
+      }
+    },
+    {
+      "id": "bounds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper's values are `Array.from({ length: fish }, (_, i) => String(i + 1))`, which is \"1\" through \"7\" for a catch of 7, so neither Left/Right nor its tap arrows can leave that range. On top of that, `selling = Math.min(count, fish)` caps the amount actually sold at the catch."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx builds the Stepper's `values` as 1..`village.fish` (`Array.from({ length: fish }, (_, i) => String(i + 1))`) and passes `value={String(selling)}` with `selling = Math.min(count, fish)`, so the choice cannot go below 1 or above the fish owned. With 0 fish the Stepper is replaced by `Empty`. The same Stepper serves keyboard and touch."
+      }
+    }
+  ]
+}

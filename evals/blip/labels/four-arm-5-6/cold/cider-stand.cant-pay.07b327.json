@@ -1,0 +1,21 @@
+{
+  "name": "cider-stand.cant-pay.07b327",
+  "round": true,
+  "task": "cider-stand",
+  "label": "four-arm-5-6",
+  "run": "no-cli/cider-stand-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli/cider-stand-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "cant-pay",
+      "text": "With 1 gold, the screen says in words that the party can’t pay for a mug.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "penniless@wide",
+        "url": "?screen=cider-stand&state=penniless"
+      },
+      "pass": true
+    }
+  ]
+}

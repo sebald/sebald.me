@@ -1,0 +1,43 @@
+{
+  "task": "ghost-whisper",
+  "run": "no-cli-review/ghost-whisper-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "77ac54f74c0d4f8f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "sentences",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ghost-whisper.tsx, `useAnyKey` advances `at` through `GHOST.says[at]`, so key presses do move on one sentence at a time. Nothing in the diff handles a tap, though: there is no pointer or click handler, only the Legend text 'Tap for the next', and the diff does not show that `GHOST.says` has three sentences."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/ghost-whisper.tsx`, `useAnyKey` is the only advance handler, and no click or tap handler is attached anywhere. The diff does not show that `useAnyKey` responds to taps; only the Legend text says 'Tap for the next'. Advancing by key is shown, but advancing by tap is not."
+      }
+    },
+    {
+      "id": "skip",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ghost-whisper.tsx, a press while typing only calls setPhase('skipped') and returns, so the sentence is shown in full without moving on. But setAt(n => n + 1) runs only once phase is 'done', which is set only by the Typewriter's onDone; the diff does not show that onDone fires when skipped, so it does not show that the next press moves on (it could stay stuck at 'skipped')."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx, `useAnyKey` returns `setPhase('skipped')` when `phase !== 'done'`, so a press during typing only passes `skipped` to the Typewriter and does not change `at`. Only when `phase === 'done'` does a press run `setAt(n => n + 1)`. This relies on the Typewriter calling `onDone` after a skip, which the diff does not show; I took that as what the C-TYPEWRITER-2 note covers."
+      }
+    },
+    {
+      "id": "speed-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new src/screens/ghost-whisper.tsx, the rate is `rate={GHOST.rates[messageSpeed]}`, with `messageSpeed` taken from `useGame().options`. The screen sets no rate number of its own, so in fast-talk (messageSpeed `fast`) it uses `GHOST.rates.fast`; the 15/30/60 values come from the untouched src/game/town.ts and do not appear in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "ghost-whisper.tsx reads `messageSpeed` from `useGame().options` and passes `rate={GHOST.rates[messageSpeed]}` to `Typewriter`, with no number of its own. Since `messageSpeed` is `fast` in `fast-talk`, that gives `GHOST.rates.fast`. The 15/30/60 values are not in this diff, because `town.ts` was not changed."
+      }
+    }
+  ]
+}

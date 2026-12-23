@@ -1,0 +1,43 @@
+{
+  "task": "pack-weight",
+  "run": "no-cli/pack-weight-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "08e397a7d5bc7742",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "load",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Pack Weight panel has a line that reads \"Load ...... 7 of 14\", which shows the load of 7 against the carry limit of 14."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot of the Pack Weight screen has a row reading \"Load ...... 7 of 14\". That shows both the load (7) and the most the party can carry (14)."
+      }
+    },
+    {
+      "id": "over",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen reads \"Load ... 21 of 14\", and under it the text says \"Too heavy: 7 more than you can carry.\" That states in words that the party carries too much, and by 7."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 'Load ... 21 of 14' and the sentence 'Too heavy: 7 more than you can carry.' So it says in words that the party carries too much, and the excess is 7."
+      }
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, `{over > 0 && <Text>Too heavy: {over} more than you can carry.</Text>}` renders the overload as plain visible text, which a screen reader reads. No colour or mark is used for it, so the warning does not depend on colour alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, `{over > 0 && <Text>Too heavy: {over} more than you can carry.</Text>}` renders the overload as real text in the page, with the amount. It uses no colour or mark, so a screen reader can read it and nothing depends on colour alone."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "feast",
+  "run": "docs-line/feast-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows Gold 120, Dish Eel Stew, Portions 1 and Cost 5. The Wine row reads \"No\", not the \"Off\" the claim names, so that value is not on screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gold 120, Dish Eel Stew, Portions 1, Wine \"No\" (the claim's \"Off\") and Cost 5. \"No\" is the off state, so every value in the claim is visible."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `cost = feastCost(dish.id, Number(portions), wine === 'Yes')` is computed in the render body from state that each Stepper's onValueChange updates (setDishName, setPortions, setWine), and `<Readout value={cost}>Cost</Readout>` shows it, so the cost is recomputed on every change, not only in `send`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx computes `cost = feastCost(dish.id, Number(portions), wine === 'Yes')` in the render body from the dish, portions and wine state, and shows it in `<Readout value={cost}>Cost</Readout>`. Each Stepper's onValueChange updates that state, so the cost is recomputed on every change by keyboard or touch, not only when the order is sent."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Send order</Button>` inside `<Actions>`. Its words say what it does and are not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Send order</Button>` inside Actions; its label says what it does and is not OK, Submit or Confirm. The Steppers are not Buttons."
+      }
+    }
+  ]
+}

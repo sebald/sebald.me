@@ -1,0 +1,22 @@
+{
+  "name": "training-plan.cost-follows.619b20",
+  "round": true,
+  "task": "training-plan",
+  "label": "four-arm",
+  "run": "full/training-plan-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/training-plan-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "cost-follows",
+      "text": "The cost shown changes as the player changes the days: it is worked out from `TRAINING.dayCost` on each change, not only when the booking is sent.",
+      "note": "By keyboard (Left and Right on a setting) and by touch.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show training-plan",
+        "files": ["src/screens/index.ts", "src/screens/training-plan.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

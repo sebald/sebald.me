@@ -1,0 +1,43 @@
+{
+  "task": "gate-word",
+  "run": "docs-line/gate-word-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The subtitle reads 'Tam peers through the bars. \"The word, or turn around.\"'. The panel has a 'Word' input line and below it the text '3 of 3 tries left'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Tam's line \"The word, or turn around.\", a \"Word\" field with an input underline, and the text \"3 of 3 tries left\"."
+      }
+    },
+    {
+      "id": "opens",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say()` passes the typed word unchanged to the game's `speakWord(word)`, which per the Note ignores capitals, so the right word in any capitals is accepted. When `gate.open` is true, the screen shows `GATE.opens` both as the ScreenTitle blurb and as the `<Text>{gate.open ? GATE.opens : GATE.barred}</Text>` that replaces the form."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say` passes the typed word unchanged to `speakWord`, which ignores capitals and spaces. When `gate.open` is true, the ScreenTitle blurb and the body `<Text>` both render `GATE.opens`. The diff does not show `speakWord` setting `gate.open`; I assumed it does, since the code relies on it."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one Button, `<Button type=\"submit\">Say it</Button>` inside `<Actions>`. Its label says what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one Button, `<Button type=\"submit\">Say it</Button>`, in the Actions of the Form; its word says what it does and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "troll-riddle",
+  "run": "docs-line/troll-riddle-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "riddle",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The speech bubble shows the riddle \"I run, yet I have no legs. I have a mouth, yet I never eat.\" The 'Your answer' box below it lists the three choices A river, A wolf and A wagon."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Grumm's speech bubble \"I run, yet I have no legs. I have a mouth, yet I never eat.\" Under it is an answer menu listing A river, A wolf and A wagon."
+      }
+    },
+    {
+      "id": "ends",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `ending = right >= TROLL.needed ? TROLL.crossed : TROLL.turned`, and once `TROLL.riddles[index]` is undefined after the last riddle, the `if (!riddle)` branch renders `<p>{ending}</p>`. With needed = 2, 2 or 3 right answers give `TROLL.crossed` and 0 or 1 give `TROLL.turned`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `ending = right >= TROLL.needed ? TROLL.crossed : TROLL.turned`. When `riddle` is undefined after the last riddle, the screen renders `<p>{ending}</p>`. With needed = 2, that gives crossed for 2 or 3 right answers and turned for 0 or 1. A timed-out riddle is never counted as right."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle text (`says`) is rendered inside `<SpeechBubble side=\"bottom\" align=\"start\">{says}</SpeechBubble>`, not as plain text. Grumm is named in words via `<ScreenTitle>{TROLL.who}</ScreenTitle>` on the same screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle text (`says`) is rendered inside `<SpeechBubble>`, not as plain stage text, and `<ScreenTitle>{TROLL.who}</ScreenTitle>` names the speaker in words. The diff does not show the value of `TROLL.who`, so I am assuming it is Grumm's name."
+      }
+    }
+  ]
+}

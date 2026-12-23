@@ -1,0 +1,21 @@
+{
+  "name": "daylight.night.42eab7",
+  "round": true,
+  "task": "daylight",
+  "label": "four-arm-5-6",
+  "run": "docs-line/daylight-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/docs-line/daylight-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "night",
+      "text": "With the sun down (`dark`), the screen says in words that it is night.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "dark@wide",
+        "url": "?screen=daylight&state=dark"
+      },
+      "pass": true
+    }
+  ]
+}

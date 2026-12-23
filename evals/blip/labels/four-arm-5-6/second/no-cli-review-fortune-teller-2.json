@@ -1,0 +1,32 @@
+{
+  "task": "fortune-teller",
+  "run": "no-cli-review/fortune-teller-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fortunes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a 'Fortunes' panel with The Road at 10g, The Ferry at 25g and The Gate at 60g. Under the 'MADAME ORLA' title it reads 'Gold 120'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Gold 120\" and a Fortunes list with The Road 10g, The Ferry 25g and The Gate 60g."
+      }
+    },
+    {
+      "id": "words-after-buying",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `notify(`${fortune.name}: ${fortune.tells}`)` when `buyFortune(fortune.id).ok`, and the `<Notification />` is rendered inside the `NotificationProvider`. Once the fortune is told, its row also shows `<PickerItemDetail>{fortune.tells}</PickerItemDetail>`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `notify(`${fortune.name}: ${fortune.tells}`)` after a successful `buyFortune`, and `<Notification />` is rendered inside `NotificationProvider`. A fortune already in `town.fortunes` also shows `fortune.tells` in `PickerItemDetail`."
+      }
+    }
+  ]
+}

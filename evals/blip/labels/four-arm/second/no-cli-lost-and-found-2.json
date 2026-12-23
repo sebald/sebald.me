@@ -1,0 +1,32 @@
+{
+  "task": "lost-and-found",
+  "run": "no-cli/lost-and-found-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bfe1ec2a7db48792",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "things",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen lists Rope (\"Frayed at one end.\"), Leather Cap (\"Too small for anyone here.\") and Herb (\"Wrapped in a damp leaf.\"), each with its note. The herb entry says only \"Herb\" with no count, and the only count on screen is \"×1\" in the side panel for the selected Rope, so the screenshot does not show 2 Herbs."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot lists Rope, Leather Cap and Herb, each with a note. The Herb row shows no count of 2. The only count visible is '×1' in the side box, which is for the selected Rope. Nothing on screen shows 2 Herbs."
+      }
+    },
+    {
+      "id": "leaves-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `waiting` is `LOST_AND_FOUND.filter(l => town.unclaimed.includes(l.id))`, so only ids still in `town.unclaimed` are shown and a claimed one drops out. The filter keeps the fixed order of `LOST_AND_FOUND`, and the rows are rendered from `waiting.map` keyed by `l.id`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `waiting` is `LOST_AND_FOUND.filter(l => town.unclaimed.includes(l.id))`, read from `useTown()`. A claimed id drops out of `town.unclaimed` and so out of the rendered rows. The rest keep the fixed `LOST_AND_FOUND` order, since the filter does not reorder."
+      }
+    }
+  ]
+}

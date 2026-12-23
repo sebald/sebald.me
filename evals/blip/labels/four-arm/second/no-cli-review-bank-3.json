@@ -1,0 +1,43 @@
+{
+  "task": "bank",
+  "run": "no-cli-review/bank-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c1a984a81252c187",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "balances",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the 'BANK OF MOSSY FORD' title, the screen shows 'Pack 120  Bank 80'. That is the party's gold (120) and what the bank holds for them (80)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Pack 120\" and \"Bank 80\" under the title \"Bank of Mossy Ford\". These match the party's gold of 120 and the bank's holding of 80."
+      }
+    },
+    {
+      "id": "choice",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows an 'Action' row set to 'Deposit' with arrows on each side, plus 'Amount 10g' and a 'Deposit 10g' button. The word 'Withdraw' appears nowhere, so the screenshot doesn't show that withdrawing is one of the choices. The arrows suggest the action can be cycled, but what it cycles to isn't visible."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows an \"Action\" selector set to Deposit, with arrows to change it. It also shows \"Amount 10g\" and a \"Deposit 10g\" button, so both the choice and the starting amount of 10 are visible."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/bank.tsx imports and renders no `Button`. The send action is a `PickerItem id=\"send\" variant=\"accent\"` labelled `{mode} {amount}g` (e.g. \"Deposit 50g\"), which is descriptive, but the claim's one main `Button` is not in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/bank.tsx imports no `Button` and renders none. The send action is a `PickerItem` (id=\"send\", variant=\"accent\") labelled `{mode} {amount}g`. The label is specific, but the diff does not show that this is a `Button`."
+      }
+    }
+  ]
+}

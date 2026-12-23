@@ -1,0 +1,32 @@
+{
+  "task": "stray-dog",
+  "run": "no-cli-review/stray-dog-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows the heading \"Biscuit\" in the panel and a stats line \"Trust 4/10  Fish 0\" above it, so the name, trust of 4 out of 10 and 0 fish are all visible."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the name \"Biscuit\" in the panel, \"Trust 4/10\" and \"Fish 0\" in the header line."
+      }
+    },
+    {
+      "id": "no-fish",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Fish 0, the Feed row reads only \"Feed 1 fish\", showing the cost in red. It does not say in words that there are no fish. The words \"No fish to feed Biscuit.\" appear in a separate message line above the Pet row, not in the feed row."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The Feed row reads \"Feed 1 fish\" in red. That shows the cost and doesn't say there are none. The words \"No fish to feed Biscuit.\" are in the message above the menu, not in the row."
+      }
+    }
+  ]
+}

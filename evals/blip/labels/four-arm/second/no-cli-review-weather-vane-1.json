@@ -1,0 +1,43 @@
+{
+  "task": "weather-vane",
+  "run": "no-cli-review/weather-vane-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "points",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a vane made of hard-edged blocky squares in a framed box under the 'WEATHER VANE' title. Its white arrowhead is on the left and its orange tail is on the right, so it points west, and the caption below reads 'The wind blows west.'"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a vane built from hard-edged squares in a box. Its arrowhead is on the left (west), the tail fins are on the right, and the text reads 'The wind blows west.'"
+      }
+    },
+    {
+      "id": "east",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the vane as a horizontal block arrow. Its white arrowhead (the cross-shaped squares) is at the right end and its orange tail squares are at the left, so it points east. The caption below says \"The wind blows east.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the text 'The wind blows east.' The blocky vane has a tail of orange squares on the left and an arrowhead of light squares on the right, so it points east."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane's styles (lines +47 to +69) use only position, size, plain `var(--bui-…)` background colours and a 2px solid border. Nowhere in the diff is there a borderRadius, filter/blur, gradient or clipPath."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is built from absolutely positioned square divs with solid `var(--bui-*)` backgrounds and a plain 2px solid border. There is no `border-radius`, `filter`/blur, gradient or `clip-path` anywhere in the added lines."
+      }
+    }
+  ]
+}

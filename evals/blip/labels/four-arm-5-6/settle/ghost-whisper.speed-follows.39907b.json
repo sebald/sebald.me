@@ -1,0 +1,32 @@
+{
+  "name": "ghost-whisper.speed-follows.39907b",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "four-arm-5-6",
+  "run": "docs-line/ghost-whisper-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/docs-line/ghost-whisper-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "speed-follows",
+      "text": "The typing rate is taken from the player’s message speed through `GHOST.rates` (slow 15, normal 30, fast 60 letters a second), and `fast-talk` gives the fast one; not a number of the screen’s own.",
+      "note": "`options.messageSpeed` is `fast` in `fast-talk`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": ["src/screens/ghost-whisper.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, with `options` from `useGame()`. No number of the screen's own is used, and with the note that `messageSpeed` is `fast` in `fast-talk`, that case gets the fast rate. The diff does not show the 15/30/60 values, since `town.ts` is untouched, so I take them as the existing `GHOST.rates`."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, so the rate does come from the player's message speed and the screen has no number of its own. But the claimed values (slow 15, normal 30, fast 60) are not shown: src/game/town.ts is not in the diff and the Note does not give them, so 'fast-talk gives 60' cannot be confirmed."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "wait-a-day",
+  "run": "no-cli/wait-a-day-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "today",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Day 1\", which is the first day (town.day 0 counted from 1), and below it \"Weather: Clear\". The panel also shows that day's news and a \"Wait a day\" option."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Day 1\" and \"Weather: Clear\" on the wait screen. That is the first day with Clear weather, as the claim says."
+      }
+    },
+    {
+      "id": "both-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `wait()` reads the new day with `getTown().day`, takes `weather` and `news` from `DAYS[next]`, and announces both in `Day ${next + 1}. ${weather}. ${news}...`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `wait` reads the new day's `{ weather, news }` from `DAYS[next]` and calls `announce(`Day ${next + 1}. ${weather}. ${news}...`)`, so the notice names both the new day's weather and its news."
+      }
+    }
+  ]
+}
