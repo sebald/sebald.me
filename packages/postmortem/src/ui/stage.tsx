@@ -3,6 +3,7 @@
 import {
   Stage as BlipStage,
   Button,
+  Screen,
   type StageProps as BlipStageProps,
   Text,
   canFullscreen,
@@ -10,7 +11,12 @@ import {
   toggleFullscreen,
   usePixels,
 } from '@sebald/blip-ui';
-import { type RefObject, useEffect } from 'react';
+import {
+  type CSSProperties,
+  type PropsWithChildren,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { paletteStyle } from './palette';
 
@@ -43,7 +49,7 @@ type StageProps = Pick<
   name: string;
 };
 
-export const Stage = ({ name, ...props }: StageProps) => (
+export const Stage = ({ name, children, ...props }: StageProps) => (
   <BlipStage
     label={`Postmortem, ${name}`}
     style={paletteStyle}
@@ -59,18 +65,51 @@ export const Stage = ({ name, ...props }: StageProps) => (
     // The game is the page: 1280 px wide in a big window, a phone's whole width
     fill={4}
     {...props}
-  />
+  >
+    {children}
+    <InView />
+  </BlipStage>
 );
 
+/** The rows of a wide stage at its smallest */
+const NATIVE_ROWS = 214;
+
 /**
- * The stage around `ref` in the middle of the window, at once: it starts
- * under the page's header, and glides there by itself only when it takes
- * the focus. Not where it may be higher than the window (`scrolls`)
+ * Blip UI's `Screen` on a stage of the whole window: a third of the rows
+ * it has to spare stay free over the title, so the window under it stands
+ * near the middle. By the stage alone and not by what is in it: the title
+ * keeps its place while a list under it gets shorter
  */
-export const useStageInView = (ref: RefObject<HTMLElement | null>) => {
+export const Page = ({ children }: PropsWithChildren) => {
+  const { tall, rows } = usePixels();
+  const spare = tall ? 0 : Math.max(0, Math.floor((rows - NATIVE_ROWS) / 3));
+  return (
+    <Screen
+      style={
+        spare > 0
+          ? ({
+              '--s-top': `calc(var(--px) * ${8 + spare})`,
+            } as CSSProperties)
+          : undefined
+      }
+    >
+      {children}
+    </Screen>
+  );
+};
+
+/**
+ * Its stage in the middle of the window, at once: it starts under the
+ * page's header, and glides there by itself only when it takes the focus,
+ * where a second press meanwhile would hit another line. Not where it may
+ * be higher than the window (`scrolls`)
+ */
+const InView = () => {
+  const ref = useRef<HTMLSpanElement>(null);
   const { scrolls, scale, rows } = usePixels();
   useEffect(() => {
     if (!scrolls)
       ref.current?.closest('[data-stage]')?.scrollIntoView({ block: 'center' });
-  }, [ref, scrolls, scale, rows]);
+  }, [scrolls, scale, rows]);
+  return <span ref={ref} hidden />;
 };

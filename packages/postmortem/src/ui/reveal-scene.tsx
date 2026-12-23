@@ -17,6 +17,7 @@ import { SKIP_AFTER_MS } from './ending';
 import { Tailless } from './ghost';
 import { STEP_MS } from './ghost-moves';
 import { Reveal } from './reveal';
+import { px } from './sprite';
 
 export const ROOT_CAUSE = 'ROOT CAUSE';
 
@@ -61,7 +62,9 @@ export const RevealScene = ({
   culprit,
   onDone,
 }: RevealSceneProps) => {
-  const { tall, rows } = usePixels();
+  const { tall, columns, rows } = usePixels();
+  // The wide stage's picture, 250 by 142 of 320 by 214, grows with the window
+  const grown = tall ? 1 : Math.max(1, Math.min(columns / 320, rows / 214));
   const [part, setPart] = useState<Part>('calm');
   const [mouthOpen, setMouthOpen] = useState(false);
   const since = useRef(0);
@@ -121,9 +124,10 @@ export const RevealScene = ({
         scene={incident.revealScene}
         culprit={culprit}
         pose={pose}
-        zoom={tall ? 2 : 1}
-        height={tall ? Math.min(250, rows - 150) : 142}
-        className="w-[calc(var(--px)*250)] shrink-0 animate-lights-on motion-reduce:animate-none tall:w-full"
+        zoom={tall ? 2 : grown}
+        height={tall ? Math.min(250, rows - 150) : Math.floor(142 * grown)}
+        style={{ width: tall ? undefined : px(Math.floor(250 * grown)) }}
+        className="shrink-0 animate-lights-on motion-reduce:animate-none tall:w-full"
       >
         {part === 'rest' && <RootCause sound />}
       </Reveal>

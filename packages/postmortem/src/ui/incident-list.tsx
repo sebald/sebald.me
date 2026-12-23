@@ -7,7 +7,6 @@ import {
   PickerGroup,
   PickerItem,
   PickerItemValue,
-  Screen,
   ScreenTitle,
   Tab,
   TabList,
@@ -24,7 +23,7 @@ import { FIRST, inProgress, listed, nextUp, statusOf } from '../lib/progress';
 import type { Save } from '../lib/save';
 import { Controls } from './controls';
 import { SEVERITY_LABELS } from './incidents';
-import { Stage } from './stage';
+import { Page, Stage } from './stage';
 
 const SHOW = ['All', 'Open', 'Resolved'] as const;
 type Show = (typeof SHOW)[number];
@@ -65,8 +64,8 @@ export const IncidentList = ({
   });
 
   return (
-    <Stage name="Incidents">
-      <Screen>
+    <Stage name="Incidents" wholeWindow>
+      <Page>
         <ScreenTitle blurb={`${resolved.length} of ${all.length} resolved.`}>
           {drafts ? 'Draft incidents' : 'Incidents'}
         </ScreenTitle>
@@ -134,7 +133,7 @@ export const IncidentList = ({
             />
           </TabPanel>
         </Tabs>
-      </Screen>
+      </Page>
       <Controls escape={{ kind: 'back', onPress: onBack }} />
     </Stage>
   );
