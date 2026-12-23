@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 
-import { angleForHour, paletteForHour, TimeLogo } from '@/ui/logo-time';
+import { TimeLogo } from '@/ui/logo-time';
+import { angleForHour, paletteForHour } from '@/ui/logo-time-live';
 import { Text } from '@/ui/text';
 
 const formatHour = (hour: number) => {
