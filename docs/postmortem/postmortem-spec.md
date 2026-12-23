@@ -38,7 +38,7 @@ The game needs 33 parts in five areas; 32 are in the first playable version (MVP
 | Content           | Story and tone guide          | Voice for clues, incident intros and reveals; rules for office humour                                                          | MVP      |
 | Content           | Incident set                  | Number of incidents, order, severity curve, onboarding incident                                                                | MVP      |
 | Gameplay          | Placing                       | Put a character on a cell, move or remove them                                                                                 | MVP      |
-| Gameplay          | Notes                         | Mark cells as ruled out, and candidate marks per character                                                                     | MVP      |
+| Gameplay          | X and maybe                   | Mark cells as ruled out, and cells where one person might be                                                                   | MVP      |
 | Gameplay          | Clue tracking                 | Tick off clues, highlight the cells a clue refers to                                                                           | MVP      |
 | Gameplay          | Undo, redo, reset             | Step back, step forward, start the incident over                                                                               | MVP      |
 | Gameplay          | Mistake feedback              | Rule conflicts refused at once; wrong deductions found on the full board or by a hint                                          | MVP      |
@@ -97,7 +97,7 @@ Both mockups were made with Gemini from Pushback art as style reference; they sh
 
 ## Incidents
 
-The MVP ships 12 puzzles (an onboarding incident plus 11 regular ones), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
+The MVP ships 22 puzzles (an onboarding incident plus 21 regular ones), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 | Word       | Difficulty scale          | Fit                                               |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -106,23 +106,33 @@ The MVP ships 12 puzzles (an onboarding incident plus 11 regular ones), called *
 | Escalation | Level 1 to 4              | Funny, but awkward in a list (“Escalation 7”)     |
 | Bug report | Severity                  | Narrow to software; a crime is not a bug          |
 
-All incidents after Day One use the 6×6 board. Objects and people alternate as targets; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). The numbers run by severity, easiest first, with INC-000 as the tutorial and INC-001 as the first real incident. When cases are added, `pnpm postmortem:renumber` gives all of them new numbers and every mention of one follows; the save then gets a new version, since progress is kept by number.
+All incidents after Day One use the 6×6 board. Objects and people alternate as targets; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). The incident list runs by severity, easiest first, and within one by number, with INC-000 as the tutorial and INC-001 as the first real incident. A new case takes the next free number and keeps it, so the numbers don't follow the severity: progress is kept by number, and nobody loses theirs when cases are added. `pnpm postmortem:renumber` would give all of them new numbers and every mention of one would follow; the save then needs a new version.
 
-| ID      | Incident                 | What happened                                                                           | Target | Severity |
-| ------- | ------------------------ | --------------------------------------------------------------------------------------- | ------ | -------- |
-| INC-001 | The Missing Yoghurt      | A yoghurt with a name on it vanished from the office fridge.                            | Object | SEV-4    |
-| INC-002 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                        | Object | SEV-4    |
-| INC-003 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug.                     | Object | SEV-4    |
-| INC-004 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.              | Object | SEV-3    |
-| INC-005 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.               | Person | SEV-3    |
-| INC-006 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk. | Object | SEV-3    |
-| INC-007 | Scope Creep              | A Designer got snowed under with change requests on launch day.                         | Person | SEV-2    |
-| INC-008 | Force Push               | Two weeks of work disappeared from the main branch.                                     | Object | SEV-2    |
-| INC-009 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                           | Person | SEV-2    |
-| INC-010 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.         | Object | SEV-1    |
-| INC-011 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.        | Person | SEV-1    |
+| ID      | Incident                 | What happened                                                                                    | Target | Severity |
+| ------- | ------------------------ | ------------------------------------------------------------------------------------------------ | ------ | -------- |
+| INC-001 | The Missing Yoghurt      | A yoghurt with a name on it vanished from the office fridge.                                     | Object | SEV-4    |
+| INC-002 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                                 | Object | SEV-4    |
+| INC-003 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug.                              | Object | SEV-4    |
+| INC-004 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.                       | Object | SEV-3    |
+| INC-005 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.                        | Person | SEV-3    |
+| INC-006 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk.          | Object | SEV-3    |
+| INC-007 | Scope Creep              | A Designer got snowed under with change requests on launch day.                                  | Person | SEV-2    |
+| INC-008 | Force Push               | Two weeks of work disappeared from the main branch.                                              | Object | SEV-2    |
+| INC-009 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                                    | Person | SEV-2    |
+| INC-010 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.                  | Object | SEV-1    |
+| INC-011 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.                 | Person | SEV-1    |
+| INC-012 | Piece of Cake            | The birthday cake is gone, an hour before the birthday. Only the candles are left.               | Object | SEV-4    |
+| INC-013 | Nothing Else On          | The remote for the big screen is gone. The office has been watching a cooking show since Monday. | Object | SEV-4    |
+| INC-014 | Signed For               | A parcel was delivered at nine and gone by ten. Nobody can read the signature.                   | Object | SEV-4    |
+| INC-015 | Mislabelled              | The label maker is gone. The last thing it printed was “label maker”.                            | Object | SEV-3    |
+| INC-016 | Out of Sync              | The office clock is gone from the wall. Three meetings have not ended since.                     | Object | SEV-3    |
+| INC-017 | You’re on Mute           | Nadia presented for forty minutes on mute. Everyone nodded.                                      | Person | SEV-3    |
+| INC-018 | Invalid Password         | Uwe has been locked out since eight. The password is right, and it is wrong every time.          | Person | SEV-2    |
+| INC-019 | Still Onboarding         | Finn has been in onboarding for six weeks. The office tour has been moved again.                 | Person | SEV-2    |
+| INC-020 | Update 3 of 94           | Sam’s laptop began its updates two minutes before the demo. It is on update 3 of 94.             | Person | SEV-1    |
+| INC-021 | Permanent Marker         | This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.    | Object | SEV-1    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (INC-003’s only in its files until it has been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-021 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
@@ -155,7 +165,7 @@ The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.t
 
 Undo is explained when something goes wrong. Ticking statements off comes in INC-001. A maybe comes in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
 
-**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. Two more come later: on opening the first SEV-2 or SEV-1, unless the player has already made a maybe, and instead of the first hint that would be counted, so that press costs nothing. All are in `src/incidents/ghost-lines.ts`. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
+**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. A line goes when the player closes it, places someone, asks for a hint or does what it says. Two more come later: on opening the first SEV-2 or SEV-1, unless the player has already made a maybe, and instead of the first hint that would be counted, so that press costs nothing. All are in `src/incidents/ghost-lines.ts`. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
 
 ## Puzzle logic
 
@@ -446,14 +456,16 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 - **What is picked** has a thin yellow line, about 2 CSS pixels, right at its tile’s edge, and its name in bold, so it does not depend on the colour alone. A face a statement names has the same line in white, outside the yellow one when it is also picked. Someone placed is dimmed and ticked; the keyboard’s focus is a line under the name.
 - **What a press would do shows before it is made,** on the cell under the mouse, under a finger while it is down, or on the keyboard’s cursor: the picked person, their mark or the X, faint, between the cursor’s yellow corners. Where the press would be refused, a “no” sign stands there instead: an enamel sign, a red ring with a line through it on a cream plate, in the middle of the cell. Where it would take something away or select someone, only the cursor shows. The cursor goes along with the mouse; a finger that slides off its cell puts nothing down.
 - **The names** get the width their longest word needs, so “Production” takes room from “Uwe”. Between two names there is at least a letter’s width on every phone from 360 pixels on.
-- **The line above the action bar** says what a tap does, where there is room for it: “Tap to place Theo, hold for an X”, “Tap for an X”, “Tap to mark Theo, hold for an X”.
+- **The line above the action bar** says what a tap does, where there is room for it: “Tap to place Theo, hold for an X” or “Tap for an X”. In SEV-2 and SEV-1 it is “Tap to place Theo. Not sure? Tap the ?”, and for a maybe “Tap where Theo might be”; the X tile beside the faces says enough there. A long name gets “Place Permanent marker. Not sure? Tap the ?”, so the line always fits.
 
-### Notes
+### X and maybe
 
 - An **X** marks a cell as empty for everyone: pick the X, then tap cells. Doing it again removes it. Whatever is picked, holding a cell, a right click, or the X key on the cursor’s cell does the same.
-- A **person mark** says “maybe this person”: with Notes on, a tap toggles the selected person’s mark. Marks show as small faces in a 3 by 2 slot layout inside the cell, each on a tile in the person’s main clothing colour (see Marks on the board).
-- Notes and the X are never on together: picking the X turns Notes off, and turning Notes on picks the person again. While Notes is on, its button is filled.
-- Notes never change on their own, except that placing a person clears that person’s marks.
+- A **maybe** says “perhaps this person”, only in SEV-2 and SEV-1: easier incidents are solved without one, so there it would only be one more thing to learn. Tap the face of the picked person again (or press their number again, or N), and a tap on the board toggles a maybe for them; once more, and a tap places them. Picking anyone else, or the X, is certain again. The face of someone placed only picks them.
+- The picked face says which it is. Certain: a solid yellow frame, “Lena”, and a muted “?” in the corner of the tile. Maybe: a dashed frame, “Lena?”, and a bright “?”. A screen reader hears “Lena, maybe, not placed”, and “Maybe Lena” or “Place Lena” on the switch.
+- A maybe shows as a small face with a “?”, in a 3 by 2 slot layout inside the cell, each on a tile in the person’s main clothing colour (see Marks on the board).
+- An easier board saved with maybes, from when every incident had them, keeps the “?”, so the player can take them off.
+- They never change on their own, except that placing a person clears that person’s maybes. One Undo brings them back.
 
 ### Statements (clues)
 
@@ -467,24 +479,24 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 
 ### Undo and reset
 
-- Undo and redo are unlimited for placements and notes.
+- Undo and redo are unlimited for placements, X marks and maybes.
 - Reset clears the board after a confirmation; hints used stay counted.
 
 ### Controls
 
-| Action                                    | Touch                                 | Keys                                        |
-| ----------------------------------------- | ------------------------------------- | ------------------------------------------- |
-| Select person                             | Tap portrait                          | 1 to 9                                      |
-| Move on the board                         | (tap directly)                        | Arrow keys                                  |
-| Place, pick up, or toggle mark (Notes on) | Tap cell                              | Enter or Space                              |
-| Mark X                                    | Pick the X, tap cells; or hold a cell | X (a right click with the mouse)            |
-| Notes on or off                           | Notes button                          | N                                           |
-| Undo, redo                                | Action bar                            | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
-| Hint                                      | Action bar                            | H                                           |
-| Statements, tick one                      | Action bar, tap its box               | S, then T                                   |
-| Name the culprit, once everything fits    | Tap them, or their portrait           | Enter on their cell, or 1 to 9              |
-| Sound on or off                           | Blip Controls                         | M (Blip’s mute key)                         |
-| Close window, then pause                  | Back or Pause                         | Esc (closes the top window first)           |
+| Action                                 | Touch                                 | Keys                                        |
+| -------------------------------------- | ------------------------------------- | ------------------------------------------- |
+| Select person                          | Tap portrait                          | 1 to 9                                      |
+| Move on the board                      | (tap directly)                        | Arrow keys                                  |
+| Place, pick up, or toggle a maybe      | Tap cell                              | Enter or Space                              |
+| Mark X                                 | Pick the X, tap cells; or hold a cell | X (a right click with the mouse)            |
+| Maybe on or off (SEV-2, SEV-1)         | Tap the picked portrait again         | Its number again, or N                      |
+| Undo, redo                             | Action bar                            | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
+| Hint                                   | Action bar                            | H                                           |
+| Statements, tick one                   | Action bar, tap its box               | S, then T                                   |
+| Name the culprit, once everything fits | Tap them, or their portrait           | Enter on their cell, or 1 to 9              |
+| Sound on or off                        | Blip Controls                         | M (Blip’s mute key)                         |
+| Close window, then pause               | Back or Pause                         | Esc (closes the top window first)           |
 
 Blip UI covers the frame: `Controls` holds the touch buttons in the bottom bar of the tall stage and in the corners of the wide one, `Legend` lists the keys, `Picker` runs menus, `Confirm` guards the reset. The board itself is new and belongs to the game, like Pushback’s duel screen.
 
@@ -519,8 +531,8 @@ Hint details:
 - Hints read the player’s X marks and the people placed.
 - A wrong board that breaks no single statement gets “Someone in this room doesn’t fit yet.”, with the room lit.
 - An X on a cell where someone is gets “An X in this room is wrong. Someone was there.”, with the room lit, before any new deduction.
-- On a full, correct board there is no hint: the ghost asks who it was, and Hint and Notes are off.
-- A hint counts once, however often it is opened, and again only when someone moved or it says something else. Notes that leave it saying the same don’t count.
+- On a full, correct board there is no hint: the ghost asks who it was, and Hint and maybe are off.
+- A hint counts once, however often it is opened, and again only when someone moved or it says something else. An X or a maybe that leaves it saying the same doesn’t count.
 
 ### Accusation
 
@@ -530,7 +542,7 @@ There is no button and no window: the game notices a full board by itself, and o
 - **Once everyone has a place, the game checks the board,** 700 ms after the last one lands. Until then nothing but Undo answers, on a right board as on a wrong one, so the press that places the last person is never an answer and nothing tells early which it is. An open window holds the ghost back until it is closed.
 - **The ghost hosts it,** floating over the board, the whole figure, acting out what it says; its words stay where the statements were, without a portrait, and without a tail, which would point at a face in the cast row. It waits where it covers nobody, chosen from the places alone, so it hints at no one, and presses go through it. A “no” is always its turning head, never a shake.
 - **Something is wrong:** the ghost comes and turns its head, and every suspect ducks at once, the culprit too, since one who stood still would be the answer. It says “Everyone has a place, but something doesn’t fit yet. I’ve noted it on the card.”, with “Show me” (the normal hint, which counts as one) and “Keep looking” (Esc). It never says what or how much, and never who. The board counts on the result card, or filling in the last people at random and swapping until it fits would be free: each arrangement once per attempt, as soon as it is made, also through Undo, Redo and a restart. During play it costs nothing and locks nothing, and Day One does not count it. Moving anyone closes it, and the next full board is checked again; ticks and notes do not bring it back.
-- **Everything fits:** the lights go down, everyone stays bright, the statements make room, the ghost comes, looks left and right (always both) and asks “Everything fits! So who was alone with the company inbox?”. Nobody can be moved, Hint and Notes are off, and Undo goes back to playing. A save with a full, right board opens at the question; there is nothing to undo then, as in any board just opened.
+- **Everything fits:** the lights go down, everyone stays bright, the statements make room, the ghost comes, looks left and right (always both) and asks “Everything fits! So who was alone with the company inbox?”. Nobody can be moved, Hint and maybe are off, and Undo goes back to playing. A save with a full, right board opens at the question; there is nothing to undo then, as in any board just opened.
 - **One press on a person is the answer,** without a confirmation: on their cell, on their portrait, or by their number. A press on the target or on an empty cell does nothing.
 - **The ghost flies to whoever was named and points at them,** 750 ms, the same for a right and a wrong answer; only then does the answer come, in sound, words and picture. A press skips the flight. The guess counts as it is made, so an Undo on the way comes too late.
 - **Wrong:** the ghost says no beside them, they duck and their light goes out for good, then it flies back to wait. “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again does nothing, and the question stays open for the others.
@@ -581,9 +593,9 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 
 - Board art is drawn for cells of 24 by 22 stage pixels (`CELL`, `CELL_HEIGHT`): the floor is foreshortened like everything on it, while rows and columns stay straight and equally wide, because players count them. In the tall layout the board is drawn at twice that, 48 by 44 per cell: the cells of a 6×6 take 288 of the stage’s 320 pixel width and those of a 4×4 192, so a cell is 48 by 44 CSS pixels on most phones under 390 wide. From 390 wide on (an iPhone 12, a Pixel 7) it is at least 54 by 49.5, and 64 by 59 on the largest, unless the page is lower than 640: there the statements need the room (`boardPixel`). The user chose the larger cells over even art pixels: on such a phone some art pixels are one device pixel wider than their neighbours. In the wide layout cells stay at 24 (a 6×6 building takes 166 of the 214 rows), with the frame not cropped. 9×9 after the MVP gets its own plan (32 per cell on tall, a rework of the wide layout).
 - The building is larger than its cells: with the outer walls and the back wall, a 6×6 board is 150 by 166 stage pixels of art (300 by 332 on the tall stage). Figures are about 28 high in a box of 20 by 32 and furniture has a size per type; both stand 2 above their cell’s bottom edge and may rise into the cell above. The numbers live in the art manifest (see contracts.md).
-- **Tall (phone upright):** incident bar on top (ID, title, severity, the goal under them), the board, the cast row, the statements, the legend and the action bar. The statements that name the selected person come first, then the others, only whole ones and only as many as fit; the Statements button carries their number beside its icon and opens the rest. The ghost’s speech bubble takes the statements’ place and grows upwards over the faces if it is long, so the bar never moves. No scrolling. On a short phone (a stage under 620 stage pixels high, such as an iPhone SE) the incident bar and the legend are left out of sight and the goal and the statements stand closer, so a statement of two lines still fits, and a longer one shows cut and scrolls: the selected person’s statement never gives way to an empty space; the names under the faces stay, except under the ghost’s question, when the figures wear theirs.
+- **Tall (phone upright):** incident bar on top (ID, title, severity, the goal under them), the board, the cast row, the statements, the legend and the action bar. The statements that name the selected person come first, then the others, only whole ones and only as many as fit; the Statements button carries their number beside its icon and opens the rest. The ghost’s speech bubble takes the statements’ place and grows upwards over the faces if it is long, so the bar never moves. No scrolling. On a short phone (a stage under 620 stage pixels high, such as an iPhone SE) the incident bar and the legend are left out of sight and the goal and the statements stand closer, so on a phone 553 high a statement of three lines still fits, and one that does not shows cut and scrolls. The names under the faces take one line there (“Yoghurt”, not “Nadia’s yoghurt”). The selected person’s statement never gives way to an empty space; the names under the faces stay, except under the ghost’s question, when the figures wear theirs.
 - **Wide (desktop and tablet):** the board first. The stage is the whole window, and the board stands on the left, as large as the window’s height allows in whole device pixels per art pixel (on a 1x screen at a fraction, so it never drops a whole step). Everything else is one column on its right, at most 240 stage pixels wide: the incident bar, the cast row, the ghost, the statements, and at the bottom the action bar, each icon over its label, and the legend. The text keeps its size, whatever the board’s. The room under the statements stays free for the floating ghost and its bubble. The board opens in the middle of the window at once, so nothing moves under the first press. A refusal comes out of the board’s front wall.
-- **Action bar:** one place for every control: Undo, Redo, Notes, Hint, Statements, Pause, Sound. The wide layout has no Statements button, since the column shows them all; where they don’t fit, “All statements” stands under them, and S opens them either way. A key stands behind the name in brackets, “Undo (U)”, and in the legend too, “move (arrows)”. No keys on touch, and none in the bar on a wide stage under 944 CSS pixels, where seven names with keys would take a second line; there the legend and the shortcuts still work.
+- **Action bar:** one place for every control: Undo, Redo, Hint, Statements, Pause, Sound. The wide layout has no Statements button, since the column shows them all; where they don’t fit, “All statements” stands under them, and S opens them either way. A key stands behind the name in brackets, “Undo (U)”, and in the legend too, “move (arrows)”. No keys on touch, and none in the bar on a wide stage under 944 CSS pixels, where the names with keys would take a second line; there the legend and the shortcuts still work.
 - **A small window, or a page zoomed to 200%:** the tall layout at a phone’s size, higher than the window. The page scrolls to the cursor, a refusal comes out of the window’s edge and the ghost’s bubble scrolls into sight. The legend keeps to one line: move, place, empty.
 - **Phone held sideways:** the game asks to turn the phone upright, like Pushback.
 - Rooms are told apart by floor and walls, plus one small sign per room with its short name (Kitchen, Meeting, Open, IT corner, Boss’s), a dark plate in the room’s colour. On desktop its letters are as small as the small text beside the board, however large the board is. It hangs at the bottom of the room: on the front wall beside the entrance where the room reaches it, else on its last strip of floor. It moves out of the way of the people on the board; where it cannot, the name tag there moves up, so no sign hides a name. In the ending the signs go out with the lights, and only the culprit’s room gets its sign back when it lights up: one left on while the ghost asks would point at the answer.
@@ -595,7 +607,7 @@ Each kind of information has its own place in a cell, so several can show at onc
 | Place                    | Says              | Drawn as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The floor’s brightness   | The rule          | Taken rows and columns lose light, except the cells someone stands on. All furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Something in the cell    | The player’s note | An X in cream enamel with a dark brown line around it, lit from the upper left, with a small shadow; person marks as small faces, each on a tile in that person’s main clothing colour                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Something in the cell    | The player’s note | An X in cream enamel with a dark brown line around it, lit from the upper left, with a small shadow; a maybe as a small face with a “?”, on a tile in that person’s main clothing colour                                                                                                                                                                                                                                                                                                                                                                                                |
 | The floor itself         | Pointing          | Tape: a pale blue sheet where the ghost points in Day One, yellow corners for the keyboard cursor, and in their place an enamel “no” sign, a red ring with a line through it, while the cursor is on a cell where the selected person cannot go. A soft warm light for the place a statement names, none while a hint is open. The sheet and the light lie under what stands there; the corners are drawn in front of furniture, so all four show, and behind notes, names and whoever stands there. The “no” sign is in front of them all. All only as deep as the floor a wall leaves |
 | A line around the figure | This person       | Yellow while selected, white while a statement that names them or their face in the cast row is looked at                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
@@ -703,7 +715,7 @@ At 8 frames per second like Pushback (but for the late wave), and every motion, 
 
 - **Idle:** tokens stand still. Later, once the figures are settled, each character gets an occasional idle animation of a few sprite frames (Walter checks his wristwatch), never a bob of the whole sprite, which players found distracting.
 - **Place:** the figure drops into the cell from 10 stage pixels up, touches down in a landing picture of its own (knees bent, or sinking into the seat), bounces once by a stage pixel and stands or sits; row and column darken. Three frames in all. Leni settles in a second landing picture instead of the bounce. Objects and the target poses have no landing picture and drop as they are. With reduced motion the figure is just there.
-- **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
+- **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification` that comes out of the board’s front wall, on a phone too, so it never covers a statement; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** what a hint wrote on the board blinks once, over 750 ms. With reduced motion too: nothing moves, and it is the only sign of what changed.
 - **Everything fits:** the lights go down over the building and its furniture in three steps, everyone stays bright. With reduced motion they switch.
 - **Solved, the late wave:** all lights come on and a wave runs through the office from left to right: people, furniture and the ghost rise and land, column by column. The culprit misses it, and so does one colleague, someone else each time. Then only the culprit’s room is lit, and the culprit hops alone. Last, what it was all about answers from its own cell: the laptop snaps its lid, the yoghurt jumps, the inbox shoots up a letter, Walter snores on. The ghost makes room when it is in the way, and the cursor is off. 36 steps of 125 ms, but the wave and the hop themselves move on the browser’s own frames, along one even curve and with the same time between all columns: in steps they looked as if the game lagged. With reduced motion one still shows the lit room and the answer at its high point, for 1.75 seconds. Then the reveal scene with its ROOT CAUSE stamp, and the result.
@@ -844,7 +856,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - Package `packages/postmortem` (`@sebald/postmortem`), depending on `@sebald/blip-ui`. It exports `Game` and a typed event, like `@sebald/pushback`.
 - `src/lib` holds everything pure (engine, generator, save, events) and runs under the Node test runner; `src/ui` holds the screens; `src/incidents` holds the incident files; `src/assets` holds sheets with their Gemini sources.
 - Page at `src/app/(page)/lab/postmortem`, with a `TrackedGame` client wrapper, a lab entry in `src/lib/lab.ts` (title, blurb, bento tiles for the home page) and Open Graph and Twitter images, all like Pushback’s page.
-- Scripts: `pnpm postmortem:generate` for drafts, `pnpm postmortem:renumber` to ship them and number the incidents anew. Package changes get a changeset, as the repo requires.
+- Scripts: `pnpm postmortem:generate` for drafts, moved by hand into `src/incidents` to ship them; `pnpm postmortem:renumber` for numbering all incidents anew. Package changes get a changeset, as the repo requires.
 
 * **No copied art.** Postmortem’s art is all its own, drawn new (see Presentation), so none of Pushback’s pixel art is copied; only the sprite loader’s pattern is. Sound is not copied either: it moves into Blip UI (see Sound).
 * **Site wiring:** the root `package.json` depends on `@sebald/postmortem`, `src/css/styles.css` imports its styles, and the package brings its own `tall:` and `touch:` variants and `cn` helper, with no `@/` imports. The palette goes on the stage as `--bui-*` values.
@@ -997,12 +1009,12 @@ The work runs in three phases: a short contract step done in sequence, five trac
 | B Blip UI    | `packages/blip-ui`                                      | Sound engine with sounds attached to components, Pushback switched over; keyboard grid; action bar and icons; Stamp letters. Each its own pull request against `main` | Contracts    |
 | C Art        | `packages/postmortem/src/assets`                        | All the game’s art: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                                   | Art manifest |
 | D Game shell | `packages/postmortem/src/ui` (screens)                  | Title, incident list, briefing, pause, options, saving, progression, against INC-000 and placeholder art                                                              | Contracts    |
-| E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for INC-001 to INC-011, intros, reveal lines, running-gag tails                                                                                  | Contracts    |
+| E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for INC-001 to INC-021, intros, reveal lines, running-gag tails                                                                                  | Contracts    |
 
 **Phase 3: joins.**
 
 1. **Playable board:** placing, notes, statements, hints with the ghost, accusation and the result, built on A’s solvers and B’s grid and action bar. Placeholder art is fine.
-2. **Incidents:** A’s generator turns E’s templates into INC-001 to INC-011, which are then edited by hand.
+2. **Incidents:** A’s generator turns E’s templates into INC-001 to INC-021, which are then edited by hand.
 3. **Finish:** C’s art replaces the placeholders, then animation, the music, events, sharing, the accessibility pass, game flow tests and screenshots.
 
 The critical path runs through the engine: contracts, then solvers, then the generator and the playable board. Art (C) is the longest track but blocks nobody, so it starts on day one.

@@ -1,6 +1,6 @@
 import { FURNITURE, type FurnitureType, type Position } from './board';
 import { type Refusal, checkPlacement } from './engine';
-import type { CastId, CastMember, Clue, Incident } from './incident';
+import type { CastId, CastMember, Clue, Incident, Severity } from './incident';
 import type { Action, BoardState } from './play';
 import { blockingAt, furnitureAt, refusingAt, samePosition } from './rules';
 
@@ -27,10 +27,20 @@ export interface PressInput {
   selected: CastId | null;
   /** The X is picked, not a person: a press marks the cell empty, or clears it */
   crossing?: boolean;
-  /** Notes on: a press toggles the selected person's mark */
+  /** The selected person is only a maybe: a press toggles their mark */
   notes: boolean;
   position: Position;
 }
+
+/** The easier ones are solved without a maybe, so there it would only be one more thing to learn */
+const WITH_MAYBES: ReadonlySet<Severity> = new Set(['SEV-2', 'SEV-1']);
+
+/** Whether a person can be a maybe: also on an easier board saved with some, or nobody could take them off */
+export const hasMaybes = (
+  { severity }: Incident,
+  { marks }: BoardState,
+): boolean =>
+  WITH_MAYBES.has(severity) || [...marks.values()].some(at => at.length > 0);
 
 const standingAt = (board: BoardState, position: Position) =>
   [...board.placements].find(([, at]) => samePosition(at, position))?.[0] ??
@@ -56,8 +66,8 @@ export const nextUnplaced = (
 /**
  * The spec's placing table: a figure is selected, or picked up when it
  * is the selected one; a free cell takes the selected person or refuses
- * them with the reason. With
- * notes on, a press on a free cell toggles the selected person's mark
+ * them with the reason. For a maybe, a press on a free cell toggles the
+ * selected person's mark
  */
 export const pressCell = ({
   incident,

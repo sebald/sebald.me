@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
 import { parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
@@ -39,7 +40,6 @@ const incident = dayOne();
 const member = (id: string) => incident.cast.find(m => m.id === id)!;
 const it_ = member('it');
 const jo = member('jo');
-const intern = member('intern');
 
 const SOFA: Position = [4, 2];
 const IT_CELL: Position = [2, 3];
@@ -239,6 +239,64 @@ test.describe('the board', () => {
     await box.tap();
     await expect(box).toHaveAttribute('aria-pressed', 'true');
     expect(await pointedAt()).toBe(false);
+  });
+
+  test('on a short phone the statement of whoever is picked is whole, and a refusal leaves it in sight', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a short phone');
+    const incidents = INCIDENT_FILES.map(file => parseIncident(file)).flatMap(
+      result => (result.ok ? [result.incident] : []),
+    );
+    // Names of two words, and statements of three lines
+    for (const id of ['INC-001', 'INC-006', 'INC-010']) {
+      const page = await browser.newPage({
+        viewport: { width: 375, height: 553 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        baseURL: project.use.baseURL,
+      });
+      const at = incidents.findIndex(incident => incident.id === id);
+      const { cast } = incidents[at]!;
+      await openWith(
+        page,
+        saveWith(
+          skipOnboarding,
+          ...incidents
+            .slice(1, at)
+            .map(
+              before => (save: Save) =>
+                resolveIncident(startIncident(save, before.id), before.id)!
+                  .save,
+            ),
+          save => startIncident(save, incidents[at]!.id),
+        ),
+      );
+      await choose(page, 'Continue');
+      const list = screen(page, 'Board').getByRole('list', {
+        name: 'Statements',
+      });
+      const bottomOf = async (locator: Locator) => {
+        const box = (await locator.boundingBox())!;
+        return box.y + box.height;
+      };
+      for (const { name } of cast) {
+        await press(page, castMember(page, name));
+        const line = list.getByRole('listitem').first();
+        await expect(line).toBeVisible();
+        expect(await bottomOf(line), `${id}, ${name}`).toBeLessThanOrEqual(
+          (await bottomOf(list)) + 1,
+        );
+      }
+      await press(page, page.getByRole('gridcell', { name: /, desk/ }).first());
+      const message = screen(page, 'Board').getByText('Nobody sits on a desk.');
+      await expect(message).toBeVisible();
+      expect(await bottomOf(message)).toBeLessThan(
+        (await list.boundingBox())!.y,
+      );
+      await page.close();
+    }
   });
 
   test('the selected person’s statement always shows on a short phone, cut and scrolled if need be', async ({
@@ -460,7 +518,7 @@ test.describe('the board', () => {
       for (const [width, height] of sizes as [number, number][]) {
         await page.setViewportSize({ width, height });
         // Beside a wide board all the statements show, so no button for them
-        await expect(actions).toHaveCount(project.name === 'phone' ? 7 : 6);
+        await expect(actions).toHaveCount(project.name === 'phone' ? 6 : 5);
         await expect(async () => {
           const stage = (await screen(page, 'Board').boundingBox())!;
           const boxes = await Promise.all(
@@ -799,24 +857,12 @@ test.describe('the board', () => {
     );
   });
 
-  test('the X and Notes are never on together', async ({ page }) => {
-    await onBoard(page, saveWith(started));
-    const x = castMember(page, 'Empty');
-    const notes = action(page, 'Notes');
-    await press(page, notes);
-    await press(page, x);
-    await expect(notes).toHaveAttribute('aria-pressed', 'false');
-    await press(page, notes);
-    await expect(x).toHaveAttribute('aria-pressed', 'false');
-    await expect(notes).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  test('no name in the cast row comes closer than a letter to its neighbour, in any incident', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'phones have the least room');
-    test.setTimeout(120_000);
-    for (const width of [360, 375, 390]) {
+  for (const width of [360, 375, 390])
+    test(`no name in the cast row comes closer than a letter to its neighbour, in any incident, ${width} wide`, async ({
+      browser,
+    }, { project }) => {
+      test.skip(project.name !== 'phone', 'phones have the least room');
+      test.setTimeout(120_000);
       const page = await browser.newPage({
         viewport: { width, height: 760 },
         deviceScaleFactor: 2,
@@ -857,8 +903,7 @@ test.describe('the board', () => {
         expect(inside, `${id} at ${width}`).toBe(true);
       }
       await page.close();
-    }
-  });
+    });
 
   test('undoes and redoes a move', async ({ page }) => {
     await onBoard(page, saveWith(started));
@@ -872,25 +917,13 @@ test.describe('the board', () => {
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
   });
 
-  test('takes notes: an X by a long press, a maybe with Notes on', async ({
-    page,
-  }) => {
+  test('takes an X by a long press', async ({ page }) => {
     await onBoard(page, saveWith(placed));
     await longPress(page, cell(page, incident, FLOOR));
     await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(
       /, marked empty$/,
     );
-
-    await press(page, castMember(page, 'Finn'));
-    await press(page, action(page, 'Notes'));
-    await expect(action(page, 'Notes')).toHaveAttribute('aria-pressed', 'true');
-    await press(page, cell(page, incident, [3, 2]));
-    await expect(cell(page, incident, [3, 2])).toHaveAccessibleName(
-      /, maybe Finn$/,
-    );
-    const board = await boardIn(page);
-    expect(board?.crossed).toEqual([FLOOR]);
-    expect(board?.marks).toEqual({ [intern.id]: [[3, 2]] });
+    expect((await boardIn(page))?.crossed).toEqual([FLOOR]);
   });
 
   test('all four corners of the cursor show on a desk', async ({ page }, {
@@ -950,8 +983,6 @@ test.describe('the board', () => {
       return looksDifferent(page, before, after, (width * height) / 60);
     };
     await press(page, castMember(page, 'Finn'));
-    expect(await middleOf('desk')).toBe(true);
-    await press(page, action(page, 'Notes'));
     expect(await middleOf('desk')).toBe(true);
   });
 

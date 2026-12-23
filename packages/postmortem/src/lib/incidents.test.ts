@@ -7,7 +7,7 @@ import { DRAFT_FILES } from '../incidents/drafts';
 import { type TemplateFile, parseTemplate } from '../incidents/template';
 import { type IncidentFile, parseIncident } from './incident';
 import { playability } from './playable';
-import { listed } from './progress';
+import { DAY_ONE, FIRST, listed } from './progress';
 import { soundness } from './validate';
 
 /**
@@ -82,11 +82,17 @@ describe('every incident, shipped or a draft', () => {
 });
 
 describe('the shipped incidents', () => {
-  it('are numbered from the easiest severity to the hardest', () => {
+  // Not by severity: a case keeps its number, since progress is kept by it
+  it('are numbered without a gap, in the order they shipped', () => {
     assert.deepEqual(
-      listed(shipped.map(read)).map(({ id }) => id),
+      shipped.map(({ id }) => id),
       shipped.map((_, i) => `INC-${String(i).padStart(3, '0')}`),
     );
+  });
+
+  it('start with Day One and the easiest severity in the list', () => {
+    const [dayOne, first] = listed(shipped.map(read));
+    assert.deepEqual([dayOne?.id, first?.id], [DAY_ONE, FIRST]);
   });
 
   it('come without the drafts', () => {

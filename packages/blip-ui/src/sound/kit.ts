@@ -1,5 +1,8 @@
 import { DIALOG_SOUNDS } from '../components/dialog/dialog.sounds';
-import { NOTIFICATION_SOUND } from '../components/notification/notification.sounds';
+import {
+  NOTIFICATION_SOUND,
+  REFUSAL_SOUND,
+} from '../components/notification/notification.sounds';
 import { PICKER_SOUNDS } from '../components/picker/picker.sounds';
 import { STAMP_SOUND } from '../components/stamp/stamp.sounds';
 import { TIMER_SOUNDS } from '../components/timer/timer.sounds';
@@ -17,6 +20,7 @@ export const KIT_SOUNDS: Record<Exclude<FeedbackEvent, 'type'>, Effect> = {
   ...DIALOG_SOUNDS,
   stamp: STAMP_SOUND,
   notify: NOTIFICATION_SOUND,
+  refuse: REFUSAL_SOUND,
 };
 
 /** Who speaks when a `Typewriter` names no voice */

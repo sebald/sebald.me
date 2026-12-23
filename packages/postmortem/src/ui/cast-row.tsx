@@ -1,14 +1,16 @@
 'use client';
 
+import { usePixels } from '@sebald/blip-ui';
 import { useRef } from 'react';
 
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
-import { FaceTile, shortName } from './cast';
+import { FaceTile, shortestName, shortName } from './cast';
 import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
 import { pointAt } from './floating-ghost';
-import { CrossFace } from './marks';
+import { CrossFace, MaybeSign } from './marks';
 import { useFaceTile } from './sprite';
+import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
 
 interface CastRowProps {
@@ -18,6 +20,8 @@ interface CastRowProps {
   selected: CastId | null;
   /** The X is picked: nobody in the row is */
   crossing: boolean;
+  /** Whether the one selected is only a maybe; null where nobody can be */
+  maybe: boolean | null;
   /** A long hint lies over the names: none, rather than their upper edges */
   nameless?: boolean;
   /** Everything fits: a press names the culprit instead of picking who is next */
@@ -65,7 +69,8 @@ const UNDER_TILE_ROOM = 'h-[0.8em] tall:h-[0.65em]';
  * name finds its face: press one (or its number) to pick who the next
  * press on the board is about. Placed people stay in the row, dimmed and
  * ticked, so the numbers never shift. The X comes last, one more thing to
- * pick: one frame says what a press does, with no mode beside it
+ * pick: one frame says what a press does, with no mode beside it. Dashed
+ * it is a maybe: the picked face pressed again
  */
 export const CastRow = ({
   incident,
@@ -73,6 +78,7 @@ export const CastRow = ({
   tags,
   selected,
   crossing,
+  maybe,
   nameless = false,
   ending,
   denied,
@@ -85,6 +91,9 @@ export const CastRow = ({
 }: CastRowProps) => {
   const row = useRef<HTMLDivElement>(null);
   const tile = useFaceTile(row, incident.cast.length + 1);
+  const { tall, rows } = usePixels();
+  // A name on two lines takes them from the statement under it
+  const short = tall && rows < SHORT_ROWS;
   return (
     <div
       ref={row}
@@ -99,6 +108,8 @@ export const CastRow = ({
       {incident.cast.map((member, i) => {
         const placed = board.placements.has(member.id);
         const target = member.id === incident.target;
+        const picked = !crossing && member.id === selected;
+        const sign = picked && !placed ? maybe : null;
         const waits = !canPick(member.id);
         const bright =
           (!placed && !waits) ||
@@ -113,10 +124,14 @@ export const CastRow = ({
           >
             <button
               type="button"
-              aria-pressed={!crossing && member.id === selected}
+              aria-pressed={picked}
               aria-disabled={waits || undefined}
-              aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
-              aria-label={`${shortName(member.name)}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}${ending === 'asking' && !target ? `, ${denied.includes(member.id) ? NOT_THEM : NAMES_THEM}` : ''}`}
+              aria-keyshortcuts={
+                [i < 9 && i + 1, sign !== null && 'N']
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
+              aria-label={`${shortName(member.name)}${target ? ', the target' : ''}${sign ? ', maybe' : ''}, ${placed ? 'placed' : 'not placed'}${ending === 'asking' && !target ? `, ${denied.includes(member.id) ? NOT_THEM : NAMES_THEM}` : ''}`}
               onClick={() => onSelect(member.id)}
               onPointerEnter={() => onLook(member.id)}
               onPointerLeave={() => onLook(null)}
@@ -129,9 +144,15 @@ export const CastRow = ({
             >
               <span
                 aria-hidden
-                className={cn(IN_SLOT, PICKED, !bright && 'opacity-50')}
+                className={cn(
+                  IN_SLOT,
+                  PICKED,
+                  sign && 'after:border-dashed',
+                  !bright && 'opacity-50',
+                )}
               >
                 <FaceTile member={member} initials={tags.get(member.id)} />
+                {sign !== null && <MaybeSign on={sign} />}
                 {pointed.includes(member.id) && (
                   <span
                     aria-hidden
@@ -146,9 +167,11 @@ export const CastRow = ({
                   'text-center text-[0.8em] leading-[1.1] tall:text-[0.72em] text-balance group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
                   (placed || waits) && 'text-(--bui-muted)',
                   nameless && 'invisible',
+                  short && 'whitespace-nowrap',
                 )}
               >
-                {shortName(member.name)}
+                {(short ? shortestName : shortName)(member.name)}
+                {sign && '?'}
               </span>
             </button>
             {/* Beside the button, not in it: the number is a key, no part of the name */}

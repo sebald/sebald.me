@@ -13,9 +13,11 @@ import {
   countHint,
   countMiss,
   countRejection,
+  hasMadeMaybe,
   hasProgress,
   inProgress,
   keepBoard,
+  keepSaid,
   nextUp,
   playFor,
   resolveIncident,
@@ -23,6 +25,7 @@ import {
   skipOnboarding,
   startIncident,
   statusOf,
+  wouldCountHint,
 } from '../lib/progress';
 import {
   DRAFTS_SAVE_KEY,
@@ -211,6 +214,10 @@ const Shelf = ({
                   hints: saveRef.current.incidents[id]?.current?.hints ?? 0,
                 });
             }}
+            costs={hint => wouldCountHint(saveRef.current, id, hint)}
+            said={save.said}
+            hasMadeMaybe={hasMadeMaybe(save)}
+            onSaid={line => update(saved => keepSaid(saved, line))}
             onMiss={() => {
               const before = saveRef.current;
               const at = before.incidents[id]?.current;

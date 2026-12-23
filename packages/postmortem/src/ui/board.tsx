@@ -3,7 +3,6 @@
 import {
   ActionBar,
   ActionBarButton,
-  ActionBarToggle,
   Legend,
   Notification,
   NotificationProvider,
@@ -13,7 +12,6 @@ import {
   useInputKind,
   useKeydown,
   useKeys,
-  useNotify,
   useSound,
   usePixels,
   useReducedMotion,
@@ -31,6 +29,7 @@ import {
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
 import type { Beat, BeatMistake, BeatTarget } from '../incidents/day-one';
+import { type GhostLine, sayTo } from '../incidents/ghost-lines';
 import type { Position } from '../lib/board';
 import { isPerson } from '../lib/cast';
 import { typeCheat } from '../lib/cheats';
@@ -72,6 +71,7 @@ import {
   cellLabel,
   clueCells,
   crossCell,
+  hasMaybes,
   litText,
   namedIn,
   nextUnplaced,
@@ -97,6 +97,7 @@ import {
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { FloorPlan } from './floor-plan';
 import { Choice, GhostSays } from './ghost';
+import { type LineMoment, lineFor } from './ghost-line';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
 import { restingSpot, spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
@@ -117,6 +118,7 @@ import { cn } from './styles.utils';
 import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
 import { useAir } from './use-air';
+import { useRefused } from './use-refused';
 import { useStep } from './use-step';
 
 interface BoardScreenProps {
@@ -126,6 +128,12 @@ interface BoardScreenProps {
   onChange: (board: BoardState) => void;
   /** A hint opened, by its `shownHintKey`: again each time the same one is */
   onHint: (hint: string) => void;
+  /** Whether that hint would add to the result */
+  costs: (hint: string) => boolean;
+  /** The ghost's lines the player has heard, on any board */
+  said: readonly string[];
+  hasMadeMaybe: boolean;
+  onSaid: (line: string) => void;
   /** Everyone has a place and it does not fit: again each time the same arrangement is up */
   onMiss: () => void;
   /** Someone named who was not the culprit */
@@ -158,15 +166,17 @@ interface Looking {
 }
 
 /**
- * The scale from which the bar's seven names with their keys fit one line,
+ * The scale from which the bar's names with their keys fit one line,
  * the focus cursor between them. On a smaller wide stage only the names
  * show, so the bar never takes a second line
  */
 const KEYS_FROM = 2.95;
 
-/** On, Notes changes what a press does: seen at a glance, not only by its lamp */
-const NOTES_ON =
-  'aria-pressed:bg-(--bui-surface-light) aria-pressed:shadow-[inset_0_var(--px)_0_var(--bui-text-bright)]';
+/** One line on a phone 360 wide: a longer name (“Permanent marker”) leaves no room for “Tap to” */
+const LONG_NAME = 11;
+
+const unsureLine = (name: string) =>
+  `${name.length < LONG_NAME ? `Tap to place ${name}` : `Place ${name}`}. Not sure? Tap the ?`;
 
 /** The cells a hint's step writes on */
 const notesOf = (action: Action): readonly Position[] =>
@@ -214,6 +224,16 @@ const neededFor = (beat: Beat | null) => {
   return goal?.kind === 'cross' ? [pointAt.button('x')] : [];
 };
 
+type Ways = NonNullable<GhostLine['how']>;
+
+/** How to do what the ghost says, by keys or by touch */
+const How = ({ keys, touch }: Ways) => (
+  <>
+    <span className="touch:hidden"> {keys}</span>
+    <span className="hidden touch:inline"> {touch}</span>
+  </>
+);
+
 /** Between the wide column's parts: `section` with room, down to `related` (`useAir`) */
 const COLUMN_GAP =
   'gap-[calc(--theme(--spacing-related)_+_(--theme(--spacing-section)_-_--theme(--spacing-related))_*_var(--air,1))]';
@@ -228,6 +248,10 @@ const Play = ({
   board: saved,
   onChange,
   onHint,
+  costs,
+  said: heardLines,
+  hasMadeMaybe,
+  onSaid,
   onMiss,
   onWrongGuess,
   onResolve,
@@ -242,7 +266,7 @@ const Play = ({
 }: BoardScreenProps & { restarted: boolean }) => {
   const { tall, rows, scale, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
-  const notify = useNotify();
+  const { refuse, showing: refusing } = useRefused();
   const announce = useAnnounce();
   const track = useTrack();
   const sound = useSound();
@@ -273,7 +297,9 @@ const Play = ({
   );
   /** The X is picked instead of a person, who stays `selected` for the statements */
   const [crossing, setCrossing] = useState(false);
-  const [notes, setNotes] = useState(false);
+  const [canMaybe] = useState(() => hasMaybes(incident, saved));
+  /** The one selected was picked twice */
+  const [twice, setTwice] = useState(false);
   const [active, setActive] = useState<GridPosition>([1, 1]);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [ghost, setGhost] = useState<{
@@ -283,6 +309,14 @@ const Play = ({
     /** A “what if” on its second picture */
     further: boolean;
   } | null>(null);
+  const lineOn = (moment: LineMoment) =>
+    beats === undefined
+      ? lineFor(moment, { incident, said: heardLines, hasMadeMaybe })
+      : null;
+  /** What the ghost says after Day One, until the player goes on or closes it */
+  const [line, setLine] = useState<GhostLine | null>(() => lineOn('opened'));
+  /** Whose statement the line about ticking points at */
+  const [about, setAbout] = useState<CastId | null>(null);
   /** Where a hint's step just wrote its notes */
   const [fresh, setFresh] = useState<readonly Position[]>([]);
   /** The cursor went on by keys while the hint was open, so it shows again */
@@ -490,6 +524,11 @@ const Play = ({
     setShaking(null);
     setHistory(next);
     setGhost(null);
+    if (action?.kind === 'place') {
+      setLine(lineOn('placed'));
+      setAbout(action.member);
+    }
+    if (action?.kind === 'tick' && isTickLine) setLine(null);
     setFresh([]);
     setDenied([]);
     setFlight(null);
@@ -513,7 +552,11 @@ const Play = ({
     }
     const found = hintOn({ incident, board });
     const view = showHint(incident, board, found);
-    onHint(shownHintKey(board, view));
+    const key = shownHintKey(board, view);
+    const first = costs(key) ? lineOn('countedHint') : null;
+    setLine(first);
+    if (first) return;
+    onHint(key);
     setGhost({ hint: view, isStep: found.kind === 'step', further: false });
     setWalked(false);
     setLooking(null);
@@ -546,6 +589,9 @@ const Play = ({
   const nameOf = (id: CastId) =>
     incident.cast.find(member => member.id === id)!.name;
 
+  const waiting = selected !== null && !placements.has(selected);
+  const maybe = canMaybe && twice && waiting && !crossing && ending === null;
+
   const occupant = (position: Position) =>
     [...placements].find(
       ([, at]) => at[0] === position[0] && at[1] === position[1],
@@ -563,7 +609,7 @@ const Play = ({
           board,
           selected,
           crossing,
-          notes,
+          notes: maybe,
           position: aimed,
         })
       : null;
@@ -587,12 +633,13 @@ const Play = ({
       board,
       selected,
       crossing,
-      notes,
+      notes: maybe,
       position,
     });
     switch (result.kind) {
       case 'select':
         setSelected(result.member);
+        setTwice(false);
         announce(`${nameOf(result.member)} selected`);
         return;
       case 'refuse': {
@@ -611,7 +658,7 @@ const Play = ({
             : refusalText(incident, result.refusal);
         if (!text) return;
         sound.effect(SOUNDS.refuse);
-        notify(text);
+        refuse(text);
         return;
       }
       case 'act': {
@@ -650,20 +697,24 @@ const Play = ({
   const select = (member: CastId) => {
     setLooking(null);
     if (point(member) || !mayPick(member)) return;
+    if (member === selected && !crossing) return switchMaybe(!maybe);
+    setTwice(false);
     setCrossing(false);
     setSelected(member);
   };
 
-  const pickCross = () => {
-    if (landing || fits || !canCross) return;
-    setNotes(false);
-    setCrossing(true);
+  const switchMaybe = (on: boolean) => {
+    if (landing || fits || !canMaybe || !waiting) return;
+    setCrossing(false);
+    setTwice(on);
+    if (line?.when.kind === 'openedSeverity') setLine(null);
+    announce(`${on ? 'Maybe' : 'Place'} ${shortName(nameOf(selected))}`);
   };
 
-  const switchNotes = (on: boolean) => {
-    if (landing || fits) return;
-    setCrossing(false);
-    setNotes(on);
+  const pickCross = () => {
+    if (landing || fits || !canCross) return;
+    setTwice(false);
+    setCrossing(true);
   };
 
   const tick = (clue: number) => {
@@ -717,11 +768,28 @@ const Play = ({
     // The button stays while the next bubble has it too
     if (beatAt(doneRef.current ?? 0)?.move.kind !== 'next') leaveGhost();
   };
+  const isMaybeLine = line?.when.kind === 'openedSeverity';
+  const isTickLine = line?.when.kind === 'placedSomeone';
+  const lineShows =
+    line !== null &&
+    ending === null &&
+    !landing &&
+    !ghost &&
+    !doubted &&
+    // It is about the picked face
+    (!isMaybeLine || (waiting && !crossing)) &&
+    // The message may lie over the box it is about
+    !(isTickLine && refusing);
+  const closeLine = () => {
+    leaveGhost();
+    setLine(null);
+  };
   const escape = () => {
     if (ghost) closeHint();
     else if (doubted) setKeptLookingAt(placements);
     // Where it explains there is nothing to put away but its Next
     else if (open && !explains) hushGhost();
+    else if (lineShows) closeLine();
     else pause();
   };
   useKeys({ Escape: escape }, overlay === null && named === null, true);
@@ -773,7 +841,7 @@ const Play = ({
       }
       const keys: Record<string, () => void> = {
         x: () => cross(active),
-        n: () => switchNotes(!notes),
+        n: () => switchMaybe(!maybe),
         u: back,
         r: forward,
         s: () => statementCount > 0 && setOverlay('statements'),
@@ -947,11 +1015,48 @@ const Play = ({
       }
     >
       {says.say}
-      {how && (
+      {how && <How {...how} />}
+    </FloatingGhost>
+  );
+  const toldClue = incident.clues.findIndex(({ subject }) => subject === about);
+  const lineSays =
+    line && sayTo(line, selected === null ? '' : nameOf(selected));
+  const justPlaced = about === null ? undefined : placements.get(about);
+  const lineTarget = (): string[] => {
+    switch (line?.when.kind) {
+      case 'openedSeverity':
+        return selected === null ? [] : [pointAt.cast(selected)];
+      case 'placedSomeone':
+        if (toldClue < 0) return [];
+        // On a phone theirs may be out of sight by now: the boxes are in one column
+        return tall ? [pointAt.boxes] : [pointAt.clue(toldClue)];
+      default:
+        return [];
+    }
+  };
+  const lineBubble = lineShows && lineSays && (
+    <FloatingGhost
+      size={incident.board.size}
+      stage={stageRef}
+      label="Ghost"
+      together
+      says={lineSays}
+      targets={lineTarget()}
+      needed={isTickLine && justPlaced ? [pointAt.cell(justPlaced)] : []}
+      controls={
         <>
-          <span className="touch:hidden"> {how.keys}</span>
-          <span className="hidden touch:inline"> {how.touch}</span>
+          {line.when.kind === 'countedHint' && (
+            <Choice main label="Show me" keys="H" onClick={hint} />
+          )}
+          <Choice label="Close" keys="Esc" onClick={closeLine} />
         </>
+      }
+    >
+      {lineSays}
+      {line.how && (
+        <span className="block">
+          <How {...line.how} />
+        </span>
       )}
     </FloatingGhost>
   );
@@ -1007,8 +1112,8 @@ const Play = ({
       {picture.text}
     </FloatingGhost>
   );
-  const line = open ? says.say : null;
-  const tell = useEffectEvent((text: string) => {
+  const beatLine = open ? says.say : null;
+  const tell = useEffectEvent((text: string, how?: Ways) => {
     play('type', text, GHOST_VOICE);
     const said = [
       reply.current && `${reply.current}.`,
@@ -1020,8 +1125,21 @@ const Play = ({
     announce(said.filter(Boolean).join(' '));
   });
   useEffect(() => {
-    if (line) tell(line);
-  }, [line]);
+    if (beatLine) tell(beatLine, how);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `how` belongs to the line, and only a new line is told
+  }, [beatLine]);
+  const toldLine = useRef<string | null>(null);
+  const tellLine = useEffectEvent(() => {
+    if (!line || !lineSays || toldLine.current === line.id) return;
+    toldLine.current = line.id;
+    onSaid(line.id);
+    tell(lineSays, line.how);
+  });
+  // Not again for the next one picked, though the bubble then has their name
+  const lineShown = lineShows ? line.id : null;
+  useEffect(() => {
+    if (lineShown) tellLine();
+  }, [lineShown]);
   const ghostSays = doubted ? (
     <GhostSays
       text={wrongText(incident)}
@@ -1137,6 +1255,10 @@ const Play = ({
     </div>
   );
 
+  // On the front wall, where it hides neither a statement nor the keys.
+  // The kit would stand it on the tall stage's bar, which is not here
+  const notice = <Notification className={cn(tall && '[--bui-bar:0px]')} />;
+
   const cast = (
     <CastRow
       nameless={covered}
@@ -1145,6 +1267,7 @@ const Play = ({
       tags={tags}
       selected={picked}
       crossing={crossing && ending === null}
+      maybe={canMaybe && ending === null ? maybe : null}
       ending={ending}
       denied={denied}
       pointed={facesPointed}
@@ -1183,16 +1306,6 @@ const Play = ({
         aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
         disabled={history.future.length === 0}
         onClick={forward}
-      />
-      <ActionBarToggle
-        icon="notes"
-        label="Notes"
-        keys={key('N')}
-        aria-keyshortcuts="N"
-        pressed={notes}
-        disabled={ending !== null}
-        className={NOTES_ON}
-        onPressedChange={switchNotes}
       />
       <ActionBarButton
         icon="hint"
@@ -1266,7 +1379,7 @@ const Play = ({
     </p>
   );
 
-  const enter = crossing ? 'put an X' : notes ? 'mark' : 'place';
+  const enter = crossing ? 'put an X' : maybe ? 'maybe' : 'place';
   const forX: [string, string][] = canCross ? [['empty', '(X)']] : [];
   const legend = (
     <Legend
@@ -1284,12 +1397,20 @@ const Play = ({
             : [
                 ['move', '(arrows)'],
                 [enter, '(Enter)'],
-                ['person', '(1–9)'],
                 ...forX,
-                ['names', '(L)'],
+                // No room for both; Options shows the names too
+                canMaybe
+                  ? [maybe ? 'place' : 'maybe', '(N)']
+                  : ['names', '(L)'],
+                // Last: a narrow column has no room for it, and the numbers stand under the faces
+                ['person', '(1–9)'],
               ]
       }
-      className="tall:text-right tall:whitespace-nowrap"
+      className={cn(
+        'tall:text-right tall:whitespace-nowrap',
+        // One line: an entry that does not fit is left out whole
+        'not-tall:max-h-lh not-tall:overflow-hidden not-tall:*:inline-block not-tall:*:whitespace-pre',
+      )}
       touch={
         ending
           ? 'Tap who it was'
@@ -1299,7 +1420,11 @@ const Play = ({
               ? canCross
                 ? 'Hold for an X'
                 : ''
-              : `Tap to ${notes ? 'mark' : 'place'} ${shortName(nameOf(selected))}${canCross ? ', hold for an X' : ''}`
+              : maybe
+                ? `Tap where ${shortName(nameOf(selected))} might be`
+                : canMaybe && waiting
+                  ? unsureLine(shortName(nameOf(selected)))
+                  : `Tap to place ${shortName(nameOf(selected))}${canCross ? ', hold for an X' : ''}`
       }
     />
   );
@@ -1336,7 +1461,8 @@ const Play = ({
       // On the phone the bar's button leads there
       onAll={!tall ? () => setOverlay('statements') : undefined}
       tight={short}
-      className="w-full"
+      // Down to the bar: three lines need every pixel
+      className={cn('w-full', short && '-mb-related')}
     />
   );
 
@@ -1362,14 +1488,17 @@ const Play = ({
           ref={stageRef}
           className={cn(
             'absolute inset-0 flex flex-col items-center px-window',
-            short ? 'gap-related pt-related' : 'gap-regular pt-window',
+            short ? 'gap-related pt-joined' : 'gap-regular pt-window',
           )}
         >
           <div className="w-full">
             {heading}
             {goalLine}
           </div>
-          {plan}
+          <div className="relative">
+            {plan}
+            {notice}
+          </div>
           {cast}
           {short && ghostSays ? (
             // From the bar up, over the faces if it is long: the bar stays put
@@ -1397,8 +1526,7 @@ const Play = ({
         >
           <div className="relative shrink-0 self-center">
             {plan}
-            {/* On the front wall, where it hides neither a cell nor the keys */}
-            <Notification />
+            {notice}
           </div>
           <div
             ref={columnRef}
@@ -1431,10 +1559,10 @@ const Play = ({
       )}
       {floating}
       {hintBubble}
+      {lineBubble}
       {talking && !open && (
         <RestingGhost size={incident.board.size} onCall={callGhost} />
       )}
-      {tall && <Notification />}
       {overlay === 'statements' && (
         <StatementsDialog
           incident={told}

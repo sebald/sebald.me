@@ -24,6 +24,7 @@ import {
   DAY_ONE_BEATS,
   DAY_ONE_FILE,
 } from '../../../packages/postmortem/src/incidents/day-one';
+import { GHOST_LINES } from '../../../packages/postmortem/src/incidents/ghost-lines';
 
 /**
  * What the player has in front of them, kept as proof when `EVIDENCE` names
@@ -160,9 +161,16 @@ export const reload = async (page: Page) => {
   await pastSplash(page);
 };
 
-/** The save as it is after the player has done these, built by the game's own functions */
+/**
+ * The save as it is after the player has done these, built by the game's
+ * own functions. They have heard the ghost's lines, so none lies over what
+ * a flow is about (`ghost-lines.spec.ts` has them)
+ */
 export const saveWith = (...steps: ((save: Save) => Save)[]): Save =>
-  steps.reduce((save, step) => step(save), emptySave());
+  steps.reduce((save, step) => step(save), {
+    ...emptySave(),
+    said: GHOST_LINES.map(({ id }) => id),
+  });
 
 /**
  * A line of a menu or a dialog, by its name, as a player picks it: a tap
@@ -180,7 +188,7 @@ export const choose = async (page: Page, name: string | RegExp) => {
     () => matchMedia('(pointer: coarse)').matches,
   );
   if (touch) return line.tap();
-  for (let i = 0; i < 12; i++) {
+  for (let left = await page.getByRole('button').count(); left > 0; left--) {
     if ((await line.getAttribute('aria-current')) === 'true') break;
     await page.keyboard.press('ArrowDown');
   }

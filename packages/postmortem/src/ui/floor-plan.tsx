@@ -469,7 +469,12 @@ const HintCell = ({
       {out && (
         // Over the head of whoever could be in the cell below
         <span className="absolute inset-0 z-12">
-          <CellNotes crossed maybes={other ? [other] : []} tags={tags} />
+          <CellNotes
+            crossed
+            ruledOut
+            maybes={other ? [other] : []}
+            tags={tags}
+          />
         </span>
       )}
     </span>

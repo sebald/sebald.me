@@ -10,6 +10,16 @@ import inc008 from './inc-008.json' with { type: 'json' };
 import inc009 from './inc-009.json' with { type: 'json' };
 import inc010 from './inc-010.json' with { type: 'json' };
 import inc011 from './inc-011.json' with { type: 'json' };
+import inc012 from './inc-012.json' with { type: 'json' };
+import inc013 from './inc-013.json' with { type: 'json' };
+import inc014 from './inc-014.json' with { type: 'json' };
+import inc015 from './inc-015.json' with { type: 'json' };
+import inc016 from './inc-016.json' with { type: 'json' };
+import inc017 from './inc-017.json' with { type: 'json' };
+import inc018 from './inc-018.json' with { type: 'json' };
+import inc019 from './inc-019.json' with { type: 'json' };
+import inc020 from './inc-020.json' with { type: 'json' };
+import inc021 from './inc-021.json' with { type: 'json' };
 import tails from './tails.json' with { type: 'json' };
 import template001 from './templates/inc-001.json' with { type: 'json' };
 import template002 from './templates/inc-002.json' with { type: 'json' };
@@ -47,6 +57,16 @@ export const INCIDENT_FILES: readonly unknown[] = [
   inc009,
   inc010,
   inc011,
+  inc012,
+  inc013,
+  inc014,
+  inc015,
+  inc016,
+  inc017,
+  inc018,
+  inc019,
+  inc020,
+  inc021,
 ];
 
 /** The generator's floor plan templates, in order; read with `parseTemplate` */

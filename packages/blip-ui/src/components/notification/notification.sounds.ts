@@ -1,4 +1,5 @@
 import type { Effect } from '../../sound/effect';
+import { PICKER_SOUNDS } from '../picker/picker.sounds';
 
 /** News: two thin notes up a fifth, lighter than a pick */
 export const NOTIFICATION_SOUND = {
@@ -21,3 +22,6 @@ export const NOTIFICATION_SOUND = {
     },
   ],
 } as const satisfies Effect;
+
+/** A refusal sounds like the menu's: the same no, though a game can change one alone */
+export const REFUSAL_SOUND: Effect = PICKER_SOUNDS.bump;
