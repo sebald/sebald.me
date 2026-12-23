@@ -122,9 +122,9 @@
     {
       "subject": "theo",
       "type": "relativePosition",
-      "other": "jo",
-      "direction": "above",
-      "text": "Theo was in the row just above Jo’s."
+      "other": "coach",
+      "direction": "below",
+      "text": "Theo was in the row just below Arne’s."
     },
     {
       "subject": "coach",

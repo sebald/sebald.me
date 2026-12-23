@@ -123,8 +123,10 @@
     },
     {
       "subject": "kim",
-      "type": "byWindow",
-      "text": "Kim was by a window."
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 6,
+      "text": "Kim was in the bottom row."
     },
     {
       "subject": "boss",
