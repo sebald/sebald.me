@@ -17,7 +17,10 @@
 html:has([data-postmortem] [data-slot='stage']:not([data-scrolls])) {
   scroll-snap-type: y proximity;
 
-  & [data-postmortem] [data-slot='stage'] {
+  /* The box around the stage, as high as it, never the stage itself: that
+     moves itself onto whole device pixels (`useSnap`), the page would snap
+     after it, and at 2.625 device pixels the two never came to rest */
+  & [data-postmortem] {
     scroll-snap-align: center;
   }
 

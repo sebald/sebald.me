@@ -92,6 +92,28 @@ test.describe('the page around the game', () => {
     await context.close();
   });
 
+  test('stands still on a low phone with 2.625 device pixels', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a phone with such a screen');
+    await page.setViewportSize({ width: 375, height: 553 });
+    await open(page);
+    await restsAt(page);
+    const places = await screen(page, 'Title').evaluate(
+      stage =>
+        new Promise<number>(resolve => {
+          const tops = new Set<number>();
+          const look = (left: number) => {
+            tops.add(stage.getBoundingClientRect().top);
+            if (left === 0) resolve(tops.size);
+            else requestAnimationFrame(() => look(left - 1));
+          };
+          look(30);
+        }),
+    );
+    expect(places).toBe(1);
+  });
+
   test('rests on the game, on its header and on its footer', async ({
     page,
   }) => {
