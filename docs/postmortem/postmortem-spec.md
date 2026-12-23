@@ -247,7 +247,7 @@ The engine has two solvers that share the board model and clue types.
 - **Exhaustive solver.** Backtracking with constraint propagation counts the solutions of an incident and stops at two. It answers one question: is the solution unique? Propagation is the usual way to keep this fast on grid puzzles ([Hitori and Binairo study](https://arxiv.org/pdf/2608.00768)); 6×6 has at most 720 placements per cast member, so speed is no concern before 9×9.
 - **Step solver.** Solves like a person: it applies named techniques, simplest first, and records every step with the clue and cells it used. Puzzles solved this way never need guessing, and each recorded step is a ready-made hint.
 
-A third one, the **marking solver** (`src/lib/marking.ts`), knows only what a player can see and mark: X marks, people placed and, for the harder techniques, person marks. Its nine techniques and the hard rules checked with it (`src/lib/playable.ts`) are in [How a good incident solves](puzzle-design.md). The generator and the hints build on it. It replaces the step solver for the rating and the validation below, once the ten new incidents are in; until then the shipped incidents are checked and rated as described here.
+A third one, the **marking solver** (`src/lib/marking.ts`), knows only what a player can see: the X marks and the people placed. The harder techniques give it a fact about one person, which it keeps only until the next X or placement. Its nine techniques and the hard rules checked with it (`src/lib/playable.ts`) are in [How a good incident solves](puzzle-design.md). The generator and the hints build on it. It replaces the step solver for the rating and the validation below, once the ten new incidents are in; until then the shipped incidents are checked and rated as described here.
 
 Techniques of the step solver, simplest first:
 
@@ -497,17 +497,17 @@ Two kinds of mistakes are treated differently.
 
 ### Hints
 
-Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the marking solver, so each hint is a step the player can see on the board as it stands, their notes included, not a random reveal. Where it gets stuck, as in some incidents from before it, the step solver takes over. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with a speech bubble beside it.
+Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the marking solver, so each hint is a step the player can see on the board as it stands, their X marks included, never a random reveal. A hint helps rule cells out; the player places people. It points at a cell for someone only when that is the only one left for them, and says why. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with a speech bubble beside it.
 
 A hint is one picture. The board goes dark but for the cells the step needs, and shows on them what the bubble says in a sentence or two:
 
 - who could be where, as faint figures on cells framed in yellow
-- where the X goes; when it rules out one person only, their small face stands beside it
+- where the X goes; when a cell is ruled out for one person only, their small face stands beside it
 - the statements the step uses, lit and first in the list
 
-Two controls, words in the bubble: one does the step and names it (“Add the X”, “Place the yoghurt”, “Mark Kim’s cells”), “Got it” (Esc) closes the hint and leaves the step to the player. What a hint wrote blinks once, and one Undo takes it back. H opens a hint and closes it, but never does the step.
+“Got it” (Esc) closes the hint. A step that rules cells out for everyone also has “Add the X”; what it wrote blinks once, and one Undo takes it back. A step that finds someone’s only cell has nothing more: “Uwe is still missing. This is the only free cell beside the coffee machine.”, and the player places them. H opens a hint and closes it, but never does the step.
 
-A **“what if”** comes in two pictures. First only the person on the cell: “Say Piet stood here.” “What then?” (H) goes on to what would go wrong: “Then nobody could stand in this column.”, with a line round what would end up empty and no frame on anyone, who would look like the answer. The step can be done from the second picture.
+A step that first needs **a fact about one person** comes in two pictures, never more. The first has the fact: “Walter was in the column just right of Nadia’s. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left.”, with a line round what would end up empty. “What then?” (H) goes on to the X or the only cell it leads to. Two facts at once share the first picture. Where the fact itself leaves one cell, there is no second picture.
 
 If the board holds a wrong placement, the next hint says so first (“This doesn’t fit yet. Kim was beside a desk.”), with a red frame on whoever the statement is about, before any new deduction. Then there is only “Got it”: the ghost never moves a person back.
 
@@ -516,8 +516,7 @@ Hint details:
 - The ghost and its bubble never cover a cell the hint draws on. The bubble may lie over the dark part of the board. On a phone the list of statements moves down by what the bubble covers, so those the step uses stay readable.
 - The cursor’s yellow corners are hidden while a hint is open, until the player moves on by keys.
 - A screen reader hears the sentence and the names of the cells it points at.
-- A step that only rules cells out is done by writing notes: X marks when it rules them out for everyone; when it rules them out for one person, that person’s marks on the cells still open to them (or, if the player already marked some, by dropping the ruled out ones). Hints never write a mark on an X.
-- Hints read the player’s X marks and person marks. Marks that leave out where the person really is count as a guess and are ignored.
+- Hints read the player’s X marks and the people placed.
 - A wrong board that breaks no single statement gets “Someone in this room doesn’t fit yet.”, with the room lit.
 - An X on a cell where someone is gets “An X in this room is wrong. Someone was there.”, with the room lit, before any new deduction.
 - On a full, correct board there is no hint: the ghost asks who it was, and Hint and Notes are off.
