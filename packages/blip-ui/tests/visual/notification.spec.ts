@@ -426,3 +426,39 @@ test('a refusal whose cell has left the page comes out of the edge instead', asy
   await expect(label(page)).toHaveCount(0);
   await expect(said(page, 'Jo is already in this row.')).toBeVisible();
 });
+
+test('a key the focused grid moves on takes a refusal away too, and still moves', async ({
+  page,
+}) => {
+  await refused(page);
+  const cursor = () =>
+    page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  await seat(page, '2-3').click();
+  await expect(label(page)).toHaveCount(1);
+  await expect(seat(page, '2-3')).toHaveText('×');
+  await page.keyboard.press('ArrowDown');
+  await expect(label(page)).toHaveCount(0);
+  await expect(seat(page, '2-3')).toHaveText('');
+  expect(await cursor()).toBe('Row 3, seat 3');
+});
+
+test('Enter held on a refused cell leaves its refusal; pressed again, it brings a new one', async ({
+  page,
+}) => {
+  await refused(page);
+  await seat(page, '2-3').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(label(page)).toHaveCount(0);
+  await page.keyboard.down('Enter');
+  await expect(label(page)).toHaveCount(1);
+  for (let at = 0; at < 3; at++) {
+    await page.waitForTimeout(50);
+    await page.keyboard.down('Enter');
+  }
+  await page.keyboard.up('Enter');
+  await expect(label(page)).toHaveCount(1);
+  await label(page).evaluate(el => el.setAttribute('data-first', ''));
+  await page.keyboard.press('Enter');
+  await expect(label(page)).toHaveCount(1);
+  await expect(page.locator('[data-first]')).toHaveCount(0);
+});
