@@ -1,0 +1,35 @@
+/* The site's styles again, with the game's: a superset, not only the game's
+   part. Utilities of two stylesheets don't sort against each other, so a
+   second sheet with just the game's `pt-10` would win over the site's
+   `md:pt-32` */
+@import '../../../../css/styles.css';
+@import '@sebald/blip-ui/styles.css';
+@import '@sebald/pushback/styles.css';
+
+/* The stage measures the window before it has its size. Its room is kept
+   until then, so the footer doesn't jump: the sizes are those of the kit's
+   `useScale` and `fitFor`, uncropped */
+@layer components {
+  .stage-room:not(:has([data-settled])) {
+    @media (orientation: portrait) {
+      min-height: 100svh;
+    }
+
+    /* 320 x 214 at up to 3x, 24px clear of the window's edges. A short window
+       may cut 60 of the 214 rows before the stage shrinks */
+    @media (orientation: landscape) {
+      min-height: min(
+        642px,
+        (100vw - 48px) * 214 / 320,
+        (100svh - 48px) * 214 / 154
+      );
+    }
+
+    /* Under 2.25x, or a phone on its side: the ask that stands in for it */
+    @media (orientation: landscape) and (max-width: 767.98px),
+      (orientation: landscape) and (max-height: 394px),
+      (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+      min-height: 60svh;
+    }
+  }
+}
