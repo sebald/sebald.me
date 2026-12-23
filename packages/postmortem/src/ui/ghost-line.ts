@@ -1,11 +1,31 @@
 import { GHOST_LINES, type GhostLine } from '../incidents/ghost-lines';
-import type { Incident } from '../lib/incident';
+import type { CastId, Incident } from '../lib/incident';
 
 /** What just happened on a board after Day One */
-export type LineMoment = 'opened' | 'placed' | 'countedHint' | 'undoneNext';
+export type LineMoment =
+  | 'opened'
+  | 'picked'
+  | 'placed'
+  | 'countedHint'
+  | 'undoneNext';
+
+/** The statement about someone that needs “beside” explained, or null */
+export const besideClue = (
+  { clues }: Pick<Incident, 'clues'>,
+  picked: CastId | null,
+): number | null => {
+  const at = clues.findIndex(
+    ({ type, subject }) =>
+      subject === picked &&
+      (type === 'besideFurniture' || type === 'notBesideFurniture'),
+  );
+  return at < 0 ? null : at;
+};
 
 export interface Listener {
-  incident: Pick<Incident, 'id' | 'severity'>;
+  incident: Pick<Incident, 'id' | 'severity' | 'clues'>;
+  /** Who is picked, the game's own pick included */
+  picked: CastId | null;
   /** Ids of the lines said before */
   said: readonly string[];
   hasMadeMaybe: boolean;
@@ -14,7 +34,7 @@ export interface Listener {
 const isDue = (
   { when }: GhostLine,
   moment: LineMoment,
-  { incident, hasMadeMaybe }: Listener,
+  { incident, picked, hasMadeMaybe }: Listener,
 ): boolean => {
   switch (when.kind) {
     case 'openedIncident':
@@ -24,6 +44,11 @@ const isDue = (
         moment === 'opened' &&
         when.severities.includes(incident.severity) &&
         !hasMadeMaybe
+      );
+    case 'pickedBeside':
+      return (
+        (moment === 'opened' || moment === 'picked') &&
+        besideClue(incident, picked) !== null
       );
     case 'placedSomeone':
       return moment === 'placed';
