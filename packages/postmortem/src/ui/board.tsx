@@ -115,6 +115,7 @@ import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
 import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
+import { useAir } from './use-air';
 import { useStep } from './use-step';
 
 interface BoardScreenProps {
@@ -212,6 +213,14 @@ const neededFor = (beat: Beat | null) => {
   return goal?.kind === 'cross' ? [pointAt.button('x')] : [];
 };
 
+/** Between the wide column's parts: `section` with room, down to `related` (`useAir`) */
+const COLUMN_GAP =
+  'gap-[calc(--theme(--spacing-related)_+_(--theme(--spacing-section)_-_--theme(--spacing-related))_*_var(--air,1))]';
+
+/** The actions apart from the keys under them: `regular`, down to `related` */
+const FOOT_GAP =
+  'gap-[calc(--theme(--spacing-related)_+_(--theme(--spacing-regular)_-_--theme(--spacing-related))_*_var(--air,1))]';
+
 /** The board inside its stage, where `useNotify` and `useAnnounce` reach */
 const Play = ({
   incident,
@@ -289,6 +298,9 @@ const Play = ({
   const [onGrid, setOnGrid] = useState(false);
   const planRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
+  // Before the ghost looks for its place
+  useAir(columnRef, !tall);
   const cursorCell = () =>
     planRef.current?.querySelector<HTMLElement>(
       '[role=gridcell][tabindex="0"]',
@@ -1230,9 +1242,9 @@ const Play = ({
     <p
       data-goal
       className={cn(
-        'm-0 text-[0.9em] text-balance text-(--bui-primary) tall:text-center',
+        'm-0 text-[1.15em] text-balance text-(--bui-primary) not-tall:mt-[calc(var(--px)*1.5*var(--air,1))] tall:text-center tall:text-[0.9em]',
         // Each pixel here is one a statement lacks
-        short && 'text-[0.84em] leading-none',
+        short && 'leading-none tall:text-[0.84em]',
       )}
     >
       {goalText(incident)}
@@ -1373,7 +1385,13 @@ const Play = ({
             {/* On the front wall, where it hides neither a cell nor the keys */}
             <Notification />
           </div>
-          <div className="flex min-h-0 max-w-[calc(var(--px)*240)] min-w-0 flex-1 flex-col gap-related">
+          <div
+            ref={columnRef}
+            className={cn(
+              'flex min-h-0 max-w-[calc(var(--px)*240)] min-w-0 flex-1 flex-col',
+              COLUMN_GAP,
+            )}
+          >
             <div>
               {heading}
               {goalLine}
@@ -1384,9 +1402,14 @@ const Play = ({
               <div className="pt-regular">{ghostSays}</div>
             )}
             {lines}
-            <div className="flex flex-col gap-related" inert={named !== null}>
+            <div
+              className={cn('flex flex-col', FOOT_GAP)}
+              inert={named !== null}
+            >
               {actions}
-              {legend}
+              <div className="border-t border-(--bui-frame-dim) pt-related">
+                {legend}
+              </div>
             </div>
           </div>
         </div>

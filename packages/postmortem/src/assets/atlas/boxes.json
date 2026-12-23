@@ -566,50 +566,68 @@
     }
   },
   "pixel-objects": {
-    "object/coffee-pot": {
+    "object/birthday-cake": {
       "x": 0,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/inbox": {
+    "object/coffee-pot": {
       "x": 33,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/laptop": {
+    "object/inbox": {
       "x": 66,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/main-branch": {
+    "object/laptop": {
       "x": 99,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/production": {
+    "object/main-branch": {
       "x": 132,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/roadmap": {
+    "object/parcel": {
       "x": 165,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/rubber-duck": {
+    "object/production": {
       "x": 198,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/yoghurt": {
+    "object/remote": {
       "x": 231,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/roadmap": {
+      "x": 264,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/rubber-duck": {
+      "x": 297,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/yoghurt": {
+      "x": 330,
       "y": 0,
       "width": 32,
       "height": 32
@@ -622,128 +640,146 @@
       "width": 14,
       "height": 14
     },
-    "mark/boss": {
+    "mark/birthday-cake": {
       "x": 15,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/coffee-pot": {
+    "mark/boss": {
       "x": 30,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/designer-ines": {
+    "mark/coffee-pot": {
       "x": 45,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/designer-kim": {
+    "mark/designer-ines": {
       "x": 60,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/designer-theo": {
+    "mark/designer-kim": {
       "x": 75,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-bo": {
+    "mark/designer-theo": {
       "x": 90,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-lena": {
+    "mark/dev-bo": {
       "x": 105,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-sam": {
+    "mark/dev-lena": {
       "x": 120,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/inbox": {
+    "mark/dev-sam": {
       "x": 135,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/intern": {
+    "mark/inbox": {
       "x": 150,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/it": {
+    "mark/intern": {
       "x": 165,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/laptop": {
+    "mark/it": {
       "x": 180,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/leni": {
+    "mark/laptop": {
       "x": 195,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/main-branch": {
+    "mark/leni": {
       "x": 210,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-jo": {
+    "mark/main-branch": {
       "x": 225,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-nadia": {
+    "mark/parcel": {
       "x": 240,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-piet": {
+    "mark/pm-jo": {
       "x": 255,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/production": {
+    "mark/pm-nadia": {
       "x": 270,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/roadmap": {
+    "mark/pm-piet": {
       "x": 285,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/rubber-duck": {
+    "mark/production": {
       "x": 300,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/yoghurt": {
+    "mark/remote": {
       "x": 315,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/roadmap": {
+      "x": 330,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/rubber-duck": {
+      "x": 345,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/yoghurt": {
+      "x": 360,
       "y": 0,
       "width": 14,
       "height": 14
