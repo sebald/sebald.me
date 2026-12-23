@@ -103,7 +103,6 @@ import {
   SKIP_AFTER_MS,
 } from './ending';
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
-import { FloorPlan } from './floor-plan';
 import { Choice, GhostSays } from './ghost';
 import { besideClue, type LineMoment, lineFor } from './ghost-line';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
@@ -113,9 +112,7 @@ import {
   ANSWER_AT,
   idleCandidates,
   isAnswered,
-  cueAt,
   WAVE_SOUNDS_AT,
-  WAVE_STEPS,
 } from './late-wave';
 import { hasSign, type Shaker, previewOf, shakerOf } from './mark-layout';
 import { type Asked, MoreWindow } from './more';
@@ -127,7 +124,7 @@ import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
 import { useAir } from './use-air';
 import { useRefused } from './use-refused';
-import { useStep } from './use-step';
+import { WavingPlan } from './waving-plan';
 
 interface BoardScreenProps {
   incident: Incident;
@@ -455,17 +452,17 @@ const Play = ({
 
   const target = incident.cast.find(({ id }) => id === incident.target)!;
   const answer = answerOf(target.character);
-  const played = useStep(named !== null && !reduced, WAVE_STEPS, cueAt);
-  const step = reduced ? ANSWER_AT + (answer?.peak ?? 0) : played;
+  /** Everyone's lights are on again: the ghost says who it was */
+  const [waved, setWaved] = useState(false);
   /** The colleague who sits the wave out with the culprit, someone else each time */
   const [idle, setIdle] = useState<CastId | null>(null);
-  const hearWave = useEffectEvent(() => {
-    if (named === null || reduced) return;
+  const onWave = (step: number) => {
+    if (isAnswered(step)) setWaved(true);
+    if (reduced) return;
     if (step === WAVE_SOUNDS_AT.wave) sound.effect(SOUNDS.wave);
     if (step === WAVE_SOUNDS_AT.hop) sound.effect(SOUNDS.lateHop);
     if (step === WAVE_SOUNDS_AT.answer && answer) sound.effect(answer.sound);
-  });
-  useEffect(() => hearWave(), [step]);
+  };
 
   const isDoubleTap = () =>
     performance.now() - namedAt.current <= SKIP_AFTER_MS;
@@ -1027,7 +1024,7 @@ const Play = ({
 
   const lastDenied = denied.at(-1);
   const answered =
-    named !== null && isAnswered(step)
+    named !== null && waved
       ? namedText(incident, named)
       : lastDenied !== undefined && flight === null
         ? deniedText(incident, lastDenied)
@@ -1322,7 +1319,7 @@ const Play = ({
         if (!currentTarget.contains(relatedTarget)) release();
       }}
     >
-      <FloorPlan
+      <WavingPlan
         incident={incident}
         board={board}
         tags={tags}
@@ -1330,7 +1327,9 @@ const Play = ({
         ending={ending}
         denied={denied}
         ducking={ducking}
-        wave={named === null ? null : { step, idle, moves: !reduced }}
+        wave={named === null ? null : { idle }}
+        still={reduced ? ANSWER_AT + (answer?.peak ?? 0) : null}
+        onStep={onWave}
         ghost={move}
         lit={lit}
         hint={shown}
