@@ -39,7 +39,7 @@ Statements get these words from `src/lib/phrases.ts`, and a test there checks th
 | the culprit | the one alone in a room with the target                                                                                                                                                       | murderer, thief             |
 | statement   | one true sentence about where someone was                                                                                                                                                     | clue, hint                  |
 | hint        | help from the ghost                                                                                                                                                                           | tip, clue                   |
-| X           | on a cell where nobody can be. It counts for everyone                                                                                                                                         | cross, block                |
+| X           | on a cell where nobody can be. It counts for everyone                                                                                                                                         | cross, block, empty         |
 | maybe       | on a cell where one of the cast could be: their small face with a “?”. It counts only for them. Only in SEV-2 and SEV-1. Tapping the picked face again switches to it                         | note, mark, pencil          |
 
 ## A new board
