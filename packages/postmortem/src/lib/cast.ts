@@ -31,6 +31,7 @@ export const OBJECTS = [
   'parcel',
   'label-maker',
   'clock',
+  'marker',
 ] as const;
 
 export type ObjectId = (typeof OBJECTS)[number];
@@ -79,6 +80,7 @@ export const NAMES: Record<CharacterId, string> = {
   parcel: 'the parcel',
   'label-maker': 'the label maker',
   clock: 'the office clock',
+  marker: 'the permanent marker',
 };
 
 /** What a person does in the office, for the small line under their name. Statements never use it */
