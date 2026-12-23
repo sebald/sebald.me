@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Position } from '@sebald/postmortem/lib/board';
 import {
   type IncidentId,
   parseIncident,
@@ -137,12 +138,24 @@ test.describe('what the ghost says after Day One', () => {
     const incident = byId('INC-001');
     const jo = incident.cast.find(({ name }) => name === 'Jo')!;
     const [row, column] = incident.solution.get(jo.id)!;
-    // Jo's column, or their row: taken, and in the top row the bubble leaves it free
-    const taken = cell(
-      page,
-      incident,
-      row === 1 ? [1, column === 1 ? 2 : 1] : [1, column],
-    );
+    // Jo's row or column is taken: a cell there the bubble leaves free
+    const { rowNames } = incident.board;
+    const free = async (at: Position) => {
+      const target = cell(page, incident, at);
+      return target.evaluate(element => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+        return element.contains(hit);
+      });
+    };
+    let taken = cell(page, incident, [row, column]);
+    for (let n = 1; n <= rowNames.length; n++)
+      for (const at of [
+        [row, n],
+        [n, column],
+      ] as const)
+        if ((at[0] !== row || at[1] !== column) && (await free(at)))
+          taken = cell(page, incident, at);
     await press(page, taken);
     await quiet(page);
     await press(page, castMember(page, 'Bo'));
