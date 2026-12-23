@@ -69,6 +69,12 @@ export const Menu = ({
   // Not Base UI's own `modal`: its backdrop is fixed, and a stage that is
   // moved by a `translate` would hold it, leaving the page round it open
   useSwallowedPress(shown);
+  // As in `Dialog`: the Esc a game opened it with is still on its way when
+  // Base UI starts to listen, and is not one that closes it
+  const openedAt = useRef(0);
+  useLayoutEffect(() => {
+    if (shown) openedAt.current = performance.now();
+  }, [shown]);
   const clear = () => {
     const from = button.current;
     const bar = from?.closest(clearOf);
@@ -84,7 +90,16 @@ export const Menu = ({
     <BaseMenu.Root
       open={shown}
       modal={false}
-      onOpenChange={(next, { reason }) => {
+      onOpenChange={(next, details) => {
+        const { reason } = details;
+        if (
+          !next &&
+          reason === 'escape-key' &&
+          details.event.timeStamp <= openedAt.current
+        ) {
+          details.cancel();
+          return;
+        }
         if (!next && (reason === 'escape-key' || reason === 'outside-press'))
           play('back');
         setInner(next);
