@@ -791,6 +791,7 @@ The tails that carry a trait live in `src/incidents/tails.json`, by character, a
 
 ### Intro and reveal
 
+- **Length:** all statements of an incident together have at most 380 characters, tails included, so they show at once in a 1280×800 window. A test checks it.
 - **Intro:** at most two lines, written as the incident ticket. It names the target and what happened, never a suspect.
 - **Reveal:** the culprit’s own line, under 70 characters: an excuse, never an apology. Leni cannot talk, so her reveal is narrated.
 
