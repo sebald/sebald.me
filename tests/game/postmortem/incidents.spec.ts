@@ -7,7 +7,7 @@ import {
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
-import { choose, expect, openWith, saveWith, screen, test } from './game';
+import { choose, expect, open, openWith, saveWith, screen, test } from './game';
 
 const dayOneResolved = (save: Save) =>
   resolveIncident(startIncident(save, 'INC-000'), 'INC-000')?.save ?? save;
