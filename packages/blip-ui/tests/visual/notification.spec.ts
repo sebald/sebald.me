@@ -309,3 +309,120 @@ test('several pieces of news show in turn, one per key', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(said(page)).toHaveCount(0);
 });
+
+const seat = (page: Page, at: string) => page.locator(`[data-seat="${at}"]`);
+
+const refused = async (page: Page, where = WIDE) => {
+  await page.setViewportSize(where.size);
+  await page.goto(
+    `/iframe.html?id=components-notification--refused-seat&viewMode=story&globals=scale:${where.scale};layout:${where.layout}`,
+  );
+  await seat(page, '1-1').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+};
+
+const label = (page: Page) =>
+  page.locator('[data-slot=notification-message][data-variant=refusal]');
+
+const boxOf = (page: Page, selector: string) =>
+  page.locator(selector).evaluate(async (el): Promise<Box> => {
+    await Promise.all(document.getAnimations().map(a => a.finished));
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  });
+
+for (const where of [WIDE, SMALLEST, TALL, TALL_1X])
+  test(`on the ${where.layout} stage at ${where.scale.toFixed(2)}x a refusal points at what was pressed, clear of who is the reason and inside the stage`, async ({
+    page,
+  }) => {
+    await refused(page, where);
+    // Jo is at 2-1: next to it, under it, in the corner, at the far edge
+    for (const [at, words] of [
+      ['2-2', 'Jo is already in this row.'],
+      ['3-1', 'Jo is already in this column.'],
+      ['1-1', 'Jo is already in this column.'],
+      ['4-1', 'Jo is already in this column.'],
+      ['2-6', 'Jo is already in this row.'],
+    ] as const) {
+      await seat(page, at).click();
+      await expect(label(page)).toHaveText(words);
+      const message = await boxOf(page, '[data-variant=refusal]');
+      const cell = await boxOf(page, `[data-seat="${at}"]`);
+      const stage = await boxOf(page, '[data-stage] [data-stage]');
+      const jo = await boxOf(page, '[data-seat="2-1"] > span');
+      expect(overlaps(message, cell), at).toBe(false);
+      // Over the cell above 1-1 there is no room; between 1-1 and 2-1 no
+      // place is clear, so inside comes first there
+      if (at !== '1-1') expect(overlaps(message, jo), at).toBe(false);
+      expect(message.left).toBeGreaterThanOrEqual(stage.left);
+      expect(message.right).toBeLessThanOrEqual(stage.right);
+      expect(message.top).toBeGreaterThanOrEqual(stage.top);
+      const tip = await label(page)
+        .locator('[data-slot=notification-pointer]')
+        .first()
+        .boundingBox();
+      const x = tip!.x + tip!.width / 2;
+      expect(x).toBeGreaterThan(cell.left);
+      expect(x).toBeLessThan(cell.right);
+      const side = await label(page).getAttribute('data-side');
+      const touches =
+        side === 'above'
+          ? cell.top - (tip!.y + tip!.height)
+          : tip!.y - cell.bottom;
+      expect(Math.abs(touches)).toBeLessThan(where.scale + 1);
+    }
+  });
+
+test('a refusal goes with the next press, which reaches the cell under it', async ({
+  page,
+}) => {
+  await refused(page);
+  await seat(page, '2-3').click();
+  await expect(label(page)).toHaveCount(1);
+  const message = await boxOf(page, '[data-variant=refusal]');
+  const [x, y] = [message.left + 20, (message.top + message.bottom) / 2];
+  const under = await page.evaluate(
+    ([left, top]) =>
+      document
+        .elementFromPoint(left!, top!)
+        ?.closest('[role=gridcell]')
+        ?.getAttribute('aria-label'),
+    [x, y],
+  );
+  expect(under).toBe('Row 1, seat 2');
+  await page.mouse.click(x, y);
+  await expect(label(page)).toHaveCount(0);
+  await expect(seat(page, '1-2')).toHaveText('You');
+});
+
+test('the same press refused again brings the label anew', async ({ page }) => {
+  await refused(page);
+  await seat(page, '2-3').click();
+  await label(page).evaluate(el => el.setAttribute('data-first', ''));
+  await seat(page, '2-3').click();
+  await expect(label(page)).toHaveCount(1);
+  await expect(page.locator('[data-first]')).toHaveCount(0);
+});
+
+test('a refusal by key is said once, politely', async ({ page }) => {
+  await refused(page);
+  await page.keyboard.press('Enter');
+  await expect(label(page)).toHaveText('Jo is already in this column.');
+  const regions = await page.evaluate(() =>
+    [...document.querySelectorAll('[aria-live]:not([aria-live=off])')]
+      .filter(el => /already in this column/.test(el.textContent ?? ''))
+      .map(el => el.getAttribute('aria-live')),
+  );
+  expect(regions).toEqual(['polite']);
+});
+
+test('a refusal whose cell has left the page comes out of the edge instead', async ({
+  page,
+}) => {
+  await refused(page);
+  await seat(page, '2-3').click();
+  await expect(label(page)).toHaveCount(1);
+  await seat(page, '2-3').evaluate(el => el.remove());
+  await expect(label(page)).toHaveCount(0);
+  await expect(said(page, 'Jo is already in this row.')).toBeVisible();
+});
