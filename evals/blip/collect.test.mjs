@@ -1186,6 +1186,10 @@ describe("the decision rule's measures", () => {
       },
     }));
     assert.equal(usesKit.value(kept), true);
+    // In ladder's setups only the run's own lines count: their starters differ
+    for (const config of ['pages', 'hand-starters'])
+      assert.equal(usesKit.value({ ...kept, config }), false);
+    assert.equal(usesKit.value({ ...kept, config: 'no-cli' }), true);
     // So does a change inside its rows that adds no Blip tag (`camp-ailing`);
     // without `kit` there is nothing else to go by, and it doesn't pass
     const noNewTag = kit =>

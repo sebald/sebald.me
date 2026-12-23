@@ -82,7 +82,10 @@
       "no-cli": 65.6,
       "cli": 81.1
     },
-    "runsChanged": ["no-cli/brewing", "no-cli/snake-ambush"],
+    "runsChanged": [
+      "no-cli/brewing",
+      "no-cli/snake-ambush"
+    ],
     "scoring": "33bb80fc6ec5",
     "validator": "01024b1d647a"
   },
@@ -174,6 +177,21 @@
     },
     "runsChanged": [],
     "scoring": "80f29ed86115",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583): in ladder's setups usesKit counts only the run's own lines, since Blip's starters would meet 9 tasks' kit by themselves; the render baseline is built once per kind of starter screens, so hand-starters runs are read against their own template. Four-arm's setups and template path are unchanged",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "966d34566698",
     "validator": "01024b1d647a"
   }
 ]

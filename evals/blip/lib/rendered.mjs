@@ -458,7 +458,7 @@ const failed = (urls, reason) =>
   );
 
 /**
- * Renders every run of a label. `runs` are `{ id, task, dir, scope }`, `urls`
+ * Renders every run of a label. `runs` are `{ id, task, dir, scope, starters? }`, `urls`
  * the rubric's per task. Screenshots land in
  * `<labelDir>/.screenshots/<run id>/`, outside the run (a dot folder is not a
  * configuration). A run that does not build, or whose pages fail, is recorded
@@ -474,25 +474,31 @@ export const renderLabel = async ({
   const out = {};
   const templates = new Map();
   try {
-    // One baseline per task of `changed-lines`: the template, built once
-    const scratch = join(labelDir, '.rendered', 'template');
-    let built = null;
-    const baseline = async task => {
-      if (templates.has(task)) return templates.get(task);
+    // One baseline per task of `changed-lines` and kind of starter screens
+    // (`run.starters`, ladder's `hand`): the template, built once for each
+    const built = new Map();
+    const baseline = async (task, starters) => {
+      const key = `${starters ?? ''}/${task}`;
+      if (templates.has(key)) return templates.get(key);
       const run = runs.find(
-        r => r.task === task && r.scope === 'changed-lines',
+        r =>
+          r.task === task &&
+          r.scope === 'changed-lines' &&
+          r.starters === starters,
       );
-      built ??= buildTemplate(run.dir, scratch);
+      const name = starters ? `template-${starters}` : 'template';
+      const scratch = join(labelDir, '.rendered', name);
+      if (!built.has(name)) built.set(name, buildTemplate(run.dir, scratch));
       let pages = null;
-      if (built) {
+      if (built.get(name)) {
         pages = await renderPages({
           dist: join(scratch, 'dist'),
           urls: urlsOf(task),
-          outDir: join(labelDir, '.rendered', 'template-shots', task),
+          outDir: join(labelDir, '.rendered', `${name}-shots`, task),
           browser,
         });
       }
-      templates.set(task, pages);
+      templates.set(key, pages);
       return pages;
     };
     const renderRun = async run => {
@@ -513,7 +519,7 @@ export const renderLabel = async ({
       });
       let template = null;
       if (run.scope === 'changed-lines') {
-        template = await baseline(run.task).catch(() => null);
+        template = await baseline(run.task, run.starters).catch(() => null);
         if (template) pages = subtract(pages, template);
       }
       return summarise(pages, run.scope, template, run);

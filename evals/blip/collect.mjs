@@ -40,6 +40,7 @@ import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
 import { VALIDATOR, validateRun } from './lib/validate.mjs';
+import { CONFIGS as RUN_CONFIGS } from './run-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
@@ -448,6 +449,7 @@ export const renderRuns = async ({
       task: run.task,
       dir: run.dir,
       scope: scopeOf(run.task),
+      starters: RUN_CONFIGS[run.config]?.starters,
     })),
     urlsOf: task => rubricUrls(task, tasksDir),
     log: message => console.error(message),

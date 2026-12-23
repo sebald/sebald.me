@@ -1,4 +1,4 @@
-import { PLAN_SKILL } from '../run-lib.mjs';
+import { CONFIGS as SETUPS, PLAN_SKILL } from '../run-lib.mjs';
 
 // Turns the runs of a label into measures per configuration and per task, and
 // lists the overrides that recur (Q11)
@@ -94,9 +94,14 @@ export const isResult = run => run.status === 'complete' || timedOut(run);
  */
 const usesKit = run => {
   // The whole tree: a part the template already has (the party's Picker)
-  // counts when the run keeps it. Older results only have the run's lines
+  // counts when the run keeps it. Older results only have the run's lines.
+  // Ladder's setups count only the run's lines: their starters differ, and
+  // Blip's would meet some tasks' kit by themselves
+  const { components } = run.tree;
   const used =
-    run.tree.components.blipInTree ?? run.tree.components.blipByName ?? {};
+    (SETUPS[run.config]?.docs
+      ? components.blipByName
+      : (components.blipInTree ?? components.blipByName)) ?? {};
   const needs = run.kit ?? [];
   return (
     run.tree.rawTags.controls === 0 &&
