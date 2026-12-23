@@ -47,7 +47,7 @@ const FeedbackContext = createContext<Feedback>(() => {});
 /** Play a UI sound, if the game around gave the kit a way to */
 export const useFeedback = () => useContext(FeedbackContext);
 
-/** How the game plays the kit's UI sounds */
+/** How the kit's UI sounds reach the game's speakers: `SoundProvider`'s, not exported */
 export const FeedbackProvider = ({
   play,
   children,
