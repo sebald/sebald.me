@@ -6,9 +6,13 @@ import {
   type Because,
   type MarkingState,
   type MarkingStep,
-  nextMarkingStep,
+  type Marks,
+  type Thought,
+  markingStart,
+  nextThought,
 } from './marking';
 import { linePhrase } from './phrases';
+import { HARDEST } from './playable';
 import type { BoardState } from './play';
 import { allCells, clueStatus, culpritOf, roomAt, samePosition } from './rules';
 import { type State, applyDeduction, startState, stepsOnOffer } from './solver';
@@ -35,9 +39,6 @@ export const accuseOn = ({
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
-const sameCells = (a: readonly Position[], b: readonly Position[]) =>
-  a.length === b.length && a.every(cell => has(b, cell));
-
 const contradictsNotes = (board: BoardState, step: Step) =>
   step.deduction.kind === 'place' &&
   has(board.crossed, step.deduction.position);
@@ -61,62 +62,17 @@ const wrongNoteRoom = (incident: Incident, board: BoardState) => {
   return at ? roomCellsAt(incident, at) : null;
 };
 
-/**
- * A person's marks, without those on an X. Null when they leave out where
- * the person is: the player was guessing
- */
-const marksOf = (
-  incident: Incident,
-  board: BoardState,
-  member: CastId,
-): readonly Position[] | null => {
-  const marks = (board.marks.get(member) ?? []).filter(
-    cell => !has(board.crossed, cell),
-  );
-  return has(marks, incident.solution.get(member)!) ? marks : null;
-};
-
 /** The board as the marking solver reads it */
-export const onBoard = (
-  incident: Incident,
-  board: BoardState,
-): MarkingState => ({
-  placed: board.placements,
+export const onBoard = (board: BoardState): MarkingState => ({
+  ...markingStart(board.placements),
   crossed: board.crossed,
-  marks: new Map(
-    incident.cast.flatMap(({ id }) => {
-      const marks = marksOf(incident, board, id);
-      return marks ? [[id, marks] as const] : [];
-    }),
-  ),
 });
 
-/**
- * The step as the board would show it: an X for everyone, or for one
- * person their maybes, written on the cells still open (never on an X) or,
- * once the player marked some, by dropping the ruled out ones. Null when
- * the board already shows it
- */
-const shown = (
-  incident: Incident,
-  board: BoardState,
-  state: State,
-  step: SolverStep,
-): Step | null => {
-  const { deduction } = step;
-  if (deduction.kind === 'place') return step;
-  if (deduction.member === null)
-    return deduction.cells.some(cell => !has(board.crossed, cell))
-      ? step
-      : null;
-  const { member } = deduction;
-  const from =
-    marksOf(incident, board, member) ??
-    state.candidates.get(member)!.filter(cell => !has(board.crossed, cell));
-  const cells = from.filter(cell => !has(deduction.cells, cell));
-  if (sameCells(cells, board.marks.get(member) ?? [])) return null;
-  return { ...step, deduction: { kind: 'narrow', member, cells } };
-};
+/** Whether making the step changes the board: ruling cells out for one person writes nothing */
+const isVisible = (board: BoardState, { deduction }: SolverStep) =>
+  deduction.kind === 'place' ||
+  (deduction.member === null &&
+    deduction.cells.some(cell => !has(board.crossed, cell)));
 
 /** How many cells a statement leaves its person */
 const reach = (incident: Incident, index: number): number => {
@@ -170,17 +126,18 @@ const cellsOf = (
   }
 };
 
-const asHint = (incident: Incident, step: MarkingStep): SeenStep => {
+const asHint = (incident: Incident, { facts, step }: Thought): SeenStep => {
   const { technique, because, marks } = step;
   return {
     technique,
-    clue: clueOf(incident, step),
+    clue: clueOf(incident, facts[0] ?? step),
     cells: cellsOf(incident, step),
     deduction:
       marks.kind === 'cross'
         ? { kind: 'exclude', member: null, cells: marks.cells }
         : marks,
     because,
+    facts,
   };
 };
 
@@ -199,8 +156,8 @@ const reveal = (incident: Incident, state: State): SolverStep => {
 /**
  * The marking solver's next step on the board as it stands. The incidents
  * from before it can leave it stuck; there the step solver takes over. It
- * walks from the placements, past steps the board
- * already shows, so asking twice never returns the same step. A step
+ * walks from the placements, past steps the board already shows or that
+ * write nothing, so asking twice never returns the same step. A step
  * found that way is credited with the statement that led to it, for the
  * nudge. The solver deduces from placements alone, so a correct board
  * whose notes block every step it finds gets the next placement: true,
@@ -214,7 +171,11 @@ export const hintOn = ({ incident, board }: Play): Hint => {
   const wrongNote = wrongNoteRoom(incident, board);
   if (wrongNote) return { kind: 'wrongNote', cells: wrongNote };
   if (board.placements.size === incident.cast.length) return { kind: 'file' };
-  const seen = nextMarkingStep(incident, onBoard(incident, board), 'whatIf');
+  const at = onBoard(board);
+  // The player's own marks can block the severity's steps; then any will do
+  const seen =
+    nextThought(incident, at, HARDEST[incident.severity]) ??
+    nextThought(incident, at, 'whatIf');
   if (seen) return { kind: 'step', step: asHint(incident, seen) };
   const ledBy = new Map<CastId | null, number>();
   let state = startState(incident, board.placements);
@@ -224,11 +185,10 @@ export const hintOn = ({ incident, board }: Play): Hint => {
     );
     if (!next) return { kind: 'step', step: reveal(incident, state) };
     const { member } = next.deduction;
-    const step = shown(incident, board, state, next);
-    if (step)
+    if (isVisible(board, next))
       return {
         kind: 'step',
-        step: { ...step, clue: step.clue ?? ledBy.get(member) ?? null },
+        step: { ...next, clue: next.clue ?? ledBy.get(member) ?? null },
       };
     if (next.clue !== null) ledBy.set(member, next.clue);
     state = applyDeduction(state, next.deduction);
@@ -261,7 +221,9 @@ const list = (words: readonly string[]) =>
 /** Why the marking solver's step holds, in the words a player would use */
 const explainSeen = (
   incident: Incident,
-  { clue: shown, deduction, because }: SeenStep,
+  shown: number | null,
+  because: Because,
+  marks: Marks,
 ): string => {
   const name = (id: CastId) =>
     incident.cast.find(member => member.id === id)!.name;
@@ -280,8 +242,8 @@ const explainSeen = (
       const { member, cells, clues, culpritRule } = because;
       const said = `${quote(clues)}${culpritRule ? `Exactly one suspect is alone with ${name(incident.target)}. ` : ''}`;
       const who = name(member);
-      if (deduction.kind === 'place')
-        return `${said}${capital(who)} has only one cell left, ${cellName(incident, deduction.position)}.`;
+      if (marks.kind === 'place')
+        return `${said}${capital(who)} has only one cell left, ${cellName(incident, marks.position)}.`;
       const [first] = cells;
       const shared = AXES.find(([, index]) =>
         cells.every(cell => cell[index] === first![index]),
@@ -290,7 +252,7 @@ const explainSeen = (
         const [axis, index] = shared;
         return `${said}Every cell left for ${who} is ${line(axis, first![index])}, so nobody else can be in that ${axis}.`;
       }
-      const out = deduction.kind === 'exclude' ? deduction.cells : [];
+      const out = marks.kind === 'cross' ? marks.cells : [];
       return out.length === 1
         ? `${said}Every cell left for ${who} shares a row or column with the one ${cellName(incident, out[0]!)}, so nobody else can be there.`
         : `${said}Every cell left for ${who} shares a row or column with each of these: ${cellNames(out)}. Nobody else can be there.`;
@@ -308,7 +270,7 @@ const explainSeen = (
               : 'Nobody else can be in that room.');
     case 'pair': {
       const { member, clue, partner } = because;
-      const left = deduction.kind === 'narrow' ? deduction.cells : [];
+      const left = marks.kind === 'narrow' ? marks.cells : [];
       const few =
         left.length === 1
           ? `one cell for ${name(member)}, ${cellNames(left)}`
@@ -319,9 +281,9 @@ const explainSeen = (
       const { members, clues, axis, lines } = because;
       const where = list(lines.map(index => line(axis, index)));
       const rest =
-        deduction.member === null
-          ? 'nobody else can'
-          : `${name(deduction.member)} cannot`;
+        marks.kind === 'narrow'
+          ? `${name(marks.member)} cannot`
+          : 'nobody else can';
       return `${quote(clues)}The only cells left for ${list(members.map(name))} are ${where}${members.length > 1 ? `, one ${axis} each` : ''}, so ${rest} be there.`;
     }
     case 'whatIf': {
@@ -348,7 +310,17 @@ const explainSeen = (
 
 export const explainStep = (incident: Incident, step: Step): string => {
   const { deduction } = step;
-  if (step.because) return explainSeen(incident, step);
+  if (step.because) {
+    const marks: Marks =
+      deduction.kind === 'exclude'
+        ? { kind: 'cross', cells: deduction.cells }
+        : deduction;
+    return [...step.facts, { because: step.because, marks }]
+      .map(({ because, marks: made }) =>
+        explainSeen(incident, step.clue, because, made),
+      )
+      .join(' ');
+  }
   const name = (id: CastId | null) =>
     id === null
       ? 'anyone'

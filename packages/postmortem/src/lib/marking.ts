@@ -13,7 +13,7 @@ import {
 /**
  * The techniques of docs/postmortem/puzzle-design.md, simplest first.
  * Up to `relation` they need only the statements, the X marks and the
- * people placed; from `pairRelation` on they need person marks
+ * people placed; from `pairRelation` on they can need a fact held in the head
  */
 export const MARKING_TECHNIQUES = [
   'read',
@@ -28,6 +28,9 @@ export const MARKING_TECHNIQUES = [
 ] as const;
 
 export type MarkingTechnique = (typeof MARKING_TECHNIQUES)[number];
+
+/** The guide: at most two facts held at once on the way to an X or a placement */
+export const MAX_FACTS = 2;
 
 /** The guide: a "what if" is found wrong within two steps */
 export const WHAT_IF_STEPS = 2;
@@ -75,7 +78,7 @@ export type Because =
       stuck: Because;
     };
 
-/** What the step writes on the board */
+/** What the step writes on the board; `narrow` writes nothing, it is a fact to hold until the next X or placement */
 export type Marks =
   | { kind: 'place'; member: CastId; position: Position }
   | { kind: 'cross'; cells: readonly Position[] }
@@ -90,11 +93,22 @@ export interface MarkingStep {
   marks: Marks;
 }
 
-/** What is on the board, and nothing else: no list of cells per person beyond the marks written */
+/** A step the board shows once it is made */
+export type VisibleStep = MarkingStep & {
+  marks: Exclude<Marks, { kind: 'narrow' }>;
+};
+
+/** An X or a placement, and the facts to hold on the way to it, in order */
+export interface Thought {
+  facts: readonly MarkingStep[];
+  step: VisibleStep;
+}
+
+/** What is on the board, and the facts held in the head, nothing else: no list of cells per person */
 export interface MarkingState {
   placed: Placements;
   crossed: readonly Position[];
-  marks: ReadonlyMap<CastId, readonly Position[]>;
+  facts: ReadonlyMap<CastId, readonly Position[]>;
 }
 
 export interface MarkingRecord {
@@ -121,10 +135,14 @@ const sameLine = (a: Position, b: Position) => a[0] === b[0] || a[1] === b[1];
 export const markingStart = (placed: Placements = new Map()): MarkingState => ({
   placed,
   crossed: [],
-  marks: new Map(),
+  facts: new Map(),
 });
 
-export const applyMarks = (state: MarkingState, marks: Marks): MarkingState => {
+/** Inside a “what if” the facts stay: it is one thought */
+export const imagineMarks = (
+  state: MarkingState,
+  marks: Marks,
+): MarkingState => {
   switch (marks.kind) {
     case 'place':
       return {
@@ -136,9 +154,15 @@ export const applyMarks = (state: MarkingState, marks: Marks): MarkingState => {
     case 'narrow':
       return {
         ...state,
-        marks: new Map(state.marks).set(marks.member, marks.cells),
+        facts: new Map(state.facts).set(marks.member, marks.cells),
       };
   }
+};
+
+/** An X or a placement is what the facts led to, so they can be forgotten */
+export const applyMarks = (state: MarkingState, marks: Marks): MarkingState => {
+  const next = imagineMarks(state, marks);
+  return marks.kind === 'narrow' ? next : { ...next, facts: new Map() };
 };
 
 export interface Reading {
@@ -201,8 +225,8 @@ const freeCells = (incident: Incident, state: MarkingState): Position[] => {
 
 /**
  * Where `member` can be, read off the board: their statements, the X
- * marks and dark lines, their person marks, and from `relation` on what
- * the people already placed say
+ * marks and dark lines, the facts held about them, and from `relation` on
+ * what the people already placed say
  */
 export const cellsFor = (
   incident: Incident,
@@ -211,9 +235,9 @@ export const cellsFor = (
   limit: MarkingTechnique,
 ): Reading => {
   const direct = sheetOf(incident).direct.get(member)!;
-  const marks = state.marks.get(member);
+  const fact = state.facts.get(member);
   let cells = direct.cells.filter(
-    cell => isFree(state, cell) && (!marks || has(marks, cell)),
+    cell => isFree(state, cell) && (!fact || has(fact, cell)),
   );
   const clues = [...direct.clues];
   if (!reaches(limit, 'relation') || state.placed.size === 0)
@@ -406,7 +430,7 @@ const pairRelations = (
 
 /**
  * One person in one line, or two in the same two. The cells they may use
- * themselves cannot get an X, so those are dropped from the others' marks
+ * themselves cannot get an X, so for those it is a fact about each other person
  */
 const groupLocks = (incident: Incident, state: MarkingState): MarkingStep[] => {
   const free = freeCells(incident, state);
@@ -478,10 +502,10 @@ const failsAfter = (
     const stuck = stuckBecause(incident, state);
     if (stuck) return { steps, stuck };
     if (steps.length === WHAT_IF_STEPS) return null;
-    const step = nextMarkingStep(incident, state, 'groupLock');
+    const step = easiestStep(incident, state);
     if (!step) return null;
     steps.push(step);
-    state = applyMarks(state, step.marks);
+    state = imagineMarks(state, step.marks);
   }
 };
 
@@ -495,7 +519,7 @@ function* whatIfs(
     for (const cell of cells) {
       const failure = failsAfter(
         incident,
-        applyMarks(state, { kind: 'place', member, position: cell }),
+        imagineMarks(state, { kind: 'place', member, position: cell }),
       );
       if (!failure) continue;
       yield {
@@ -556,22 +580,78 @@ const markKey = (step: MarkingStep) => JSON.stringify(step.marks);
 const upTo = (limit: MarkingTechnique) =>
   MARKING_TECHNIQUES.slice(0, markingRank(limit) + 1);
 
-export const nextMarkingStep = (
+/** The simplest step inside a “what if”, a fact included */
+const easiestStep = (
   incident: Incident,
   state: MarkingState,
-  limit: MarkingTechnique,
 ): MarkingStep | null => {
-  for (const technique of upTo(limit)) {
-    const [step] =
-      technique === 'whatIf'
-        ? whatIfs(incident, state)
-        : stepsFor(incident, state, technique);
+  for (const technique of upTo('groupLock')) {
+    const [step] = stepsFor(incident, state, technique);
     if (step) return step;
   }
   return null;
 };
 
-/** How many different marks a player could make next */
+const isVisible = (step: MarkingStep): step is VisibleStep =>
+  step.marks.kind !== 'narrow';
+
+/** The simplest step that writes on the board */
+const visibleStep = (
+  incident: Incident,
+  state: MarkingState,
+  limit: MarkingTechnique,
+): VisibleStep | null => {
+  for (const technique of upTo(limit === 'whatIf' ? 'groupLock' : limit)) {
+    const step = stepsFor(incident, state, technique).find(isVisible);
+    if (step) return step;
+  }
+  return null;
+};
+
+const factSteps = (
+  incident: Incident,
+  state: MarkingState,
+  limit: MarkingTechnique,
+): MarkingStep[] =>
+  upTo(limit)
+    .filter(technique => markingRank(technique) > markingRank('relation'))
+    .flatMap(technique => stepsFor(incident, state, technique).filter(step => !isVisible(step)));
+
+const factsKey = ({ facts }: MarkingState) =>
+  JSON.stringify([...facts].toSorted(([a], [b]) => (a < b ? -1 : 1)));
+
+/**
+ * The next X or placement, with as few facts as possible and the
+ * simplest of those. Null when it takes more than `MAX_FACTS`
+ */
+export const nextThought = (
+  incident: Incident,
+  start: MarkingState,
+  limit: MarkingTechnique,
+): Thought | null => {
+  const known = new Set([factsKey(start)]);
+  let level: { state: MarkingState; facts: readonly MarkingStep[] }[] = [
+    { state: start, facts: [] },
+  ];
+  for (let held = 0; ; held++) {
+    for (const { state, facts } of level) {
+      const step = visibleStep(incident, state, limit);
+      if (step) return { facts, step };
+    }
+    if (held === MAX_FACTS) return null;
+    level = level.flatMap(({ state, facts }) =>
+      factSteps(incident, state, limit).flatMap(fact => {
+        const next = applyMarks(state, fact.marks);
+        const key = factsKey(next);
+        if (known.has(key)) return [];
+        known.add(key);
+        return [{ state: next, facts: [...facts, fact] }];
+      }),
+    );
+  }
+};
+
+/** How many different steps a player could make next */
 export const openSteps = (
   incident: Incident,
   state: MarkingState,
@@ -584,8 +664,8 @@ export const openSteps = (
   ).size;
 
 /**
- * Solves as a player does who writes everything down: each step is read
- * off the statements and the board, with techniques up to `limit`. It
+ * Solves as a player does: each step is read off the statements and the
+ * board, with techniques up to `limit`, and few facts held in between. It
  * gives up once it needs more than `whatIfLimit` guesses
  */
 export const solveByMarking = (
@@ -606,11 +686,14 @@ export const solveByMarking = (
             clue => clueStatus(incident, clue, state.placed) === 'holds',
           ),
       };
-    const step = nextMarkingStep(incident, state, limit);
-    if (!step) return { steps, solved: false };
-    if (step.technique === 'whatIf' && ++guesses > whatIfLimit)
-      return { steps, solved: false };
-    steps.push(step);
-    state = applyMarks(state, step.marks);
+    const thought = nextThought(incident, state, limit);
+    if (!thought) return { steps, solved: false };
+    const { facts } = thought;
+    guesses += facts.filter(fact => fact.technique === 'whatIf').length;
+    if (guesses > whatIfLimit) return { steps, solved: false };
+    for (const step of [...facts, thought.step]) {
+      steps.push(step);
+      state = applyMarks(state, step.marks);
+    }
   }
 };

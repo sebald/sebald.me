@@ -7,12 +7,14 @@ import type { Picture, ShownHint } from './shown-hint';
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
-/** What would end up empty in the second picture of a “what if”: the lit cells nobody stands on in it */
+const isWhatIf = ({ could }: Picture) => could.some(({ assumed }) => assumed);
+
+/** What would end up empty in the picture of a “what if”: the lit cells nobody stands on in it */
 export const emptiedIn = (
-  { next }: ShownHint,
+  _hint: ShownHint,
   picture: Picture,
 ): readonly Position[] =>
-  picture === next
+  isWhatIf(picture)
     ? picture.lit.filter(
         cell => !picture.could.some(({ cells }) => has(cells, cell)),
       )
@@ -39,9 +41,9 @@ export const pictureText = (
   return [
     picture.text,
     ...could.map(({ member, cells }) => `${nameOf(member)}: ${list(cells)}.`),
-    // In the second picture the X lies on the person it is about
+    // In a “what if” the X lies on the person it is about
     out &&
-      picture !== hint.next &&
+      !isWhatIf(picture) &&
       `${out.member === null ? 'X' : `Not ${nameOf(out.member)}`}: ${list(out.cells)}.`,
     emptied.length > 0 && litText(incident, emptied),
     isPlain && litText(incident, picture.lit),

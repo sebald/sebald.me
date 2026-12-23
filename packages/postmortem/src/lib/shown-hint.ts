@@ -2,14 +2,21 @@ import { FURNITURE, type Position } from './board';
 import type { CharacterId, ObjectId } from './cast';
 import {
   type Hint,
-  type SeenStep,
   type SolverStep,
   type Step,
   stepAction,
 } from './engine';
 import { onBoard } from './hints';
 import type { CastId, Clue, Incident } from './incident';
-import { type Axis, type Because, cellsFor } from './marking';
+import {
+  type Axis,
+  type Because,
+  type Marks,
+  type MarkingState,
+  type MarkingStep,
+  applyMarks,
+  cellsFor,
+} from './marking';
 import { draftStatement } from './phrases';
 import type { Action, BoardState } from './play';
 import { clueCells, namedIn } from './press';
@@ -43,7 +50,7 @@ export interface Picture {
 export interface ShownHint extends Picture {
   /** Which step it is: two that read the same can be about different lines or cells */
   about: string;
-  /** A “what if” only: what goes wrong, shown in place of the first picture. Both are one hint */
+  /** Where the step rests on facts, those come first and this is the step itself, shown in their place. Both are one hint */
   next: Picture | null;
   /** Where the people of a broken statement stand: which of them is wrong, nobody can tell */
   amiss: readonly Position[];
@@ -132,7 +139,7 @@ const MANY = 3;
 const personPicture = (
   incident: Incident,
   because: Extract<Because, { kind: 'person' }>,
-  { deduction }: Step,
+  marks: Marks,
   out: ShownHint['out'],
 ): Picture => {
   const { member, cells, clues, culpritRule } = because;
@@ -145,7 +152,7 @@ const personPicture = (
     ? `Together these statements leave ${who} only ${places}.`
     : `${capital(who)} was on one of ${places}.`;
   const text = () => {
-    if (deduction.kind === 'place') {
+    if (marks.kind === 'place') {
       if (culpritRule) return `${alone} So ${who} fits only on ${places}.`;
       return many ? reading : `This is the only cell left for ${who}.`;
     }
@@ -186,28 +193,26 @@ const cluesOf = (because: Because): readonly number[] => {
 
 const seenPicture = (
   incident: Incident,
-  board: BoardState,
-  step: SeenStep,
+  state: MarkingState,
+  { because, marks }: Pick<MarkingStep, 'because' | 'marks'>,
+  /** Next to another fact: the statement only lights up, it is not quoted */
+  brief = false,
 ): Picture => {
-  const { because, deduction } = step;
   const name = (id: CastId) => nameOf(incident, id);
   const readingOf = (id: CastId) =>
-    cellsFor(incident, onBoard(incident, board), id, 'relation');
+    cellsFor(incident, state, id, 'relation');
   const reading = (id: CastId) => readingOf(id).cells;
   const out = ((): ShownHint['out'] => {
-    if (deduction.kind === 'place') return null;
-    if (deduction.kind === 'exclude')
-      return { member: null, cells: deduction.cells };
+    if (marks.kind === 'place') return null;
+    if (marks.kind === 'cross') return { member: null, cells: marks.cells };
     return {
-      member: deduction.member,
-      cells: reading(deduction.member).filter(
-        cell => !has(deduction.cells, cell),
-      ),
+      member: marks.member,
+      cells: reading(marks.member).filter(cell => !has(marks.cells, cell)),
     };
   })();
   switch (because.kind) {
     case 'person':
-      return personPicture(incident, because, step, out);
+      return personPicture(incident, because, marks, out);
     case 'line': {
       const other = because.axis === 'row' ? 'column' : 'row';
       return {
@@ -237,9 +242,12 @@ const seenPicture = (
     }
     case 'pair': {
       const { member, clue, partner } = because;
-      const cells = deduction.kind === 'narrow' ? deduction.cells : [];
+      const cells = marks.kind === 'narrow' ? marks.cells : [];
+      const fits = `${name(member)} fits only on ${these(incident, cells)}.`;
       return {
-        text: `${draftStatement(incident, incident.clues[clue]!)} So ${name(member)} fits only on ${these(incident, cells)}.`,
+        text: brief
+          ? capital(fits)
+          : `${draftStatement(incident, incident.clues[clue]!)} So ${fits}`,
         clues: [
           ...new Set([clue, ...partner.clues, ...readingOf(member).clues]),
         ],
@@ -252,9 +260,17 @@ const seenPicture = (
       const { members, clues, axis, lines } = because;
       const who = members.map(name).join(' and ');
       const rest =
-        deduction.member === null
-          ? 'nobody else fits'
-          : `${name(deduction.member)} doesn’t fit`;
+        marks.kind === 'narrow'
+          ? `${name(marks.member)} doesn’t fit`
+          : 'nobody else fits';
+      if (brief)
+        return {
+          text: `${capital(rest)} in ${lines.length === 1 ? `this ${axis}` : `these two ${axis}s`}.`,
+          clues,
+          lit: lines.flatMap(line => lineCells(incident, axis, line)),
+          could: members.map(member => ({ member, cells: reading(member) })),
+          out,
+        };
       return {
         text:
           members.length === 1
@@ -275,15 +291,15 @@ const seenPicture = (
       );
       // The culprit rule is no statement that could light up, so the text says it
       const rule =
-        stuck.kind === 'person' && stuck.culpritRule
-          ? `Only one suspect was alone with ${name(incident.target)}, so`
-          : 'Then';
+        stuck.kind === 'person' && stuck.culpritRule && !brief
+          ? `Only one suspect was alone with ${name(incident.target)}. `
+          : '';
       const wrong =
         stuck.kind === 'line'
           ? `nobody could stand in this ${stuck.axis}`
           : `${stuck.kind === 'person' ? name(stuck.member) : 'someone'} would have no cell left`;
       return {
-        text: `${rule} ${wrong}.`,
+        text: `${rule}If ${name(member)} were here, ${wrong}.`,
         clues: [
           ...new Set(
             [...steps.map(step => step.because), stuck].flatMap(cluesOf),
@@ -307,25 +323,33 @@ const seenPicture = (
   }
 };
 
-const assumedPicture = (
+/** Everything a hint needs from its facts, in one picture before the X or placement they lead to */
+const factsPicture = (
   incident: Incident,
-  because: Step['because'],
+  start: MarkingState,
+  facts: readonly MarkingStep[],
 ): Picture | null => {
-  if (because?.kind !== 'whatIf') return null;
-  const { member, cell } = because;
+  let state = start;
+  const pictures = facts.map(fact => {
+    const picture = seenPicture(incident, state, fact, facts.length > 1);
+    state = applyMarks(state, fact.marks);
+    return picture;
+  });
+  const last = pictures.at(-1);
+  if (!last) return null;
   return {
-    text: `Say ${nameOf(incident, member)} stood here.`,
-    clues: [],
-    lit: [cell],
-    could: [{ member, cells: [cell], assumed: true }],
-    out: null,
+    text: pictures.map(({ text }) => text).join(' '),
+    clues: [...new Set(pictures.flatMap(({ clues }) => clues))],
+    lit: pictures.flatMap(({ lit }) => lit),
+    could: pictures.flatMap(({ could }) => could),
+    out: last.out,
   };
 };
 
 /** The step solver's steps have no reason the board shows; they go with the incidents that need them */
 const solverPicture = (
   incident: Incident,
-  { technique, clue, cells, deduction }: SolverStep,
+  { technique, clue, deduction }: SolverStep,
 ): Picture => {
   const clues = clue === null ? [] : [clue];
   if (deduction.kind === 'place') {
@@ -341,26 +365,49 @@ const solverPicture = (
       out: null,
     };
   }
-  if (deduction.kind === 'exclude')
-    return {
-      text: 'Nobody fits where the X goes.',
-      clues,
-      lit: [],
-      could: [],
-      out: { member: null, cells: deduction.cells },
-    };
-  const { member, cells: left } = deduction;
   return {
-    text: `${capital(nameOf(incident, member))} fits only on ${these(incident, left)}.`,
+    text: 'Nobody fits where the X goes.',
     clues,
     lit: [],
-    could: [{ member, cells: left }],
-    out: { member, cells: cells.filter(cell => !has(left, cell)) },
+    could: [],
+    out: { member: null, cells: deduction.cells },
   };
 };
 
+/** The fact leaves the one cell the step places on: a second picture would repeat it */
+const saysItAll = ({ because, deduction, facts }: Step) => {
+  const fact = facts?.at(-1);
+  return (
+    because?.kind === 'person' &&
+    deduction.kind === 'place' &&
+    fact?.because.kind === 'pair' &&
+    fact.marks.kind === 'narrow' &&
+    fact.marks.member === deduction.member &&
+    fact.marks.cells.length === 1
+  );
+};
+
+const stepPicture = (
+  incident: Incident,
+  start: MarkingState,
+  step: Step,
+): Picture => {
+  if (!step.because) return solverPicture(incident, step);
+  const { because, deduction, facts } = step;
+  const state = facts.reduce(
+    (held, fact) => applyMarks(held, fact.marks),
+    start,
+  );
+  const marks: Marks =
+    deduction.kind === 'exclude'
+      ? { kind: 'cross', cells: deduction.cells }
+      : deduction;
+  return seenPicture(incident, state, { because, marks });
+};
+
 /** What stays the same about a step however many of its cells the player has noted already */
-const aboutOf = ({ because, technique, clue, deduction }: Step): string => {
+const aboutOf = (step: Step): string => {
+  const { because, technique, clue, deduction } = step;
   const whom = 'member' in deduction ? deduction.member : null;
   const what = () => {
     switch (because?.kind) {
@@ -404,20 +451,12 @@ const shortNameOf = (incident: Incident, id: CastId) => {
   return isObject(character) ? SHORT_NAMES[character] : name;
 };
 
-/** In characters: what fits in one row with “Got it” on a phone 390 px wide */
-const LABEL_LENGTH = 17;
-
 const labelOf = (incident: Incident, { deduction }: Step) => {
   switch (deduction.kind) {
     case 'place':
       return `Place ${shortNameOf(incident, deduction.member)}`;
     case 'exclude':
       return 'Add the X';
-    case 'narrow': {
-      const mark = `Mark ${shortNameOf(incident, deduction.member)}`;
-      const full = `${mark}’s cells`;
-      return full.length <= LABEL_LENGTH ? full : mark;
-    }
   }
 };
 
@@ -522,15 +561,15 @@ export const showHint = (
       return pointing('file', 'Everything fits. Now name the culprit.');
     case 'step': {
       const { step } = hint;
-      const picture = step.because
-        ? seenPicture(incident, board, step)
-        : solverPicture(incident, step);
-      const shown = onto(board, picture);
-      const assumed = assumedPicture(incident, step.because);
+      const start = onBoard(board);
+      const facts = step.because
+        ? factsPicture(incident, start, step.facts)
+        : null;
+      const shown = onto(board, stepPicture(incident, start, step));
       return {
         about: aboutOf(step),
-        ...(assumed ?? shown),
-        next: assumed && shown,
+        ...(facts ? onto(board, facts) : shown),
+        next: facts && !saysItAll(step) ? shown : null,
         amiss: [],
         action: { label: labelOf(incident, step), make: stepAction(step) },
       };
