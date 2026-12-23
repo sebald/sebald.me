@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Position } from './board';
-import type { Step } from './engine';
-import { countSolutions, hint, stepAction } from './engine';
+import type { SolverStep } from './engine';
+import { countSolutions } from './engine';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type CastId, type Incident, parseIncident } from './incident';
-import { act, emptyBoard } from './play';
 import { clueStatus, samePosition } from './rules';
 import { type State, solveFrom, stepsOf } from './solver';
 
@@ -26,7 +25,7 @@ const placements = (record: Record<string, Position>) =>
   new Map(Object.entries(record).map(([name, at]) => [id(name), at]));
 
 /** A step is sound when it agrees with the stored solution */
-const assertSound = (incident: Incident, steps: readonly Step[]) => {
+const assertSound = (incident: Incident, steps: readonly SolverStep[]) => {
   for (const step of steps) {
     const { deduction } = step;
     if (deduction.kind === 'place')
@@ -153,7 +152,7 @@ describe('the step solver', () => {
     });
   });
 
-  it('stays sound on random unique puzzles, and its hints reach the solution', () => {
+  it('stays sound on random unique puzzles', () => {
     const base = incident();
     const ids = ['it', 'intern', 'jo', 'laptop'];
     const rooms = ['K', 'I', 'R'];
@@ -225,18 +224,6 @@ describe('the step solver', () => {
       const record = solveFrom(inc, new Map());
       assert.equal(record.solved, true, JSON.stringify(clues));
       assertSound(inc, record.steps);
-      let board = emptyBoard();
-      for (let i = 0; i < 40; i++) {
-        const next = hint({ incident: inc, board });
-        if (next.kind === 'file') break;
-        assert.equal(next.kind, 'step', JSON.stringify(clues));
-        if (next.kind === 'step') board = act(board, stepAction(next.step));
-      }
-      assert.equal(
-        board.placements.size,
-        inc.cast.length,
-        JSON.stringify(clues),
-      );
     }
     assert.ok(checked > 20, `only ${checked} unique puzzles`);
   });

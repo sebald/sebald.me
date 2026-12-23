@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { INCIDENT_FILES } from '../incidents';
-import { hint } from './engine';
+import { hint, stepAction } from './engine';
 import { emptiedIn, pictureText } from './hint-text';
 import { type Incident, parseIncident } from './incident';
 import { type BoardState, act, emptyBoard } from './play';
@@ -19,10 +19,10 @@ const hintsOf = (incident: Incident): ShownHint[] => {
   const views: ShownHint[] = [];
   let board: BoardState = emptyBoard();
   for (;;) {
-    const view = showHint(incident, board, hint({ incident, board }));
-    views.push(view);
-    if (!view.action) return views;
-    board = act(board, view.action.make);
+    const found = hint({ incident, board });
+    views.push(showHint(incident, board, found));
+    if (found.kind !== 'step') return views;
+    board = act(board, stepAction(found.step));
   }
 };
 

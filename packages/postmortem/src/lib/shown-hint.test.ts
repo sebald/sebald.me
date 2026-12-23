@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import { INCIDENT_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
 import type { Position } from './board';
-import { type CharacterId, NAMES, OBJECTS, PEOPLE } from './cast';
 import { type Step, hint, stepAction } from './engine';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type CastId, type Incident, parseIncident } from './incident';
@@ -50,7 +49,7 @@ const turnsOf = (incident: Incident): Turn[] => {
     if (found.kind !== 'step') return turns;
     const view = showHint(incident, board, found);
     turns.push({ incident, step: found.step, view, before: board });
-    board = act(board, view.action!.make);
+    board = act(board, stepAction(found.step));
   }
 };
 
@@ -67,14 +66,14 @@ const last = (view: ShownHint) => view.next ?? view;
 const because = (kind: string) =>
   all.filter(
     ({ step, view }) =>
-      step.because?.kind === kind &&
-      (view.next !== null || step.facts?.length === 0),
+      step.because.kind === kind &&
+      (view.next !== null || step.facts.length === 0),
   );
 
 const withFact = (kind: string) =>
   all.filter(
     ({ step }) =>
-      step.facts?.length === 1 && step.facts[0]!.because.kind === kind,
+      step.facts.length === 1 && step.facts[0]!.because.kind === kind,
   );
 
 describe('showHint, on every step of every incident', () => {
@@ -91,49 +90,35 @@ describe('showHint, on every step of every incident', () => {
     }
   });
 
-  it('offers the step under a label that says what it does', () => {
-    for (const { step, view } of all) {
-      assert.deepEqual(view.action!.make, stepAction(step));
-      const label = {
-        place: /^Place /,
-        exclude: /^Add the X$/,
-      }[step.deduction.kind];
-      assert.match(view.action!.label, label);
-    }
+  it('adds an X when asked, and leaves placing to the player', () => {
+    for (const { step, view } of all)
+      assert.deepEqual(
+        view.action,
+        step.deduction.kind === 'place'
+          ? null
+          : { label: 'Add the X', make: stepAction(step) },
+      );
   });
 
-  it('keeps every label short enough for a phone, whoever it is about', () => {
-    const labelOf = (character: CharacterId, name: string) => {
-      const [first, ...others] = dayOne.cast;
-      const member = first!.id;
-      const incident = {
-        ...dayOne,
-        cast: [{ ...first!, character, name }, ...others],
-      };
-      const cells: Position[] = [[2, 2]];
-      const deduction = { kind: 'place', member, position: cells[0]! } as const;
-      return showHint(incident, emptyBoard(), {
-        kind: 'step',
-        step: {
-          technique: 'oneCell',
-          clue: null,
-          cells,
-          deduction,
-          because: {
-            kind: 'person',
-            member,
-            clues: [],
-            culpritRule: false,
-            cells,
-          },
-          facts: [],
-        },
-      }).action!.label;
-    };
-    for (const id of [...PEOPLE, ...OBJECTS])
-      assert.ok(labelOf(id, NAMES[id]).length <= 17, id);
-    assert.equal(labelOf('yoghurt', 'Nadia’s yoghurt'), 'Place the yoghurt');
-    assert.equal(labelOf('pm-nadia', 'Nadia'), 'Place Nadia');
+  it('points at a cell for someone only when it is the last one, and says who is missing', () => {
+    let where = 0;
+    for (const { incident, step, view } of all) {
+      if (step.deduction.kind !== 'place') continue;
+      const { member, position } = step.deduction;
+      const { could, text } = view.next ?? view;
+      assert.deepEqual(could, [{ member, cells: [position] }]);
+      const name = incident.cast.find(({ id }) => id === member)!.name;
+      if (step.facts.length === 0)
+        assert.match(
+          text,
+          new RegExp(
+            `${name} is still missing\\.|So ${name} fits only on`,
+            'i',
+          ),
+        );
+      if (/only free cell/.test(text)) where++;
+    }
+    assert.ok(where > 0);
   });
 
   it('never rules out where someone was, nor draws a cell already crossed', () => {
@@ -182,7 +167,7 @@ describe('showHint, by the reason', () => {
     );
     assert.ok(locks.length > 0);
     for (const { step, view } of locks) {
-      assert.ok(step.because?.kind === 'person');
+      assert.ok(step.because.kind === 'person');
       assert.deepEqual(last(view).could, [
         { member: step.because.member, cells: step.because.cells },
       ]);
@@ -192,10 +177,10 @@ describe('showHint, by the reason', () => {
 
   it('lights every statement it uses, and says so from three on', () => {
     for (const { step, view } of because('person')) {
-      assert.ok(step.because?.kind === 'person');
+      assert.ok(step.because.kind === 'person');
       assert.deepEqual(last(view).clues, step.because.clues);
       if (last(view).clues.length >= 3 && !step.because.culpritRule)
-        assert.match(last(view).text, /^Together these statements leave /);
+        assert.match(last(view).text, /Together these statements leave |^So /);
     }
   });
 
@@ -221,7 +206,7 @@ describe('showHint, by the reason', () => {
     const member = 'it' as CastId;
     assert.equal(
       told({ kind: 'place', member, position: [2, 2] }, [[2, 2]]),
-      'Together these statements leave Uwe only this chair.',
+      'Uwe is still missing. Together these statements leave only this chair.',
     );
     const out = { kind: 'exclude', member: null, cells: [[2, 4]] } as const;
     assert.equal(
@@ -237,7 +222,7 @@ describe('showHint, by the reason', () => {
     const pairs = withFact('pair');
     assert.ok(pairs.length > 0);
     for (const { step, view } of pairs) {
-      const reason = step.facts![0]!.because;
+      const reason = step.facts[0]!.because;
       assert.ok(reason.kind === 'pair');
       const { member, partner } = reason;
       assert.deepEqual(
@@ -251,7 +236,7 @@ describe('showHint, by the reason', () => {
 
   it('shows everyone of a group on their own cells', () => {
     for (const { step, view } of because('group')) {
-      assert.ok(step.because?.kind === 'group');
+      assert.ok(step.because.kind === 'group');
       const { could } = last(view);
       assert.deepEqual(
         could.map(({ member }) => member),
@@ -266,7 +251,7 @@ describe('showHint, by the reason', () => {
     const guesses = withFact('whatIf');
     assert.ok(guesses.length > 0);
     for (const { step, view } of guesses) {
-      const reason = step.facts![0]!.because;
+      const reason = step.facts[0]!.because;
       assert.ok(reason.kind === 'whatIf');
       const { member, cell, stuck } = reason;
       assert.deepEqual(view.could[0], { member, cells: [cell], assumed: true });
@@ -284,7 +269,7 @@ describe('showHint, by the reason', () => {
   it('has a second picture only after a fact, unless the fact says it all', () => {
     let alone = 0;
     for (const { step, view } of all) {
-      const facts = step.facts?.length ?? 0;
+      const facts = step.facts.length;
       if (facts === 0) assert.equal(view.next, null);
       else if (view.next === null) {
         assert.match(view.text, /fits only on this /);
