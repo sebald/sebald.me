@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 
-import { type ArtSet, type Drawing, guardOf, isProp } from './art-set';
+import { type ArtSet, type Drawing, guardOf } from './art-set';
 import { distance, labOf, median, rgbAt } from './colour';
 import { facesOf, headEdge } from './drawings';
 import { measure } from './measure';
@@ -57,8 +57,8 @@ const blur = async ({ width, height, pixels }: Drawing, factor: number) => {
 const repaired = async (drawing: Drawing, set: ArtSet) => {
   const { who, width, height } = drawing;
   const palette = new Map<number, ReturnType<typeof labOf>>();
-  for (const { key, pixels } of Object.values(set.cast[who]))
-    for (let i = 0; !isProp(key) && i < pixels.length / 4; i++)
+  for (const { prop, pixels } of Object.values(set.cast[who]))
+    for (let i = 0; !prop && i < pixels.length / 4; i++)
       if (pixels[i * 4 + 3]) {
         const rgb = rgbAt(pixels, i);
         if (!palette.has(rgb)) palette.set(rgb, labOf(rgb));
