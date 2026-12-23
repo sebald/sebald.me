@@ -3,32 +3,37 @@ export interface Budget {
   js: number;
   /** Styles inlined into the document, gzipped */
   css: number;
+  /** What a page that shows a code block may load on top */
+  code: number;
 }
 
-export interface PageWeight extends Budget {
+export interface PageWeight {
+  js: number;
+  css: number;
   route: string;
   /** Stylesheets the first paint would wait for */
   blocking: string[];
+  /** Scripts that aren't part of the build, so nobody knows their weight */
+  foreign: string[];
   /** Shows a code block, whose client code only such pages load */
   code: boolean;
 }
 
-const CODE_BLOCK = 41_000;
-
-const DEFAULT: Budget = { js: 157_000, css: 14_000 };
+const DEFAULT: Budget = { js: 157_000, css: 13_500, code: 41_000 };
 
 /**
- * In bytes, about 5% above what each page weighed when its budget was set:
+ * In bytes, 5 to 10% above what each page weighed when its budget was set:
  * room for a dependency update, not for a library. React and Next.js alone
  * are about 135 KB of the JavaScript. Raise a number only on purpose, and say
  * in the pull request what the page gets for it.
  */
 const BUDGETS: [route: RegExp, budget: Budget][] = [
-  [/^\/notes\//, { js: 177_000, css: 14_000 }],
+  // The note's own client code already has part of what a code block needs
+  [/^\/notes\//, { ...DEFAULT, js: 177_000, code: 27_000 }],
   // Shows every component at once
-  [/^\/inventory$/, { js: 228_000, css: 14_000 }],
+  [/^\/inventory$/, { ...DEFAULT, js: 228_000 }],
   // Carries Blip UI and the game's styles
-  [/^\/lab\/pushback$/, { js: 195_000, css: 39_000 }],
+  [/^\/lab\/pushback$/, { ...DEFAULT, js: 195_000, css: 39_000 }],
 ];
 
 /** A page without an entry of its own gets the tightest budget */
@@ -41,6 +46,7 @@ const attribute = (tag: string, name: string) =>
 /** What a page's built HTML makes a modern browser load before anyone acts */
 export const readPage = (html: string) => {
   const scripts = new Set<string>();
+  const foreign: string[] = [];
   const blocking: string[] = [];
 
   for (const [tag] of html.matchAll(/<(?:script|link)\b[^>]*>/gi)) {
@@ -48,7 +54,9 @@ export const readPage = (html: string) => {
     if (/\snomodule\b/i.test(tag)) continue;
     const url = attribute(tag, 'src') ?? attribute(tag, 'href');
     if (!url) continue;
-    if (/\.js(\?|$)/.test(url)) scripts.add(url);
+    const script = /^<script/i.test(tag) || attribute(tag, 'as') === 'script';
+    if (script && url.startsWith('/_next/')) scripts.add(url);
+    else if (script) foreign.push(url);
     if (attribute(tag, 'rel') === 'stylesheet') blocking.push(url);
   }
 
@@ -57,14 +65,41 @@ export const readPage = (html: string) => {
     ([, css]) => css,
   );
   const code = /<figure\b[^>]*\bshiki\b/i.test(html);
-  return { scripts: [...scripts], styles, blocking, code };
+  return { scripts: [...scripts], styles, blocking, foreign, code };
 };
 
 const kb = (bytes: number) => `${(bytes / 1000).toFixed(1)} KB`;
 
-export const faults = ({ route, js, css, blocking, code }: PageWeight) => {
+/**
+ * Pages the build didn't prerender. They have no HTML to weigh, and their
+ * first paint waits for a server
+ */
+export const unrendered = (
+  /** `app-path-routes-manifest.json`: file to route */
+  app: Record<string, string>,
+  /** `routes` of `prerender-manifest.json` */
+  prerendered: Record<string, { srcRoute: string | null }>,
+) => {
+  const built = new Set(
+    Object.entries(prerendered).map(
+      ([route, { srcRoute }]) => srcRoute ?? route,
+    ),
+  );
+  return Object.entries(app)
+    .filter(([file, route]) => file.endsWith('/page') && !built.has(route))
+    .map(([, route]) => route);
+};
+
+export const faults = ({
+  route,
+  js,
+  css,
+  blocking,
+  foreign,
+  code,
+}: PageWeight) => {
   const base = budgetFor(route);
-  const budget = { ...base, js: base.js + (code ? CODE_BLOCK : 0) };
+  const budget = { ...base, js: base.js + (code ? base.code : 0) };
   const found: string[] = [];
   if (js > budget.js)
     found.push(`${kb(js)} of JavaScript, the budget is ${kb(budget.js)}`);
@@ -72,5 +107,7 @@ export const faults = ({ route, js, css, blocking, code }: PageWeight) => {
     found.push(`${kb(css)} of CSS, the budget is ${kb(budget.css)}`);
   if (blocking.length)
     found.push(`the first paint waits for ${blocking.join(', ')}`);
+  if (foreign.length)
+    found.push(`loads ${foreign.join(', ')}, which the budget can't weigh`);
   return found;
 };

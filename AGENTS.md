@@ -146,14 +146,15 @@ topics: string[] (optional)
 
 ### Performance
 
-The first paint waits for nothing but the document. `pnpm perf:check` holds every built page to a budget (`scripts/perf-budget/budget.ts`: first-load JavaScript, inlined CSS, no blocking stylesheet); a new page gets the tightest one. Over budget, look for the cause before raising a number:
+The first paint waits for nothing but the document. `pnpm perf:check` holds every built page to a budget (`scripts/perf-budget/budget.ts`: first-load JavaScript, inlined CSS, no blocking stylesheet, no script from outside the build, prerendered); a new page gets the tightest one. Over budget, look for the cause before raising a number:
 
 - What a reader has to ask for loads when they do: the note's menu, the toasts and the narration's slider are split with `import()`. Split from a client component, `dynamic` in a server component doesn't split the client code it reaches
 - A split part that fails to load (offline, or its file gone after a deploy) must not take the page with it, which a rejected `lazy` or `dynamic` does: handle the rejection, and let the next press retry (`toast.tsx`, `note-actions.tsx`) or show something plain (`codeblock-lazy.tsx`)
 - The root layout and `not-found.tsx` are part of every page's first load. Keep Base UI and `cva` (it brings tailwind-merge) out of their client components; merge classes in a server component and pass the string down (`logo-time.tsx`)
 - Images render on the server: `getImageProps` and an `<img>` rather than `next/image`, which adds client code
-- Nothing above the fold starts hidden until JavaScript runs (`opacity-0` until loaded), and what is measured in the browser has its room reserved (the Pushback stage). The budget can't see either
-- `src/css/styles.css` names its sources; a package's styles are imported by the page that needs them, never there
+- Nothing above the fold starts hidden until JavaScript runs (`opacity-0` until loaded), and what is measured in the browser has its room reserved (the Pushback stage)
+- The budget can't see what starts hidden, layout shift, the weight of images, fonts and the document, or scripts imported after the load: check those by hand
+- `src/css/styles.css` names its sources; a package's styles are never imported there but by the page that needs them, in a sheet that imports `styles.css` first (`pushback.css`): two separate sheets override each other's utilities
 
 ### Comments
 

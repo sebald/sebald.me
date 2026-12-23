@@ -2,9 +2,11 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-import { faults, readPage } from './budget';
+import { faults, readPage, unrendered } from './budget';
 
 const PAGES = '.next/server/app';
+const manifest = (name: string) =>
+  JSON.parse(readFileSync(join('.next', name), 'utf8'));
 
 if (!existsSync(PAGES)) {
   console.error('No build to check, run `pnpm build` first.');
@@ -38,6 +40,7 @@ for (const file of files) {
     js,
     css,
     blocking: page.blocking,
+    foreign: page.foreign,
     code: page.code,
   });
 
@@ -46,6 +49,16 @@ for (const file of files) {
   );
   for (const fault of found) console.log(`    ${fault}`);
   failed ||= found.length > 0;
+}
+
+for (const route of unrendered(
+  manifest('app-path-routes-manifest.json'),
+  manifest('prerender-manifest.json').routes,
+)) {
+  console.log(
+    `✗ ${route}\n    not prerendered, its first paint waits for a server`,
+  );
+  failed = true;
 }
 
 if (!files.length || failed) {

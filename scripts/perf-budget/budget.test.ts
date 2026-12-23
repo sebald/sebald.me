@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { budgetFor, faults, readPage } from './budget';
+import { budgetFor, faults, readPage, unrendered } from './budget';
 
 describe('readPage', () => {
   it('should count each script once, preloaded ones too', () => {
     const { scripts } = readPage(
-      '<link rel="preload" as="script" href="/a.js"/><script src="/a.js" async=""></script><script src="/b.js"></script>',
+      '<link rel="preload" as="script" href="/_next/a.js"/><script src="/_next/a.js" async=""></script><script src="/_next/b.js"></script>',
     );
-    assert.deepEqual(scripts, ['/a.js', '/b.js']);
+    assert.deepEqual(scripts, ['/_next/a.js', '/_next/b.js']);
   });
 
   it('should leave out polyfills and inline scripts', () => {
@@ -16,6 +16,14 @@ describe('readPage', () => {
       '<script src="/old.js" noModule=""></script><script>push("/c.js")</script>',
     );
     assert.deepEqual(scripts, []);
+  });
+
+  it('should name scripts from outside the build', () => {
+    const { scripts, foreign } = readPage(
+      '<script src="https://example.com/x"></script><script src="/y.js"></script>',
+    );
+    assert.deepEqual(scripts, []);
+    assert.deepEqual(foreign, ['https://example.com/x', '/y.js']);
   });
 
   it('should tell inlined styles from blocking ones', () => {
@@ -28,7 +36,14 @@ describe('readPage', () => {
 });
 
 describe('faults', () => {
-  const page = { route: '/new-page', js: 0, css: 0, blocking: [], code: false };
+  const page = {
+    route: '/new-page',
+    js: 0,
+    css: 0,
+    blocking: [],
+    foreign: [],
+    code: false,
+  };
 
   it('should pass a page within its budget', () => {
     assert.deepEqual(faults(page), []);
@@ -46,7 +61,29 @@ describe('faults', () => {
   });
 
   it('should name every fault', () => {
-    const heavy = { ...page, js: 1e6, css: 1e6, blocking: ['/a.css'] };
-    assert.equal(faults(heavy).length, 3);
+    const heavy = {
+      ...page,
+      js: 1e6,
+      css: 1e6,
+      blocking: ['/a.css'],
+      foreign: ['/x.js'],
+    };
+    assert.equal(faults(heavy).length, 4);
+  });
+});
+
+describe('unrendered', () => {
+  it('should name pages without prerendered HTML, not route handlers', () => {
+    const app = {
+      '/page': '/',
+      '/(content)/notes/[...slug]/page': '/notes/[...slug]',
+      '/lab/page': '/lab',
+      '/api/x/route': '/api/x',
+    };
+    const prerendered = {
+      '/': { srcRoute: '/' },
+      '/notes/a': { srcRoute: '/notes/[...slug]' },
+    };
+    assert.deepEqual(unrendered(app, prerendered), ['/lab']);
   });
 });
