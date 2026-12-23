@@ -83,8 +83,8 @@ does; how it looks follows from that.
 - **The look is shared by internal parts, not by exported styles.** A tab's
   panel and a `Dialog` are drawn the same way as a `Window` (by one
   internal frame), so there is no `Window` to put in them: their parts go
-  straight in. A
-  window in a window is never right, and the Blip visual tests fail on one
+  straight in. A dialog with pages is a `TabsDialog`, whose window is the
+  tabs'. A window in a window is never right, and the Blip visual tests fail on one
   in any story. Style objects are
   not part of the kit's API.
 
