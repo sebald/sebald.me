@@ -8,10 +8,7 @@ const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
 /** What would end up empty in the picture of a “what if”: the lit cells nobody stands on in it */
-export const emptiedIn = (
-  _hint: ShownHint,
-  picture: Picture,
-): readonly Position[] =>
+export const emptiedIn = (picture: Picture): readonly Position[] =>
   isWhatIf(picture)
     ? picture.lit.filter(
         cell => !picture.could.some(({ cells }) => has(cells, cell)),
@@ -33,7 +30,7 @@ export const pictureText = (
         ([row, column]) => `${rowNames[row - 1]}, ${columnNames[column - 1]}`,
       )
       .join('; ');
-  const emptied = emptiedIn(hint, picture);
+  const emptied = emptiedIn(picture);
   const { could, out } = picture;
   const isPlain = could.length === 0 && !out;
   return [
