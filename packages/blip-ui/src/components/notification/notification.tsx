@@ -16,7 +16,7 @@ import { createPortal } from 'react-dom';
 
 import { CORNERS, rounded } from '../../foundations/corners';
 import { FLOOR, UNIT, px } from '../../foundations/pixel';
-import { useAnyKey } from '../../hooks/use-any-key';
+import { eventNow, usePresses } from '../../hooks/use-any-key';
 import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels } from '../../providers/pixels';
@@ -105,13 +105,21 @@ const targetOf = (options: NotifyOptions): Target | null => {
 export const useNotify = (): Notify =>
   useContext(NotificationContext)?.notify ?? NOTHING;
 
+/**
+ * Whether a message is showing, news or a refusal, for what comes and goes
+ * with it: the mark on a refused cell. False outside a
+ * `NotificationProvider`.
+ */
+export const useNotificationShown = (): boolean =>
+  Boolean(useContext(NotificationContext)?.message);
+
 export type NotificationProviderProps = PropsWithChildren;
 
 /**
  * Holds the messages of the screen inside it: wrap the screen, call
  * `useNotify()` in what is inside, and put a `Notification` where it
  * shows. A new `notify` replaces what is there; the player's next key or
- * tap (`useAnyKey`: on this layer only, a tap on its click) takes the
+ * tap (`usePresses`: on this layer only, a tap on its click) takes the
  * message away, or shows the next of a list.
  */
 export const NotificationProvider = ({
@@ -121,15 +129,15 @@ export const NotificationProvider = ({
   const play = useFeedback();
   const [queue, setQueue] = useState<readonly Message[]>([]);
   const lastId = useRef(0);
-  // A message made by the very press that clears (a second buy on Enter)
-  // is the new one: the clear that follows it in the same task leaves it
-  const fresh = useRef(false);
+  // When the latest was asked for, not when it showed: a press that started
+  // earlier is the one that made it (a second buy on Enter, a held key, the
+  // rest of a tap) and leaves it
+  const asked = useRef(0);
   const notify = useCallback<Notify>(
     (text, options = {}) => {
       const texts = typeof text === 'string' ? [text] : [...text];
       if (texts.length === 0) return;
-      fresh.current = true;
-      setTimeout(() => (fresh.current = false));
+      asked.current = eventNow();
       const { variant = 'default' } = options;
       const target = targetOf(options);
       setQueue(
@@ -148,15 +156,21 @@ export const NotificationProvider = ({
     [announce, play],
   );
   const message = queue[0] ?? null;
-  useAnyKey(() => {
-    if (fresh.current) return;
-    const next = queue[1];
-    if (next) {
-      announce(next.text);
-      play(soundOf(next));
-    }
-    setQueue(queue.slice(1));
-  }, message !== null);
+  usePresses(
+    started => {
+      if (!message || started <= asked.current) return false;
+      const next = queue[1];
+      if (next) {
+        announce(next.text);
+        play(soundOf(next));
+      }
+      setQueue(queue.slice(1));
+      return true;
+    },
+    true,
+    // An arrow the focused grid moves on is moving on as well
+    { alongside: true },
+  );
   const value = useMemo(() => ({ notify, message }), [notify, message]);
   return <NotificationContext value={value}>{children}</NotificationContext>;
 };

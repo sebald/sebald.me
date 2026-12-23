@@ -4,7 +4,12 @@ import { useKeys } from '../../../hooks/use-keys';
 import { Grid, GridCell, type GridPosition } from '../../grid/grid';
 import { Screen } from '../../screen/screen';
 import { Legend } from '../../window/window';
-import { Notification, NotificationProvider, useNotify } from '../notification';
+import {
+  Notification,
+  NotificationProvider,
+  useNotificationShown,
+  useNotify,
+} from '../notification';
 
 const noop = () => {};
 
@@ -14,14 +19,18 @@ const JO: GridPosition = [2, 1];
 
 function Office() {
   const notify = useNotify();
+  const isShown = useNotificationShown();
   const board = useRef<HTMLDivElement>(null);
   const jo = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState<GridPosition>([3, 1]);
+  const [refused, setRefused] = useState<GridPosition | null>(null);
   const [seat, setSeat] = useState<GridPosition | null>(null);
   useKeys({ Escape: noop });
   const sit = ([row, column]: GridPosition, cell: Element | null) => {
-    const refuse = (why: string) =>
+    const refuse = (why: string) => {
+      setRefused([row, column]);
       notify(why, { variant: 'refusal', at: cell, avoid: () => jo.current });
+    };
     if (row === JO[0] && column === JO[1]) refuse('Jo is already there.');
     else if (row === JO[0]) refuse('Jo is already in this row.');
     else if (column === JO[1]) refuse('Jo is already in this column.');
@@ -41,6 +50,8 @@ function Office() {
             {ROWS.flatMap(row =>
               COLUMNS.map(column => {
                 const isJo = row === JO[0] && column === JO[1];
+                const isRefused =
+                  isShown && row === refused?.[0] && column === refused[1];
                 const isSeat = row === seat?.[0] && column === seat[1];
                 return (
                   <GridCell
@@ -67,6 +78,11 @@ function Office() {
                     >
                       {isJo && <span ref={jo}>Jo</span>}
                       {isSeat && 'You'}
+                      {isRefused && !isJo && (
+                        <span aria-hidden className="text-(--bui-danger-light)">
+                          ×
+                        </span>
+                      )}
                     </span>
                   </GridCell>
                 );
