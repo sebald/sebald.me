@@ -21,6 +21,7 @@ import { isPerson, JOBS } from '../lib/cast';
 import type { Incident } from '../lib/incident';
 import { Face, lineStart } from './cast';
 import { Controls } from './controls';
+import { HUGS_ROWS } from './dialog-size';
 import { SEVERITY_LABELS } from './incidents';
 import { Page, Stage } from './stage';
 
@@ -133,6 +134,7 @@ export const Briefing = ({
       <Controls escape={{ kind: 'back', onPress: onBack }} />
       {asking && (
         <Confirm
+          className={HUGS_ROWS}
           title="Start over?"
           confirm="Start over"
           cancel="Keep the board"

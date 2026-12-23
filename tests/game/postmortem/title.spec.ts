@@ -160,6 +160,25 @@ test.describe('the title', () => {
       .toContainEqual({ type: 'screen', name: 'options' });
   });
 
+  test('the options are as wide as their rows, whatever they show', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone gives them its whole width');
+    await open(page);
+    await choose(page, 'Options');
+    const options = page.getByRole('dialog', { name: 'Options' });
+    const width = async () => (await options.boundingBox())!.width;
+    const first = await width();
+    expect(first).toBeLessThan(page.viewportSize()!.width / 3);
+    // Sound, music, names and dots: with the cursor, switched, with a note
+    for (let line = 0; line < 4; line++) {
+      await page.keyboard.press('Enter');
+      expect(await width()).toBe(first);
+      await page.keyboard.press('ArrowDown');
+      expect(await width()).toBe(first);
+    }
+  });
+
   test('the options name keys only where there are some', async ({ page }, {
     project,
   }) => {
