@@ -58,10 +58,12 @@ const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
   return (
     <button
       type="button"
-      className="absolute inset-x-0 mx-auto w-max cursor-pointer text-[1.35em] outline-none tall:text-[1.1em]"
+      className="absolute inset-x-0 mx-auto w-max cursor-pointer outline-none"
       style={{ top: px(top) }}
     >
-      <Text variant="call">{call}</Text>
+      <Text variant="call" size="large">
+        {call}
+      </Text>
     </button>
   );
 };
@@ -110,7 +112,8 @@ const TitleView = ({
         <Call top={call} onPlay={onPlay} />
       ) : (
         <Window
-          className="absolute inset-x-0 mx-auto text-[1.35em] tall:text-[1.1em]"
+          size="large"
+          className="absolute inset-x-0 mx-auto"
           style={{ top: px(lines) }}
         >
           <Picker label="Menu" active={view === 'menu'}>
