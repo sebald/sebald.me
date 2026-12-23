@@ -248,6 +248,20 @@ describe('scriptFor', () => {
     assert.equal((steps[1] as { by: string }).by, 'opponent');
   });
 
+  it('lets the last opponent finish the duel with his own move, and only that', () => {
+    let s = reduce(start(true), { type: 'begin' });
+    const moves: boolean[] = [];
+    while (s.phase !== 'end') {
+      if (s.phase === 'defend') {
+        const wrong = s.menu.find(id => id !== s.exchange!.answer)!;
+        s = reduce(s, { type: 'counter', phrase: wrong });
+        for (const step of scriptFor(s, true))
+          if (step.kind === 'strike') moves.push(step.epic);
+      } else s = reduce(s, { type: 'continue' });
+    }
+    assert.deepEqual(moves, [false, false, true]);
+  });
+
   it('ends with the barks and a wait', () => {
     let s = reduce(start(), { type: 'begin' });
     for (let guard = 0; guard < 20 && s.phase !== 'end'; guard++) {

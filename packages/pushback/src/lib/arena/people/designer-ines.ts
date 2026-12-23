@@ -6,6 +6,7 @@ import {
   ahead,
   bit,
   breathe,
+  drawing,
   dust,
   easeIn,
   easeInOut,
@@ -85,7 +86,7 @@ function* lasso(arena: Arena, f: Fighter): Act {
     kind: 'tape',
     from: () => thrown,
     to: () => {
-      const { foot, down } = foe.actor.drawings[foe.drawing];
+      const { foot, down } = drawing(foe, foe.drawing);
       const [column = 0, high = 0] = foot;
       return [pointOf(foe, column, 0)[0], FLOOR + down - high];
     },

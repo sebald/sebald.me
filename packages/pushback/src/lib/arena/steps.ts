@@ -17,7 +17,7 @@ export const easeInOut: Ease = q =>
   q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q);
 export const linear: Ease = q => q;
 
-const drawing = (f: Fighter, id: DrawingId) => f.actor.drawings[id];
+export const drawing = (f: Fighter, id: DrawingId) => f.actor.drawings[id]!;
 
 export function* glide(
   f: Fighter,

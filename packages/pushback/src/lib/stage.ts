@@ -290,7 +290,7 @@ export type Step =
   | {
       kind: 'strike';
       by: Side;
-      /** The mic drop's own move, not the everyday one */
+      /** The finishing move, not the everyday one */
       epic: boolean;
       /** Hurried, so an exchange stays about its lines */
       short: boolean;
@@ -368,7 +368,11 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
         steps.push({
           kind: 'strike',
           by: outcome.winner,
-          epic: exchange.micDrop && exchange.by === outcome.winner,
+          // The last opponent never drops the mic: his own move is the blow
+          // that ends the duel
+          epic:
+            (exchange.micDrop && exchange.by === outcome.winner) ||
+            (state.boss && state.winner === 'opponent'),
           short: !exchange.micDrop && state.winner === null,
           speaker: line.speaker,
           text: line.text,

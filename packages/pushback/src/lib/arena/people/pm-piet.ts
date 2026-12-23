@@ -7,9 +7,11 @@ import {
   ahead,
   bit,
   breathe,
+  drawing,
   dust,
   easeIn,
   easeOut,
+  gaze,
   hold,
   home,
   jump,
@@ -18,7 +20,6 @@ import {
   nod,
   pointOf,
   quake,
-  gaze,
   scare,
   show,
   showHere,
@@ -211,7 +212,7 @@ function* milestone(arena: Arena, f: Fighter): Act {
   yield* hold(14);
 
   // On top of the flattened one: the milestone, and it is reached
-  const flat = foe.actor.drawings[foe.drawing];
+  const flat = drawing(foe, foe.drawing);
   const mark = arena.add({
     kind: 'milestone',
     x: pointOf(foe, Math.round(flat.width * 0.6), 0)[0],

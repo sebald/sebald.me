@@ -6,6 +6,7 @@ import { hop } from '../gestures';
 import {
   ahead,
   breathe,
+  drawing,
   dust,
   easeOut,
   glide,
@@ -17,8 +18,8 @@ import {
   linear,
   pointOf,
   quake,
-  scare,
   reel,
+  scare,
   show,
   showHere,
   squash,
@@ -53,7 +54,7 @@ function* shove(arena: Arena, f: Fighter): Act {
     yield* jump(f, f.x + 17, 5, 6);
     dust(arena, ahead(f, 6), -f.dir);
   }
-  const hit = foe.actor.drawings[reel(foe, 'h1')];
+  const hit = drawing(foe, reel(foe, 'h1'));
   const touch = foe.base + foe.dir * (hit.turn - hit.anchor + 26);
   const x = Math.round(
     (touch - f.base) * f.dir - 84 + f.actor.drawings.a4.anchor,
