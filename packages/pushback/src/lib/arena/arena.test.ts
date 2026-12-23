@@ -8,7 +8,7 @@ import {
   drawingOf,
   lengthOf,
 } from './arena';
-import { type ArenaId, PORTRAIT, PORTRAITS, arenaCast } from './cast';
+import { type ArenaId, PORTRAIT, PORTRAITS } from './cast';
 import { loadActor } from './load';
 
 const people = await Promise.all(
@@ -89,9 +89,12 @@ describe('the pace', () => {
       for (const side of [0, 1] as const) {
         const short = played(cast, side, 'attack', true);
         const full = played(cast, side, 'attack', false);
-        assert.ok(short.steps <= 150, `${short.steps}`);
+        // The last opponent may take his time
+        const { id } = side ? cast.right : cast.left;
+        const most = id === 'boss' ? 192 : 150;
+        assert.ok(short.steps <= most, `${id} ${short.steps}`);
         assert.ok(short.hit! <= 60, `${short.hit}`);
-        assert.ok(short.steps < full.steps || full.steps <= 150);
+        assert.ok(short.steps < full.steps || full.steps <= most);
       }
   });
 
@@ -150,16 +153,6 @@ describe('a gesture', () => {
 });
 
 describe('who fights in the arena', () => {
-  it('takes a duel only when both are drawn for it', () => {
-    assert.deepEqual(arenaCast('pm-jo', 'dev-bo', 'meeting'), {
-      left: 'pm-jo',
-      right: 'dev-bo',
-      scene: 'meeting',
-    });
-    assert.equal(arenaCast('pm-jo', 'boss', 'office'), null);
-    assert.equal(arenaCast('boss', 'dev-bo', 'floor'), null);
-  });
-
   it('knows each face without the drawings, inside the guard', () => {
     for (const { id, drawings } of people) {
       const [x, y] = PORTRAITS[id];

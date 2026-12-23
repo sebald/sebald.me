@@ -30,6 +30,8 @@ export interface Drawing {
   turn: number;
   /** The foremost column of the body */
   front: number;
+  /** The foot in front: its column, and how high it is above the lowest row */
+  foot: readonly number[];
   /** How far it is set into the floor (lying, sitting) */
   down: number;
   /**
@@ -49,10 +51,7 @@ export type DrawingId =
   | `${'k' | 'a' | 'h' | 'e'}${1 | 2 | 3 | 4 | 5 | 6}`
   | 'blink';
 
-export type ArenaId = Extract<
-  SheetId,
-  'pm-jo' | 'pm-piet' | 'pm-nadia' | 'dev-bo'
->;
+export type ArenaId = SheetId;
 
 export type Move = (arena: Arena, f: Fighter) => Act;
 
@@ -64,8 +63,12 @@ export interface Actor {
   face: readonly [number, number];
   /** The back of the head in `k1`, for what comes from above or behind */
   nape: readonly [number, number];
-  /** Sits in a chair, so is never thrown over: `k4` stands for `h1`, `h2`, `h4` */
+  /** The head in `h1`, an oval: its middle and how far it goes from there */
+  bust: readonly [number, number, number, number];
+  /** Sits in a chair: rolls instead of hopping, and `k4` stands for most hits */
   seated?: boolean;
+  /** The drawing for being pleased with themselves, when it is not `k3` */
+  smug?: DrawingId;
   /** Hops low and lands hard */
   heavy: boolean;
   /** The everyday attack */
@@ -88,11 +91,14 @@ export const PORTRAITS: Record<ArenaId, readonly [number, number]> = {
   'pm-jo': [35, 4],
   'pm-piet': [52, 6],
   'pm-nadia': [15, 3],
+  'dev-sam': [34, 3],
+  'dev-lena': [34, 6],
   'dev-bo': [28, 8],
+  'designer-ines': [30, 6],
+  'designer-theo': [36, 3],
+  'designer-kim': [18, 9],
+  boss: [22, 4],
 };
-
-export const isArenaId = (sheet: SheetId): sheet is ArenaId =>
-  sheet in PORTRAITS;
 
 /** Who fights, and where */
 export interface ArenaCast {
@@ -101,15 +107,9 @@ export interface ArenaCast {
   scene: SceneId;
 }
 
-/**
- * Who fights in the arena, or null when one of them is not drawn for it
- * yet: that duel is shown with the sheets as before.
- */
+/** Who fights where: the player always on the left */
 export const arenaCast = (
-  player: SheetId,
-  opponent: SheetId,
+  left: ArenaId,
+  right: ArenaId,
   scene: SceneId,
-): ArenaCast | null =>
-  isArenaId(player) && isArenaId(opponent)
-    ? { left: player, right: opponent, scene }
-    : null;
+): ArenaCast => ({ left, right, scene });

@@ -1,6 +1,12 @@
 import type { StaticImageData } from 'next/image';
 
+import boss from '../assets/arena/boss.png';
+import ines from '../assets/arena/designer-ines.png';
+import kim from '../assets/arena/designer-kim.png';
+import theo from '../assets/arena/designer-theo.png';
 import bo from '../assets/arena/dev-bo.png';
+import lena from '../assets/arena/dev-lena.png';
+import sam from '../assets/arena/dev-sam.png';
 import floor from '../assets/arena/floor.png';
 import meeting from '../assets/arena/meeting.png';
 import office from '../assets/arena/office.png';
@@ -15,7 +21,13 @@ export const ARENA_SHEETS: Record<ArenaId, StaticImageData> = {
   'pm-jo': jo,
   'pm-piet': piet,
   'pm-nadia': nadia,
+  'dev-sam': sam,
+  'dev-lena': lena,
   'dev-bo': bo,
+  'designer-ines': ines,
+  'designer-theo': theo,
+  'designer-kim': kim,
+  boss,
 };
 
 export const ARENA_ROOMS: Record<SceneId, StaticImageData> = {

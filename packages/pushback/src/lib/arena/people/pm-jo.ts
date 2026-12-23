@@ -302,6 +302,7 @@ export const actor: Actor = {
   drawings: drawings,
   face: [44, 18],
   nape: [36, 14],
+  bust: [37, 16, 18, 18],
   heavy: false,
   attack: pitch,
   epic: backlog,

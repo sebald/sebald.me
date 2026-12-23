@@ -10,7 +10,13 @@ export const PROPS: Record<ArenaId, () => Promise<{ props: MakeProps }>> = {
   'pm-jo': () => import('./arena-props/pm-jo'),
   'pm-piet': () => import('./arena-props/pm-piet'),
   'pm-nadia': () => import('./arena-props/pm-nadia'),
+  'dev-sam': () => import('./arena-props/dev-sam'),
+  'dev-lena': () => import('./arena-props/dev-lena'),
   'dev-bo': () => import('./arena-props/dev-bo'),
+  'designer-ines': () => import('./arena-props/designer-ines'),
+  'designer-theo': () => import('./arena-props/designer-theo'),
+  'designer-kim': () => import('./arena-props/designer-kim'),
+  boss: () => import('./arena-props/boss'),
 };
 
 /** One duel's arena: what happens in it, and what paints it */

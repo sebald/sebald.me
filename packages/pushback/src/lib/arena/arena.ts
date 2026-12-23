@@ -1,6 +1,8 @@
 import type { Actor, DrawingId } from './cast';
+import { rollChair } from './chair';
 import type { Effect, EffectInit } from './effects';
 import { type GestureId, GESTURES, idle } from './gestures';
+import { reel } from './steps';
 
 /**
  * What a fighter does, one `yield` a tick. The rules every move keeps:
@@ -26,6 +28,10 @@ export interface Fighter {
   from: number;
   /** Bo's cannonball, in quarter turns */
   turns: number;
+  /** The chair of whoever sat in it a moment ago, rolling on its own */
+  chair: { x: number; ticks: number } | null;
+  /** In completely wrong colours */
+  dyed: boolean;
   /** Inside something: not drawn, casts no shadow */
   hidden: boolean;
   /** A note sticks to the face */
@@ -49,6 +55,8 @@ const fighter = (actor: Actor, side: 0 | 1): Fighter => ({
   sink: 0,
   from: 0,
   turns: 0,
+  chair: null,
+  dyed: false,
   hidden: false,
   stuck: false,
   act: null,
@@ -167,6 +175,7 @@ export class Arena {
     f.y = 0;
     this.run(f, reaction(this, f), 'hit');
     f.act?.next();
+    rollChair(f);
     if (ticks) this.freeze(ticks, f);
     if (this.strikeNow && this.strikeNow.hitAt === null)
       this.strikeNow.hitAt = this.strikeNow.ticks;
@@ -226,11 +235,9 @@ export class Arena {
 
   /** One drawing held still, for reduced motion */
   pose(side: 0 | 1, drawing: DrawingId) {
-    Object.assign(
-      this.fighters[side],
-      fighter(this.actors[side ? 'right' : 'left'], side),
-      { drawing },
-    );
+    const f = this.fighters[side];
+    Object.assign(f, fighter(f.actor, side));
+    f.drawing = drawing.startsWith('h') ? reel(f, drawing) : drawing;
   }
 
   private pace(): number {
@@ -279,9 +286,11 @@ export class Arena {
   }
 
   private advance(f: Fighter) {
-    if (f.act && !f.act.next().done) return;
-    f.act = idle(this, f);
-    f.act.next();
+    if (!f.act || f.act.next().done) {
+      f.act = idle(this, f);
+      f.act.next();
+    }
+    rollChair(f);
   }
 }
 

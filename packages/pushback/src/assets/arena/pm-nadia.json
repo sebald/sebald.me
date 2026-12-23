@@ -9,6 +9,7 @@
     "chest": 53,
     "turn": 25,
     "front": 42,
+    "foot": [35, 35],
     "down": 0,
     "centre": 65,
     "drop": 0
@@ -23,6 +24,7 @@
     "chest": 50,
     "turn": 23,
     "front": 40,
+    "foot": [33, 34],
     "down": 0,
     "centre": 64,
     "drop": 0
@@ -37,6 +39,7 @@
     "chest": 51,
     "turn": 21,
     "front": 35,
+    "foot": [33, 34],
     "down": 0,
     "centre": 64,
     "drop": 0
@@ -51,6 +54,7 @@
     "chest": 51,
     "turn": 32,
     "front": 36,
+    "foot": [69, 20],
     "down": 0,
     "centre": 64,
     "drop": 0
@@ -65,6 +69,7 @@
     "chest": 56,
     "turn": 17,
     "front": 30,
+    "foot": [29, 41],
     "down": 0,
     "centre": 62,
     "drop": 0
@@ -79,6 +84,7 @@
     "chest": 34,
     "turn": 26,
     "front": 52,
+    "foot": [46, 18],
     "down": 2,
     "centre": 34,
     "drop": 0
@@ -93,6 +99,7 @@
     "chest": 53,
     "turn": 26,
     "front": 57,
+    "foot": [50, 5],
     "down": 0,
     "centre": 63,
     "drop": 0
@@ -107,6 +114,7 @@
     "chest": 46,
     "turn": 23,
     "front": 39,
+    "foot": [32, 34],
     "down": 0,
     "centre": 67,
     "drop": 0
@@ -121,6 +129,7 @@
     "chest": 55,
     "turn": 22,
     "front": 37,
+    "foot": [30, 34],
     "down": 0,
     "centre": 63,
     "drop": 0
@@ -135,6 +144,7 @@
     "chest": 47,
     "turn": 22,
     "front": 39,
+    "foot": [32, 35],
     "down": 0,
     "centre": 67,
     "drop": 0
@@ -149,6 +159,7 @@
     "chest": 50,
     "turn": 23,
     "front": 40,
+    "foot": [33, 34],
     "down": 0,
     "centre": 64,
     "drop": 0
@@ -163,6 +174,7 @@
     "chest": 55,
     "turn": 22,
     "front": 37,
+    "foot": [30, 34],
     "down": 0,
     "centre": 64,
     "drop": 0
@@ -177,6 +189,7 @@
     "chest": 41,
     "turn": 34,
     "front": 78,
+    "foot": [71, 5],
     "down": 0,
     "centre": 62,
     "drop": 0
@@ -191,6 +204,7 @@
     "chest": 51,
     "turn": 40,
     "front": 48,
+    "foot": [89, 32],
     "down": 0,
     "centre": 65,
     "drop": 0
@@ -205,6 +219,7 @@
     "chest": 43,
     "turn": 24,
     "front": 52,
+    "foot": [45, 5],
     "down": 0,
     "centre": 57,
     "drop": 0
@@ -219,6 +234,7 @@
     "chest": 30,
     "turn": 50,
     "front": 89,
+    "foot": [100, 43],
     "down": 0,
     "centre": 43,
     "drop": 18
@@ -233,6 +249,7 @@
     "chest": 43,
     "turn": 41,
     "front": 57,
+    "foot": [89, 19],
     "down": 8,
     "centre": 31,
     "drop": 0
@@ -247,6 +264,7 @@
     "chest": 39,
     "turn": 31,
     "front": 60,
+    "foot": [53, 29],
     "down": 0,
     "centre": 39,
     "drop": 0
@@ -261,6 +279,7 @@
     "chest": 53,
     "turn": 25,
     "front": 0,
+    "foot": [0, 0],
     "down": 0,
     "centre": 65,
     "drop": 0
@@ -275,6 +294,7 @@
     "chest": 53,
     "turn": 25,
     "front": 42,
+    "foot": [0, 0],
     "down": 0,
     "centre": 65,
     "drop": 0
@@ -289,6 +309,7 @@
     "chest": 56,
     "turn": 27,
     "front": 55,
+    "foot": [0, 0],
     "down": 0,
     "centre": 66,
     "drop": 0
@@ -303,6 +324,7 @@
     "chest": 49,
     "turn": 52,
     "front": 76,
+    "foot": [0, 0],
     "down": 0,
     "centre": 67,
     "drop": 0
@@ -317,6 +339,7 @@
     "chest": 50,
     "turn": 27,
     "front": 59,
+    "foot": [0, 0],
     "down": 0,
     "centre": 61,
     "drop": 0
@@ -331,6 +354,7 @@
     "chest": 51,
     "turn": 22,
     "front": 37,
+    "foot": [0, 0],
     "down": 0,
     "centre": 63,
     "drop": 0
@@ -345,6 +369,7 @@
     "chest": 0,
     "turn": 75,
     "front": 0,
+    "foot": [0, 0],
     "down": 0,
     "centre": 0,
     "drop": 0
