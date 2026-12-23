@@ -5,10 +5,11 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
 import { KeyLayerContext, useKeyLayer } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
-import { useStage } from '../../providers/pixels';
+import { usePixels, useStage } from '../../providers/pixels';
 import { PartsContext, type PartsValue } from '../parts/parts';
 import { WindowFrame } from '../window/window';
 import { dialog as styles } from './dialog.styles';
+import { useSwallowedPress } from './use-swallowed-press';
 
 const Description = (props: object) => (
   <BaseDialog.Description render={<div />} {...props} />
@@ -48,7 +49,7 @@ export interface DialogProps {
  * is open it has the keys (the screen under it hears none) and the
  * focus; Escape or a tap outside closes it, and sounds like going back.
  * Modal: a tap on a control under it only closes it, and the page holds
- * still.
+ * still, unless the stage is higher than the window (`tallWhenSmall`).
  * Place it anywhere inside the stage: it covers the stage, not its
  * parent. Built on Base UI's Dialog.
  */
@@ -75,13 +76,17 @@ export const Dialog = ({
   }, [shown]);
 
   const stage = useStage();
+  const { scrolls } = usePixels();
+  useSwallowedPress(shown && scrolls);
 
   return (
     <BaseDialog.Root
       open={shown}
       // Modal: the focus stays in it, and a tap anywhere else (a corner
-      // control) only closes it; the page holds still while it is open
-      modal
+      // control) only closes it; the page holds still while it is open,
+      // but not under a stage higher than the window, where the dialog may
+      // reach past the edge
+      modal={scrolls ? 'trap-focus' : true}
       disablePointerDismissal={role === 'alertdialog'}
       onOpenChange={(next, details) => {
         if (

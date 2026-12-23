@@ -13,8 +13,9 @@ import {
 } from 'react';
 
 import { CORNERS, rounded } from '../../foundations/corners';
-import { useAnyKey } from '../../hooks/use-any-key';
+import { eventNow, usePresses } from '../../hooks/use-any-key';
 import { useAnnounce } from '../../providers/announcer';
+import { usePixels } from '../../providers/pixels';
 import { WINDOW_FILL } from '../window/window';
 import { notification } from './notification.styles';
 
@@ -50,7 +51,7 @@ export type NotificationProviderProps = PropsWithChildren;
  * Holds the messages of the screen inside it: wrap the screen, call
  * `useNotify()` in what is inside, and put a `Notification` where it
  * shows. A new `notify` replaces what is there; the player's next key or
- * tap (`useAnyKey`: on this layer only, a tap on its click) takes the
+ * tap (`usePresses`: on this layer only, a tap on its click) takes the
  * message away, or shows the next of a list.
  */
 export const NotificationProvider = ({
@@ -59,15 +60,15 @@ export const NotificationProvider = ({
   const announce = useAnnounce();
   const [queue, setQueue] = useState<readonly Message[]>([]);
   const lastId = useRef(0);
-  // A message made by the very press that clears (a second buy on Enter)
-  // is the new one: the clear that follows it in the same task leaves it
-  const fresh = useRef(false);
+  // When the latest was asked for, not when it showed: a press that started
+  // earlier is the one that made it (a second buy on Enter, a held key, the
+  // rest of a tap) and leaves it
+  const asked = useRef(0);
   const notify = useCallback<Notify>(
     text => {
       const texts = typeof text === 'string' ? [text] : [...text];
       if (texts.length === 0) return;
-      fresh.current = true;
-      setTimeout(() => (fresh.current = false));
+      asked.current = eventNow();
       setQueue(texts.map(words => ({ id: ++lastId.current, text: words })));
       // Said once, politely, by the stage's live region, each when it
       // shows; the message itself is not live
@@ -76,12 +77,13 @@ export const NotificationProvider = ({
     [announce],
   );
   const message = queue[0] ?? null;
-  useAnyKey(() => {
-    if (fresh.current) return;
+  usePresses(started => {
+    if (!message || started <= asked.current) return false;
     const next = queue[1];
     if (next) announce(next.text);
     setQueue(queue.slice(1));
-  }, message !== null);
+    return true;
+  });
   const value = useMemo(() => ({ notify, message }), [notify, message]);
   return <NotificationContext value={value}>{children}</NotificationContext>;
 };
@@ -154,18 +156,23 @@ const overlaps = (a: Box, b: Box) =>
  */
 export const Notification = ({ className }: NotificationProps) => {
   const message = useContext(NotificationContext)?.message;
+  const { scrolls } = usePixels();
   const ref = useRef<HTMLDivElement>(null);
   // Where the message goes, when not simply on the bottom edge: the top
-  // edge, or raised (CSS pixels) to stand on a picker's note. A new one is
+  // edge, or raised (CSS pixels) to stand on a picker's note. On a stage
+  // higher than its window (`tallWhenSmall`) the window's edges count, so
+  // it is raised to the bottom one or dropped to the top one. A new one is
   // laid on the bottom edge first and moved before it is painted
   const [placed, setPlaced] = useState<{
     id: number;
     top: boolean;
     lift: number;
+    drop: number;
   } | null>(null);
   const place = message && placed?.id === message.id ? placed : null;
   const top = place?.top ?? false;
   const lift = place?.lift ?? 0;
+  const drop = place?.drop ?? 0;
   useLayoutEffect(() => {
     const root = ref.current;
     const stage = root?.closest('[data-stage]');
@@ -180,15 +187,24 @@ export const Notification = ({ className }: NotificationProps) => {
         right: laid.right,
         bottom: laid.bottom + lifted,
       };
+      const whole = stage.getBoundingClientRect();
+      const below = scrolls
+        ? Math.min(
+            Math.max(0, at.bottom - window.innerHeight),
+            Math.max(0, at.top - whole.top),
+          )
+        : 0;
+      at = { ...at, top: at.top - below, bottom: at.bottom - below };
       // A picker's note (a window of the stage's own) where it would come
       // out: it stands on the note instead, so neither hides the other
       const under = [...stage.querySelectorAll(':scope > [data-slot=window]')]
         .map(note => note.getBoundingClientRect())
         .filter(note => overlaps(at, note));
-      const raise = under.length
+      const onNote = under.length
         ? at.bottom - Math.min(...under.map(note => note.top))
         : 0;
-      at = { ...at, top: at.top - raise, bottom: at.bottom - raise };
+      at = { ...at, top: at.top - onNote, bottom: at.bottom - onNote };
+      const raise = below + onNote;
       const focused = stage.contains(document.activeElement)
         ? document.activeElement
         : null;
@@ -207,10 +223,16 @@ export const Notification = ({ className }: NotificationProps) => {
           right: row.right + room,
           bottom: row.bottom + room,
         });
-      const next = { id: message.id, top: covers, lift: covers ? 0 : raise };
+      const next = {
+        id: message.id,
+        top: covers,
+        lift: covers ? 0 : raise,
+        drop: covers && scrolls ? Math.max(0, -whole.top) : 0,
+      };
       setPlaced(before =>
         before?.id === next.id &&
         before.top === next.top &&
+        before.drop === next.drop &&
         Math.abs(before.lift - next.lift) < 0.5
           ? before
           : next,
@@ -242,10 +264,28 @@ export const Notification = ({ className }: NotificationProps) => {
       attributeFilter: ['style'],
       subtree: true,
     });
-    return () => watch.disconnect();
+    // The page scrolls under it, to what takes the focus: it stays at the
+    // window's edge
+    const onScroll = () => {
+      if (root.dataset.top !== 'true') {
+        lay(parseFloat(root.dataset.lift ?? '0'));
+        return;
+      }
+      const above = Math.max(0, -stage.getBoundingClientRect().top);
+      setPlaced(before => before && { ...before, drop: above });
+    };
+    if (scrolls)
+      document.addEventListener('scroll', onScroll, {
+        capture: true,
+        passive: true,
+      });
+    return () => {
+      watch.disconnect();
+      document.removeEventListener('scroll', onScroll, { capture: true });
+    };
     // `lift` is read at the start only; later lays read it from the DOM
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [message]);
+  }, [message, scrolls]);
   return (
     <div
       ref={ref}
@@ -253,7 +293,13 @@ export const Notification = ({ className }: NotificationProps) => {
       data-top={top}
       data-lift={lift}
       className={notification.root({ top, className })}
-      style={lift ? { bottom: `calc(var(--bui-bar) + ${lift}px)` } : undefined}
+      style={
+        lift
+          ? { bottom: `calc(var(--bui-bar) + ${lift}px)` }
+          : drop
+            ? { top: drop }
+            : undefined
+      }
     >
       {message && (
         <p
