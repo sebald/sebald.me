@@ -12,6 +12,8 @@ import {
   type RefObject,
 } from 'react';
 
+import { moved } from '../utils/pointer';
+
 const stack: symbol[] = [];
 
 /** The layer a part is in; `null` is the screen under every dialog */
@@ -94,13 +96,17 @@ export const joinKeyScope = (
     scope.claimed = element;
     emit();
   };
+  const claimMoved = (event: PointerEvent) => {
+    if (moved(event)) claim();
+  };
   element.addEventListener('pointerdown', claim, true);
-  element.addEventListener('pointerenter', claim);
+  // Not `pointerenter`: a menu that opens under a resting mouse gets one
+  element.addEventListener('pointermove', claimMoved);
   element.addEventListener('focusin', claim);
   emit();
   return () => {
     element.removeEventListener('pointerdown', claim, true);
-    element.removeEventListener('pointerenter', claim);
+    element.removeEventListener('pointermove', claimMoved);
     element.removeEventListener('focusin', claim);
     scope.members.splice(scope.members.indexOf(element), 1);
     if (scope.claimed === element) scope.claimed = null;
