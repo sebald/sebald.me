@@ -9,7 +9,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-STAGE-3
-    text: Fill small with the ask for a bigger window.
+    text: Set tallWhenSmall once every screen works tall by keyboard and mouse; until then fill small with the ask for a bigger window.
     web: neutral
     markers: [review]
   - id: C-STAGE-4
