@@ -19,6 +19,9 @@ const config = {
     ],
   },
   experimental: {
+    // The styles come with the document, so the first paint doesn't wait for
+    // another round trip. Costs a returning visitor the cached stylesheet
+    inlineCss: true,
     optimizePackageImports: ['@phosphor-icons/react'],
   },
   async rewrites() {

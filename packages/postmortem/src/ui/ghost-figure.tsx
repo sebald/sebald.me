@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from 'react';
 
 import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
-import { frameAt, type GhostMove, STEP_MS } from './ghost-moves';
+import { frameAt, type GhostMove, ghostRise, STEP_MS } from './ghost-moves';
 import type { Spot } from './ghost-spot';
+import { riseStyle } from './rise';
 import { artPx, spriteBackground } from './sprite';
 
 /**
@@ -53,6 +54,7 @@ export const GhostFigure = ({ move }: { move: GhostMove }) => {
         width: artPx(GHOST.width),
         height: artPx(GHOST.height),
         ...spriteBackground(sprite, GHOST.width),
+        ...riseStyle(reduced ? null : ghostRise(playing)),
       }}
     />
   );

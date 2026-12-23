@@ -5,6 +5,7 @@ import { PageToolbar } from '@/ui/page-toolbar';
 
 import { APP } from './app';
 import { TrackedGame } from './game';
+import './postmortem.css';
 
 export const revalidate = false;
 
