@@ -5,6 +5,7 @@ import { openGraphDefaults, twitterDefaults } from '@/lib/og';
 import { PageToolbar } from '@/ui/page-toolbar';
 
 import { TrackedGame } from './game';
+import './pushback.css';
 
 export const revalidate = false;
 
@@ -34,7 +35,9 @@ const PushbackPage = () => (
       <h1 id="pushback-title" className="sr-only">
         {entry.title}
       </h1>
-      <TrackedGame />
+      <div className="stage-room">
+        <TrackedGame />
+      </div>
     </section>
   </>
 );
