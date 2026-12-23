@@ -79,6 +79,10 @@ rules:
     text: Put no Screen, Dialog or second window in a Window.
     web: neutral
     markers: [review]
+  - id: C-WINDOW-15
+    text: Open a Window with openWindow only on the way from a title screen's call into its menu; finish it on the first press, and keep what it replaces hidden until it has ended.
+    web: neutral
+    markers: [review]
 when-not:
   - text: A window with pages is Tabs, not a Window with tabs put on it.
     use: tabs

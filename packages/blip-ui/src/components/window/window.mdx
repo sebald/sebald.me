@@ -64,6 +64,29 @@ a `Form` is refused while building. The title names the list, always: a
 
 <Canvas of={WindowStories.AMenu} />
 
+### Opening
+
+A window is there at once. The one that opens is the first menu after a
+title screen's call to play: `openWindow(panel, { delay })` parts the top and
+the bottom of its frame from the middle, in 250 ms on `ease-bui-out`, and
+uncovers what stands there already. Nothing is scaled, so no letter and no
+art shimmers.
+
+Call it in a layout effect, with the window's own element
+(`data-slot="window"`). `delay` holds it back while the call answers the
+press (150 ms in both games).
+
+- **It never makes the player wait.** The menu has the focus and takes keys
+  from the first moment. The first press does what it does, and `finish()`
+  ends everything still moving
+- **Only on the way in.** Coming back to the title, the menu is there at once,
+  and so it is with reduced motion, which `openWindow` sees to itself
+- **What it replaces stays gone.** A call that blinks out keeps its last frame
+  (`fill: 'forwards'`) until `ended` settles and it is taken away. Let go of
+  earlier, it comes back for a moment
+
+<Canvas of={WindowStories.Opening} />
+
 ### What goes in a window
 
 Text, readouts, a `Ledger`, a `Picker` or a `Form`, a `Legend`, and a
