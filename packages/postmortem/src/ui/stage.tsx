@@ -21,6 +21,7 @@ import {
 
 import { FILL, fillFor } from './fill';
 import { paletteStyle } from './palette';
+import { TurnPhone } from './turn-phone';
 
 /**
  * A tall stage with fewer rows (a 375 by 667 phone has 569) cannot show the
@@ -67,10 +68,13 @@ export const Stage = ({ name, children, ...props }: StageProps) => {
       label={`Postmortem, ${name}`}
       style={paletteStyle}
       turned={
-        <Ask
-          ask="Turn your phone upright."
-          or="Or have the screen to itself, sideways."
-        />
+        <>
+          <TurnPhone />
+          <Ask
+            ask="Turn your phone upright."
+            or="Or have the screen to itself, sideways."
+          />
+        </>
       }
       // A page zoomed to 200% makes a laptop's window that small, and nobody
       // who needs the zoom can make it bigger

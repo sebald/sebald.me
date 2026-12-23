@@ -661,6 +661,7 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 | Floating ghost               | 10                               | 33 by 38                           | The whole figure, about 28 high, over the board with a hint or at the end: hover twice, talk, point left, right, up and down, and shake its head in three pictures. The head keeps its place in every pose, the face turns; `GHOST_TIP` says where each finger ends |
 | Logo                         | 1                                | 104 by 38                          | The game’s name in two lines of leaning letters; Leni has stolen the yoghurt. A phone shows it larger, at whole device pixels                                                                                                                                       |
 | Title background             | 3                                | 320 by 214, 320 by 800, 320 by 384 | The case wall: one picture for the wide stage; for the tall one the cork with the lamp from the top and the photos from the bottom, since phones differ in height. The lamp’s light fades evenly, never in rings                                                    |
+| Turn your phone              | 5                                | 62 by 62, the still 84 by 42       | Over the message a phone held sideways shows: a phone with the game on it turns upright in four steps, two yellow arrows round it until it is. After three turns, and with reduced motion, a still picture: sideways, an arrow, upright                             |
 
 Rooms are told apart by floor and wall together, so neighbouring rooms always differ:
 
@@ -680,7 +681,7 @@ Rooms are told apart by floor and wall together, so neighbouring rooms always di
 
 ### How the art is made
 
-Pixel art at two art pixels per stage pixel. Gemini paints figures, furniture, objects and portraits; floors and walls are drawn by a script straight onto the pixel grid, since only that makes them repeat exactly.
+Pixel art at two art pixels per stage pixel. Gemini paints figures, furniture, objects and portraits; floors and walls are drawn by a script straight onto the pixel grid, since only that makes them repeat exactly. So is the phone that turns upright, since a script turns its straight edges cleanly.
 
 1. **Guide canvas.** Each piece gets a plain box of its real size on one sheet: a light part for the top face, a dark one for the front, lines for chin and seat on a figure. Gemini keeps to these sizes far better than to numbers in a prompt.
 2. **Prompt.** It asks for each piece in its box, on a transparent background, with the camera, light and pixel size from Look, and shows finished sprites as the reference for style and pixel size. A sheet has at most about eight pieces; more come out finer or coarser than the rest.
