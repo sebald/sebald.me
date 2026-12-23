@@ -89,8 +89,8 @@ rounds of 500 bootstrap samples, about ±3 pp of noise; Holm across four):
 
 Without verdict mistakes each pair reaches 80% at about 5–6 pp on its interval. On corrected verdicts (below)
 it is about 6–7 pp: a 5 pp lead is shown in about 60% of rounds at 98.33%. That assumes the second reader
-catches 80% of the mistakes, which is not measured for code's verdicts yet. The interaction is shown in at
-most 3% of rounds, so it is reported only.
+catches 80% of the mistakes; measured, it caught 38% of code's, so the run can reliably show about 8 pp (see
+the note under Limits). The interaction is shown in at most 3% of rounds, so it is reported only.
 
 **On corrected verdicts** (one pair, four-arm-5-6's `full` runs resampled per task as both setups, one of them
 dropped by the given amount; code wrong on 6% of its passes and 24% of its fails, the judge on 3.5% of its
@@ -196,8 +196,27 @@ The decision is read on corrected verdicts, not checked against bounds on the ve
   four-arm, so "every owner-labelled verdict code still decides agrees with the owner" holds by construction.
   How often code is wrong on new runs is unknown; the cold round is the only check out of sample.
 - **The power assumes a catch rate:** the odds on corrected verdicts assume the second reader catches 80% of
-  the mistakes; at 50% a 5 pp lead is shown in about 36% of rounds. The rate on code's verdicts is measured
+  the mistakes (an assumption, not a condition); at 50% a 5 pp lead is shown in about 36% of rounds. The rate on code's verdicts is measured
   once on four-arm's 200 owner-answered code verdicts before the freeze.
+
+  Note 2026-12-23 (docs only, before the freeze, with both reviewers): measured, the second reader caught 11
+  of code's 29 mistakes (38%, 95% range 23–56%): 4 of 6 wrong passes, 7 of 23 wrong fails, and it flagged 5
+  of the 171 verdicts code got right. The run can reliably show a lead of about 8 pp, not 5–6 pp. Nothing
+  else changes for it:
+
+  - **Missed mistakes can fall on one setup.** Code's checks look for typical patterns, so a setup with fewer
+    docs (`types-only`, `hand-starters`) that writes less typical code may get more wrong fails, which makes
+    `pages` look better. A reviewer's extreme simulation made a false lead of 2.7 pp, shown in 15% of rounds,
+    and the cold round's 8 answers per setup can't see it. So the report gives, per setup, the share of kit
+    verdicts the second reading changed and how many of them were code's fails. Where a pair's setup other
+    than `pages` has more of them, with a 95% interval for the difference that excludes zero, a warning
+    stands beside that pair's result. A shown lead under 5 pp is reported with this warning, never as a
+    clear win.
+  - **`on-off` stays a blind spot.** Whether a setting is on or off comes from the game's data, not the diff.
+    It caused 12 of the 18 misses. After the fixes it goes to the judge, which reads the same diff and may
+    miss it the same way. It is 2 of the 201 kit statements (accessibility, lantern), so at most about 1 pp,
+    and it should hit every setup alike.
+
 - **`text-max`** now accepts `LETTER.max` (for write-home), and so also in signpost, which asks for 32.
 
 ## Runs and their failures
