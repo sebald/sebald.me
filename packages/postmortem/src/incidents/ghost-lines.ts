@@ -14,7 +14,13 @@ export type GhostMoment =
    * not for one already counted. The line comes instead of the hint and
    * that press counts nothing: the player can still decide against it
    */
-  | { kind: 'countedHint' };
+  | { kind: 'countedHint' }
+  /**
+   * Undo of a placement that followed right on another, of the one the
+   * game had picked by itself: the player probably meant to move the
+   * first, which is who `{name}` is
+   */
+  | { kind: 'undoneNext' };
 
 /**
  * Something the ghost says once per player, also to one who skipped Day
@@ -24,14 +30,14 @@ export interface GhostLine {
   /** Kept in the save once said, so an id never changes */
   id: string;
   when: GhostMoment;
-  /** `{name}` is whoever is picked, as statements name them: `sayTo` fills it in */
+  /** `{name}` is who it is about, whoever is picked unless `when` says otherwise, as statements name them: `sayTo` fills it in */
   say: string;
   /** How to do it, where keys and touch differ: a line of its own under `say` */
   how?: { keys: string; touch: string };
 }
 
-export const sayTo = ({ say }: GhostLine, picked: string) =>
-  say.replace('{name}', picked);
+export const sayTo = ({ say }: GhostLine, name: string) =>
+  say.replaceAll('{name}', name);
 
 /** When several could be said at once, the first is, and the others wait for their next chance */
 export const GHOST_LINES: readonly GhostLine[] = [
@@ -59,5 +65,10 @@ export const GHOST_LINES: readonly GhostLine[] = [
     id: 'maybe',
     when: { kind: 'openedSeverity', severities: ['SEV-2', 'SEV-1'] },
     say: 'Not sure? Tap {name} again.',
+  },
+  {
+    id: 'move-first',
+    when: { kind: 'undoneNext' },
+    say: 'To move {name}, pick {name} first.',
   },
 ];

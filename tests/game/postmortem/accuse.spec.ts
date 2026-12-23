@@ -33,6 +33,7 @@ import {
   storedSave,
   test,
   startDayOne,
+  touching,
 } from './game';
 
 const incident = dayOne();
@@ -385,6 +386,43 @@ test.describe('the ending', () => {
     await nameCulprit(page, 'Uwe');
     for (const { id, kind } of rooms)
       await expect(sign(kind)).toHaveCSS('opacity', id === scene ? '1' : '0');
+  });
+
+  test('on a full board with a mistake, it says that someone has to move', async ({
+    page,
+  }) => {
+    const of = yoghurt();
+    const places = traded(of);
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save =>
+        keepBoard(startIncident(save, of.id), of.id, {
+          ...emptyBoard(),
+          placements: places,
+        }),
+      ),
+    );
+    await says(page, WRONG);
+    await press(
+      page,
+      board(page).getByRole('button', { name: /^Keep looking/ }),
+    );
+    if (await touching(page))
+      await expect(
+        board(page).getByText('Tap someone to move them'),
+      ).toBeVisible();
+    const taken = [...places.values()];
+    const free = of.board.cells
+      .flat()
+      .find(
+        ({ position: [row, column], furniture }) =>
+          furniture === null &&
+          !taken.some(at => at[0] === row && at[1] === column),
+      )!;
+    await press(page, cell(page, of, free.position));
+    await expect(
+      board(page).getByText('Everyone is placed. Pick who to move.'),
+    ).toBeVisible();
   });
 
   test('Undo goes back to playing', async ({ page }) => {

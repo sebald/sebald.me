@@ -196,7 +196,7 @@ export const CastRow = ({
           type="button"
           aria-pressed={crossing}
           aria-disabled={ending !== null || !canCross || undefined}
-          aria-label="Empty, puts an X on a cell"
+          aria-label="X, for a cell where nobody was"
           onClick={onCross}
           className="group flex w-full cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) aria-disabled:cursor-default aria-disabled:opacity-50 aria-pressed:text-(--bui-text-bright)"
         >
@@ -210,12 +210,9 @@ export const CastRow = ({
               nameless && 'invisible',
             )}
           >
-            Empty
+            X
           </span>
         </button>
-        <span aria-hidden className={cn(UNDER_TILE, 'touch:hidden')}>
-          X
-        </span>
       </div>
     </div>
   );

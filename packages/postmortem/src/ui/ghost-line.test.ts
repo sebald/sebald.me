@@ -23,6 +23,7 @@ describe('lineFor', () => {
     assert.equal(idOf('opened', on('INC-010', 'SEV-1')), 'maybe');
     assert.equal(idOf('placed', on('INC-004', 'SEV-3')), 'tick');
     assert.equal(idOf('countedHint', on('INC-002', 'SEV-4')), 'hints-count');
+    assert.equal(idOf('undoneNext', on('INC-002', 'SEV-4')), 'move-first');
   });
 
   it('has none for other incidents that open', () => {

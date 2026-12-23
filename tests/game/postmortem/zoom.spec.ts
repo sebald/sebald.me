@@ -192,7 +192,7 @@ test.describe('zoomed to 200%', () => {
   test('the line of keys is whole', async ({ page }) => {
     await onBoard(page);
     const stage = (await screen(page, 'Board').boundingBox())!;
-    for (const name of ['move', 'empty']) {
+    for (const name of ['move', 'put an X']) {
       const key = screen(page, 'Board').getByText(name, { exact: true });
       await expect(key).toBeVisible();
       const { x, width } = (await key.boundingBox())!;
