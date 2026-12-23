@@ -602,8 +602,14 @@
       "width": 32,
       "height": 32
     },
-    "object/yoghurt": {
+    "object/rubber-duck": {
       "x": 198,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/yoghurt": {
+      "x": 231,
       "y": 0,
       "width": 32,
       "height": 32
@@ -730,8 +736,14 @@
       "width": 14,
       "height": 14
     },
-    "mark/yoghurt": {
+    "mark/rubber-duck": {
       "x": 300,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/yoghurt": {
+      "x": 315,
       "y": 0,
       "width": 14,
       "height": 14

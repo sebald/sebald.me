@@ -120,7 +120,7 @@ test.describe('the incident list', () => {
       })
       .toEqual([true, true, true]);
     const lines = list.getByRole('button', { name: /^INC-/ });
-    await expect(lines).toHaveCount(11);
+    await expect(lines).toHaveCount(INCIDENT_FILES.length);
     for (const line of await lines.all())
       await expect(line).toBeInViewport({ ratio: 0.999 });
   });

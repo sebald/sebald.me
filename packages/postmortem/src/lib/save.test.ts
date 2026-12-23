@@ -80,7 +80,7 @@ describe('the save', () => {
     assert.deepEqual(parseSave(JSON.stringify(before)), emptySave());
   });
 
-  it('starts a half done Day One over from before its new board, and keeps the rest', () => {
+  it('starts a half done Day One over from before its new board, and keeps its best run', () => {
     const run = { timeMs: 9, hints: 1, rejected: 2, misses: 0 };
     const current = { ...run, board: toSaved(emptyBoard()) };
     const save = parseSave(
@@ -91,13 +91,35 @@ describe('the save', () => {
           'INC-000': { current, best: run },
           'INC-001': { current, best: null },
         },
-        last: 'INC-001',
+        last: 'INC-000',
       }),
     );
     assert.deepEqual(save.onboarding, { skipped: false, beats: 0 });
     assert.deepEqual(save.incidents['INC-000'], { current: null, best: run });
-    assert.equal(save.incidents['INC-001']?.current?.timeMs, 9);
-    assert.equal(save.last, 'INC-001');
+    assert.equal(save.last, 'INC-000');
+  });
+
+  it('keeps Day One, and nothing on a board that is another case now', () => {
+    const run = { timeMs: 9, hints: 1, rejected: 2, misses: 0 };
+    const current = { ...run, board: toSaved(emptyBoard()) };
+    const written = (last: string) =>
+      JSON.stringify({
+        version: 2,
+        onboarding: { skipped: true, beats: 4 },
+        incidents: {
+          'INC-000': { current, best: run },
+          'INC-001': { current: null, best: run },
+          'INC-004': { current, best: null },
+        },
+        last,
+      });
+    const save = parseSave(written('INC-004'));
+    assert.deepEqual(save.onboarding, { skipped: true, beats: 4 });
+    assert.deepEqual(Object.keys(save.incidents), ['INC-000']);
+    assert.deepEqual(save.incidents['INC-000']?.best, run);
+    assert.equal(save.incidents['INC-000']?.current?.timeMs, 9);
+    assert.equal(save.last, null);
+    assert.equal(parseSave(written('INC-000')).last, 'INC-000');
   });
 
   it('has a migration for every older version', () => {

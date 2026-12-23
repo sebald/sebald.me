@@ -20,6 +20,7 @@ import {
 import { useState } from 'react';
 
 import { HUGS_ROWS } from './dialog-size';
+import { Install, installHintNow } from './install';
 import {
   setShowNames,
   setTakenDots,
@@ -40,6 +41,8 @@ interface OptionsProps {
 /** Sound, music, names and dots on the board, and fullscreen; motion follows the system's setting */
 export const Options = ({ onClose, save, onDrafts }: OptionsProps) => {
   const [erasing, setErasing] = useState(false);
+  const [install] = useState(installHintNow);
+  const [installing, setInstalling] = useState(false);
   const { settings: sound, setSettings } = useSound();
   const full = useFullscreen();
   const keys = useInputKind() !== 'touch';
@@ -71,7 +74,7 @@ export const Options = ({ onClose, save, onDrafts }: OptionsProps) => {
     >
       <Title>Options</Title>
       <Actions>
-        <Picker active={!erasing}>
+        <Picker active={!erasing && !installing}>
           {switchFor(
             'sound',
             'Sound',
@@ -108,6 +111,13 @@ export const Options = ({ onClose, save, onDrafts }: OptionsProps) => {
             >
               Fullscreen
             </PickerSetting>
+          )}
+          {install && (
+            <PickerGroup>
+              <PickerItem id="install" onSelect={() => setInstalling(true)}>
+                {install.label}
+              </PickerItem>
+            </PickerGroup>
           )}
           {onDrafts && (
             <PickerGroup>
@@ -151,6 +161,9 @@ export const Options = ({ onClose, save, onDrafts }: OptionsProps) => {
         ]}
         touch="Tap a line"
       />
+      {install && installing && (
+        <Install hint={install} onClose={() => setInstalling(false)} />
+      )}
       {save && erasing && (
         <Confirm
           className={HUGS_ROWS}

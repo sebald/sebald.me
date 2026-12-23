@@ -3,6 +3,7 @@
 
 @import './theme.css';
 @import './prose.css';
+@import './installed-app.css';
 
 @import '@sebald/blip-ui/styles.css';
 @import '@sebald/pushback/styles.css';

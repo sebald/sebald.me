@@ -9,9 +9,8 @@ import { samePosition } from './rules';
 
 describe('floor plans', () => {
   for (const [kind, files] of [
-    ['incident', INCIDENT_FILES],
+    ['incident', [...INCIDENT_FILES, ...DRAFT_FILES]],
     ['template', TEMPLATE_FILES],
-    ['draft', DRAFT_FILES],
   ] as const)
     it(`every ${kind} has a place for each room’s name sign`, () => {
       assert.ok(files.length > 0);

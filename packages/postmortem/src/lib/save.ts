@@ -14,10 +14,10 @@ import { type KeyValueStorage, readJson, writeJson } from './storage';
 
 export const SAVE_KEY = 'postmortem';
 
-/** The drafts have the shipped incidents' ids, so their progress is kept apart */
+/** Drafts are played before they ship, so their progress is kept apart */
 export const DRAFTS_SAVE_KEY = 'postmortem:drafts';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 const PositionSchema = z.tuple([z.int().min(1), z.int().min(1)]).readonly();
 
@@ -93,14 +93,36 @@ const dayOneOver = ({ onboarding, incidents, ...save }: VersionOne) => ({
     : incidents,
 });
 
+interface NumberedAnew {
+  incidents?: Record<string, unknown>;
+  last?: unknown;
+}
+
+/**
+ * For a version in which the incidents got new numbers or new boards: a run
+ * or a best time would stand on a board it was not played on, so only Day
+ * One keeps its progress
+ */
+const incidentsAnew =
+  (version: number) =>
+  ({ incidents, last, ...save }: NumberedAnew) => ({
+    ...save,
+    version,
+    incidents: incidents?.['INC-000']
+      ? { 'INC-000': incidents['INC-000'] }
+      : {},
+    last: last === 'INC-000' ? last : null,
+  });
+
 /**
  * Lifts a save of version `n` to `n + 1`. Every new version adds one
- * with a test: progress grows, so an old save is never dropped
+ * with a test: what still holds is carried over, never the whole save dropped
  */
 export type Migration = (previous: unknown) => unknown;
 
 export const MIGRATIONS: Partial<Record<number, Migration>> = {
   1: previous => dayOneOver(previous as VersionOne),
+  2: previous => incidentsAnew(3)(previous as NumberedAnew),
 };
 
 export type SaveStorage = KeyValueStorage;

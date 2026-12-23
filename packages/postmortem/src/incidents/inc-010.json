@@ -1,161 +1,164 @@
 {
   "id": "INC-010",
-  "title": "Out of Office",
+  "title": "The Roadmap Heist",
   "severity": "SEV-1",
-  "intro": "Piet’s holiday was cancelled on the last day before it. The auto-reply was already on.",
-  "reveal": "The security training was due today. It’s mandatory.",
-  "revealScene": "office",
+  "intro": "The Q3 roadmap vanished from the wall the night before the board meeting. Only “Q3” is left.",
+  "reveal": "I didn’t steal it. I redesigned it. It’s on a mood board.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["IIOOBB", "IIOOBB", "IIOOOO", "OOOOKK", "RRRRKK", "RRRRKK"],
-    "furniture": ["R.d.do", ".o..p.", "R.d.dp", "P...FK", "s.p..c", ".do.W."],
+    "rooms": ["BBMMMM", "BBMMMM", "OOODDD", "OOODDD", "KKODDD", "KKOOOO"],
+    "furniture": ["doB..p", "f.cmmc", "do.B..", "dop.b.", "FK.d.p", "c.P..W"],
     "roomLegend": {
-      "I": {
-        "kind": "itCorner",
-        "name": "IT corner"
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
       },
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
-      },
-      "R": {
-        "kind": "reception",
-        "name": "reception"
       }
     },
     "rowNames": [
-      "the back row",
+      "the top row",
       "the second row",
       "the third row",
       "the fourth row",
       "the fifth row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
       "in the fourth column",
       "in the fifth column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
-      [1, 3],
       [1, 4],
-      [1, 6],
-      [2, 6]
+      [1, 5],
+      [3, 6],
+      [4, 6]
     ],
     "doors": [
       [
-        [4, 2],
-        [5, 2]
+        [2, 3],
+        [3, 3]
       ],
       [
         [2, 2],
-        [2, 3]
+        [3, 2]
       ],
       [
-        [5, 4],
-        [5, 5]
+        [5, 5],
+        [6, 5]
       ],
       [
-        [2, 4],
-        [2, 5]
+        [4, 2],
+        [5, 2]
       ]
     ],
-    "entrance": [6, 3]
+    "entrance": [6, 4]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
+      "id": "piet",
+      "character": "pm-piet"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
     },
     {
       "id": "boss",
       "character": "boss"
     },
     {
-      "id": "intern",
-      "character": "intern"
+      "id": "leni",
+      "character": "leni"
     },
     {
-      "id": "it",
-      "character": "it"
-    },
-    {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "roadmap",
+      "character": "roadmap"
     }
   ],
-  "target": "piet",
-  "culprit": "it",
+  "target": "roadmap",
+  "culprit": "theo",
   "clues": [
     {
-      "subject": "intern",
-      "type": "relativePosition",
-      "other": "piet",
-      "direction": "right",
-      "text": "Finn was exactly one column right of Piet."
-    },
-    {
-      "subject": "it",
-      "type": "notInRoom",
-      "room": "B",
-      "text": "Uwe was not in the Boss’s office."
-    },
-    {
       "subject": "piet",
-      "type": "inRoom",
-      "room": "I",
-      "text": "Piet was in the IT corner, deploy button within reach."
-    },
-    {
-      "subject": "bo",
-      "type": "alone",
-      "room": "B",
-      "text": "Bo had the Boss’s office to themselves, a biscuit in each hand."
-    },
-    {
-      "subject": "jo",
       "type": "relativePosition",
       "other": "boss",
-      "direction": "right",
-      "text": "Jo was exactly one column right of Walter."
+      "direction": "below",
+      "text": "Piet was in the row just below Walter’s, it being nearly Friday."
     },
     {
-      "subject": "intern",
-      "type": "notInRoom",
-      "room": "I",
-      "text": "Finn was not in the IT corner."
+      "subject": "theo",
+      "type": "relativePosition",
+      "other": "leni",
+      "direction": "above",
+      "text": "Theo was in the row just above Leni’s, calling it a mood."
+    },
+    {
+      "subject": "kim",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 6,
+      "text": "Kim was in the bottom row, awaiting more feedback."
     },
     {
       "subject": "boss",
-      "type": "notInRoom",
-      "room": "O",
-      "text": "Walter was not in the open space."
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Walter was in the top row, in a hurry."
+    },
+    {
+      "subject": "leni",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Leni was beside an office chair, wagging politely."
+    },
+    {
+      "subject": "leni",
+      "type": "besideFurniture",
+      "furniture": "desk",
+      "text": "Leni was beside a desk."
+    },
+    {
+      "subject": "roadmap",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 5,
+      "text": "The Q3 roadmap was in the fifth column, no dates on it."
     }
   ],
   "solution": {
-    "piet": [3, 2],
-    "it": [2, 1],
-    "jo": [5, 5],
-    "boss": [6, 4],
-    "intern": [4, 3],
-    "bo": [1, 6]
+    "roadmap": [5, 5],
+    "theo": [3, 6],
+    "piet": [2, 3],
+    "boss": [1, 4],
+    "kim": [6, 1],
+    "leni": [4, 2]
   },
   "generator": {
-    "seed": 1,
+    "seed": 37,
     "template": "inc-010"
   }
 }

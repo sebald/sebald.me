@@ -35,20 +35,20 @@
       }
     },
     "rowNames": [
-      "the back row",
+      "the top row",
       "the second row",
       "the third row",
       "the fourth row",
       "the fifth row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
       "in the fourth column",
       "in the fifth column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
       [1, 1],
@@ -112,53 +112,59 @@
   "culprit": "leni",
   "clues": [
     {
-      "subject": "yoghurt",
-      "type": "inRoom",
-      "room": "K",
-      "text": "Nadia’s yoghurt was in the kitchen, best before Tuesday."
+      "subject": "jo",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Jo was beside an office chair, booking a follow-up."
+    },
+    {
+      "subject": "nadia",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Nadia was sitting on an office chair, with a slide for that."
+    },
+    {
+      "subject": "bo",
+      "type": "besideFurniture",
+      "furniture": "printer",
+      "text": "Bo was beside the printer, a biscuit in each hand."
+    },
+    {
+      "subject": "bo",
+      "type": "roomCount",
+      "room": "M",
+      "count": 0,
+      "text": "None of the cast was in the meeting room."
     },
     {
       "subject": "boss",
-      "type": "alone",
-      "room": "S",
-      "text": "Walter had the server room to themselves."
+      "type": "besideFurniture",
+      "furniture": "serverRack",
+      "text": "Walter was beside the server rack, full of ideas."
     },
     {
       "subject": "leni",
       "type": "rowOrColumn",
-      "axis": "column",
-      "index": 3,
-      "text": "Leni was in the third column, snoring."
+      "axis": "row",
+      "index": 2,
+      "text": "Leni was in the second row, wagging politely."
     },
     {
-      "subject": "nadia",
-      "type": "besideFurniture",
-      "furniture": "desk",
-      "text": "Nadia was beside a desk."
-    },
-    {
-      "subject": "jo",
+      "subject": "yoghurt",
       "type": "byWindow",
-      "text": "Jo was by the window."
-    },
-    {
-      "subject": "bo",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 4,
-      "text": "Bo was in the fourth column, a biscuit in each hand."
+      "text": "Nadia’s yoghurt was by a window, strawberry, probably."
     }
   ],
   "solution": {
-    "yoghurt": [2, 1],
-    "leni": [1, 3],
-    "nadia": [3, 2],
-    "bo": [5, 4],
-    "jo": [4, 6],
+    "yoghurt": [1, 3],
+    "leni": [2, 2],
+    "nadia": [3, 6],
+    "bo": [5, 1],
+    "jo": [4, 4],
     "boss": [6, 5]
   },
   "generator": {
-    "seed": 1,
+    "seed": 66,
     "template": "inc-001"
   }
 }

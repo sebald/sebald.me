@@ -391,6 +391,7 @@ const SHORT_NAMES: Record<ObjectId, string> = {
   'coffee-pot': 'the pot',
   roadmap: 'the roadmap',
   'main-branch': 'the branch',
+  'rubber-duck': 'the duck',
 };
 
 const isObject = (id: CharacterId): id is ObjectId => id in SHORT_NAMES;

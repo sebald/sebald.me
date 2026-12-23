@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type Incident, parseIncident } from './incident';
-import { validate } from './validate';
+import { soundness } from './validate';
 
 type File = typeof inc000;
 
@@ -16,13 +16,13 @@ const incident = (change: (file: File) => void = () => {}): Incident => {
 };
 
 const faults = (change: (file: File) => void) =>
-  validate(incident(change)).join('\n');
+  soundness(incident(change)).join('\n');
 
 const addClue = (clue: object) => (file: File) => {
   file.clues.push({ text: '.', ...clue } as File['clues'][number]);
 };
 
-describe('validate', () => {
+describe('soundness', () => {
   it('refuses a stored solution that breaks a rule', () => {
     assert.match(
       faults(file => {
@@ -173,21 +173,6 @@ describe('validate', () => {
         addClue({ subject: 'intern', type: 'roomCount', room: 'R', count: 2 }),
       ),
       /gives the culprit rule away/,
-    );
-  });
-
-  it('needs a solve without guessing at the stated severity', () => {
-    assert.match(
-      faults(file => {
-        file.severity = 'SEV-2';
-      }),
-      /severity: rates onboarding, the file says SEV-2/,
-    );
-    assert.match(
-      faults(file => {
-        file.clues = [file.clues[0]!];
-      }),
-      /the step solver gets stuck/,
     );
   });
 

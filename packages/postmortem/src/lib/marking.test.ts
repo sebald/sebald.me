@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import inc005 from '../incidents/inc-005.json' with { type: 'json' };
+import lastCoffee from '../incidents/inc-006.json' with { type: 'json' };
 import type { Position } from './board';
 import { countSolutions } from './engine';
 import { type CastId, type Incident, parseIncident } from './incident';
@@ -26,13 +26,13 @@ const parse = (file: unknown): Incident => {
   return result.incident;
 };
 
-/** INC-005's floor plan and cast with other statements */
+/** The Last Coffee's floor plan and cast with other statements */
 const on005 = (
   clues: readonly object[],
-  solution: Record<string, Position> = inc005.solution as never,
+  solution: Record<string, Position> = lastCoffee.solution as never,
 ): Incident =>
   parse({
-    ...structuredClone(inc005),
+    ...structuredClone(lastCoffee),
     solution,
     clues: clues.map(clue => ({ text: '.', ...clue })),
   });
