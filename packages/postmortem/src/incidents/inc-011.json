@@ -111,14 +111,14 @@
       "subject": "bo",
       "type": "alone",
       "room": "K",
-      "text": "Bo had the kitchen to themselves, a biscuit in each hand."
+      "text": "Bo had the kitchen to themselves."
     },
     {
       "subject": "boss",
       "type": "rowOrColumn",
       "axis": "column",
       "index": 4,
-      "text": "Walter was in the fourth column, in a hurry."
+      "text": "Walter was in the fourth column."
     },
     {
       "subject": "boss",
@@ -137,7 +137,7 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 2,
-      "text": "Uwe was in the second row, already rebooting."
+      "text": "Uwe was in the second row."
     },
     {
       "subject": "it",

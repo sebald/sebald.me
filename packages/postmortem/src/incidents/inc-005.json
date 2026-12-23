@@ -119,13 +119,13 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 3,
-      "text": "Nadia was in the third row, skipping a slide."
+      "text": "Nadia was in the third row."
     },
     {
       "subject": "sam",
       "type": "onFurniture",
       "furniture": "officeChair",
-      "text": "Sam was sitting on an office chair, saying it works for him."
+      "text": "Sam was sitting on an office chair."
     },
     {
       "subject": "kim",

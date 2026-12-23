@@ -113,21 +113,21 @@
       "type": "relativePosition",
       "other": "leni",
       "direction": "above",
-      "text": "Theo was in the row just above Leni’s, calling it a mood."
+      "text": "Theo was in the row just above Leni’s."
     },
     {
       "subject": "kim",
       "type": "rowOrColumn",
       "axis": "row",
       "index": 6,
-      "text": "Kim was in the bottom row, awaiting more feedback."
+      "text": "Kim was in the bottom row."
     },
     {
       "subject": "boss",
       "type": "rowOrColumn",
       "axis": "row",
       "index": 1,
-      "text": "Walter was in the top row, in a hurry."
+      "text": "Walter was in the top row."
     },
     {
       "subject": "leni",
