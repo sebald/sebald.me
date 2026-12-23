@@ -12,15 +12,17 @@ import {
   usePixels,
   Window,
 } from '@sebald/blip-ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CaseWall } from './case-wall';
 import { Controls } from './controls';
+import { useAfterPaint, useEnterMenu } from './enter-menu';
 import { Logo } from './logo';
 import { Options } from './options';
 import { Rules } from './rules';
 import { px } from './sprite';
 import { Stage } from './stage';
+import { cn } from './styles.utils';
 import { tallTitle, wideTitle } from './title-layout';
 import { useTrack } from './tracking';
 
@@ -44,10 +46,14 @@ interface TitleScreenProps {
 
 type View = 'menu' | 'how' | 'options';
 
+const callFor = (kind: ReturnType<typeof useInputKind>) =>
+  kind === 'touch' ? 'Tap to play' : 'Press Enter to play';
+
+const CALL = 'absolute inset-x-0 mx-auto w-max text-[1.35em] tall:text-[1.1em]';
+
 /** The call to play. A button, so a screen reader's or a switch's press counts as any other: `useAnyKey` hears its click */
 const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
-  const call =
-    useInputKind() === 'touch' ? 'Tap to play' : 'Press Enter to play';
+  const call = callFor(useInputKind());
   const announce = useAnnounce();
   useEffect(() => announce(call), [announce, call]);
   const play = useFeedback();
@@ -58,7 +64,7 @@ const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
   return (
     <button
       type="button"
-      className="absolute inset-x-0 mx-auto w-max cursor-pointer text-[1.35em] outline-none tall:text-[1.1em]"
+      className={cn(CALL, 'cursor-pointer outline-none')}
       style={{ top: px(top) }}
     >
       <Text variant="call">{call}</Text>
@@ -99,15 +105,19 @@ const TitleView = ({
   };
   const close = () => setView('menu');
   const { logo, call, lines } = useLayout(splash);
-  const touch = useInputKind() === 'touch';
+  const kind = useInputKind();
+  const touch = kind === 'touch';
+  const stage = useRef<HTMLDivElement>(null);
+  const { entering, play } = useEnterMenu(stage, onPlay);
+  const painted = useAfterPaint();
   return (
-    <div className="absolute inset-0">
-      <CaseWall />
+    <div ref={stage} className="absolute inset-0">
+      <CaseWall lamp={painted && (splash || entering)} />
       <Logo top={logo.top} width={logo.width}>
         Postmortem
       </Logo>
       {splash ? (
-        <Call top={call} onPlay={onPlay} />
+        <Call top={call} onPlay={play} />
       ) : (
         <Window
           className="absolute inset-x-0 mx-auto text-[1.35em] tall:text-[1.1em]"
@@ -118,7 +128,10 @@ const TitleView = ({
               id="continue"
               variant="accent"
               disabled={done}
-              note={done ? 'Every incident is resolved.' : undefined}
+              // A window of its own beside this one: not before this one is open
+              note={
+                done && !entering ? 'Every incident is resolved.' : undefined
+              }
               onSelect={onContinue}
             >
               {start === 'start' ? 'Start' : 'Continue'}
@@ -143,6 +156,16 @@ const TitleView = ({
             />
           )}
         </Window>
+      )}
+      {entering && (
+        <p
+          data-title="call"
+          aria-hidden
+          className={cn(CALL, 'pointer-events-none my-0')}
+          style={{ top: px(call) }}
+        >
+          <Text variant="call">{callFor(kind)}</Text>
+        </p>
       )}
       <p className="absolute inset-x-0 bottom-[calc(var(--px)*6)] m-0 px-edge text-center text-[0.85em] text-balance text-(--bui-text-bright) tall:bottom-[calc(var(--bui-bar)+var(--px)*8)] tall:px-[calc(var(--px)*13)] tall:text-[0.7em]">
         {FICTION}

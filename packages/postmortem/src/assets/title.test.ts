@@ -45,7 +45,7 @@ const luminance = (r: number, g: number, b: number) =>
 /** Blip's `--bui-text`, #c9c4b4 */
 const TEXT = luminance(0xc9, 0xc4, 0xb4);
 
-const read = (name: Name) =>
+const read = (name: Name | `${Name}-lit`) =>
   sharp(fileURLToPath(new URL(`title/${name}.webp`, import.meta.url)))
     .ensureAlpha()
     .raw()
@@ -82,6 +82,17 @@ describe('the title’s background', () => {
       const { width, height } = TITLE[name];
       assert.equal(info.width * height, info.height * width);
       assert.ok(info.width >= width * MIN_DENSITY);
+    });
+
+    it(`is only ever brightened by the lamp, pixel on pixel: ${name}`, async () => {
+      const [wall, lit] = await Promise.all([read(name), read(`${name}-lit`)]);
+      assert.deepEqual(lit.info, wall.info);
+      for (let i = 0; i < lit.data.length; i += 4) {
+        const [r = 0, g = 0, b = 0, alpha = 0] = at(lit, i);
+        const [wr = 0, wg = 0, wb = 0, there = 0] = at(wall, i);
+        if (alpha === 0) continue;
+        assert.ok(r + g + b > wr + wg + wb && alpha === there, `at ${i / 4}`);
+      }
     });
 
     it(`is dark enough for text without a veil: ${name}`, async () => {

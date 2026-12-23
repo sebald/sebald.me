@@ -42,8 +42,11 @@ import {
   type SpriteName,
   TURN_PHONE,
 } from './manifest';
+import titleTallLit from './title/tall-lit.webp';
+import titleTallPhotosLit from './title/tall-photos-lit.webp';
 import titleTallPhotos from './title/tall-photos.webp';
 import titleTall from './title/tall.webp';
+import titleWideLit from './title/wide-lit.webp';
 import titleWide from './title/wide.webp';
 import turnPhone from './turn-phone.webp';
 
@@ -182,6 +185,9 @@ export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
     'title/tall': picture(titleTall),
     'title/tall-photos': picture(titleTallPhotos),
     'title/wide': picture(titleWide),
+    'title/tall-lit': picture(titleTallLit),
+    'title/tall-photos-lit': picture(titleTallPhotosLit),
+    'title/wide-lit': picture(titleWideLit),
   },
   turnPhones,
 );
