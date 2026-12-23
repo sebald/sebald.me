@@ -6,7 +6,13 @@ import {
   type GhostPose,
 } from '../assets/manifest';
 import type { Beside, Spot } from './ghost-spot';
-import { ANSWER_AT, CLEAR_AT, lightsAt, waveLift } from './late-wave';
+import {
+  ANSWER_AT,
+  CLEAR_AT,
+  lightsAt,
+  type Rise,
+  waveRise,
+} from './late-wave';
 import { CELLS_AT } from './walls';
 
 /** The game's own pace: eight pictures a second */
@@ -127,17 +133,21 @@ export const frameAt = (
       return { ...move.rest, pose: hover(back) };
     }
     case 'found': {
-      const { to, off, size } = move;
+      const { to, off } = move;
       if (step >= ANSWER_AT) return { ...off, pose: hover(step) };
       if (step >= CLEAR_AT)
         return {
           ...between(to, off, step - CLEAR_AT, ANSWER_AT - CLEAR_AT),
           pose: 'talk',
         };
-      if (lightsAt(step) !== 'all') return to;
-      const middle = to.x + GHOST.width / 2 - CELLS_AT.x;
-      const column = Math.floor(middle / CELL) + 1;
-      return { x: to.x, y: to.y - waveLift(step, column, size), pose: 'talk' };
+      return lightsAt(step) === 'all' ? { ...to, pose: 'talk' } : to;
     }
   }
+};
+
+/** The ghost's part in the late wave, as the crest passes under its middle */
+export const ghostRise = (move: GhostMove): Rise | null => {
+  if (move.kind !== 'found') return null;
+  const middle = move.to.x + GHOST.width / 2 - CELLS_AT.x;
+  return waveRise(middle / CELL + 0.5, move.size);
 };

@@ -4,42 +4,50 @@ import { describe, it } from 'node:test';
 import { INCIDENTS } from './incidents';
 import {
   ANSWER_AT,
-  hopLands,
-  hopLift,
+  cueAt,
+  HOP,
   idleCandidates,
   lightsAt,
   raisedOver,
+  SQUASH,
+  WAVE_SOUNDS_AT,
   WAVE_STEPS,
-  waveLift,
+  waveRise,
 } from './late-wave';
 
 const steps = Array.from({ length: WAVE_STEPS }, (_, step) => step);
 
 describe('the late wave', () => {
-  it('runs from the left column to the right one, each as high as the other', () => {
+  it('passes every column at the same pace, each as high as the other', () => {
     for (const size of [4, 6, 9]) {
-      const peaks = Array.from({ length: size }, (_, i) =>
-        steps.findIndex(step => waveLift(step, i + 1, size) === 10),
+      const rises = Array.from({ length: size }, (_, i) =>
+        waveRise(i + 1, size),
       );
-      assert.ok(!peaks.includes(-1), `${size}: ${peaks}`);
-      assert.deepEqual(
-        peaks,
-        peaks.toSorted((a, b) => a - b),
-      );
-      assert.ok(peaks[0]! < peaks.at(-1)!);
+      const pace = rises[1]!.at - rises[0]!.at;
+      assert.ok(pace > 0);
+      for (const [i, { at, height }] of rises.entries()) {
+        assert.ok(Math.abs(at - rises[0]!.at - i * pace) < 1e-9, `${size}`);
+        assert.equal(height, 10);
+      }
     }
   });
 
   it('is over before the culprit hops, in the light of their room alone', () => {
-    const hops = steps.filter(step => hopLift(step) > 0);
-    for (const step of hops) {
-      assert.equal(lightsAt(step), 'room');
-      for (const size of [4, 6, 9])
-        for (let column = 1; column <= size; column++)
-          assert.equal(waveLift(step, column, size), 0);
+    for (const size of [4, 6, 9]) {
+      const { at, lasts } = waveRise(size, size);
+      assert.equal(lightsAt(Math.ceil(at + lasts + SQUASH) - 1), 'all');
     }
-    assert.ok(hopLands(hops.at(-1)! + 1));
-    assert.ok(hops.at(-1)! + 1 < ANSWER_AT);
+    assert.equal(lightsAt(HOP.at), 'room');
+    assert.ok(HOP.at + HOP.lasts + SQUASH < ANSWER_AT);
+  });
+
+  it('draws the board again only when something but its place changes', () => {
+    const drawn = new Set(steps.map(cueAt));
+    for (const step of steps)
+      assert.equal(lightsAt(cueAt(step)), lightsAt(step));
+    for (const step of Object.values(WAVE_SOUNDS_AT))
+      assert.ok(drawn.has(step));
+    assert.equal([...drawn].filter(step => step < ANSWER_AT).length, 4);
   });
 
   it('raises an answer over tall furniture, on every cell of every board', () => {
