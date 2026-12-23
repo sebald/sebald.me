@@ -331,7 +331,7 @@ describe('showHint, by the reason', () => {
         /If .* were here, .* (no cell left|could stand in this \w+), so .* wasn’t\.$/,
       );
       assert.equal(
-        /^The culprit was alone with /.test(view.text),
+        view.text.startsWith('The culprit was alone with '),
         stuck.kind === 'person' && stuck.culpritRule,
       );
       assert.ok(view.lit.length > view.could.length, 'lights what goes wrong');
