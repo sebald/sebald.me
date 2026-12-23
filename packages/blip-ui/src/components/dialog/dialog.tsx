@@ -9,12 +9,16 @@ import { useStage } from '../../providers/pixels';
 import { PartsContext, type PartsValue } from '../parts/parts';
 import { WindowFrame } from '../window/window';
 import { dialog as styles } from './dialog.styles';
+import { ScrollContent } from './scroll-content';
 
 const Description = (props: object) => (
   <BaseDialog.Description render={<div />} {...props} />
 );
 
 const PARTS: PartsValue = { title: BaseDialog.Title, content: Description };
+
+/** No title of its own: a page's is a heading, as the dialog has many pages and one name */
+const PAGE_PARTS: PartsValue = { content: ScrollContent };
 
 export interface DialogProps {
   /** Whether it is open (controlled) */
@@ -42,17 +46,12 @@ export interface DialogProps {
   className?: string;
 }
 
-/**
- * A window over the stage: the stage dimmed down to the bar of
- * controls, the window in the middle, drawn as a `Window` is. While it
- * is open it has the keys (the screen under it hears none) and the
- * focus; Escape or a tap outside closes it, and sounds like going back.
- * Modal: a tap on a control under it only closes it, and the page holds
- * still.
- * Place it anywhere inside the stage: it covers the stage, not its
- * parent. Built on Base UI's Dialog.
- */
-export const Dialog = ({
+interface LayerProps extends DialogProps {
+  'aria-label'?: string;
+}
+
+/** What every dialog does; its window is the caller's */
+const Layer = ({
   open,
   defaultOpen = false,
   onOpenChange,
@@ -60,7 +59,8 @@ export const Dialog = ({
   size,
   className,
   children,
-}: DialogProps) => {
+  'aria-label': label,
+}: LayerProps) => {
   const play = useFeedback();
   const [inner, setInner] = useState(defaultOpen);
   const shown = open ?? inner;
@@ -111,19 +111,57 @@ export const Dialog = ({
           <BaseDialog.Popup
             ref={popup}
             role={role}
+            aria-label={label}
             // On the window, not its first button: the keys pick, so a
             // focus ring on an item would only be a second cursor
             initialFocus={popup}
             className={styles.popup({ size, className })}
           >
-            <KeyLayerContext value={layer}>
-              <PartsContext value={PARTS}>
-                <WindowFrame>{children}</WindowFrame>
-              </PartsContext>
-            </KeyLayerContext>
+            <KeyLayerContext value={layer}>{children}</KeyLayerContext>
           </BaseDialog.Popup>
         </BaseDialog.Portal>
       )}
     </BaseDialog.Root>
   );
 };
+
+/**
+ * A window over the stage: the stage dimmed down to the bar of
+ * controls, the window in the middle, drawn as a `Window` is. While it
+ * is open it has the keys (the screen under it hears none) and the
+ * focus; Escape or a tap outside closes it, and sounds like going back.
+ * Modal: a tap on a control under it only closes it, and the page holds
+ * still.
+ * Place it anywhere inside the stage: it covers the stage, not its
+ * parent. Built on Base UI's Dialog.
+ */
+export const Dialog = ({ children, ...props }: DialogProps) => (
+  <Layer {...props}>
+    <PartsContext value={PARTS}>
+      <WindowFrame>{children}</WindowFrame>
+    </PartsContext>
+  </Layer>
+);
+
+export interface TabsDialogProps extends Omit<DialogProps, 'role'> {
+  /** What the pages are together ("Office guide"): it names the dialog, as no title is seen round the tabs */
+  'aria-label': string;
+  /** One `Tabs`, with a `TabPanel` per page */
+  children: ReactNode;
+}
+
+/**
+ * A `Dialog` with pages: it does all a `Dialog` does, and its window is
+ * the `Tabs`' in it. The tabs are as wide as the dialog; a page whose
+ * `Content` is higher than the stage scrolls in its panel, by wheel,
+ * touch, the arrows and Page Up and Page Down.
+ */
+export const TabsDialog = ({
+  className,
+  children,
+  ...props
+}: TabsDialogProps) => (
+  <Layer {...props} className={styles.tabs({ className })}>
+    <PartsContext value={PAGE_PARTS}>{children}</PartsContext>
+  </Layer>
+);

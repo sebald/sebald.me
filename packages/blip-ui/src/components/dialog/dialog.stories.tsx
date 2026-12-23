@@ -7,6 +7,7 @@ import { Actions, Content, Title } from '../parts/parts';
 import { Text } from '../text/text';
 import { Legend } from '../window/window';
 import { Dialog } from './dialog';
+import { OfficeGuide } from './examples/office-guide';
 import { Options } from './examples/options';
 
 const Stage = ({ children }: { children: ReactNode }) => {
@@ -102,4 +103,16 @@ export const Overview: Story = {
       </Stage>
     </>
   ),
+};
+
+export const WithTabs: Story = {
+  parameters: { controls: { disable: true } },
+  decorators: [
+    Story => (
+      <Stage>
+        <Story />
+      </Stage>
+    ),
+  ],
+  render: () => <OfficeGuide defaultOpen />,
 };
