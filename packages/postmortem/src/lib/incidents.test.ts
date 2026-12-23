@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { INCIDENT_FILES, TEMPLATE_FILES } from '../incidents';
+import { DRAFT_FILES } from '../incidents/drafts';
 import { type TemplateFile, parseTemplate } from '../incidents/template';
 import { countSolutions, rate, solve } from './engine';
 import { type IncidentFile, parseIncident } from './incident';
@@ -32,6 +33,16 @@ describe('the shipped incidents, against the engine', () => {
       assert.equal(rate(incident, record).severity, incident.severity);
     });
   }
+});
+
+describe('the culprits', () => {
+  it('do not all have the same place in the cast', () => {
+    const files = [...INCIDENT_FILES, ...DRAFT_FILES] as IncidentFile[];
+    const places = files.map(({ cast, culprit }) =>
+      cast.findIndex(({ id }) => id === culprit),
+    );
+    assert.ok(new Set(places).size >= 3);
+  });
 });
 
 describe('the game’s templates', () => {

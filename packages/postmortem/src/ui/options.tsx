@@ -19,6 +19,7 @@ import {
 } from '@sebald/blip-ui';
 import { useState } from 'react';
 
+import { HUGS_ROWS } from './dialog-size';
 import { Install, installHintNow } from './install';
 import {
   setShowNames,
@@ -66,7 +67,11 @@ export const Options = ({ onClose, save, onDrafts }: OptionsProps) => {
     </PickerSetting>
   );
   return (
-    <Dialog open onOpenChange={open => !open && onClose()}>
+    <Dialog
+      open
+      className={HUGS_ROWS}
+      onOpenChange={open => !open && onClose()}
+    >
       <Title>Options</Title>
       <Actions>
         <Picker active={!erasing && !installing}>
@@ -161,6 +166,7 @@ export const Options = ({ onClose, save, onDrafts }: OptionsProps) => {
       )}
       {save && erasing && (
         <Confirm
+          className={HUGS_ROWS}
           title="Erase the save?"
           confirm="Erase save"
           onCancel={() => setErasing(false)}

@@ -74,20 +74,20 @@
   },
   "cast": [
     {
-      "id": "sam",
-      "character": "dev-sam"
+      "id": "piet",
+      "character": "pm-piet"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
       "id": "lena",
       "character": "dev-lena"
     },
     {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "it",

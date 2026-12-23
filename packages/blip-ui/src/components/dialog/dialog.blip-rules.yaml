@@ -40,7 +40,7 @@ rules:
         </Tabs>
       </TabsDialog>
   - id: C-DIALOG-7
-    text: Put what is read in a TabsDialog's page in its Content, which scrolls, and Back in the page's Actions, which stay in sight.
+    text: Put what is read in a TabsDialog's page in its Content, which scrolls, and Back in the page's Actions after it, which stand at the window's foot. Give every page the same Actions and Legend, so Back stays in one place.
     web: neutral
     markers: [review]
 when-not:

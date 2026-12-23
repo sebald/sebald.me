@@ -12,6 +12,7 @@ import {
 } from '@sebald/blip-ui';
 
 import { type InstallHint, installHint } from '../lib/install';
+import { HUGS_ROWS } from './dialog-size';
 
 const INSTALLED = '(display-mode: standalone), (display-mode: fullscreen)';
 
@@ -32,7 +33,7 @@ export const Install = ({
   hint: InstallHint;
   onClose: () => void;
 }) => (
-  <Dialog open onOpenChange={open => !open && onClose()}>
+  <Dialog open onOpenChange={open => !open && onClose()} className={HUGS_ROWS}>
     <Title>{hint.label}</Title>
     <Content>
       {hint.steps.map(step => (

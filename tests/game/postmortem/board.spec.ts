@@ -149,12 +149,12 @@ test.describe('the board', () => {
     await onBoard(page, saveWith(started));
     await atRest(page);
     const lines = statementLines(page);
-    const first = 'Uwe was by a window.';
+    const first = 'Jo was sitting on the sofa.';
     await expect(lines.first()).toHaveText(first);
-    await lines.first().getByText('window.').hover();
+    await lines.first().getByText('sofa.').hover();
     await page.mouse.down();
     await page.keyboard.press('3');
-    await expect(castMember(page, 'Jo')).toHaveAttribute(
+    await expect(castMember(page, 'Uwe')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -164,7 +164,7 @@ test.describe('the board', () => {
       lines.getByRole('button', { name: first, exact: true }),
     ).toHaveAttribute('aria-pressed', 'true');
     await page.mouse.move(0, 0);
-    await expect(lines.first()).toHaveText('Jo was sitting on the sofa.');
+    await expect(lines.first()).toHaveText('Uwe was by a window.');
   });
 
   test('a statement keeps the keyboard’s focus when selecting someone moves it', async ({
@@ -620,7 +620,7 @@ test.describe('the board', () => {
     );
     await press(page, cell(page, incident, SOFA));
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
-    await expect(castMember(page, 'the laptop')).toHaveAttribute(
+    await expect(castMember(page, 'Finn')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -1059,7 +1059,8 @@ test.describe('the board', () => {
   test('plays by keys alone', async ({ page }, info) => {
     test.skip(info.project.name === 'phone', 'keys are the desktop’s');
     await onBoard(page, saveWith(started));
-    await page.keyboard.press('3');
+    await page.keyboard.press('2');
+    await page.keyboard.press('1');
     await expect(castMember(page, 'Jo')).toHaveAttribute(
       'aria-pressed',
       'true',

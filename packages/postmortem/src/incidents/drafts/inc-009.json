@@ -74,20 +74,20 @@
   },
   "cast": [
     {
-      "id": "theo",
-      "character": "designer-theo"
-    },
-    {
       "id": "piet",
       "character": "pm-piet"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "theo",
+      "character": "designer-theo"
     },
     {
       "id": "kim",
       "character": "designer-kim"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
     },
     {
       "id": "leni",
@@ -102,31 +102,11 @@
   "culprit": "theo",
   "clues": [
     {
-      "subject": "boss",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 1,
-      "text": "Walter was in the top row, in a hurry."
-    },
-    {
-      "subject": "kim",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 6,
-      "text": "Kim was in the bottom row, awaiting more feedback."
-    },
-    {
-      "subject": "leni",
-      "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Leni was beside an office chair, wagging politely."
-    },
-    {
-      "subject": "roadmap",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 5,
-      "text": "The Q3 roadmap was in the fifth column, no dates on it."
+      "subject": "piet",
+      "type": "relativePosition",
+      "other": "boss",
+      "direction": "below",
+      "text": "Piet was in the row just below Walter’s, it being nearly Friday."
     },
     {
       "subject": "theo",
@@ -136,17 +116,37 @@
       "text": "Theo was in the row just above Leni’s, calling it a mood."
     },
     {
-      "subject": "piet",
-      "type": "relativePosition",
-      "other": "boss",
-      "direction": "below",
-      "text": "Piet was in the row just below Walter’s, it being nearly Friday."
+      "subject": "kim",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 6,
+      "text": "Kim was in the bottom row, awaiting more feedback."
+    },
+    {
+      "subject": "boss",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Walter was in the top row, in a hurry."
+    },
+    {
+      "subject": "leni",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Leni was beside an office chair, wagging politely."
     },
     {
       "subject": "leni",
       "type": "besideFurniture",
       "furniture": "desk",
       "text": "Leni was beside a desk."
+    },
+    {
+      "subject": "roadmap",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 5,
+      "text": "The Q3 roadmap was in the fifth column, no dates on it."
     }
   ],
   "solution": {

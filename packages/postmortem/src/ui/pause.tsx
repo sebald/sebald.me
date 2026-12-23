@@ -13,6 +13,7 @@ import {
 import { useState } from 'react';
 
 import { FIRST } from '../lib/progress';
+import { HUGS_ROWS } from './dialog-size';
 import { incidentById } from './incidents';
 import { Options } from './options';
 import { Rules } from './rules';
@@ -34,7 +35,11 @@ export const Pause = ({ onResume, onRestart, onLeave, onSkip }: PauseProps) => {
   const track = useTrack();
   const close = () => setAsking(null);
   return (
-    <Dialog open onOpenChange={open => !open && onResume()}>
+    <Dialog
+      open
+      className={HUGS_ROWS}
+      onOpenChange={open => !open && onResume()}
+    >
       <Title>Paused</Title>
       <Actions>
         <Picker active={asking === null}>
@@ -86,6 +91,7 @@ export const Pause = ({ onResume, onRestart, onLeave, onSkip }: PauseProps) => {
       {asking === 'options' && <Options onClose={close} />}
       {asking === 'restart' && (
         <Confirm
+          className={HUGS_ROWS}
           title="Restart the incident?"
           confirm="Restart"
           cancel="Keep playing"
@@ -100,6 +106,7 @@ export const Pause = ({ onResume, onRestart, onLeave, onSkip }: PauseProps) => {
       )}
       {asking === 'skip' && onSkip && (
         <Confirm
+          className={HUGS_ROWS}
           title="Skip Day One?"
           confirm="Skip it"
           cancel="Keep going"

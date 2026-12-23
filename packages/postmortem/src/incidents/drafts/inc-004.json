@@ -75,10 +75,6 @@
   },
   "cast": [
     {
-      "id": "nadia",
-      "character": "pm-nadia"
-    },
-    {
       "id": "jo",
       "character": "pm-jo"
     },
@@ -87,12 +83,16 @@
       "character": "pm-piet"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "nadia",
+      "character": "pm-nadia"
     },
     {
       "id": "sam",
       "character": "dev-sam"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
     },
     {
       "id": "boss",
@@ -102,13 +102,6 @@
   "target": "boss",
   "culprit": "nadia",
   "clues": [
-    {
-      "subject": "nadia",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 3,
-      "text": "Nadia was in the third row, skipping a slide."
-    },
     {
       "subject": "jo",
       "type": "besideFurniture",
@@ -122,16 +115,23 @@
       "text": "Piet was not beside any office chair."
     },
     {
-      "subject": "kim",
-      "type": "alone",
-      "room": "B",
-      "text": "Kim had the Boss’s office to themselves, exporting final_final."
+      "subject": "nadia",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 3,
+      "text": "Nadia was in the third row, skipping a slide."
     },
     {
       "subject": "sam",
       "type": "onFurniture",
       "furniture": "officeChair",
       "text": "Sam was sitting on an office chair, saying it works for him."
+    },
+    {
+      "subject": "kim",
+      "type": "alone",
+      "room": "B",
+      "text": "Kim had the Boss’s office to themselves, exporting final_final."
     },
     {
       "subject": "boss",
