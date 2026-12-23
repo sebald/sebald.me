@@ -99,6 +99,7 @@ export const CastRow = ({
       ref={row}
       role="group"
       aria-label="Cast"
+      data-point={pointAt.faces}
       style={tile}
       className={cn(
         'flex items-start justify-between self-stretch tall:-mx-[calc(var(--px)*6)]',

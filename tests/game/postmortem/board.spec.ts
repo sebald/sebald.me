@@ -143,6 +143,59 @@ test.describe('the board', () => {
     ).toBeVisible();
   });
 
+  test('a refusal says why beside the cell, never over who is the reason, and only after a press', async ({
+    page,
+  }, { project }) => {
+    await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'Jo'));
+    const at = (row: number, column: number) =>
+      cell(page, incident, [row, column]);
+    const [row, column] = IT_CELL;
+    const message = screen(page, 'Board').getByText(
+      /^Uwe is already in this|^Nobody sits on/,
+    );
+    const boxOf = async (locator: Locator) => (await locator.boundingBox())!;
+    let refusals = 0;
+    for (let n = 1; n <= incident.board.rowNames.length; n++)
+      for (const target of [
+        [row, n],
+        [n, column],
+      ] as const) {
+        if (target[0] === row && target[1] === column) continue;
+        const pressed = at(...target);
+        if (project.name !== 'phone') {
+          await pressed.hover();
+          await expect(message).toHaveCount(0);
+        }
+        await press(page, pressed);
+        await expect(message).toBeVisible();
+        await atRest(page);
+        const isUwe = (await message.textContent())!.startsWith('Uwe');
+        if (isUwe) refusals += 1;
+        const label = await boxOf(message);
+        // The figure, whose head stands in the cell above
+        const uwe = await boxOf(at(row, column).locator('[data-figure]'));
+        const apart =
+          label.x >= uwe.x + uwe.width ||
+          uwe.x >= label.x + label.width ||
+          label.y >= uwe.y + uwe.height ||
+          uwe.y >= label.y + label.height;
+        expect(apart || !isUwe, `over Uwe from ${target.join(', ')}`).toBe(
+          true,
+        );
+        const board = await boxOf(page.getByRole('grid'));
+        expect(label.x).toBeGreaterThanOrEqual(0);
+        expect(label.x + label.width).toBeLessThanOrEqual(
+          page.viewportSize()!.width,
+        );
+        expect(label.y).toBeLessThan(board.y + board.height + label.height);
+        // The grid takes the arrows itself, and the label goes all the same
+        await page.keyboard.press('ArrowDown');
+        await expect(message).toHaveCount(0);
+      }
+    expect(refusals).toBeGreaterThan(2);
+  });
+
   test('selecting someone moves no statement', async ({ page }, {
     project,
   }) => {

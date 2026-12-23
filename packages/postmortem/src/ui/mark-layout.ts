@@ -64,15 +64,20 @@ export type Preview = { position: Position } & (
   | { kind: 'refuse' }
 );
 
+/**
+ * Whether the cell gets the "no" sign: not where nothing is wrong with it,
+ * nor over someone an X would go on, who is what the label talks about
+ */
+export const hasSign = ({ reason }: PressRefusal) =>
+  reason !== 'nobody' && reason !== 'person';
+
 /** From the press itself, so the two never disagree; null where it puts nothing down */
 export const previewOf = (input: PressInput): Preview | null => {
   const { board, position } = input;
   const press = pressCell(input);
   if (press.kind === 'select') return null;
   if (press.kind === 'refuse')
-    return press.refusal.reason === 'nobody'
-      ? null
-      : { kind: 'refuse', position };
+    return hasSign(press.refusal) ? { kind: 'refuse', position } : null;
   const { action } = press;
   const isIn = (cells: readonly Position[] = []) =>
     cells.some(at => samePosition(at, position));
