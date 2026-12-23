@@ -10,8 +10,13 @@ export const Menu = () => (
         </Picker>
       </Actions>
     </Window>
+    <Window size="large">
+      <Picker label="Menu">
+        <PickerItem id="b">Start</PickerItem>
+      </Picker>
+    </Window>
     <Picker label="Title menu">
-      <PickerItem id="b">Start</PickerItem>
+      <PickerItem id="c">Start</PickerItem>
     </Picker>
   </>
 );

@@ -27,11 +27,14 @@ export const eventNow = () => new Event('now').timeStamp;
  * press before a timer that was due earlier, and it would be lost.
  *
  * `onPress` returns whether it used the press. One that started before
- * this listened is not told of.
+ * this listened is not told of. With `alongside` it hears the keys the
+ * focused element handles itself too (a grid's arrows) and leaves them to
+ * it: for what goes with any press, not for what a press does.
  */
 export const usePresses = (
   onPress: (started: number) => boolean,
   active = true,
+  { alongside = false } = {},
 ) => {
   const onTop = useOnTop();
   // The latest callback, without listening anew on a render
@@ -55,8 +58,9 @@ export const usePresses = (
       clickMayFollow(key);
       const started = keys.get(key);
       if (started === undefined || MODIFIERS.has(key)) return;
-      if (!onTop() || focusTakes(event)) return;
-      if (press(started)) event.preventDefault();
+      const isTaken = focusTakes(event);
+      if (!onTop() || (isTaken && !alongside)) return;
+      if (press(started) && !isTaken) event.preventDefault();
     };
     const onKeyUp = ({ key }: KeyboardEvent) => {
       clickMayFollow(key);
@@ -83,7 +87,7 @@ export const usePresses = (
       window.removeEventListener('pointerdown', onPointerDown, true);
       window.removeEventListener('click', onClick);
     };
-  }, [active, onTop]);
+  }, [active, onTop, alongside]);
 };
 
 /**
