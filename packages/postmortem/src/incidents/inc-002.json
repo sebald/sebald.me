@@ -107,7 +107,7 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 3,
-      "text": "Piet was in the third row, itching to deploy."
+      "text": "Piet was in the third row."
     },
     {
       "subject": "sam",
@@ -139,13 +139,13 @@
       "type": "rowOrColumn",
       "axis": "column",
       "index": 3,
-      "text": "Theo was in the third column, calling it a mood."
+      "text": "Theo was in the third column."
     },
     {
       "subject": "it",
       "type": "besideFurniture",
       "furniture": "printer",
-      "text": "Uwe was beside the printer, already rebooting."
+      "text": "Uwe was beside the printer."
     },
     {
       "subject": "production",

@@ -112,13 +112,13 @@
       "type": "relativePosition",
       "other": "nadia",
       "direction": "above",
-      "text": "Lena was in the row just above Nadia’s, labelling the labels."
+      "text": "Lena was in the row just above Nadia’s."
     },
     {
       "subject": "ines",
       "type": "alone",
       "room": "B",
-      "text": "Ines had the Boss’s office to themselves, squinting at the kerning."
+      "text": "Ines had the Boss’s office to themselves."
     },
     {
       "subject": "theo",
@@ -138,7 +138,7 @@
       "type": "relativePosition",
       "other": "nadia",
       "direction": "right",
-      "text": "Walter was in the column just right of Nadia’s, full of ideas."
+      "text": "Walter was in the column just right of Nadia’s."
     },
     {
       "subject": "kim",
