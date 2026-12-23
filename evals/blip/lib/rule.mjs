@@ -353,6 +353,8 @@ export const LADDER_RULE = {
   judgeModel: FOUR_ARM_RULE.judgeModel,
   judgeClaude: FOUR_ARM_RULE.judgeClaude,
   judgeCheck: 'bound',
+  /** The owner's answers the checks read, in `labels/ladder/` */
+  answers: { code: 'code-check', settle: 'settle' },
   /**
    * `docsHash` of what each setup's agent reads of the docs (README and
    * `docs/`), applied to `tarball`
@@ -484,6 +486,100 @@ export const fourArmVerdict = (
     ]),
   );
   return { gate, pair, reported };
+};
+
+/**
+ * Ladder's decision (docs/blip-harness/tasks/ladder.md): `baseline` against
+ * each of `pairs` on `measure`, Holm across them at `alpha`. The pairs are
+ * taken in the order of their `p` (the share of bootstrap draws with no lead
+ * for `baseline`); the i-th (from 0) is shown when its interval at
+ * 1 - alpha / (pairs - i) has its lower end above 0 and both checks
+ * (`lib/bounds.mjs`), computed at that level, stand. The first that isn't
+ * shown, or whose check fails, stops the family: it and every later pair are
+ * not shown. Every pair's 95% interval is reported beside it. Nothing is read
+ * while a run is missing or unjudged in any of the five setups
+ */
+export const ladderVerdict = (
+  runs,
+  {
+    answers = { code: null, settle: null },
+    rule = LADDER_RULE,
+    measure = MEASURES.find(m => m.id === rule.measure),
+    draws,
+    samples,
+  } = {},
+) => {
+  const at = (pair, level) =>
+    verdict(runs, {
+      rule: {
+        ...rule,
+        config: rule.baseline,
+        baseline: pair,
+        level,
+        minDiff: 0,
+      },
+      measure,
+    });
+  const reported = Object.fromEntries(
+    rule.pairs.map(pair => [pair, at(pair, 0.95)]),
+  );
+  const unread = rule.pairs.filter(p => reported[p].outcome === 'not read');
+  if (unread.length)
+    return {
+      outcome: 'not read',
+      why: [...new Set(unread.map(p => reported[p].why))].join('; '),
+      pairs: {},
+      reported,
+    };
+  const mine = runs.filter(r => isResult(r) && rule.tasks.includes(r.task));
+  const order = [...rule.pairs].sort(
+    (a, b) =>
+      reported[a].result.p - reported[b].result.p ||
+      rule.pairs.indexOf(a) - rule.pairs.indexOf(b),
+  );
+  const pairs = {};
+  let stopped = null;
+  order.forEach((pair, i) => {
+    const level = 1 - rule.alpha / (order.length - i);
+    if (stopped) {
+      pairs[pair] = {
+        outcome: 'no win',
+        why: `Holm stopped at \`${stopped}\``,
+        level,
+      };
+      return;
+    }
+    const one = at(pair, level);
+    if (one.outcome !== 'win') {
+      stopped = pair;
+      pairs[pair] = { ...one, level };
+      return;
+    }
+    const comparison = {
+      measure,
+      config: rule.baseline,
+      baseline: pair,
+      level,
+      minDiff: 0,
+      draws,
+      samples,
+    };
+    const code = codeCheck(mine, answers.code, comparison);
+    const judge = judgeCheck(mine, answers.settle, comparison);
+    const why = [code, judge]
+      .map(
+        (c, k) =>
+          c.why &&
+          `the ${k ? 'judge' : 'code'} check fails at ${100 * level}%: ${c.why}`,
+      )
+      .filter(Boolean)
+      .join('; ');
+    if (why) stopped = pair;
+    pairs[pair] = why
+      ? { outcome: 'not read', why, result: one.result, code, judge, level }
+      : { ...one, code, judge, level };
+  });
+  return { outcome: 'read', order, pairs, reported };
 };
 
 /** Every committed rule, one per label */

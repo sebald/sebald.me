@@ -108,6 +108,8 @@ export const against = (
     low: at(tail),
     high: at(1 - tail),
     level,
+    // The share of draws with no lead: what orders a Holm family
+    p: diffs.filter(d => d <= 0).length / diffs.length,
     better: tally(1),
     same: tally(0),
     worse: tally(-1),

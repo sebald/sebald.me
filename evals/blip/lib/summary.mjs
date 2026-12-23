@@ -13,6 +13,8 @@ import { against, BASELINE, familyLevel } from './compare.mjs';
 import {
   fourArmRuleFor,
   fourArmVerdict,
+  LADDER_RULE,
+  ladderVerdict,
   ruleFor,
   SWEEP_REVIEW_RULE,
   SWEEP_RULE,
@@ -298,6 +300,41 @@ export const writeSummary = ({
       out.push(
         `Reported, not decided, \`${config}\` against \`${baseline}\`: ${result ? `${pp(result.diff)}, interval ${pp(result.low)} to ${pp(result.high)}` : 'not read'}.`,
       );
+  }
+
+  // Ladder's four pairs, Holm across them, on its own label only
+  if (label === LADDER_RULE.label) {
+    const L = LADDER_RULE;
+    const v = ladderVerdict(runs, {
+      answers: fourArm ?? { code: null, settle: null },
+    });
+    const interval = r =>
+      `${pp(r.diff)}, interval ${pp(r.low)} to ${pp(r.high)}, tasks better / same / worse ${r.better} / ${r.same} / ${r.worse}`;
+    out.push('## Decision');
+    out.push(
+      `The rule written before this label was collected (\`lib/rule.mjs\`, \`docs/blip-harness/tasks/ladder.md\`), on \`${L.measure}\`, ${L.tasks.length} tasks × ${L.reps} repetitions in each of five setups. \`${L.baseline}\` against each of ${L.pairs.map(p => `\`${p}\``).join(', ')}, Holm across the four at ${100 * L.alpha}%: taken in the order of their bootstrap p, the first read at ${(100 * (1 - L.alpha / 4)).toFixed(2)}%, the next at ${(100 * (1 - L.alpha / 3)).toFixed(2)}%, and so on; one is shown when its interval's lower end is above 0 and the code and judge checks (\`lib/bounds.mjs\`, the owner's answers in \`labels/${L.label}/${L.answers.code}/\` and \`${L.answers.settle}/\`) stand at its level. The first not shown stops the rest. "Not shown" means the run couldn't tell at this size, never that there is no difference.`,
+    );
+    if (v.outcome === 'not read') out.push(`**Not read**: ${v.why}.`);
+    else
+      for (const pair of v.order) {
+        const x = v.pairs[pair];
+        out.push(
+          `\`${L.baseline}\` against \`${pair}\` (${(100 * x.level).toFixed(2)}%): ${
+            x.outcome === 'win'
+              ? `**Shown**: ${interval(x.result)}.`
+              : x.outcome === 'not read'
+                ? `**Not read**: ${x.why}.`
+                : `**Not shown**${x.result ? `: ${interval(x.result)}` : ''}${x.why ? ` (${x.why})` : ''}.`
+          }`,
+        );
+      }
+    for (const pair of L.pairs) {
+      const r = v.reported[pair].result;
+      if (r)
+        out.push(
+          `Reported, not decided, \`${L.baseline}\` against \`${pair}\` at 95%: ${interval(r)}.`,
+        );
+    }
   }
 
   out.push('## Runs');

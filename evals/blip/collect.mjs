@@ -35,7 +35,7 @@ import {
   readJsonFiles,
   readSecondAgreement,
 } from './lib/labels.mjs';
-import { fourArmRuleFor, ruleFor, runRuleFor } from './lib/rule.mjs';
+import { ruleFor, runRuleFor } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
@@ -612,15 +612,15 @@ const main = async () => {
         ? readJsonFiles(join(HERE, 'labels', values.label, 'spot'))
         : [],
       rechecks: readJsonFiles(join(HERE, 'labels', values.label, 'recheck')),
-      fourArm: fourArmRuleFor(values.label)
+      fourArm: runRuleFor(values.label)?.answers
         ? {
             code: answersIn(
               values.label,
-              fourArmRuleFor(values.label).answers.code,
+              runRuleFor(values.label).answers.code,
             ),
             settle: answersIn(
               values.label,
-              fourArmRuleFor(values.label).answers.settle,
+              runRuleFor(values.label).answers.settle,
             ),
           }
         : null,

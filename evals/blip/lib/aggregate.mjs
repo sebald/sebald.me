@@ -340,6 +340,25 @@ export const MEASURES = [
     value: allPassed,
   },
   {
+    id: 'statementShare',
+    group: DECISION,
+    // Ladder's decision measure: the kit statements alone, no gates, so a
+    // setup is read on what its runs did right, not on what stopped them
+    percent: true,
+    label:
+      'statement share: kit statements passed of those judged (%); a timeout 0',
+    of: run =>
+      timedOut(run) ||
+      (judged(run) &&
+        byKind(run) &&
+        run.judge.kit.pass + run.judge.kit.fail > 0),
+    value: run =>
+      timedOut(run)
+        ? 0
+        : (100 * run.judge.kit.pass) /
+          (run.judge.kit.pass + run.judge.kit.fail),
+  },
+  {
     id: 'kitShare',
     group: DECISION,
     // `eval-design`'s decision measure: how much of the kit a run used right,

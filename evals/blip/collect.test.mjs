@@ -48,6 +48,8 @@ import {
   FOUR_ARM_TASKS,
   fourArmRuleFor,
   fourArmVerdict,
+  LADDER_RULE,
+  ladderVerdict,
   SWEEP_RULE,
   SWEEP_TASKS,
   ticketsHash,
@@ -2293,6 +2295,84 @@ describe('the decision rule (eval-design)', () => {
         measure,
       });
       assert.equal(at95.outcome, 'win');
+    });
+
+    describe('ladder', () => {
+      const SETUPS = [LADDER_RULE.baseline, ...LADDER_RULE.pairs];
+      const lrule = {
+        ...LADDER_RULE,
+        measure: 'kitShare',
+        scoringLogged: false,
+      };
+      const lread = (runs, answers) =>
+        ladderVerdict(runs, {
+          rule: lrule,
+          measure,
+          answers,
+          draws: 4,
+          samples: 500,
+        });
+      /** Agreeing with code: `pages`' passes and every pair's fails */
+      const ladderAnswers = runs =>
+        SETUPS.flatMap(config =>
+          runs
+            .filter(run => run.config === config)
+            .flatMap(run =>
+              run.judge.statements
+                .filter(
+                  s =>
+                    s.decidedBy === 'code' &&
+                    s.verdict ===
+                      (config === LADDER_RULE.baseline ? 'pass' : 'fail'),
+                )
+                .map(s => ({
+                  run: run.id,
+                  id: s.id,
+                  pass: s.verdict === 'pass',
+                })),
+            )
+            .slice(0, config === LADDER_RULE.baseline ? 300 : 100),
+        );
+      const kit = {
+        pages: 18,
+        'no-rules': 12,
+        'rules-only': 18,
+        'types-only': 10,
+        'hand-starters': 18,
+      };
+
+      it('takes the pairs by p, Holm down from 98.75%, and stops at the first not shown', () => {
+        const runs = runsOf(kit);
+        const v = lread(runs, { code: ladderAnswers(runs), settle: [] });
+        assert.equal(v.outcome, 'read');
+        // Both leads are clear in every draw (p 0): the rule's order breaks the tie
+        assert.deepEqual(v.order.slice(0, 2), ['no-rules', 'types-only']);
+        assert.equal(v.pairs['no-rules'].outcome, 'win');
+        assert.equal(v.pairs['no-rules'].level, 1 - 0.05 / 4);
+        assert.equal(v.pairs['types-only'].outcome, 'win');
+        assert.equal(v.pairs['types-only'].level, 1 - 0.05 / 3);
+        const [third, fourth] = v.order.slice(2);
+        assert.equal(v.pairs[third].outcome, 'no win');
+        assert.equal(v.pairs[fourth].outcome, 'no win');
+        assert.match(v.pairs[fourth].why, /Holm stopped/);
+        for (const pair of LADDER_RULE.pairs)
+          assert.equal(v.reported[pair].result.level, 0.95);
+      });
+
+      it('reads nothing while a run of any setup is missing', () => {
+        const runs = runsOf(kit).filter(r => r.id !== 'rules-only/bank-1');
+        const v = lread(runs, { code: ladderAnswers(runs), settle: [] });
+        assert.equal(v.outcome, 'not read');
+        assert.match(v.why, /rules-only\/bank \(2 of 3\)/);
+      });
+
+      it('a pair whose check fails is not read and stops the family', () => {
+        const runs = runsOf(kit);
+        const v = lread(runs, { code: null, settle: [] });
+        assert.equal(v.pairs['no-rules'].outcome, 'not read');
+        assert.match(v.pairs['no-rules'].why, /code round is not done/);
+        assert.match(v.pairs['types-only'].why, /Holm stopped at `no-rules`/);
+      });
     });
   });
 
