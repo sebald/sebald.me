@@ -14,6 +14,9 @@ const templates = new Map(
     return [file.id.toLowerCase(), file];
   }),
 );
+/** Played as drafts first; they leave this list when they ship */
+const DRAFT_ONLY = ['inc-011'];
+
 const generated = (INCIDENT_FILES as IncidentFile[]).filter(
   file => file.generator !== null,
 );
@@ -43,10 +46,16 @@ describe('the game’s templates', () => {
     });
   }
 
-  it('each has its generated incident', () => {
+  it('each has its generated incident, but for the ones still a draft', () => {
     const used = new Set(generated.map(file => file.generator?.template));
     assert.deepEqual(
-      [...templates.keys()].filter(id => !used.has(id)),
+      [...templates.keys()].filter(
+        id => !used.has(id) && !DRAFT_ONLY.includes(id),
+      ),
+      [],
+    );
+    assert.deepEqual(
+      DRAFT_ONLY.filter(id => used.has(id)),
       [],
     );
   });
