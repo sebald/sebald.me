@@ -43,6 +43,7 @@ export const Logo = ({ children, top, width }: LogoProps) => {
   const middle = top + (width * LOGO.height) / LOGO.width / 2;
   return (
     <div
+      data-title="logo"
       className="absolute inset-x-0 flex justify-center"
       style={{
         ...artUnit(`${unit * MIN_DENSITY}px`),
