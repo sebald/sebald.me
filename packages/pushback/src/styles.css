@@ -39,6 +39,18 @@
 
   --animate-call-drop: call-drop 380ms ease-in both;
 
+  /* A finishing move's name, on a strip that opens in four steps */
+  @keyframes move-title {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  --animate-move-title: move-title 130ms steps(4) both;
+
   @keyframes call-sag {
     to {
       translate: 0 var(--sag);

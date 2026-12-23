@@ -37,6 +37,8 @@ import {
   useState,
 } from 'react';
 
+import { Arena } from '../lib/arena/arena';
+import { arenaCast } from '../lib/arena/cast';
 import { DEMO_END_MS, DEMO_PICK_MS, demoAction } from '../lib/attract';
 import { duelCue } from '../lib/audio/music';
 import { MUSIC } from '../lib/audio/music';
@@ -84,6 +86,8 @@ import {
   typingDuration,
   viewFor,
 } from '../lib/stage';
+import { ArenaBand } from './arena';
+import { ARENA_ROOM } from './arena-sheets';
 import { Burst } from './burst';
 import { Character } from './character';
 import { Controls } from './controls';
@@ -237,6 +241,18 @@ export const DuelScreen = ({
   const effect = useSfx();
   const feedback = useFeedback();
 
+  const { character } = state.setup;
+  const scene = SCENE_OF[character.role];
+  const playerSheet = PLAYER_SHEETS[state.setup.role][look];
+  // Both and the room are drawn for the arena: the duel is fought there.
+  // Under reduced motion it holds their poses and nobody attacks
+  const cast = useMemo(
+    () => arenaCast(playerSheet, character.sheet, scene),
+    [playerSheet, character.sheet, scene],
+  );
+  const arena = useMemo(() => cast && new Arena(cast), [cast]);
+  const fought = arena !== null && !reduced;
+
   const stateRef = useRef(state);
   const clockRef = useRef(clock);
   useLayoutEffect(() => {
@@ -258,7 +274,7 @@ export const DuelScreen = ({
     return () => cancelAnimationFrame(frame);
   }, [demo]);
 
-  const steps = useMemo(() => scriptFor(state), [state]);
+  const steps = useMemo(() => scriptFor(state, fought), [state, fought]);
   // A new script starts at step 0 in the same render, so a stale elapsed
   // time can never skip through it before an effect resets it
   const key = scriptKey(state);
@@ -297,6 +313,11 @@ export const DuelScreen = ({
           else setCursor({ ...cursor, elapsed });
           break;
         }
+        case 'strike':
+          if (!arena?.busy && (cursor.skipped || elapsed >= current.ms))
+            advance();
+          else setCursor({ ...cursor, elapsed });
+          break;
         case 'reveal':
         case 'beat':
           if (elapsed >= current.ms) advance();
@@ -333,7 +354,7 @@ export const DuelScreen = ({
           else setCursor({ ...cursor, elapsed });
       }
     },
-    [steps, cursor, reduced, advance, act, demo, onEnd],
+    [steps, cursor, reduced, advance, act, demo, onEnd, arena],
   );
 
   // Attract mode: any key or tap leaves the demo, for the title's menu;
@@ -344,6 +365,9 @@ export const DuelScreen = ({
     if (!step) return;
     if (step.kind === 'line' && !typingDone) {
       setCursor({ ...cursor, skipped: true });
+    } else if (step.kind === 'strike') {
+      arena?.rush();
+      setCursor({ ...cursor, skipped: true });
     } else if (
       step.kind === 'line' ||
       step.kind === 'reveal' ||
@@ -353,7 +377,7 @@ export const DuelScreen = ({
     } else if (step.kind === 'wait') {
       onEnd(stateRef.current);
     }
-  }, [step, typingDone, cursor, advance, onEnd]);
+  }, [step, typingDone, cursor, advance, onEnd, arena]);
 
   useKeys(
     useMemo(
@@ -372,6 +396,40 @@ export const DuelScreen = ({
     !demo && pause !== 'leave',
     true,
   );
+
+  // What the arena plays follows the script: who speaks, who attacks and
+  // who is left standing. The bars move when the attack lands
+  const at = `${key}:${cursor.index}`;
+  const [landedAt, setLandedAt] = useState<string | null>(null);
+  const struck = landedAt === at;
+  const stage = useEffectEvent(() => {
+    if (!arena || !fought || !step) return;
+    if (step.kind === 'strike') {
+      arena.listen({ onHit: () => setLandedAt(at) });
+      arena.strike(
+        step.by === 'player' ? 0 : 1,
+        step.epic ? 'epic' : 'attack',
+        step.short,
+      );
+    } else if (state.phase === 'end') {
+      if (cursor.index > 0) return;
+      arena.gesture(0, state.winner === 'player' ? 'win' : 'lose');
+      arena.gesture(1, state.winner === 'player' ? 'lose' : 'win');
+    } else if (step.kind === 'line') {
+      const closing =
+        state.exchange?.micDrop === true &&
+        state.exchange.by === step.speaker &&
+        steps[cursor.index + 1]?.kind !== 'strike';
+      arena.gesture(
+        step.speaker === 'player' ? 0 : 1,
+        closing ? 'boast' : 'talk',
+      );
+    }
+  });
+  useEffect(() => stage(), [at, arena, fought]);
+  useEffect(() => {
+    if (typingDone && state.phase !== 'end') arena?.hush();
+  }, [arena, typingDone, state.phase, at]);
 
   const buddyOn = state.setup.buddy === true;
   // The ghost helps once a duel: after the exchange it whispered on it
@@ -424,8 +482,6 @@ export const DuelScreen = ({
     }
   }
 
-  const { character } = state.setup;
-  const scene = SCENE_OF[character.role];
   const stands = STANDS[scene];
   const thrower = state.exchange?.micDrop === true ? state.exchange.by : null;
   const burstShown =
@@ -434,6 +490,7 @@ export const DuelScreen = ({
     (state.phase === 'defend' || state.phase === 'resolve');
   const throwing =
     burstShown &&
+    !fought &&
     state.phase === 'defend' &&
     step?.kind === 'line' &&
     step.speaker === thrower;
@@ -464,13 +521,25 @@ export const DuelScreen = ({
   };
   const poses = posesFor(state, step);
   const bubble = ghostShown && ghostLine && enter >= 1;
-  const playerSheet = PLAYER_SHEETS[state.setup.role][look];
   const shown =
-    state.phase === 'resolve' && step?.kind === 'line' ? shownBefore : state;
-  const model: FrameModel = { scene, view };
+    state.phase === 'resolve' &&
+    (step?.kind === 'line' || (step?.kind === 'strike' && !struck))
+      ? shownBefore
+      : state;
+  const model: FrameModel = {
+    scene,
+    view,
+    room: cast ? ARENA_ROOM : undefined,
+  };
   const micDropBy = (side: Side) =>
     state.exchange?.micDrop === true && state.exchange.by === side;
-  const band = (
+  const band = arena ? (
+    <ArenaBand
+      arena={arena}
+      still={reduced ? poses : undefined}
+      paused={paused}
+    />
+  ) : (
     <>
       {burstShown && (
         <Burst
@@ -566,6 +635,8 @@ export const DuelScreen = ({
       const who = step.speaker === 'player' ? 'You' : character.name;
       return `${who}: ${step.text}`;
     }
+    // Already said with the line it belongs to
+    if (step.kind === 'strike') return '';
     if (step.kind === 'reveal') return `The reply was: ${step.text}`;
     if (step.kind === 'menu') return showsHint(state) ? HINT : prompt(state);
     if (step.kind === 'wait') {
@@ -633,6 +704,7 @@ export const DuelScreen = ({
       touch="Tap a line"
     />
   ) : step?.kind === 'line' ||
+    step?.kind === 'strike' ||
     step?.kind === 'reveal' ||
     step?.kind === 'wait' ? (
     <Legend keys={[['Enter', 'continue']]} touch="Tap to continue" />
@@ -657,7 +729,8 @@ export const DuelScreen = ({
   // The deciding blow: the flash and the held frame as the end beat starts
   const blow = state.phase === 'end' && step?.kind === 'beat' && !demo;
   const [released, setReleased] = useState(false);
-  const holding = blow && !reduced && !released;
+  // The arena has just shown the blow: its call comes at once
+  const holding = blow && !reduced && !released && !fought;
   useEffect(() => {
     if (!holding) return;
     const timer = setTimeout(() => setReleased(true), HOLD_MS);
@@ -666,7 +739,7 @@ export const DuelScreen = ({
   const called =
     state.phase === 'end' &&
     !demo &&
-    (step?.kind !== 'beat' || released || reduced);
+    (step?.kind !== 'beat' || released || reduced || fought);
 
   useMusic(
     demo || state.phase === 'end'
@@ -688,8 +761,8 @@ export const DuelScreen = ({
   useEffect(() => {
     if (!blow) return;
     cut();
-    effect('hit');
-  }, [blow, cut, effect]);
+    if (!fought) effect('hit');
+  }, [blow, cut, effect, fought]);
   // The music switch as it is when the duel is called, not again on a flip
   const jingle = useEffectEvent((won: boolean) => {
     if (sound.music) music(MUSIC[won ? 'win' : 'lose']);
@@ -702,7 +775,7 @@ export const DuelScreen = ({
     !demo &&
     state.phase === 'resolve' &&
     state.outcome !== null &&
-    (step?.kind === 'reveal' || step?.kind === 'beat');
+    (fought ? struck : step?.kind === 'reveal' || step?.kind === 'beat');
   const fastCounter =
     state.outcome?.fast === true &&
     state.outcome.winner === 'player' &&
@@ -748,6 +821,12 @@ export const DuelScreen = ({
       {step?.kind === 'line' && !asking && (
         <Line variant={step.speaker === 'player' ? 'primary' : 'secondary'}>
           {typed(sizing)}
+        </Line>
+      )}
+      {/* The line stays up while its attack lands: it is the punch */}
+      {step?.kind === 'strike' && (
+        <Line variant={step.speaker === 'player' ? 'primary' : 'secondary'}>
+          {step.text}
         </Line>
       )}
       {step?.kind === 'reveal' && (
@@ -862,6 +941,7 @@ export const DuelScreen = ({
           opponent: character.name,
         }}
         heads={{ player: playerSheet, opponent: character.sheet }}
+        arena={cast}
         crop={crop}
         still={reduced}
         // The duel is decided: the bars make way for the call, a fade
@@ -874,7 +954,7 @@ export const DuelScreen = ({
 
       {demo && <DemoLabel y={DEMO_LABEL_Y} />}
 
-      {blow && !reduced && (
+      {blow && !reduced && !fought && (
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 animate-bui-flash bg-(--pb-spark)"
