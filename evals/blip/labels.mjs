@@ -92,6 +92,7 @@ import {
   pickRound,
   mixName,
   FOUR_ARM_CODE_QUOTA,
+  LADDER_CODE_QUOTA,
   recheckTemplate,
   pickSplitSpots,
   pickRun,
@@ -106,7 +107,7 @@ import {
   spotTemplate,
   wrongRatePercent,
 } from './lib/labels.mjs';
-import { fourArmRuleFor, ruleFor, runRuleFor } from './lib/rule.mjs';
+import { LADDER_RULE, ruleFor, runRuleFor } from './lib/rule.mjs';
 import { changedLines } from './lib/tree.mjs';
 import { isLabelName } from './run-lib.mjs';
 
@@ -775,24 +776,28 @@ const main = async () => {
     );
     if (values.cold && values.code)
       throw new Error('`round` takes --cold or --code, not both');
+    // Four-arm's and ladder's rounds are seeded by their label; ladder's cold
+    // round is 40 statements over its five setups, as four-arm's over four
+    const pinned = runRuleFor(values.label)?.answers ? values.label : undefined;
+    const ladder = values.label === LADDER_RULE.label;
     const picks = values.cold
       ? pickColdRound(runs, {
           labelled,
           taken,
-          seed: fourArmRuleFor(values.label) ? values.label : undefined,
+          seed: pinned,
+          ...(ladder ? { perConfig: 8 } : {}),
         })
       : (values.code ? pickCodeRound : pickRound)(runs, {
           labelled,
           taken,
           quota:
             CODE_QUOTAS[values.round] ??
-            (values.code && fourArmRuleFor(values.label)
-              ? FOUR_ARM_CODE_QUOTA
+            (values.code && pinned
+              ? ladder
+                ? LADDER_CODE_QUOTA
+                : FOUR_ARM_CODE_QUOTA
               : undefined),
-          seed:
-            values.code && fourArmRuleFor(values.label)
-              ? values.label
-              : undefined,
+          seed: values.code ? pinned : undefined,
         });
     const written = picks.filter(pick =>
       writeSpot({
