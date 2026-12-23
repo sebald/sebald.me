@@ -14,9 +14,15 @@ export interface PixelsValue {
   scale: number;
   /** Held upright: the tall layout of a phone in portrait */
   tall: boolean;
-  /** The stage's width in stage pixels: the native width */
+  /**
+   * The stage's width in stage pixels: the native width, more with
+   * `Stage`'s `wholeWindow`
+   */
   columns: number;
-  /** The stage's height in stage pixels: the native height, more when tall */
+  /**
+   * The stage's height in stage pixels: the native height, more when tall
+   * or with `Stage`'s `wholeWindow`
+   */
   rows: number;
   /** The ceiling rows a short window takes off the top (`Stage`) */
   crop: number;
