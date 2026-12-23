@@ -811,12 +811,12 @@ test.describe('the board', () => {
     await expect(notes).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('no name in the cast row comes closer than a letter to its neighbour, in any incident', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'phones have the least room');
-    test.setTimeout(120_000);
-    for (const width of [360, 375, 390]) {
+  for (const width of [360, 375, 390])
+    test(`no name in the cast row comes closer than a letter to its neighbour, in any incident, ${width} wide`, async ({
+      browser,
+    }, { project }) => {
+      test.skip(project.name !== 'phone', 'phones have the least room');
+      test.setTimeout(120_000);
       const page = await browser.newPage({
         viewport: { width, height: 760 },
         deviceScaleFactor: 2,
@@ -857,8 +857,7 @@ test.describe('the board', () => {
         expect(inside, `${id} at ${width}`).toBe(true);
       }
       await page.close();
-    }
-  });
+    });
 
   test('undoes and redoes a move', async ({ page }) => {
     await onBoard(page, saveWith(started));
