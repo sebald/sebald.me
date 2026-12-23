@@ -1,5 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
+import { escapes } from './layout';
+
 const story = (scale: number, layout: string) =>
   `/iframe.html?id=components-notification--bought-a-rope&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
@@ -461,4 +463,32 @@ test('Enter held on a refused cell leaves its refusal; pressed again, it brings 
   await page.keyboard.press('Enter');
   await expect(label(page)).toHaveCount(1);
   await expect(page.locator('[data-first]')).toHaveCount(0);
+});
+
+test('a refusal whose text gets wider, as when its font comes late, stays whole on the stage', async ({
+  page,
+}) => {
+  // A narrower font first, on any system
+  await page.route(/iframe\.html/, async route => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body: (await response.text()).replace(
+        '</head>',
+        '<style id="narrow">[data-slot=notification-message] * { font-size: 5px !important }</style></head>',
+      ),
+    });
+  });
+  await page.goto(
+    '/iframe.html?id=components-notification--refusal&viewMode=story&globals=scale:3',
+  );
+  const labels = page.locator('[data-slot=notification-message][data-side]');
+  await expect(labels).toHaveCount(3);
+  await page.evaluate(() => document.fonts.ready);
+  const width = () =>
+    labels.last().evaluate(label => label.getBoundingClientRect().width);
+  const before = await width();
+  await page.evaluate(() => document.querySelector('#narrow')!.remove());
+  expect(await width()).toBeGreaterThan(before + 10);
+  await expect.poll(() => escapes(page)).toEqual([]);
 });

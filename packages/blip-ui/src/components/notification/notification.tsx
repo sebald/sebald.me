@@ -327,6 +327,8 @@ const Label = ({
     lay();
     const sized = new ResizeObserver(lay);
     sized.observe(stage);
+    // Its own size too: the font may come after it was laid
+    if (ref.current) sized.observe(ref.current);
     // A cell taken away or moved by another: neither resizes the stage
     const changed = new MutationObserver(lay);
     changed.observe(stage, { childList: true, subtree: true });
