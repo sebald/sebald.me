@@ -104,6 +104,38 @@ test.describe('the title', () => {
     ).toBeVisible();
   });
 
+  test('how to play explains the office on pages of its own', async ({ page }, {
+    project,
+  }) => {
+    await open(page);
+    await choose(page, 'How to play');
+    const guide = page.getByRole('dialog', { name: 'How to play' });
+    const turnTo = async (name: string) => {
+      const tab = guide.getByRole('tab', { name });
+      if (project.name === 'phone') await tab.tap();
+      else await page.keyboard.press('ArrowRight');
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      return guide.getByRole('tabpanel', { name });
+    };
+    const furniture = await turnTo('Furniture');
+    for (const name of ['Seats', 'Blocked', 'Things'])
+      await expect(furniture.getByRole('heading', { name })).toBeVisible();
+    await expect(
+      furniture.getByRole('listitem').filter({ hasText: 'Beanbag' }),
+    ).toBeVisible();
+    const doors = await turnTo('Doors');
+    for (const name of ['Windows', 'Doors and walls'])
+      await expect(doors.getByRole('heading', { name })).toBeVisible();
+    await expect(furniture).toBeHidden();
+
+    await doors.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(guide).toBeHidden();
+    if (project.name !== 'phone')
+      await expect(
+        page.getByRole('button', { name: 'How to play' }),
+      ).toHaveAttribute('aria-current', 'true');
+  });
+
   test('opens the rules and the options, and closes them again', async ({
     page,
   }) => {
@@ -113,7 +145,7 @@ test.describe('the title', () => {
     await choose(page, 'How to play');
     const rules = page.getByRole('dialog', { name: 'How to play' });
     await expect(rules).toContainText('one in each row and each column');
-    await choose(page, 'Back');
+    await rules.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(rules).toBeHidden();
 
     await choose(page, 'Options');

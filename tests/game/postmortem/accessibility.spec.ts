@@ -26,6 +26,12 @@ interface Violation {
   nodes: { target: string[] }[];
 }
 
+/**
+ * Axe wants a focus stop in a text that scrolls. A dialog's page has none:
+ * the arrows scroll it wherever the focus is ("a long page scrolls by keys")
+ */
+const SCROLLED_BY_KEYS = /^scrollable-region-focusable.*scroll-content/;
+
 /** What axe finds wrong on the page as it stands, one line per rule and element */
 const faults = async (page: Page) => {
   await page.addScriptTag({ path: AXE });
@@ -35,11 +41,13 @@ const faults = async (page: Page) => {
     };
     return (await axe.run()).violations;
   });
-  return violations.flatMap(violation =>
-    violation.nodes.map(
-      node => `${violation.id}: ${violation.help} (${node.target.join(' ')})`,
-    ),
-  );
+  return violations
+    .flatMap(violation =>
+      violation.nodes.map(
+        node => `${violation.id}: ${violation.help} (${node.target.join(' ')})`,
+      ),
+    )
+    .filter(fault => !SCROLLED_BY_KEYS.test(fault));
 };
 
 const incident = dayOne();
@@ -71,9 +79,28 @@ test.describe('accessibility', () => {
     expect(await faults(page)).toEqual([]);
     await choose(page, 'How to play');
     expect(await faults(page)).toEqual([]);
+    for (const name of ['Furniture', 'Doors']) {
+      await page.getByRole('tab', { name }).click();
+      expect(await faults(page)).toEqual([]);
+    }
     await page.keyboard.press('Escape');
     await choose(page, 'Options');
     expect(await faults(page)).toEqual([]);
+  });
+
+  test('a long page scrolls by keys', async ({ page }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone has no keys');
+    await page.setViewportSize({ width: 1024, height: 642 });
+    await open(page);
+    await choose(page, 'How to play');
+    await page.keyboard.press('ArrowRight');
+    const last = page
+      .getByRole('tabpanel', { name: 'Furniture' })
+      .getByRole('listitem')
+      .filter({ hasText: 'The main branch' });
+    await expect(last).not.toBeInViewport({ ratio: 0.9 });
+    for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowDown');
+    await expect(last).toBeInViewport({ ratio: 0.9 });
   });
 
   test('the incident list and a briefing', async ({ page }) => {
