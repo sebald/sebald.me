@@ -1,0 +1,159 @@
+{
+  "id": "INC-011",
+  "title": "Duck Typing",
+  "severity": "SEV-4",
+  "intro": "The rubber duck is gone from the dev desks. It had only heard half of the bug.",
+  "reveal": "We had a one-on-one. It never interrupted me once.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["DDDLLL", "DDDLLL", "DDDMMM", "OOOMMM", "OOOKKK", "OOOKKK"],
+    "furniture": ["do.p.b", "..B.s.", ".do.mm", "p..c.c", "do.FK.", ".doc.P"],
+    "roomLegend": {
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 3],
+      [1, 5],
+      [3, 1],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [3, 3],
+        [4, 3]
+      ],
+      [
+        [4, 3],
+        [4, 4]
+      ],
+      [
+        [6, 3],
+        [6, 4]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "duck",
+      "character": "rubber-duck"
+    }
+  ],
+  "target": "duck",
+  "culprit": "boss",
+  "clues": [
+    {
+      "subject": "lena",
+      "type": "byWindow",
+      "text": "Lena was by a window."
+    },
+    {
+      "subject": "ines",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Ines was beside an office chair."
+    },
+    {
+      "subject": "kim",
+      "type": "onFurniture",
+      "furniture": "beanbag",
+      "text": "Kim was sitting on the beanbag, exporting final_final."
+    },
+    {
+      "subject": "boss",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 4,
+      "text": "Walter was in the fourth row."
+    },
+    {
+      "subject": "intern",
+      "type": "besideFurniture",
+      "furniture": "desk",
+      "text": "Finn was beside a desk, saying thanks again."
+    },
+    {
+      "subject": "intern",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 2,
+      "text": "Finn was in the second column."
+    },
+    {
+      "subject": "duck",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 4,
+      "text": "The rubber duck was in the fourth column, listening closely."
+    }
+  ],
+  "solution": {
+    "duck": [3, 4],
+    "boss": [4, 5],
+    "lena": [6, 1],
+    "ines": [5, 3],
+    "kim": [1, 6],
+    "intern": [2, 2]
+  },
+  "generator": null
+}
