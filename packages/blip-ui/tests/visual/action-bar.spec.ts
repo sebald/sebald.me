@@ -405,6 +405,87 @@ test.describe('where a framed bar puts its parts', () => {
   });
 });
 
+test.describe('a framed bar with no main step', () => {
+  const tools =
+    '/iframe.html?id=components-actionbar--tools-alone&viewMode=story';
+
+  for (const [name, scale, viewport] of [
+    ['a wide stage', 3, { width: 1008, height: 700 }],
+    ['the smallest wide stage', 2.25, { width: 768, height: 520 }],
+  ] as const)
+    test(`shows every key, in one row inside its frame, on ${name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(`${tools}&globals=scale:${scale}`);
+      await button(page, 'More').waitFor();
+      for (const key of ['(U)', '(R)', '(H)', '(Esc)'])
+        await expect(page.getByText(key, { exact: true })).toBeVisible();
+      await expect(button(page, 'More')).toHaveAttribute(
+        'aria-keyshortcuts',
+        'Escape',
+      );
+      const bar = page.locator('[data-slot=action-bar]');
+      const { tops, over } = await bar.evaluate(one => ({
+        tops: [...one.querySelectorAll('button')].map(tool =>
+          Math.round(tool.getBoundingClientRect().top),
+        ),
+        over: one.scrollWidth - one.clientWidth,
+      }));
+      expect(new Set(tops).size).toBe(1);
+      expect(over).toBeLessThanOrEqual(0);
+    });
+
+  test('keeps its tools on one line however narrow, the keys giving way', async ({
+    page,
+  }) => {
+    await page.goto(`${tools}&globals=scale:2.25`);
+    await button(page, 'More').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const bar = page.locator('[data-slot=action-bar]');
+    const at = (width: number) =>
+      bar.evaluate((one, to) => {
+        (one as HTMLElement).style.width = `${to}px`;
+        const tops = [...one.querySelectorAll('button')].map(tool =>
+          Math.round(tool.getBoundingClientRect().top),
+        );
+        return new Set(tops).size;
+      }, width);
+    const key = page.getByText('(U)', { exact: true });
+    for (let width = 460; width >= 320; width -= 5)
+      expect(await at(width), `${width} px wide`).toBe(1);
+    await expect(key).toBeHidden();
+    // The bar of Postmortem's board in a window of 880 by 620
+    await at(394);
+    await expect(key).toBeVisible();
+  });
+
+  test("the game's Escape opens the menu, and the next one closes it", async ({
+    page,
+  }) => {
+    await page.goto(`${tools}&globals=scale:3`);
+    await button(page, 'More').waitFor();
+    for (let round = 0; round < 2; round++) {
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('menu', { name: 'More' })).toBeVisible();
+      await page.evaluate(() => new Promise(done => setTimeout(done, 100)));
+      await expect(page.getByRole('menu')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('menu')).toBeHidden();
+      await page.evaluate(() => new Promise(done => setTimeout(done)));
+    }
+  });
+});
+
+test('beside a main step the keys give way on a narrow stage', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 520 });
+  await page.goto(`${step}&globals=scale:2.25`);
+  await button(page, 'Undo').waitFor();
+  await expect(page.getByText('(U)', { exact: true })).toBeHidden();
+});
+
 test.describe("an action bar's menu", () => {
   const more = (page: Page) => button(page, 'More');
   const menu = (page: Page) => page.getByRole('menu');

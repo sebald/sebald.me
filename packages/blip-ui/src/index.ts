@@ -169,6 +169,8 @@ export {
   type NotificationProps,
   NotificationProvider,
   type NotificationProviderProps,
+  type NotifyOptions,
+  useNotificationShown,
   useNotify,
 } from './components/notification/notification';
 export { Readout, type ReadoutProps } from './components/readout/readout';
@@ -189,7 +191,12 @@ export { Screen, type ScreenProps } from './components/screen/screen';
 export { Stage, type StageProps, TALL_BAR } from './components/stage/stage';
 export { useScale } from './components/stage/use-scale';
 export { Confirm, type ConfirmProps } from './components/confirm/confirm';
-export { Dialog, type DialogProps } from './components/dialog/dialog';
+export {
+  Dialog,
+  type DialogProps,
+  TabsDialog,
+  type TabsDialogProps,
+} from './components/dialog/dialog';
 export {
   Actions,
   Content,
@@ -305,5 +312,10 @@ export {
   Window,
   type WindowProps,
 } from './components/window/window';
+export {
+  openWindow,
+  type OpenWindowOptions,
+  type WindowOpening,
+} from './components/window/open-window';
 
 export { cn, cva, type VariantProps } from './utils/styles';

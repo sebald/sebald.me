@@ -172,10 +172,17 @@ export const actionBar = {
     variants: { layout: { bar: '', row: 'text-(--bui-text)' } },
     defaultVariants: { layout: 'row' },
   }),
-  // Quieter than its label, and still read: 4.5:1 or more
+  // Quieter than its label, and still read: 4.5:1 or more. Hidden to make
+  // room for a main step; with none, only where four tools and their keys
+  // would wrap (measured in Postmortem's board, its text at its smallest)
   key: cva({
     base: 'text-(--bui-muted)',
-    variants: { framed: { true: '@max-[864px]:hidden', false: '' } },
+    variants: {
+      framed: {
+        true: '@max-[342px]:hidden [[data-slot=action-bar]:has(>[data-slot=action-bar-primary])_&]:@max-[864px]:hidden',
+        false: '',
+      },
+    },
     defaultVariants: { framed: false },
   }),
   lamp: cva({

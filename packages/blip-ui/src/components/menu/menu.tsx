@@ -6,6 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
   type RefObject,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -17,6 +18,24 @@ import { useSwallowedPress } from '../dialog/use-swallowed-press';
 import { menu } from './menu.styles';
 
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
+
+/**
+ * A key of the game's opens the menu with the focus nowhere. Its button takes
+ * it then, before the menu does: a dialog a row opens gives the focus back to
+ * what had it before the menu, as the row is gone by then. A sibling before
+ * the menu, as effects run in that order.
+ */
+const FocusFrom = ({
+  button,
+}: {
+  button: RefObject<HTMLButtonElement | null>;
+}) => {
+  useLayoutEffect(() => {
+    if (document.activeElement === document.body)
+      button.current?.focus({ preventScroll: true });
+  }, [button]);
+  return null;
+};
 
 interface MenuProps {
   /** The button that opens it; it names the menu */
@@ -50,6 +69,12 @@ export const Menu = ({
   // Not Base UI's own `modal`: its backdrop is fixed, and a stage that is
   // moved by a `translate` would hold it, leaving the page round it open
   useSwallowedPress(shown);
+  // As in `Dialog`: the Esc a game opened it with is still on its way when
+  // Base UI starts to listen, and is not one that closes it
+  const openedAt = useRef(0);
+  useLayoutEffect(() => {
+    if (shown) openedAt.current = performance.now();
+  }, [shown]);
   const clear = () => {
     const from = button.current;
     const bar = from?.closest(clearOf);
@@ -65,7 +90,16 @@ export const Menu = ({
     <BaseMenu.Root
       open={shown}
       modal={false}
-      onOpenChange={(next, { reason }) => {
+      onOpenChange={(next, details) => {
+        const { reason } = details;
+        if (
+          !next &&
+          reason === 'escape-key' &&
+          details.event.timeStamp <= openedAt.current
+        ) {
+          details.cancel();
+          return;
+        }
         if (!next && (reason === 'escape-key' || reason === 'outside-press'))
           play('back');
         setInner(next);
@@ -73,6 +107,7 @@ export const Menu = ({
       }}
     >
       <BaseMenu.Trigger ref={button} render={trigger} />
+      {shown && <FocusFrom button={button} />}
       {stage !== null && (
         <BaseMenu.Portal container={stage}>
           <BaseMenu.Backdrop className={menu.scrim()} />

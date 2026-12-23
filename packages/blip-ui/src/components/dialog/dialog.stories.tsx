@@ -11,6 +11,7 @@ import { Stage as GameStage } from '../stage/stage';
 import { Text } from '../text/text';
 import { Legend } from '../window/window';
 import { Dialog, type DialogProps } from './dialog';
+import { OfficeGuide } from './examples/office-guide';
 import { Options } from './examples/options';
 
 const Stage = ({ children }: { children: ReactNode }) => {
@@ -106,6 +107,18 @@ export const Overview: Story = {
       </Stage>
     </>
   ),
+};
+
+export const WithTabs: Story = {
+  parameters: { controls: { disable: true } },
+  decorators: [
+    Story => (
+      <Stage>
+        <Story />
+      </Stage>
+    ),
+  ],
+  render: () => <OfficeGuide defaultOpen />,
 };
 
 const Presses = ({ role }: Pick<DialogProps, 'role'>) => {

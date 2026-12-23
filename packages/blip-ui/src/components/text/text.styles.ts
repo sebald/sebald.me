@@ -1,3 +1,4 @@
+import { LARGE } from '../../foundations/text-size';
 import { type ClassValue, cva } from '../../utils/styles';
 import type { TextProps } from './text';
 
@@ -20,6 +21,7 @@ export const text = {
       size: {
         default: '',
         small: 'text-[0.85em]',
+        large: LARGE,
       } satisfies Record<NonNullable<TextProps['size']>, ClassValue>,
     },
     defaultVariants: { variant: 'hint', size: 'default' },

@@ -59,6 +59,53 @@ actions.
 
 <Canvas of={DialogStories.Overview} />
 
+## With tabs
+
+`Tabs` are a window already, so a dialog with pages is a `TabsDialog`: all a
+`Dialog` does, without a window of its own round the tabs'. It takes one
+`Tabs`, which is as wide as the dialog. No title is seen round the tabs, so
+`aria-label` names it; a `Title` in a page is that page's heading.
+
+```tsx
+<TabsDialog
+  aria-label="Office guide"
+  size="large"
+  open={open}
+  onOpenChange={setOpen}
+>
+  <Tabs defaultValue="rules" keys="arrows">
+    <TabList aria-label="Pages" activateOnFocus>
+      <Tab value="rules">Rules</Tab>
+      <Tab value="furniture">Furniture</Tab>
+    </TabList>
+    <TabPanel value="rules">
+      <Content>…</Content>
+      <Actions>…</Actions>
+      <Legend keys={[['Esc', 'back']]} touch="Tap a tab" />
+    </TabPanel>
+    …
+  </Tabs>
+</TabsDialog>
+```
+
+It is never higher than the stage. What a page's `Content` holds beyond
+that scrolls, with a menu's rail beside it; the page's title, `Actions` and
+`Legend` stay in sight. `Actions` after the `Content` stand at the window's
+foot, over the `Legend`, however short the page is: with the same `Actions`
+and `Legend` on every page, Back is in one place as the tabs turn. A plain `Dialog` has no scroll of its own: long
+text belongs in pages, or on a screen.
+
+A tab's name is one line, and the row doesn't scroll: on a phone 390 CSS
+pixels wide three tabs fit with about 19 letters between them ("Rules",
+"Furniture", "Doors"), so keep each to a word.
+
+With `keys="arrows"`, left and right turn the pages while no tab has the
+focus; a click gives a tab the focus, and then the arrows only move along the
+row. `activateOnFocus` on the `TabList` opens each tab they reach, so they
+always turn the page.
+
+<Canvas of={DialogStories.WithTabs} />
+
 ## Usage
 
 The dialog covers the stage, not the part it is placed in, so wherever it
@@ -88,10 +135,16 @@ follow the open state. A `Confirm` is exactly two options, the safe one first.
   only closes it and does nothing there, and the page around the game
   holds still while it is open
 
+- In a `TabsDialog`, a page's `Content` that doesn't fit scrolls by wheel and
+  touch, with up and down (or W and S) by two lines and with Page Up and
+  Page Down, wherever the focus is. In a page with a menu of more than one
+  row, or a form, up and down are theirs and Page Up and Page Down scroll
+
 ## Accessibility
 
 - `role="dialog"` or `alertdialog`, named by its title and described by
   its content
+- A `TabsDialog` is named by its `aria-label`, and has no description
 - The focus moves into it and stays there, and goes back where it was
   when it closes. Focus lands on the window; a `Picker` inside it shows the
   cursor on its row (`foundations/focus.mdx`). The window itself shows no
