@@ -1118,7 +1118,8 @@ const Play = ({
       case 'openedSeverity':
         return selected === null ? [] : [pointAt.cast(selected)];
       case 'pickedBeside':
-        return beside === null ? [] : [pointAt.clue(beside)];
+        // On a phone it would stand on the other statements or the faces: the lit one says enough
+        return tall || beside === null ? [] : [pointAt.clue(beside)];
       case 'placedSomeone':
         if (toldClue < 0) return [];
         // On a phone theirs may be out of sight by now: the boxes are in one column
