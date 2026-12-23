@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type CSSProperties,
   type PropsWithChildren,
   type ReactNode,
   createContext,
@@ -11,20 +12,58 @@ import {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 import { CORNERS, rounded } from '../../foundations/corners';
+import { FLOOR, UNIT, px } from '../../foundations/pixel';
 import { useAnyKey } from '../../hooks/use-any-key';
 import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels } from '../../providers/pixels';
 import { WINDOW_FILL } from '../window/window';
+import {
+  type Box,
+  type LabelPlace,
+  POINTER,
+  overlaps,
+  placeLabel,
+} from './notification.place';
 import { notification } from './notification.styles';
 
-type Notify = (message: string | readonly string[]) => void;
+export type NotifyOptions =
+  | { variant?: 'default' }
+  | {
+      /** Why the press just made did nothing: its own look and sound */
+      variant: 'refusal';
+      /**
+       * What was pressed: the message is a label that points at it. Without
+       * it the message comes out of the stage's edge, as news does
+       */
+      at?: Element | null;
+      /**
+       * What the label must not cover: who or what is the reason, as drawn
+       * (a figure, not its cell)
+       */
+      avoid?: Element | null | readonly (Element | null)[];
+    };
+
+type Notify = (
+  message: string | readonly string[],
+  options?: NotifyOptions,
+) => void;
+
+/** A label's stage, what it points at and what it stays clear of */
+interface Target {
+  stage: HTMLElement;
+  at: Element;
+  avoid: readonly Element[];
+}
 
 interface Message {
   id: number;
   text: string;
+  variant: 'default' | 'refusal';
+  target: Target | null;
 }
 
 interface Value {
@@ -36,11 +75,29 @@ const NotificationContext = createContext<Value | null>(null);
 
 const NOTHING: Notify = () => {};
 
+const soundOf = ({ variant }: Pick<Message, 'variant'>) =>
+  variant === 'refusal' ? 'refuse' : 'notify';
+
+const targetOf = (options: NotifyOptions): Target | null => {
+  if (options.variant !== 'refusal' || !options.at) return null;
+  const { at, avoid = [] } = options;
+  const stage = at.closest<HTMLElement>('[data-stage]');
+  return (
+    stage && {
+      stage,
+      at,
+      avoid: [avoid].flat().filter(other => other !== null) as Element[],
+    }
+  );
+};
+
 /**
  * Say what just happened, on the screen and to a screen reader:
  * `notify('Bought a Rope')`. Several pieces of news at once are a list,
  * one short sentence each, shown in turn: `notify(news)`, never
- * `notify(news.join(' '))`. Call it from a handler or an effect, never
+ * `notify(news.join(' '))`. Why a press on a board did nothing is a
+ * refusal: `notify('Nobody sits on a desk.', { variant: 'refusal', at: cell })`
+ * points at what was pressed. Call it from a handler or an effect, never
  * while rendering. It does nothing outside a `NotificationProvider`.
  */
 export const useNotify = (): Notify =>
@@ -66,16 +123,25 @@ export const NotificationProvider = ({
   // is the new one: the clear that follows it in the same task leaves it
   const fresh = useRef(false);
   const notify = useCallback<Notify>(
-    text => {
+    (text, options = {}) => {
       const texts = typeof text === 'string' ? [text] : [...text];
       if (texts.length === 0) return;
       fresh.current = true;
       setTimeout(() => (fresh.current = false));
-      setQueue(texts.map(words => ({ id: ++lastId.current, text: words })));
+      const { variant = 'default' } = options;
+      const target = targetOf(options);
+      setQueue(
+        texts.map(words => ({
+          id: ++lastId.current,
+          text: words,
+          variant,
+          target,
+        })),
+      );
       // Said once, politely, by the stage's live region, each when it
       // shows; the message itself is not live
       announce(texts[0]!);
-      play('notify');
+      play(soundOf({ variant }));
     },
     [announce, play],
   );
@@ -85,7 +151,7 @@ export const NotificationProvider = ({
     const next = queue[1];
     if (next) {
       announce(next.text);
-      play('notify');
+      play(soundOf(next));
     }
     setQueue(queue.slice(1));
   }, message !== null);
@@ -98,57 +164,212 @@ export interface NotificationProps {
 }
 
 /**
- * The drawer's rings, from the outside in, one stage pixel each: a
- * window's, with the kit's quiet blue (the hints', the empty state's) for
- * the pale frame, so it reads as the game's news, not a window to enter
+ * The rings by variant, from the outside in, one stage pixel each. News has
+ * a window's, with the kit's quiet blue (the hints', the empty state's) for
+ * the pale frame, so it reads as the game's news, not a window to enter. A
+ * refusal is paper with a red rim: seen on any ground, and square where a
+ * `SpeechBubble`'s paper is round, so nobody seems to say it. Its rim is
+ * never finer than `--bui-min-px`: on a phone a stage pixel of red on a
+ * pale floor is too thin to see
  */
-const RINGS = [
-  'var(--bui-ink)',
-  'var(--bui-neutral)',
-  'var(--bui-frame-inner)',
-];
-
-const px = (n: number) => `calc(var(--px) * ${n})`;
+const RINGS = {
+  default: ['var(--bui-ink)', 'var(--bui-neutral)', 'var(--bui-frame-inner)'],
+  refusal: ['var(--bui-danger-rim)', 'var(--bui-danger)'],
+} as const;
 
 /**
  * Each side's width in stage pixels, top first: none on the edge the
  * drawer comes out of, so its frame runs off the stage there
  */
-const sides = (n: number, top: boolean) =>
-  top ? `0 ${px(n)} ${px(n)} ${px(n)}` : `${px(n)} ${px(n)} 0 ${px(n)}`;
+const sides = (n: number, top: boolean, unit: string) => {
+  const side = px(n, unit);
+  return top ? `0 ${side} ${side}` : `${side} ${side} 0`;
+};
 
-const Drawer = ({ top, children }: { top: boolean; children: ReactNode }) => (
-  <span className={notification.drawer()}>
-    {RINGS.map((colour, i) => (
+const Drawer = ({
+  top,
+  variant,
+  children,
+}: {
+  top: boolean;
+  variant: keyof typeof RINGS;
+  children: ReactNode;
+}) => {
+  const unit = variant === 'refusal' ? FLOOR : UNIT;
+  return (
+    <span className={notification.drawer()}>
+      {RINGS[variant].map((colour, i) => (
+        <span
+          key={colour}
+          aria-hidden
+          className={notification.ring({ top })}
+          style={{
+            inset: sides(i, top, unit),
+            backgroundColor: colour,
+            clipPath: rounded(CORNERS[i]!, unit, 'top'),
+          }}
+        />
+      ))}
       <span
-        key={colour}
-        aria-hidden
-        className={notification.ring({ top })}
+        className={notification.body({ variant })}
         style={{
-          inset: sides(i, top),
-          backgroundColor: colour,
-          clipPath: rounded(CORNERS[i]!, '--px', 'top'),
+          margin: sides(RINGS[variant].length, top, unit),
+          ...(variant === 'default' && WINDOW_FILL),
         }}
-      />
-    ))}
-    <span
-      className={notification.body()}
-      style={{ margin: sides(RINGS.length, top), ...WINDOW_FILL }}
-    >
-      {children}
+      >
+        {children}
+      </span>
     </span>
-  </span>
-);
+  );
+};
 
-interface Box {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
+/** A triangle in whole pixels, one row a step, its tip up */
+const STAIRS = `polygon(${[
+  ...Array.from({ length: POINTER }, (_, row) => [
+    [POINTER - 1 - row, row],
+    [POINTER - 1 - row, row + 1],
+  ])
+    .flat()
+    .reverse(),
+  ...Array.from({ length: POINTER }, (_, row) => [
+    [POINTER + row, row],
+    [POINTER + row, row + 1],
+  ]).flat(),
+]
+  .map(([x, y]) => `${px(x!, FLOOR)} ${px(y!, FLOOR)}`)
+  .join(', ')})`;
 
-const overlaps = (a: Box, b: Box) =>
-  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+const LABEL = [...RINGS.refusal, 'var(--bui-paper)'];
+
+/**
+ * A refusal at what was pressed: a label whose pointer touches it, on the
+ * stage itself, so no part it is in clips it. Laid out unseen first, then
+ * placed before it is painted
+ */
+const Label = ({
+  text,
+  target: { stage, at, avoid },
+  onGone,
+}: {
+  text: string;
+  target: Target;
+  /** What it points at has left the page */
+  onGone: () => void;
+}) => {
+  const { scrolls } = usePixels();
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [place, setPlace] = useState<LabelPlace | null>(null);
+  useLayoutEffect(() => {
+    const lay = () => {
+      const label = ref.current;
+      // `--bui-px` is a `max()`, which reads back as written: measured instead
+      const unit =
+        (label
+          ?.querySelector('[data-slot=notification-pointer]')
+          ?.getBoundingClientRect().height ?? 0) / POINTER;
+      if (!label || !unit) return;
+      if (!at.isConnected) {
+        onGone();
+        return;
+      }
+      const whole = stage.getBoundingClientRect();
+      const boxOf = (box: Box): Box => ({
+        left: (box.left - whole.left) / unit,
+        top: (box.top - whole.top) / unit,
+        right: (box.right - whole.left) / unit,
+        bottom: (box.bottom - whole.top) / unit,
+      });
+      const next = placeLabel({
+        at: boxOf(at.getBoundingClientRect()),
+        avoid: avoid.map(other => boxOf(other.getBoundingClientRect())),
+        // Its size without the arrival's rise
+        size: {
+          width: label.offsetWidth / unit,
+          height: label.offsetHeight / unit,
+        },
+        within: boxOf(
+          scrolls
+            ? {
+                left: whole.left,
+                top: Math.max(whole.top, 0),
+                right: whole.right,
+                bottom: Math.min(whole.bottom, window.innerHeight),
+              }
+            : whole,
+        ),
+      });
+      setPlace(before =>
+        before &&
+        before.side === next.side &&
+        before.left === next.left &&
+        before.top === next.top &&
+        before.pointer === next.pointer
+          ? before
+          : next,
+      );
+    };
+    lay();
+    const sized = new ResizeObserver(lay);
+    sized.observe(stage);
+    document.addEventListener('scroll', lay, { capture: true, passive: true });
+    return () => {
+      sized.disconnect();
+      document.removeEventListener('scroll', lay, { capture: true });
+    };
+  }, [stage, at, avoid, scrolls, onGone]);
+  const above = place?.side !== 'below';
+  return (
+    <p
+      ref={ref}
+      data-slot="notification-message"
+      data-variant="refusal"
+      data-side={place?.side}
+      className={notification.label({ above })}
+      style={
+        place
+          ? { left: px(place.left, FLOOR), top: px(place.top, FLOOR) }
+          : { visibility: 'hidden' }
+      }
+    >
+      {LABEL.map((colour, i) => (
+        <span
+          key={colour}
+          aria-hidden
+          className="absolute"
+          style={{
+            inset: px(i, FLOOR),
+            backgroundColor: colour,
+            clipPath: CORNERS[i + 1] && rounded(CORNERS[i + 1]!, FLOOR),
+          }}
+        />
+      ))}
+      {LABEL.map((colour, i) => (
+        <span
+          key={colour}
+          aria-hidden
+          data-slot="notification-pointer"
+          className={notification.pointer({ above })}
+          style={
+            {
+              left: px((place?.pointer ?? 0) - POINTER, FLOOR),
+              [above ? 'bottom' : 'top']: px(i - POINTER, FLOOR),
+              width: px(POINTER * 2 - 1, FLOOR),
+              height: px(POINTER, FLOOR),
+              backgroundColor: colour,
+              clipPath: STAIRS,
+            } as CSSProperties
+          }
+        />
+      ))}
+      <span
+        className={notification.words()}
+        style={{ margin: px(RINGS.refusal.length, FLOOR) }}
+      >
+        {text}
+      </span>
+    </p>
+  );
+};
 
 /**
  * The toast: a drawer out of the stage's bottom edge, centred, standing on
@@ -157,10 +378,14 @@ const overlaps = (a: Box, b: Box) =>
  * lie over a window for the moment it shows, but never over the cursor:
  * when the bottom would cover the cursor's row, it comes out of the top
  * edge instead, between the corner controls. Not live: `notify` says it,
- * once.
+ * once. A refusal with something to point `at` is a label there instead.
  */
 export const Notification = ({ className }: NotificationProps) => {
   const message = useContext(NotificationContext)?.message;
+  const [gone, setGone] = useState<number | null>(null);
+  const id = message?.id;
+  const onGone = useCallback(() => setGone(id ?? null), [id]);
+  const target = message && message.id !== gone ? message.target : null;
   const { scrolls } = usePixels();
   const ref = useRef<HTMLDivElement>(null);
   // Where the message goes, when not simply on the bottom edge: the top
@@ -181,7 +406,7 @@ export const Notification = ({ className }: NotificationProps) => {
   useLayoutEffect(() => {
     const root = ref.current;
     const stage = root?.closest('[data-stage]');
-    if (!message || !root || !stage) return;
+    if (!message || target || !root || !stage) return;
     const lay = (lifted: number) => {
       const drawer = root.firstElementChild;
       if (!drawer || root.dataset.top === 'true') return;
@@ -290,7 +515,7 @@ export const Notification = ({ className }: NotificationProps) => {
     };
     // `lift` is read at the start only; later lays read it from the DOM
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [message, scrolls]);
+  }, [message, target, scrolls]);
   return (
     <div
       ref={ref}
@@ -306,13 +531,26 @@ export const Notification = ({ className }: NotificationProps) => {
             : undefined
       }
     >
-      {message && (
+      {message &&
+        target &&
+        createPortal(
+          <Label
+            key={message.id}
+            text={message.text}
+            target={target}
+            onGone={onGone}
+          />,
+          target.stage,
+        )}
+      {message && !target && (
         <p
           key={message.id}
           data-slot="notification-message"
           className={notification.message({ top })}
         >
-          <Drawer top={top}>{message.text}</Drawer>
+          <Drawer top={top} variant={message.variant}>
+            {message.text}
+          </Drawer>
         </p>
       )}
     </div>

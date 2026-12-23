@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Stage, onAStage } from '../../../.storybook/stage';
 import { Content, Title } from '../parts/parts';
@@ -8,6 +8,7 @@ import { Screen } from '../screen/screen';
 import { Window } from '../window/window';
 import { BoughtARope as BoughtARopeExample } from './examples/bought-a-rope';
 import { NewsInTurn as NewsInTurnExample } from './examples/news-in-turn';
+import { RefusedSeat as RefusedSeatExample } from './examples/refused-seat';
 import { Notification, NotificationProvider, useNotify } from './notification';
 
 const Pack = () => (
@@ -24,6 +25,31 @@ const Pack = () => (
 const Says = ({ words }: { words: string }) => {
   const notify = useNotify();
   useEffect(() => notify(words), [notify, words]);
+  return null;
+};
+
+/** A square pressed at one spot of the stage, and why it was refused */
+const Pressed = ({ spot, words }: { spot: string; words: string }) => {
+  const notify = useNotify();
+  const at = useRef<HTMLSpanElement>(null);
+  useEffect(
+    () => notify(words, { variant: 'refusal', at: at.current }),
+    [notify, words],
+  );
+  return (
+    <span
+      ref={at}
+      className={`absolute size-[calc(var(--px)*32)] bg-(--bui-surface-light) ${spot}`}
+    />
+  );
+};
+
+const RefusedAtTheEdge = () => {
+  const notify = useNotify();
+  useEffect(
+    () => notify('Pick someone from the cast first.', { variant: 'refusal' }),
+    [notify],
+  );
   return null;
 };
 
@@ -82,4 +108,44 @@ export const NewsInTurn: Story = {
   parameters: { controls: { disable: true } },
   decorators: onAStage,
   render: () => <NewsInTurnExample />,
+};
+
+export const Refusal: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="flex flex-wrap gap-section">
+      {[
+        { spot: 'top-1/2 left-1/2', words: 'Nobody sits on a desk.' },
+        { spot: 'top-0 left-0', words: 'Jo is already in this row.' },
+        {
+          spot: 'right-0 bottom-(--bui-bar)',
+          words: 'Jo is here. Pick a face to move someone.',
+        },
+      ].map(({ spot, words }) => (
+        <Stage key={spot}>
+          <NotificationProvider>
+            <Pressed spot={spot} words={words} />
+            <Notification />
+          </NotificationProvider>
+        </Stage>
+      ))}
+      <Stage>
+        <NotificationProvider>
+          <Screen>
+            <Pack />
+          </Screen>
+          <RefusedAtTheEdge />
+          <Notification />
+        </NotificationProvider>
+      </Stage>
+    </div>
+  ),
+};
+
+export const RefusedSeat: Story = {
+  name: 'Refused seat',
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true } },
+  decorators: onAStage,
+  render: () => <RefusedSeatExample />,
 };
