@@ -110,6 +110,13 @@
       figure {
         margin: 0;
       }
+      .measured {
+        font-size: 13px;
+      }
+      summary {
+        cursor: pointer;
+        margin-bottom: 8px;
+      }
       figcaption {
         font-size: 13px;
         color: #b9bfcd;
@@ -170,7 +177,8 @@
     </main>
     <script>
       /* review data */
-      const ZOOM = 5;
+      const WHOLE = 5;
+      const CLOSE = 8;
       const RULES = {
         washed: 'Too many in-between colours, as if it had been blurred.',
         smudged:
@@ -187,6 +195,24 @@
         'air-pose': 'A drawing made for the air is shown on the floor.',
         'height-jump': 'The body leaps up or down between two pictures.',
         unbalanced: 'Someone stands with the body far beside the only foot.',
+      };
+      /** What to look for in one finding, in words for someone who did not write the rules */
+      const LOOK = {
+        washed: 'Do the lines look blurred next to the other drawing?',
+        smudged:
+          'Do the marked places look muddy? Dark clothes with soft folds are fine.',
+        outline:
+          'The marked edge is lighter than on most figures. Does the figure still stand out from the background?',
+        rim: 'Look at the outermost line of the hair. Does it have another colour than in the picture to compare?',
+        transparent: 'Does the background shine through the marked pixels?',
+        holes:
+          'The background shows through the marked pixels. Is that a real gap, as between arm and body, or a missing piece?',
+        blocky: 'Are the pixels here larger than in the other drawing?',
+        face: 'Is something missing or painted over in the middle of the face?',
+        floating: 'Is there air between the person and the floor or seat?',
+        'air-pose': 'Does the person look as if jumping while on the floor?',
+        'height-jump': 'Does the body leap between two of these pictures?',
+        unbalanced: 'Would the person fall over, standing like this?',
       };
       const $ = id => document.getElementById(id);
       const make = (tag, properties = {}, ...children) => {
@@ -235,7 +261,15 @@
       };
 
       const redraws = [];
-      const paint = (canvas, who, drawing, pixels = [], at) => {
+      const paint = (
+        canvas,
+        who,
+        drawing,
+        pixels = [],
+        at,
+        ZOOM = WHOLE,
+        marked = $('marks').checked,
+      ) => {
         const { x, y, width, height } = at ?? { x: 0, y: 0, ...drawing };
         canvas.width = width * ZOOM;
         canvas.height = height * ZOOM;
@@ -248,7 +282,7 @@
           drawing.width * ZOOM,
           drawing.height * ZOOM,
         );
-        if (!$('marks').checked) return;
+        if (!marked) return;
         context.fillStyle = '#ff00ff';
         // A smaller square, so the pixel's own colour stays visible
         for (const i of pixels)
@@ -306,6 +340,49 @@
           : [figure];
       };
 
+      /** The place to look at: as it is, with the pixels marked, and the same place on a drawing without the fault */
+      const closeUps = ({ who, drawings: [key], pixels, spots, normal }) => {
+        const shown = drawingOf(who, key);
+        const panel = (caption, person, drawing, spot, marked) => {
+          const canvas = make('canvas', { role: 'img', ariaLabel: caption });
+          paint(
+            canvas,
+            person,
+            drawing,
+            marked ? pixels : [],
+            { ...DATA.closeUp, x: -spot.x, y: -spot.y },
+            CLOSE,
+            marked,
+          );
+          return make(
+            'figure',
+            {},
+            canvas,
+            make('figcaption', { textContent: caption }),
+          );
+        };
+        return spots.map(spot => {
+          const panels = [
+            panel(`${who} ${key}, close up`, who, shown, spot, false),
+          ];
+          if (pixels.length > 0)
+            panels.push(panel('where to look', who, shown, spot, true));
+          if (normal) {
+            const other = drawingOf(normal.who, normal.key);
+            panels.push(
+              panel(
+                `to compare: ${normal.who} ${normal.key}`,
+                normal.who,
+                other,
+                normal.spot,
+                false,
+              ),
+            );
+          }
+          return make('div', { className: 'pictures' }, ...panels);
+        });
+      };
+
       const played = ({ frames, where }) => [
         ...frames.map((source, i) =>
           make(
@@ -358,12 +435,22 @@
         show(now.decision);
         element.append(
           make('h3', { textContent: `${who} ${drawings.join(' to ')}` }),
-          make('p', { textContent: text }),
-          make(
-            'div',
-            { className: 'pictures' },
-            ...(frames ? played(finding) : flipper(finding)),
-          ),
+          make('p', { textContent: LOOK[finding.rule] ?? '' }),
+          ...(frames
+            ? [make('div', { className: 'pictures' }, ...played(finding))]
+            : [
+                ...closeUps(finding),
+                make(
+                  'details',
+                  { open: finding.rule === 'rim' },
+                  make('summary', { textContent: 'The whole drawing' }),
+                  make('div', { className: 'pictures' }, ...flipper(finding)),
+                ),
+              ]),
+          make('p', {
+            className: 'measured',
+            textContent: `Measured: ${text}`,
+          }),
           make('fieldset', { ariaLabel: `Decide on ${id}` }, ...choices),
           reason,
         );

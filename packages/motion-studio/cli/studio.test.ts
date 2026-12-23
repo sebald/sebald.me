@@ -6,7 +6,7 @@ import { unusedExceptions, withReasons } from './check';
 import { checkDrawings } from './drawings';
 import { DRAWING_FAULTS, MOTION_FAULTS, seeded } from './faults';
 import { checkMotion, unmarkedSeats } from './motion';
-import { pixelsOf, shotOf } from './review';
+import { normalFor, pixelsOf, shotOf, spotsOf } from './review';
 import { parseShot } from './strip';
 import type { Move } from './trace';
 
@@ -228,6 +228,39 @@ test('points at the pixels a finding is about', () => {
   const finding = { who: 'ben', key: 'k1', rule: 'holes' };
   assert.deepEqual(pixelsOf(torn, finding), [hole]);
   assert.deepEqual(pixelsOf(set, finding), []);
+});
+
+test('shows every gap up close, however far apart', () => {
+  const drawing = person('ben', 'k1', SHIRTS[1]);
+  const gaps = [
+    [20, 15],
+    [45, 65],
+  ];
+  for (const [x, y] of gaps) drawing.pixels[(y * 60 + x) * 4 + 3] = 0;
+  const torn: ArtSet = {
+    ...set,
+    cast: { ...set.cast, ben: { ...set.cast.ben, k1: drawing } },
+  };
+  const spots = spotsOf(torn, { who: 'ben', key: 'k1', rule: 'holes' });
+  assert.equal(spots.length, 2);
+  for (const [x, y] of gaps)
+    assert.ok(
+      spots.some(
+        spot =>
+          x >= spot.x && x < spot.x + 40 && y >= spot.y && y < spot.y + 36,
+      ),
+    );
+});
+
+test('compares with a drawing that does not have the fault', () => {
+  const rim = { who: 'ben', key: 'k2', rule: 'rim' };
+  const { who, key } = normalFor(set, rim, [rim])!;
+  assert.deepEqual([who, key], ['ben', 'k1']);
+  const outline = { who: 'ann', key: 'k1', rule: 'outline' };
+  assert.equal(
+    normalFor(set, outline, [outline, { ...outline, who: 'ben' }])?.who,
+    'cat',
+  );
 });
 
 test('finds the pictures around a moment', () => {

@@ -30,5 +30,28 @@
     "pm-piet": [24, 19]
   },
   "seated": [],
-  "exceptions": {}
+  "exceptions": {
+    "agile-coach idle outline": "outlined in a darker shade of the colour beside it, not in black",
+    "agile-coach talk outline": "outlined in a darker shade of the colour beside it, not in black",
+    "boss talk outline": "outlined in a darker shade of the colour beside it, not in black",
+    "pm-piet idle outline": "outlined in a darker shade of the colour beside it, not in black",
+    "pm-piet talk outline": "outlined in a darker shade of the colour beside it, not in black",
+    "pm-piet win outline": "outlined in a darker shade of the colour beside it, not in black",
+    "boss talk smudged": "dark clothes, their folds are close in colour",
+    "boss win smudged": "dark clothes, their folds are close in colour",
+    "designer-theo idle smudged": "dark clothes, their folds are close in colour",
+    "it idle smudged": "dark clothes, their folds are close in colour",
+    "it talk smudged": "dark clothes, their folds are close in colour",
+    "it win smudged": "dark clothes, their folds are close in colour",
+    "agile-coach idle holes": "the gap between elbow and waist",
+    "dev-sam idle holes": "the space between the headphones and the head",
+    "dev-sam talk holes": "the space between the headphones and the head",
+    "dev-sam win holes": "the space between the headphones and the head",
+    "designer-theo talk holes": "the gap beside the thumb",
+    "intern talk holes": "the gap between sleeve and body",
+    "intern win holes": "the gap beside a tuft of hair",
+    "it talk holes": "the gaps beside the thumb and between arm and body",
+    "leni talk holes": "the gap between belly and leg",
+    "pm-jo win holes": "the gap between chin, shoulder and calendar"
+  }
 }
