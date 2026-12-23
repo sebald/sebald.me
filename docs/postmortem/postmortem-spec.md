@@ -558,6 +558,8 @@ The title opens on a splash: the large logo and the call to play on the case wal
 
 On the wide stage the incidents, the briefing and the result take the whole window too, like the board: no box around them. Their windows stay as wide as they read well, stand near the middle, and the title keeps its place while the tabs change the list. The queue shows every incident at once where the window is high enough. The reveal scene grows with the window. In a window larger than 1920 by 1080 every screen grows with it, in whole device pixels: windows and words keep about the share of the window they have there.
 
+Every screen has the same size, from the first paint on: the loading screen fills the window before the game's code has arrived. With a mouse, scrolling near the game snaps the page so that the stage fills the window. It also rests at its own top and bottom, so the site's header and footer stay in reach. No snapping on touch devices, where it kept a swipe from reaching the header, nor where the stage may be higher than the window.
+
 A first visit goes Title, then straight into INC-000 Day One; later visits go Title, Incidents, Briefing, Board, Postmortem result, and back to Incidents.
 
 | Screen            | What it shows                                                                                                             | Blip UI parts                                           |
