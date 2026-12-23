@@ -9,6 +9,7 @@
 
 @import './theme.css';
 @import './prose.css';
+@import './symbols.css';
 
 ::selection {
   background-color: oklch(0.74 0.1 65 / 0.5);

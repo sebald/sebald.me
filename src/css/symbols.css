@@ -1,0 +1,12 @@
+/* Google serves Fira Code without ← and →: they come from Arial, at the size
+   Next.js computes for it as Fira Code's stand-in. A monospaced fallback draws
+   them short */
+@font-face {
+  font-family: 'Symbols';
+  src: local('Arial');
+  ascent-override: 73.56%;
+  descent-override: 23.92%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+  unicode-range: U+2190-2BFF;
+}
