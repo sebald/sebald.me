@@ -79,7 +79,11 @@ describe('the kit’s styles', () => {
   });
 
   it('count stage pixels in whole pixels, with no CSS pixels added', () => {
-    const off = classes.filter(c => fractionalPixels(c.token) && !allowed(c));
+    const off = classes.filter(
+      c =>
+        fractionalPixels(c.token) &&
+        !allowed({ file: c.file, utility: c.token }),
+    );
     assert.deepEqual(
       off.map(c => `${c.file}: ${c.token}`),
       [],
