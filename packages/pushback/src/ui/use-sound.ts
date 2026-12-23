@@ -17,7 +17,7 @@ import {
   subscribe,
 } from './audio/engine';
 
-const FEEDBACK: Record<Exclude<FeedbackEvent, 'type'>, Effect> = {
+const FEEDBACK: Partial<Record<Exclude<FeedbackEvent, 'type'>, Effect>> = {
   move: 'cursor',
   confirm: 'confirm',
   back: 'cancel',
@@ -27,7 +27,8 @@ const FEEDBACK: Record<Exclude<FeedbackEvent, 'type'>, Effect> = {
 };
 
 export const feedback: Feedback = event => {
-  if (event !== 'type') effect(FEEDBACK[event]);
+  const name = event === 'type' ? undefined : FEEDBACK[event];
+  if (name) effect(name);
 };
 
 export const voiced =
