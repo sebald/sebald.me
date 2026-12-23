@@ -1,14 +1,14 @@
 'use client';
 
-import { lazy, Suspense, useEffect, useState } from 'react';
+import type { ComponentType } from 'react';
+import { useEffect, useState } from 'react';
 
-import type { ToastManager } from './toast-region';
-
-const ToastRegion = lazy(() => import('./toast-region'));
+import type { ToastManager, ToastRegionProps } from './toast-region';
 
 type ToastOptions = Parameters<ToastManager['add']>[0];
 
 let manager: ToastManager | undefined;
+let loadRegion = () => {};
 const waiting: ToastOptions[] = [];
 
 const handleReady = (ready: ToastManager) => {
@@ -18,33 +18,48 @@ const handleReady = (ready: ToastManager) => {
 
 export const toast = {
   add: (options: ToastOptions) => {
-    if (manager) manager.add(options);
-    else waiting.push(options);
+    if (manager) {
+      manager.add(options);
+      return;
+    }
+    waiting.push(options);
+    loadRegion();
   },
 };
 
-// Every toast answers a press or a key, so the first one of either loads the
-// region: no page waits for it, and it is in the document before a toast
-// lands in it, which a live region needs to be announced
+// Nearly every toast answers a press or a key, so the first one of either
+// loads the region: no page waits for it, and it is in the document before a
+// toast lands in it, which a live region needs to be announced
 const WAKE_EVENTS = ['pointerdown', 'keydown'] as const;
 
 export const Toaster = () => {
-  const [awake, setAwake] = useState(false);
+  const [Region, setRegion] = useState<ComponentType<ToastRegionProps>>();
 
   useEffect(() => {
-    const wake = () => setAwake(true);
-    const options = { once: true, capture: true, passive: true };
-    for (const event of WAKE_EVENTS)
-      window.addEventListener(event, wake, options);
-    return () => {
+    // Not `lazy`: a chunk that fails to load (offline, or gone after a
+    // deploy) would throw and take the page with it. The next press retries
+    const wake = () => {
+      import('./toast-region').then(
+        module => {
+          sleep();
+          setRegion(() => module.default);
+        },
+        () => {
+          // Shown by a later retry, they would answer the wrong press
+          waiting.length = 0;
+        },
+      );
+    };
+    const options = { capture: true, passive: true };
+    const sleep = () => {
       for (const event of WAKE_EVENTS)
         window.removeEventListener(event, wake, options);
     };
+    for (const event of WAKE_EVENTS)
+      window.addEventListener(event, wake, options);
+    loadRegion = wake;
+    return sleep;
   }, []);
 
-  return awake ? (
-    <Suspense fallback={null}>
-      <ToastRegion onReady={handleReady} />
-    </Suspense>
-  ) : null;
+  return Region ? <Region onReady={handleReady} /> : null;
 };

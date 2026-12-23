@@ -26,7 +26,7 @@ const styles = {
   }),
 };
 
-interface NarrationSliderProps {
+export interface NarrationSliderProps {
   time: number;
   duration: number;
   /** Seconds a large step (Page Up, Page Down) skips */

@@ -6,7 +6,8 @@ import {
   PlayIcon,
   XIcon,
 } from '@phosphor-icons/react/ssr';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import type { ComponentType } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import type { ProgressMilestone } from '@/lib/analytics';
@@ -19,8 +20,7 @@ import { formatDuration } from '@/lib/string.utils';
 import { cva } from '@/lib/styles.utils';
 import { Button } from '@/ui/button';
 
-// Only shown once someone listens
-const NarrationSlider = lazy(() => import('./narration-slider'));
+import type { NarrationSliderProps } from './narration-slider';
 
 const RATES = [1, 1.25, 1.5, 0.75] as const;
 const SKIP_SECONDS = 15;
@@ -119,12 +119,19 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [Slider, setSlider] = useState<ComponentType<NarrationSliderProps>>();
   const [rate, setRate] = useState<(typeof RATES)[number]>(1);
 
   const play = () => {
     const el = audio.current;
     if (!el) return;
     setOpen(true);
+    // Only shown once someone listens. Not `lazy`: a chunk that fails to load
+    // would take the page with it, here the next press of play retries
+    import('./narration-slider').then(
+      module => setSlider(() => module.default),
+      () => {},
+    );
     el.play().catch(() => setPlaying(false));
     if (note && !sent.current.has('listen')) {
       sent.current.add('listen');
@@ -255,14 +262,16 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
 
             <div className={styles.progress()}>
               <span>{formatDuration(time)}</span>
-              <Suspense fallback={<div className="h-5 flex-1" />}>
-                <NarrationSlider
+              {Slider ? (
+                <Slider
                   time={time}
                   duration={duration}
                   step={SKIP_SECONDS}
                   onSeek={seek}
                 />
-              </Suspense>
+              ) : (
+                <div className="h-5 flex-1" />
+              )}
               <span>{duration ? formatDuration(duration) : '–:––'}</span>
             </div>
 

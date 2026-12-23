@@ -58,6 +58,14 @@ export const getMDXComponents = (
     <Image alt={alt ?? ''} {...(props as Omit<ImageProps, 'alt'>)} />
   ),
 
+  // Focusable, so a table wider than the page scrolls by keyboard too
+  table: props => (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- it scrolls
+    <div className="my-6 overflow-auto" tabIndex={0}>
+      <table {...props} />
+    </div>
+  ),
+
   pre: ({ children, ...props }) => <CodeBlock {...props}>{children}</CodeBlock>,
   CodeBlockTabs,
   CodeBlockTabsList,

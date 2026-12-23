@@ -35,11 +35,7 @@ const PushbackPage = () => (
       <h1 id="pushback-title" className="sr-only">
         {entry.title}
       </h1>
-      {/* The stage measures the window before it has its size: its room is
-          kept until then, so the footer doesn't jump. Upright it fills the
-          small viewport; otherwise 320 x 214 at up to 3x, 24px clear of the
-          window's edges */}
-      <div className="not-has-data-settled:portrait:min-h-svh not-has-data-settled:landscape:pointer-fine:min-h-[min(642px,100svh-48px,(100vw-48px)*214/320)]">
+      <div className="stage-room">
         <TrackedGame />
       </div>
     </section>

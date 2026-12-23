@@ -1,12 +1,12 @@
 'use client';
 
 import { DotsThreeVerticalIcon } from '@phosphor-icons/react/ssr';
-import type { ComponentType, MouseEvent } from 'react';
+import type { ComponentType, KeyboardEvent, MouseEvent } from 'react';
 import { useState } from 'react';
 
 import { Button } from '@/ui/button';
 
-import type { NoteActionsMenuProps } from './note-actions-menu';
+import type { NoteActionsMenuProps, OpenedBy } from './note-actions-menu';
 
 const loadMenu = () => import('./note-actions-menu');
 
@@ -19,21 +19,35 @@ const preload = () => {
  * script of a note, and few readers open it, so it loads when the pointer or
  * the focus reaches the button and takes the button's place on a press.
  */
-export const NoteActions = (props: Omit<NoteActionsMenuProps, 'keyboard'>) => {
-  const [keyboard, setKeyboard] = useState(false);
+export const NoteActions = (props: Omit<NoteActionsMenuProps, 'openedBy'>) => {
+  const [openedBy, setOpenedBy] = useState<OpenedBy>('pointer');
   const [Menu, setMenu] = useState<ComponentType<NoteActionsMenuProps>>();
 
-  if (Menu) return <Menu {...props} keyboard={keyboard} />;
+  if (Menu) return <Menu {...props} openedBy={openedBy} />;
 
   // The button stays until the menu is there, so the focus isn't lost while
   // it loads
-  const open = (event: MouseEvent) => {
-    // A click made by Enter or Space counts no presses
-    setKeyboard(event.detail === 0);
+  const open = (by: OpenedBy) => {
+    const focused = document.activeElement;
+    setOpenedBy(by);
     loadMenu().then(
-      module => setMenu(() => module.NoteActionsMenu),
+      module => {
+        // A slow menu must not pull back a reader who has moved on
+        if (document.activeElement === focused)
+          setMenu(() => module.NoteActionsMenu);
+      },
       () => {},
     );
+  };
+
+  // A click made by Enter or Space counts no presses
+  const handleClick = (event: MouseEvent) =>
+    open(event.detail === 0 ? 'Enter' : 'pointer');
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    open(event.key);
   };
 
   return (
@@ -44,7 +58,8 @@ export const NoteActions = (props: Omit<NoteActionsMenuProps, 'keyboard'>) => {
       aria-expanded={false}
       onPointerEnter={preload}
       onFocus={preload}
-      onClick={open}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
     >
       <DotsThreeVerticalIcon weight="bold" aria-hidden />
     </Button>

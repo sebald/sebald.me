@@ -5,33 +5,43 @@ import { useEffect, useRef } from 'react';
 
 import { ActionMenu, ActionMenuItem, CopyLinkItem } from '@/ui/action-menu';
 
+export type OpenedBy = 'pointer' | 'Enter' | 'ArrowDown' | 'ArrowUp';
+
 export interface NoteActionsMenuProps {
   label: string;
   markdown: string;
-  keyboard: boolean;
+  openedBy: OpenedBy;
 }
 
 /** Mounted by the press that asked for it, so it opens at once */
 export const NoteActionsMenu = ({
   label,
   markdown,
-  keyboard,
+  openedBy,
 }: NoteActionsMenuProps) => {
   const trigger = useRef<HTMLButtonElement>(null);
   const pressed = useRef(false);
 
-  // The menu only starts on its first item when its own trigger was pressed
-  // by a key, so that press is repeated. Once: strict mode runs effects
+  // The menu only starts on its first item (the last for ArrowUp) when its
+  // own trigger was pressed by a key, so that press is repeated. Once: strict mode runs effects
   // twice, and the second press would close it again
   useEffect(() => {
-    if (!keyboard || pressed.current) return;
+    if (openedBy === 'pointer' || pressed.current) return;
     pressed.current = true;
     trigger.current?.focus();
-    trigger.current?.click();
-  }, [keyboard]);
+    if (openedBy === 'Enter') trigger.current?.click();
+    else
+      trigger.current?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: openedBy, bubbles: true }),
+      );
+  }, [openedBy]);
 
   return (
-    <ActionMenu label={label} defaultOpen={!keyboard} triggerRef={trigger}>
+    <ActionMenu
+      label={label}
+      defaultOpen={openedBy === 'pointer'}
+      triggerRef={trigger}
+    >
       <CopyLinkItem />
       <ActionMenuItem href={markdown} event="View Markdown">
         <MarkdownLogoIcon weight="bold" aria-hidden />

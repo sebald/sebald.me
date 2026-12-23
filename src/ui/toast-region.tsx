@@ -60,7 +60,7 @@ const ToastList = () => {
   ));
 };
 
-interface ToastRegionProps {
+export interface ToastRegionProps {
   onReady: (manager: ToastManager) => void;
 }
 
