@@ -1492,8 +1492,7 @@ const Play = ({
     <StatementLines
       incident={told}
       board={board}
-      // The one the ghost points at stays on top, whoever gets picked
-      selected={shownClue ? incident.clues[shownClue.clue]!.subject : selected}
+      selected={selected}
       at={looking?.clue ?? null}
       hinted={picture?.clues ?? (shownClue ? [shownClue.clue] : [])}
       pointing={pointing}

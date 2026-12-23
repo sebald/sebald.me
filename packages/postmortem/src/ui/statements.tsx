@@ -40,7 +40,7 @@ export interface Pointing {
 }
 
 const NAME_STYLE =
-  'underline-offset-[0.2em] data-highlight:text-(--bui-text-bright) data-highlight:underline data-highlight:decoration-solid data-highlight:decoration-[length:var(--px)]';
+  'data-selected:font-bold underline-offset-[0.2em] data-highlight:text-(--bui-text-bright) data-highlight:underline data-highlight:decoration-solid data-highlight:decoration-[length:var(--px)]';
 
 /**
  * A statement's text with the people it names marked, the first time only
@@ -54,11 +54,14 @@ export const StatementText = ({
   clue,
   pointing,
   highlight = pointing?.highlight,
+  selected = null,
 }: {
   incident: Incident;
   clue: Clue;
   pointing?: Pointing;
   highlight?: ReadonlySet<CastId>;
+  /** Their name is in bold too, as in the cast row: more than looked at */
+  selected?: CastId | null;
 }) => {
   const named = namedIn(incident, clue);
   if (named.length === 0) return clue.text;
@@ -93,6 +96,7 @@ export const StatementText = ({
     const again = marked.has(member);
     marked.add(member);
     const lit = (!again && highlight?.has(member.id)) || undefined;
+    const picked = (!again && member.id === selected) || undefined;
     return (
       <span key={i} className="whitespace-nowrap">
         {pointing && !again ? (
@@ -100,6 +104,7 @@ export const StatementText = ({
             type="button"
             tabIndex={-1}
             data-highlight={lit}
+            data-selected={picked}
             aria-label={`${part}: ${pointing.whereIs(member.id)}`}
             onClick={event => {
               event.stopPropagation();
@@ -116,6 +121,7 @@ export const StatementText = ({
           <span
             aria-hidden={pointing ? true : undefined}
             data-highlight={lit}
+            data-selected={picked}
             className={NAME_STYLE}
           >
             {part}
@@ -146,6 +152,21 @@ const TickBox = ({ ticked }: { ticked: boolean }) => (
   </svg>
 );
 
+/**
+ * The lines the list must show, by what the player is at: the keyboard's
+ * focus, then an open hint's (`together`: all of them if they fit), then
+ * those about the selected person, of which one is enough
+ */
+const wantedIn = (items: readonly Element[]) => {
+  const having = (name: string) =>
+    items.flatMap((line, n) => (line.hasAttribute(name) ? [n] : []));
+  const focused = having('data-focused');
+  if (focused.length > 0) return { wanted: focused, together: false };
+  const hinted = having('data-hinted');
+  if (hinted.length > 0) return { wanted: hinted, together: true };
+  return { wanted: having('data-about'), together: false };
+};
+
 interface StatementLinesProps {
   incident: Incident;
   board: BoardState;
@@ -166,12 +187,13 @@ interface StatementLinesProps {
 }
 
 /**
- * Witness statements as a list, those that name the selected person on top
- * on a lighter ground. The box ticks one off (or back on). Looking at a
+ * Witness statements as a list, always in the incident's own order, those
+ * that name the selected person on a lighter ground. The box ticks one off (or back on). Looking at a
  * statement shows its people and its place: a mouse points at it (and a
  * click anywhere on it ticks), a finger taps its text. Only whole lines,
- * never scrolled by hand, and `onAll` for the rest. Where not even the
- * first fits it shows cut, and scrolls: it is the one the player needs
+ * never scrolled by hand, and `onAll` for the rest. The list moves only when
+ * none of the selected person's, or not all of a hint's, are in sight. Where
+ * not even that one fits it shows cut, and scrolls
  */
 export const StatementLines = ({
   incident,
@@ -186,16 +208,7 @@ export const StatementLines = ({
   tight = false,
   className,
 }: StatementLinesProps) => {
-  // While a pointer is on the list it keeps its order: a press begun on
-  // one statement must not land on another that moved there
-  const [held, setHeld] = useState<{ selected: CastId | null } | null>(null);
-  const first = held ? held.selected : selected;
-  const inOrder = statementsFor(incident, first);
-  const lines = [
-    ...inOrder.filter(({ index }) => hinted.includes(index)),
-    ...inOrder.filter(({ index }) => !hinted.includes(index)),
-  ];
-  const about = incident.cast.find(({ id }) => id === first);
+  const lines = statementsFor(incident, selected);
   const [focused, setFocused] = useState<number | null>(null);
 
   const list = useRef<HTMLUListElement>(null);
@@ -210,34 +223,75 @@ export const StatementLines = ({
   const measure = useCallback(() => {
     const root = list.current;
     if (!root) return;
-    // A cut line keeps where the player scrolled it
-    if (!root.hasAttribute('data-cut')) root.scrollTop = 0;
-    const box = root.getBoundingClientRect();
-    // The keyboard's focus never goes out of sight
-    const focus = root.querySelector('[data-focused]');
-    const isFirst = focus === root.firstElementChild;
-    const keep = isFirst ? null : focus?.getBoundingClientRect();
-    if (keep && keep.bottom > box.bottom + 1)
-      root.scrollTop = Math.ceil(keep.bottom - box.bottom);
-    const whole = [...root.children].map(line => {
-      const { top, bottom } = line.getBoundingClientRect();
-      return top >= box.top - 1 && bottom <= box.bottom + 1;
-    });
+    const items = [...root.children];
+    if (items.length === 0) return;
+    const fit = (from: number, to: number, cut = false) => {
+      setMore(false);
+      setFitting(last =>
+        last.from === from && last.to === to && last.cut === cut
+          ? last
+          : { from, to, cut },
+      );
+    };
+    const { top, bottom } = root.getBoundingClientRect();
+    // Lowered while the ghost's bubble lies over the top of the list
+    const start = top + parseFloat(getComputedStyle(root).paddingTop);
+    const { wanted, together } = wantedIn(items);
+
+    if (root.hasAttribute('data-cut')) {
+      const shown = items.findIndex(line => line.getClientRects().length > 0);
+      const next =
+        wanted.length > 0 && !wanted.includes(shown) ? wanted[0]! : shown;
+      if (next !== shown) {
+        root.scrollTop = 0;
+        fit(next, next + 1, true);
+        return;
+      }
+      const line = items[shown]!;
+      if (line.getBoundingClientRect().height <= bottom - start + 1) {
+        root.scrollTop = 0;
+        fit(shown, shown + 1);
+        return;
+      }
+      // Only words cut off count, not the room under them; and a list with no
+      // height at all has no line to go on
+      const words = line.lastElementChild!.getBoundingClientRect();
+      setMore(bottom - top > 1 && words.bottom - bottom > 1);
+      return;
+    }
+
     // The way to all of them takes a line's room itself: without it, all may fit
-    const all = opensAll && freeIn(root.closest(`[${STATEMENTS_ROOM}]`)!) >= 0;
-    const cut = !all && !whole.includes(true) && !keep;
-    const from = all ? 0 : Math.max(0, whole.indexOf(true));
-    const to = all ? whole.length : cut ? 1 : whole.lastIndexOf(true) + 1;
-    // Only words cut off count, not the room under them; and a list with no
-    // height at all has no line to go on
-    const words = root.firstElementChild?.lastElementChild;
-    const below = words ? words.getBoundingClientRect().bottom - box.bottom : 0;
-    setMore(cut && box.height > 1 && below > 1);
-    setFitting(last =>
-      last.from === from && last.to === to && last.cut === cut
-        ? last
-        : { from, to, cut },
-    );
+    if (opensAll && freeIn(root.closest(`[${STATEMENTS_ROOM}]`)!) >= 0) {
+      root.scrollTop = 0;
+      fit(0, items.length);
+      return;
+    }
+    const wholeLines = () =>
+      items.map(line => {
+        const box = line.getBoundingClientRect();
+        return box.top >= start - 1 && box.bottom <= bottom + 1;
+      });
+    const before = wholeLines();
+    const inSight = together
+      ? wanted.every(n => before[n])
+      : wanted.length === 0 || wanted.some(n => before[n]);
+    let first = inSight ? Math.max(0, before.indexOf(true)) : wanted[0]!;
+    const anchor = first;
+    // No empty room under the last one while there are lines above
+    const end = items.at(-1)!.getBoundingClientRect().bottom;
+    while (
+      first > 0 &&
+      end - items[first - 1]!.getBoundingClientRect().top <= bottom - start
+    )
+      first -= 1;
+    const move = items[first]!.getBoundingClientRect().top - start;
+    if (Math.abs(move) > 0.5) root.scrollTop += move;
+    const whole = wholeLines();
+    if (whole[anchor]) fit(whole.indexOf(true), whole.lastIndexOf(true) + 1);
+    else {
+      root.scrollTop = 0;
+      fit(anchor, anchor + 1, true);
+    }
   }, [opensAll]);
   useLayoutEffect(measure);
   useEffect(() => {
@@ -247,34 +301,23 @@ export const StatementLines = ({
     return () => watch.disconnect();
   }, [measure]);
 
-  const top = lines[0]?.index;
-  useLayoutEffect(() => {
-    if (list.current) list.current.scrollTop = 0;
-  }, [top]);
-
   return (
     <div
       {...{ [STATEMENTS_ROOM]: '' }}
       className={cn('flex min-h-0 flex-1 flex-col gap-related', className)}
     >
       <div className="relative flex min-h-0 flex-col tall:-mx-window tall:flex-1">
-        {about && lines[0]?.about && (
-          <p className="m-0 shrink-0 bg-(--bui-surface) px-related pt-related text-[0.8em] text-(--bui-muted) tall:hidden">
-            About {about.name}
-          </p>
-        )}
         <ul
           ref={list}
           aria-label="Statements"
           data-cut={fitting.cut || undefined}
           onScroll={measure}
-          onPointerEnter={() => setHeld({ selected })}
-          // The click of a tap comes after the finger has left
-          onPointerLeave={() => setTimeout(() => setHeld(null))}
-          onPointerCancel={() => setHeld(null)}
           className={cn(
             'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1 tall:pt-(--statements-lowered,0px)',
-            fitting.cut && 'overflow-y-auto overscroll-contain',
+            // Room to bring the last lines to the top of the list
+            fitting.cut
+              ? 'overflow-y-auto overscroll-contain'
+              : "tall:after:h-full tall:after:shrink-0 tall:after:content-['']",
             tight
               ? 'leading-[1.2]'
               : 'leading-[calc(1.4+0.25*var(--air,1))] tall:leading-[1.65]',
@@ -314,7 +357,6 @@ export const StatementLines = ({
                   !tight && 'tall:py-[calc(var(--px)*1)]',
                   tight && 'tall:py-0',
                   'data-about:bg-(--bui-surface) data-about:text-(--bui-text-bright)',
-                  !mine && lines[n - 1]?.about && 'not-tall:mt-related',
                   'data-hinted:bg-(--bui-surface-light) data-hinted:text-(--bui-text-bright) data-hinted:shadow-[inset_var(--px)_0_0_var(--bui-primary)]',
                   ticked && 'text-(--bui-muted) data-about:text-(--bui-muted)',
                   'data-looked:bg-(--bui-surface-light) data-looked:text-(--bui-text-bright)',
@@ -353,6 +395,7 @@ export const StatementLines = ({
                       clue={clue}
                       pointing={pointing}
                       highlight={new Set([...pointing.highlight, ...people])}
+                      selected={selected}
                     />
                   </span>
                 </span>
@@ -413,6 +456,8 @@ export const StatementsDialog = ({
   onClose,
 }: StatementsDialogProps) => {
   const list = useRef<HTMLDivElement>(null);
+  const lines = statementsFor(incident, selected);
+  const mine = lines.find(({ about }) => about);
   return (
     <Dialog open onOpenChange={open => !open && onClose()}>
       <TickKey list={list} />
@@ -420,11 +465,12 @@ export const StatementsDialog = ({
       <Actions>
         <Picker
           ref={list}
+          initial={mine && `clue-${mine.index}`}
           // The list scrolls where a small phone cannot show it whole: the
           // stage without its bar, the window's margins, title and legend
           className="tall:max-h-[calc(100svh-var(--bui-bar)-8.5rem)]"
         >
-          {statementsFor(incident, selected).map(({ clue, index }) => (
+          {lines.map(({ clue, index }) => (
             <PickerItem
               key={index}
               id={`clue-${index}`}
@@ -444,6 +490,7 @@ export const StatementsDialog = ({
                     highlight={
                       selected === null ? undefined : new Set([selected])
                     }
+                    selected={selected}
                   />
                 </span>
               </span>

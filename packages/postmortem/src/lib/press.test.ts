@@ -347,10 +347,10 @@ describe('statementsFor', () => {
       ({ index, about }) => [index, about] as const,
     );
 
-  it('puts the statements that name the selected person first', () => {
+  it('keeps the order of the incident, whoever is selected', () => {
     assert.deepEqual(
       statementsFor(incident, jo).map(({ index }) => index),
-      [2, 0, 1, 3],
+      [0, 1, 2, 3],
     );
     assert.deepEqual(
       statementsFor(incident, null).map(({ index }) => index),
@@ -367,9 +367,9 @@ describe('statementsFor', () => {
       text: 'Uwe was beside Jo.',
     } as Clue;
     assert.deepEqual(lines([first!, second!, beside], jo), [
-      [2, true],
       [0, false],
       [1, false],
+      [2, true],
     ]);
   });
 });
