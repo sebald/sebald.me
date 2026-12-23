@@ -124,6 +124,8 @@ interface FloorPlanProps {
   /** The person under the pointer, or null when it leaves them */
   onLook: (member: CastId | null) => void;
   active: GridPosition;
+  /** The cell whose last press was refused, while the label says why */
+  refused: Position | null;
   /** What a press on the cell aimed at would do */
   preview: Preview | null;
   /** The cell that goes without the cursor's tape */
@@ -290,6 +292,7 @@ const Figure = ({
       <span
         key={shake}
         aria-hidden
+        data-figure={member.id}
         className={cn(
           motion,
           'relative flex size-[calc(var(--px)*16)] items-center justify-center rounded-full bg-(--bui-paper) text-[length:calc(var(--px)*8)] text-(--bui-paper-foreground) tall:size-[calc(var(--px)*32)] tall:text-[length:calc(var(--px)*14)]',
@@ -312,6 +315,7 @@ const Figure = ({
       <span
         key={shake}
         aria-hidden
+        data-figure={member.id}
         className={cn(
           // Its head stands in the cell above, whose presses are not its own
           'pointer-events-none absolute',
@@ -613,6 +617,7 @@ export const FloorPlan = ({
   onLook,
   active,
   preview,
+  refused,
   bare,
   onActiveChange,
   onPress,
@@ -852,7 +857,8 @@ export const FloorPlan = ({
                   )}
                   {/* In front of the furniture, which would hide its
                       corners; behind notes, names and the figure here */}
-                  {aimed?.kind === 'refuse' ? (
+                  {aimed?.kind === 'refuse' ||
+                  (refused && samePosition(refused, position)) ? (
                     <NoSign />
                   ) : (
                     <FloorMark
