@@ -570,7 +570,7 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 | Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                                                       | `Stamp`, `Ledger`, `Readout`                            |
 | Pause             | Resume, Rules, Restart incident, Leave                                                                                    | Pause pattern                                           |
 | Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting); from the title also Erase save | Options pattern, `Setting`                              |
-| How to play       | The rules on one card, also reachable from Pause                                                                          | `Window`                                                |
+| How to play       | Three pages, also reachable from Pause: Rules; Furniture (what can be sat on, what fills its cell); Doors (windows too)   | `TabsDialog`                                            |
 
 ### Board layout
 
