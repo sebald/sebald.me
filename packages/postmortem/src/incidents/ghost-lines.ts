@@ -1,8 +1,13 @@
-import type { IncidentId } from '../lib/incident';
+import type { IncidentId, Severity } from '../lib/incident';
 
 /** What brings a line up. Day One has its own words: nothing done there counts, a replay included */
 export type GhostMoment =
   | { kind: 'openedIncident'; incident: IncidentId }
+  /**
+   * The first incident of one of these severities, while someone is
+   * picked. Not for a player who has already made a maybe
+   */
+  | { kind: 'openedSeverity'; severities: readonly Severity[] }
   | { kind: 'placedSomeone' }
   /**
    * Hint is pressed for one the result would count, so not in INC-001 and
@@ -19,10 +24,14 @@ export interface GhostLine {
   /** Kept in the save once said, so an id never changes */
   id: string;
   when: GhostMoment;
+  /** `{name}` is whoever is picked, as statements name them: `sayTo` fills it in */
   say: string;
   /** How to do it, where keys and touch differ: a line of its own under `say` */
   how?: { keys: string; touch: string };
 }
+
+export const sayTo = ({ say }: GhostLine, picked: string) =>
+  say.replace('{name}', picked);
 
 /** When several could be said at once, the first is, and the others wait for their next chance */
 export const GHOST_LINES: readonly GhostLine[] = [
@@ -45,5 +54,10 @@ export const GHOST_LINES: readonly GhostLine[] = [
     id: 'hints-count',
     when: { kind: 'countedHint' },
     say: 'I still help. But from here on, hints are counted in your result.',
+  },
+  {
+    id: 'maybe',
+    when: { kind: 'openedSeverity', severities: ['SEV-2', 'SEV-1'] },
+    say: 'Not sure? Tap {name} again.',
   },
 ];

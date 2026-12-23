@@ -2,4 +2,4 @@
 '@sebald/postmortem': patch
 ---
 
-The ghost no longer has lines about Notes and person marks, which are being removed.
+The ghost has one line about the new “maybe” in place of its two about Notes.

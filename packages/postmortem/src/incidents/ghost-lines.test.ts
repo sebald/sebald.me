@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { NAMES } from '../lib/cast';
 import { parseIncident } from '../lib/incident';
-import { GHOST_LINES } from './ghost-lines';
+import { GHOST_LINES, sayTo } from './ghost-lines';
 import { INCIDENT_FILES } from './index';
 
 /** A phone 375 pixels wide; three lines of it, as in Day One */
@@ -20,15 +21,25 @@ describe('the ghost’s lines after Day One', () => {
   it('keep their ids', () => {
     assert.deepEqual(
       GHOST_LINES.map(({ id }) => id),
-      ['first-incident', 'tick', 'hints-count'],
+      ['first-incident', 'tick', 'hints-count', 'maybe'],
     );
   });
 
   it('fit a phone’s bubble', () => {
-    for (const { say, how } of GHOST_LINES) {
+    const longest = Object.values(NAMES).reduce((a, b) =>
+      a.length >= b.length ? a : b,
+    );
+    for (const line of GHOST_LINES) {
+      const { how } = line;
+      const say = sayTo(line, longest);
       assert.ok(say.length < BUBBLE_LENGTH, `${say.length}: ${say}`);
       if (how) assert.ok(how.touch.length <= LINE_LENGTH, how.touch);
     }
+  });
+
+  it('name whoever is picked', () => {
+    const maybe = GHOST_LINES.find(({ id }) => id === 'maybe')!;
+    assert.equal(sayTo(maybe, 'Lena'), 'Not sure? Tap Lena again.');
   });
 
   it('wait for incidents the game has', () => {
@@ -38,6 +49,12 @@ describe('the ghost’s lines after Day One', () => {
           incidents.some(incident => incident.id === when.incident),
           id,
         );
+      if (when.kind === 'openedSeverity')
+        for (const severity of when.severities)
+          assert.ok(
+            incidents.some(incident => incident.severity === severity),
+            `${id}: ${severity}`,
+          );
     }
   });
 });
