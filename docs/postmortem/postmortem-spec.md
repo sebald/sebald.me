@@ -153,9 +153,9 @@ The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.t
 10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.
 11. **Reveal,** and a word about a missing yoghurt: INC-001 unlocks.
 
-Undo is explained when something goes wrong. Ticking statements off comes in INC-001. Person marks come in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
+Undo is explained when something goes wrong. Ticking statements off comes in INC-001. A maybe comes in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
 
-**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says one line on opening, one after the first placement and one after the first person mark, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. Two more come later: on opening the first SEV-2 or SEV-1, and instead of the first hint that would be counted, so that press costs nothing. All are in `src/incidents/ghost-lines.ts`. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
+**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. Two more come later: on opening the first SEV-2 or SEV-1, unless the player has already made a maybe, and instead of the first hint that would be counted, so that press costs nothing. All are in `src/incidents/ghost-lines.ts`. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
 
 ## Puzzle logic
 
@@ -497,7 +497,7 @@ Two kinds of mistakes are treated differently.
 
 ### Hints
 
-Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the marking solver, so each hint is a step the player can see on the board as it stands, their X marks included, never a random reveal. A hint helps rule cells out; the player places people. It points at a cell for someone only when that is the only one left for them, and says why. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with a speech bubble beside it.
+Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the marking solver, so each hint is a step the player can see on the board as it stands, their X marks included, never a random reveal. A hint helps rule cells out; the player places people. It points at a cell for someone only when that is the only one left for them, and says why. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with a speech bubble beside it. The bubble keeps off the buttons, even where it then stands a little apart from the ghost.
 
 A hint is one picture. The board goes dark but for the cells the step needs, and shows on them what the bubble says in a sentence or two:
 

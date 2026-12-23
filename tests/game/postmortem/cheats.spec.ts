@@ -13,6 +13,7 @@ import {
   choose,
   dayOne,
   expect,
+  goBack,
   nameCulprit,
   openWith,
   recordEvents,
@@ -179,7 +180,7 @@ test.describe('the drafts, where the host hands them over (the dev server)', () 
       screen(page, 'Briefing').getByRole('button', { name: /^Continue/ }),
     ).toBeVisible();
     await choose(page, 'Back');
-    await choose(page, 'Back');
+    await goBack(page);
     await expect(screen(page, 'Title')).toBeVisible();
     // The list, the briefing and the board of a draft; after the reload the
     // game opens anew, and coming back from the drafts does not open it again
