@@ -99,6 +99,11 @@ describe('the save', () => {
     assert.equal(save.last, 'INC-000');
   });
 
+  it('reads a save from before the ghost had lines as none said', () => {
+    const { said: _, ...before } = emptySave();
+    assert.deepEqual(parseSave(JSON.stringify(before)), emptySave());
+  });
+
   it('keeps Day One, and nothing on a board that is another case now', () => {
     const run = { timeMs: 9, hints: 1, rejected: 2, misses: 0 };
     const current = { ...run, board: toSaved(emptyBoard()) };

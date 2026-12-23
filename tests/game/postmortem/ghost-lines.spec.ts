@@ -1,0 +1,239 @@
+import type { Page } from '@playwright/test';
+import type { Position } from '@sebald/postmortem/lib/board';
+import {
+  type IncidentId,
+  parseIncident,
+} from '@sebald/postmortem/lib/incident';
+import {
+  resolveIncident,
+  skipOnboarding,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
+import type { Save } from '@sebald/postmortem/lib/save';
+
+import { GHOST_LINES } from '../../../packages/postmortem/src/incidents/ghost-lines';
+import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
+import {
+  castMember,
+  cell,
+  choose,
+  expect,
+  open,
+  openStatements,
+  openWith,
+  press,
+  saveWith,
+  screen,
+  storedSave,
+  test,
+  touching,
+} from './game';
+
+const incidents = INCIDENT_FILES.map(file => {
+  const result = parseIncident(file);
+  if (!result.ok) throw new Error(result.errors.join('\n'));
+  return result.incident;
+});
+const byId = (id: IncidentId) => incidents.find(one => one.id === id)!;
+
+/** On the incident's board, with these lines still to be said */
+const onBoard = async (page: Page, id: IncidentId, ...unsaid: string[]) => {
+  const before = incidents.slice(1, incidents.indexOf(byId(id)));
+  const save = saveWith(
+    skipOnboarding,
+    ...before.map(
+      one => (save: Save) =>
+        resolveIncident(startIncident(save, one.id), one.id)?.save ?? save,
+    ),
+    save => startIncident(save, id),
+  );
+  await openWith(page, {
+    ...save,
+    said: save.said.filter(line => !unsaid.includes(line)),
+  });
+  await choose(page, 'Continue');
+  await expect(screen(page, 'Board')).toBeVisible();
+};
+
+const ghost = (page: Page) =>
+  screen(page, 'Board').getByRole('region', { name: 'Ghost' });
+const hint = (page: Page) =>
+  screen(page, 'Board').getByRole('region', { name: 'Hint' });
+const button = (page: Page, name: RegExp) =>
+  screen(page, 'Board').getByRole('button', { name });
+const says = (page: Page, text: string | RegExp) =>
+  expect(ghost(page)).toContainText(text);
+const quiet = (page: Page) => expect(ghost(page)).toHaveCount(0);
+/** As the player would, by the button: on a phone there is no key */
+const close = (page: Page) =>
+  press(page, ghost(page).getByRole('button', { name: /^Close/ }));
+
+const placeJo = async (page: Page) => {
+  const incident = byId('INC-001');
+  const jo = incident.cast.find(({ name }) => name === 'Jo')!;
+  await press(page, castMember(page, 'Jo'));
+  await press(page, cell(page, incident, incident.solution.get(jo.id)!));
+};
+
+test.describe('what the ghost says after Day One', () => {
+  test('on opening INC-001, once per player', async ({ page }) => {
+    await onBoard(page, 'INC-001', 'first-incident');
+    await says(page, 'This one is yours.');
+    await says(
+      page,
+      (await touching(page)) ? 'Hint is in the bar below.' : 'H asks.',
+    );
+    await expect(
+      page.locator('[aria-live]').filter({ hasText: 'This one is yours.' }),
+    ).not.toHaveCount(0);
+    await close(page);
+    await quiet(page);
+
+    // Another page of the same browser: a reload would put `openWith`'s save back
+    const later = await page.context().newPage();
+    await open(later);
+    await choose(later, 'Continue');
+    await expect(screen(later, 'Board')).toBeVisible();
+    await quiet(later);
+  });
+
+  test('Escape puts a line away before it pauses', async ({ page }) => {
+    await onBoard(page, 'INC-001', 'first-incident');
+    await says(page, 'This one is yours.');
+    await page.keyboard.press('Escape');
+    await quiet(page);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+  });
+
+  test('after the first placement, until a statement is ticked', async ({
+    page,
+  }) => {
+    await onBoard(page, 'INC-001', 'tick');
+    await quiet(page);
+    await placeJo(page);
+    await says(page, 'Tick it off');
+    await openStatements(page);
+    if (await touching(page))
+      await press(page, page.getByRole('dialog').getByRole('button').first());
+    else await page.keyboard.press('t');
+    await expect
+      .poll(
+        async () =>
+          (await storedSave(page)).incidents['INC-001']?.current?.board.ticked
+            .length,
+      )
+      .toBe(1);
+    await page.keyboard.press('Escape');
+    await quiet(page);
+  });
+
+  test('waits while a message says why a press was refused', async ({
+    page,
+  }) => {
+    await onBoard(page, 'INC-001', 'tick');
+    await placeJo(page);
+    await says(page, 'Tick it off');
+    const incident = byId('INC-001');
+    const jo = incident.cast.find(({ name }) => name === 'Jo')!;
+    const [row, column] = incident.solution.get(jo.id)!;
+    // Jo's row or column is taken: a cell there the bubble leaves free
+    const { rowNames } = incident.board;
+    const free = async (at: Position) => {
+      const target = cell(page, incident, at);
+      return target.evaluate(element => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+        return element.contains(hit);
+      });
+    };
+    let taken = cell(page, incident, [row, column]);
+    for (let n = 1; n <= rowNames.length; n++)
+      for (const at of [
+        [row, n],
+        [n, column],
+      ] as const)
+        if ((at[0] !== row || at[1] !== column) && (await free(at)))
+          taken = cell(page, incident, at);
+    await press(page, taken);
+    await quiet(page);
+    await press(page, castMember(page, 'Bo'));
+    await says(page, 'Tick it off');
+  });
+
+  test('instead of the first hint that counts, which then costs nothing', async ({
+    page,
+  }) => {
+    const hints = async () =>
+      (await storedSave(page)).incidents['INC-002']?.current?.hints;
+    await onBoard(page, 'INC-002', 'hints-count');
+    await press(page, button(page, /^Hint/));
+    await says(page, 'hints are counted');
+    await expect(hint(page)).toHaveCount(0);
+    expect(await hints()).toBe(0);
+    await close(page);
+    await quiet(page);
+    expect(await hints()).toBe(0);
+
+    await press(page, button(page, /^Hint/));
+    await expect(hint(page)).toBeVisible();
+    expect(await hints()).toBe(1);
+  });
+
+  test('and shows that hint when asked to', async ({ page }) => {
+    await onBoard(page, 'INC-002', 'hints-count');
+    await press(page, button(page, /^Hint/));
+    await press(page, ghost(page).getByRole('button', { name: /^Show me/ }));
+    await expect(hint(page)).toBeVisible();
+    await quiet(page);
+  });
+
+  test('not in INC-001, where hints are free', async ({ page }) => {
+    await onBoard(page, 'INC-001', 'hints-count');
+    await press(page, button(page, /^Hint/));
+    await expect(hint(page)).toBeVisible();
+    await quiet(page);
+  });
+
+  test('about a maybe, by the name of whoever is picked, until there is one', async ({
+    page,
+  }) => {
+    await onBoard(page, 'INC-007', 'maybe');
+    await press(page, castMember(page, 'Lena'));
+    await says(page, 'Not sure? Tap Lena again.');
+    await press(page, castMember(page, 'Kim'));
+    await says(page, 'Not sure? Tap Kim again.');
+    // Nobody to tap again
+    await press(page, castMember(page, 'Empty'));
+    await quiet(page);
+    await press(page, castMember(page, 'Kim'));
+    await says(page, 'Not sure? Tap Kim again.');
+
+    // Neither the face nor its sign lies under the bubble
+    const face = (await castMember(page, 'Kim').boundingBox())!;
+    const bubble = (await ghost(page).boundingBox())!;
+    expect(
+      bubble.x + bubble.width <= face.x ||
+        face.x + face.width <= bubble.x ||
+        bubble.y + bubble.height <= face.y ||
+        face.y + face.height <= bubble.y,
+    ).toBe(true);
+
+    await press(page, castMember(page, 'Kim'));
+    await expect(castMember(page, 'Kim')).toHaveAccessibleName(/, maybe,/);
+    await quiet(page);
+  });
+
+  test('never on Day One, which has its own words', async ({ page }) => {
+    const save = saveWith(save => startIncident(save, 'INC-000'));
+    await openWith(page, { ...save, said: [] });
+    await choose(page, 'Continue');
+    await expect(screen(page, 'Board')).toBeVisible();
+    for (const { say } of GHOST_LINES)
+      await expect(
+        screen(page, 'Board').getByText(say.split('{')[0]!),
+      ).toHaveCount(0);
+    expect((await storedSave(page)).said).toEqual([]);
+  });
+});
