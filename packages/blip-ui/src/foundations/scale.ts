@@ -110,11 +110,34 @@ export const fitFor = (
   };
 };
 
+/** The scale a stage stops growing at, unless the game asks for more (`fill`) */
+const FULL_SCALE = 3;
+
+/**
+ * The scale above 3x for a game that fills a big window: up to `max`, in
+ * whole device pixels, and only while the full width and height fit,
+ * nothing cropped. Null where there is no room for more than 3x: then
+ * `fitFor` decides as ever.
+ */
+export const grownFor = (
+  width: number,
+  height: number,
+  max: number,
+  dpr = 1,
+  native: Native = NATIVE,
+): number | null => {
+  const fits = scaleFor(width, height, max, native);
+  const whole = Math.floor(fits * dpr + 1e-6) / dpr;
+  return whole > FULL_SCALE ? whole : null;
+};
+
 /**
  * The tall stage, for a window held upright: the full native width
- * across the window's width, at whatever scale that takes (`crispScale`
- * snaps it where it can), and as many rows as the height holds, never
- * fewer than the stage's own.
+ * across the window's width, at whatever scale that takes, and as many
+ * rows as the height holds, never fewer than the stage's own.
+ * `crispScale` snaps the scale where it can, which leaves a margin at the
+ * sides (23 px each on a phone 412 wide at 2.625); with `fill` the width
+ * is filled instead, at a fraction, as on most iPhones either way.
  */
 export const tallFor = (
   width: number,
@@ -122,12 +145,10 @@ export const tallFor = (
   max = 3,
   dpr = 1,
   native: Native = NATIVE,
+  fill = false,
 ): { scale: number; rows: number } => {
-  const scale = crispScale(
-    Math.min(max, width / native.width),
-    dpr,
-    TALL_MIN_SCALE,
-  );
+  const across = Math.min(max, width / native.width);
+  const scale = fill ? across : crispScale(across, dpr, TALL_MIN_SCALE);
   return {
     scale,
     rows: Math.max(native.height, Math.floor(height / scale + 1e-6)),

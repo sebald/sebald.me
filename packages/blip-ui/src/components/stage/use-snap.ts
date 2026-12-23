@@ -25,9 +25,15 @@ import { watchPixelRatio } from './watch-pixel-ratio';
  *
  * Only where it helps: a stage pixel that is not a whole number of
  * device pixels is soft wherever it starts, and at 1x the browser snaps
- * the box itself.
+ * the box itself. `always` is for a stage that fills a phone at a fraction:
+ * a game may keep its own art on whole device pixels there, measured from
+ * where the stage is, and a scroll would move it off them.
  */
-export const useSnap = (root: HTMLElement | null, scale: number) => {
+export const useSnap = (
+  root: HTMLElement | null,
+  scale: number,
+  always = false,
+) => {
   useLayoutEffect(() => {
     if (!root) return;
     // What is applied now, taken off a measurement so shifts never add up
@@ -39,7 +45,7 @@ export const useSnap = (root: HTMLElement | null, scale: number) => {
     };
     const measure = () => {
       const dpr = window.devicePixelRatio || 1;
-      if (dpr <= 1 || !crisp(scale, dpr)) {
+      if (dpr <= 1 || (!always && !crisp(scale, dpr))) {
         apply(0, 0);
         return;
       }
@@ -69,5 +75,5 @@ export const useSnap = (root: HTMLElement | null, scale: number) => {
       resize.disconnect();
       root.style.translate = '';
     };
-  }, [root, scale]);
+  }, [root, scale, always]);
 };
