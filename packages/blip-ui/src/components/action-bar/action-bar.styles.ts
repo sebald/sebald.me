@@ -173,12 +173,13 @@ export const actionBar = {
     defaultVariants: { layout: 'row' },
   }),
   // Quieter than its label, and still read: 4.5:1 or more. Hidden to make
-  // room for a main step; with none the tools have the room
+  // room for a main step; with none, only where four tools and their keys
+  // would wrap (measured in Postmortem's board, its text at its smallest)
   key: cva({
     base: 'text-(--bui-muted)',
     variants: {
       framed: {
-        true: '[[data-slot=action-bar]:has(>[data-slot=action-bar-primary])_&]:@max-[864px]:hidden',
+        true: '@max-[342px]:hidden [[data-slot=action-bar]:has(>[data-slot=action-bar-primary])_&]:@max-[864px]:hidden',
         false: '',
       },
     },
