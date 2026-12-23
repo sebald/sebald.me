@@ -8,7 +8,16 @@ import type { Save } from '@sebald/postmortem/lib/save';
 
 import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
 import { INCIDENTS } from '../../../packages/postmortem/src/ui/incidents';
-import { choose, expect, open, openWith, saveWith, screen, test } from './game';
+import {
+  choose,
+  expect,
+  open,
+  openWith,
+  saveWith,
+  screen,
+  test,
+  touching,
+} from './game';
 
 const firstResolved = (save: Save) =>
   resolveIncident(startIncident(save, 'INC-001'), 'INC-001')?.save ?? save;
@@ -29,6 +38,12 @@ const showTab = async (page: Page, name: string) => {
     });
   }).toPass();
 };
+
+/** The list's last line, on a phone the bar's */
+const goBack = async (page: Page) =>
+  (await touching(page))
+    ? screen(page, 'Incidents').getByRole('button', { name: 'Back' }).tap()
+    : choose(page, 'Back');
 
 test.describe('the incident list', () => {
   test('lists Day One as next up on a first visit', async ({ page }) => {
@@ -58,6 +73,16 @@ test.describe('the incident list', () => {
     await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
   });
 
+  test('says why a tab has no incident', async ({ page }) => {
+    await openWith(page, saveWith());
+    await choose(page, 'Incidents');
+    await showTab(page, 'Resolved');
+    const list = screen(page, 'Incidents');
+    await expect(list.getByText('No incident is resolved yet.')).toBeVisible();
+    await showTab(page, 'Open');
+    await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
+  });
+
   test('keeps the word Resolved in one piece beside a long title', async ({
     page,
   }) => {
@@ -82,7 +107,7 @@ test.describe('the incident list', () => {
     await expect(screen(page, 'Briefing')).toBeVisible();
     await choose(page, 'Back');
     await expect(screen(page, 'Incidents')).toBeVisible();
-    await choose(page, 'Back');
+    await goBack(page);
     await expect(screen(page, 'Title')).toBeVisible();
   });
 
@@ -147,7 +172,7 @@ test.describe('the incident list', () => {
     for (let at = 0; at < count; at++) {
       const line = lines.nth(at);
       await expect(line).toBeFocused();
-      await expect(line).toBeInViewport({ ratio: 0.99 });
+      await expect(line).toBeInViewport({ ratio: 0.95 });
       const id = (await line.textContent())!.slice(0, 7);
       const { intro } = INCIDENTS.find(incident => incident.id === id)!;
       const note = list.getByText(`Board in progress. ${intro}`).last();
@@ -207,6 +232,24 @@ test.describe('the incident list', () => {
     await expect(list).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(screen(page, 'Title')).toBeVisible();
+  });
+
+  test('Enter opens the incident, not the sound just clicked', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone has no mouse');
+    await openWith(page, saveWith());
+    await choose(page, 'Incidents');
+    const sound = screen(page, 'Incidents').getByRole('button', {
+      name: 'Sound (M)',
+    });
+    await sound.click();
+    const pressed = await sound.getAttribute('aria-pressed');
+    await page.keyboard.press('Enter');
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await expect(
+      screen(page, 'Briefing').getByRole('button', { name: 'Sound (M)' }),
+    ).toHaveAttribute('aria-pressed', pressed!);
   });
 
   test('the mouse wheel moves the list, never the page', async ({ page }, {

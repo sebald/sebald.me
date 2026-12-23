@@ -2,6 +2,8 @@
 
 import {
   Actions,
+  Content,
+  Empty,
   Legend,
   Picker,
   PickerGroup,
@@ -50,6 +52,8 @@ const lockedNote = (incident: Incident) =>
 interface QueueProps extends Omit<IncidentListProps, 'incidents'> {
   incidents: readonly Incident[];
   next: IncidentId | undefined;
+  /** Why there is none to list */
+  why: string;
 }
 
 /** Upright only the level, under `SEV`: a narrow column leaves the titles the width */
@@ -61,6 +65,7 @@ const severityIn = ({ severity }: Incident, tall: boolean) => {
 const Queue = ({
   incidents,
   next,
+  why,
   save,
   drafts,
   onOpen,
@@ -94,51 +99,66 @@ const Queue = ({
     sized.observe(list);
     return () => sized.disconnect();
   }, []);
+  // Upright the bar of controls has Back, and the list its room
+  const back = tall ? null : (
+    <PickerGroup pinned="bottom">
+      <PickerItem id="back" variant="back" onSelect={onBack}>
+        Back
+      </PickerItem>
+    </PickerGroup>
+  );
+  if (incidents.length === 0)
+    return back ? (
+      <Actions>
+        <Empty why={why}>
+          <Picker>{back}</Picker>
+        </Empty>
+      </Actions>
+    ) : (
+      <Content>
+        <Empty why={why} />
+      </Content>
+    );
   return (
-    <Picker
-      ref={root}
-      // At its end the wheel stays in the list, the page never moves under it
-      className="overscroll-contain"
-      columns={['Incident', tall ? 'SEV' : 'Severity']}
-      initial={next}
-    >
-      {incidents.map(incident => {
-        const status = statusOf(save, incident.id, drafts);
-        const playing = inProgress(save, incident.id);
-        return (
-          <PickerItem
-            key={incident.id}
-            id={incident.id}
-            disabled={status === 'locked'}
-            note={
-              status === 'locked'
-                ? lockedNote(incident)
-                : playing
-                  ? `Board in progress. ${incident.intro}`
-                  : incident.intro
-            }
-            onSelect={() => onOpen(incident.id)}
-          >
-            {`${incident.id} ${incident.title}`}
-            {status === 'resolved' && (
-              <Tag variant="done" className="inline-block">
-                Resolved
-              </Tag>
-            )}
-            {incident.id === next && <Tag>Next</Tag>}
-            <PickerItemValue>{severityIn(incident, tall)}</PickerItemValue>
-          </PickerItem>
-        );
-      })}
-      {/* Upright the bar of controls has Back, and the list its room */}
-      {!tall && (
-        <PickerGroup pinned="bottom">
-          <PickerItem id="back" variant="back" onSelect={onBack}>
-            Back
-          </PickerItem>
-        </PickerGroup>
-      )}
-    </Picker>
+    <Actions>
+      <Picker
+        ref={root}
+        // At its end the wheel stays in the list, the page never moves under it
+        className="overscroll-contain"
+        columns={['Incident', tall ? 'SEV' : 'Severity']}
+        initial={next}
+      >
+        {incidents.map(incident => {
+          const status = statusOf(save, incident.id, drafts);
+          const playing = inProgress(save, incident.id);
+          return (
+            <PickerItem
+              key={incident.id}
+              id={incident.id}
+              disabled={status === 'locked'}
+              note={
+                status === 'locked'
+                  ? lockedNote(incident)
+                  : playing
+                    ? `Board in progress. ${incident.intro}`
+                    : incident.intro
+              }
+              onSelect={() => onOpen(incident.id)}
+            >
+              {`${incident.id} ${incident.title}`}
+              {status === 'resolved' && (
+                <Tag variant="done" className="inline-block">
+                  Resolved
+                </Tag>
+              )}
+              {incident.id === next && <Tag>Next</Tag>}
+              <PickerItemValue>{severityIn(incident, tall)}</PickerItemValue>
+            </PickerItem>
+          );
+        })}
+        {back}
+      </Picker>
+    </Actions>
   );
 };
 
@@ -183,16 +203,19 @@ export const IncidentList = ({
           </TabList>
           <TabPanel value={show}>
             <Title>Queue</Title>
-            <Actions>
-              <Queue
-                incidents={shown}
-                next={next?.id}
-                save={save}
-                drafts={drafts}
-                onOpen={onOpen}
-                onBack={onBack}
-              />
-            </Actions>
+            <Queue
+              incidents={shown}
+              next={next?.id}
+              why={
+                show === 'Open'
+                  ? 'Every incident is resolved.'
+                  : 'No incident is resolved yet.'
+              }
+              save={save}
+              drafts={drafts}
+              onOpen={onOpen}
+              onBack={onBack}
+            />
             <Legend
               keys={[
                 ['↑↓', 'choose'],
