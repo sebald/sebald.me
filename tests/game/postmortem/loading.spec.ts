@@ -20,6 +20,9 @@ test.describe('the game while it loads', () => {
     await page.route(CODE, () => {});
     await page.goto(PATH, { waitUntil: 'commit' });
     const wall = page.locator('[data-opening-wall]');
+    // React sends it twice, the second hidden, and puts that in the first's
+    // place a frame later
+    await expect(wall).toHaveCount(1);
     await expect(wall).toHaveCSS('background-image', /title|tall|wide/);
     await expect(screen(page, 'Loading')).toBeInViewport({ ratio: 0.99 });
     const box = (await wall.boundingBox())!;
