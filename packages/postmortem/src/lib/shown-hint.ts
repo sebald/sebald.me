@@ -1,4 +1,5 @@
 import { FURNITURE, type Position } from './board';
+import { isPerson } from './cast';
 import { type Hint, type Step, stepAction } from './engine';
 import { onBoard } from './hints';
 import type { CastId, Clue, Incident } from './incident';
@@ -139,6 +140,21 @@ const MANY = 3;
 
 const sameLine = (a: Position, b: Position) => a[0] === b[0] || a[1] === b[1];
 
+/** An object is often what went missing in the story, so “still missing” would say something else */
+const missing = (incident: Incident, id: CastId) => {
+  const { name, character } = incident.cast.find(member => member.id === id)!;
+  const who = capital(name);
+  return isPerson(character)
+    ? `${who} is still missing.`
+    : `${who} still needs a place.`;
+};
+
+const isTaken = ({ placed, crossed }: MarkingState, cell: Position) =>
+  has(crossed, cell) || [...placed.values()].some(by => sameLine(by, cell));
+
+const isStandable = (incident: Incident, cell: Position) =>
+  incident.cast.some(({ id }) => refusingAt(incident, id, cell) === null);
+
 /** The free place a statement speaks of: “cell beside the printer”, “sofa” */
 const whereOf = (incident: Incident, clue: Clue): string | null => {
   switch (clue.type) {
@@ -165,22 +181,53 @@ const whereOf = (incident: Incident, clue: Clue): string | null => {
  */
 const onlyFreeWhere = (
   incident: Incident,
-  { placed, crossed, facts }: MarkingState,
+  state: MarkingState,
   { member, clues, culpritRule }: Extract<Because, { kind: 'person' }>,
   cell: Position,
 ): string | null => {
   const clue = incident.clues[clues[0] ?? -1];
   if (clues.length !== 1 || clue?.subject !== member) return null;
-  if (culpritRule || facts.has(member)) return null;
+  if (culpritRule || state.facts.has(member)) return null;
   const others = allCells(incident.board).filter(
     at =>
       !samePosition(at, cell) &&
       clueStatus(incident, clue, new Map([[member, at]])) !== 'broken' &&
-      incident.cast.some(({ id }) => refusingAt(incident, id, at) === null),
+      isStandable(incident, at),
   );
-  const isTaken = (at: Position) =>
-    has(crossed, at) || [...placed.values()].some(by => sameLine(by, at));
-  return others.every(isTaken) ? whereOf(incident, clue) : null;
+  return others.every(at => isTaken(state, at))
+    ? whereOf(incident, clue)
+    : null;
+};
+
+/**
+ * “sofa in the row just above Bo’s”, where Bo has no place yet but the row is
+ * certain, and `cell` is the only free one of its kind there
+ */
+const onlyFreeNextTo = (
+  incident: Incident,
+  state: MarkingState,
+  { member, clue: index, partner }: Extract<Because, { kind: 'pair' }>,
+  cell: Position,
+): string | null => {
+  const clue = incident.clues[index]!;
+  if (clue.type !== 'relativePosition' || clue.subject !== member) return null;
+  const axis = clue.direction === 'above' || clue.direction === 'below' ? 0 : 1;
+  if (new Set(partner.cells.map(at => at[axis])).size !== 1) return null;
+  const free = allCells(incident.board).filter(
+    at =>
+      at[axis] === cell[axis] &&
+      !samePosition(at, cell) &&
+      isStandable(incident, at) &&
+      !isTaken(state, at),
+  );
+  const seat = furnitureAt(incident.board, cell)?.type;
+  const kind = free.length > 0 ? seat : undefined;
+  if (free.some(at => !kind || furnitureAt(incident.board, at)?.type === kind))
+    return null;
+  const where = draftStatement(incident, clue)
+    .slice(nameOf(incident, member).length, -1)
+    .replace(/^ was /, ' ');
+  return `${kind ? FURNITURE[kind].name : 'cell'}${where}`;
 };
 
 const personPicture = (
@@ -195,7 +242,7 @@ const personPicture = (
   const places = these(incident, cells);
   const many = clues.length >= MANY;
   const line = sharedLine(cells);
-  const alone = `Only one suspect was alone with ${nameOf(incident, incident.target)}.`;
+  const alone = `The culprit was alone with ${nameOf(incident, incident.target)}.`;
   const reading = many
     ? `Together these statements leave ${who} only ${places}.`
     : `${capital(who)} was on one of ${places}.`;
@@ -204,17 +251,19 @@ const personPicture = (
       if (culpritRule) return `${alone} So ${who} fits only on ${places}.`;
       if (state.facts.has(member))
         return `So this is the only cell left for ${who}.`;
-      const missing = `${capital(who)} is still missing.`;
+      const lacking = missing(incident, member);
       const where = onlyFreeWhere(incident, state, because, marks.position);
-      if (where) return `${missing} This is the only free ${where}.`;
+      if (where) return `${lacking} This is the only free ${where}.`;
       if (clues.length > 1)
-        return `${missing} Together these statements leave only ${places}.`;
-      return clues.length === 1
-        ? `${missing} This is the only free cell that fits the statement.`
-        : `${missing} This is the only cell left.`;
+        return `${lacking} Together these statements leave only ${places}.`;
+      if (clues.length === 1)
+        return `${lacking} This statement leaves only ${places}.`;
+      return state.placed.size === incident.cast.length - 1
+        ? `${lacking} This is the only free cell on the board.`
+        : `${lacking} This is the only cell left for ${who}.`;
     }
     const nobody = line
-      ? `nobody else fits in this ${line.axis}`
+      ? `the rest of this ${line.axis} stays empty`
       : 'nobody else fits where the X goes';
     return culpritRule
       ? `${alone} So ${who} was on one of ${places}, and ${nobody}.`
@@ -272,7 +321,7 @@ const seenPicture = (
     case 'line': {
       const other = because.axis === 'row' ? 'column' : 'row';
       return {
-        text: `Someone has to be in this ${because.axis}, and only one cell is left. So nobody else fits in that cell’s ${other}.`,
+        text: `Every ${because.axis} has one of the cast, and here only this cell is left. So the rest of its ${other} stays empty.`,
         clues: [],
         lit: lineCells(incident, because.axis, because.index),
         could: [],
@@ -299,11 +348,18 @@ const seenPicture = (
     case 'pair': {
       const { member, clue, partner } = because;
       const cells = marks.kind === 'narrow' ? marks.cells : [];
+      const [only] = cells;
+      const where =
+        only && cells.length === 1
+          ? onlyFreeNextTo(incident, state, because, only)
+          : null;
       const fits = `${name(member)} fits only on ${these(incident, cells)}.`;
       return {
         text: brief
           ? capital(fits)
-          : `${draftStatement(incident, incident.clues[clue]!)} So ${fits}`,
+          : where
+            ? `${missing(incident, member)} This is the only free ${where}.`
+            : `${draftStatement(incident, incident.clues[clue]!)} So ${fits}`,
         clues: [
           ...new Set([clue, ...partner.clues, ...readingOf(member).clues]),
         ],
@@ -330,8 +386,8 @@ const seenPicture = (
       return {
         text:
           members.length === 1
-            ? `${capital(who)} has to be in this ${axis}. So ${rest} there.`
-            : `${capital(who)} fill these two ${axis}s. So ${rest} there.`,
+            ? `${capital(who)} has to be in this ${axis}. So ${marks.kind === 'narrow' ? `${rest} there` : `the rest of it stays empty`}.`
+            : `${capital(who)} take these two ${axis}s between them. So ${marks.kind === 'narrow' ? `${name(marks.member)} can’t be in either` : `the rest of both ${axis}s stays empty`}.`,
         clues,
         lit: lines.flatMap(line => lineCells(incident, axis, line)),
         could: members.map(member => ({ member, cells: reading(member) })),
@@ -348,14 +404,14 @@ const seenPicture = (
       // The culprit rule is no statement that could light up, so the text says it
       const rule =
         stuck.kind === 'person' && stuck.culpritRule && !brief
-          ? `Only one suspect was alone with ${name(incident.target)}. `
+          ? `The culprit was alone with ${name(incident.target)}. `
           : '';
       const wrong =
         stuck.kind === 'line'
           ? `nobody could stand in this ${stuck.axis}`
           : `${stuck.kind === 'person' ? name(stuck.member) : 'someone'} would have no cell left`;
       return {
-        text: `${rule}If ${name(member)} were here, ${wrong}.`,
+        text: `${rule}If ${name(member)} were here, ${wrong}, so ${name(member)} wasn’t.`,
         clues: [
           ...new Set(
             [...steps.map(step => step.because), stuck].flatMap(cluesOf),
@@ -398,11 +454,23 @@ const factsPicture = (
   if (!last) return null;
   // Lit cells nobody stands on are what a “what if” would leave empty, so another fact lights none beside it
   const guess = pictures.find(isWhatIf);
+  // Whom the “what if” puts somewhere is drawn there only, and nobody else on their cells
+  const assumed = guess?.could ?? [];
+  const apart = pictures
+    .filter(picture => picture !== guess)
+    .flatMap(({ could }) => could)
+    .filter(({ member }) => !assumed.some(figure => figure.member === member))
+    .map(figure => ({
+      ...figure,
+      cells: figure.cells.filter(
+        cell => !assumed.some(({ cells }) => has(cells, cell)),
+      ),
+    }));
   return {
     text: pictures.map(({ text }) => text).join(' '),
     clues: [...new Set(pictures.flatMap(({ clues }) => clues))],
     lit: guess?.lit ?? pictures.flatMap(({ lit }) => lit),
-    could: pictures.flatMap(({ could }) => could),
+    could: [...assumed, ...apart],
     out: last.out,
   };
 };

@@ -507,7 +507,7 @@ A hint is one picture. The board goes dark but for the cells the step needs, and
 
 “Got it” (Esc) closes the hint. A step that rules cells out for everyone also has “Add the X”; what it wrote blinks once, and one Undo takes it back. A step that finds someone’s only cell has nothing more: “Uwe is still missing. This is the only free cell beside the coffee machine.”, and the player places them. H opens a hint and closes it, but never does the step.
 
-A step that first needs **a fact about one person** comes in two pictures, never more. The first has the fact: “Walter was in the column just right of Nadia’s. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left.”, with a line round what would end up empty. “What then?” (H) goes on to the X or the only cell it leads to. Two facts at once share the first picture. Where the fact itself leaves one cell, there is no second picture.
+A step that first needs **a fact about one person** comes in two pictures, never more. The first has the fact: “Walter was in the column just right of Nadia’s. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left, so Piet wasn’t.”, with a line round what would end up empty. “What then?” (H) goes on to the X or the only cell it leads to. Two facts at once share the first picture. Where the fact itself leaves one cell, there is no second picture.
 
 If the board holds a wrong placement, the next hint says so first (“This doesn’t fit yet. Kim was beside a desk.”), with a red frame on whoever the statement is about, before any new deduction. Then there is only “Got it”: the ghost never moves a person back.
 
@@ -893,7 +893,7 @@ Today every test and check names Pushback only, so Postmortem adds: its own fold
 
 ### Performance
 
-- The step solver also runs in the browser, for hints; on 6×6 it answers instantly. For 9×9 after the MVP it can move into a web worker.
+- The marking solver also runs in the browser, for hints; on 6×6 it answers instantly. For 9×9 after the MVP it can move into a web worker.
 - Incident files are small JSON and ship with the game; reveal scenes and music load only when first needed.
 - Proposed budget: the first playable screen within about 1 MB of downloads on a phone (sprites as lossless WebP at two art pixels per stage pixel, so a 480 by 270 scene is a 960 by 540 image; the reveal sheets load only when a reveal starts).
 

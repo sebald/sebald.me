@@ -3,13 +3,14 @@ import { describe, it } from 'node:test';
 
 import { INCIDENT_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
-import type { Position } from './board';
+import { FURNITURE, type Position } from './board';
+import { isPerson } from './cast';
 import { type Step, hint, stepAction } from './engine';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type CastId, type Incident, parseIncident } from './incident';
 import { type BoardState, act, emptyBoard } from './play';
-import { samePosition } from './rules';
-import { type ShownHint, shownHintKey, showHint } from './shown-hint';
+import { clueStatus, furnitureAt, refusingAt, samePosition } from './rules';
+import { type ShownHint, isWhatIf, shownHintKey, showHint } from './shown-hint';
 
 const read = (file: unknown): Incident => {
   const result = parseIncident(file);
@@ -25,6 +26,14 @@ const show = (incident: Incident, board: BoardState) =>
 
 const holds = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
+
+const canStand = (incident: Incident, id: CastId, at: Position) =>
+  refusingAt(incident, id, at) === null;
+
+const nounAt = (incident: Incident, at: Position) => {
+  const furniture = furnitureAt(incident.board, at);
+  return furniture ? FURNITURE[furniture.type].name : 'cell';
+};
 
 const placing = (placements: Record<string, Position>): BoardState => ({
   ...emptyBoard(),
@@ -108,11 +117,16 @@ describe('showHint, on every step of every incident', () => {
       const { could, text } = view.next ?? view;
       assert.deepEqual(could, [{ member, cells: [position] }]);
       const name = incident.cast.find(({ id }) => id === member)!.name;
+      if (/still/.test(text))
+        assert.equal(
+          / is still missing\./.test(text),
+          isPerson(incident.cast.find(({ id }) => id === member)!.character),
+        );
       if (step.facts.length === 0)
         assert.match(
           text,
           new RegExp(
-            `${name} is still missing\\.|So ${name} fits only on`,
+            `${name} (is still missing|still needs a place)\\.|So ${name} fits only on`,
             'i',
           ),
         );
@@ -145,6 +159,61 @@ describe('showHint, on every step of every incident', () => {
       }
   });
 
+  it('calls a cell the only free one only where no other of its kind is', () => {
+    let next = 0;
+    for (const { incident, step, view, before } of all) {
+      const [, noun, where] =
+        /only free (cell|.+?)( (?:in|beside|by|on) .+)?\.$/.exec(view.text) ??
+        [];
+      if (!noun || step.deduction.kind !== 'place') continue;
+      const { member, position } = step.deduction;
+      const clue = incident.clues.find(
+        c => c.subject === member && c.type !== 'roomCount',
+      );
+      const placed = [...before.placements.values()];
+      const free = incident.board.cells
+        .flat()
+        .map(cell => cell.position)
+        .filter(
+          at =>
+            !holds(before.crossed, at) &&
+            !placed.some(by => by[0] === at[0] || by[1] === at[1]) &&
+            incident.cast.some(({ id }) => canStand(incident, id, at)),
+        );
+      const fits = (at: Position) => {
+        if (!where || !clue) return true;
+        if (clue.type !== 'relativePosition' || !/just/.test(where))
+          return (
+            clueStatus(incident, clue, new Map([[member, at]])) !== 'broken'
+          );
+        next++;
+        const other = incident.solution.get(clue.other)!;
+        const axis = /row/.test(where) ? 0 : 1;
+        const by = /above|left/.test(where) ? -1 : 1;
+        return at[axis] === other[axis] + by;
+      };
+      const named = (at: Position) =>
+        noun === 'cell' || nounAt(incident, at) === noun;
+      assert.deepEqual(
+        free.filter(at => fits(at) && named(at)),
+        [position],
+        `${incident.id}: ${view.text}`,
+      );
+    }
+    assert.ok(next > 0);
+  });
+
+  it('draws nobody twice, and no two people on one cell of a “what if”', () => {
+    for (const { incident, view } of all)
+      for (const picture of picturesOf(view)) {
+        const members = picture.could.map(({ member }) => member);
+        assert.equal(new Set(members).size, members.length, incident.id);
+        if (!isWhatIf(picture)) continue;
+        const cells = picture.could.flatMap(figure => figure.cells).map(String);
+        assert.equal(new Set(cells).size, cells.length, incident.id);
+      }
+  });
+
   it('keeps everything it draws lit', () => {
     for (const { view } of all) {
       for (const cell of view.amiss) assert.ok(holds(view.lit, cell));
@@ -171,7 +240,7 @@ describe('showHint, by the reason', () => {
       assert.deepEqual(last(view).could, [
         { member: step.because.member, cells: step.because.cells },
       ]);
-      assert.match(last(view).text, /nobody else fits/);
+      assert.match(last(view).text, /stays empty|nobody else fits/);
     }
   });
 
@@ -214,7 +283,7 @@ describe('showHint, by the reason', () => {
         [2, 2],
         [2, 3],
       ]),
-      'Together these statements leave Uwe only these two chairs. So nobody else fits in this row.',
+      'Together these statements leave Uwe only these two chairs. So the rest of this row stays empty.',
     );
   });
 
@@ -257,9 +326,12 @@ describe('showHint, by the reason', () => {
       assert.deepEqual(view.could[0], { member, cells: [cell], assumed: true });
       assert.ok(view.could.slice(1).every(figure => !figure.assumed));
       assert.deepEqual(view.out, { member, cells: [cell] });
-      assert.match(view.text, /If .* were here, .* no cell left\.$|nobody/);
+      assert.match(
+        view.text,
+        /If .* were here, .* (no cell left|could stand in this \w+), so .* wasn’t\.$/,
+      );
       assert.equal(
-        /^Only one suspect was alone with /.test(view.text),
+        /^The culprit was alone with /.test(view.text),
         stuck.kind === 'person' && stuck.culpritRule,
       );
       assert.ok(view.lit.length > view.could.length, 'lights what goes wrong');
@@ -272,7 +344,7 @@ describe('showHint, by the reason', () => {
       const facts = step.facts.length;
       if (facts === 0) assert.equal(view.next, null);
       else if (view.next === null) {
-        assert.match(view.text, /fits only on this /);
+        assert.match(view.text, /fits only on this |is the only free /);
         alone++;
       }
     }
