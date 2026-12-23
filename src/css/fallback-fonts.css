@@ -1,0 +1,24 @@
+/* What stands in for Fira Code (`fonts.ts`), split in two because Google's
+   files leave out ← and →: a stand-in is also what draws those for good.
+
+   Letters until the font has loaded: these advance 0.6em, as Fira Code does,
+   so the text stays where it was first painted */
+@font-face {
+  font-family: 'Fira Code Letters';
+  src:
+    local('Menlo Regular'), local('Menlo-Regular'), local('DejaVu Sans Mono'),
+    local('Courier New'), local('Liberation Mono');
+  unicode-range: U+0-218F;
+}
+
+/* Arrows and symbols: Arial, at the size Next.js computes for it as Fira
+   Code's stand-in. A monospaced font draws the arrows short */
+@font-face {
+  font-family: 'Fira Code Symbols';
+  src: local('Arial');
+  ascent-override: 73.56%;
+  descent-override: 23.92%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+  unicode-range: U+2190-2BFF;
+}
