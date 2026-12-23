@@ -192,7 +192,7 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, castMember(page, 'Kim'));
     await says(page, 'Not sure? Tap Kim again.');
     // Nobody to tap again
-    await press(page, castMember(page, 'Empty'));
+    await press(page, castMember(page, 'X'));
     await quiet(page);
     await press(page, castMember(page, 'Kim'));
     await says(page, 'Not sure? Tap Kim again.');
@@ -210,6 +210,40 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, castMember(page, 'Kim'));
     await expect(castMember(page, 'Kim')).toHaveAccessibleName(/, maybe,/);
     await quiet(page);
+  });
+
+  test('how to move someone, after an Undo of the next person placed by mistake', async ({
+    page,
+  }) => {
+    await onBoard(page, 'INC-001', 'move-first');
+    const incident = byId('INC-001');
+    const [first, second] = incident.cast;
+    const spot = (id: typeof first) =>
+      cell(page, incident, incident.solution.get(id!.id)!);
+    const undo = button(page, /^Undo/);
+    // On its own an Undo says nothing
+    await press(page, spot(first));
+    await press(page, undo);
+    await quiet(page);
+    // Nor when the player picked the second one
+    await press(page, spot(first));
+    await press(page, castMember(page, second!.name));
+    await press(page, spot(second));
+    await press(page, undo);
+    await quiet(page);
+    await press(page, undo);
+
+    await press(page, castMember(page, first!.name));
+    await press(page, spot(first));
+    await press(page, spot(second));
+    await press(page, undo);
+    await says(page, `To move ${first!.name}, pick ${first!.name} first.`);
+    await press(page, spot(first));
+    await quiet(page);
+    await expect(castMember(page, first!.name)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   test('never on Day One, which has its own words', async ({ page }) => {
