@@ -1,0 +1,115 @@
+{
+  "id": "INC-013",
+  "title": "Nothing Else On",
+  "severity": "SEV-4",
+  "intro": "The remote for the big screen is gone. The office has been watching a cooking show since Monday.",
+  "reveal": "It looked like a chocolate bar. From far away.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["MMMLLL", "MMMLLL", "OOOLLL", "OOOKKK", "OOOKKK", "PPOKKK"],
+    "furniture": ["Bmm.sp", "c.cs.b", "do.pb.", ".d..FK", "dopc..", "c..W.c"],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 5],
+      [2, 6],
+      [4, 1],
+      [5, 6]
+    ],
+    "doors": [
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [3, 3],
+        [3, 4]
+      ],
+      [
+        [4, 3],
+        [4, 4]
+      ],
+      [
+        [5, 2],
+        [6, 2]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "remote",
+      "character": "remote"
+    }
+  ],
+  "target": "remote",
+  "culprit": "bo",
+  "crimeRoom": "K",
+  "tails": {
+    "remote": [
+      {
+        "text": "missing a button"
+      },
+      {
+        "text": "volume still up"
+      }
+    ]
+  }
+}
