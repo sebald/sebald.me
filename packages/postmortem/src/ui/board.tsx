@@ -3,6 +3,8 @@
 import {
   ActionBar,
   ActionBarButton,
+  ActionBarGroup,
+  ActionBarMenu,
   Legend,
   Notification,
   NotificationProvider,
@@ -15,6 +17,9 @@ import {
   useSound,
   usePixels,
   useReducedMotion,
+  MenuDivider,
+  MenuItem,
+  MenuSwitch,
 } from '@sebald/blip-ui';
 import {
   useCallback,
@@ -113,7 +118,7 @@ import {
   WAVE_STEPS,
 } from './late-wave';
 import { hasSign, type Shaker, previewOf, shakerOf } from './mark-layout';
-import { Pause } from './pause';
+import { type Asked, MoreWindow } from './more';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
@@ -154,7 +159,7 @@ interface BoardScreenProps {
   onBeats?: (done: number) => void;
 }
 
-type Overlay = 'pause' | 'statements' | null;
+type Overlay = 'more' | Asked | 'statements' | null;
 
 /**
  * Who the player is looking at, and from where: a statement or a name in it
@@ -366,9 +371,6 @@ const Play = ({
   }, [restarted, tall]);
   const allNames = useShowNames();
 
-  const { pause: hush } = sound;
-  useEffect(() => hush(overlay === 'pause'), [hush, overlay]);
-
   /** The board as the beat found it: its own line comes before any mistake on that one */
   const [foundBy, setFoundBy] = useState<BoardState | null>(null);
   const hear = (moment?: Moment, on: BoardState = board) => {
@@ -383,7 +385,10 @@ const Play = ({
 
   // Stopped once the culprit is named, so the time is in the save before
   // the run ends
-  useHiddenClock(overlay !== 'pause' && named === null, onPlayed);
+  useHiddenClock(
+    (overlay === null || overlay === 'statements') && named === null,
+    onPlayed,
+  );
 
   const { placements } = board;
   const check = useMemo(() => checkBoard(incident, board), [incident, board]);
@@ -825,10 +830,15 @@ const Play = ({
     say(`Redone. ${changeText(incident, board, next.present)}`);
   };
 
-  const pause = useCallback(() => {
+  const more = useCallback(() => {
     track({ type: 'screen', name: 'pause' });
-    setOverlay('pause');
+    setOverlay('more');
   }, [track]);
+  const ask = (asked: Asked) => {
+    if (asked === 'rules') track({ type: 'screen', name: 'how' });
+    if (asked === 'options') track({ type: 'screen', name: 'options' });
+    setOverlay(asked);
+  };
   const says = mistake ?? beat;
   const talking = says !== null && ending === null && !ghost && !doubted;
   /** The beat, or the mistake on it, whose bubble was put away */
@@ -881,7 +891,7 @@ const Play = ({
     // Where it explains there is nothing to put away but its Next
     else if (open && !explains) hushGhost();
     else if (lineShows) closeLine();
-    else pause();
+    else more();
   };
   useKeys({ Escape: escape }, overlay === null && named === null, true);
 
@@ -1378,72 +1388,75 @@ const Play = ({
   );
 
   const audible = sound.settings.sound || sound.settings.music;
-  const key = (name: string) => (scale < KEYS_FROM ? undefined : name);
   const actions = (
-    <ActionBar
-      aria-label="Actions"
-      className={
-        tall
-          ? 'h-(--bui-bar) items-center justify-between *:min-w-11 *:flex-initial *:text-[0.72em]'
-          : 'flex-nowrap items-end justify-between gap-0 pl-0 text-[0.8em] *:min-w-11 *:flex-col *:justify-end *:gap-joined'
-      }
-    >
-      <ActionBarButton
-        icon="undo"
-        label="Undo"
-        keys={key('U')}
-        aria-keyshortcuts="U Control+Z Meta+Z"
-        data-point={pointAt.button('undo')}
-        disabled={history.past.length === 0}
-        onClick={back}
-      />
-      <ActionBarButton
-        icon="redo"
-        label="Redo"
-        keys={key('R')}
-        aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
-        disabled={history.future.length === 0}
-        onClick={forward}
-      />
-      <ActionBarButton
-        icon="hint"
-        label="Hint"
-        keys={key('H')}
-        aria-keyshortcuts="H"
-        data-point={pointAt.button('hint')}
-        disabled={ending !== null || !canHint}
-        onClick={hint}
-      />
-      {tall && (
+    <ActionBar variant="framed" aria-label="Actions">
+      <ActionBarGroup>
         <ActionBarButton
-          icon="list"
-          label="Statements"
-          // How many there are, beside the icon: a phone never shows them
-          // all, and a line that says so takes the room of a statement
-          data-count={statementCount}
-          aria-label={`Statements, ${statementCount} in all`}
-          className="tall:after:absolute tall:after:top-[calc(50%-1.25rem)] tall:after:left-[calc(50%+0.9rem)] tall:after:text-[1.1em] tall:after:leading-5 tall:after:content-[attr(data-count)]"
-          keys={key('S')}
-          aria-keyshortcuts="S"
-          disabled={statementCount === 0}
-          onClick={() => setOverlay('statements')}
+          icon="undo"
+          label="Undo"
+          keys="U"
+          aria-keyshortcuts="U Control+Z Meta+Z"
+          data-point={pointAt.button('undo')}
+          disabled={history.past.length === 0}
+          onClick={back}
         />
-      )}
-      <ActionBarButton
-        icon="pause"
-        label="Pause"
-        keys={key('Esc')}
-        aria-keyshortcuts="Escape"
-        onClick={pause}
-      />
-      <ActionBarButton
-        icon={audible ? 'soundOn' : 'soundOff'}
-        label="Sound"
-        keys={key('M')}
-        aria-keyshortcuts="M"
-        aria-pressed={audible}
-        onClick={sound.toggle}
-      />
+        <ActionBarButton
+          icon="redo"
+          label="Redo"
+          keys="R"
+          aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
+          disabled={history.future.length === 0}
+          onClick={forward}
+        />
+      </ActionBarGroup>
+      <ActionBarGroup>
+        <ActionBarButton
+          icon="hint"
+          label="Hint"
+          keys="H"
+          data-point={pointAt.button('hint')}
+          disabled={ending !== null || !canHint}
+          onClick={hint}
+        />
+      </ActionBarGroup>
+      <ActionBarGroup>
+        <ActionBarMenu
+          label="More"
+          open={overlay === 'more'}
+          onOpenChange={next => {
+            if (next) more();
+            // A window it leads to has already taken its place
+            else setOverlay(now => (now === 'more' ? null : now));
+          }}
+        >
+          {tall && (
+            <>
+              <MenuItem
+                disabled={statementCount === 0}
+                onClick={() => setOverlay('statements')}
+              >
+                {`All statements (${statementCount})`}
+              </MenuItem>
+              <MenuDivider />
+            </>
+          )}
+          <MenuSwitch checked={allNames} onCheckedChange={setShowNames}>
+            Names on the board
+          </MenuSwitch>
+          <MenuSwitch checked={audible} onCheckedChange={sound.toggle}>
+            Sound
+          </MenuSwitch>
+          <MenuDivider />
+          <MenuItem onClick={() => ask('rules')}>How to play</MenuItem>
+          <MenuItem onClick={() => ask('options')}>Options</MenuItem>
+          <MenuItem onClick={() => ask('restart')}>Restart incident</MenuItem>
+          {onSkip && (
+            <MenuItem onClick={() => ask('skip')}>Skip Day One</MenuItem>
+          )}
+          <MenuDivider />
+          <MenuItem onClick={onLeave}>Leave</MenuItem>
+        </ActionBarMenu>
+      </ActionBarGroup>
     </ActionBar>
   );
 
@@ -1619,7 +1632,7 @@ const Play = ({
           {!(short && ghostSays) && lines}
           <div className="w-full" inert={named !== null}>
             {!short && legend}
-            {actions}
+            <div className="-mx-window">{actions}</div>
           </div>
         </div>
       ) : (
@@ -1675,11 +1688,11 @@ const Play = ({
           onClose={() => setOverlay(null)}
         />
       )}
-      {overlay === 'pause' && (
-        <Pause
-          onResume={() => setOverlay(null)}
+      {overlay !== null && overlay !== 'more' && overlay !== 'statements' && (
+        <MoreWindow
+          asked={overlay}
+          onClose={() => setOverlay(null)}
           onRestart={onRestart}
-          onLeave={onLeave}
           onSkip={onSkip}
         />
       )}
