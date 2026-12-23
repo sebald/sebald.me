@@ -74,6 +74,7 @@ export const WindowFrame = ({
       {RINGS.map((colour, i) => (
         <span
           key={colour}
+          data-slot="window-ring"
           aria-hidden
           className={styles.ring()}
           style={{

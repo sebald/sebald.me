@@ -178,6 +178,9 @@ Two kinds of motion, told apart by what moves.
   between device pixels, the layout's own properties (`top`, `left`,
   `width`, `height`), which land on whole device pixels where a scale or
   a clip draws between them and blends the art's edges.
+  One that opens from its middle (`openWindow`, a title screen's menu) is a
+  script's animation, since a transition has nothing to start from; it keeps
+  the curve and the limit, and a press ends it.
 - **Game art moves like a sprite.** A character, a title slamming in, a
   blink, the stage jolted by a hit: keyframes, stepped (`steps()`), in
   whole stage pixels and whole frames. The kit's are `animate-bui-*`
