@@ -1,7 +1,13 @@
 'use client';
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { KeyLayerContext, useKeyLayer } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
@@ -74,6 +80,17 @@ export const Dialog = ({
   useLayoutEffect(() => {
     if (shown) openedAt.current = performance.now();
   }, [shown]);
+  // Opening and closing have their sounds; a close by Esc or a tap outside
+  // has already played `back`, and a second sound over it would be noise
+  const wasShown = useRef(false);
+  const backedOut = useRef(false);
+  useEffect(() => {
+    if (shown === wasShown.current) return;
+    wasShown.current = shown;
+    if (shown) play('open');
+    else if (!backedOut.current) play('close');
+    backedOut.current = false;
+  }, [shown, play]);
 
   const stage = useStage();
   const { scrolls } = usePixels();
@@ -101,8 +118,13 @@ export const Dialog = ({
           !next &&
           (details.reason === 'escape-key' ||
             details.reason === 'outside-press')
-        )
+        ) {
+          // Only for the close this dismissal makes: a parent that keeps
+          // the dialog open (to confirm first) leaves no flag behind
+          backedOut.current = true;
+          setTimeout(() => (backedOut.current = false));
           play('back');
+        }
         setInner(next);
         onOpenChange?.(next);
       }}

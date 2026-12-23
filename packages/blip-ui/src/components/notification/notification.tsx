@@ -15,6 +15,7 @@ import {
 import { CORNERS, rounded } from '../../foundations/corners';
 import { eventNow, usePresses } from '../../hooks/use-any-key';
 import { useAnnounce } from '../../providers/announcer';
+import { useFeedback } from '../../providers/feedback';
 import { usePixels } from '../../providers/pixels';
 import { WINDOW_FILL } from '../window/window';
 import { notification } from './notification.styles';
@@ -58,6 +59,7 @@ export const NotificationProvider = ({
   children,
 }: NotificationProviderProps) => {
   const announce = useAnnounce();
+  const play = useFeedback();
   const [queue, setQueue] = useState<readonly Message[]>([]);
   const lastId = useRef(0);
   // When the latest was asked for, not when it showed: a press that started
@@ -73,14 +75,18 @@ export const NotificationProvider = ({
       // Said once, politely, by the stage's live region, each when it
       // shows; the message itself is not live
       announce(texts[0]!);
+      play('notify');
     },
-    [announce],
+    [announce, play],
   );
   const message = queue[0] ?? null;
   usePresses(started => {
     if (!message || started <= asked.current) return false;
     const next = queue[1];
-    if (next) announce(next.text);
+    if (next) {
+      announce(next.text);
+      play('notify');
+    }
     setQueue(queue.slice(1));
     return true;
   });

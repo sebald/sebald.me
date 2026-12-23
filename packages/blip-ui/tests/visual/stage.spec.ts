@@ -68,3 +68,240 @@ test.describe('a stage in a window too small for it', () => {
     await expect(stage).not.toHaveAttribute('data-layout');
   });
 });
+
+test.describe('a stage that fills the window', () => {
+  for (const [name, viewport, dpr, touch, today, filled] of [
+    ['1920 by 1080', { width: 1920, height: 1080 }, 1, false, 960, 1280],
+    ['2560 by 1440', { width: 2560, height: 1440 }, 1, false, 960, 1280],
+    ['1440 by 900 at 2x', { width: 1440, height: 900 }, 2, false, 960, 1120],
+    ['1440 by 900 at 1x', { width: 1440, height: 900 }, 1, false, 960, 960],
+    ['1280 by 720', { width: 1280, height: 720 }, 1, false, 960, 960],
+    ['200% on 1440 by 900', { width: 720, height: 450 }, 4, false, 400, 400],
+    [
+      '200% on 3840 by 2160',
+      { width: 1920, height: 1080 },
+      2,
+      false,
+      960,
+      1280,
+    ],
+    ['a tablet upright', { width: 1024, height: 1366 }, 2, true, 960, 960],
+    // Low for the tall screens or not is the same question with `fill`
+    ['upright, no phone', { width: 500, height: 980 }, 2, false, 480, 500],
+    ['a phone 412 wide', { width: 412, height: 839 }, 2.625, true, 366, 412],
+    ['a phone 402 wide', { width: 402, height: 714 }, 3, true, 402, 402],
+  ] as const)
+    test(`${name}: ${filled} px, and ${today} for a game that doesn't ask`, async ({
+      browser,
+    }) => {
+      const page = await browser.newPage({
+        viewport,
+        deviceScaleFactor: dpr,
+        hasTouch: touch,
+        isMobile: touch,
+      });
+      for (const [story, width] of [
+        ['small', today],
+        ['filled', filled],
+      ] as const) {
+        const stage = await open(page, story);
+        await expect
+          .poll(async () => Math.round((await stage.boundingBox())!.width))
+          .toBe(width);
+        const box = (await stage.boundingBox())!;
+        if (story === 'filled' && !touch && width > 960) {
+          expect(box.height).toBeLessThanOrEqual(viewport.height);
+          await expect(page.getByText(', crisp')).toBeVisible();
+        }
+      }
+      await page.close();
+    });
+
+  test('a phone filled at a fraction stays on whole device pixels as it scrolls', async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({
+      viewport: { width: 412, height: 839 },
+      deviceScaleFactor: 2.625,
+      hasTouch: true,
+      isMobile: true,
+    });
+    const stage = await open(page, 'filled');
+    await stage.evaluate(element => {
+      element.parentElement!.style.paddingBlock = '101px 900px';
+    });
+    for (const top of [1, 2, 3, 50, 77]) {
+      await page.evaluate(y => window.scrollTo(0, y), top);
+      await expect
+        .poll(() =>
+          stage.evaluate(element => {
+            const at = element.getBoundingClientRect().top * devicePixelRatio;
+            return Math.abs(at - Math.round(at)) < 0.02;
+          }),
+        )
+        .toBe(true);
+    }
+    await page.close();
+  });
+
+  test('fullscreen it needs no gutter', async ({ page }) => {
+    // 4x is 856 high: not with the gutter
+    await page.setViewportSize({ width: 1440, height: 880 });
+    await open(page, 'filled');
+    await expect(page.getByText('3x, 214 rows, wide')).toBeVisible();
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        value: document.body,
+        configurable: true,
+      });
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+    await expect(page.getByText('4x, 214 rows, wide')).toBeVisible();
+  });
+
+  test('grows and shrinks with the window', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await open(page, 'filled');
+    await expect(page.getByText('4x, 214 rows, wide')).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(page.getByText('3x, 214 rows, wide')).toBeVisible();
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await expect(page.getByText('4x, 214 rows, wide')).toBeVisible();
+  });
+});
+
+test.describe('a stage as large as the window', () => {
+  for (const [name, viewport, dpr, scale, columns, rows] of [
+    ['1440 by 900 at 2x', { width: 1440, height: 900 }, 2, 3.5, 411, 257],
+    ['1440 by 780 at 2x', { width: 1440, height: 780 }, 2, 3, 480, 260],
+    ['1920 by 1080', { width: 1920, height: 1080 }, 1, 4, 480, 270],
+    ['3440 by 1440', { width: 3440, height: 1440 }, 1, 4, 860, 360],
+    ['a low window', { width: 1280, height: 600 }, 1, 3, 426, 214],
+  ] as const)
+    test(`${name}: ${columns} by ${rows} at ${scale}x`, async ({ browser }) => {
+      const page = await browser.newPage({ viewport, deviceScaleFactor: dpr });
+      const stage = await open(page, 'whole-window');
+      await expect(
+        page.getByText(`${scale}x, ${rows} rows, wide, crop 0`),
+      ).toBeVisible();
+      const box = (await stage.boundingBox())!;
+      expect(box.width).toBeCloseTo(columns * scale, 1);
+      expect(box.height).toBeCloseTo(rows * scale, 1);
+      // Storybook's frame pads the story: a game's page has nothing there
+      await stage.evaluate(element => {
+        element.parentElement!.style.padding = '0';
+      });
+      const scrolls = await page.evaluate(() => {
+        const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
+          document.documentElement;
+        return {
+          sideways: scrollWidth > clientWidth,
+          down: scrollHeight > clientHeight,
+        };
+      });
+      expect(scrolls).toEqual({
+        sideways: false,
+        down: rows * scale > viewport.height,
+      });
+      await page.close();
+    });
+
+  test('follows the window at once, and takes all of it in fullscreen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const stage = await open(page, 'whole-window');
+    // Past the first frame, from which a lifted stage moves smoothly
+    await page.waitForTimeout(100);
+    await page.setViewportSize({ width: 1800, height: 1000 });
+    await expect(page.getByText('4x, 250 rows, wide')).toBeVisible();
+    const moving = await stage.evaluate(
+      element =>
+        element
+          .getAnimations({ subtree: true })
+          .filter(animation => animation instanceof CSSTransition).length,
+    );
+    expect(moving).toBe(0);
+    expect((await stage.boundingBox())!.width).toBe(1800);
+
+    // 4x is 856 high: not with the gutter
+    await page.setViewportSize({ width: 1440, height: 880 });
+    await expect(page.getByText('3x, 293 rows, wide')).toBeVisible();
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        value: document.body,
+        configurable: true,
+      });
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+    await expect(page.getByText('4x, 220 rows, wide')).toBeVisible();
+  });
+
+  test('ignores crop, which the tall and the fixed stage keep', async ({
+    browser,
+  }) => {
+    for (const [viewport, story, top] of [
+      [{ width: 1920, height: 1080 }, 'whole-window', 0],
+      [{ width: 402, height: 714 }, 'whole-window', -25],
+      [{ width: 1920, height: 1080 }, 'whole-window&args=scale:3', -60],
+    ] as const) {
+      const page = await browser.newPage({ viewport });
+      const stage = await open(page, story);
+      await expect
+        .poll(() =>
+          stage.evaluate(element =>
+            Math.round(
+              Number.parseFloat(
+                [...element.children]
+                  .map(child => (child as HTMLElement).style.top)
+                  .find(Boolean) ?? '',
+              ),
+            ),
+          ),
+        )
+        .toBe(top);
+      await page.close();
+    }
+  });
+
+  test('makes room for a scrollbar that comes later', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const stage = await open(page, 'whole-window');
+    await expect
+      .poll(async () => (await stage.boundingBox())!.width)
+      .toBe(1920);
+    // The browser under test hides its scrollbars: a border takes the same room
+    await page.evaluate(() => {
+      document.documentElement.style.borderRight = '16px solid';
+      Object.defineProperty(document.documentElement, 'clientWidth', {
+        get: () => window.innerWidth - 16,
+      });
+    });
+    await expect
+      .poll(async () => (await stage.boundingBox())!.width)
+      .toBe(1904);
+  });
+
+  test('leaves the small window and the phone as they are', async ({
+    browser,
+  }) => {
+    for (const [viewport, touch] of [
+      [ZOOMED, false],
+      [{ width: 402, height: 714 }, true],
+    ] as const) {
+      const page = await browser.newPage({
+        viewport,
+        hasTouch: touch,
+        isMobile: touch,
+      });
+      const sizes = [];
+      for (const story of ['filled', 'whole-window']) {
+        const stage = await open(page, story);
+        await expect(stage).toHaveAttribute('data-layout', 'tall');
+        sizes.push(await stage.boundingBox());
+      }
+      expect(sizes[1]).toEqual(sizes[0]);
+      await page.close();
+    }
+  });
+});

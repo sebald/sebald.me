@@ -10,7 +10,7 @@ export interface PortraitProps extends Omit<
   'tabIndex' | 'onClick' | 'role'
 > {
   /**
-   * How much room it takes: the art is 16, 24 or 40 stage pixels square
+   * How much room it takes: the art is 16, 24 or 48 stage pixels square (48 holds a 24-pixel face doubled)
    * @default 'medium'
    */
   size?: 'small' | 'medium' | 'large';
