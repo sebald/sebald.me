@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { GHOST_NO } from '../assets/manifest';
-import { FLIGHT_MS, frameAt, type GhostMove, STEP_MS } from './ghost-moves';
+import {
+  FLIGHT_MS,
+  frameAt,
+  type GhostMove,
+  ghostRise,
+  STEP_MS,
+} from './ghost-moves';
+import { waveRise } from './late-wave';
 
 const rest = { x: 50, y: 0 };
 const to = { x: 10, y: 80, pose: 'left' } as const;
@@ -37,13 +44,14 @@ describe('the ghost over the board', () => {
     assert.deepEqual(frameAt(found, 0, to), to);
   });
 
-  it('rides the wave, and is out of the target’s way as that answers', () => {
+  it('rides the wave between the columns it hovers over', () => {
+    const { at } = ghostRise({ kind: 'found', to, off: rest, size: 6 })!;
+    assert.ok(at >= waveRise(1, 6).at && at <= waveRise(6, 6).at);
+    assert.equal(ghostRise({ kind: 'point', rest, to }), null);
+  });
+
+  it('is out of the target’s way as that answers', () => {
     const found: GhostMove = { kind: 'found', to, off: rest, size: 6 };
-    const heights = Array.from(
-      { length: 18 },
-      (_, step) => frameAt(found, step, to)!.y,
-    );
-    assert.equal(Math.min(...heights), to.y - 10);
     assert.deepEqual(frameAt(found, 20, to), to);
     const { x, y } = frameAt(found, 27, to)!;
     assert.deepEqual({ x, y }, rest);
