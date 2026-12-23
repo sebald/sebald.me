@@ -1,14 +1,16 @@
 'use client';
 
+import { usePixels } from '@sebald/blip-ui';
 import { useRef } from 'react';
 
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
-import { FaceTile, shortName } from './cast';
+import { FaceTile, shortestName, shortName } from './cast';
 import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
 import { pointAt } from './floating-ghost';
 import { CrossFace, MaybeSign } from './marks';
 import { useFaceTile } from './sprite';
+import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
 
 interface CastRowProps {
@@ -89,6 +91,9 @@ export const CastRow = ({
 }: CastRowProps) => {
   const row = useRef<HTMLDivElement>(null);
   const tile = useFaceTile(row, incident.cast.length + 1);
+  const { tall, rows } = usePixels();
+  // A name on two lines takes them from the statement under it
+  const short = tall && rows < SHORT_ROWS;
   return (
     <div
       ref={row}
@@ -162,9 +167,10 @@ export const CastRow = ({
                   'text-center text-[0.8em] leading-[1.1] tall:text-[0.72em] text-balance group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
                   (placed || waits) && 'text-(--bui-muted)',
                   nameless && 'invisible',
+                  short && 'whitespace-nowrap',
                 )}
               >
-                {shortName(member.name)}
+                {(short ? shortestName : shortName)(member.name)}
                 {sign && '?'}
               </span>
             </button>

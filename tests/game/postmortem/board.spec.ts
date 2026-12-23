@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
 import { parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
@@ -238,6 +239,64 @@ test.describe('the board', () => {
     await box.tap();
     await expect(box).toHaveAttribute('aria-pressed', 'true');
     expect(await pointedAt()).toBe(false);
+  });
+
+  test('on a short phone the statement of whoever is picked is whole, and a refusal leaves it in sight', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a short phone');
+    const incidents = INCIDENT_FILES.map(file => parseIncident(file)).flatMap(
+      result => (result.ok ? [result.incident] : []),
+    );
+    // Names of two words, and statements of three lines
+    for (const id of ['INC-001', 'INC-006', 'INC-010']) {
+      const page = await browser.newPage({
+        viewport: { width: 375, height: 553 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        baseURL: project.use.baseURL,
+      });
+      const at = incidents.findIndex(incident => incident.id === id);
+      const { cast } = incidents[at]!;
+      await openWith(
+        page,
+        saveWith(
+          skipOnboarding,
+          ...incidents
+            .slice(1, at)
+            .map(
+              before => (save: Save) =>
+                resolveIncident(startIncident(save, before.id), before.id)!
+                  .save,
+            ),
+          save => startIncident(save, incidents[at]!.id),
+        ),
+      );
+      await choose(page, 'Continue');
+      const list = screen(page, 'Board').getByRole('list', {
+        name: 'Statements',
+      });
+      const bottomOf = async (locator: Locator) => {
+        const box = (await locator.boundingBox())!;
+        return box.y + box.height;
+      };
+      for (const { name } of cast) {
+        await press(page, castMember(page, name));
+        const line = list.getByRole('listitem').first();
+        await expect(line).toBeVisible();
+        expect(await bottomOf(line), `${id}, ${name}`).toBeLessThanOrEqual(
+          (await bottomOf(list)) + 1,
+        );
+      }
+      await press(page, page.getByRole('gridcell', { name: /, desk/ }).first());
+      const message = screen(page, 'Board').getByText('Nobody sits on a desk.');
+      await expect(message).toBeVisible();
+      expect(await bottomOf(message)).toBeLessThan(
+        (await list.boundingBox())!.y,
+      );
+      await page.close();
+    }
   });
 
   test('the selected person’s statement always shows on a short phone, cut and scrolled if need be', async ({
