@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "blip-harness": false,
-      "no-build/**": false
+      "no-build/**": false,
+      "postmortem": false
     }
   },
   "ignoreCommand": "bash scripts/vercel-ignore-build.sh"
