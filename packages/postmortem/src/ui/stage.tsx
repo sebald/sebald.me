@@ -98,11 +98,15 @@ const NATIVE_ROWS = 214;
  * near the middle. By the stage alone and not by what is in it: the title
  * keeps its place while a list under it gets shorter
  */
-export const Page = ({ children }: PropsWithChildren) => {
+export const Page = ({
+  className,
+  children,
+}: PropsWithChildren<{ className?: string }>) => {
   const { tall, rows } = usePixels();
   const spare = tall ? 0 : Math.max(0, Math.floor((rows - NATIVE_ROWS) / 3));
   return (
     <Screen
+      className={className}
       style={
         spare > 0
           ? ({
