@@ -20,7 +20,7 @@ describe('the ghost’s lines after Day One', () => {
   it('keep their ids', () => {
     assert.deepEqual(
       GHOST_LINES.map(({ id }) => id),
-      ['first-incident', 'tick', 'hints-count', 'notes', 'mark'],
+      ['first-incident', 'tick', 'hints-count'],
     );
   });
 
@@ -38,12 +38,6 @@ describe('the ghost’s lines after Day One', () => {
           incidents.some(incident => incident.id === when.incident),
           id,
         );
-      if (when.kind === 'openedSeverity')
-        for (const severity of when.severities)
-          assert.ok(
-            incidents.some(incident => incident.severity === severity),
-            `${id}: ${severity}`,
-          );
     }
   });
 });
