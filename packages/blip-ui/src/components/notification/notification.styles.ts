@@ -38,6 +38,36 @@ export const notification = {
     variants: { top: { true: '-scale-y-100', false: '' } },
   }),
   body: cva({
-    base: 'relative flex-1 bg-(--bui-surface) px-control-x py-control text-(--bui-text-bright)',
+    base: 'relative flex-1 px-control-x py-control',
+    variants: {
+      variant: {
+        default: 'bg-(--bui-surface) text-(--bui-text-bright)',
+        refusal: 'bg-(--bui-paper) text-(--bui-paper-foreground)',
+      },
+    },
+    defaultVariants: { variant: 'default' },
+  }),
+  // A refusal at what was pressed. As wide as its words, whatever room is
+  // right of it, and never so wide that it hides the board
+  label: cva({
+    base: [
+      'pointer-events-none absolute z-(--bui-layer-controls) m-0 w-max max-w-[calc(100%-var(--px)*4)] text-center text-[0.85em]',
+      'transition-[opacity,translate] duration-200 ease-bui-out',
+      'starting:opacity-0 motion-reduce:transition-none',
+    ],
+    variants: {
+      above: {
+        true: 'starting:translate-y-[calc(var(--bui-px)*4)]',
+        false: 'starting:-translate-y-[calc(var(--bui-px)*4)]',
+      },
+    },
+    defaultVariants: { above: true },
+  }),
+  pointer: cva({
+    base: 'absolute',
+    variants: { above: { true: '-scale-y-100', false: '' } },
+  }),
+  words: cva({
+    base: 'relative box-content block max-w-[30ch] px-control-x py-control text-balance text-(--bui-paper-foreground)',
   }),
 };

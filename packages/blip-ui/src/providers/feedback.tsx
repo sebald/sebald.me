@@ -17,6 +17,7 @@ import type { Voice } from '../sound/effect';
  *   who speaks it (a voice pitches its blip by the letter)
  * - `stamp`: a stamp lands
  * - `notify`: a notification appears
+ * - `refuse`: one that says why a press was refused appears
  * - `open`, `close`: a dialog opens and closes
  */
 export type FeedbackEvent =
@@ -29,6 +30,7 @@ export type FeedbackEvent =
   | 'type'
   | 'stamp'
   | 'notify'
+  | 'refuse'
   | 'open'
   | 'close';
 
