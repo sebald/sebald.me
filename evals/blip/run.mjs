@@ -257,6 +257,21 @@ if (fourArm?.tarball) {
       `Label "${opts.label}" installs the kit recorded for four-arm (${fourArm.tarball.slice(0, 12)}): pass --tarball with that file`,
     );
 }
+if (fourArm?.pairs) {
+  const setups = [fourArm.baseline, ...fourArm.pairs];
+  if (
+    configs.length !== setups.length ||
+    !setups.every(c => configs.includes(c))
+  )
+    fail(
+      `Label "${opts.label}" runs its setups together, interleaved: pass --config ${setups.join(',')}`,
+    );
+}
+for (const [file, hash] of Object.entries(fourArm?.starters ?? {}))
+  if (sha256(join(HERE, 'starters-hand', file)) !== hash)
+    fail(
+      `starters-hand/${file} is not the screen label "${opts.label}" pinned (lib/rule.mjs)`,
+    );
 
 const args = () =>
   claudeArgs({

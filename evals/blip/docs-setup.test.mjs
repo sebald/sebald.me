@@ -79,6 +79,28 @@ It draws in pixels.
   assert.deepEqual(ruleLeftovers(out, rulesFile), []);
 });
 
+test('stripRules drops a When not label whose list is gone, even above an example', () => {
+  const withExample = `# Button
+
+It is pressed.
+
+**When not**
+
+- A list of places is a Picker. (\`blip docs picker\`)
+
+Example \`button/basic\`:
+`;
+  assert.equal(
+    stripRules('button', withExample, rulesFile),
+    `# Button
+
+It is pressed.
+
+Example \`button/basic\`:
+`,
+  );
+});
+
 test('ruleLeftovers finds an id or a rule text', () => {
   assert.deepEqual(ruleLeftovers('see (`C-PICKER-4`)', rulesFile), [
     'C-PICKER-4',

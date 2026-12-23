@@ -10,8 +10,10 @@ export const TOOLS = 'Bash,Read,Write,Edit,Glob,Grep,Skill,Agent';
 // package as packed. `starters: 'hand'` swaps the template's Blip starter
 // screens for hand-built ones
 export const CONFIGS = {
-  'no-cli': { built: true, cli: false, docs: 'pages', plugin: null },
-  // ladder: `no-cli` with a part of the docs or the starters taken away
+  'no-cli': { built: true, cli: false, plugin: null },
+  // ladder's baseline: `no-cli` with its docs pointing at files, not the CLI;
+  // the four after it each take one part of that away
+  pages: { built: true, cli: false, docs: 'pages', plugin: null },
   'no-rules': { built: true, cli: false, docs: 'no-rules', plugin: null },
   'rules-only': { built: true, cli: false, docs: 'rules-only', plugin: null },
   'types-only': { built: true, cli: false, docs: 'none', plugin: null },

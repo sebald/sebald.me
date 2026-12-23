@@ -145,5 +145,20 @@
     "runsChanged": [],
     "scoring": "21aa258eec6b",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder gets its own baseline config (`pages`) so four-arm's no-cli is as before; the ladder setups join the config order, the no-CLI list and the sibling-folder leak check. Four-arm's runs never used these names, so nothing of theirs moves",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "580e9bb48a91",
+    "validator": "01024b1d647a"
   }
 ]

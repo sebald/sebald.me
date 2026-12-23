@@ -327,17 +327,18 @@ export const fourArmRuleFor = label =>
   FOUR_ARM_RULES.find(r => r.label === label) ?? null;
 
 /**
- * Ladder (docs/blip-harness/tasks/ladder.md): `no-cli`, the shipped setup
+ * Ladder (docs/blip-harness/tasks/ladder.md): `pages`, the shipped setup
  * without the CLI, against four setups that each take one part away. Agent,
- * Claude Code and kit are four-arm-5-6's, so its `no-cli` differs from that
- * label's only by the README and pages cleaned of the CLI (`applyDocs`).
+ * Claude Code and kit are four-arm-5-6's, so `pages` differs from that
+ * label's `no-cli` only by the README and pages cleaned of the CLI
+ * (`applyDocs`). A ladder run names all five, so they share its batches.
  * Decided on the statement share, each pair with Holm across the four; the
  * hand rounds as four-arm's, with `baseline` in `full`'s place
  */
 export const LADDER_RULE = {
   label: 'ladder',
   measure: 'statementShare',
-  baseline: 'no-cli',
+  baseline: 'pages',
   /** Each against `baseline`, Holm across them at `alpha` */
   pairs: ['no-rules', 'rules-only', 'types-only', 'hand-starters'],
   alpha: 0.05,

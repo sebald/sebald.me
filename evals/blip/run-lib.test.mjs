@@ -114,7 +114,13 @@ test('CLAUDE.md names the command from cli on, not before', () => {
     3,
   );
   // Ladder's setups keep no-cli's CLAUDE.md: what they lose is in the package
-  for (const c of ['no-rules', 'rules-only', 'types-only', 'hand-starters'])
+  for (const c of [
+    'pages',
+    'no-rules',
+    'rules-only',
+    'types-only',
+    'hand-starters',
+  ])
     assert.equal(claudeMd(c), claudeMd('no-cli'));
   assert.deepEqual(
     Object.entries(CONFIGS)
@@ -122,6 +128,7 @@ test('CLAUDE.md names the command from cli on, not before', () => {
       .map(([name]) => name),
     [
       'no-cli',
+      'pages',
       'no-rules',
       'rules-only',
       'types-only',
@@ -751,7 +758,7 @@ test('the reviewer: its agent loads there and nowhere else', () => {
 
 test("ladder's configurations and only they reshape the docs", () => {
   const withDocs = Object.keys(CONFIGS).filter(c => CONFIGS[c].docs);
-  assert.deepEqual(withDocs, ['no-cli', ...LADDER_RULE.pairs]);
+  assert.deepEqual(withDocs, [LADDER_RULE.baseline, ...LADDER_RULE.pairs]);
   for (const c of withDocs) assert.equal(CONFIGS[c].cli, false);
 });
 

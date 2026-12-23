@@ -46,6 +46,11 @@ const DANGLING = [
     '',
   ],
   ['menu-screen', "The list's name (`Roles`): ", "The list's name (`Roles`)  "],
+  [
+    'duel',
+    'The exchange is a readout, no input:',
+    'The exchange is a readout, no input.',
+  ],
 ];
 
 const LABEL = new RegExp(
@@ -96,6 +101,9 @@ export const stripRules = (page, markdown, rulesFile) => {
   text = withoutRules(text, rulesFile);
   for (const entry of rulesFile.whenNot[page] ?? [])
     text = text.split(whenNotItem(entry)).join('');
+  // Its list is gone whole, so the label would head whatever follows it
+  if (rulesFile.whenNot[page]?.length)
+    text = text.replace(/^\*\*When not\*\*\n/gm, '');
   for (const [on, from, to] of DANGLING) {
     if (on !== page) continue;
     if (text.split(from).length !== 2)

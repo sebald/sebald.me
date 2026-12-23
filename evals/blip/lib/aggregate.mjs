@@ -6,6 +6,11 @@ import { PLAN_SKILL } from '../run-lib.mjs';
 /** The order the configurations add to one another (spec 3.4) */
 export const CONFIGS = [
   'no-cli',
+  'pages',
+  'no-rules',
+  'rules-only',
+  'types-only',
+  'hand-starters',
   'docs-line',
   'no-cli-review',
   'cli',
@@ -18,7 +23,16 @@ export const CONFIGS = [
 ];
 
 /** The setups without the CLI (`run-lib.mjs` strips it from them) */
-export const NO_CLI = ['no-cli', 'docs-line', 'no-cli-review'];
+export const NO_CLI = [
+  'no-cli',
+  'docs-line',
+  'no-cli-review',
+  'pages',
+  'no-rules',
+  'rules-only',
+  'types-only',
+  'hand-starters',
+];
 
 export const configOrder = names =>
   [...names].sort((a, b) => {
