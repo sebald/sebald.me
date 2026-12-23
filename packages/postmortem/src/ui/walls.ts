@@ -10,7 +10,7 @@ import {
   type WallPiece,
 } from '../assets/manifest';
 import type { Board, Position, RoomKind } from '../lib/board';
-import { samePosition } from '../lib/rules';
+import { samePosition } from '../lib/position';
 
 export type WallSprite =
   | `wall/${WallPiece}`
