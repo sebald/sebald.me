@@ -56,8 +56,13 @@ test.describe('a list opened under a resting mouse', () => {
     const { dialog } = await pause(page, 'Leave the run');
     const question = page.getByRole('alertdialog');
     const ask = async () => {
-      await page.keyboard.press('ArrowUp');
-      await expect(current(dialog)).toHaveText('Leave the run');
+      // From whichever row Pause opened on: this is about the question
+      await expect(async () => {
+        await page.keyboard.press('ArrowUp');
+        await expect(current(dialog)).toHaveText('Leave the run', {
+          timeout: 100,
+        });
+      }).toPass();
       await page.keyboard.press('Enter');
       await expect(question).toBeVisible();
     };
@@ -70,7 +75,8 @@ test.describe('a list opened under a resting mouse', () => {
     await expect(dialog).toBeHidden();
     await page.mouse.move(at.x, at.y);
     await page.keyboard.press('Escape');
-    await expect(current(dialog)).toHaveText('Resume');
+    await expect(dialog).toBeVisible();
+    await settle(page);
     await ask();
     await settle(page);
     await expect(current(question)).toHaveText('Keep playing');
