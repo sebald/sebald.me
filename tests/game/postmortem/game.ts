@@ -257,10 +257,19 @@ export const chooseMore = async (page: Page, name: string) => {
   await openMore(page);
   const line = moreLine(page, name);
   if (await touching(page)) return line.tap();
-  await expect(async () => {
+  const focused = () =>
+    page.evaluate(() => document.activeElement?.textContent ?? '');
+  for (
+    let left = await moreMenu(page).locator('> *').count();
+    left > 0;
+    left--
+  ) {
+    if (await line.evaluate(e => e === document.activeElement)) break;
+    const last = await focused();
     await page.keyboard.press('ArrowDown');
-    await expect(line).toBeFocused({ timeout: 100 });
-  }).toPass();
+    await expect.poll(focused).not.toBe(last);
+  }
+  await expect(line).toBeFocused();
   await page.keyboard.press('Enter');
 };
 

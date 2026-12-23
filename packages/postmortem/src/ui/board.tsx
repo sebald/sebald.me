@@ -878,13 +878,17 @@ const Play = ({
     leaveGhost();
     setLine(null);
   };
-  const escape = () => {
+  const escape = (event: KeyboardEvent) => {
     if (ghost) closeHint();
     else if (doubted) setKeptLookingAt(placements);
     // Where it explains there is nothing to put away but its Next
     else if (open && !explains) hushGhost();
     else if (lineShows) closeLine();
-    else more();
+    else {
+      // Heard on, the same press would close the menu it opens
+      event.stopPropagation();
+      more();
+    }
   };
   useKeys({ Escape: escape }, overlay === null && named === null, true);
 
