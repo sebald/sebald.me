@@ -124,7 +124,7 @@ describe('where a sign hangs', () => {
 
   it('stands on the same foot when it is smaller', () => {
     const [full, small] = [1, 0.6].map(scale =>
-      roomSignsOf(two, [], scale).find(({ room }) => room === 'K')!,
+      roomSignsOf(two, [], [scale]).find(({ room }) => room === 'K')!,
     );
     assert.ok(small!.width < full!.width);
     assert.equal(small!.y + small!.height, full!.y + full!.height);
@@ -202,6 +202,16 @@ describe('roomSignsOf', () => {
           board.rooms.map(room => room.id),
           id,
         );
+    }
+  });
+
+  it('gives every room a larger one on a small phone, a long name only where it fits', () => {
+    for (const { id, board, solution } of incidents) {
+      const signs = roomSignsOf(board, [...solution.values()], [1.2, 1.1, 1]);
+      assert.equal(signs.length, board.rooms.length, id);
+      for (const { kind, scale } of signs)
+        if (ROOM_SIGNS[kind].name.length <= 7)
+          assert.ok(scale > 1, `${id} ${kind}`);
     }
   });
 

@@ -58,11 +58,11 @@ const IN_SLOT = 'relative mx-[calc((var(--slot)-var(--tile))/2)]';
 const PICKED =
   'after:pointer-events-none after:absolute after:-inset-(--line) after:hidden after:border-(length:--line) after:border-(--bui-primary) group-aria-pressed:after:block';
 
-/** Key, tick and target mark, between the tile and the name */
+/** Key, tick and who the target is, between the tile and the name */
 const UNDER_TILE =
-  'pointer-events-none absolute inset-x-0 top-[calc(var(--tile)+var(--px)*1.5)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--tile)+var(--px)*2.5)]';
+  'pointer-events-none absolute inset-x-0 top-[calc(var(--tile)+var(--px)*1.5)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--tile)+var(--px)*1.75)]';
 
-const UNDER_TILE_ROOM = 'h-[0.8em] tall:h-[0.65em]';
+const UNDER_TILE_ROOM = 'h-[0.8em] tall:h-[0.65em] data-roomy:tall:h-[0.85em]';
 
 /**
  * The cast under the board, each face over its name, so a statement's
@@ -161,7 +161,11 @@ export const CastRow = ({
                   />
                 )}
               </span>
-              <span aria-hidden className={UNDER_TILE_ROOM} />
+              <span
+                aria-hidden
+                data-roomy={!short || undefined}
+                className={UNDER_TILE_ROOM}
+              />
               <span
                 className={cn(
                   'text-center text-[0.8em] leading-[1.1] tall:text-[0.72em] text-balance group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
@@ -180,7 +184,7 @@ export const CastRow = ({
               {!placed && i < 9 && (
                 <span className="touch:hidden">{i + 1}</span>
               )}
-              {target && <span>◆</span>}
+              {target && <span>Target</span>}
             </span>
           </div>
         );
@@ -203,7 +207,11 @@ export const CastRow = ({
           <span aria-hidden className={cn(IN_SLOT, PICKED)}>
             <CrossFace />
           </span>
-          <span aria-hidden className={UNDER_TILE_ROOM} />
+          <span
+            aria-hidden
+            data-roomy={!short || undefined}
+            className={UNDER_TILE_ROOM}
+          />
           <span
             className={cn(
               'text-[0.8em] leading-[1.1] tall:text-[0.72em] group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
