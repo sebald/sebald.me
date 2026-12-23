@@ -1359,6 +1359,19 @@ test.describe('the board', () => {
     await expect(screen(page, 'Board')).toBeVisible();
   });
 
+  test('a window of More gives the focus back to its button', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    await chooseMore(page, 'Options');
+    const options = page.getByRole('dialog', { name: 'Options' });
+    await expect(options).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(options).toBeHidden();
+    await expect(moreMenu(page)).toBeHidden();
+    await expect(action(page, 'More')).toBeFocused();
+  });
+
   test('restarting, from More, asks first and clears the board', async ({
     page,
   }) => {

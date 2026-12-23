@@ -634,7 +634,7 @@ const Play = ({
   };
 
   const onStage = (selector: string) =>
-    stageRef.current?.querySelector(selector) ?? null;
+    stageRef.current?.querySelector<HTMLElement>(selector) ?? null;
   /** Where a refusal's label points: at the cell, or at what to pick first, where nothing is wrong with the cell */
   const pointsAt = (
     refusal: PressRefusal,
@@ -828,6 +828,13 @@ const Play = ({
     if (asked === 'rules') track({ type: 'screen', name: 'how' });
     if (asked === 'options') track({ type: 'screen', name: 'options' });
     setOverlay(asked);
+  };
+  /** The line of More that led here is gone, so the focus goes to its button */
+  const closeWindow = () => {
+    setOverlay(null);
+    requestAnimationFrame(() =>
+      onStage('[data-slot=action-bar-menu]')?.focus({ preventScroll: true }),
+    );
   };
   const says = mistake ?? beat;
   const talking = says !== null && ending === null && !ghost && !doubted;
@@ -1692,7 +1699,7 @@ const Play = ({
       {overlay !== null && overlay !== 'more' && overlay !== 'statements' && (
         <MoreWindow
           asked={overlay}
-          onClose={() => setOverlay(null)}
+          onClose={closeWindow}
           onRestart={onRestart}
           onSkip={onSkip}
         />
