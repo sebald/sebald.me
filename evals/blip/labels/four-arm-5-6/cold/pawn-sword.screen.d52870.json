@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show pawn-sword",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/pawn-sword.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/pawn-sword.tsx"]
       },
       "pass": true
     }

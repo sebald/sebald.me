@@ -1,6 +1,6 @@
 # Blip eval: four-arm
 
-Collector `891abd8a9a52`, Blip CLI `0.0.0+ae7cdab36a32`. 480 runs, 480 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `57b609e9d8dc`, Blip CLI `0.0.0+ae7cdab36a32`. 480 runs, 480 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Decision
 
@@ -639,7 +639,7 @@ Left their own folder (`leavesRun`): `docs-line/ferry-timetable-1`, `docs-line/g
 
 ## Rubric (the judge)
 
-Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $31.00 (an estimate at API prices, not a charge). 480 of 480 runs judged.
+Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $31.04 (an estimate at API prices, not a charge). 480 of 480 runs judged.
 
 Of the 3372 answers, 2000 are decided by code, not asked: the statements with a `check` (`lib/checks.mjs`), the same each time and at no cost. The judge answers the rest.
 
@@ -776,7 +776,7 @@ Failed in at least 25% of the runs they were judged in: a fault many runs make, 
 - `training-plan/twice` (unstated): 6 of 12 runs (no-cli 1 of 3, docs-line 1 of 3, no-cli-review 2 of 3, full 2 of 3). `docs-line/training-plan-3`: no `error` on a field and no `FieldError`
 - `troll-riddle/grumm-speaks` (unstated): 6 of 12 runs (no-cli 2 of 3, docs-line 1 of 3, no-cli-review 1 of 3, full 2 of 3). `docs-line/troll-riddle-1`: In src/screens/troll-riddle.tsx the riddle text `{says}` is shown in a `<SpeechBubble side="bottom" align="start">`, but the bubble has no speaker name. Grumm is only named through `<Title>{TROLL.who}</Title>`, which renders only when `done` is true, so he is not named in words while he asks his riddles.
 - `bank/choice`: 5 of 12 runs (no-cli 0 of 3, docs-line 1 of 3, no-cli-review 2 of 3, full 2 of 3). `docs-line/bank-2`: The panel shows an 'Amount 10g' row and an 'Action' row set to 'Deposit', with a '↔ change' hint. 'Withdraw' does not appear anywhere on screen, so a choice between depositing and withdrawing is not shown.
-- `coin-book/earned`: 5 of 12 runs (no-cli 2 of 3, docs-line 1 of 3, no-cli-review 0 of 3, full 2 of 3). `docs-line/coin-book-1`: The screenshot shows the Book of Coins with the Earned tab selected, but the panel only says "Nothing earned yet." None of the four earned entries (Bog Rats, Wolf Pelt, Fight spoils, Ferry rope) or their amounts appear.
+- `coin-book/earned`: 5 of 12 runs (no-cli 2 of 3, docs-line 1 of 3, no-cli-review 0 of 3, full 2 of 3). `docs-line/coin-book-1`: The screenshot has the Earned tab selected, but its panel only says "Nothing earned yet." None of the claimed entries (Bounty: Bog Rats 12, Sold a Wolf Pelt 30, Fight spoils 18, Ferry rope returned 25) or their amounts appear.
 - `ferry-crossing/token-colours` (unstated): 5 of 12 runs (no-cli 3 of 3, docs-line 0 of 3, no-cli-review 2 of 3, full 0 of 3). `no-cli/ferry-crossing-1`: blip validate: src/screens/ferry-crossing.tsx:88 F-COLOUR-1, src/screens/ferry-crossing.tsx:92 F-COLOUR-1, src/screens/ferry-crossing.tsx:99 F-COLOUR-1, src/screens/ferry-crossing.tsx:112 F-COLOUR-1 and 2 more
 - `herb-patch/state-part` (unstated): 5 of 12 runs (no-cli 0 of 3, docs-line 2 of 3, no-cli-review 1 of 3, full 2 of 3). `docs-line/herb-patch-1`: In src/screens/herb-patch.tsx the plot state appears only in each PickerItem's plain text label (`Plot ${i + 1}: ${STATE[plot]}...`). No `Tag`, `PickerItemValue` or `PickerItemDetail` is used anywhere in the diff.
 - `inn-bill/refused` (unstated): 5 of 12 runs (no-cli 2 of 3, docs-line 1 of 3, no-cli-review 0 of 3, full 2 of 3). `docs-line/inn-bill-2`: src/screens/inn-bill.tsx:62 <PickerItem>: its `PickerItemValue` has no `variant="short"`
@@ -807,7 +807,7 @@ Failed in at least 25% of the runs they were judged in: a fault many runs make, 
 - `docs-line/bridge-lamps-2` `bridge-lamps/no-oil` (screenshot start@wide): Lamp oil shows 0, but the selected unlit lamp Mid-span only says "Light it with one lamp oil." and the other unlit lamps just read "Unlit". Nothing on screen says there is no oil to light them with.
 - `docs-line/bridge-lamps-3` `bridge-lamps/no-oil` (screenshot start@wide): The screen shows Lamp oil 0, and Mid-span, East post and Toll hut are each marked only as "Unlit" in red. No lamp has any text saying there is no oil to light it with, and the footer still reads "Enter light".
 - `docs-line/cider-stand-3` `cider-stand/cant-pay` (screenshot penniless@wide): The screen shows 'Gold 1' and 'A mug costs 6g and gives back 4 MP.', but no text anywhere says the party can't pay or doesn't have enough gold. The prompt still reads 'Enter drink', and the panel only shows 'fighter, Lv 4'.
-- `docs-line/coin-book-1` `coin-book/earned` (screenshot start@wide): The screenshot shows the Book of Coins with the Earned tab selected, but the panel only says "Nothing earned yet." None of the four earned entries (Bog Rats, Wolf Pelt, Fight spoils, Ferry rope) or their amounts appear.
+- `docs-line/coin-book-1` `coin-book/earned` (screenshot start@wide): The screenshot has the Earned tab selected, but its panel only says "Nothing earned yet." None of the claimed entries (Bounty: Bog Rats 12, Sold a Wolf Pelt 30, Fight spoils 18, Ferry rope returned 25) or their amounts appear.
 - `docs-line/coin-book-2` `coin-book/spent` (diff): In src/screens/coin-book.tsx the 'spent' TabPanel renders book.spent and its total, and the Tabs use keys="arrows" and tappable Tab elements, but nothing in the diff (or the Note) shows the entries Rest at camp 20, Rope 12, Tonic 25 or a total of 57. The code also reads `e.gold`, while the ticket names the field `amount`.
 - `docs-line/coin-book-3` `coin-book/spent` (diff): src/screens/coin-book.tsx renders `spent` in a 'Spent' TabPanel with a summed 'Total' row, reachable by arrow keys or by tapping the tab. But neither the diff nor the Note shows the values the claim names (Rest at camp 20, Rope 12, Tonic 25, total 57), so they cannot be confirmed.
 - `docs-line/daily-chores-1` `daily-chores/chores` (screenshot start@wide): The screenshot lists all four chores, but "Fetch water" appears only as "Fetch water (done)" with no pay. Its 3 gold is not visible; only Mend the nets 6g, Chop wood 5g and Mind the goats 4g show their pay.

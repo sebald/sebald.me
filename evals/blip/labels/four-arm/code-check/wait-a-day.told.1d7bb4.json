@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show wait-a-day",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/wait-a-day.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/wait-a-day.tsx"]
       },
       "pass": true
     }

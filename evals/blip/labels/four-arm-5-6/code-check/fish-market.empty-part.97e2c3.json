@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show fish-market",
-        "files": [
-          "src/screens/fish-market.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/fish-market.tsx", "src/screens/index.ts"]
       },
       "pass": false
     }

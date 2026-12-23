@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show hunt-hud",
-        "files": [
-          "src/screens/hunt-hud.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/hunt-hud.tsx", "src/screens/index.ts"]
       },
       "pass": true
     }

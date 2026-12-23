@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show weather-vane",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/weather-vane.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/weather-vane.tsx"]
       },
       "pass": true
     }

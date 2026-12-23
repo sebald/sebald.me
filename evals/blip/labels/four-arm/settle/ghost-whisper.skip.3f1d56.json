@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show ghost-whisper",
-        "files": [
-          "src/screens/ghost-whisper.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/ghost-whisper.tsx", "src/screens/index.ts"]
       },
       "pass": true,
       "readings": [

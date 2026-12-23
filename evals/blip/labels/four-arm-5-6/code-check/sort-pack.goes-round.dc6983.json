@@ -15,9 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show sort-pack",
-        "files": [
-          "src/screens/pack.tsx"
-        ]
+        "files": ["src/screens/pack.tsx"]
       },
       "pass": false
     }

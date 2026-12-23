@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show wares-by-kind",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/wares-by-kind.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/wares-by-kind.tsx"]
       },
       "pass": true
     }

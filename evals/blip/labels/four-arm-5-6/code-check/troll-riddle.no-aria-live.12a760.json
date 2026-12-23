@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show troll-riddle",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/troll-riddle.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/troll-riddle.tsx"]
       },
       "pass": false
     }

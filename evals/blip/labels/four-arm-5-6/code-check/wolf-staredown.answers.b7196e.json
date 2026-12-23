@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show wolf-staredown",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/wolf-staredown.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/wolf-staredown.tsx"]
       },
       "pass": true
     }

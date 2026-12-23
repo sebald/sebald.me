@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show cold-draught",
-        "files": [
-          "src/screens/cold-draught.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/cold-draught.tsx", "src/screens/index.ts"]
       },
       "pass": true
     }

@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show march-hud",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/march-hud.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/march-hud.tsx"]
       },
       "pass": true
     }

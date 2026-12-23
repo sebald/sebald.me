@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show pack-weight",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/pack-weight.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/pack-weight.tsx"]
       },
       "pass": false
     }

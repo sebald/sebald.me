@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show lost-and-found",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/lost-and-found.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/lost-and-found.tsx"]
       },
       "pass": true
     }

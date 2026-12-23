@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show ferry-crossing",
-        "files": [
-          "src/screens/ferry-crossing.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/ferry-crossing.tsx", "src/screens/index.ts"]
       },
       "pass": true
     }

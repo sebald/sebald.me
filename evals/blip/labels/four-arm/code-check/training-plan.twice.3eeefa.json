@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show training-plan",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/training-plan.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/training-plan.tsx"]
       },
       "pass": false
     }

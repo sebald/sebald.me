@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show coin-book",
-        "files": [
-          "src/screens/coin-book.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/coin-book.tsx", "src/screens/index.ts"]
       },
       "pass": true,
       "readings": [

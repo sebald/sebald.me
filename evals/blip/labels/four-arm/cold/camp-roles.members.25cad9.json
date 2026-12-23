@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-roles",
-        "files": [
-          "src/screens/camp-roles.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/camp-roles.tsx", "src/screens/index.ts"]
       },
       "pass": true
     }

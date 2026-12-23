@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show stable",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/stable.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/stable.tsx"]
       },
       "pass": true
     }

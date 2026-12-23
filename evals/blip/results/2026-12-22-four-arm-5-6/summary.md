@@ -1,6 +1,6 @@
 # Blip eval: four-arm-5-6
 
-Collector `891abd8a9a52`, Blip CLI `0.0.0+ae7cdab36a32`. 480 runs, 480 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `57b609e9d8dc`, Blip CLI `0.0.0+ae7cdab36a32`. 480 runs, 480 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Decision
 
@@ -640,7 +640,7 @@ Left their own folder (`leavesRun`): `no-cli/daily-chores-1`, `no-cli/feast-2`, 
 
 ## Rubric (the judge)
 
-Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $31.29 (an estimate at API prices, not a charge). 480 of 480 runs judged.
+Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $31.30 (an estimate at API prices, not a charge). 480 of 480 runs judged.
 
 Of the 3372 answers, 1997 are decided by code, not asked: the statements with a `check` (`lib/checks.mjs`), the same each time and at no cost. The judge answers the rest.
 

@@ -15,10 +15,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show journey-log",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/journey-log.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/journey-log.tsx"]
       },
       "pass": true
     }
