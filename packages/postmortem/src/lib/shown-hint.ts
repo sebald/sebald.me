@@ -436,6 +436,9 @@ const SHORT_NAMES: Record<ObjectId, string> = {
   'birthday-cake': 'the cake',
   remote: 'the remote',
   parcel: 'the parcel',
+  'label-maker': 'the maker',
+  clock: 'the clock',
+  marker: 'the marker',
 };
 
 const isObject = (id: CharacterId): id is ObjectId => id in SHORT_NAMES;

@@ -1,0 +1,163 @@
+{
+  "id": "INC-015",
+  "title": "Mislabelled",
+  "severity": "SEV-3",
+  "intro": "The label maker is gone. The last thing it printed was “label maker”.",
+  "reveal": "I only borrowed it. The thank-you cards needed names.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["KKKMMM", "KKKMMM", "OOOMMM", "OOOOOO", "RRROOP", "RRROOP"],
+    "furniture": ["FK.Bmm", "c.p.cc", "do....", ".d.odp", "s.p.d.", ".Pc.oc"],
+    "roomLegend": {
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 5],
+      [3, 1],
+      [5, 1],
+      [4, 6]
+    ],
+    "doors": [
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [3, 4],
+        [4, 4]
+      ],
+      [
+        [4, 3],
+        [5, 3]
+      ],
+      [
+        [5, 5],
+        [5, 6]
+      ]
+    ],
+    "entrance": [6, 1]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "label-maker",
+      "character": "label-maker"
+    }
+  ],
+  "target": "label-maker",
+  "culprit": "intern",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "alone",
+      "room": "R",
+      "text": "Jo had the reception to themselves, double-booked again."
+    },
+    {
+      "subject": "nadia",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Nadia was in the last column, skipping a slide."
+    },
+    {
+      "subject": "lena",
+      "type": "besideFurniture",
+      "furniture": "meetingTable",
+      "text": "Lena was beside the meeting table."
+    },
+    {
+      "subject": "kim",
+      "type": "byWindow",
+      "text": "Kim was by a window."
+    },
+    {
+      "subject": "intern",
+      "type": "relativePosition",
+      "other": "jo",
+      "direction": "left",
+      "text": "Finn was in the column just left of Jo’s."
+    },
+    {
+      "subject": "intern",
+      "type": "relativePosition",
+      "other": "nadia",
+      "direction": "below",
+      "text": "Finn was in the row just below Nadia’s."
+    },
+    {
+      "subject": "label-maker",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 4,
+      "text": "The label maker was in the fourth column, out of tape."
+    }
+  ],
+  "solution": {
+    "label-maker": [6, 4],
+    "intern": [4, 1],
+    "jo": [5, 2],
+    "nadia": [3, 6],
+    "lena": [2, 5],
+    "kim": [1, 3]
+  },
+  "generator": {
+    "seed": 95,
+    "template": "inc-015"
+  }
+}
