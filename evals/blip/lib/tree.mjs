@@ -550,10 +550,17 @@ const sorted = counts =>
     Object.entries(counts).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
 
-/** The names the installed package exports (a value import of another is invented) */
+/**
+ * The names the installed package exports (a value import of another is
+ * invented). A setup whose docs leave out the manifest (ladder's `rules-only`,
+ * `types-only`) is read by the label's base install, the same kit with its
+ * docs whole (`<label>/.base`, two folders up from the run)
+ */
 export const packageExports = cwd => {
-  const manifest = join(cwd, 'node_modules', PACKAGE, 'docs', 'manifest.json');
-  if (!existsSync(manifest)) return null;
+  const manifest = [cwd, join(cwd, '..', '..', '.base')]
+    .map(dir => join(dir, 'node_modules', PACKAGE, 'docs', 'manifest.json'))
+    .find(path => existsSync(path));
+  if (!manifest) return null;
   try {
     const { exports } = JSON.parse(readFileSync(manifest, 'utf8'));
     return new Set(Object.keys(exports).map(name => name.split('.')[0]));

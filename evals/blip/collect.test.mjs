@@ -70,6 +70,7 @@ import {
   analyseTree,
   checkBuild,
   collectorEnv,
+  packageExports,
   places,
 } from './lib/tree.mjs';
 import { summariseFindings, validateRun } from './lib/validate.mjs';
@@ -2470,4 +2471,19 @@ describe('the decision rule (eval-design)', () => {
     assert.equal(read.outcome, 'not read');
     assert.match(read.why, /rubrics changed/);
   });
+});
+
+it("reads a setup's exports from the label's base when its docs have no manifest", () => {
+  const label = mkdtempSync(join(tmpdir(), 'blip-exports-'));
+  const docs = dir => join(dir, 'node_modules', '@sebald', 'blip-ui', 'docs');
+  const run = join(label, 'types-only', 'bank-1');
+  mkdirSync(docs(run), { recursive: true });
+  assert.equal(packageExports(run), null);
+  mkdirSync(docs(join(label, '.base')), { recursive: true });
+  writeFileSync(
+    join(docs(join(label, '.base')), 'manifest.json'),
+    JSON.stringify({ exports: { Picker: {}, 'Picker.Item': {} } }),
+  );
+  assert.deepEqual([...packageExports(run)], ['Picker']);
+  rmSync(label, { recursive: true, force: true });
 });
