@@ -39,7 +39,6 @@ const incident = dayOne();
 const member = (id: string) => incident.cast.find(m => m.id === id)!;
 const it_ = member('it');
 const jo = member('jo');
-const intern = member('intern');
 
 const SOFA: Position = [4, 2];
 const IT_CELL: Position = [2, 3];
@@ -451,7 +450,7 @@ test.describe('the board', () => {
       for (const [width, height] of sizes as [number, number][]) {
         await page.setViewportSize({ width, height });
         // Beside a wide board all the statements show, so no button for them
-        await expect(actions).toHaveCount(project.name === 'phone' ? 7 : 6);
+        await expect(actions).toHaveCount(project.name === 'phone' ? 6 : 5);
         await expect(async () => {
           const stage = (await screen(page, 'Board').boundingBox())!;
           const boxes = await Promise.all(
@@ -790,18 +789,6 @@ test.describe('the board', () => {
     );
   });
 
-  test('the X and Notes are never on together', async ({ page }) => {
-    await onBoard(page, saveWith(started));
-    const x = castMember(page, 'Empty');
-    const notes = action(page, 'Notes');
-    await press(page, notes);
-    await press(page, x);
-    await expect(notes).toHaveAttribute('aria-pressed', 'false');
-    await press(page, notes);
-    await expect(x).toHaveAttribute('aria-pressed', 'false');
-    await expect(notes).toHaveAttribute('aria-pressed', 'true');
-  });
-
   test('no name in the cast row comes closer than a letter to its neighbour, in any incident', async ({
     browser,
   }, { project }) => {
@@ -863,25 +850,13 @@ test.describe('the board', () => {
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
   });
 
-  test('takes notes: an X by a long press, a maybe with Notes on', async ({
-    page,
-  }) => {
+  test('takes an X by a long press', async ({ page }) => {
     await onBoard(page, saveWith(placed));
     await longPress(page, cell(page, incident, FLOOR));
     await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(
       /, marked empty$/,
     );
-
-    await press(page, castMember(page, 'Finn'));
-    await press(page, action(page, 'Notes'));
-    await expect(action(page, 'Notes')).toHaveAttribute('aria-pressed', 'true');
-    await press(page, cell(page, incident, [3, 2]));
-    await expect(cell(page, incident, [3, 2])).toHaveAccessibleName(
-      /, maybe Finn$/,
-    );
-    const board = await boardIn(page);
-    expect(board?.crossed).toEqual([FLOOR]);
-    expect(board?.marks).toEqual({ [intern.id]: [[3, 2]] });
+    expect((await boardIn(page))?.crossed).toEqual([FLOOR]);
   });
 
   test('all four corners of the cursor show on a desk', async ({ page }, {
@@ -941,8 +916,6 @@ test.describe('the board', () => {
       return looksDifferent(page, before, after, (width * height) / 60);
     };
     await press(page, castMember(page, 'Finn'));
-    expect(await middleOf('desk')).toBe(true);
-    await press(page, action(page, 'Notes'));
     expect(await middleOf('desk')).toBe(true);
   });
 

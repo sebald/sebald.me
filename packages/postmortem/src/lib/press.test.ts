@@ -16,6 +16,7 @@ import {
   clueCells,
   litText,
   crossCell,
+  hasMaybes,
   nextUnplaced,
   pressCell,
   refusalText,
@@ -48,6 +49,23 @@ const press = (
   state = emptyBoard(),
   notes = false,
 ) => pressCell({ incident, board: state, selected, notes, position });
+
+describe('hasMaybes', () => {
+  const rated = (severity: Incident['severity']) => ({ ...incident, severity });
+
+  it('is for SEV-2 and SEV-1 only', () => {
+    const having = (['SEV-4', 'SEV-3', 'SEV-2', 'SEV-1'] as const).filter(
+      severity => hasMaybes(rated(severity), emptyBoard()),
+    );
+    assert.deepEqual(having, ['SEV-2', 'SEV-1']);
+  });
+
+  it('stays where an easier board still has some, so they can go', () => {
+    const mark: Action = { kind: 'mark', member: jo, position: at(2, 1) };
+    assert.equal(hasMaybes(rated('SEV-4'), board(mark)), true);
+    assert.equal(hasMaybes(rated('SEV-4'), board(mark, mark)), false);
+  });
+});
 
 describe('pressCell', () => {
   it('places the selected person and selects the next one still to place', () => {
@@ -185,7 +203,7 @@ describe('pressCell', () => {
     });
   });
 
-  it('toggles the selected person’s mark with notes on, even in a taken row', () => {
+  it('toggles the selected person’s mark for a maybe, even in a taken row', () => {
     const state = board(place(it_, at(2, 3)));
     assert.deepEqual(press(at(2, 1), jo, state, true), {
       kind: 'act',
@@ -209,7 +227,7 @@ describe('pressCell', () => {
     assert.equal(press(at(2, 2), jo, emptyBoard(), true).kind, 'act');
   });
 
-  it('selects a figure with notes on instead of refusing', () => {
+  it('selects a figure for a maybe too instead of refusing', () => {
     const state = board(place(it_, at(2, 3)));
     assert.deepEqual(press(at(2, 3), jo, state, true), {
       kind: 'select',

@@ -3,7 +3,6 @@
 import {
   ActionBar,
   ActionBarButton,
-  ActionBarToggle,
   Legend,
   Notification,
   NotificationProvider,
@@ -72,6 +71,7 @@ import {
   cellLabel,
   clueCells,
   crossCell,
+  hasMaybes,
   litText,
   namedIn,
   nextUnplaced,
@@ -157,15 +157,17 @@ interface Looking {
 }
 
 /**
- * The scale from which the bar's seven names with their keys fit one line,
+ * The scale from which the bar's names with their keys fit one line,
  * the focus cursor between them. On a smaller wide stage only the names
  * show, so the bar never takes a second line
  */
 const KEYS_FROM = 2.95;
 
-/** On, Notes changes what a press does: seen at a glance, not only by its lamp */
-const NOTES_ON =
-  'aria-pressed:bg-(--bui-surface-light) aria-pressed:shadow-[inset_0_var(--px)_0_var(--bui-text-bright)]';
+/** One line on a phone 360 wide: a longer name (“Permanent marker”) leaves no room for “Tap to” */
+const LONG_NAME = 11;
+
+const unsureLine = (name: string) =>
+  `${name.length < LONG_NAME ? `Tap to place ${name}` : `Place ${name}`}. Not sure? Tap the ?`;
 
 /** The cells a hint's step writes on */
 const notesOf = (action: Action): readonly Position[] =>
@@ -272,7 +274,9 @@ const Play = ({
   );
   /** The X is picked instead of a person, who stays `selected` for the statements */
   const [crossing, setCrossing] = useState(false);
-  const [notes, setNotes] = useState(false);
+  const [canMaybe] = useState(() => hasMaybes(incident, saved));
+  /** The one selected was picked twice */
+  const [twice, setTwice] = useState(false);
   const [active, setActive] = useState<GridPosition>([1, 1]);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [ghost, setGhost] = useState<{
@@ -545,6 +549,9 @@ const Play = ({
   const nameOf = (id: CastId) =>
     incident.cast.find(member => member.id === id)!.name;
 
+  const waiting = selected !== null && !placements.has(selected);
+  const maybe = canMaybe && twice && waiting && !crossing && ending === null;
+
   const occupant = (position: Position) =>
     [...placements].find(
       ([, at]) => at[0] === position[0] && at[1] === position[1],
@@ -562,7 +569,7 @@ const Play = ({
           board,
           selected,
           crossing,
-          notes,
+          notes: maybe,
           position: aimed,
         })
       : null;
@@ -586,12 +593,13 @@ const Play = ({
       board,
       selected,
       crossing,
-      notes,
+      notes: maybe,
       position,
     });
     switch (result.kind) {
       case 'select':
         setSelected(result.member);
+        setTwice(false);
         announce(`${nameOf(result.member)} selected`);
         return;
       case 'refuse': {
@@ -649,20 +657,23 @@ const Play = ({
   const select = (member: CastId) => {
     setLooking(null);
     if (point(member) || !mayPick(member)) return;
+    if (member === selected && !crossing) return switchMaybe(!maybe);
+    setTwice(false);
     setCrossing(false);
     setSelected(member);
   };
 
-  const pickCross = () => {
-    if (landing || fits || !canCross) return;
-    setNotes(false);
-    setCrossing(true);
+  const switchMaybe = (on: boolean) => {
+    if (landing || fits || !canMaybe || !waiting) return;
+    setCrossing(false);
+    setTwice(on);
+    announce(`${on ? 'Maybe' : 'Place'} ${shortName(nameOf(selected))}`);
   };
 
-  const switchNotes = (on: boolean) => {
-    if (landing || fits) return;
-    setCrossing(false);
-    setNotes(on);
+  const pickCross = () => {
+    if (landing || fits || !canCross) return;
+    setTwice(false);
+    setCrossing(true);
   };
 
   const tick = (clue: number) => {
@@ -772,7 +783,7 @@ const Play = ({
       }
       const keys: Record<string, () => void> = {
         x: () => cross(active),
-        n: () => switchNotes(!notes),
+        n: () => switchMaybe(!maybe),
         u: back,
         r: forward,
         s: () => statementCount > 0 && setOverlay('statements'),
@@ -1144,6 +1155,7 @@ const Play = ({
       tags={tags}
       selected={picked}
       crossing={crossing && ending === null}
+      maybe={canMaybe && ending === null ? maybe : null}
       ending={ending}
       denied={denied}
       pointed={facesPointed}
@@ -1182,16 +1194,6 @@ const Play = ({
         aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
         disabled={history.future.length === 0}
         onClick={forward}
-      />
-      <ActionBarToggle
-        icon="notes"
-        label="Notes"
-        keys={key('N')}
-        aria-keyshortcuts="N"
-        pressed={notes}
-        disabled={ending !== null}
-        className={NOTES_ON}
-        onPressedChange={switchNotes}
       />
       <ActionBarButton
         icon="hint"
@@ -1265,7 +1267,7 @@ const Play = ({
     </p>
   );
 
-  const enter = crossing ? 'put an X' : notes ? 'mark' : 'place';
+  const enter = crossing ? 'put an X' : maybe ? 'maybe' : 'place';
   const forX: [string, string][] = canCross ? [['empty', '(X)']] : [];
   const legend = (
     <Legend
@@ -1285,7 +1287,10 @@ const Play = ({
                 [enter, '(Enter)'],
                 ['person', '(1–9)'],
                 ...forX,
-                ['names', '(L)'],
+                // No room for both; Options shows the names too
+                canMaybe
+                  ? [maybe ? 'place' : 'maybe', '(N)']
+                  : ['names', '(L)'],
               ]
       }
       className="tall:text-right tall:whitespace-nowrap"
@@ -1298,7 +1303,11 @@ const Play = ({
               ? canCross
                 ? 'Hold for an X'
                 : ''
-              : `Tap to ${notes ? 'mark' : 'place'} ${shortName(nameOf(selected))}${canCross ? ', hold for an X' : ''}`
+              : maybe
+                ? `Tap where ${shortName(nameOf(selected))} might be`
+                : canMaybe && waiting
+                  ? unsureLine(shortName(nameOf(selected)))
+                  : `Tap to place ${shortName(nameOf(selected))}${canCross ? ', hold for an X' : ''}`
       }
     />
   );
