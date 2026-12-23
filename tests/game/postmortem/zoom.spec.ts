@@ -111,8 +111,11 @@ test.describe('zoomed to 200%', () => {
     await expect(rules).toBeVisible();
     await expect(back).not.toBeInViewport();
     await page.mouse.move(320, 200);
-    await page.mouse.wheel(0, 400);
-    await expect(back).toBeInViewport({ ratio: 1 });
+    // First the text to its end, then the page
+    await expect(async () => {
+      await page.mouse.wheel(0, 100);
+      await expect(back).toBeInViewport({ ratio: 1, timeout: 200 });
+    }).toPass();
   });
 
   for (const [name, ...way] of [

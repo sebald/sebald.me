@@ -176,9 +176,10 @@ const WallView = ({ wall }: { wall: GuideWall }) => {
 
 /** Windows, doors and walls, and what the statements mean by them */
 export const WallsPage = () => {
-  const { tall, columns } = usePixels();
-  // Three pictures side by side in a section, half as wide on the wide stage
-  const room = tall ? 88 : (columns - 60) / 6;
+  const { tall } = usePixels();
+  // Three pictures side by side in a section. On the wide stage it has half
+  // of the dialog, which is 304 stage pixels wide at most (`Rules`)
+  const room = tall ? 88 : 41;
   return (
     <div
       className="grid gap-section not-tall:grid-cols-2"
