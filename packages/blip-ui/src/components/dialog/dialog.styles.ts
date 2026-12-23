@@ -30,7 +30,9 @@ export const dialog = {
 };
 
 export const scrollContent = {
-  root: cva({ base: 'flex min-h-0' }),
+  // It takes the room a short page leaves, so what follows it stands at the
+  // window's foot, in one place as the tabs turn
+  root: cva({ base: 'flex min-h-0 grow' }),
   view: cva({
     base: 'min-w-0 flex-1 overflow-y-auto outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
   }),
