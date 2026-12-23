@@ -13,6 +13,7 @@ import { useArtPixels } from './art-pixels';
 import { loadImage } from './sheets';
 import { px } from './stage';
 import { cn } from './styles.utils';
+import { runTicks } from './ticks';
 
 let painter: Promise<ArenaPainter> | null = null;
 
@@ -28,11 +29,6 @@ const loadPainter = () =>
       people: { 'pm-jo': jo, 'dev-bo': bo },
     });
   })());
-
-const TICK_MS = 1000 / TICKS;
-
-/** The most of a stall that is caught up: after a hidden tab the duel goes on, not forward */
-const CATCH_UP_MS = 100;
 
 /** The drawing that stands for a pose when nothing moves */
 const STILL: Record<Pose, DrawingId> = {
@@ -105,25 +101,7 @@ export const ArenaBand = ({ arena, still, paused = false }: ArenaBandProps) => {
     }
     draw();
     if (paused) return;
-    let frame = 0;
-    let last = performance.now();
-    let behind = 0;
-    const loop = (now: number) => {
-      behind += Math.min(CATCH_UP_MS, now - last);
-      last = now;
-      let moved = false;
-      // A screen's own 60 Hz is a hair off: half a millisecond short of a
-      // tick is a tick, or every few seconds a frame would show nothing new
-      while (behind >= TICK_MS - 0.5) {
-        behind -= TICK_MS;
-        arena.step();
-        moved = true;
-      }
-      if (moved) draw();
-      frame = requestAnimationFrame(loop);
-    };
-    frame = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frame);
+    return runTicks(TICKS, () => arena.step(), draw);
   }, [ready, arena, backing, paused, player, opponent]);
 
   return (

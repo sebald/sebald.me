@@ -48,6 +48,16 @@ test.describe('the title', () => {
     await expect(current(page)).toHaveText('Start');
   });
 
+  test('the menu takes a key while it is still opening', async ({ page }) => {
+    await open(page);
+    // Not `press`, which waits for the page to rest
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowUp');
+    await expect(current(page)).toHaveText('Options');
+    // The call does not come back over it
+    await expect(screen(page).getByText('Press Enter to play')).toHaveCount(0);
+  });
+
   test('the arrows move through the menu and say what an item does', async ({
     page,
   }) => {

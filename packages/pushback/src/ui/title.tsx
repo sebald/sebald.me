@@ -18,7 +18,13 @@ import {
   useScale,
 } from '@sebald/blip-ui';
 import NextImage from 'next/image';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import logo from '../assets/sheets/logo.png';
 import { ATTRACT_AFTER_MS } from '../lib/attract';
@@ -32,16 +38,16 @@ import {
   poolPairs,
 } from '../lib/lines';
 import { SHEET_IDS } from '../lib/sprites';
-import { STAGE, TITLE_VIEW } from '../lib/stage';
+import { tallShift } from '../lib/title-scene';
 import { VERSION } from '../lib/version';
 import { Controls } from './controls';
-import { endMask } from './dither';
-import { Room } from './frame';
+import { useEnterMenu } from './enter-menu';
 import { Glossary } from './glossary';
 import { Options, type SaveSummary } from './options';
 import { preloadSprites } from './sheets';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn } from './styles.utils';
+import { TitleArt } from './title-art';
 import { useTrack } from './tracking';
 import { useSfx } from './use-sound';
 
@@ -90,17 +96,23 @@ const HowTo = ({ legend }: { legend: ReactNode }) => (
 /**
  * The call to play: the kit's call drawn in the bitmap letters, the
  * words for a screen reader beside them. A letter pixel is one stage
- * pixel on the wide stage, two held upright, where the stage pixel is
- * small and one would not read.
+ * pixel on the wide stage, in two lines, as narrow as the dark windows it
+ * stands on; two pixels held upright, where the stage pixel is small and
+ * one would not read.
  */
-const Call = ({ children }: { children: string }) => {
+const Call = ({ words }: { words: readonly [string, string] }) => {
   const { tall } = usePixels();
+  const lines = tall ? [words.join(' ')] : words;
   return (
     <Text variant="call">
-      <BitmapText size={tall ? 'default' : 'small'}>
-        {children.toUpperCase()}
-      </BitmapText>
-      <span className="sr-only">{children}</span>
+      <span className="flex flex-col items-center gap-[calc(var(--px)*3)]">
+        {lines.map(line => (
+          <BitmapText key={line} size={tall ? 'default' : 'small'}>
+            {line.toUpperCase()}
+          </BitmapText>
+        ))}
+      </span>
+      <span className="sr-only">{words.join(' ')}</span>
     </Text>
   );
 };
@@ -108,23 +120,26 @@ const Call = ({ children }: { children: string }) => {
 const LOGO_NATIVE = { width: 226, height: 77 } as const;
 
 /**
- * The logo as shown, in stage pixels: a quarter larger than its render,
- * nine tenths of the band's width. The stage scales it on, so a logo
- * pixel is three and three quarter screen pixels at 3x, which the eye
- * does not catch on a drawn mark the way it would on a sprite.
+ * Where the parts stand on the picture, in stage pixels: the logo on the
+ * roof's sign, the call on the dark floors, the menu under the boss's
+ * window, which stays in sight
  */
-const LOGO = { width: 282, height: 96 } as const;
+const WIDE = {
+  logo: { top: 1, ...LOGO_NATIVE },
+  call: { top: 130, height: 28 },
+  menu: 106,
+} as const;
 
-const LOGO_TOP = { splash: 44, menu: 14 } as const;
-
-const CALL = { top: LOGO_TOP.splash + LOGO.height + 4, height: 22 } as const;
-
-const MENU_TOP = LOGO_TOP.menu + LOGO.height + 6;
-
-const TALL = { logo: 52, menu: STAGE.height - 18, fade: 48 } as const;
-
-const FLOOR = '#131623';
-const FLOOR_FADE = 8;
+/**
+ * Held upright the logo is a quarter larger than its render, nine tenths
+ * of the stage's width: a drawn mark, on which the eye does not catch
+ * uneven pixels the way it would on a sprite
+ */
+const TALL = {
+  logo: { top: 69, width: 282, height: 96 },
+  call: { top: 322, height: 25 },
+  menu: 213,
+} as const;
 
 type TitleView = 'splash' | 'menu' | 'how' | 'options' | 'glossary' | 'confirm';
 
@@ -163,12 +178,19 @@ export const TitleScreen = ({
     close();
   }, view === 'how');
   const kind = useInputKind();
-  const call = kind === 'touch' ? 'Tap to play' : 'Press Enter to play';
+  const words = (
+    kind === 'touch' ? ['Tap', 'to play'] : ['Press Enter', 'to play']
+  ) as [string, string];
+  const call = words.join(' ');
   const say = useAnnounce();
   useEffect(() => {
     if (!open) say(call);
   }, [open, call, say]);
-  const { tall } = useScale();
+  const { tall, rows } = useScale();
+  const at = tall ? TALL : WIDE;
+  const shift = tall ? tallShift(rows) : 0;
+  const partsRef = useRef<HTMLDivElement>(null);
+  const { entering, enter } = useEnterMenu(partsRef);
 
   // While the title waits for a key: the whole cast (about 90 KB), so
   // Pick a role and the first duel open on drawn figures and faces
@@ -180,6 +202,7 @@ export const TitleScreen = ({
   // the tap's click, and not the key that brought the title up)
   useAnyKey(() => {
     effect('confirm');
+    enter();
     setView('menu');
   }, !open);
 
@@ -190,145 +213,142 @@ export const TitleScreen = ({
 
   return (
     <Stage label="Pushback, title">
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 overflow-hidden"
-        style={{
-          height: px(STAGE.height),
-          ...(tall && {
-            maskImage: endMask(STAGE.height, TALL.fade),
-            maskSize: `${px(4)} ${px(STAGE.height)}`,
-            maskRepeat: 'repeat-x',
-          }),
-        }}
-      >
-        <div className="absolute inset-0" style={{ background: FLOOR }} />
-        <div
-          className="absolute inset-x-0 top-0 overflow-hidden"
-          style={{
-            height: px(TITLE_VIEW.rows),
-            maskImage: endMask(TITLE_VIEW.rows, FLOOR_FADE),
-            maskSize: `${px(4)} ${px(TITLE_VIEW.rows)}`,
-            maskRepeat: 'repeat-x',
-          }}
-        >
-          <Room scene="office" view={TITLE_VIEW} />
-        </div>
-        <div className="absolute inset-0 bg-(--pb-bg)/15" />
-      </div>
-      {/* As wide as the logo: placed from the middle, a heading would
+      <TitleArt
+        key={tall ? shift : 'wide'}
+        shape={tall ? 'tall' : 'wide'}
+        shift={shift}
+        struck={entering}
+      />
+      <div ref={partsRef} className="contents">
+        {/* As wide as the logo: placed from the middle, a heading would
           only get half the stage, and the logo would be squeezed to it.
           How to play takes its place: hidden, not moved, so it is back
           at once where it was when the window closes */}
-      <h2
-        className={cn(
-          // Up to the menu across the stage, by its top: a transform
-          // would draw the logo between device pixels at a scale like 2.25
-          'absolute left-1/2 m-0 w-max -translate-x-1/2 transition-[top] duration-300 ease-bui-in-out motion-reduce:transition-none',
-          view === 'how' && 'invisible',
-        )}
-        style={{
-          top: px(tall ? TALL.logo : open ? LOGO_TOP.menu : LOGO_TOP.splash),
-        }}
-      >
-        <NextImage
-          src={logo}
-          alt="Pushback"
-          width={LOGO_NATIVE.width}
-          height={LOGO_NATIVE.height}
-          unoptimized
-          priority
-          draggable={false}
-          className="block [image-rendering:pixelated]"
-          style={{ width: px(LOGO.width), height: px(LOGO.height) }}
-        />
-      </h2>
+        <h2
+          className={cn(
+            'absolute left-1/2 m-0 w-max -translate-x-1/2',
+            view === 'how' && 'invisible',
+          )}
+          style={{ top: px(at.logo.top + shift) }}
+        >
+          {/* Pressed on the way to the menu, so not the part that is centred
+            by a transform of its own */}
+          <span data-title="logo" className="block">
+            <NextImage
+              src={logo}
+              alt="Pushback"
+              width={LOGO_NATIVE.width}
+              height={LOGO_NATIVE.height}
+              unoptimized
+              priority
+              draggable={false}
+              className="block [image-rendering:pixelated]"
+              style={{ width: px(at.logo.width), height: px(at.logo.height) }}
+            />
+          </span>
+        </h2>
 
-      {view === 'how' ? (
-        <HowTo
-          legend={<Legend keys={[['Enter', 'back']]} touch="Tap to go back" />}
-        />
-      ) : view === 'options' ? (
-        <Options
-          mode={mode}
-          onMode={onMode}
-          save={save}
-          onErase={onErase}
-          onClose={close}
-        />
-      ) : open ? (
-        <Window
-          className="absolute left-1/2 -translate-x-1/2"
-          style={{ top: px(tall ? TALL.menu : MENU_TOP) }}
-        >
-          <Picker
-            label="Title menu"
-            className="w-[14em]"
-            initial={returned ?? (running ? 'continue' : 'start')}
-            active={view === 'menu'}
-          >
-            <PickerItem
-              id="start"
-              onSelect={() => (running ? setView('confirm') : onStart())}
-            >
-              Start
-            </PickerItem>
-            {running && (
-              <PickerItem id="continue" onSelect={onContinue}>
-                Continue
-                <PickerItemValue variant="progress">
-                  {running.beaten}/{running.slots}
-                </PickerItemValue>
-              </PickerItem>
-            )}
-            <PickerItem
-              id="glossary"
-              disabled={collected === 0}
-              note={
-                collected === 0
-                  ? 'Nothing collected yet. Counter a phrase in a duel and it lands here, for every run after.'
-                  : undefined
-              }
-              onSelect={() => show('glossary')}
-            >
-              Glossary
-              <PickerItemValue variant="progress">
-                {collected}/{PAIRS.length}
-              </PickerItemValue>
-            </PickerItem>
-            <PickerItem id="how" onSelect={() => show('how')}>
-              How to play
-            </PickerItem>
-            <PickerItem id="options" onSelect={() => show('options')}>
-              Options
-            </PickerItem>
-          </Picker>
-          <Legend
-            keys={[
-              ['↑↓', 'choose'],
-              ['Enter', 'confirm'],
-            ]}
-            touch="Tap a line"
+        {view === 'how' ? (
+          <HowTo
+            legend={
+              <Legend keys={[['Enter', 'back']]} touch="Tap to go back" />
+            }
           />
-        </Window>
-      ) : (
-        /* The arcade call to play, under the logo: a full blink, nothing
+        ) : view === 'options' ? (
+          <Options
+            mode={mode}
+            onMode={onMode}
+            save={save}
+            onErase={onErase}
+            onClose={close}
+          />
+        ) : open ? (
+          <div
+            data-title="menu"
+            className="absolute left-1/2 w-max -translate-x-1/2"
+            style={{ top: px(at.menu + shift) }}
+          >
+            <Window>
+              <Picker
+                label="Title menu"
+                className="w-[14em]"
+                initial={returned ?? (running ? 'continue' : 'start')}
+                active={view === 'menu'}
+              >
+                <PickerItem
+                  id="start"
+                  onSelect={() => (running ? setView('confirm') : onStart())}
+                >
+                  Start
+                </PickerItem>
+                {running && (
+                  <PickerItem id="continue" onSelect={onContinue}>
+                    Continue
+                    <PickerItemValue variant="progress">
+                      {running.beaten}/{running.slots}
+                    </PickerItemValue>
+                  </PickerItem>
+                )}
+                <PickerItem
+                  id="glossary"
+                  disabled={collected === 0}
+                  note={
+                    collected === 0
+                      ? 'Nothing collected yet. Counter a phrase in a duel and it lands here, for every run after.'
+                      : undefined
+                  }
+                  onSelect={() => show('glossary')}
+                >
+                  Glossary
+                  <PickerItemValue variant="progress">
+                    {collected}/{PAIRS.length}
+                  </PickerItemValue>
+                </PickerItem>
+                <PickerItem id="how" onSelect={() => show('how')}>
+                  How to play
+                </PickerItem>
+                <PickerItem id="options" onSelect={() => show('options')}>
+                  Options
+                </PickerItem>
+              </Picker>
+              <Legend
+                keys={[
+                  ['↑↓', 'choose'],
+                  ['Enter', 'confirm'],
+                ]}
+                touch="Tap a line"
+              />
+            </Window>
+          </div>
+        ) : null}
+        {(!open || entering) && (
+          /* The arcade call to play, under the logo: a full blink, nothing
            between on and off */
-        <p
-          className="absolute inset-x-0 m-0 flex items-center justify-center [--blink-low:0]"
-          style={{
-            top: px(tall ? TALL.logo + LOGO.height + 4 : CALL.top),
-            height: px(CALL.height),
-          }}
-        >
-          <Call>{call}</Call>
-        </p>
-      )}
+          <p
+            data-title="call"
+            aria-hidden={open || undefined}
+            className={cn(
+              'absolute inset-x-0 m-0 flex items-center justify-center [--blink-low:0]',
+              // Its own blink could be at its dark half through the answer's
+              open && 'pointer-events-none **:animate-none',
+            )}
+            style={{ top: px(at.call.top + shift), height: px(at.call.height) }}
+          >
+            <Call words={words} />
+          </p>
+        )}
+      </div>
       {!over && (
         <p
-          className="absolute inset-x-0 m-0 px-[calc(var(--px)*6)] text-center text-[0.7em] text-balance text-(--pb-text)"
+          className={cn(
+            'absolute left-1/2 m-0 w-full max-w-[42em] -translate-x-1/2 px-[calc(var(--px)*6)] text-center text-[0.7em] text-balance text-(--pb-text)',
+            // On a low phone the words stand on the street, not under it
+            shift < 0 && 'bg-(--pb-ink)/75 py-[calc(var(--px)*3)]',
+          )}
           style={{
-            bottom: tall ? `calc(${TALL_BAR}px + var(--px) * 6)` : px(4),
+            bottom: tall
+              ? `calc(${TALL_BAR}px + var(--px) * ${shift < 0 ? 0 : 6})`
+              : px(4),
           }}
         >
           {FICTION}
