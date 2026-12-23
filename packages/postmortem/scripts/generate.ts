@@ -1,3 +1,4 @@
+import '../src/lib/readable-errors';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 

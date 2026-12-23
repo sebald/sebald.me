@@ -32,20 +32,8 @@ import floorScene from './endings/scene-floor.webp';
 import meetingRoomScene from './endings/scene-meetingRoom.webp';
 import officeScene from './endings/scene-office.webp';
 import studioScene from './endings/scene-studio.webp';
-import logo from './logo.png';
-import {
-  GHOST_CELLS,
-  MIN_DENSITY,
-  POSE_CELL,
-  REVEAL,
-  type Size,
-  type SpriteName,
-  TURN_PHONE,
-} from './manifest';
-import titleTallPhotos from './title/tall-photos.webp';
-import titleTall from './title/tall.webp';
-import titleWide from './title/wide.webp';
-import turnPhone from './turn-phone.webp';
+import { GHOST_CELLS, POSE_CELL, REVEAL, type SpriteName } from './manifest';
+import { OPENING_ART, imagePixels, picture } from './opening';
 
 export { GHOST_CELLS, POSE_CELL };
 
@@ -132,16 +120,6 @@ const REVEALS: Record<PersonId, StaticImageData> = {
   'pm-piet': piet,
 };
 
-const imagePixels = ({ width, height }: Size): Size => ({
-  width: width * MIN_DENSITY,
-  height: height * MIN_DENSITY,
-});
-
-const picture = (image: StaticImageData): Sprite => ({
-  image,
-  box: { x: 0, y: 0, width: image.width, height: image.height },
-});
-
 const scenes = Object.fromEntries(
   Object.entries(SCENES).map(([room, image]) => [
     `scene/${room}`,
@@ -161,29 +139,13 @@ const reveals = Object.fromEntries(
   ]),
 );
 
-const turnPhones = Object.fromEntries(
-  Object.entries(TURN_PHONE).map(([pose, { x, ...size }]) => [
-    `turn-phone/${pose}`,
-    {
-      image: turnPhone,
-      box: { x: x * MIN_DENSITY, y: 0, ...imagePixels(size) },
-    },
-  ]),
-);
-
 export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
   {},
   ...(Object.keys(IMAGES) as AtlasName[]).map(sprites),
   scenes,
   reveals,
   { ghost: sheet(ghost, Object.values(GHOST_CELLS).flat().length) },
-  { logo: picture(logo) },
-  {
-    'title/tall': picture(titleTall),
-    'title/tall-photos': picture(titleTallPhotos),
-    'title/wide': picture(titleWide),
-  },
-  turnPhones,
+  OPENING_ART,
 );
 
 export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>

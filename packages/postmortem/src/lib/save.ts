@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import type { Position } from './board';
 import { checkPlacement } from './engine';
@@ -19,24 +19,28 @@ export const DRAFTS_SAVE_KEY = 'postmortem:drafts';
 
 export const SAVE_VERSION = 3;
 
-const PositionSchema = z.tuple([z.int().min(1), z.int().min(1)]).readonly();
+const PositionSchema = z.readonly(
+  z.tuple([z.int().check(z.minimum(1)), z.int().check(z.minimum(1))]),
+);
+
+const count = z.int().check(z.minimum(0));
 
 /** The board in progress as JSON. Undo history is not kept */
 const SavedBoardSchema = z.object({
   placements: z.record(CastIdSchema, PositionSchema),
   crossed: z.array(PositionSchema),
   marks: z.record(CastIdSchema, z.array(PositionSchema)),
-  ticked: z.array(z.int().min(0)),
+  ticked: z.array(count),
 });
 
 export type SavedBoard = z.infer<typeof SavedBoardSchema>;
 
 const RunSchema = z.object({
-  timeMs: z.int().min(0),
-  hints: z.int().min(0),
-  rejected: z.int().min(0),
+  timeMs: count,
+  hints: count,
+  rejected: count,
   /** Full boards that did not fit, each arrangement once; saves from before have none */
-  misses: z.int().min(0).default(0),
+  misses: z._default(count, 0),
 });
 
 /** A run: time played, hints used, wrong guesses (`rejected`, the name saves already carry) and full boards that did not fit */
@@ -44,15 +48,17 @@ export type Run = z.infer<typeof RunSchema>;
 
 const IncidentProgressSchema = z.object({
   /** The attempt in play; null when none is, or the last one resolved */
-  current: RunSchema.extend({
-    board: SavedBoardSchema,
-    /** The hints counted so far (`shownHintKey`), so asking for one again is free */
-    hinted: z.array(z.string()).default([]),
-    /** The arrangements counted in `misses` (`arrangementKey`), so one made again is not a new one */
-    missed: z.array(z.string()).default([]),
-  }).nullable(),
+  current: z.nullable(
+    z.extend(RunSchema, {
+      board: SavedBoardSchema,
+      /** The hints counted so far (`shownHintKey`), so asking for one again is free */
+      hinted: z._default(z.array(z.string()), []),
+      /** The arrangements counted in `misses` (`arrangementKey`), so one made again is not a new one */
+      missed: z._default(z.array(z.string()), []),
+    }),
+  ),
   /** The best resolved run: fewer hints, then faster. Resolved when not null */
-  best: RunSchema.nullable(),
+  best: z.nullable(RunSchema),
 });
 
 export type IncidentProgress = z.infer<typeof IncidentProgressSchema>;
@@ -66,13 +72,13 @@ export const SaveSchema = z.object({
   onboarding: z.object({
     skipped: z.boolean(),
     /** How many beats are done, in order (`DAY_ONE_BEATS`) */
-    beats: z.int().min(0),
+    beats: count,
   }),
   incidents: z.partialRecord(IncidentIdSchema, IncidentProgressSchema),
   /** The incident played last, which Continue opens while its board is in progress */
-  last: IncidentIdSchema.nullable().default(null),
+  last: z._default(z.nullable(IncidentIdSchema), null),
   /** The ghost's lines already said (`GHOST_LINES`): each comes once per player */
-  said: z.array(z.string()).default([]),
+  said: z._default(z.array(z.string()), []),
 });
 
 export type Save = z.infer<typeof SaveSchema>;

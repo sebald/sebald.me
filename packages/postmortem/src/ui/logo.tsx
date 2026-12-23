@@ -3,8 +3,8 @@
 import { usePixels } from '@sebald/blip-ui';
 import { useRef } from 'react';
 
-import { artFor } from '../assets/art';
 import { LOGO, MIN_DENSITY } from '../assets/manifest';
+import { OPENING_ART } from '../assets/opening';
 import { logoPixel } from './art-pixel';
 import {
   artPx,
@@ -57,7 +57,7 @@ export const Logo = ({ children, top, width }: LogoProps) => {
         style={{
           width: artPx(LOGO.width),
           height: artPx(LOGO.height),
-          ...spriteBackground(artFor('logo')!, LOGO.width),
+          ...spriteBackground(OPENING_ART.logo, LOGO.width),
         }}
       />
     </div>

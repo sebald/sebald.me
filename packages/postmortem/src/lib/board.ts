@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 /** `[row, column]`, both counted from 1; row 1 is the back row, the far wall */
 export type Position = readonly [row: number, column: number];
@@ -65,7 +65,7 @@ export type RoomKind = (typeof ROOM_KINDS)[number];
 /** A room's letter in the incident file's `rooms` grid */
 export const RoomIdSchema = z
   .string()
-  .regex(/^[A-Z]$/)
+  .check(z.regex(/^[A-Z]$/))
   .brand<'RoomId'>();
 
 export type RoomId = z.infer<typeof RoomIdSchema>;
