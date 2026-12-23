@@ -56,6 +56,8 @@ const ALL: SpriteName[] = [
   'title/wide',
   'title/tall',
   'title/tall-photos',
+  'closing/wide',
+  'closing/tall',
   ...TURN_PHONE_POSES.map(pose => `turn-phone/${pose}` as const),
 ];
 
