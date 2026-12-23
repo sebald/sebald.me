@@ -290,5 +290,20 @@
     ],
     "scoring": "8c699cb5b4cb",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583, fifth round): the second reading asks the second model about code's verdicts too (`secondStatements` drops `check`; it refuses an answer code gave), ladder's cold round picks kit statements only, and a cold answer naming no statement counts as unfinished. Nothing the pilot reads changes",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 79.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 79.1
+    },
+    "runsChanged": [],
+    "scoring": "c012248f9bc4",
+    "validator": "01024b1d647a"
   }
 ]

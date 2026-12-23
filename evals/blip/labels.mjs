@@ -88,7 +88,10 @@ import {
   pickRechecks,
   pickCodeRound,
   CODE_QUOTAS,
+  codeAnswered,
   pickColdRound,
+  secondDisagreements,
+  secondStatements,
   pickRound,
   mixName,
   FOUR_ARM_CODE_QUOTA,
@@ -517,9 +520,7 @@ const main = async () => {
     };
     const statementsOf = run =>
       values.round || everyRun
-        ? rubricFor(run.task).rubric.statements.filter(s =>
-            askedIds(run).has(s.id),
-          )
+        ? secondStatements(rubricFor(run.task).rubric.statements, askedIds(run))
         : judgeOnly(run.task);
     const picked =
       values.round || everyRun
@@ -557,7 +558,7 @@ const main = async () => {
     );
     console.log(
       everyRun
-        ? `${questions} questions to ${secondModel}: every pass the judge decided and code's passes in \`${ladderRule.baseline}\` and fails in the pairs, on ${picked.length} runs; ${cachedBefore} answered before in the cache`
+        ? `${questions} questions to ${secondModel}: every kit verdict, code's and the judge's, passes and fails, in every setup, on ${picked.length} runs; ${cachedBefore} answered before in the cache`
         : values.round
           ? `${questions} questions to ${secondModel}: every pass the judge decided and the ${roundSpots.length} spots of ${values.round}/ and spot/, on ${picked.length} runs; ${cachedBefore} answered before in the cache`
           : `${questions} questions to ${secondModel}: the judge's statements on ${picked.length} runs, one per task and configuration (${picked.map(r => r.id).join(', ')})`,
@@ -593,6 +594,11 @@ const main = async () => {
           )
         : error;
     });
+    const byCode = codeAnswered(judged);
+    if (byCode.length)
+      throw new Error(
+        `Code answered ${byCode.length} questions of the second reading (${byCode.slice(0, 3).join(', ')}): a second reading is the second model's`,
+      );
     // The judge that answered the results: the model it names
     const resultsModel =
       results.find(r => r.judge?.model)?.judge.model ?? model;
@@ -619,13 +625,11 @@ const main = async () => {
         claudeVersion,
         statements,
       });
+      const disagreed = new Set(
+        secondDisagreements(answered, judged[run.id].statements),
+      );
       for (const s of statements) {
-        const verdicts = [s.judge?.verdict, s.second.verdict];
-        if (
-          !verdicts.every(v => v === 'pass' || v === 'fail') ||
-          verdicts[0] === verdicts[1]
-        )
-          continue;
+        if (!disagreed.has(s.id)) continue;
         const name = settleName(`${run.task}/${s.id}`, run.id);
         const path = join(SETTLE, `${name}.json`);
         // A settle label already answered stays as it is
@@ -803,7 +807,8 @@ const main = async () => {
           labelled,
           taken,
           seed: pinned,
-          ...(ladder ? { perConfig: 8 } : {}),
+          // Ladder's: kit statements only, the ones its decision corrects
+          ...(ladder ? { perConfig: 8, kitOnly: true } : {}),
         })
       : (values.code ? pickCodeRound : pickRound)(runs, {
           labelled,

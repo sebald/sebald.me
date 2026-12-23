@@ -562,10 +562,16 @@ const coldTripped = (runs, cold, rule) => {
   if (!cold || cold.length < count)
     return `the cold round is unfinished: ${cold?.length ?? 0} of ${count} answered (\`labels.mjs round --cold\`)`;
   const byId = new Map(runs.map(r => [r.id, r]));
-  const against = cold.filter(({ run, id, pass }) => {
-    const s = byId.get(run)?.judge?.statements?.find(x => x.id === id);
-    return s && (s.verdict === 'pass') !== pass;
-  }).length;
+  const found = cold.map(({ run, id, pass }) => ({
+    s: byId.get(run)?.judge?.statements?.find(x => x.id === id),
+    pass,
+  }));
+  const lost = found.filter(({ s }) => !s).length;
+  if (lost)
+    return `the cold round is unfinished: ${lost} of its answers name no statement of the runs`;
+  const against = found.filter(
+    ({ s, pass }) => (s.verdict === 'pass') !== pass,
+  ).length;
   return against > wrong
     ? `the cold round goes against the corrected verdicts on ${against} of ${cold.length}, more than ${wrong}`
     : null;

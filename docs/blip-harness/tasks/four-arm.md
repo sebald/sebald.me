@@ -144,8 +144,9 @@ Both checks cover every comparison the rule decides: the gate and the two of the
   and setup (160 files of 480 runs in each label), while this check counts every judge pass of the setups
   as read, so a pass never read again counted as right and the bound came out lower than it was. No result
   changes: in both labels the gate's interval wasn't shown (+3 pp, −8 to +14; +4 pp, −5 to +13), so the
-  check never ran. Ladder reads every judge pass and refuses a pair when one it needs wasn't read (`judgeCheck`
-  with what was read). The same review found `upper()` and `lower()` underflowing for large counts; the
+  check never ran. Ladder has the second model read every kit verdict, code's and the
+  judge's, and decides on the owner's corrected verdicts (`correctedRuns`), reading nothing while one is
+  unread or unsettled. The same review found `upper()` and `lower()` underflowing for large counts; the
   counts here were small, so no bound changes.
 
 - A check whose answers are missing, or have one unanswered, leaves its comparison not read.

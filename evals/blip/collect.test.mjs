@@ -2551,6 +2551,12 @@ describe('the decision rule (eval-design)', () => {
           at(coldOf(runs, 40, 5)).why,
           /against the corrected verdicts on 5 of 40, more than 4/,
         );
+        const lost = coldOf(runs);
+        lost[0] = { ...lost[0], id: 'no-such-statement' };
+        assert.match(
+          at(lost).why,
+          /unfinished: 1 of its answers name no statement/,
+        );
       });
     });
   });
