@@ -34,7 +34,8 @@ export interface LabelPlace {
  * it (a finger hides what is below), or below when above would cover one of
  * `avoid` or leave `within`. Moved sideways to stay inside, its pointer
  * staying on the thing. With no side that is clear, inside comes before
- * uncovered: words cut off say nothing
+ * uncovered (words cut off say nothing), and the first of `avoid` before
+ * the rest
  */
 export const placeLabel = ({
   at,
@@ -70,13 +71,15 @@ export const placeLabel = ({
     return {
       place: { side, left, top, pointer },
       inside: top >= within.top && box.bottom <= within.bottom,
-      clear: !avoid.some(other => overlaps(box, other)),
+      // How many of `avoid`, from the first, it leaves uncovered
+      clear: [...avoid.map(other => overlaps(box, other)), true].indexOf(true),
     };
   };
-  const sides = [on('above'), on('below')];
-  return (
-    sides.find(({ inside, clear }) => inside && clear) ??
-    sides.find(({ inside }) => inside) ??
-    sides[0]!
-  ).place;
+  const above = on('above');
+  const below = on('below');
+  const isBelowBetter =
+    above.inside === below.inside
+      ? below.inside && below.clear > above.clear
+      : below.inside;
+  return (isBelowBetter ? below : above).place;
 };

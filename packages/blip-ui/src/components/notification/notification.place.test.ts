@@ -56,6 +56,12 @@ describe('a label that points at a cell', () => {
     assert.equal(label.side, 'below');
   });
 
+  it('keeps clear of the first when it can’t of all', () => {
+    const [over, under] = [cell(148, 76), cell(148, 124)];
+    assert.equal(place(cell(148, 100), [over, under]).side, 'below');
+    assert.equal(place(cell(148, 100), [under, over]).side, 'above');
+  });
+
   it('never covers the cell itself', () => {
     for (const top of [4, 60, 170]) {
       const at = cell(148, top);

@@ -119,7 +119,7 @@ export const Refusal: Story = {
         { spot: 'top-0 left-0', words: 'Jo is already in this row.' },
         {
           spot: 'right-0 bottom-(--bui-bar)',
-          words: 'Jo is here. Pick a face to move someone.',
+          words: 'The permanent marker is here. Pick a face to move someone.',
         },
       ].map(({ spot, words }) => (
         <Stage key={spot}>

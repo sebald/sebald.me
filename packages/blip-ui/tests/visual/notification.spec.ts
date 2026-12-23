@@ -329,6 +329,15 @@ test('a refusal goes with the next press, which reaches the cell under it', asyn
   await expect(seat(page, '1-2')).toHaveText('You');
 });
 
+test('the same press refused again brings the label anew', async ({ page }) => {
+  await refused(page);
+  await seat(page, '2-3').click();
+  await label(page).evaluate(el => el.setAttribute('data-first', ''));
+  await seat(page, '2-3').click();
+  await expect(label(page)).toHaveCount(1);
+  await expect(page.locator('[data-first]')).toHaveCount(0);
+});
+
 test('a refusal by key is said once, politely', async ({ page }) => {
   await refused(page);
   await page.keyboard.press('Enter');
