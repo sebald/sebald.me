@@ -77,6 +77,7 @@ import {
   litText,
   namedIn,
   nextUnplaced,
+  type PressRefusal,
   pressCell,
   refusalText,
 } from '../lib/press';
@@ -111,7 +112,7 @@ import {
   WAVE_SOUNDS_AT,
   WAVE_STEPS,
 } from './late-wave';
-import { type Shaker, previewOf, shakerOf } from './mark-layout';
+import { hasSign, type Shaker, previewOf, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { SHORT_ROWS, Stage } from './stage';
@@ -268,7 +269,7 @@ const Play = ({
 }: BoardScreenProps & { restarted: boolean }) => {
   const { tall, rows, scale, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
-  const { refuse, showing: refusing } = useRefused();
+  const { refuse, showing: refusing, cell: refused } = useRefused();
   const announce = useAnnounce();
   const track = useTrack();
   const sound = useSound();
@@ -632,6 +633,31 @@ const Play = ({
     return now?.idle ?? null;
   };
 
+  const onStage = (selector: string) =>
+    stageRef.current?.querySelector(selector) ?? null;
+  /** Where a refusal's label points: at the cell, or at what to pick first, where nothing is wrong with the cell */
+  const pointsAt = (
+    refusal: PressRefusal,
+    position: Position,
+    text: string,
+  ): { at: Element | null; cell: Position | null } => {
+    const point = (name: string) =>
+      onStage(`[data-point="${CSS.escape(name)}"]`);
+    const at = point(pointAt.cell(position));
+    if (refusal.reason !== 'nobody')
+      return { at, cell: hasSign(refusal) ? position : null };
+    if (text === EVERYONE_PLACED) return { at: null, cell: null };
+    const now = doneRef.current === undefined ? null : beatAt(doneRef.current);
+    const goal = now?.move.kind === 'do' ? now.move.goal.kind : null;
+    if (goal === 'look') return { at, cell: position };
+    if (goal === 'cross') return { at: point(pointAt.button('x')), cell: null };
+    const face = now?.targets.find(target => target.kind === 'cast');
+    return {
+      at: point(face ? pointAt.cast(face.members[0]!) : pointAt.faces),
+      cell: null,
+    };
+  };
+
   /** What a press came to, read together with what the ghost says next: the kit reads only the last thing said */
   const reply = useRef('');
   const say = (text: string) => {
@@ -679,8 +705,16 @@ const Play = ({
               : EVERYONE_PLACED
             : refusalText(incident, result.refusal);
         if (!text) return;
-        sound.effect(SOUNDS.refuse);
-        refuse(text);
+        refuse({
+          text,
+          ...pointsAt(result.refusal, position, text),
+          avoid: () => [
+            shaker?.kind === 'figure'
+              ? onStage(`[data-figure="${CSS.escape(shaker.member)}"]`)
+              : null,
+            onStage('[data-ghost]'),
+          ],
+        });
         return;
       }
       case 'act': {
@@ -1292,6 +1326,7 @@ const Play = ({
         onLook={lookFrom('board')}
         active={active}
         preview={preview}
+        refused={refused}
         bare={bare}
         onActiveChange={position => {
           cover();
@@ -1493,8 +1528,7 @@ const Play = ({
     <StatementLines
       incident={told}
       board={board}
-      // The one the ghost points at stays on top, whoever gets picked
-      selected={shownClue ? incident.clues[shownClue.clue]!.subject : selected}
+      selected={selected}
       at={looking?.clue ?? null}
       hinted={picture?.clues ?? (shownClue ? [shownClue.clue] : [])}
       pointing={pointing}
