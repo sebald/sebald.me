@@ -1,0 +1,156 @@
+{
+  "id": "INC-021",
+  "title": "Permanent Marker",
+  "severity": "SEV-1",
+  "intro": "This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.",
+  "reveal": "Commitment is an agile value. I wrote it down.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["MMMBBB", "MMMBBB", "MMMHHH", "OOHHDD", "OOODDD", "OOODDD"],
+    "furniture": ["Bc.do.", "mm.f.p", "c.p..W", "do..d.", ".d.b.o", "op.dP."],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 5],
+      [3, 1],
+      [5, 1],
+      [6, 6]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [3, 3],
+        [3, 4]
+      ],
+      [
+        [4, 2],
+        [4, 3]
+      ],
+      [
+        [4, 4],
+        [4, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "marker",
+      "character": "marker"
+    }
+  ],
+  "target": "marker",
+  "culprit": "coach",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "besideFurniture",
+      "furniture": "printer",
+      "text": "Jo was beside the printer."
+    },
+    {
+      "subject": "lena",
+      "type": "alone",
+      "room": "B",
+      "text": "Lena had the Boss’s office to themselves, sorting labels by colour."
+    },
+    {
+      "subject": "theo",
+      "type": "inRoom",
+      "room": "O",
+      "text": "Theo was in the open space, calling it a mood."
+    },
+    {
+      "subject": "boss",
+      "type": "alone",
+      "room": "H",
+      "text": "Walter had the hallway to themselves."
+    },
+    {
+      "subject": "coach",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 2,
+      "text": "Arne was in the second column."
+    },
+    {
+      "subject": "marker",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "The permanent marker was in the top row, cap missing."
+    }
+  ],
+  "solution": {
+    "marker": [1, 3],
+    "coach": [3, 2],
+    "jo": [6, 6],
+    "lena": [2, 5],
+    "theo": [5, 1],
+    "boss": [4, 4]
+  },
+  "generator": {
+    "seed": 1144,
+    "template": "inc-021"
+  }
+}

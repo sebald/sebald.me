@@ -25,6 +25,13 @@ import template011 from './templates/inc-011.json' with { type: 'json' };
 import template012 from './templates/inc-012.json' with { type: 'json' };
 import template013 from './templates/inc-013.json' with { type: 'json' };
 import template014 from './templates/inc-014.json' with { type: 'json' };
+import template015 from './templates/inc-015.json' with { type: 'json' };
+import template016 from './templates/inc-016.json' with { type: 'json' };
+import template017 from './templates/inc-017.json' with { type: 'json' };
+import template018 from './templates/inc-018.json' with { type: 'json' };
+import template019 from './templates/inc-019.json' with { type: 'json' };
+import template020 from './templates/inc-020.json' with { type: 'json' };
+import template021 from './templates/inc-021.json' with { type: 'json' };
 
 /** Every incident file in the game, in order; read with `parseIncident` */
 export const INCIDENT_FILES: readonly unknown[] = [
@@ -58,6 +65,13 @@ export const TEMPLATE_FILES: readonly unknown[] = [
   template012,
   template013,
   template014,
+  template015,
+  template016,
+  template017,
+  template018,
+  template019,
+  template020,
+  template021,
 ];
 
 /** The characters' running gags; read with `parseTails` */
