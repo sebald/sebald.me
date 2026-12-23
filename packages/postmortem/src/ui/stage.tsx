@@ -16,8 +16,10 @@ import {
   type PropsWithChildren,
   useEffect,
   useRef,
+  useSyncExternalStore,
 } from 'react';
 
+import { FILL, fillFor } from './fill';
 import { paletteStyle } from './palette';
 
 /**
@@ -41,6 +43,15 @@ const Ask = ({ ask, or }: { ask: string; or: string }) => (
   </>
 );
 
+const onResize = (notify: () => void) => {
+  window.addEventListener('resize', notify);
+  return () => window.removeEventListener('resize', notify);
+};
+
+const fillNow = () => fillFor(window.innerWidth, window.innerHeight);
+
+const useFill = () => useSyncExternalStore(onResize, fillNow, () => FILL);
+
 type StageProps = Pick<
   BlipStageProps,
   'children' | 'className' | 'wholeWindow'
@@ -49,27 +60,30 @@ type StageProps = Pick<
   name: string;
 };
 
-export const Stage = ({ name, children, ...props }: StageProps) => (
-  <BlipStage
-    label={`Postmortem, ${name}`}
-    style={paletteStyle}
-    turned={
-      <Ask
-        ask="Turn your phone upright."
-        or="Or have the screen to itself, sideways."
-      />
-    }
-    // A page zoomed to 200% makes a laptop's window that small, and nobody
-    // who needs the zoom can make it bigger
-    tallWhenSmall
-    // The game is the page: 1280 px wide in a big window, a phone's whole width
-    fill={4}
-    {...props}
-  >
-    {children}
-    <InView />
-  </BlipStage>
-);
+export const Stage = ({ name, children, ...props }: StageProps) => {
+  const fill = useFill();
+  return (
+    <BlipStage
+      label={`Postmortem, ${name}`}
+      style={paletteStyle}
+      turned={
+        <Ask
+          ask="Turn your phone upright."
+          or="Or have the screen to itself, sideways."
+        />
+      }
+      // A page zoomed to 200% makes a laptop's window that small, and nobody
+      // who needs the zoom can make it bigger
+      tallWhenSmall
+      // The game is the page: it grows with a big window, and has a phone's whole width
+      fill={fill}
+      {...props}
+    >
+      {children}
+      <InView />
+    </BlipStage>
+  );
+};
 
 /** The rows of a wide stage at its smallest */
 const NATIVE_ROWS = 214;

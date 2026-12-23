@@ -35,6 +35,11 @@ export type CharacterId = PersonId | ObjectId;
 export const isPerson = (id: CharacterId): id is PersonId =>
   (PEOPLE as readonly string[]).includes(id);
 
+const ROSTER: readonly CharacterId[] = [...PEOPLE, ...OBJECTS];
+
+export const byRoster = (a: CharacterId, b: CharacterId) =>
+  ROSTER.indexOf(a) - ROSTER.indexOf(b);
+
 /** Who cannot talk: the last line of a case they caused describes them, and is no quote */
 const SPEECHLESS: ReadonlySet<CharacterId> = new Set(['leni', ...OBJECTS]);
 
