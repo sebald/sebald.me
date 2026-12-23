@@ -7,10 +7,26 @@ import {
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
-import { choose, expect, open, openWith, saveWith, screen, test } from './game';
+import { INCIDENTS } from '../../../packages/postmortem/src/ui/incidents';
+import {
+  choose,
+  expect,
+  open,
+  openWith,
+  saveWith,
+  screen,
+  test,
+  touching,
+} from './game';
+
+const firstResolved = (save: Save) =>
+  resolveIncident(startIncident(save, 'INC-001'), 'INC-001')?.save ?? save;
 
 const dayOneResolved = (save: Save) =>
   resolveIncident(startIncident(save, 'INC-000'), 'INC-000')?.save ?? save;
+
+const everyBoardInProgress = (save: Save) =>
+  INCIDENTS.reduce<Save>((all, { id }) => startIncident(all, id), save);
 
 /** A tab of the list, picked like a line: tapped, or clicked until it is the one shown */
 const showTab = async (page: Page, name: string) => {
@@ -22,6 +38,12 @@ const showTab = async (page: Page, name: string) => {
     });
   }).toPass();
 };
+
+/** The list's last line, on a phone the bar's */
+const goBack = async (page: Page) =>
+  (await touching(page))
+    ? screen(page, 'Incidents').getByRole('button', { name: 'Back' }).tap()
+    : choose(page, 'Back');
 
 test.describe('the incident list', () => {
   test('lists Day One as next up on a first visit', async ({ page }) => {
@@ -51,12 +73,20 @@ test.describe('the incident list', () => {
     await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
   });
 
+  test('says why a tab has no incident', async ({ page }) => {
+    await openWith(page, saveWith());
+    await choose(page, 'Incidents');
+    await showTab(page, 'Resolved');
+    const list = screen(page, 'Incidents');
+    await expect(list.getByText('No incident is resolved yet.')).toBeVisible();
+    await showTab(page, 'Open');
+    await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
+  });
+
   test('keeps the word Resolved in one piece beside a long title', async ({
     page,
   }) => {
-    const resolved = (save: Save) =>
-      resolveIncident(startIncident(save, 'INC-001'), 'INC-001')?.save ?? save;
-    await openWith(page, saveWith(dayOneResolved, resolved));
+    await openWith(page, saveWith(dayOneResolved, firstResolved));
     await choose(page, 'Incidents');
     const word = screen(page, 'Incidents')
       .getByRole('button', { name: /^INC-001/ })
@@ -77,7 +107,7 @@ test.describe('the incident list', () => {
     await expect(screen(page, 'Briefing')).toBeVisible();
     await choose(page, 'Back');
     await expect(screen(page, 'Incidents')).toBeVisible();
-    await choose(page, 'Back');
+    await goBack(page);
     await expect(screen(page, 'Title')).toBeVisible();
   });
 
@@ -100,9 +130,7 @@ test.describe('the incident list', () => {
     await expect.poll(height).toBe(usual);
   });
 
-  test('fills a desktop window, with the whole queue in sight', async ({
-    page,
-  }, { project }) => {
+  test('fills a desktop window', async ({ page }, { project }) => {
     test.skip(project.name === 'phone', 'a phone is filled by the tall stage');
     await openWith(page, saveWith(skipOnboarding));
     await choose(page, 'Incidents');
@@ -119,9 +147,131 @@ test.describe('the incident list', () => {
         ];
       })
       .toEqual([true, true, true]);
+  });
+
+  test('brings each incident into view with its whole description', async ({
+    page,
+  }, { project }) => {
+    await openWith(
+      page,
+      saveWith(dayOneResolved, firstResolved, everyBoardInProgress),
+    );
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
     const lines = list.getByRole('button', { name: /^INC-/ });
-    await expect(lines).toHaveCount(INCIDENT_FILES.length);
-    for (const line of await lines.all())
-      await expect(line).toBeInViewport({ ratio: 0.999 });
+    const count = INCIDENT_FILES.length;
+    await expect(lines).toHaveCount(count);
+    const back = list.getByRole('button', { name: 'Back' }).last();
+    const floor =
+      project.name === 'phone'
+        ? (await back.boundingBox())!.y
+        : page.viewportSize()!.height;
+    // From the next up, the third, up to the first and then down
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    for (let at = 0; at < count; at++) {
+      const line = lines.nth(at);
+      await expect(line).toBeFocused();
+      await expect(line).toBeInViewport({ ratio: 0.95 });
+      const id = (await line.textContent())!.slice(0, 7);
+      const { intro } = INCIDENTS.find(incident => incident.id === id)!;
+      const note = list.getByText(`Board in progress. ${intro}`).last();
+      const box = (await note.boundingBox())!;
+      expect(box.y + box.height, id).toBeLessThan(floor);
+      await page.keyboard.press('ArrowDown');
+    }
+  });
+
+  test('opens on the next incident, with those before it above, and Back in sight', async ({
+    page,
+  }, { project }) => {
+    if (project.name !== 'phone')
+      await page.setViewportSize({ width: 1024, height: 600 });
+    const upTo = 10;
+    await openWith(
+      page,
+      saveWith(save =>
+        INCIDENTS.slice(0, upTo).reduce<Save>(
+          (all, { id }) =>
+            resolveIncident(startIncident(all, id), id)?.save ?? all,
+          save,
+        ),
+      ),
+    );
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    const lines = list.getByRole('button', { name: /^INC-/ });
+    await expect(lines.nth(upTo)).toHaveAccessibleName(/Next/);
+    await expect(lines.nth(upTo)).toBeInViewport({ ratio: 0.99 });
+    await expect(lines.nth(upTo - 1)).toBeInViewport({ ratio: 0.99 });
+    await expect(lines.first()).not.toBeInViewport();
+    const back = list.getByRole('listitem').getByRole('button', {
+      name: 'Back',
+    });
+    if (project.name === 'phone') await expect(back).toHaveCount(0);
+    else await expect(back).toBeInViewport({ ratio: 0.99 });
+  });
+
+  test('goes back by the keys alone, on a phone from the bar', async ({
+    page,
+  }, { project }) => {
+    await openWith(page, saveWith(dayOneResolved));
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    await expect(list).toBeVisible();
+    const back = list.getByRole('button', { name: 'Back' }).last();
+    if (project.name === 'phone')
+      await expect(list.getByRole('button', { name: 'Back' })).toHaveCount(1);
+    await expect(async () => {
+      await page.keyboard.press('Tab');
+      await expect(back).toBeFocused({ timeout: 50 });
+    }).toPass();
+    await page.keyboard.press('Enter');
+    await expect(screen(page, 'Title')).toBeVisible();
+    await choose(page, 'Incidents');
+    await expect(list).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(screen(page, 'Title')).toBeVisible();
+  });
+
+  test('Enter opens the incident, not the sound just clicked', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone has no mouse');
+    await openWith(page, saveWith());
+    await choose(page, 'Incidents');
+    const sound = screen(page, 'Incidents').getByRole('button', {
+      name: 'Sound (M)',
+    });
+    await sound.click();
+    const pressed = await sound.getAttribute('aria-pressed');
+    await page.keyboard.press('Enter');
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await expect(
+      screen(page, 'Briefing').getByRole('button', { name: 'Sound (M)' }),
+    ).toHaveAttribute('aria-pressed', pressed!);
+  });
+
+  test('the mouse wheel moves the list, never the page', async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name === 'phone', 'a finger drags it there');
+    await page.setViewportSize({ width: 1024, height: 600 });
+    await openWith(page, saveWith(dayOneResolved, firstResolved));
+    await choose(page, 'Incidents');
+    const lines = screen(page, 'Incidents').getByRole('button', {
+      name: /^INC-/,
+    });
+    await lines.nth(3).hover();
+    const scrolled = await page.evaluate(() => window.scrollY);
+    for (let turn = 0; turn < 8; turn++) await page.mouse.wheel(0, 400);
+    await expect(lines.last()).toBeInViewport({ ratio: 0.99 });
+    for (let turn = 0; turn < 8; turn++) await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+    for (let turn = 0; turn < 12; turn++) await page.mouse.wheel(0, -400);
+    await expect(lines.first()).toBeInViewport({ ratio: 0.99 });
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
   });
 });
