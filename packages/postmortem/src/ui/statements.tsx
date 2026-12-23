@@ -42,6 +42,14 @@ export interface Pointing {
 const NAME_STYLE =
   'data-selected:font-bold underline-offset-[0.2em] data-highlight:text-(--bui-text-bright) data-highlight:underline data-highlight:decoration-solid data-highlight:decoration-[length:var(--px)]';
 
+/** In the text's own colour. The names' dotted lines are lower and stay */
+const STRUCK =
+  'line-through decoration-solid decoration-[length:max(1px,calc(var(--px)*0.5))]';
+
+/** An element of its own: one element has only one `text-decoration`, and a name has its dotted line */
+const Words = ({ struck, children }: { struck: boolean; children: string }) =>
+  struck && children ? <span className={STRUCK}>{children}</span> : children;
+
 /**
  * A statement's text with the people it names marked, the first time only
  * (Uwe was in the IT corner). With `pointing`, each of those names is a
@@ -55,6 +63,7 @@ export const StatementText = ({
   pointing,
   highlight = pointing?.highlight,
   selected = null,
+  struck = false,
 }: {
   incident: Incident;
   clue: Clue;
@@ -62,9 +71,11 @@ export const StatementText = ({
   highlight?: ReadonlySet<CastId>;
   /** Their name is in bold too, as in the cast row: more than looked at */
   selected?: CastId | null;
+  /** Ticked off */
+  struck?: boolean;
 }) => {
   const named = namedIn(incident, clue);
-  if (named.length === 0) return clue.text;
+  if (named.length === 0) return <Words struck={struck}>{clue.text}</Words>;
   const pattern = new RegExp(
     `(${named
       .flatMap(({ name }) => [name, lineStart(name)])
@@ -84,10 +95,12 @@ export const StatementText = ({
       return pointing ? (
         // The tick button reads the whole statement; here only the names speak
         <span key={i} aria-hidden>
-          {rest}
+          <Words struck={struck}>{rest}</Words>
         </span>
       ) : (
-        rest
+        <Words key={i} struck={struck}>
+          {rest}
+        </Words>
       );
     const tail = tails[i + 1];
     const member = named.find(
@@ -115,7 +128,7 @@ export const StatementText = ({
               'relative cursor-pointer underline decoration-dotted outline-none',
             )}
           >
-            {part}
+            <Words struck={struck}>{part}</Words>
           </button>
         ) : (
           <span
@@ -124,10 +137,12 @@ export const StatementText = ({
             data-selected={picked}
             className={NAME_STYLE}
           >
-            {part}
+            <Words struck={struck}>{part}</Words>
           </span>
         )}
-        <span aria-hidden={pointing ? true : undefined}>{tail}</span>
+        <span aria-hidden={pointing ? true : undefined}>
+          <Words struck={struck}>{tail!}</Words>
+        </span>
       </span>
     );
   });
@@ -396,6 +411,7 @@ export const StatementLines = ({
                       pointing={pointing}
                       highlight={new Set([...pointing.highlight, ...people])}
                       selected={selected}
+                      struck={ticked}
                     />
                   </span>
                 </span>
@@ -476,7 +492,12 @@ export const StatementsDialog = ({
               id={`clue-${index}`}
               onSelect={() => onTick(index)}
             >
-              <span className="flex gap-[1ch]">
+              <span
+                className={cn(
+                  'flex gap-[1ch]',
+                  board.ticked.has(index) && 'text-(--bui-muted)',
+                )}
+              >
                 <span className="flex h-lh shrink-0 items-center">
                   <TickBox ticked={board.ticked.has(index)} />
                 </span>
@@ -491,6 +512,7 @@ export const StatementsDialog = ({
                       selected === null ? undefined : new Set([selected])
                     }
                     selected={selected}
+                    struck={board.ticked.has(index)}
                   />
                 </span>
               </span>
