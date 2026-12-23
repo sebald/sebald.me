@@ -43,13 +43,12 @@ import { GhostFigure } from './ghost-figure';
 import type { GhostMove } from './ghost-moves';
 import {
   ANSWER_AT,
-  hopLands,
-  hopLift,
+  HOP,
   lightsAt,
   raisedOver,
   sideOf,
-  waveLands,
-  waveLift,
+  type Rise,
+  waveRise,
 } from './late-wave';
 import { type Preview, type Shaker, takenCells } from './mark-layout';
 import {
@@ -64,6 +63,7 @@ import {
   SELECTED_LINE,
   TAKEN_FILTER,
 } from './marks';
+import { riseStyle, touchdownStyle } from './rise';
 import {
   ROOM_SIGNS,
   type RoomSign,
@@ -103,8 +103,8 @@ interface FloorPlanProps {
   denied: readonly CastId[];
   /** Who ducks under the ghost's no */
   ducking: Ducking | null;
-  /** The late wave, once the culprit is named: how far it is, and the colleague who sits it out too */
-  wave: { step: number; idle: CastId | null } | null;
+  /** The late wave, once the culprit is named: how far it is, the colleague who sits it out too, and whether anything moves (not with reduced motion) */
+  wave: { step: number; idle: CastId | null; moves: boolean } | null;
   /** What the ghost acts out over the building */
   ghost: GhostMove | null;
   /** Every placed figure wears its name, not only the selected one */
@@ -153,7 +153,7 @@ const FurnitureArt = ({
   position,
   dim,
   fades,
-  lift,
+  rise,
   shake,
 }: {
   piece: Furniture;
@@ -162,8 +162,8 @@ const FurnitureArt = ({
   dim: string | undefined;
   /** Whether that comes slowly, as the lights go down */
   fades: boolean;
-  /** Stage pixels the late wave lifts it */
-  lift: number;
+  /** Its part in the late wave */
+  rise: Rise | null;
   /** The press it refuses, or null */
   shake: number | null;
 }) => {
@@ -197,8 +197,9 @@ const FurnitureArt = ({
           left: centred(width),
           width: artPx(width),
           height: artPx(height),
-          bottom: artPx(bottom + lift),
+          bottom: artPx(bottom),
           filter: dim,
+          ...riseStyle(rise),
           ...spriteBackground(sprite, width),
         }}
       />
@@ -230,8 +231,7 @@ const Figure = ({
   dimAfter = 0,
   fades = true,
   duckAfter = null,
-  lift = 0,
-  squashed = false,
+  rise = null,
 }: {
   member: CastMember;
   tag: string | undefined;
@@ -252,10 +252,8 @@ const Figure = ({
   fades?: boolean;
   /** Milliseconds until they duck, or null */
   duckAfter?: number | null;
-  /** Stage pixels off the floor, in the late wave */
-  lift?: number;
-  /** Just touching down from it */
-  squashed?: boolean;
+  /** Their part in the late wave */
+  rise?: Rise | null;
 }) => {
   const { character } = member;
   const name = figureName(character, isTarget, seat);
@@ -271,7 +269,7 @@ const Figure = ({
       ? artFor(`landing/${character}/${pose}/2`)
       : undefined;
   const ducks =
-    duckAfter !== null && isPerson(character)
+    (duckAfter !== null || rise) && isPerson(character)
       ? artFor(`landing/${character}/${pose}/1`)
       : undefined;
   const motion =
@@ -300,11 +298,9 @@ const Figure = ({
       </span>
     );
   const stand = standOf(name, sprite.box, seat);
-  const shown =
-    (squashed &&
-      isPerson(character) &&
-      artFor(`landing/${character}/${pose}/1`)) ||
-    sprite;
+  const ducksAt = rise
+    ? touchdownStyle(rise)
+    : { animationDelay: `${duckAfter}ms` };
   const { width, height, bottom } = stand;
   return (
     <>
@@ -326,8 +322,9 @@ const Figure = ({
           left: centred(width),
           width: artPx(width),
           height: artPx(height),
-          bottom: artPx(bottom + lift),
+          bottom: artPx(bottom),
           ...noBounce,
+          ...riseStyle(rise),
         }}
       >
         <span
@@ -336,11 +333,11 @@ const Figure = ({
             touchdown && 'animate-figure-pose motion-reduce:animate-none',
             ducks && 'animate-figure-duck-pose motion-reduce:animate-none',
           )}
-          style={ducks && { animationDelay: `${duckAfter}ms` }}
+          style={ducks && ducksAt}
         >
           <span
             className="block size-full"
-            style={{ ...spriteBackground(shown, width), ...line }}
+            style={{ ...spriteBackground(sprite, width), ...line }}
           />
         </span>
         {ducks && (
@@ -349,7 +346,7 @@ const Figure = ({
             style={{
               ...spriteBackground(ducks, width),
               ...line,
-              animationDelay: `${duckAfter}ms`,
+              ...ducksAt,
             }}
           />
         )}
@@ -699,8 +696,11 @@ export const FloorPlan = ({
     const who = standing.get(`${at[0]},${at[1]}`);
     return who !== undefined && (who === selected || who === wave?.idle);
   };
-  const liftOf = (cells: readonly Position[]) =>
-    wave && !cells.some(sitsOut) ? waveLift(wave.step, cells[0]![1], size) : 0;
+  /** A piece on two cells rises from its middle */
+  const riseOf = (cells: readonly Position[]) =>
+    wave?.moves && !cells.some(sitsOut)
+      ? waveRise((cells[0]![1] + cells.at(-1)![1]) / 2, size)
+      : null;
 
   return (
     <div
@@ -799,12 +799,8 @@ export const FloorPlan = ({
                 duckAfter={
                   ducking?.members.includes(who) ? ducking.delay : null
                 }
-                lift={isCulprit ? hopLift(wave.step) : liftOf([position])}
-                squashed={
-                  wave !== null &&
-                  (isCulprit
-                    ? hopLands(wave.step)
-                    : !sitsOut(position) && waveLands(wave.step, column, size))
+                rise={
+                  isCulprit ? (wave.moves ? HOP : null) : riseOf([position])
                 }
                 shake={
                   shaking?.kind === 'figure' && shaking.member === who
@@ -882,7 +878,7 @@ export const FloorPlan = ({
                             : undefined)
                         }
                         fades={!wave}
-                        lift={liftOf(piece.cells)}
+                        rise={riseOf(piece.cells)}
                         shake={
                           shaking?.kind === 'furniture' &&
                           has(piece.cells, shaking.position)

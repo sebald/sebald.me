@@ -167,3 +167,16 @@ html:has([data-opening]) {
   --animate-figure-pose: figure-pose 375ms steps(1);
   --animate-figure-touchdown: figure-touchdown 375ms steps(1);
 }
+
+/* A sine up and down again: each half eases in and out */
+@keyframes wave-rise {
+  0%,
+  100% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  50% {
+    translate: 0 calc(var(--art) * var(--rise) * -1);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+}
