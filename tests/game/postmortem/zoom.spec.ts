@@ -134,15 +134,16 @@ test.describe('zoomed to 200%', () => {
       await expect(dialog).toBeVisible();
 
       // Out of a screen reader's reach under the dialog, not out of a mouse's
-      const notes = page.getByRole('button', {
-        name: /^Notes/,
-        includeHidden: true,
-      });
-      await notes.scrollIntoViewIfNeeded();
-      const { x, y, width, height } = (await notes.boundingBox())!;
+      // The bar's own: Options has a Sound too
+      const sound = page
+        .getByRole('group', { name: 'Actions', includeHidden: true })
+        .getByRole('button', { name: /^Sound/, includeHidden: true });
+      await sound.scrollIntoViewIfNeeded();
+      const { x, y, width, height } = (await sound.boundingBox())!;
+      const pressed = await sound.getAttribute('aria-pressed');
       await page.mouse.click(x + width / 2, y + height / 2);
       await expect(dialog).toBeHidden();
-      await expect(notes).toHaveAttribute('aria-pressed', 'false');
+      await expect(sound).toHaveAttribute('aria-pressed', pressed!);
     });
 
   test('the page goes back to the cursor once the hint is closed', async ({
