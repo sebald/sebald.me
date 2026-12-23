@@ -1,0 +1,156 @@
+{
+  "id": "INC-018",
+  "title": "Invalid Password",
+  "severity": "SEV-2",
+  "intro": "Uwe has been locked out since eight. The password is right, and it is wrong every time.",
+  "reveal": "I sorted the keyboard. It’s alphabetical now.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["SSIIII", "SSIIII", "OOOIII", "OOOMMM", "KKOMMM", "KKOMMM"],
+    "furniture": ["RRd.of", "...o.d", "do..p.", ".d.mmc", "FKo.cB", "c.p..c"],
+    "roomLegend": {
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 4],
+      [1, 6],
+      [3, 1],
+      [5, 1],
+      [6, 5]
+    ],
+    "doors": [
+      [
+        [2, 2],
+        [2, 3]
+      ],
+      [
+        [3, 3],
+        [3, 4]
+      ],
+      [
+        [4, 3],
+        [4, 4]
+      ],
+      [
+        [4, 2],
+        [5, 2]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    }
+  ],
+  "target": "it",
+  "culprit": "lena",
+  "clues": [
+    {
+      "subject": "nadia",
+      "type": "relativePosition",
+      "other": "it",
+      "direction": "left",
+      "text": "Nadia was in the column just left of Uwe’s."
+    },
+    {
+      "subject": "lena",
+      "type": "besideFurniture",
+      "furniture": "plant",
+      "text": "Lena was beside a plant."
+    },
+    {
+      "subject": "bo",
+      "type": "alone",
+      "room": "S",
+      "text": "Bo had the server room to themselves, a biscuit in each hand."
+    },
+    {
+      "subject": "kim",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 6,
+      "text": "Kim was in the bottom row."
+    },
+    {
+      "subject": "boss",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 1,
+      "text": "Walter was in the first column, in a hurry."
+    },
+    {
+      "subject": "it",
+      "type": "byWindow",
+      "text": "Uwe was by a window, trying again."
+    }
+  ],
+  "solution": {
+    "it": [1, 4],
+    "lena": [3, 6],
+    "nadia": [5, 3],
+    "bo": [2, 2],
+    "kim": [6, 5],
+    "boss": [4, 1]
+  },
+  "generator": {
+    "seed": 1128,
+    "template": "inc-018"
+  }
+}

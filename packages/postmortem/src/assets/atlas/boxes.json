@@ -114,6 +114,12 @@
       "width": 40,
       "height": 64
     },
+    "target/dev-sam": {
+      "x": 287,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
     "token/intern/standing": {
       "x": 328,
       "y": 0,
@@ -126,6 +132,12 @@
       "width": 40,
       "height": 64
     },
+    "target/intern": {
+      "x": 328,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
     "token/it/standing": {
       "x": 369,
       "y": 0,
@@ -135,6 +147,12 @@
     "token/it/sitting": {
       "x": 369,
       "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "target/it": {
+      "x": 369,
+      "y": 130,
       "width": 40,
       "height": 64
     },
