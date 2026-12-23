@@ -252,7 +252,10 @@ const directly = (
           position: because.cell,
         },
       };
-      const imagined = [...past, ...timeline([guess, ...because.steps], state, true)];
+      const imagined = [
+        ...past,
+        ...timeline([guess, ...because.steps], state, true),
+      ];
       const clues = new Set<number>();
       const outside = new Set<number>();
       const follow = (upTo: number, why: Because, wrote: Marks | null) => {

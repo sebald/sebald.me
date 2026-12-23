@@ -1,11 +1,6 @@
 import { FURNITURE, type Position } from './board';
 import type { CharacterId, ObjectId } from './cast';
-import {
-  type Hint,
-  type SolverStep,
-  type Step,
-  stepAction,
-} from './engine';
+import { type Hint, type SolverStep, type Step, stepAction } from './engine';
 import { onBoard } from './hints';
 import type { CastId, Clue, Incident } from './incident';
 import {
@@ -199,8 +194,7 @@ const seenPicture = (
   brief = false,
 ): Picture => {
   const name = (id: CastId) => nameOf(incident, id);
-  const readingOf = (id: CastId) =>
-    cellsFor(incident, state, id, 'relation');
+  const readingOf = (id: CastId) => cellsFor(incident, state, id, 'relation');
   const reading = (id: CastId) => readingOf(id).cells;
   const out = ((): ShownHint['out'] => {
     if (marks.kind === 'place') return null;

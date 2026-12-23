@@ -131,7 +131,7 @@ const steps = (
   const { placements, crossed } = boards.get(beat.id)!;
   return stepsFor(
     heard(beat),
-    { placed: placements, crossed, marks: new Map() },
+    { placed: placements, crossed, facts: new Map() },
     technique,
   ).map(({ marks }) => marks);
 };

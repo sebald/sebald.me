@@ -615,7 +615,9 @@ const factSteps = (
 ): MarkingStep[] =>
   upTo(limit)
     .filter(technique => markingRank(technique) > markingRank('relation'))
-    .flatMap(technique => stepsFor(incident, state, technique).filter(step => !isVisible(step)));
+    .flatMap(technique =>
+      stepsFor(incident, state, technique).filter(step => !isVisible(step)),
+    );
 
 const factsKey = ({ facts }: MarkingState) =>
   JSON.stringify([...facts].toSorted(([a], [b]) => (a < b ? -1 : 1)));

@@ -12,8 +12,8 @@ import {
   nextThought,
 } from './marking';
 import { linePhrase } from './phrases';
-import { HARDEST } from './playable';
 import type { BoardState } from './play';
+import { HARDEST } from './playable';
 import { allCells, clueStatus, culpritOf, roomAt, samePosition } from './rules';
 import { type State, applyDeduction, startState, stepsOnOffer } from './solver';
 

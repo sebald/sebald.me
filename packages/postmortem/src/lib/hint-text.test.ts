@@ -29,7 +29,9 @@ const hintsOf = (incident: Incident): ShownHint[] => {
 const all = incidents.flatMap(incident =>
   hintsOf(incident).map(view => ({ incident, view })),
 );
-const whatIfs = all.filter(({ view }) => view.next);
+const whatIfs = all.filter(({ view }) =>
+  view.could.some(({ assumed }) => assumed),
+);
 
 describe('a hint for a screen reader', () => {
   it('says the names of the cells that “here” and “these cells” point at', () => {
@@ -52,21 +54,21 @@ describe('a hint for a screen reader', () => {
     for (const { incident, view } of crossing)
       assert.match(pictureText(incident, view, view), / X: /);
     for (const { incident, view } of whatIfs)
-      assert.doesNotMatch(pictureText(incident, view, view.next!), / Not /);
+      assert.doesNotMatch(pictureText(incident, view, view), / Not /);
   });
 });
 
 describe('what a “what if” would leave empty', () => {
-  it('is nothing in the first picture', () => {
+  it('is nothing in any other picture', () => {
     assert.ok(whatIfs.length > 0);
-    for (const { view } of whatIfs) assert.deepEqual(emptiedIn(view, view), []);
+    for (const { view } of whatIfs)
+      assert.deepEqual(emptiedIn(view, view.next!), []);
   });
 
-  it('is never a cell somebody stands on in the second', () => {
+  it('is never a cell somebody stands on', () => {
     for (const { view } of whatIfs) {
-      const next = view.next!;
-      const standing = next.could.flatMap(({ cells }) => cells);
-      for (const cell of emptiedIn(view, next))
+      const standing = view.could.flatMap(({ cells }) => cells);
+      for (const cell of emptiedIn(view, view))
         assert.ok(!standing.some(other => samePosition(other, cell)));
     }
   });
