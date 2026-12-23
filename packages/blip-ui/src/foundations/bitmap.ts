@@ -1,7 +1,7 @@
 /**
  * Bitmap letters: a glyph is a row of strings, `#` for a lit pixel and
  * `.` for an empty one. A font is a map from a character to its glyph.
- * The stamp (3x5) and the bitmap text (5x7) draw from the same shape.
+ * The stamp and the bitmap text draw from the same shape.
  */
 export type Glyph = readonly string[];
 export type Font = Readonly<Record<string, Glyph>>;

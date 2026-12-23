@@ -48,7 +48,8 @@ notify('Bought a Rope for 45g. 15g left.');
 3. **Never over the cursor**: when the bottom edge would cover the cursor's
    row (and the 6 stage pixels round it), it comes out of the top edge
    instead, between the wide stage's corner `Controls`
-   (`--bui-controls-end`)
+   (`--bui-controls-end`). On a stage higher than its window (`Stage`'s
+   `tallWhenSmall`) both are the window's edges, so it is in sight
 4. **The provider**, `NotificationProvider`: it draws no box and holds the
    messages, shown one at a time
 5. **`useNotify()`**, which shows a message and says it to a screen reader
@@ -76,6 +77,11 @@ A screen reader is told once, politely, by `notify` through the stage's live
 region (`useAnnounce`); the message itself is not live, so nothing says it
 twice. Say the gold left in the message and keep the `Readout` next to it
 `silent`.
+
+## Sound
+
+Each message plays `notify` through `useFeedback()` as it appears, the
+next of a list too.
 
 ## Motion
 

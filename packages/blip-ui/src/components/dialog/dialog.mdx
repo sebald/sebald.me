@@ -127,6 +127,8 @@ follow the open state. A `Confirm` is exactly two options, the safe one first.
 - Escape closes it, and so does a tap outside (not for an
   `alertdialog`); both sound like going back. The Esc that opened a dialog
   does not close it; the next one does
+- It plays `open` as it opens and `close` as it closes, unless it was
+  dismissed, which already played `back`
 - It is modal: a tap on anything else, a corner control or the bar's,
   only closes it and does nothing there, and the page around the game
   holds still while it is open

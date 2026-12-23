@@ -10,6 +10,7 @@ import {
 
 import { useReducedMotion } from '../../hooks/use-reduced-motion';
 import { useFeedback } from '../../providers/feedback';
+import type { Voice } from '../../sound/effect';
 import { typewriter } from './typewriter.styles';
 
 export interface TypewriterProps extends Omit<
@@ -40,6 +41,8 @@ export interface TypewriterProps extends Omit<
    * @default false
    */
   sound?: boolean;
+  /** Who speaks it, for the blip `sound` plays; the kit's own blip without one */
+  voice?: Voice;
 }
 
 type LineProps = Omit<TypewriterProps, 'rate' | 'skipped' | 'onDone' | 'typed'>;
@@ -48,6 +51,7 @@ const Shown = ({
   children,
   typed,
   sound = false,
+  voice,
   className,
   ...props
 }: LineProps & { typed: number }) => {
@@ -60,8 +64,8 @@ const Shown = ({
     const last = before.current;
     const from = last.line === children ? last.shown : 0;
     before.current = { line: children, shown };
-    if (sound && shown > from) play('type', children.slice(from, shown));
-  }, [sound, children, shown, play]);
+    if (sound && shown > from) play('type', children.slice(from, shown), voice);
+  }, [sound, voice, children, shown, play]);
   return (
     <span
       data-slot="typewriter"

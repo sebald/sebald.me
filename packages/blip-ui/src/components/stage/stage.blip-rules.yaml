@@ -9,7 +9,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-STAGE-3
-    text: Fill small with the ask for a bigger window.
+    text: Set tallWhenSmall once every screen works tall by keyboard and mouse; until then fill small with the ask for a bigger window.
     web: neutral
     markers: [review]
   - id: C-STAGE-4
@@ -52,6 +52,14 @@ rules:
         <Notification />
         <Controls>…</Controls>
       </Stage>
+  - id: C-STAGE-11
+    text: Set fill only where the game is the page's main thing, and look at every screen at its largest scale and on a phone 412 px wide.
+    web: neutral
+    markers: [review]
+  - id: C-STAGE-12
+    text: Set wholeWindow only on a screen that lays itself out from usePixels().columns and rows, and stands at the top of its page.
+    web: neutral
+    markers: [review]
 when-not:
   - text: A screen's frame is a Screen, not Stage.Center.
     use: screen

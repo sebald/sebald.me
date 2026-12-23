@@ -1,13 +1,13 @@
 /**
- * The chip's voices in Web Audio: four-operator FM in the YM2612's
+ * The chip's instruments in Web Audio: four-operator FM in the YM2612's
  * algorithms, the SN76489's squares and noise with volume stepped once a
  * frame, drum samples made in 8 bits for the DAC channel, and the NES's
- * pulses and triangle for the effects. Each voice is fire and forget:
+ * pulses and triangle for the effects. Each instrument is fire and forget:
  * `(time, midi, seconds, velocity, out)`.
  */
-import { hz } from '../../lib/audio/notes';
+import { hz } from './notes';
 
-export type Voice = (
+export type Instrument = (
   time: number,
   midi: number,
   seconds: number,
@@ -169,7 +169,7 @@ const ALGORITHMS: Record<Patch['algorithm'], [number, number][]> = {
 };
 
 const fm =
-  (patch: Patch): Voice =>
+  (patch: Patch): Instrument =>
   (time, midi, seconds, velocity, out) => {
     const ctx = out.context;
     const frequency = hz(midi);
@@ -227,7 +227,7 @@ const fm =
     }
   };
 
-export const FM: Record<string, Voice> = {
+export const FM: Record<string, Instrument> = {
   lead: fm({
     algorithm: 4,
     volume: 0.11,
@@ -329,7 +329,7 @@ const stepped = (
   node.gain.setValueAtTime(0, time + seconds + release + 1 / 60);
 };
 
-export const PSG: Record<string, Voice> = {
+export const PSG: Record<string, Instrument> = {
   lead: (time, midi, seconds, velocity, out) => {
     const ctx = out.context;
     const env = gainOf(ctx);
@@ -348,7 +348,7 @@ export const PSG: Record<string, Voice> = {
   },
 };
 
-export const NOISE: Record<string, Voice> = {
+export const NOISE: Record<string, Instrument> = {
   hat: (time, _midi, _seconds, velocity, out) => {
     const ctx = out.context;
     const env = gainOf(ctx);
@@ -431,7 +431,7 @@ const SAMPLES: Record<string, (ctx: BaseAudioContext) => AudioBuffer> = {
     }),
 };
 
-export const DAC: Record<string, Voice> = Object.fromEntries(
+export const DAC: Record<string, Instrument> = Object.fromEntries(
   Object.entries(SAMPLES).map(([name, sample]) => [
     name,
     (
@@ -532,7 +532,10 @@ export const nesNoise = (
   source.connect(env).connect(out);
 };
 
-export const voiceOf = (chip: string, name: string): Voice | undefined =>
+export const instrumentOf = (
+  chip: string,
+  name: string,
+): Instrument | undefined =>
   (chip === 'fm' ? FM : chip === 'psg' ? PSG : chip === 'dac' ? DAC : NOISE)[
     name
   ];

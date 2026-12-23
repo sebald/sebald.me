@@ -35,7 +35,7 @@ import { RosterScreen } from './roster';
 import { SelectScreen } from './select';
 import { TitleScreen } from './title';
 import { useTrack } from './tracking';
-import { useMusic, useMuteKey, useSoundArm } from './use-sound';
+import { useMusic } from './use-sound';
 
 type Screen =
   | { name: 'title'; start?: 'splash' | 'menu' }
@@ -73,8 +73,6 @@ export const Pushback = () => {
     track({ type: 'screen', name: shown });
   }, [shown, track, loaded]);
 
-  useSoundArm();
-  useMuteKey();
   useMusic(
     screen.name === 'duel'
       ? undefined
