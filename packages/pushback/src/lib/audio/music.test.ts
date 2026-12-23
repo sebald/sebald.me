@@ -5,7 +5,7 @@ import {
   fitsChip,
   lineSteps,
   parseLine,
-} from '@sebald/blip-ui';
+} from '@sebald/blip-ui/sound';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
