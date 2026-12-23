@@ -27,7 +27,12 @@ import { exampleArgv, SPECS } from '../spec.ts';
 
 const NOT_SHIPPED = new Set(['building-components']);
 
-const FOUNDATIONS = new Set(['introduction', 'hooks', 'menus-and-forms']);
+const FOUNDATIONS = new Set([
+  'introduction',
+  'hooks',
+  'menus-and-forms',
+  'sound',
+]);
 
 const root = process.cwd();
 const src = join(root, 'src');
