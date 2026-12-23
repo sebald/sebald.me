@@ -24,6 +24,7 @@ import {
   dayOne,
   expect,
   longPress,
+  moreMenu,
   nameCulprit,
   openWith,
   press,
@@ -252,7 +253,7 @@ test.describe('the ending', () => {
     await expect(board(page).getByText(WRONG)).toBeHidden();
   });
 
-  test('Escape keeps looking before it pauses', async ({ page }, info) => {
+  test('Escape keeps looking before it opens More', async ({ page }, info) => {
     test.skip(info.project.name === 'phone', 'a phone has no Escape');
     await onBoard(page, saveWith(placedAt(JO_OFF_THE_SOFA)));
     await says(page, WRONG);
@@ -260,7 +261,7 @@ test.describe('the ending', () => {
     await expect(board(page).getByText(WRONG)).toBeHidden();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+    await expect(moreMenu(page)).toBeVisible();
   });
 
   test('the press that places the last one is no answer', async ({ page }) => {

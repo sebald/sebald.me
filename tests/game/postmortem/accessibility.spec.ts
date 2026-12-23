@@ -5,10 +5,12 @@ import { keepBoard } from '@sebald/postmortem/lib/progress';
 import {
   castMember,
   choose,
+  chooseMore,
   dayOne,
   expect,
   nameCulprit,
   open,
+  openMore,
   openStatements,
   openWith,
   press,
@@ -116,7 +118,7 @@ test.describe('accessibility', () => {
     expect(await faults(page)).toEqual([]);
   });
 
-  test('the board, its hint, the pause and the ending', async ({ page }) => {
+  test('the board, its hint, More and the ending', async ({ page }) => {
     await openWith(
       page,
       saveWith(save => startDayOne(save)),
@@ -130,7 +132,7 @@ test.describe('accessibility', () => {
     ).toBeVisible();
     expect(await faults(page)).toEqual([]);
     await page.keyboard.press('Escape');
-    await press(page, board(page).getByRole('button', { name: /^Pause/ }));
+    await openMore(page);
     expect(await faults(page)).toEqual([]);
     await page.keyboard.press('Escape');
     await openWith(page, solved);
@@ -162,8 +164,8 @@ test.describe('accessibility', () => {
     ).toBeVisible();
     expect(await faults(page)).toEqual([]);
     await page.keyboard.press('Escape');
-    await press(page, board(page).getByRole('button', { name: /^Pause/ }));
-    await choose(page, 'Options');
+    await chooseMore(page, 'Options');
+    await expect(page.getByRole('dialog', { name: 'Options' })).toBeVisible();
     expect(await faults(page)).toEqual([]);
   });
 

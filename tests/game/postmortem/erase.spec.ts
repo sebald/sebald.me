@@ -7,6 +7,7 @@ import { emptySave } from '@sebald/postmortem/lib/save';
 
 import {
   choose,
+  chooseMore,
   expect,
   open,
   openWith,
@@ -105,10 +106,7 @@ test.describe('erasing the save', () => {
 
     await openWith(page, played);
     await choose(page, 'Continue');
-    await screen(page, 'Board')
-      .getByRole('button', { name: /^Pause/ })
-      .click();
-    await choose(page, 'Options');
+    await chooseMore(page, 'Options');
     await expect(options(page)).toBeVisible();
     await expect(erase(page)).toHaveCount(0);
   });

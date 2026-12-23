@@ -11,7 +11,7 @@ Options and progress live in the browser and are still there on the next visit.
 
 ## How to get to it (user POV)
 
-- Title or Pause: Options
+- Title or More: Options
 - Keys: L for names, M for sound
 - The Sound button
 

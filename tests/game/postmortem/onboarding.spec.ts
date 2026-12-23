@@ -13,9 +13,11 @@ import {
   castMember,
   cell,
   choose,
+  chooseMore,
   dayOne,
   evidence,
   expect,
+  moreMenu,
   nameCulprit,
   open,
   openWith,
@@ -270,7 +272,7 @@ test.describe('Day One, “Ask around”', () => {
     await says(page, 'lines');
   });
 
-  test('goes on, away and back by keys, and Escape still pauses', async ({
+  test('goes on, away and back by keys, and Escape still opens More', async ({
     page,
   }, info) => {
     test.skip(info.project.name === 'phone', 'keys are the desktop’s');
@@ -283,7 +285,7 @@ test.describe('Day One, “Ask around”', () => {
     await says(page, 'furniture');
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+    await expect(moreMenu(page)).toBeVisible();
   });
 
   test('leaves the focus on the board when its buttons go', async ({
@@ -421,8 +423,7 @@ test.describe('Day One, “Ask around”', () => {
     page,
   }) => {
     await openAt(page, 'windows', { jo: [4, 2] });
-    await press(page, action(page, 'Pause'));
-    await choose(page, 'Restart incident');
+    await chooseMore(page, 'Restart incident');
     await page
       .getByRole('alertdialog', { name: 'Restart the incident?' })
       .getByRole('button', { name: 'Restart', exact: true })

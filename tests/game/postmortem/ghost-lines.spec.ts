@@ -18,6 +18,7 @@ import {
   cell,
   choose,
   expect,
+  moreMenu,
   open,
   openStatements,
   openWith,
@@ -97,14 +98,14 @@ test.describe('what the ghost says after Day One', () => {
     await quiet(later);
   });
 
-  test('Escape puts a line away before it pauses', async ({ page }) => {
+  test('Escape puts a line away before it opens More', async ({ page }) => {
     await onBoard(page, 'INC-001', 'first-incident');
     await says(page, 'This one is yours.');
     await page.keyboard.press('Escape');
     await quiet(page);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+    await expect(moreMenu(page)).toBeVisible();
   });
 
   test('after the first placement, until a statement is ticked', async ({

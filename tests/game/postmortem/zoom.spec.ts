@@ -10,11 +10,15 @@ import type { Save } from '@sebald/postmortem/lib/save';
 
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
 import {
+  atRest,
   cell,
   choose,
+  chooseMore,
   dayOne,
   expect,
+  moreMenu,
   open,
+  openMore,
   openWith,
   saveWith,
   screen,
@@ -118,32 +122,30 @@ test.describe('zoomed to 200%', () => {
     }).toPass();
   });
 
-  for (const [name, ...way] of [
-    ['Paused'],
-    ['How to play', 'How to play'],
-    ['Options', 'Options'],
-    ['Statements'],
-  ])
+  for (const name of ['More', 'How to play', 'Options', 'Statements'])
     test(`a click beside ${name} closes it and presses nothing`, async ({
       page,
     }) => {
       await onBoard(page);
-      await page.keyboard.press(name === 'Statements' ? 's' : 'Escape');
-      for (const line of way) await choose(page, line);
-      const dialog = page.getByRole('dialog', { name });
+      if (name === 'Statements') await page.keyboard.press('s');
+      else if (name === 'More') await openMore(page);
+      else await chooseMore(page, name);
+      const dialog =
+        name === 'More' ? moreMenu(page) : page.getByRole('dialog', { name });
       await expect(dialog).toBeVisible();
 
       // Out of a screen reader's reach under the dialog, not out of a mouse's
-      // The bar's own: Options has a Sound too
-      const sound = page
+      const hint = page
         .getByRole('group', { name: 'Actions', includeHidden: true })
-        .getByRole('button', { name: /^Sound/, includeHidden: true });
-      await sound.scrollIntoViewIfNeeded();
-      const { x, y, width, height } = (await sound.boundingBox())!;
-      const pressed = await sound.getAttribute('aria-pressed');
+        .getByRole('button', { name: /^Hint/, includeHidden: true });
+      await hint.scrollIntoViewIfNeeded();
+      const { x, y, width, height } = (await hint.boundingBox())!;
       await page.mouse.click(x + width / 2, y + height / 2);
       await expect(dialog).toBeHidden();
-      await expect(sound).toHaveAttribute('aria-pressed', pressed!);
+      await atRest(page);
+      await expect(
+        screen(page, 'Board').getByRole('region', { name: 'Hint' }),
+      ).toBeHidden();
     });
 
   test('the page goes back to the cursor once the hint is closed', async ({
@@ -212,7 +214,7 @@ test.describe('zoomed to 200%', () => {
         page.evaluate(() => [!!document.fullscreenElement, window.innerHeight]),
       )
       .toEqual([true, 400]);
-    const last = screen(page, 'Board').getByRole('button', { name: /^Sound/ });
+    const last = screen(page, 'Board').getByRole('button', { name: /^More/ });
     await last.focus();
     await expect(last).toBeInViewport({ ratio: 1 });
   });

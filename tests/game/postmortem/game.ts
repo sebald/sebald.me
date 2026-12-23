@@ -234,6 +234,36 @@ export const openStatements = async (page: Page) => {
   else await page.keyboard.press('s');
 };
 
+/** What the board's More button opens */
+export const moreMenu = (page: Page) =>
+  page.getByRole('menu', { name: 'More' });
+
+export const openMore = async (page: Page) => {
+  await press(
+    page,
+    screen(page, 'Board').getByRole('button', { name: /^More/ }),
+  );
+  await expect(moreMenu(page)).toBeVisible();
+};
+
+/** A line of More, whether it leads somewhere or switches something */
+export const moreLine = (page: Page, name: string) =>
+  moreMenu(page)
+    .getByRole('menuitem', { name, exact: true })
+    .or(moreMenu(page).getByRole('menuitemcheckbox', { name, exact: true }));
+
+/** Opens More and takes a line of it: a tap on the phone, the arrows and Enter on the desktop */
+export const chooseMore = async (page: Page, name: string) => {
+  await openMore(page);
+  const line = moreLine(page, name);
+  if (await touching(page)) return line.tap();
+  await expect(async () => {
+    await page.keyboard.press('ArrowDown');
+    await expect(line).toBeFocused({ timeout: 100 });
+  }).toPass();
+  await page.keyboard.press('Enter');
+};
+
 /** Pages whose screen on show has had its first press */
 const centred = new WeakSet<Page>();
 
