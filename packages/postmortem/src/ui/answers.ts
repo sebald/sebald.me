@@ -138,6 +138,57 @@ const lamps = (on: boolean) => (sheet: Sheet) => {
   g.putImageData(picture, x, y);
 };
 
+/** How far the marker has drawn */
+const drawn = (step: number) => held([0, 3, 6, 9, 12], step);
+
+/** Uwe's padlock, `x` art pixels aside on its screen, or open and green */
+const padlock =
+  (x: number, open = false) =>
+  (sheet: Sheet) => {
+    whole(sheet);
+    const { g, copy } = sheet;
+    const lock = { x: 15, y: 40, width: 9, height: 8 };
+    g.fillStyle = '#eef1f6';
+    g.fillRect(lock.x, lock.y, lock.width, 1);
+    g.fillStyle = '#c3c9d6';
+    g.fillRect(lock.x - 1, lock.y + 1, lock.width + 2, lock.height - 1);
+    if (!open) return copy(lock, { x: lock.x + x });
+    g.fillStyle = '#2c7a45';
+    g.fillRect(lock.x, lock.y + 3, lock.width, 5);
+    g.fillRect(lock.x + 1, lock.y + 1, 2, 2);
+    g.fillRect(lock.x + 1, lock.y, 7, 1);
+    g.fillRect(lock.x + 6, lock.y + 1, 2, 1);
+    g.fillStyle = '#7bd88a';
+    g.fillRect(lock.x + 1, lock.y + 4, lock.width - 2, 3);
+    g.fillStyle = '#fff3e4';
+    g.fillRect(lock.x + 4, lock.y + 5, 1, 2);
+  };
+
+/** Sam's updates, `done` of the bar's 15 art pixels */
+const updated = (done: number) => (sheet: Sheet) => {
+  whole(sheet);
+  const { g } = sheet;
+  const bar = { x: 12, y: 39, width: 15 };
+  g.fillStyle = '#ffffff';
+  g.fillRect(bar.x, bar.y, bar.width, 3);
+  g.fillStyle = '#7bd88a';
+  g.fillRect(bar.x, bar.y, done, 1);
+  g.fillStyle = '#3fae5a';
+  g.fillRect(bar.x, bar.y + 1, done, 2);
+};
+
+/** Nadia, with or without the mute sign beside her hair */
+const onMute = (muted: boolean) => (sheet: Sheet) => {
+  if (muted) return whole(sheet);
+  const { copy, size } = sheet;
+  const left = 26;
+  const bottom = 22;
+  copy({ x: 0, y: 0, width: left, height: bottom });
+  // The strand of hair that touches the sign
+  copy({ x: left, y: 18, width: 1, height: bottom - 18 });
+  copy({ x: 0, y: bottom, width: size.width, height: size.height - bottom });
+};
+
 const NOTES = ['#ff7fb0', '#b9e34b', '#5fb4f0', '#ff7fb0'];
 
 export const ANSWERS: Record<TargetId, Answer> = {
@@ -312,6 +363,76 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 4,
   },
+  'label-maker': {
+    at: step => ({
+      paint: whole,
+      x: step >= 1 && step < 6 ? (step % 2 ? 1 : -1) * 0.5 : 0,
+      up: held([4, 0, 0, 0, 0, 0, 2, 0], step),
+    }),
+    // It prints a label towards the culprit
+    around: (g, step, side) => {
+      const long = Math.min(step, 5) * 3;
+      if (long === 0) return;
+      const left = side > 0 ? 7 : -7 - long;
+      g.fillStyle = '#1d2036';
+      g.fillRect(left - 0.5, -9.5, long + 1, 5);
+      g.fillStyle = '#fdfdf6';
+      g.fillRect(left, -9, long, 4);
+      g.fillStyle = '#1d2036';
+      for (let x = 1.5; x + 1 < long; x += 2)
+        g.fillRect(side > 0 ? left + long - x - 1 : left + x, -7.5, 1, 1);
+    },
+    sound: {
+      notes: [
+        noise(0.125, 0.04, 0.1, 0.7, true),
+        noise(0.25, 0.04, 0.1, 0.7, true),
+        noise(0.375, 0.04, 0.1, 0.7, true),
+        noise(0.5, 0.04, 0.1, 0.7, true),
+        pulse(0.75, 88, 0.1, 0.13),
+      ],
+    },
+    peak: 5,
+  },
+  clock: {
+    at: (step, side) => ({
+      paint: lean(held([-3, 3, -3, 3, -3, 3, 0], step) * side),
+      up: held([0, 0, 0, 0, 0, 0, 3, 0], step),
+    }),
+    // Tick, tock, and the bell for the end of a meeting
+    sound: {
+      notes: [
+        noise(0, 0.02, 0.12, 1, true),
+        noise(0.25, 0.02, 0.12, 0.6, true),
+        noise(0.5, 0.02, 0.12, 1, true),
+        pulse(0.75, 91, 0.05, 0.13),
+        pulse(0.813, 91, 0.188, 0.13),
+      ],
+    },
+    peak: 1,
+  },
+  marker: {
+    at: step => ({
+      paint: lean(held([0, 2, 0, 2, 0, 0], step)),
+      x: drawn(step),
+    }),
+    // The line it draws stays: it is a permanent one. Its tip is at its left
+    around: (g, step) => {
+      const tip = -6;
+      g.fillStyle = '#1d2036';
+      g.fillRect(tip - 0.5, -3, drawn(step) + 2, 2.5);
+      g.fillStyle = '#7a4fd0';
+      g.fillRect(tip, -2.5, drawn(step) + 1, 1.5);
+    },
+    sound: {
+      notes: [
+        pulse(0, 93, 0.08, 0.08, 0.125, { slideTo: 98 }),
+        pulse(0.125, 95, 0.08, 0.08, 0.125, { slideTo: 91 }),
+        pulse(0.25, 93, 0.08, 0.08, 0.125, { slideTo: 98 }),
+        pulse(0.375, 95, 0.125, 0.08, 0.125, { slideTo: 100 }),
+      ],
+    },
+    peak: 3,
+  },
   boss: {
     at: (step, side) => ({
       paint: lean(held([1, 3, 5, 6, 6, 5], step) * side, 0.6),
@@ -338,6 +459,88 @@ export const ANSWERS: Record<TargetId, Answer> = {
       ],
     },
     peak: 3,
+  },
+  // The password is wrong twice more, then right
+  it: {
+    at: step => ({
+      paint: padlock(held([-1, 1, -1, 1, 0], step), step >= 5),
+      up: held([0, 0, 0, 0, 0, 3, 0], step),
+    }),
+    sound: {
+      notes: [
+        pulse(0, 45, 0.1, 0.13, 0.5),
+        pulse(0.25, 45, 0.1, 0.13, 0.5),
+        pulse(0.625, 79, 0.062, 0.13),
+        pulse(0.688, 86, 0.188, 0.13),
+      ],
+    },
+    peak: 5,
+  },
+  intern: {
+    at: (step, side) => ({
+      paint: lean(held([3, -3, 4, -2, 1, 0], step) * side, 0.7),
+      up: held([0, 2, 0], step),
+    }),
+    // Pages of the handbook come loose
+    around: (g, step) => {
+      for (let i = 0; i < 4; i++) {
+        const flies = step - i;
+        if (flies < 0) continue;
+        const way = i % 2 ? 1 : -1;
+        const x = way * (5 + i + flies * 2) + (flies % 2);
+        const y = Math.min(-2, -16 - i - flies * 3 + flies * flies);
+        g.fillStyle = '#6b6f86';
+        g.fillRect(x - 2.5, y - 2, 5, 4);
+        g.fillStyle = '#fdfdf6';
+        g.fillRect(x - 2, y - 1.5, 4, 3);
+      }
+    },
+    sound: {
+      notes: [
+        noise(0, 0.05, 0.1, 0.8),
+        noise(0.125, 0.05, 0.1, 0.9),
+        noise(0.25, 0.05, 0.1, 0.8),
+        noise(0.375, 0.05, 0.1, 0.9),
+        triangle(0.625, 40, 0.12, 0.35),
+      ],
+    },
+    peak: 3,
+  },
+  // Nearly done, and then the next update
+  'dev-sam': {
+    at: step => ({
+      paint: updated(held([5, 8, 11, 14, 15, 15, 1, 2], step)),
+      up: held([0, 0, 0, 0, 2, 0], step),
+    }),
+    sound: {
+      notes: [
+        pulse(0, 72, 0.05, 0.13),
+        pulse(0.125, 74, 0.05, 0.13),
+        pulse(0.25, 76, 0.05, 0.13),
+        pulse(0.375, 77, 0.05, 0.13),
+        pulse(0.5, 84, 0.12, 0.13),
+        pulse(0.75, 67, 0.2, 0.13, 0.25, { slideTo: 55 }),
+      ],
+    },
+    peak: 4,
+  },
+  'pm-nadia': {
+    at: step => ({
+      paint: onMute([0, 2].includes(step)),
+      up: held([0, 0, 0, 0, 3, 0, 2, 0], step),
+    }),
+    // Muffled while the sign is there, then heard
+    sound: {
+      notes: [
+        triangle(0, 48, 0.1, 0.3),
+        triangle(0.125, 50, 0.1, 0.3),
+        noise(0.375, 0.03, 0.12, 1, true),
+        pulse(0.5, 74, 0.08, 0.13),
+        pulse(0.625, 79, 0.08, 0.13),
+        pulse(0.75, 76, 0.15, 0.13),
+      ],
+    },
+    peak: 4,
   },
   'designer-kim': {
     at: (step, side) => ({

@@ -256,7 +256,6 @@ test.describe('the board', () => {
     const incidents = INCIDENT_FILES.map(file => parseIncident(file)).flatMap(
       result => (result.ok ? [result.incident] : []),
     );
-    // Bo's statement there is the one that is too long for this phone
     const last = incidents.find(({ id }) => id === 'INC-011')!;
     const before = incidents.filter(
       ({ id }) => id !== 'INC-000' && id < last.id,
@@ -278,8 +277,6 @@ test.describe('the board', () => {
     const list = screen(page, 'Board').getByRole('list', {
       name: 'Statements',
     });
-    const cut = () =>
-      list.evaluate(ul => ul.scrollHeight - ul.clientHeight > 1);
     for (const { name } of last.cast) {
       await press(page, castMember(page, name));
       const line = list.getByRole('listitem').first();
@@ -287,12 +284,24 @@ test.describe('the board', () => {
       await expect(line).toContainText(new RegExp(name, 'i'));
       expect((await list.boundingBox())!.height).toBeGreaterThan(30);
     }
-    await press(page, castMember(page, 'Bo'));
-    await expect.poll(cut).toBe(true);
-    await list.evaluate(ul => ul.scrollTo(0, ul.scrollHeight));
-    await page.waitForTimeout(300);
-    expect(await list.evaluate(ul => ul.scrollTop)).toBeGreaterThan(0);
-    await press(page, castMember(page, 'Jo'));
+    // Whatever the statements say: the phone gets shorter until one is cut
+    const [longest, other] = last.clues
+      .toSorted((a, b) => b.text.length - a.text.length)
+      .map(({ subject }) => last.cast.find(({ id }) => id === subject)!)
+      .filter((member, i, all) => member && all.indexOf(member) === i);
+    await press(page, castMember(page, longest!.name));
+    const scrolls = async () => {
+      await list.evaluate(ul => ul.scrollTo(0, ul.scrollHeight));
+      await page.waitForTimeout(300);
+      return list.evaluate(ul => ul.scrollTop > 0);
+    };
+    let height = 553;
+    while (!(await scrolls()) && height > 480) {
+      height -= 8;
+      await page.setViewportSize({ width: 375, height });
+    }
+    expect(await scrolls()).toBe(true);
+    await press(page, castMember(page, other!.name));
     await expect.poll(() => list.evaluate(ul => ul.scrollTop)).toBe(0);
     await page.close();
   });
@@ -1001,6 +1010,29 @@ test.describe('the board', () => {
     await expect(
       screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
     ).toHaveCount(0);
+  });
+
+  test('a hint leaves the buttons in sight', async ({ page }, { project }) => {
+    test.skip(project.name === 'phone', 'its bar is far below the board');
+    // Its first hint points at the lowest rows, right beside the buttons
+    const index = incidents.findIndex(({ id }) => id === 'INC-002');
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, ...solvedBefore(index), save =>
+        startIncident(save, 'INC-002'),
+      ),
+    );
+    await action(page, 'Hint').click();
+    const hint = page.getByRole('region', { name: 'Hint' });
+    await expect(hint).toBeVisible();
+    const bubble = (await hint.boundingBox())!;
+    for (const name of ['Undo', 'Redo', 'Hint']) {
+      const { x, y, height } = (await action(page, name).boundingBox())!;
+      const isBeside = bubble.x + bubble.width <= x;
+      const isAbove = bubble.y + bubble.height <= y;
+      const isBelow = bubble.y >= y + height;
+      expect(isBeside || isAbove || isBelow, name).toBe(true);
+    }
   });
 
   test('no name on the board breaks a word or leaves its cell', async ({

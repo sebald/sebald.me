@@ -10,7 +10,7 @@ The player reads a statement and sees the few cells it leaves. They don't know w
 
 - Every X and every placement has a reason the player can say out loud.
 - There is always a next step that can be found by looking, never by trying.
-- The board remembers. Everything learned is an X or a person on it, so nothing has to be kept in the head.
+- The board remembers. What is learned is an X or a person on it. Only on SEV-2 and SEV-1 does the player keep a fact about one person in mind, and only until the next X or placement.
 
 Trial and error is a fault of the incident, not of the player.
 
@@ -37,8 +37,8 @@ In order of difficulty. The first six use only the statements, the X marks and t
 | 4   | Seen by all                          | “Wherever Jo is, this cell is in Jo's row or column”                                                            | X on that cell                                                                                       |
 | 5   | Line's last cells                    | “Every row has someone. Only this cell is left in it, so its column is taken”                                   | X on the rest of that column                                                                         |
 | 6   | Relation to someone placed           | “Ines is here, so Theo is one column to the right”; the culprit rule counts here too, once the target is placed | Narrows Theo as in 1                                                                                 |
-| 7   | Relation between two unplaced people | “Theo is right of Ines, so Ines can't be in the last column”                                                    | Needs person marks                                                                                   |
-| 8   | Group lock                           | “These two share two rows, so nobody else is in them”                                                           | X on the rest of both rows; needs person marks                                                       |
+| 7   | Relation between two unplaced people | “Theo is right of Ines, so Ines can't be in the last column”                                                    | Nothing: a fact about Ines to keep in mind                                                           |
+| 8   | Group lock                           | “These two share two rows, so nobody else is in them”                                                           | X on the rest of both rows, or a fact about someone else                                             |
 | 9   | What if                              | “If Jo were here, nobody could be in that room”                                                                 | One look ahead, never a chain                                                                        |
 
 An X means **empty for everyone**. Techniques 3 to 5 are always true for everyone, which is why the X alone is enough for them. 3 is a special case of 4, listed on its own because it is the first one to teach.
@@ -50,7 +50,7 @@ Other one-per-row-and-column games order them the same way. In the 1,800 Queens 
 Hard rules, to be checked by the validator:
 
 1. Exactly one solution, exactly one culprit (as before).
-2. The **marking solver** finishes it. It knows only the techniques allowed for the severity (below), and only what is on the board: X marks, people placed, and person marks where the severity allows them. It keeps no hidden list of cells per person.
+2. The **marking solver** finishes it. It knows only the techniques allowed for the severity (below), and only what is on the board: X marks and people placed. From technique 7 on it can hold a fact about one person (“Theo is not in the last column”) until the next X or placement, then forgets it: one at a time on SEV-2, two on SEV-1. It keeps no hidden list of cells per person.
 3. **No statement that can't be used:** at least one placement rests on it, traced back through the marks. Narrowing its own person's cells is not enough, and neither is a mark nothing later needs. The solve is the marking solver's, easiest technique first. A statement the solve could do without is reported as a note, not a fault.
 4. **An opening:** at the start there are at least two places to begin, two people whose statements (or an empty room that) lead to an X or a placement, so the player isn't hunting for the one that does.
 5. **No dead stretch:** after each step at least one next step exists. On SEV-4 and SEV-3 usually two or more do, and never more than two steps in a row have only one. The end, where only placements are left, doesn't count.
@@ -72,13 +72,13 @@ Wishes, to be used for choosing between drafts:
 
 Rated by the hardest technique needed and by how many next steps are open, because both make Sudoku hard for people: the single steps, and how they depend on each other ([Pelánek](https://arxiv.org/abs/1403.7373)).
 
-| Severity   | Techniques | Teaches                                                 |
-| ---------- | ---------- | ------------------------------------------------------- |
-| Onboarding | 1 to 3     | Read, place, first X by a line lock                     |
-| SEV-4      | 1 to 4     | Chains of X marks                                       |
-| SEV-3      | 1 to 6     | A row's last cell, relations to people placed           |
-| SEV-2      | 1 to 8     | Person marks: relations between two people, group locks |
-| SEV-1      | 1 to 9     | A single look ahead                                     |
+| Severity   | Techniques | Teaches                                       |
+| ---------- | ---------- | --------------------------------------------- |
+| Onboarding | 1 to 3     | Read, place, first X by a line lock           |
+| SEV-4      | 1 to 4     | Chains of X marks                             |
+| SEV-3      | 1 to 6     | A row's last cell, relations to people placed |
+| SEV-2      | 1 to 8     | Relations between two people, group locks     |
+| SEV-1      | 1 to 9     | A single look ahead                           |
 
 The threshold for open next steps (rule 5) comes from the first drafts; playtesting may change it.
 
@@ -101,7 +101,7 @@ The exact words, and the ones to avoid, are in the [glossary](glossary.md).
 ## What the game has to offer for it
 
 - The **X is a main tool**, not a hidden gesture: visible, explained in Day One, quick to use on many cells.
-- Hints name the technique in the player's words, first the statement or line to look at, then the reason, then the marks.
+- Hints say what is missing and why, in the player's words. They rule cells out; the player places people.
 - Day One teaches the line lock with the window example above.
 - Placing someone keeps darkening the row and column, so only what the player worked out needs an X.
 

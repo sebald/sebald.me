@@ -2,34 +2,35 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { INCIDENT_FILES } from '../incidents';
-import { hint } from './engine';
+import { DRAFT_FILES } from '../incidents/drafts';
+import { type Step, hint, stepAction } from './engine';
 import { emptiedIn, pictureText } from './hint-text';
 import { type Incident, parseIncident } from './incident';
+import { sheetOf } from './marking';
 import { type BoardState, act, emptyBoard } from './play';
 import { samePosition } from './rules';
 import { type ShownHint, showHint } from './shown-hint';
 
-const incidents = INCIDENT_FILES.map(file => {
+const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(file => {
   const result = parseIncident(file);
   assert.ok(result.ok);
   return result.incident;
 });
 
-const hintsOf = (incident: Incident): ShownHint[] => {
-  const views: ShownHint[] = [];
+const all = incidents.flatMap(incident => {
+  const turns: { incident: Incident; view: ShownHint; step: Step }[] = [];
   let board: BoardState = emptyBoard();
   for (;;) {
-    const view = showHint(incident, board, hint({ incident, board }));
-    views.push(view);
-    if (!view.action) return views;
-    board = act(board, view.action.make);
+    const found = hint({ incident, board });
+    if (found.kind !== 'step') return turns;
+    const { step } = found;
+    turns.push({ incident, view: showHint(incident, board, found), step });
+    board = act(board, stepAction(step));
   }
-};
-
-const all = incidents.flatMap(incident =>
-  hintsOf(incident).map(view => ({ incident, view })),
+});
+const whatIfs = all.filter(({ view }) =>
+  view.could.some(({ assumed }) => assumed),
 );
-const whatIfs = all.filter(({ view }) => view.next);
 
 describe('a hint for a screen reader', () => {
   it('says the names of the cells that “here” and “these cells” point at', () => {
@@ -52,21 +53,35 @@ describe('a hint for a screen reader', () => {
     for (const { incident, view } of crossing)
       assert.match(pictureText(incident, view, view), / X: /);
     for (const { incident, view } of whatIfs)
-      assert.doesNotMatch(pictureText(incident, view, view.next!), / Not /);
+      assert.doesNotMatch(pictureText(incident, view, view), / Not /);
   });
 });
 
 describe('what a “what if” would leave empty', () => {
-  it('is nothing in the first picture', () => {
+  it('is nothing in any other picture', () => {
     assert.ok(whatIfs.length > 0);
-    for (const { view } of whatIfs) assert.deepEqual(emptiedIn(view, view), []);
+    for (const { view } of whatIfs)
+      assert.deepEqual(emptiedIn(view, view.next!), []);
   });
 
-  it('is never a cell somebody stands on in the second', () => {
+  it('is only what the “what if” is about, also beside another fact', () => {
+    const shared = whatIfs.filter(({ step }) => step.facts.length > 1);
+    assert.ok(shared.length > 0);
+    for (const { incident, view, step } of shared) {
+      const guess = step.facts.at(-1)!.because;
+      assert.ok(guess.kind === 'whatIf');
+      const { stuck } = guess;
+      if (stuck.kind !== 'person') continue;
+      const own = sheetOf(incident).direct.get(stuck.member)!.cells;
+      for (const cell of emptiedIn(view, view))
+        assert.ok(own.some(other => samePosition(other, cell)));
+    }
+  });
+
+  it('is never a cell somebody stands on', () => {
     for (const { view } of whatIfs) {
-      const next = view.next!;
-      const standing = next.could.flatMap(({ cells }) => cells);
-      for (const cell of emptiedIn(view, next))
+      const standing = view.could.flatMap(({ cells }) => cells);
+      for (const cell of emptiedIn(view, view))
         assert.ok(!standing.some(other => samePosition(other, cell)));
     }
   });

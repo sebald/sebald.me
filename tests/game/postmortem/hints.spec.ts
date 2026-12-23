@@ -58,8 +58,8 @@ const ghost = (page: Page) =>
 const current = async (page: Page) =>
   (await storedSave(page)).incidents['INC-000']?.current;
 
-/** The first incident with a “what if” in it, played by its hints up to there */
-const beforeWhatIf = (() => {
+/** The first hint that takes a fact and then an X, with the board its incident's hints lead to */
+const beforeFact = (() => {
   for (const file of INCIDENT_FILES) {
     const parsed = parseIncident(file);
     if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
@@ -68,18 +68,19 @@ const beforeWhatIf = (() => {
     for (;;) {
       const found = hint({ incident, board });
       if (found.kind !== 'step') break;
-      const { next } = showHint(incident, board, found);
-      if (next) return { incident, board, whatGoesWrong: next.text };
+      const { text, next, action } = showHint(incident, board, found);
+      if (next && action)
+        return { incident, board, fact: text, step: next.text };
       board = act(board, stepAction(found.step));
     }
   }
-  throw new Error('No incident has a “what if”');
+  throw new Error('No hint takes a fact and then an X');
 })();
 
-const { whatGoesWrong } = beforeWhatIf;
+const { fact, step } = beforeFact;
 
-const atWhatIf = (save: Save) => {
-  const { incident, board } = beforeWhatIf;
+const atFact = (save: Save) => {
+  const { incident, board } = beforeFact;
   return keepBoard(startIncident(save, incident.id, true), incident.id, board);
 };
 
@@ -87,12 +88,14 @@ const button = (page: Page, name: RegExp) =>
   ghost(page).getByRole('button', { name });
 
 test.describe('hints', () => {
-  test('the ghost shows the step, then does it', async ({ page }) => {
+  test('the ghost shows where someone fits, and the player places them', async ({
+    page,
+  }) => {
     const events = await recordEvents(page);
     await onBoard(page, saveWith(started));
     await ask(page);
     await expect(ghost(page)).toContainText(
-      'This is the only cell left for Jo.',
+      'Jo is still missing. This is the only free sofa.',
     );
     await expect(
       page.locator('[aria-live]').filter({ hasText: / Jo: .+, .+\./ }),
@@ -103,31 +106,30 @@ test.describe('hints', () => {
         expect.objectContaining({ type: 'hint:use', incident: 'INC-000' }),
       );
 
-    await press(page, button(page, /^Place Jo/));
+    await expect(ghost(page).getByRole('button')).toHaveCount(1);
+    await press(page, button(page, /^Got it/));
     await expect(ghost(page)).toBeHidden();
-    await expect
-      .poll(async () => (await current(page))?.board.placements)
-      .toHaveProperty('jo');
+    expect((await current(page))?.board.placements).toEqual({});
     expect((await current(page))?.hints).toBe(1);
   });
 
-  test('a “what if” goes on to what would go wrong, and one Undo takes it back', async ({
+  test('a fact goes on to the X it leads to, and one Undo takes those back', async ({
     page,
   }) => {
-    const { id } = beforeWhatIf.incident;
-    await onBoard(page, saveWith(skipOnboarding, atWhatIf));
+    const { id } = beforeFact.incident;
+    await onBoard(page, saveWith(skipOnboarding, atFact));
     const boardNow = async () =>
       (await storedSave(page)).incidents[id]?.current?.board;
     const before = await boardNow();
     await ask(page);
-    await expect(ghost(page)).toContainText(/^Say \S+ stood here\./);
+    await expect(ghost(page)).toContainText(fact);
     await expect(ghost(page).getByRole('button')).toHaveCount(2);
 
     await press(page, button(page, /^What then\?/));
-    await expect(ghost(page)).toContainText(whatGoesWrong);
+    await expect(ghost(page)).toContainText(step);
     expect(await boardNow()).toEqual(before);
 
-    await press(page, button(page, /^Mark /));
+    await press(page, button(page, /^Add the X/));
     await expect(ghost(page)).toBeHidden();
     await expect.poll(boardNow).not.toEqual(before);
     await press(
@@ -202,15 +204,15 @@ test.describe('hints', () => {
     expect((await current(page))?.board).toEqual(before);
   });
 
-  test('H goes on in a “what if”, Esc closes it before pausing', async ({
+  test('H goes on after a fact, Esc closes it before pausing', async ({
     page,
   }, info) => {
     test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    await onBoard(page, saveWith(skipOnboarding, atWhatIf));
+    await onBoard(page, saveWith(skipOnboarding, atFact));
     await page.keyboard.press('h');
-    await expect(ghost(page)).toContainText(/^Say /);
+    await expect(ghost(page)).toContainText(fact);
     await page.keyboard.press('h');
-    await expect(ghost(page)).toContainText(whatGoesWrong);
+    await expect(ghost(page)).toContainText(step);
     await page.keyboard.press('Escape');
     await expect(ghost(page)).toBeHidden();
     await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();

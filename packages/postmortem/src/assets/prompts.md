@@ -51,6 +51,8 @@ Style, exactly as in the finished sprites: production sprites for a polished mod
 Pixels: every pixel is a square of exactly 10.6 by 10.6 image pixels, a figure is about 54 pixels tall, no finer; all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow, no text, no letters, no logos. Remove the grey guide boxes.
 ```
 
+Nadia's, Uwe's, Finn's and Sam's are not renders: each is the finished sitting sprite, changed pixel by pixel in its own colours (Nadia: a raised arm, an open mouth, the mute sign; Uwe and Sam: a laptop with a padlock or a progress bar on its lid; Finn: the handbook and a visitor badge). When a pose is made this way, take the old arm and hand away first and count the hands at a large zoom; a laptop belongs on the lap, close to the body, with the thighs showing below it.
+
 ## One piece between two finished ones
 
 ```text
@@ -102,6 +104,8 @@ RIGHT box: the same birthday cake as a map marker, extremely small pixel art: on
 The remote, 16 by 32 pixels: “an old TV remote control standing upright, facing us: a long slim dark charcoal bar with rounded corners, one round red power button at the top left, below it a neat grid of three columns and four rows of light grey buttons, each two by two pixels with a gap of one or two pixels. In the grid exactly ONE button is missing: at its place is only an empty black hole. Below the grid one wide teal button. Charcoal clearly lighter than its outline, a light edge on the left. Recognised at once by its long slim shape and the red button, few lines.”
 
 Corrected on the grid afterwards: the cake’s plate was wider than the 32 pixels an object may have, so it was cut to the cake’s width. The parcel came out with pixels half as large again and an arrow that read as a cross, so it is drawn pixel by pixel in the render’s colours, and so are the marks of the cake and the parcel. An arrow needs a head at least three times as wide as its shaft.
+
+The label maker, the clock and the marker were asked for the same way. The first two came out with half as many pixels again as fit, the marker too thin beside the others, so all three and their marks are drawn pixel by pixel after the renders: the same shapes, light and colours. The marker is violet because no other object is.
 
 ## Person marks
 

@@ -34,6 +34,14 @@ export const MIN_OPENING = 2;
 /** Marking steps the first placement needs behind it; on a SEV-4, which starts with a foothold, any placement */
 export const MIN_CHAIN = 2;
 export const MAX_WHAT_IFS = 2;
+/** Facts held at once on the way to an X or a placement: the player has nowhere to note them */
+export const MAX_HELD: Record<Severity, number> = {
+  onboarding: 0,
+  'SEV-4': 0,
+  'SEV-3': 0,
+  'SEV-2': 1,
+  'SEV-1': 2,
+};
 /** Steps in a row with only one way on, for SEV-4 and SEV-3: three quarters or more of the drafts found for these stay within it */
 export const MAX_NARROW_RUN = 2;
 
@@ -149,6 +157,17 @@ export const narrowRunOf = (open: readonly number[]): number => {
     longest = Math.max(longest, run);
   }
   return longest;
+};
+
+/** The most facts in a row before an X or a placement */
+export const heldAtOnce = (steps: readonly MarkingStep[]): number => {
+  let most = 0;
+  let held = 0;
+  for (const { marks } of steps) {
+    held = marks.kind === 'narrow' ? held + 1 : 0;
+    most = Math.max(most, held);
+  }
+  return most;
 };
 
 /** The target's and the culprit's own statements put both in the same room, before anything is worked out */
@@ -300,6 +319,11 @@ export const playability = (incident: Incident): Playability => {
   if ((stated === 'SEV-4' || stated === 'SEV-3') && narrow > MAX_NARROW_RUN)
     faults.push(
       `dead stretch: ${narrow} steps in a row with one way on, at most ${MAX_NARROW_RUN}`,
+    );
+  const held = heldAtOnce(steps);
+  if (held > MAX_HELD[stated])
+    faults.push(
+      `facts: ${held} to keep in mind at once, at most ${MAX_HELD[stated]}`,
     );
   const whatIfs = steps.filter(step => step.technique === 'whatIf').length;
   if (whatIfs > MAX_WHAT_IFS)

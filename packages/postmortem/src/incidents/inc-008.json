@@ -103,9 +103,10 @@
   "clues": [
     {
       "subject": "piet",
-      "type": "inRoom",
-      "room": "M",
-      "text": "Piet was in the meeting room, itching to deploy."
+      "type": "relativePosition",
+      "other": "main",
+      "direction": "right",
+      "text": "Piet was in the column just right of the main branch’s."
     },
     {
       "subject": "sam",
@@ -119,7 +120,7 @@
       "type": "relativePosition",
       "other": "bo",
       "direction": "right",
-      "text": "Lena was in the column just right of Bo’s, sorting labels by colour."
+      "text": "Lena was in the column just right of Bo’s."
     },
     {
       "subject": "lena",
