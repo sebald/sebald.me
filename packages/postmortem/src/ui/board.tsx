@@ -107,6 +107,7 @@ import {
   ANSWER_AT,
   idleCandidates,
   isAnswered,
+  cueAt,
   WAVE_SOUNDS_AT,
   WAVE_STEPS,
 } from './late-wave';
@@ -450,7 +451,7 @@ const Play = ({
 
   const target = incident.cast.find(({ id }) => id === incident.target)!;
   const answer = answerOf(target.character);
-  const played = useStep(named !== null && !reduced, WAVE_STEPS);
+  const played = useStep(named !== null && !reduced, WAVE_STEPS, cueAt);
   const step = reduced ? ANSWER_AT + (answer?.peak ?? 0) : played;
   /** The colleague who sits the wave out with the culprit, someone else each time */
   const [idle, setIdle] = useState<CastId | null>(null);
@@ -1275,7 +1276,7 @@ const Play = ({
         ending={ending}
         denied={denied}
         ducking={ducking}
-        wave={named === null ? null : { step, idle }}
+        wave={named === null ? null : { step, idle, moves: !reduced }}
         ghost={move}
         lit={lit}
         hint={shown}

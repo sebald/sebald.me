@@ -23,11 +23,6 @@ export const WAVE_SOUNDS_AT = {
   answer: ANSWER_AT,
 } as const;
 
-const WAVE = [3, 8, 10, 7, 2, 0];
-const HOP = [6, 14, 17, 14, 6];
-/** Steps from one column to the next, less on a board too wide to be done in time */
-const COLUMN_DELAY = 1.5;
-
 export type Lights = 'down' | 'all' | 'room';
 
 export const lightsAt = (step: number): Lights =>
@@ -35,26 +30,33 @@ export const lightsAt = (step: number): Lights =>
 
 export const isAnswered = (step: number) => step >= WAVE_AT;
 
-const waveIn = (step: number, column: number, size: number) => {
-  const time = ROOM_AT - WAVE_AT - WAVE.length;
-  const delay = Math.min(COLUMN_DELAY, time / Math.max(1, size - 1));
-  return step < ROOM_AT ? step - WAVE_AT - (column - 1) * delay : -1;
+/** The steps in which something about the board changes; in between it only moves, which the browser does alone */
+const CUES = [0, WAVE_AT, ROOM_AT, HOP_AT];
+
+/** The last step that changed the board, so it is not drawn again for the others: the answer is a picture a step */
+export const cueAt = (step: number) =>
+  step >= ANSWER_AT ? step : CUES.findLast(cue => cue <= step)!;
+
+/** Off the floor and back, in steps and stage pixels */
+export interface Rise {
+  at: number;
+  lasts: number;
+  height: number;
+}
+
+/** In steps: a rise, and the landing picture after it */
+const RISE = 6;
+export const SQUASH = 1;
+const COLUMN_DELAY = 1.5;
+
+/** The crest passes every column at the same pace; `column` may lie between two */
+export const waveRise = (column: number, size: number): Rise => {
+  const room = ROOM_AT - WAVE_AT - SQUASH - RISE;
+  const delay = Math.min(COLUMN_DELAY, room / (size - 1));
+  return { at: WAVE_AT + (column - 1) * delay, lasts: RISE, height: 10 };
 };
 
-/** How far the wave lifts what is in a column, in stage pixels */
-export const waveLift = (step: number, column: number, size: number) =>
-  WAVE[Math.floor(waveIn(step, column, size))] ?? 0;
-
-/** Whether someone in the column is just touching down from it */
-export const waveLands = (step: number, column: number, size: number) => {
-  const at = waveIn(step, column, size);
-  return at >= WAVE.length - 1 && at < WAVE.length + 0.5;
-};
-
-/** How high the culprit hops, alone and too late */
-export const hopLift = (step: number) => HOP[step - HOP_AT] ?? 0;
-
-export const hopLands = (step: number) => step === HOP_AT + HOP.length;
+export const HOP: Rise = { at: HOP_AT, lasts: RISE, height: 17 };
 
 /** Colleagues who could sit the wave out too, so the culprit is not the only one still */
 export const idleCandidates = (
