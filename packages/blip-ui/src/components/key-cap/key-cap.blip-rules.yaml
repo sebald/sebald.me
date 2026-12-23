@@ -1,0 +1,20 @@
+page: key-cap
+rules:
+  - id: C-KEY-CAP-1
+    text: Beside a control, name the key in the control's aria-keyshortcuts and give the KeyCap aria-hidden; in a sentence leave aria-hidden off, so it is read.
+    web: aligns
+    markers: [review]
+    source: https://www.w3.org/TR/wai-aria-1.2/#aria-keyshortcuts
+  - id: C-KEY-CAP-2
+    text: Put a KeyCap beside a button, not in it, where it would become part of the button's name.
+    web: neutral
+    markers: [review]
+  - id: C-KEY-CAP-3
+    text: Leave a KeyCap's room to its parent (gap-related from what it belongs to); don't give it a margin, a size or a colour of your own.
+    web: contradicts
+    markers: [review]
+when-not:
+  - text: An action bar button's key is its keys prop, not a KeyCap.
+    use: action-bar
+  - text: The keys that work in a window are its Legend, not KeyCaps.
+    use: window

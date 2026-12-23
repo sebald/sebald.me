@@ -1,0 +1,57 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as KeyCapStories from './key-cap.stories';
+
+<Meta of={KeyCapStories} />
+
+# KeyCap
+
+A key of the keyboard, drawn as one: the number that picks a card, the X
+that crosses out. It shows what to press and binds nothing; the game does
+that with `useKeys`.
+
+<Canvas of={KeyCapStories.Default} />
+<Controls of={KeyCapStories.Default} />
+
+## Anatomy
+
+1. **Letter**, in the size and font of the line it is in, `--bui-muted`
+   (5.78:1 on a window)
+2. **Edge**, a stage pixel in `--bui-frame-dim`, two along the
+   bottom, so it reads as a key and not as a box
+3. **Room**, `control` on each side of the letter and a little over and under
+   it. A single letter is about square, a word (`Esc`) grows with it
+
+<Canvas of={KeyCapStories.Overview} />
+
+## Usage
+
+- **Do** use it where the key stands alone, on a card or in a sentence.
+- **Do** print what is on the keyboard: `X`, `1`, `Esc`.
+- **Don't** build one for an action bar or a window's keys. An `ActionBar`
+  button writes its own after its label ("Undo (U)", `keys`), a `Legend`
+  lists what works right now.
+- **Its distance is its parent's**: `gap-related` from the name it belongs
+  to, as a thing and its own part.
+
+<Canvas of={KeyCapStories.BesideAName} />
+
+<Rules for="key-cap" />
+
+## Touch
+
+It is gone while the player uses touch, by the last input
+(`useInputKind`), as the keys of an `ActionBar` and a `Legend` are. A
+sentence that holds one needs words of its own for touch.
+
+## Accessibility
+
+- A real `kbd` element. It has no role, so a screen reader reads the letter
+  as text
+- **Beside a control** that key presses, the control names it in
+  `aria-keyshortcuts` and the drawn key takes `aria-hidden`, or it is read
+  twice. Keep it out of the button too: in it, the key becomes part of
+  the button's name
+- **In a sentence** ("Press X to cross out") it is read: leave `aria-hidden`
+  off
