@@ -75,10 +75,6 @@
   },
   "cast": [
     {
-      "id": "nadia",
-      "character": "pm-nadia"
-    },
-    {
       "id": "jo",
       "character": "pm-jo"
     },
@@ -87,12 +83,16 @@
       "character": "pm-piet"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "nadia",
+      "character": "pm-nadia"
     },
     {
       "id": "sam",
       "character": "dev-sam"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
     },
     {
       "id": "boss",

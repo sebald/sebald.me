@@ -7,7 +7,7 @@ import {
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
-import { choose, expect, openWith, saveWith, screen, test } from './game';
+import { choose, expect, open, openWith, saveWith, screen, test } from './game';
 
 const dayOneResolved = (save: Save) =>
   resolveIncident(startIncident(save, 'INC-000'), 'INC-000')?.save ?? save;
@@ -79,6 +79,25 @@ test.describe('the incident list', () => {
     await expect(screen(page, 'Incidents')).toBeVisible();
     await choose(page, 'Back');
     await expect(screen(page, 'Title')).toBeVisible();
+  });
+
+  test('grows with a very large window', async ({ page }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone is never that large');
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await open(page);
+    await choose(page, 'Incidents');
+    const line = screen(page, 'Incidents').getByRole('button', {
+      name: /^INC-000/,
+    });
+    const height = async () => (await line.boundingBox())!.height;
+    const usual = await height();
+    await page.setViewportSize({ width: 2560, height: 1440 });
+    await expect.poll(height).toBeGreaterThan(usual * 1.2);
+    await expect(
+      screen(page, 'Incidents').getByRole('button', { name: 'Back' }).last(),
+    ).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await expect.poll(height).toBe(usual);
   });
 
   test('fills a desktop window, with the whole queue in sight', async ({

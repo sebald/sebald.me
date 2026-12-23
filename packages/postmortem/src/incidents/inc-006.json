@@ -74,24 +74,24 @@
   },
   "cast": [
     {
-      "id": "boss",
-      "character": "boss"
-    },
-    {
-      "id": "theo",
-      "character": "designer-theo"
-    },
-    {
-      "id": "ines",
-      "character": "designer-ines"
-    },
-    {
       "id": "nadia",
       "character": "pm-nadia"
     },
     {
       "id": "lena",
       "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
     },
     {
       "id": "kim",

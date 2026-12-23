@@ -79,10 +79,6 @@
   },
   "cast": [
     {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
       "id": "nadia",
       "character": "pm-nadia"
     },
@@ -93,6 +89,10 @@
     {
       "id": "ines",
       "character": "designer-ines"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
     },
     {
       "id": "coach",
