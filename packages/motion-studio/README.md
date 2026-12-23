@@ -31,13 +31,22 @@ cast, without a browser.
 | `air-pose`    | a drawing made for the air is shown on the floor                             |
 | `height-jump` | the body leaps up or down between two pictures                               |
 | `unbalanced`  | someone stands still with the body far beside the only foot                  |
+| `jerky` | the body jumps, or halts for a moment, in the middle of a movement |
+| `sliding` | someone glides 24 px or more over the floor in one drawing, without a hop |
+| `flash` | a pose is shown for only one or two pictures |
+| `stiff` | someone does not move at all for a second and a half, not even a breath |
+
+The last four judge how a move flows. They only say where to look: a shove may
+slide, and a giant hand beside someone excuses their standing still. Who is hit
+by the same attack shares a script, so its mistake is reported once.
 
 ## Reviewing by eye
 
 `review` writes one page to open in a browser. Each finding asks what to look
 for and shows the place up close: as it is, with the pixels marked, and where it
 helps on a drawing without the fault. The whole drawing can be flipped with the
-person's others. A move shows the pictures around the moment instead. Decide
+person's others. A move can be played instead, at full speed, slowly or picture by
+picture, with the body's path in dots: close together is slow, far apart fast. Decide
 whether it is a fault or meant to be so. Below are all drawings, to write down what the studio missed. "Copy
 result" gives the list of faults and the `exceptions` for `cast.json`. The
 browser remembers decisions until the drawing changes.
@@ -50,6 +59,8 @@ A folder with
   drawing, who sits on a chair, the row where the floor should be in each sitting
   drawing (`seats`), and the exceptions: findings that are meant to
   be so, each with its reason (`Manifest` in `cli/art-set.ts`)
+  `attacks` names the special attacks `engine.js` knows beside the usual one.
+  Without it they are not played and not judged
 - `atlas.json` and `atlas-<who>.png`: each person's drawings and where they are
 - `stage-<room>.png`: the rooms
 - `engine.js`: the player, a global `makeDuel` (`Player` in `cli/player.ts`)
@@ -87,4 +98,8 @@ lose (sitting), `h4` thrown up, `h5` sitting after a fall, `h6` getting up,
   meant: dark clothes, coloured outlines, gaps beside an arm
 - Sizes are in art pixels of a 480 x 270 stage: the head, the feet, a leap
 - Moves are played with the acting person on the left, in the first room only
+- The limits of `jerky`, `sliding`, `flash` and `stiff` come from Pushback's moves
+  only, just above what looks right there. They follow the whole figure: an arm or
+  a prop that jerks within the drawings goes unnoticed, and so does a missing
+  wind-up or a hit without weight
 - It cannot tell whether a pose is funny or a rhythm feels right

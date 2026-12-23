@@ -120,10 +120,13 @@
           player.cast($('left').value, $('right').value);
           player.pick($('room').value);
           for (let i = 0; i < LEAD_IN; i++) player.tick();
-          if ($('move').value === 'attack') player.attack(0);
-          else player.act(0, $('move').value);
+          const move = $('move').value;
+          if (GESTURES.includes(move)) player.act(0, move);
+          // A special that this person does not have shows nothing
+          else if (move === 'attack') player.attack(0);
+          else if (player.has?.($('left').value, move)) player.attack(0, move);
           stage.pictures = [];
-          for (let i = 0; i < 1200; i++) {
+          for (let i = 0; i < LONGEST; i++) {
             player.tick();
             player.render();
             const picture = new OffscreenCanvas(

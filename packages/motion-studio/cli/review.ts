@@ -3,7 +3,16 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import sharp from 'sharp';
 
-import { type ArtSet, type Drawing, guardOf, isProp } from './art-set';
+import {
+  ANCHOR,
+  type ArtSet,
+  type Drawing,
+  guardOf,
+  hasPlayer,
+  isProp,
+  pictures,
+  playerScript,
+} from './art-set';
 import { type Verdict, checkSet } from './check';
 import { distance, labOf, rgbAt } from './colour';
 import { facesOf, headEdge } from './drawings';
@@ -16,7 +25,7 @@ import {
   measure,
   missingPixels,
 } from './measure';
-import { type Shot, playShots } from './strip';
+import { GESTURES, LEAD_IN } from './player';
 import { inScript } from './view';
 
 /** The pixels with a neighbour of nearly the same colour */
@@ -170,20 +179,26 @@ export function normalFor(
   return other === undefined ? undefined : shown(other, key);
 }
 
-/** `jo attack against bo t42`, as the pictures before, at and after that moment */
-export function shotOf(where: string, { manifest }: ArtSet): Shot {
+export interface Moment {
+  left: string;
+  right: string;
+  name: string;
+  /** The picture the finding shows at */
+  at: number;
+}
+
+/** Takes `jo attack against bo t42` apart, to play it */
+export function momentOf(where: string, { manifest }: ArtSet): Moment {
   const [, left, name, against, time] =
     /^(\S+) (\S+)(?: against (\S+))? t(\d+)$/.exec(where) ?? [];
   if (!left) throw new Error(`"${where}" is no moment in a move`);
-  const { people, rooms } = manifest;
-  // `trace` writes a picture down after its tick, the strip before it
-  const at = Number(time) + 1;
+  const { people } = manifest;
   return {
     left,
     name,
+    // A gesture is played in front of the next one in the cast
     right: against ?? people[(people.indexOf(left) + 1) % people.length],
-    times: [at - 1, at, at + 1],
-    room: rooms[0],
+    at: Number(time),
   };
 }
 
@@ -209,16 +224,6 @@ export async function review(dir: string, out: string) {
   const { set, verdicts } = await checkSet(dir);
   const { manifest, cast } = set;
 
-  const played = verdicts.filter(({ where }) => where);
-  const rows =
-    played.length > 0
-      ? await playShots(
-          set,
-          played.map(({ where }) => shotOf(where!, set)),
-        )
-      : [];
-  const frames = new Map(played.map((verdict, i) => [verdict, rows[i]]));
-
   const people = await Promise.all(
     manifest.people.map(async who => {
       const faces = facesOf(set, who);
@@ -241,7 +246,7 @@ export async function review(dir: string, out: string) {
     }),
   );
   const findings = verdicts.map(verdict => {
-    const { who, key, rule, text, where, reason } = verdict;
+    const { who, key, rule, text, where, reason, also } = verdict;
     const shown = key.split('>');
     return {
       id: `${who} ${key} ${rule}`,
@@ -253,7 +258,8 @@ export async function review(dir: string, out: string) {
       where,
       reason,
       pixels: pixelsOf(set, verdict),
-      frames: frames.get(verdict)?.map(png),
+      also,
+      moment: where && momentOf(where, set),
       spots: spotsOf(set, verdict),
       normal: normalFor(set, verdict, verdicts),
     };
@@ -262,12 +268,40 @@ export async function review(dir: string, out: string) {
     name: basename(resolve(dir)),
     guard: guardOf(manifest),
     closeUp: CLOSE_UP,
+    // The middle of each person on guard, counted from where the player puts them
+    middles: Object.fromEntries(
+      manifest.people.map(who => {
+        const guard = cast[who][guardOf(manifest)];
+        const { x, y } = measure(guard).centre;
+        return [
+          who,
+          {
+            x: x - (set.atlas[who]?.[guard.key][ANCHOR] ?? 0),
+            y: guard.height - guard.hang - y,
+          },
+        ];
+      }),
+    ),
     people,
     findings,
   };
+  const player = hasPlayer(set)
+    ? {
+        atlas: set.atlas,
+        pictures: pictures(set),
+        room: manifest.rooms[0],
+        gestures: GESTURES,
+        leadIn: LEAD_IN,
+      }
+    : undefined;
   const page = readFileSync(new URL('review.html', import.meta.url), 'utf8');
   writeFileSync(
     out,
-    page.replace('/* review data */', () => `const DATA = ${inScript(data)};`),
+    page.replace(
+      '/* review data */',
+      () => `const DATA = ${inScript(data)};
+const PLAYER = ${inScript(player ?? null)};
+const MAKE = ${player ? `(() => {${playerScript(set)}\nreturn makeDuel})()` : 'null'};`,
+    ),
   );
 }

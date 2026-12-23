@@ -5,8 +5,9 @@ import { type ArtSet, type Cast, type Drawing, checkSeats } from './art-set';
 import { unusedExceptions, withReasons } from './check';
 import { checkDrawings } from './drawings';
 import { DRAWING_FAULTS, MOTION_FAULTS, seeded } from './faults';
-import { checkMotion, unmarkedSeats } from './motion';
-import { normalFor, pixelsOf, shotOf, spotsOf } from './review';
+import { breaksIn } from './flow';
+import { checkMotion, onePerCause, unmarkedSeats } from './motion';
+import { momentOf, normalFor, pixelsOf, spotsOf } from './review';
 import { parseShot } from './strip';
 import type { Move } from './trace';
 
@@ -90,6 +91,16 @@ const set: ArtSet = {
 const hold = (f: string, y: number, times: number) =>
   Array.from({ length: times }, () => ({ f, x: 0, y, sink: 0 }));
 
+const hop = (from: number, to: number) => [
+  ...hold('k1', 0, 3).map(place => ({ ...place, x: from, sink: 2 })),
+  ...[0, 5, 8, 9, 9, 8, 5, 0].map((y, i) => ({
+    f: 'k1',
+    x: from + Math.round(((to - from) * (i + 1)) / 8),
+    y,
+    sink: 0,
+  })),
+];
+
 /** Everyone jumps, is thrown up and sits down, the way it should look */
 const moves: Move[] = PEOPLE.map((left, i) => ({
   left,
@@ -98,10 +109,13 @@ const moves: Move[] = PEOPLE.map((left, i) => ({
   pictures: [
     ...hold('k1', 0, 4),
     ...hold('k5', 18, 6),
-    ...hold('k1', 6, 2),
+    ...hold('k1', 6, 3),
     ...hold('h4', 20, 8),
+    ...hold('h4', 14, 1),
     ...hold('h4', 8, 3),
     ...hold('k6', 0, 40),
+    ...hop(0, 24),
+    ...hop(24, 48),
   ].map(fighter => ({
     sides: [fighter, { f: 'k1', x: 100, y: 0, sink: 0 }],
     frozen: false,
@@ -137,7 +151,7 @@ for (const { name, rule, onlyGuard, plant } of DRAWING_FAULTS)
 
 for (const { name, rule, targets, plant } of MOTION_FAULTS)
   test(`notices in a move: ${name}`, () => {
-    const found = targets(set);
+    const found = targets(set, moves);
     assert.ok(PEOPLE.every(who => found.some(target => target.who === who)));
     for (const target of found) {
       const changed = plant(set, moves, target);
@@ -264,13 +278,59 @@ test('compares with a drawing that does not have the fault', () => {
 });
 
 test('finds the pictures around a moment', () => {
-  assert.deepEqual(shotOf('cat win t4', set), {
+  assert.deepEqual(momentOf('cat win t4', set), {
     left: 'cat',
     right: 'ann',
     name: 'win',
-    times: [4, 5, 6],
-    room: 'hall',
+    at: 4,
   });
-  assert.equal(shotOf('ann attack against cat t0', set).right, 'cat');
-  assert.throws(() => shotOf('ann', set), /no moment/);
+  assert.equal(momentOf('ann attack against cat t0', set).right, 'cat');
+  assert.throws(() => momentOf('ann', set), /no moment/);
+});
+
+const walk = (xs: number[], change = {}) =>
+  xs.map(x => ({
+    sides: [
+      { f: 'k1', x, y: 0, sink: 0, ...change },
+      { f: 'k1', x: 0, y: 0, sink: 0 },
+    ] as Move['pictures'][number]['sides'],
+    frozen: false,
+  }));
+const onFoot = { guard: 'k1', wheels: false };
+const rulesOf = (pictures: Move['pictures'], how = onFoot) =>
+  breaksIn(pictures, 0, how).map(({ rule }) => rule);
+
+test('notices a halt in the middle of a movement, but not a landing', () => {
+  const halting = [0, 4, 8, 8, 8, 12, 16];
+  assert.deepEqual(rulesOf(walk(halting)), ['jerky']);
+  assert.deepEqual(rulesOf(walk(halting, { sink: 2 })), []);
+  assert.deepEqual(rulesOf(walk([0, 4, 8, 12, 16, 20])), []);
+  // Under one pixel a picture stands still in between
+  assert.deepEqual(rulesOf(walk([0, 1, 1, 2, 2, 3])), []);
+});
+
+test('lets a chair on wheels glide, and nobody off the stage', () => {
+  const far = [0, 6, 12, 18, 24, 30];
+  assert.ok(rulesOf(walk(far)).includes('sliding'));
+  assert.deepEqual(rulesOf(walk(far), { ...onFoot, wheels: true }), []);
+  assert.deepEqual(rulesOf(walk([0, 0, 0, 400, 400, 400], { off: true })), []);
+});
+
+test('reports a mistake in one script once, whoever is hit', () => {
+  const hit = (who: string, rule = 'sliding') => ({
+    who,
+    key: 'h1',
+    rule,
+    score: 1,
+    text: '',
+    where: `ann attack against ${who} t9`,
+  });
+  const [once, ...rest] = onePerCause([hit('ben'), hit('cat')]);
+  assert.deepEqual(rest, []);
+  assert.deepEqual(once.also, ['cat']);
+  // The leap depends on the person's own drawing
+  assert.equal(
+    onePerCause([hit('ben', 'height-jump'), hit('cat', 'height-jump')]).length,
+    2,
+  );
 });

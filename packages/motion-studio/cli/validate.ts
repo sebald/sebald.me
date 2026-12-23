@@ -83,7 +83,7 @@ export function scoreMotionFault(
 ): Score {
   const clean = new Set(checkMotion(set, moves).map(idOf));
   // One that is faulty already proves nothing
-  const planted = targets(set).filter(
+  const planted = targets(set, moves).filter(
     ({ who, key }) =>
       ![...clean].some(id => {
         const [person, drawing, found] = id.split(' ');
@@ -114,7 +114,7 @@ export function scoreMotionFault(
 
 const print = (name: string, { planted, missed, falseAlarms }: Score) =>
   console.log(
-    `${`${planted - missed.length}/${planted}`.padEnd(7)}${name}` +
+    `${`${planted - missed.length}/${planted}`.padEnd(8)}${name}` +
       (missed.length > 0 ? `, missed ${missed.join(', ')}` : '') +
       (falseAlarms > 0 ? `, ${falseAlarms} false alarms on others` : ''),
   );

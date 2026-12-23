@@ -5,7 +5,7 @@ import { distance, labOf, median, rgbAt } from './colour';
 import { facesOf, headEdge } from './drawings';
 import { measure } from './measure';
 import { SEATS } from './motion';
-import type { Move } from './trace';
+import type { Move, Place } from './trace';
 
 /** Small seeded generator: the same faults every run */
 export const seeded = (seed: number) => {
@@ -253,7 +253,7 @@ export interface MotionFault {
   name: string;
   rule: string;
   /** The drawings it can be planted in */
-  targets(set: ArtSet): { who: string; key: string }[];
+  targets(set: ArtSet, moves: Move[]): { who: string; key: string }[];
   plant(
     set: ArtSet,
     moves: Move[],
@@ -294,6 +294,151 @@ const oneFoot = (drawing: Drawing): Drawing => {
       out[(y * width + x) * 4 + 3] = 0;
   return { ...drawing, pixels: out };
 };
+
+interface Run {
+  move: Move;
+  side: 0 | 1;
+  who: string;
+  key: string;
+  from: number;
+  /** The first picture after it */
+  to: number;
+}
+
+/** Stretches in which someone is shown in one drawing, on the stage and without a freeze */
+const known = new WeakMap<Move[], Run[]>();
+const runsIn = (moves: Move[]): Run[] => {
+  const hit = known.get(moves);
+  if (hit) return hit;
+  const runs = moves.flatMap(move =>
+    ([0, 1] as const).flatMap(side => {
+      const found: Run[] = [];
+      const who = side === 0 ? move.left : move.right;
+      move.pictures.forEach(({ sides, frozen }, i) => {
+        const { f, off } = sides[side];
+        const last = found.at(-1);
+        if (off || frozen || f === 'blink') return;
+        if (last?.key === f && last.to === i) last.to = i + 1;
+        else found.push({ move, side, who, key: f, from: i, to: i + 1 });
+      });
+      return found;
+    }),
+  );
+  known.set(moves, runs);
+  return runs;
+};
+
+/** Changes one person in one stretch of one move, all that has to be judged again */
+const spoiled = (
+  { move, side, from, to }: Run,
+  change: (place: Place, i: number, pictures: Move['pictures']) => Place,
+): Move[] => [
+  {
+    ...move,
+    pictures: move.pictures.map((picture, i, all) =>
+      i < from || i >= to
+        ? picture
+        : {
+            ...picture,
+            sides: picture.sides.map((place, s) =>
+              s === side ? change(place, i - from, all) : place,
+            ) as typeof picture.sides,
+          },
+    ),
+  },
+];
+
+/** A mistake in how a move flows, planted in the first stretch that has room for it */
+const flowFault = (
+  name: string,
+  rule: string,
+  fits: (run: Run, set: ArtSet) => boolean,
+  spoil: (run: Run) => Move[],
+): MotionFault => ({
+  name,
+  rule,
+  targets: (set, moves) => {
+    const found = new Map<string, { who: string; key: string }>();
+    for (const run of runsIn(moves))
+      if (fits(run, set))
+        found.set(`${run.who} ${run.key}`, { who: run.who, key: run.key });
+    return [...found.values()];
+  },
+  plant: (set, moves, { who, key }) => ({
+    set,
+    moves: spoil(
+      runsIn(moves).find(
+        run => run.who === who && run.key === key && fits(run, set),
+      )!,
+    ),
+  }),
+});
+
+const placesOf = ({ move, side, from, to }: Run) =>
+  move.pictures.slice(from, to).map(({ sides }) => sides[side]);
+
+/** Someone who hops from place to place. A chair on wheels may glide */
+const hopping = (run: Run, { manifest }: ArtSet) => {
+  if (manifest.seated.includes(run.who)) return false;
+  const places = placesOf(run);
+  let way = 0;
+  for (let i = 1; i < places.length; i++)
+    way += Math.abs(places[i].x - places[i - 1].x);
+  return way >= 30 && places.some(({ y }) => y >= 4);
+};
+
+const STATUE = 100;
+
+const FLOW_FAULTS: MotionFault[] = [
+  flowFault(
+    'jumps 14 px ahead in one picture',
+    'jerky',
+    ({ from, to }) => to - from >= 8,
+    run =>
+      spoiled(run, (place, i) =>
+        i < (run.to - run.from) >> 1 ? place : { ...place, x: place.x + 14 },
+      ),
+  ),
+  flowFault('glides instead of hopping', 'sliding', hopping, run =>
+    spoiled(run, place => ({ ...place, y: 0, sink: 0 })),
+  ),
+  flowFault(
+    'a pose is gone after one picture',
+    'flash',
+    ({ move, side, from, to }) =>
+      from > 0 &&
+      to < move.pictures.length &&
+      to - from >= 4 &&
+      ![move.pictures[from - 1], move.pictures[to]].some(
+        ({ sides }) => sides[side].off || sides[side].f === 'blink',
+      ) &&
+      move.pictures[from - 1].sides[side].f !==
+        move.pictures[from].sides[side].f &&
+      move.pictures[to].sides[side].f !== move.pictures[from].sides[side].f,
+    run =>
+      spoiled(run, (place, i, pictures) =>
+        i === 0 ? place : { ...place, f: pictures[run.to].sides[run.side].f },
+      ),
+  ),
+  flowFault(
+    'stands like a statue',
+    'stiff',
+    ({ from, to }) => to - from >= 4,
+    ({ move, side, from }) => {
+      const held = move.pictures[from + 2];
+      // The other one goes on breathing
+      const statue = Array.from({ length: STATUE }, (_, i) => ({
+        ...held,
+        sides: held.sides.map((place, s) =>
+          s === side ? place : { ...place, sink: (i >> 3) % 2 },
+        ) as typeof held.sides,
+      }));
+      return [
+        { ...move, pictures: move.pictures.toSpliced(from + 2, 0, ...statue) },
+      ];
+    },
+  ),
+];
 
 export const MOTION_FAULTS: MotionFault[] = [
   {
@@ -366,4 +511,5 @@ export const MOTION_FAULTS: MotionFault[] = [
       moves: moved(moves, target, (y, first) => (first ? y + 34 : y)),
     }),
   },
+  ...FLOW_FAULTS,
 ];

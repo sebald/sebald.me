@@ -110,6 +110,9 @@
       figure {
         margin: 0;
       }
+      .controls {
+        margin: 8px 0;
+      }
       .measured {
         font-size: 13px;
       }
@@ -146,7 +149,7 @@
       <h1 id="title"></h1>
       <span id="progress" role="status"></span>
       <label
-        ><input type="checkbox" id="marks" checked /> mark the pixels</label
+        ><input type="checkbox" id="marks" checked /> marks and paths</label
       >
       <label><input type="checkbox" id="hide" /> hide decided</label>
       <label
@@ -195,6 +198,11 @@
         'air-pose': 'A drawing made for the air is shown on the floor.',
         'height-jump': 'The body leaps up or down between two pictures.',
         unbalanced: 'Someone stands with the body far beside the only foot.',
+        jerky: 'The body jumps or halts in the middle of a movement.',
+        sliding: 'Someone glides over the floor without a step or a hop.',
+        flash: 'A pose is shown for only one or two pictures.',
+        stiff:
+          'Someone stands still for a second and a half or longer, without a breath.',
       };
       /** What to look for in one finding, in words for someone who did not write the rules */
       const LOOK = {
@@ -213,6 +221,13 @@
         'air-pose': 'Does the person look as if jumping while on the floor?',
         'height-jump': 'Does the body leap between two of these pictures?',
         unbalanced: 'Would the person fall over, standing like this?',
+        jerky:
+          'Watch the marked person. Do they jerk, or is the sudden jump part of the joke?',
+        sliding:
+          'Do the feet slide as if on ice? Being pushed or washed away is fine.',
+        flash: 'Can you see this pose at all, or does it only flicker?',
+        stiff:
+          'Does the person look frozen, or is so much happening around them that it is fine?',
       };
       const $ = id => document.getElementById(id);
       const make = (tag, properties = {}, ...children) => {
@@ -258,6 +273,11 @@
             await image.decode();
             images.set(`${who} ${key}`, image);
           }
+        for (const [name, source] of Object.entries(PLAYER?.pictures ?? {})) {
+          playerImages[name] = new Image();
+          playerImages[name].src = source;
+          await playerImages[name].decode();
+        }
       };
 
       const redraws = [];
@@ -383,21 +403,170 @@
         });
       };
 
-      const played = ({ frames, where }) => [
-        ...frames.map((source, i) =>
+      const FLOOR = 192;
+      const BEFORE = 90;
+      const AFTER = 45;
+      const playerImages = {};
+
+      /** The pictures around a moment as the player draws them, with where the person stood in each */
+      const record = ({ who, moment }, from, to) => {
+        const player = MAKE(playerImages, PLAYER.atlas, false);
+        const { left, right, name } = moment;
+        player.cast(left, right);
+        player.pick(PLAYER.room);
+        for (let i = 0; i < PLAYER.leadIn; i++) player.tick();
+        if (PLAYER.gestures.includes(name)) player.act(0, name);
+        else player.attack(0, name === 'attack' ? undefined : name);
+        const frames = [];
+        for (let i = 0; i <= to; i++) {
+          player.tick();
+          if (i < from) continue;
+          player.render();
+          const picture = new OffscreenCanvas(
+            player.buf.width,
+            player.buf.height,
+          );
+          picture.getContext('2d').drawImage(player.buf, 0, 0);
+          const { L, R } = player.state();
+          const one = who === left ? L : R;
+          const middle = DATA.middles[who];
+          frames.push({
+            picture,
+            at: i,
+            x: (one.base ?? 0) + (one.dir ?? 1) * (one.x + middle.x),
+            y: FLOOR - one.y - middle.y,
+          });
+        }
+        return frames;
+      };
+
+      // Two seconds of pictures take a lot of memory, so only the card in use keeps its own
+      let inUse;
+
+      const played = finding => {
+        const { moment, where } = finding;
+        const { at } = moment;
+        const canvas = make('canvas', {
+          role: 'img',
+          ariaLabel: `${where}, the pictures around the finding`,
+        });
+        const caption = make('figcaption');
+        const from = Math.max(0, at - BEFORE);
+        let frames;
+        let now = 0;
+        const draw = () => {
+          const frame = frames[now];
+          const zoom = 2;
+          canvas.width = frame.picture.width * zoom;
+          canvas.height = frame.picture.height * zoom;
+          const context = canvas.getContext('2d');
+          context.imageSmoothingEnabled = false;
+          context.drawImage(frame.picture, 0, 0, canvas.width, canvas.height);
+          const off = frame.at - at;
+          caption.textContent = `${where.replace(/ t\d+$/, '')}: ${
+            off === 0
+              ? 'the moment it was noticed'
+              : `${Math.abs(off)} pictures ${off < 0 ? 'before' : 'after'} it`
+          }`;
+          if (!$('marks').checked) return;
+          const dot = ({ x, y }, size, colour) => {
+            context.fillStyle = colour;
+            context.fillRect(
+              Math.round(x) * zoom - size / 2,
+              Math.round(y) * zoom - size / 2,
+              size,
+              size,
+            );
+          };
+          // One dot for each picture: close together is slow, far apart is fast
+          for (const place of frames) dot(place, 4, '#181a21');
+          for (const place of frames) dot(place, 2, '#ffffff');
+          const noticed = frames.find(place => place.at === at);
+          if (noticed) dot(noticed, 8, '#ff00ff');
+          dot(frame, 6, '#7db7ff');
+        };
+        const still = () => {
+          frames = record(finding, at, at);
+          now = 0;
+          draw();
+        };
+        const buttons = [
+          ['Play', 1],
+          ['Play slowly', 0.2],
+        ].map(([label, speed]) =>
+          make('button', {
+            textContent: label,
+            onclick: ({ target }) => {
+              const stops = target.textContent === 'Stop';
+              use();
+              if (stops) return;
+              target.textContent = 'Stop';
+              let time = 0;
+              let last;
+              const next = stamp => {
+                time += Math.min(50, stamp - (last ?? stamp)) * 0.06 * speed;
+                last = stamp;
+                now = Math.floor(time) % frames.length;
+                draw();
+                request = requestAnimationFrame(next);
+              };
+              request = requestAnimationFrame(next);
+            },
+          }),
+        );
+        let request;
+        const pause = () => {
+          cancelAnimationFrame(request);
+          buttons[0].textContent = 'Play';
+          buttons[1].textContent = 'Play slowly';
+        };
+        const card = {
+          release: () => {
+            pause();
+            still();
+          },
+        };
+        /** Stops what plays and has this card's pictures ready */
+        const use = () => {
+          pause();
+          if (inUse === card) return;
+          inUse?.release();
+          inUse = card;
+          frames = record(finding, from, at + AFTER);
+          now = at - from;
+        };
+        const step = by => () => {
+          use();
+          now = Math.max(0, Math.min(frames.length - 1, now + by));
+          draw();
+        };
+        redraws.push(() => (frames ? draw() : still()));
+        return [
+          make('figure', {}, canvas, caption),
           make(
-            'figure',
-            {},
-            make('img', { src: source, alt: '' }),
-            make('figcaption', {
-              textContent: ['before', where, 'after'][i],
+            'div',
+            { className: 'controls' },
+            buttons[0],
+            ' ',
+            buttons[1],
+            ' ',
+            make('button', {
+              textContent: '◀',
+              ariaLabel: 'One picture back',
+              onclick: step(-1),
+            }),
+            ' ',
+            make('button', {
+              textContent: '▶',
+              ariaLabel: 'One picture on',
+              onclick: step(1),
             }),
           ),
-        ),
-      ];
+        ];
+      };
 
       const card = finding => {
-        const { id, who, drawings, text, frames } = finding;
+        const { id, who, drawings, text, moment, also } = finding;
         const element = make('article', { className: 'card' });
         const now = decisionOf(finding);
         const reason = make('input', {
@@ -436,8 +605,15 @@
         element.append(
           make('h3', { textContent: `${who} ${drawings.join(' to ')}` }),
           make('p', { textContent: LOOK[finding.rule] ?? '' }),
-          ...(frames
-            ? [make('div', { className: 'pictures' }, ...played(finding))]
+          ...(also
+            ? [
+                make('p', {
+                  textContent: `The same happens to ${also.join(', ')}.`,
+                }),
+              ]
+            : []),
+          ...(moment
+            ? played(finding)
             : [
                 ...closeUps(finding),
                 make(
