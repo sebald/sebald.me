@@ -25,7 +25,7 @@ export interface Measures {
 // OKLab distances. Below the first two tones look the same at a glance; a line
 // has to stand out from both sides by the second. The cast's order barely moves
 // when either is a quarter larger or smaller
-const FAINT = 0.05;
+export const FAINT = 0.05;
 const LINE = 0.08;
 
 // Two feet stand at different depths, so the back one ends a few rows higher

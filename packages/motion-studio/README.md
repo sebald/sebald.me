@@ -34,10 +34,11 @@ cast, without a browser.
 
 ## Reviewing by eye
 
-`review` writes one page to open in a browser. Each finding shows its drawing
-with the pixels marked, or the pictures around the moment for a move, and can be
-flipped with the person's other drawings. Decide whether it is a fault or meant
-to be so. Below are all drawings, to write down what the studio missed. "Copy
+`review` writes one page to open in a browser. Each finding asks what to look
+for and shows the place up close: as it is, with the pixels marked, and where it
+helps on a drawing without the fault. The whole drawing can be flipped with the
+person's others. A move shows the pictures around the moment instead. Decide
+whether it is a fault or meant to be so. Below are all drawings, to write down what the studio missed. "Copy
 result" gives the list of faults and the `exceptions` for `cast.json`. The
 browser remembers decisions until the drawing changes.
 
