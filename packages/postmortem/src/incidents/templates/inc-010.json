@@ -74,12 +74,12 @@
   },
   "cast": [
     {
-      "id": "it",
-      "character": "it"
-    },
-    {
       "id": "jo",
       "character": "pm-jo"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "boss",
@@ -90,8 +90,8 @@
       "character": "intern"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "it",
+      "character": "it"
     },
     {
       "id": "piet",

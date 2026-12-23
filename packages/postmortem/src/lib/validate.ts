@@ -1,4 +1,5 @@
 import { FURNITURE, type Position } from './board';
+import { byRoster } from './cast';
 import type { CastId, Clue, ClueType, Incident } from './incident';
 import { statementFault } from './phrases';
 import { rateRecord } from './rating';
@@ -54,6 +55,16 @@ const solutionFaults = (incident: Incident): string[] => {
 export const namesSubject = (clue: Clue, id: CastId) =>
   clue.subject === id && clue.type !== 'roomCount';
 
+/** One order for every incident, so the cast row gives nothing away */
+const inRosterOrder = ({ cast, target }: Incident) =>
+  cast.every(
+    (member, i) =>
+      i === 0 ||
+      (cast[i - 1]!.id !== target &&
+        (member.id === target ||
+          byRoster(cast[i - 1]!.character, member.character) < 0)),
+  );
+
 export const givesCulpritAway = (incident: Incident, clue: Clue) => {
   const { board, solution, target } = incident;
   if (!GIVEAWAY_TYPES.includes(clue.type)) return false;
@@ -81,6 +92,8 @@ export const soundness = (incident: Incident): readonly string[] => {
     if (findSolutions(incident, 2).length > 1)
       faults.push('clues: the puzzle has more than one solution');
   }
+  if (!inRosterOrder(incident))
+    faults.push('cast: is not in the order of the roster, the target last');
   for (const { id } of incident.cast) {
     const count = incident.clues.filter(clue => clue.subject === id).length;
     if (count === 0) faults.push(`clues: ${id} has no statement`);

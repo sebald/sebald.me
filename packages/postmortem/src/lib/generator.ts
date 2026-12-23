@@ -518,7 +518,10 @@ const draft = (
     fault => !fault.includes('never used'),
   );
   if (found.length > 0) return { ok: false, reason: found.join('; ') };
-  const clues = trimmed(solved, picked);
+  const order = brief.cast.map(({ id }) => id);
+  const clues = trimmed(solved, picked).toSorted(
+    (a, b) => order.indexOf(a.subject) - order.indexOf(b.subject),
+  );
   const tailsOf = (id: CastId) => {
     const member = brief.cast.find(member => member.id === id)!;
     return [

@@ -74,20 +74,20 @@
   },
   "cast": [
     {
-      "id": "sam",
-      "character": "dev-sam"
+      "id": "piet",
+      "character": "pm-piet"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
       "id": "lena",
       "character": "dev-lena"
     },
     {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "it",
@@ -102,36 +102,17 @@
   "culprit": "sam",
   "clues": [
     {
-      "subject": "sam",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 6,
-      "text": "Sam was in the last column, blaming the cache."
-    },
-    {
-      "subject": "bo",
-      "type": "notBesideFurniture",
-      "furniture": "officeChair",
-      "text": "Bo was not beside any office chair."
-    },
-    {
       "subject": "piet",
       "type": "inRoom",
       "room": "M",
       "text": "Piet was in the meeting room, itching to deploy."
     },
     {
-      "subject": "it",
-      "type": "besideFurniture",
-      "furniture": "coffeeMachine",
-      "text": "Uwe was beside the coffee machine, suggesting a restart."
-    },
-    {
-      "subject": "main",
+      "subject": "sam",
       "type": "rowOrColumn",
-      "axis": "row",
-      "index": 2,
-      "text": "The main branch was in the second row, two weeks lighter."
+      "axis": "column",
+      "index": 6,
+      "text": "Sam was in the last column, blaming the cache."
     },
     {
       "subject": "lena",
@@ -145,6 +126,25 @@
       "type": "onFurniture",
       "furniture": "sofa",
       "text": "Lena was sitting on a sofa."
+    },
+    {
+      "subject": "bo",
+      "type": "notBesideFurniture",
+      "furniture": "officeChair",
+      "text": "Bo was not beside any office chair."
+    },
+    {
+      "subject": "it",
+      "type": "besideFurniture",
+      "furniture": "coffeeMachine",
+      "text": "Uwe was beside the coffee machine, suggesting a restart."
+    },
+    {
+      "subject": "main",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 2,
+      "text": "The main branch was in the second row, two weeks lighter."
     }
   ],
   "solution": {

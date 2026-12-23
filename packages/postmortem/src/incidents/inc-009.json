@@ -74,20 +74,20 @@
   },
   "cast": [
     {
-      "id": "theo",
-      "character": "designer-theo"
-    },
-    {
       "id": "piet",
       "character": "pm-piet"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "theo",
+      "character": "designer-theo"
     },
     {
       "id": "kim",
       "character": "designer-kim"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
     },
     {
       "id": "leni",

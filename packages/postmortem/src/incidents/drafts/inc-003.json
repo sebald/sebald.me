@@ -79,10 +79,6 @@
   },
   "cast": [
     {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
       "id": "nadia",
       "character": "pm-nadia"
     },
@@ -93,6 +89,10 @@
     {
       "id": "ines",
       "character": "designer-ines"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
     },
     {
       "id": "coach",
@@ -107,23 +107,34 @@
   "culprit": "intern",
   "clues": [
     {
-      "subject": "intern",
-      "type": "relativePosition",
-      "other": "nadia",
-      "direction": "right",
-      "text": "Finn was in the column just right of Nadia’s."
-    },
-    {
       "subject": "nadia",
       "type": "notInRoom",
       "room": "R",
       "text": "Nadia was not in the reception."
     },
     {
+      "subject": "nadia",
+      "type": "byWindow",
+      "text": "Nadia was by a window, with a slide for that."
+    },
+    {
       "subject": "bo",
       "type": "aloneWith",
       "other": "nadia",
       "text": "Bo was alone with Nadia, a biscuit in each hand."
+    },
+    {
+      "subject": "ines",
+      "type": "besideFurniture",
+      "furniture": "meetingTable",
+      "text": "Ines was beside the meeting table, squinting at the kerning."
+    },
+    {
+      "subject": "intern",
+      "type": "relativePosition",
+      "other": "nadia",
+      "direction": "right",
+      "text": "Finn was in the column just right of Nadia’s."
     },
     {
       "subject": "coach",
@@ -136,17 +147,6 @@
       "subject": "inbox",
       "type": "byWindow",
       "text": "The company inbox was by a window, still pinging."
-    },
-    {
-      "subject": "nadia",
-      "type": "byWindow",
-      "text": "Nadia was by a window, with a slide for that."
-    },
-    {
-      "subject": "ines",
-      "type": "besideFurniture",
-      "furniture": "meetingTable",
-      "text": "Ines was beside the meeting table, squinting at the kerning."
     }
   ],
   "solution": {

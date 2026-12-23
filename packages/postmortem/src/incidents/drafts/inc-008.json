@@ -87,12 +87,12 @@
       "character": "designer-kim"
     },
     {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
       "id": "boss",
       "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
     },
     {
       "id": "coach",
@@ -110,6 +110,12 @@
       "text": "Jo was in the row just above Nadia’s, double-booked again."
     },
     {
+      "subject": "nadia",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Nadia was beside an office chair, with a slide for that."
+    },
+    {
       "subject": "kim",
       "type": "besideFurniture",
       "furniture": "waterCooler",
@@ -123,23 +129,17 @@
       "text": "Walter was in the fifth row, full of ideas."
     },
     {
+      "subject": "intern",
+      "type": "notInRoom",
+      "room": "K",
+      "text": "Finn was not in the kitchen."
+    },
+    {
       "subject": "coach",
       "type": "rowOrColumn",
       "axis": "column",
       "index": 4,
       "text": "Arne was in the fourth column, out of sticky notes."
-    },
-    {
-      "subject": "nadia",
-      "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Nadia was beside an office chair, with a slide for that."
-    },
-    {
-      "subject": "intern",
-      "type": "notInRoom",
-      "room": "K",
-      "text": "Finn was not in the kitchen."
     }
   ],
   "solution": {

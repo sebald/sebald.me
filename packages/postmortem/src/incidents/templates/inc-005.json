@@ -74,14 +74,6 @@
   },
   "cast": [
     {
-      "id": "coach",
-      "character": "agile-coach"
-    },
-    {
-      "id": "leni",
-      "character": "leni"
-    },
-    {
       "id": "bo",
       "character": "dev-bo"
     },
@@ -92,6 +84,14 @@
     {
       "id": "theo",
       "character": "designer-theo"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
     },
     {
       "id": "pot",
