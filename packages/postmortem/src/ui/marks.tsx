@@ -166,8 +166,8 @@ const MarkTile = ({
 };
 
 /** The X to pick, the one the board shows, on a tile as large as a face's */
-export const CrossFace = () => (
-  <span aria-hidden className={TILE_BOX}>
+export const CrossFace = ({ className }: { className?: string }) => (
+  <span aria-hidden className={cn(TILE_BOX, className)}>
     <span
       className="h-3/5"
       style={{

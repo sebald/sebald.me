@@ -1028,7 +1028,11 @@ test.describe('the board', () => {
           expect(size, card).toBeGreaterThan(10.5);
           expect(left, card).toBeGreaterThan(cards[i - 1]?.right ?? 0);
         }
-        expect(cards.at(-1)!.right).toBeLessThanOrEqual(width);
+        const x = (await crossTool(page).boundingBox())!;
+        const apart = x.x - cards.at(-1)!.right;
+        expect(apart).toBeGreaterThan(cards[1]!.left - cards[0]!.right);
+        expect(x.width).toBeGreaterThanOrEqual(44);
+        expect(x.x + x.width).toBeLessThanOrEqual(width);
       }
       await page.close();
     });

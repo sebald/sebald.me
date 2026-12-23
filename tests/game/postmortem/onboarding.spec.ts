@@ -43,7 +43,7 @@ const action = (page: Page, name: string) =>
     .getByRole('button', { name: new RegExp(`^${name}`) });
 
 const empty = (page: Page) =>
-  board(page).getByRole('button', { name: /^X, for a cell/ });
+  board(page).getByRole('button', { name: /^Cross out, for a cell/ });
 
 const statements = (page: Page) =>
   board(page).getByRole('list', { name: 'Statements' }).getByRole('listitem');

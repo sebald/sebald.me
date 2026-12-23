@@ -1,6 +1,6 @@
 'use client';
 
-import { usePixels } from '@sebald/blip-ui';
+import { useInputKind, usePixels } from '@sebald/blip-ui';
 import { type ReactNode, useRef } from 'react';
 
 import type { CastId, Incident } from '../lib/incident';
@@ -48,6 +48,10 @@ interface CastRowProps {
  */
 const SIZES =
   '[--card:var(--tile)] [--line:max(2px,calc(var(--px)*0.5))] tall:[--card:calc(var(--tile)+6px)] tall:[--tile:min(2.875rem,11.7vw)]';
+
+/** The ground is the one behind the picked person's statements */
+const CARD =
+  'relative flex-none bg-(--bui-surface) hover:bg-(--bui-frame-inner) has-aria-disabled:bg-(--bui-surface) has-aria-pressed:z-1';
 
 const BUTTON =
   'group relative flex size-full cursor-pointer flex-col items-center text-(--bui-text) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) aria-disabled:cursor-default aria-pressed:text-(--bui-text-bright)';
@@ -109,14 +113,29 @@ const Name = ({
 const LINES_EDGE = 'py-[calc(var(--px)*1)]';
 const LINES_EDGE_SHORT = 'py-[calc(var(--px)*0.5)]';
 
+/** Beside a card's button, not in it: a key is no part of the name */
+const KEY_LINE =
+  'pointer-events-none absolute inset-x-0 bottom-0 flex justify-center text-(--bui-muted)';
+
 const QUIET_LINE = 'h-[1.3em] text-[0.66em] tall:h-[1em]';
 
-/** The longest quiet line, in its own size: "Target ✓", with a key before it on the wide stage */
-const FULL_LINE = { tall: 4.6, wide: 6.4 };
+/** What stands in the quiet line and how wide it is there, in its own size, with the space before it */
+const LINE_WIDTHS = { key: 1.8, target: 3.95, tick: 0.95 };
 
 /** Drawn as a key: the brackets of the other keys would make every name four letters longer */
-const KeyCap = ({ children }: { children: ReactNode }) => (
-  <span className="inline-flex h-[1.3em] min-w-[1.5em] items-center justify-center border-(length:--cap) border-b-[calc(var(--cap)*2)] border-(--bui-frame-dim) [--cap:max(1px,calc(var(--px)*0.5))] touch:hidden">
+const KeyCap = ({
+  className,
+  children,
+}: {
+  className?: string;
+  children?: ReactNode;
+}) => (
+  <span
+    className={cn(
+      'inline-flex h-[1.3em] min-w-[1.5em] items-center justify-center border-(length:--cap) border-b-[calc(var(--cap)*2)] border-(--bui-frame-dim) font-normal [--cap:max(1px,calc(var(--px)*0.5))] touch:hidden',
+      className,
+    )}
+  >
     {children}
   </span>
 );
@@ -150,6 +169,7 @@ export const CastRow = ({
   const row = useRef<HTMLDivElement>(null);
   const tile = useFaceTile(row, incident.cast.length + 1);
   const { tall, rows } = usePixels();
+  const touch = useInputKind() === 'touch';
   // Every pixel of height is the statement's there
   const short = tall && rows < SHORT_ROWS;
   return (
@@ -158,14 +178,17 @@ export const CastRow = ({
       data-point={pointAt.faces}
       style={tile}
       className={cn(
-        'flex items-stretch gap-(--apart) self-stretch [--apart:max(9px,calc(var(--px)*3))] tall:-mx-[calc(var(--px)*6)]',
+        'flex items-stretch self-stretch [--apart:max(7px,calc(var(--px)*3))] tall:-mx-[calc(var(--px)*6)]',
         SIZES,
       )}
     >
       <div
         role="group"
         aria-label="Cast"
-        className="flex min-w-0 flex-1 items-stretch justify-between"
+        // A share of the free room for each gap in here and one for the X's,
+        // which is wider by `--apart`
+        style={{ flexGrow: incident.cast.length - 1 }}
+        className="flex items-stretch justify-between"
       >
         {incident.cast.map((member, i) => {
           const placed = board.placements.has(member.id);
@@ -173,6 +196,10 @@ export const CastRow = ({
           const picked = !crossing && member.id === selected;
           const sign = picked && !placed ? maybe : null;
           const waits = !canPick(member.id);
+          const lineWidth =
+            (touch ? 0 : LINE_WIDTHS.key) +
+              (target ? LINE_WIDTHS.target : 0) +
+              (placed ? LINE_WIDTHS.tick : 0) || 1;
           const isPointed = pointed.includes(member.id);
           const bright =
             (!placed && !waits) ||
@@ -184,7 +211,8 @@ export const CastRow = ({
               key={member.id}
               data-point={pointAt.cast(member.id)}
               className={cn(
-                'relative w-(--card) flex-none bg-(--bui-surface) hover:bg-(--bui-frame-inner) has-aria-disabled:bg-(--bui-surface) has-aria-pressed:z-1',
+                CARD,
+                'w-(--card)',
                 // Its line lies over the neighbours, which are closer than it is thick
                 isPointed && 'z-1',
               )}
@@ -228,11 +256,10 @@ export const CastRow = ({
                   )}
                 />
               </button>
-              {/* Beside the button, not in it: the number is a key, no part of the name */}
               <span
                 aria-hidden
                 className={cn(
-                  'pointer-events-none absolute inset-x-0 bottom-0 flex justify-center',
+                  KEY_LINE,
                   LINES_EDGE,
                   short && LINES_EDGE_SHORT,
                   nameless && 'invisible',
@@ -240,16 +267,12 @@ export const CastRow = ({
               >
                 <span
                   data-line
-                  style={
-                    target && placed
-                      ? {
-                          fontSize: `min(0.66em, calc(${lineRoom(tall)} / ${tall ? FULL_LINE.tall : FULL_LINE.wide}))`,
-                        }
-                      : undefined
-                  }
+                  style={{
+                    fontSize: `min(0.66em, calc(${lineRoom(tall)} / ${lineWidth}))`,
+                  }}
                   className={cn(
                     QUIET_LINE,
-                    'flex items-center gap-[0.5ch] leading-none whitespace-nowrap text-(--bui-muted)',
+                    'flex items-center gap-[0.5ch] leading-none whitespace-nowrap',
                   )}
                 >
                   {i < 9 && <KeyCap>{i + 1}</KeyCap>}
@@ -261,6 +284,7 @@ export const CastRow = ({
           );
         })}
       </div>
+      <div className="flex-[1_0_var(--apart)]" />
       <CrossTool
         picked={crossing}
         disabled={ending !== null || !canCross}
@@ -272,7 +296,11 @@ export const CastRow = ({
   );
 };
 
-/** The X: no one of the cast, so it stands beside their cards and is none itself */
+/**
+ * The X: no one of the cast, so it stands apart from their cards, in their
+ * style. Its two words take two lines on a phone, where the key stands
+ * beside the second
+ */
 const CrossTool = ({
   picked,
   disabled,
@@ -285,33 +313,69 @@ const CrossTool = ({
   nameless: boolean;
   short: boolean;
   onPick: () => void;
-}) => (
-  <div
-    data-point={pointAt.button('x')}
-    className={cn(
-      'relative w-(--tile) flex-none before:absolute before:top-0 before:-left-[calc(var(--apart)/2)] before:h-(--tile) before:w-px before:bg-(--bui-frame-dim) tall:before:top-[3px]',
-      short && 'tall:before:top-0',
-    )}
-  >
-    <button
-      type="button"
-      aria-pressed={picked}
-      aria-disabled={disabled || undefined}
-      aria-label="X, for a cell where nobody was"
-      onClick={onPick}
+}) => {
+  const { tall } = usePixels();
+  const edge = cn(LINES_EDGE, short && LINES_EDGE_SHORT);
+  return (
+    <div
+      data-point={pointAt.button('x')}
+      // On a phone 44 CSS pixels at 360, a thumb's least
       className={cn(
-        BUTTON,
-        FACE_TOP,
-        short && FACE_TOP_SHORT,
-        'aria-disabled:opacity-50',
+        CARD,
+        'w-(--card) [--card:var(--tile)] tall:[--card:max(44px,calc(var(--tile)+2px))]',
       )}
     >
-      <span aria-hidden className={cn('relative', PICKED)}>
-        <CrossFace />
+      <button
+        type="button"
+        aria-pressed={picked}
+        aria-disabled={disabled || undefined}
+        aria-label="Cross out, for a cell where nobody was"
+        onClick={onPick}
+        className={cn(BUTTON, FACE_TOP, short && FACE_TOP_SHORT)}
+      >
+        <span aria-hidden className={cn(disabled && 'opacity-50')}>
+          <CrossFace className="tall:w-[calc(var(--card)-6px)]" />
+        </span>
+        {tall ? (
+          <span
+            data-name
+            className={cn(
+              'flex flex-auto flex-col items-center justify-between text-[0.74em] leading-none group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
+              edge,
+              disabled && 'text-(--bui-muted)',
+              nameless && 'invisible',
+            )}
+          >
+            <span>Cross </span>
+            <span className={BESIDE_KEY}>
+              out
+              <KeyCap className="invisible" />
+            </span>
+          </span>
+        ) : (
+          <Name quiet={disabled} hidden={nameless} short={short}>
+            Cross out
+          </Name>
+        )}
+        <span
+          aria-hidden
+          className={cn('pointer-events-none absolute inset-0', PICKED)}
+        />
+      </button>
+      <span aria-hidden className={cn(KEY_LINE, edge, nameless && 'invisible')}>
+        {tall ? (
+          <span className={cn(BESIDE_KEY, 'text-[0.74em] leading-none')}>
+            <span className="invisible">out</span>
+            <KeyCap>X</KeyCap>
+          </span>
+        ) : (
+          <span className={cn(QUIET_LINE, 'flex items-center leading-none')}>
+            <KeyCap>X</KeyCap>
+          </span>
+        )}
       </span>
-      <Name hidden={nameless} short={short}>
-        X
-      </Name>
-    </button>
-  </div>
-);
+    </div>
+  );
+};
+
+const BESIDE_KEY = 'flex items-center gap-[0.4ch]';
