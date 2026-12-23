@@ -59,7 +59,9 @@ export const GhostFigure = ({ move }: { move: GhostMove }) => {
     <span
       aria-hidden
       data-slot="ghost"
-      className="pointer-events-none absolute z-20"
+      // A layer of its own: in the board's, each of its steps drew the light
+      // and the outlines of every figure again
+      className="pointer-events-none absolute z-20 will-change-transform"
       style={{
         left: artPx(frame.x),
         top: artPx(frame.y),

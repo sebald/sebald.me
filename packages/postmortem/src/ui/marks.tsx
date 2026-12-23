@@ -19,7 +19,7 @@ import { NO_SIGN } from './no-sign';
 import { artPx, spriteBackground } from './sprite';
 import { cn } from './styles.utils';
 
-const INK = '#12141f';
+export const INK = '#12141f';
 const PAPER = '#f6f3e8';
 
 /** One art pixel */
@@ -365,22 +365,9 @@ export const FloorLight = ({ depth }: { depth: MarkerHeight }) => (
   />
 );
 
-/** A line around a figure's own shape: a stage pixel of `fill`, then an art pixel of ink */
-const lineAround = (fill: string) => {
-  const ring = (n: number, colour: string) =>
-    [
-      [n, 0],
-      [-n, 0],
-      [0, n],
-      [0, -n],
-    ]
-      .map(([x, y]) => `drop-shadow(${artPx(x!)} ${artPx(y!)} 0 ${colour})`)
-      .join(' ');
-  return `${ring(LINE, fill)} ${ring(LINE, fill)} ${ring(LINE, INK)}`;
-};
-
-export const SELECTED_LINE = lineAround('var(--bui-primary)');
-export const POINTED_LINE = lineAround('#ffffff');
+/** The line around who is selected or pointed at (`FigureLine`) */
+export const SELECTED_COLOUR = 'var(--bui-primary)';
+export const POINTED_COLOUR = '#ffffff';
 
 /** Furniture on a taken cell, dimmed as its floor is */
 export const TAKEN_FILTER = 'grayscale(0.3) brightness(0.68)';

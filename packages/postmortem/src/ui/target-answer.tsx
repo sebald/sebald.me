@@ -19,6 +19,7 @@ import { ContactShadow } from './contact-shadow';
 import { figureName } from './figure-name';
 import { artPx } from './sprite';
 import { standOf } from './stand';
+import { cn } from './styles.utils';
 import { useAnswerStep } from './use-answer-step';
 
 /** Room for what leans, on either side, in art pixels */
@@ -54,7 +55,8 @@ const Canvas = ({
       aria-hidden
       width={width}
       height={height}
-      className={className}
+      // A layer of its own, as `GhostFigure`
+      className={cn('will-change-transform', className)}
       style={{
         width: artPx(width / MIN_DENSITY),
         height: artPx(height / MIN_DENSITY),
