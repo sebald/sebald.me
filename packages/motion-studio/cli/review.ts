@@ -9,7 +9,6 @@ import {
   type Drawing,
   guardOf,
   hasPlayer,
-  isProp,
   pictures,
   playerScript,
 } from './art-set';
@@ -156,7 +155,7 @@ export function normalFor(
     !findings.some(f => f.who === person && f.key === name && f.rule === rule);
   if (rule === 'rim' || rule === 'face') {
     const keys = Object.keys(set.cast[who]).filter(
-      name => name !== key && !isProp(name) && fine(who, name),
+      name => name !== key && !set.cast[who][name].prop && fine(who, name),
     );
     const guard = guardOf(set.manifest);
     const other = keys.includes(guard) ? guard : keys[0];
@@ -227,9 +226,7 @@ export async function review(dir: string, out: string) {
   const people = await Promise.all(
     manifest.people.map(async who => {
       const faces = facesOf(set, who);
-      const drawings = Object.values(cast[who]).filter(
-        ({ key }) => !isProp(key),
-      );
+      const drawings = Object.values(cast[who]).filter(({ prop }) => !prop);
       return {
         who,
         drawings: await Promise.all(

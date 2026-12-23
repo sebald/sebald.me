@@ -1,5 +1,5 @@
 import type { ArtSet } from './art-set';
-import { type Drawing, guardOf, isProp } from './art-set';
+import { type Drawing, guardOf } from './art-set';
 import { type Lab, distance, labOf, median, rgbAt } from './colour';
 import type { Face } from './face';
 import { FACE_LEFT, HEAD, faces } from './face';
@@ -68,7 +68,7 @@ export const facesOf = ({ cast, manifest }: ArtSet, who: string) => {
 export function checkDrawings(set: ArtSet): Finding[] {
   const people = set.manifest.people.map(who => ({
     who,
-    drawings: Object.values(set.cast[who]).filter(({ key }) => !isProp(key)),
+    drawings: Object.values(set.cast[who]).filter(({ prop }) => !prop),
   }));
   // The median of each person's median, so one bad person cannot move it
   const usual = (value: (measures: Measures) => number) =>

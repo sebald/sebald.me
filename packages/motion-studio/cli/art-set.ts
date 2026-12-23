@@ -13,6 +13,8 @@ export interface Drawing {
   hang: number;
   /** How far above the floor the drawing is meant to be shown */
   lift: number;
+  /** A thing, not a body, so none of the rules for a drawing apply */
+  prop?: true;
 }
 
 export type Cast = Record<string, Record<string, Drawing>>;
@@ -32,6 +34,8 @@ export interface Manifest {
   seats?: Record<string, number>;
   /** Attacks beside the usual one, by the names `engine.js` knows them under. Only some people may have one */
   attacks?: string[];
+  /** Drawings of things, by name, whoever they belong to: a paper plane, a plan */
+  props?: string[];
   /** The drawing the others are compared with, `k1` unless named */
   guard?: string;
   /**
@@ -59,11 +63,27 @@ export interface ArtSet {
   cast: Cast;
 }
 
-/** Drawn over or beside a person, so none of the rules for a body apply */
 export const guardOf = ({ guard = 'k1' }: Pick<Manifest, 'guard'>) => guard;
 
-const PROPS = new Set(['roll', 'chair', 'blink', 'hand', 'stamp']);
-export const isProp = (key: string) => PROPS.has(key);
+/** Things every set may have without naming them */
+const PROPS = ['roll', 'chair', 'blink', 'hand', 'stamp'];
+
+export function markProps(manifest: Manifest, cast: Cast) {
+  const { props = [] } = manifest;
+  const drawings = Object.values(cast).flatMap(person => Object.values(person));
+  // A wrong name would skip nothing, or everybody's guard, in silence
+  for (const name of props) {
+    if (name === guardOf(manifest))
+      throw new Error(
+        `cast.json calls "${name}" a prop, but it is the guard drawing`,
+      );
+    if (!drawings.some(({ key }) => key === name))
+      throw new Error(`cast.json calls "${name}" a prop, which is no drawing`);
+  }
+  for (const drawing of drawings)
+    if (PROPS.includes(drawing.key) || props.includes(drawing.key))
+      drawing.prop = true;
+}
 
 const readPixels = (file: string) =>
   sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -103,6 +123,7 @@ export async function loadSet(dir: string): Promise<ArtSet> {
   if (manifest.files) {
     const cast = await loadFiles(dir, manifest.people, manifest.files);
     checkSeats(manifest, cast);
+    markProps(manifest, cast);
     return { dir, manifest, atlas: {}, cast };
   }
   const atlas = readJson<Atlas>(join(dir, 'atlas.json'));
@@ -130,6 +151,7 @@ export async function loadSet(dir: string): Promise<ArtSet> {
     }
   }
   checkSeats(manifest, cast);
+  markProps(manifest, cast);
   return { dir, manifest, atlas, cast };
 }
 

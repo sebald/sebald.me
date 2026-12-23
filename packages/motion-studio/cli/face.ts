@@ -1,5 +1,4 @@
 import type { Drawing } from './art-set';
-import { isProp } from './art-set';
 import { type Lab, hex, labOf, median, rgbAt } from './colour';
 
 /** A colour and its near shades, taken as one */
@@ -140,7 +139,7 @@ export function faces(
   eyes: readonly [number, number],
   guardKey = 'k1',
 ): Record<string, Face> {
-  const bodies = Object.values(drawings).filter(({ key }) => !isProp(key));
+  const bodies = Object.values(drawings).filter(({ prop }) => !prop);
   const palette = families(bodies);
   const familyOf = new Map(
     palette.flatMap(({ shades }, i) =>

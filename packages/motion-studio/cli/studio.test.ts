@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { type ArtSet, type Cast, type Drawing, checkSeats } from './art-set';
+import {
+  type ArtSet,
+  type Cast,
+  type Drawing,
+  checkSeats,
+  markProps,
+} from './art-set';
 import { unusedExceptions, withReasons } from './check';
 import { checkDrawings } from './drawings';
 import { DRAWING_FAULTS, MOTION_FAULTS, seeded } from './faults';
@@ -196,6 +202,30 @@ test('refuses a seat mark that fits no drawing', () => {
   assert.doesNotThrow(marked({ 'ben k6': 93 }));
   assert.throws(marked({ 'ben k7': 93 }), /no drawing/);
   assert.throws(marked({ 'ben k6': 100 }), /rows 0 to 99/);
+});
+
+test('judges a prop by none of the rules for a body', () => {
+  const plane = {
+    ...person('ann', 'plane', [250, 250, 250]),
+    width: 6,
+    height: 1000,
+  };
+  const cast = () => ({ ...set.cast, ann: { ...set.cast.ann, plane } });
+  const about = (props?: string[]) => {
+    const manifest = { ...set.manifest, props };
+    const drawn = structuredClone(cast());
+    for (const drawings of Object.values(drawn))
+      for (const drawing of Object.values(drawings))
+        drawing.pixels = Buffer.from(drawing.pixels);
+    markProps(manifest, drawn);
+    return checkDrawings({ ...set, manifest, cast: drawn }).filter(
+      ({ key }) => key === 'plane',
+    );
+  };
+  assert.notDeepEqual(about(), []);
+  assert.deepEqual(about(['plane']), []);
+  assert.throws(() => about(['plain']), /no drawing/);
+  assert.throws(() => about(['k1']), /guard/);
 });
 
 test('gives a finding the reason written down for it', () => {

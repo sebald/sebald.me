@@ -7,7 +7,7 @@ import {
   workerData,
 } from 'node:worker_threads';
 
-import { type ArtSet, guardOf, hasPlayer, isProp, loadSet } from './art-set';
+import { type ArtSet, guardOf, hasPlayer, loadSet } from './art-set';
 import { type Finding, checkDrawings } from './drawings';
 import {
   DRAWING_FAULTS,
@@ -47,8 +47,8 @@ export async function scoreDrawingFault(
   const targets = Object.values(set.cast)
     .flatMap(person => Object.values(person))
     .filter(
-      ({ who, key }) =>
-        (onlyGuard ? key === guardOf(set.manifest) : !isProp(key)) &&
+      ({ who, key, prop }) =>
+        (onlyGuard ? key === guardOf(set.manifest) : !prop) &&
         !clean.has(`${who} ${key} ${rule}`),
     );
   const random = seeded(7 + name.length);

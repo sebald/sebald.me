@@ -60,7 +60,8 @@ A folder with
   drawing (`seats`), and the exceptions: findings that are meant to
   be so, each with its reason (`Manifest` in `cli/art-set.ts`)
   `attacks` names the special attacks `engine.js` knows beside the usual one.
-  Without it they are not played and not judged
+  Without it they are not played and not judged. `props` names drawings of
+  things, like a paper plane, that the rules for a body skip
 - `atlas.json` and `atlas-<who>.png`: each person's drawings and where they are
 - `stage-<room>.png`: the rooms
 - `engine.js`: the player, a global `makeDuel` (`Player` in `cli/player.ts`)
