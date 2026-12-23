@@ -10,7 +10,7 @@ import {
   useInputKind,
   usePixels,
 } from '@sebald/blip-ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { CaseWall } from './case-wall';
 import { Controls } from './controls';
@@ -18,7 +18,7 @@ import { Logo } from './logo';
 import { Options } from './options';
 import { Rules } from './rules';
 import { px } from './sprite';
-import { Stage, useStageInView } from './stage';
+import { Stage } from './stage';
 import { TALL, wideTitle } from './title-layout';
 import { useTrack } from './tracking';
 
@@ -97,10 +97,8 @@ const TitleView = ({
   };
   const close = () => setView('menu');
   const { logo, call, lines } = useLayout(splash);
-  const root = useRef<HTMLDivElement>(null);
-  useStageInView(root);
   return (
-    <div ref={root} className="absolute inset-0">
+    <div className="absolute inset-0">
       <CaseWall />
       <Logo top={logo.top} width={logo.width}>
         Postmortem

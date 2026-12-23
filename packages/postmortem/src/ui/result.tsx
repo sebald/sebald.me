@@ -9,7 +9,6 @@ import {
   Picker,
   PickerGroup,
   PickerItem,
-  Screen,
   ScreenTitle,
   Title,
   Window,
@@ -32,7 +31,7 @@ import { Tailless } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
 import { Reveal } from './reveal';
 import { RevealScene, ROOT_CAUSE, RootCause } from './reveal-scene';
-import { SHORT_ROWS, Stage } from './stage';
+import { Page, SHORT_ROWS, Stage } from './stage';
 import { cn } from './styles.utils';
 import { useTrack } from './tracking';
 
@@ -121,13 +120,13 @@ const Card = ({
   };
   return (
     <>
-      <Screen>
+      <Page>
         <ScreenTitle
           blurb={`${incident.id}${short ? '' : ` ${incident.title}`}, ${SEVERITY_LABELS[incident.severity]}, ${assisted ? 'solution shown, not saved' : best ? 'best run' : 'resolved'}`}
         >
           {outcomeText(incident, run)}
         </ScreenTitle>
-        <Window>
+        <Window className="not-tall:max-w-[calc(var(--px)*304)]">
           <Title className={tall ? 'sr-only' : undefined}>Postmortem</Title>
           {/* The hidden title above leaves its gap on a tall stage */}
           <Content className="tall:mt-0!">
@@ -226,7 +225,7 @@ const Card = ({
             />
           )}
         </Window>
-      </Screen>
+      </Page>
       <Controls escape={{ kind: 'back', onPress: onIncidents }} />
     </>
   );
@@ -237,7 +236,7 @@ export const Result = (props: ResultProps) => {
   const { incident } = props;
   const [told, setTold] = useState(useReducedMotion());
   return (
-    <Stage name="Result">
+    <Stage name="Result" wholeWindow>
       {told ? (
         <Card {...props} />
       ) : (

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import {
   resolveIncident,
+  skipOnboarding,
   startIncident,
 } from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
@@ -78,5 +79,30 @@ test.describe('the incident list', () => {
     await expect(screen(page, 'Incidents')).toBeVisible();
     await choose(page, 'Back');
     await expect(screen(page, 'Title')).toBeVisible();
+  });
+
+  test('fills a desktop window, with the whole queue in sight', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone is filled by the tall stage');
+    await openWith(page, saveWith(skipOnboarding));
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    const window = page.viewportSize()!;
+    // At most one device pixel short: the stage is whole stage pixels
+    await expect
+      .poll(async () => {
+        const box = (await list.boundingBox())!;
+        return [
+          Math.abs(box.y) < 4,
+          window.width - box.width < 4,
+          window.height - box.height < 4,
+        ];
+      })
+      .toEqual([true, true, true]);
+    const lines = list.getByRole('button', { name: /^INC-/ });
+    await expect(lines).toHaveCount(11);
+    for (const line of await lines.all())
+      await expect(line).toBeInViewport({ ratio: 0.999 });
   });
 });
