@@ -353,6 +353,21 @@ export const LADDER_RULE = {
   judgeModel: FOUR_ARM_RULE.judgeModel,
   judgeClaude: FOUR_ARM_RULE.judgeClaude,
   judgeCheck: 'bound',
+  /**
+   * `docsHash` of what each setup's agent reads of the docs (README and
+   * `docs/`), applied to `tarball`
+   */
+  docs: {
+    pages: '939c1b58f498d7c77ba29993d0c1069156a9acd2b0a0dbb7d6815df3f6618c82',
+    'no-rules':
+      'b453b550dc047c9d10324055ee20d8dee35c377f4c1ce4ad87e88ce1b0f9009b',
+    'rules-only':
+      'de8cf18e0931b82c42de783ebb5f2287a1ef73eb2fecbd30fb4d5da7d2a4f356',
+    'types-only':
+      '9794a71ccd2386f54935c22790583092c0815e100c8163b041693b373b9205f4',
+    'hand-starters':
+      '939c1b58f498d7c77ba29993d0c1069156a9acd2b0a0dbb7d6815df3f6618c82',
+  },
   /** sha256 of `starters-hand/`, the screens `hand-starters` gets */
   starters: {
     'camp.tsx':

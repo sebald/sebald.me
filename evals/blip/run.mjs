@@ -8,6 +8,7 @@ import {
   createWriteStream,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -17,12 +18,12 @@ import {
   cpSync,
   writeFileSync,
 } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { applyDocs } from './lib/docs-setup.mjs';
+import { applyDocs, docsHash } from './lib/docs-setup.mjs';
 import { repoLinks } from './lib/isolation.mjs';
 import { runRuleFor } from './lib/rule.mjs';
 import {
@@ -266,6 +267,25 @@ if (fourArm?.pairs) {
     fail(
       `Label "${opts.label}" runs its setups together, interleaved: pass --config ${setups.join(',')}`,
     );
+}
+// What each setup's agent will read of the docs, built from the pinned kit
+const kitFile = opts.tarball ? resolve(opts.tarball) : label?.tarball.file;
+if (fourArm?.docs && kitFile) {
+  const scratch = mkdtempSync(join(tmpdir(), 'blip-docs-'));
+  try {
+    execFileSync('tar', ['-xzf', kitFile, '-C', scratch]);
+    for (const c of configs) {
+      const pkg = join(scratch, c);
+      cpSync(join(scratch, 'package'), pkg, { recursive: true });
+      applyDocs(pkg, CONFIGS[c].docs);
+      if (docsHash(pkg) !== fourArm.docs[c])
+        fail(
+          `Setup "${c}" would read other docs than label "${opts.label}" pinned (lib/rule.mjs): lib/docs-setup.mjs or the kit changed`,
+        );
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 }
 for (const [file, hash] of Object.entries(fourArm?.starters ?? {}))
   if (sha256(join(HERE, 'starters-hand', file)) !== hash)

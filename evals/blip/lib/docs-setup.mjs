@@ -1,5 +1,12 @@
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { join, relative } from 'node:path';
 
 import {
   KINDS,
@@ -220,4 +227,30 @@ export const applyDocs = (pkg, docs) => {
     throw new Error(`no-rules: manifest.json still has ${left.join(', ')}`);
   rewrite(manifest, listed);
   if (docs === 'no-rules') rmSync(join(dir, 'rules.json'), { force: true });
+};
+
+const filesUnder = dir =>
+  readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory()
+      ? filesUnder(join(entry.parentPath, entry.name))
+      : [join(entry.parentPath, entry.name)],
+  );
+
+/**
+ * What the agent reads of a setup's docs, as one sha256: the README and every
+ * file under `docs/`, by path. A ladder run compares it with its rule's
+ */
+export const docsHash = pkg => {
+  const docs = join(pkg, 'docs');
+  const files = [
+    join(pkg, 'README.md'),
+    ...(existsSync(docs) ? filesUnder(docs) : []),
+  ].sort();
+  const hash = createHash('sha256');
+  for (const file of files)
+    hash
+      .update(`${relative(pkg, file)}\0`)
+      .update(readFileSync(file))
+      .update('\0');
+  return hash.digest('hex');
 };

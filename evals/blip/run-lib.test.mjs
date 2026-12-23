@@ -762,6 +762,15 @@ test("ladder's configurations and only they reshape the docs", () => {
   for (const c of withDocs) assert.equal(CONFIGS[c].cli, false);
 });
 
+test("the ladder rule pins every setup's docs", () => {
+  assert.deepEqual(
+    Object.keys(LADDER_RULE.docs).sort(),
+    [LADDER_RULE.baseline, ...LADDER_RULE.pairs].sort(),
+  );
+  // Same docs, other starters
+  assert.equal(LADDER_RULE.docs['hand-starters'], LADDER_RULE.docs.pages);
+});
+
 test('the hand-built starters are the ones the ladder rule froze', () => {
   for (const file of HAND_STARTERS)
     assert.equal(
