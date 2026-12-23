@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { isResult, MEASURES } from './aggregate.mjs';
+import { isResult, MEASURES, timedOut } from './aggregate.mjs';
 import { codeCheck, judgeCheck } from './bounds.mjs';
 import { against, BASELINE } from './compare.mjs';
 import { unlogged } from './scoring.mjs';
@@ -353,6 +353,8 @@ export const LADDER_RULE = {
   judgeModel: FOUR_ARM_RULE.judgeModel,
   judgeClaude: FOUR_ARM_RULE.judgeClaude,
   judgeCheck: 'bound',
+  /** sha256 (12) of `ladder-statements.json`, the statements' tags */
+  statements: 'e06c29c70d1b',
   /** The owner's answers the checks read, in `labels/ladder/` */
   answers: { code: 'code-check', settle: 'settle' },
   /**
@@ -524,10 +526,16 @@ export const ladderVerdict = (
     rule.pairs.map(pair => [pair, at(pair, 0.95)]),
   );
   const unread = rule.pairs.filter(p => reported[p].outcome === 'not read');
-  if (unread.length)
+  const tags =
+    rule.statements &&
+    statementsHash() !== rule.statements &&
+    'the statement tags changed since the rule was committed (`statementsHash`)';
+  if (unread.length || tags)
     return {
       outcome: 'not read',
-      why: [...new Set(unread.map(p => reported[p].why))].join('; '),
+      why: [...new Set(unread.map(p => reported[p].why)), tags]
+        .filter(Boolean)
+        .join('; '),
       pairs: {},
       reported,
     };
@@ -580,6 +588,93 @@ export const ladderVerdict = (
       : { ...one, code, judge, level };
   });
   return { outcome: 'read', order, pairs, reported };
+};
+
+/** `ladder-statements.json`: each kit statement's tag and weak rules, by key */
+const STATEMENTS = join(import.meta.dirname, '..', 'ladder-statements.json');
+
+/** sha256 (12) of the tags file, which `LADDER_RULE.statements` pins */
+export const statementsHash = (file = STATEMENTS) =>
+  createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
+
+export const ladderStatements = (file = STATEMENTS) =>
+  new Map(
+    JSON.parse(readFileSync(file, 'utf8')).statements.map(s => [s.key, s]),
+  );
+
+/** The statement share over the kit statements `keep` takes; a timeout 0 */
+const kitShareOf = (id, keep) => {
+  const answered = run =>
+    (run.judge?.statements ?? []).filter(
+      s =>
+        s.kind === 'kit' &&
+        (s.verdict === 'pass' || s.verdict === 'fail') &&
+        keep(s),
+    );
+  return {
+    id,
+    percent: true,
+    of: run => timedOut(run) || answered(run).length > 0,
+    value: run => {
+      if (timedOut(run)) return 0;
+      const list = answered(run);
+      return (
+        (100 * list.filter(s => s.verdict === 'pass').length) / list.length
+      );
+    },
+  };
+};
+
+/**
+ * Ladder's reported reads, never decided, each `baseline` against a pair at
+ * 95%: the statement share over the statements tagged `does`, `avoids` and
+ * `both` (`ladder-statements.json`), the decision's measure on the runs that
+ * use the kit only, and `no-rules` without the statements that cite a rule
+ * the docs pages cover only partly or not at all
+ */
+export const ladderReported = (
+  runs,
+  { rule = LADDER_RULE, statements = ladderStatements() } = {},
+) => {
+  const mine = runs.filter(r => isResult(r) && rule.tasks.includes(r.task));
+  const read = (measure, pair, set = mine) =>
+    against(set, measure, {
+      config: rule.baseline,
+      baseline: pair,
+      level: 0.95,
+    });
+  const tagOf = s => statements.get(s.key)?.tag;
+  const byTag = Object.fromEntries(
+    ['does', 'avoids', 'both'].map(tag => [
+      tag,
+      Object.fromEntries(
+        rule.pairs.map(pair => [
+          pair,
+          read(
+            kitShareOf(`statements-${tag}`, s => tagOf(s) === tag),
+            pair,
+          ),
+        ]),
+      ),
+    ]),
+  );
+  const uses = MEASURES.find(m => m.id === 'usesKit').value;
+  const decision = MEASURES.find(m => m.id === rule.measure);
+  const kitUsers = Object.fromEntries(
+    rule.pairs.map(pair => [
+      pair,
+      read(
+        decision,
+        pair,
+        mine.filter(r => !timedOut(r) && uses(r)),
+      ),
+    ]),
+  );
+  const withoutWeak = read(
+    kitShareOf('statements-covered', s => !statements.get(s.key)?.weakRules),
+    'no-rules',
+  );
+  return { byTag, kitUsers, withoutWeak };
 };
 
 /** Every committed rule, one per label */

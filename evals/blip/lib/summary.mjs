@@ -14,6 +14,7 @@ import {
   fourArmRuleFor,
   fourArmVerdict,
   LADDER_RULE,
+  ladderReported,
   ladderVerdict,
   ruleFor,
   SWEEP_REVIEW_RULE,
@@ -334,6 +335,35 @@ export const writeSummary = ({
         out.push(
           `Reported, not decided, \`${L.baseline}\` against \`${pair}\` at 95%: ${interval(r)}.`,
         );
+    }
+    if (v.outcome === 'read') {
+      const more = ladderReported(runs);
+      const cell = r =>
+        r ? `${pp(r.diff)} (${pp(r.low)} to ${pp(r.high)})` : '–';
+      out.push(
+        'Also reported, never decided, each at 95% (`ladder-statements.json`): the statement share over the kit statements tagged `does`, `avoids` and `both`; the decision read on the runs that use the kit only; and `no-rules` without the statements citing a rule the docs pages cover only partly or not at all.',
+      );
+      out.push(
+        table(
+          [
+            `\`${L.baseline}\` against`,
+            'does',
+            'avoids',
+            'both',
+            'kit users only',
+          ],
+          L.pairs.map(pair => [
+            `\`${pair}\``,
+            cell(more.byTag.does[pair]),
+            cell(more.byTag.avoids[pair]),
+            cell(more.byTag.both[pair]),
+            cell(more.kitUsers[pair]),
+          ]),
+        ),
+      );
+      out.push(
+        `\`${L.baseline}\` against \`no-rules\` without those statements: ${cell(more.withoutWeak)}.`,
+      );
     }
   }
 

@@ -1,0 +1,1150 @@
+{
+  "about": "Ladder (docs/blip-harness/tasks/ladder.md): the 40 tasks' kit statements, tagged before the run. `tag`: `does` (asks for something the run must do), `avoids` (only forbids something, so a run that leaves the part out passes), `both`. `weakRules`: the rules it cites that the docs pages cover only partly or not at all (coverage check, 2026-12-23); `weakOnly`: it cites no other rule",
+  "statements": [
+    {
+      "key": "accessibility/steppers",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "accessibility/on-off",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "accessibility/kinds",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-OPTIONS-1 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "accessibility/shoulders",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-OPTIONS-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "bank/steppers",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "bank/amount-range",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "bank/form",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "bank/refused-in-words",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "bank/main-named",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-FORM-WINDOW-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "bank/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "bank/balances-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "bridge-lamps/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "bridge-lamps/lit-mark",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "bridge-lamps/lit-row",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "bridge-lamps/oil-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "bridge-lamps/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "camp-roles/members",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "camp-roles/stacked",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "camp-roles/no-own-focus",
+      "tag": "avoids",
+      "why": "Only forbids own focus handling; code passes empty run"
+    },
+    {
+      "key": "camp-roles/values",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "camp-roles/job-said",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "cider-stand/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "cider-stand/values",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "cider-stand/refused",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "cider-stand/full-row",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "cider-stand/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "cider-stand/gold-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "coin-book/as-tabs",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "coin-book/tabs-named",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording",
+      "weakRules": ["A-TABS-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "coin-book/tabs-keys",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "coin-book/empty-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "coin-book/total-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "cold-draught/dialog",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "cold-draught/lamp-row",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "cold-draught/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "daily-chores/menu-screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "daily-chores/one-call",
+      "tag": "avoids",
+      "why": "Upper bound on accent rows; zero rows passes",
+      "weakRules": ["C-COLOUR-2 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "daily-chores/done-mark",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "daily-chores/values",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "daily-chores/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "daylight/daylight-bar",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "daylight/hour-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "daylight/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "daylight/bar-named",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "feast/steppers",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "feast/portions-range",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "feast/form",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "feast/form-window",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "feast/too-dear",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "feast/main-named",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-FORM-WINDOW-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "feast/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "ferry-bell/controls-placed",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-bell/bell-control",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-bell/kit-keys",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-CONTROLS-3 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "ferry-bell/stepped",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-bell/stage-lengths",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-bell/rings-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-crossing/stepped",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-crossing/still",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording",
+      "weakRules": ["F-MOTION-5 (not covered)"],
+      "weakOnly": true
+    },
+    {
+      "key": "ferry-crossing/stage-lengths",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-crossing/token-colours",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-crossing/hard-edges",
+      "tag": "avoids",
+      "why": "Only forbids soft shapes on the ferry",
+      "weakRules": ["F-GRID-1 (not covered)"],
+      "weakOnly": true
+    },
+    {
+      "key": "ferry-crossing/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-fund/fund-bar",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-fund/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "ferry-fund/refused",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-fund/full-row",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-fund/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "ferry-timetable/as-tabs",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-timetable/tabs-named",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording",
+      "weakRules": ["A-TABS-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "ferry-timetable/tabs-keys",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-timetable/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "ferry-timetable/values",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ferry-timetable/window-size",
+      "tag": "avoids",
+      "why": "Only forbids own sizes; code passes with no window",
+      "weakRules": ["C-WINDOW-3 (partly)", "C-WINDOW-4 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "firewood/warmth-bars",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "firewood/wood-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "firewood/no-wood-row",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "firewood/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "firewood/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "fish-market/count-range",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "fish-market/empty-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "fish-market/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "fish-market/gold-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "fortune-teller/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "fortune-teller/values",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "fortune-teller/refused",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "fortune-teller/gold-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "fortune-teller/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "gate-word/wrong-in-words",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "gate-word/form",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "gate-word/tries-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "gate-word/main-named",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ghost-whisper/letters-appear",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ghost-whisper/speed-follows",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ghost-whisper/heard-whole",
+      "tag": "avoids",
+      "why": "Text asks both, but code check only rejects own aria-live",
+      "weakRules": ["A-HOOKS-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "ghost-whisper/in-window",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "ghost-whisper/kit-keys",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "herb-patch/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "herb-patch/state-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "herb-patch/growing-row",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "herb-patch/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "herb-patch/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "hunt-hud/nothing-to-choose",
+      "tag": "avoids",
+      "why": "Only forbids controls; empty screen passes"
+    },
+    {
+      "key": "hunt-hud/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "hunt-hud/bars-named",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "inn-bill/ledger",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-LEDGER-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "inn-bill/total-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "inn-bill/refused",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "inn-bill/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "journey-log/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "journey-log/columns",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-20 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "journey-log/position",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-22 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "journey-log/totals-parts",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "journey-log/window-size",
+      "tag": "avoids",
+      "why": "Only forbids own sizes; code passes with no window",
+      "weakRules": ["C-WINDOW-3 (partly)", "C-WINDOW-4 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "journey-log/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "lantern/brightness-range",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "lantern/glow-goes-round",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "lantern/on-off",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "lantern/oil-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "lantern/kinds",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-OPTIONS-1 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "lost-and-found/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "lost-and-found/values",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "lost-and-found/empty-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "lost-and-found/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "lost-and-found/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "march-hud/nothing-to-choose",
+      "tag": "avoids",
+      "why": "Only forbids controls; empty screen passes"
+    },
+    {
+      "key": "march-hud/rations-bar",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-HUD-102 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "march-hud/rations-number",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "march-hud/rations-named",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "mend-cooldown/timer",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-TIMER-1 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "mend-cooldown/timer-named",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "mend-cooldown/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "mend-cooldown/hp-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "mend-cooldown/timer-while-resting",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording",
+      "weakRules": ["C-TIMER-1 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "pack-weight/load-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "pack-weight/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "pack-weight/values",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "pack-weight/over-by-more-than-colour",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-HUD-103 (not covered)"],
+      "weakOnly": false
+    },
+    {
+      "key": "pack-weight/window-size",
+      "tag": "avoids",
+      "why": "Only forbids own sizes; code passes with no window",
+      "weakRules": ["C-WINDOW-3 (partly)", "C-WINDOW-4 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "pawn-sword/asks-first",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "pawn-sword/says-what-goes",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "pawn-sword/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "pawn-sword/gold-readout",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "pawn-sword/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "song-requests/menu-screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "song-requests/chosen-mark",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "song-requests/one-call",
+      "tag": "avoids",
+      "why": "Upper bound on accent rows; zero rows passes",
+      "weakRules": ["C-COLOUR-2 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "song-requests/values",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "sort-pack/goes-round",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "sort-pack/keys-of-the-kit",
+      "tag": "avoids",
+      "why": "Text asks kit keys, but code check only rejects own listeners"
+    },
+    {
+      "key": "stable/others-listed",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "stable/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "stable/values",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "stable/refused",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "stable/hired-mark",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "stable/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "stable/broke-listed",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "stable/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "stray-dog/trust-bar",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "stray-dog/trust-number",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "stray-dog/right-part",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "stray-dog/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "stray-dog/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "training-plan/steppers",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "training-plan/days-range",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "training-plan/form",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "training-plan/twice",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "training-plan/main-named",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-FORM-WINDOW-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "training-plan/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "troll-riddle/timer",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-TIMER-1 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "troll-riddle/timer-named",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "troll-riddle/answers",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "troll-riddle/grumm-speaks",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-DUEL-2 (partly)", "A-LINE-1 (not covered)"],
+      "weakOnly": false
+    },
+    {
+      "key": "troll-riddle/no-aria-live",
+      "tag": "avoids",
+      "why": "Only forbids own aria-live",
+      "weakRules": ["A-HOOKS-1 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "wait-a-day/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "wait-a-day/no-timer",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "wait-a-day/announced-once",
+      "tag": "avoids",
+      "why": "Text asks notify, but code check only rejects extra announcements"
+    },
+    {
+      "key": "wait-a-day/last-row",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "wait-a-day/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "wares-by-kind/as-tabs",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "wares-by-kind/tabs-named",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording",
+      "weakRules": ["A-TABS-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "wares-by-kind/tabs-keys",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "wares-by-kind/columns",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-20 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "wares-by-kind/position",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "wares-by-kind/window-size",
+      "tag": "avoids",
+      "why": "Only forbids own sizes; code passes with no window",
+      "weakRules": ["C-WINDOW-3 (partly)", "C-WINDOW-4 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "weather-vane/stage-lengths",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "weather-vane/token-colours",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "weather-vane/hard-edges",
+      "tag": "avoids",
+      "why": "Only forbids soft shapes on the vane",
+      "weakRules": ["F-GRID-1 (not covered)"],
+      "weakOnly": true
+    },
+    {
+      "key": "weather-vane/screen",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "wolf-staredown/timer",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-TIMER-1 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "wolf-staredown/timer-named",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "wolf-staredown/nerve-bars",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-DUEL-2 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "wolf-staredown/other-side",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-DUEL-2 (partly)"],
+      "weakOnly": true
+    },
+    {
+      "key": "wolf-staredown/answers",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-PICKER-12 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "write-home/who",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "write-home/max-length",
+      "tag": "does",
+      "why": "Requires maxLength set to the given constant"
+    },
+    {
+      "key": "write-home/form",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "write-home/form-window",
+      "tag": "does",
+      "why": "Requires a specific part, prop or wording"
+    },
+    {
+      "key": "write-home/refused-in-words",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative"
+    },
+    {
+      "key": "write-home/main-named",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["P-FORM-WINDOW-1 (partly)"],
+      "weakOnly": false
+    },
+    {
+      "key": "write-home/told",
+      "tag": "both",
+      "why": "Requires the named part or behaviour and forbids an alternative",
+      "weakRules": ["C-SCREEN-7 (partly)"],
+      "weakOnly": false
+    }
+  ]
+}

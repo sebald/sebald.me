@@ -49,7 +49,9 @@ import {
   fourArmRuleFor,
   fourArmVerdict,
   LADDER_RULE,
+  ladderStatements,
   ladderVerdict,
+  statementsHash,
   SWEEP_RULE,
   SWEEP_TASKS,
   ticketsHash,
@@ -2357,6 +2359,24 @@ describe('the decision rule (eval-design)', () => {
         assert.match(v.pairs[fourth].why, /Holm stopped/);
         for (const pair of LADDER_RULE.pairs)
           assert.equal(v.reported[pair].result.level, 0.95);
+      });
+
+      it('tags every kit statement of the 40 rubrics, pinned by hash', () => {
+        const tagged = ladderStatements();
+        const kit = FOUR_ARM_TASKS.flatMap(task =>
+          JSON.parse(
+            readFileSync(
+              join(import.meta.dirname, 'tasks', task, 'rubric.json'),
+              'utf8',
+            ),
+          )
+            .statements.filter(s => s.kind === 'kit')
+            .map(s => `${task}/${s.id}`),
+        );
+        assert.deepEqual([...tagged.keys()].sort(), kit.sort());
+        for (const s of tagged.values())
+          assert.ok(['does', 'avoids', 'both'].includes(s.tag), s.key);
+        assert.equal(statementsHash(), LADDER_RULE.statements);
       });
 
       it('reads nothing while a run of any setup is missing', () => {

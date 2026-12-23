@@ -208,5 +208,20 @@
     "runsChanged": [],
     "scoring": "a0e6a1ead9e3",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583): the kit statements' tags (does, avoids, both) and their weak rules in ladder-statements.json, pinned by hash; ladderReported adds the reads by tag, on kit users only, and no-rules without the weak-rule statements, all reported, never decided. Nothing of four-arm's is scored differently",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "af809cd85d82",
+    "validator": "01024b1d647a"
   }
 ]
