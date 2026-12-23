@@ -49,7 +49,7 @@ type View = 'menu' | 'how' | 'options';
 const callFor = (kind: ReturnType<typeof useInputKind>) =>
   kind === 'touch' ? 'Tap to play' : 'Press Enter to play';
 
-const CALL = 'absolute inset-x-0 mx-auto w-max text-[1.35em] tall:text-[1.1em]';
+const CALL = 'absolute inset-x-0 mx-auto w-max';
 
 /** The call to play. A button, so a screen reader's or a switch's press counts as any other: `useAnyKey` hears its click */
 const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
@@ -67,7 +67,9 @@ const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
       className={cn(CALL, 'cursor-pointer outline-none')}
       style={{ top: px(top) }}
     >
-      <Text variant="call">{call}</Text>
+      <Text variant="call" size="large">
+        {call}
+      </Text>
     </button>
   );
 };
@@ -120,7 +122,8 @@ const TitleView = ({
         <Call top={call} onPlay={play} />
       ) : (
         <Window
-          className="absolute inset-x-0 mx-auto text-[1.35em] tall:text-[1.1em]"
+          size="large"
+          className="absolute inset-x-0 mx-auto"
           style={{ top: px(lines) }}
         >
           <Picker label="Menu" active={view === 'menu'}>
@@ -164,7 +167,9 @@ const TitleView = ({
           className={cn(CALL, 'pointer-events-none my-0')}
           style={{ top: px(call) }}
         >
-          <Text variant="call">{callFor(kind)}</Text>
+          <Text variant="call" size="large">
+            {callFor(kind)}
+          </Text>
         </p>
       )}
       <p className="absolute inset-x-0 bottom-[calc(var(--px)*6)] m-0 px-edge text-center text-[0.85em] text-balance text-(--bui-text-bright) tall:bottom-[calc(var(--bui-bar)+var(--px)*8)] tall:px-[calc(var(--px)*13)] tall:text-[0.7em]">
