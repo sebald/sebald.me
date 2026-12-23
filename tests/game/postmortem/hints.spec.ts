@@ -11,7 +11,7 @@ import {
 import type { Save } from '@sebald/postmortem/lib/save';
 import { showHint } from '@sebald/postmortem/lib/shown-hint';
 
-import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents';
+import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
 import {
   choose,
   expect,
@@ -68,12 +68,15 @@ const beforeWhatIf = (() => {
     for (;;) {
       const found = hint({ incident, board });
       if (found.kind !== 'step') break;
-      if (showHint(incident, board, found).next) return { incident, board };
+      const { next } = showHint(incident, board, found);
+      if (next) return { incident, board, whatGoesWrong: next.text };
       board = act(board, stepAction(found.step));
     }
   }
   throw new Error('No incident has a “what if”');
 })();
+
+const { whatGoesWrong } = beforeWhatIf;
 
 const atWhatIf = (save: Save) => {
   const { incident, board } = beforeWhatIf;
@@ -121,7 +124,7 @@ test.describe('hints', () => {
     await expect(ghost(page).getByRole('button')).toHaveCount(2);
 
     await press(page, button(page, /^What then\?/));
-    await expect(ghost(page)).toContainText(/^Then /);
+    await expect(ghost(page)).toContainText(whatGoesWrong);
     expect(await boardNow()).toEqual(before);
 
     await press(page, button(page, /^Mark /));
@@ -207,7 +210,7 @@ test.describe('hints', () => {
     await page.keyboard.press('h');
     await expect(ghost(page)).toContainText(/^Say /);
     await page.keyboard.press('h');
-    await expect(ghost(page)).toContainText(/^Then /);
+    await expect(ghost(page)).toContainText(whatGoesWrong);
     await page.keyboard.press('Escape');
     await expect(ghost(page)).toBeHidden();
     await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();
