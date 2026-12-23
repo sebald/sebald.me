@@ -247,6 +247,7 @@ export {
   type TabsProps,
 } from './components/tabs/tabs';
 export { Tag, type TagProps } from './components/tag/tag';
+export { KeyCap, type KeyCapProps } from './components/key-cap/key-cap';
 export {
   Grid,
   GridCell,
