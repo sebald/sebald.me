@@ -60,8 +60,7 @@ describe('a hint for a screen reader', () => {
 describe('what a “what if” would leave empty', () => {
   it('is nothing in any other picture', () => {
     assert.ok(whatIfs.length > 0);
-    for (const { view } of whatIfs)
-      assert.deepEqual(emptiedIn(view, view.next!), []);
+    for (const { view } of whatIfs) assert.deepEqual(emptiedIn(view.next!), []);
   });
 
   it('is only what the “what if” is about, also beside another fact', () => {
@@ -73,7 +72,7 @@ describe('what a “what if” would leave empty', () => {
       const { stuck } = guess;
       if (stuck.kind !== 'person') continue;
       const own = sheetOf(incident).direct.get(stuck.member)!.cells;
-      for (const cell of emptiedIn(view, view))
+      for (const cell of emptiedIn(view))
         assert.ok(own.some(other => samePosition(other, cell)));
     }
   });
@@ -81,7 +80,7 @@ describe('what a “what if” would leave empty', () => {
   it('is never a cell somebody stands on', () => {
     for (const { view } of whatIfs) {
       const standing = view.could.flatMap(({ cells }) => cells);
-      for (const cell of emptiedIn(view, view))
+      for (const cell of emptiedIn(view))
         assert.ok(!standing.some(other => samePosition(other, cell)));
     }
   });

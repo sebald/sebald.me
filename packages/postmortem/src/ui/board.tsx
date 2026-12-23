@@ -277,6 +277,8 @@ const Play = ({
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [ghost, setGhost] = useState<{
     hint: ShownHint;
+    /** A step to make, not a mistake on the board */
+    isStep: boolean;
     /** A “what if” on its second picture */
     further: boolean;
   } | null>(null);
@@ -508,9 +510,10 @@ const Play = ({
       else closeHint();
       return;
     }
-    const view = showHint(incident, board, hintOn({ incident, board }));
+    const found = hintOn({ incident, board });
+    const view = showHint(incident, board, found);
     onHint(shownHintKey(board, view));
-    setGhost({ hint: view, further: false });
+    setGhost({ hint: view, isStep: found.kind === 'step', further: false });
     setWalked(false);
     setLooking(null);
     sound.effect(SOUNDS.hint);
@@ -530,7 +533,7 @@ const Play = ({
     if (!action) return;
     leaveGhost();
     make(action.make);
-    if (action.make.kind !== 'place') setFresh(notesOf(action.make));
+    setFresh(notesOf(action.make));
     reply.current = '';
     announce(`${action.label}: done`);
   };
@@ -829,7 +832,7 @@ const Play = ({
       picture && {
         ...picture,
         amiss: ghost.hint.amiss,
-        emptied: emptiedIn(ghost.hint, picture),
+        emptied: emptiedIn(picture),
       },
     [ghost, picture],
   );
@@ -959,11 +962,12 @@ const Play = ({
       overBoard
       says={picture.text}
       targets={[
+        // “If Sam were here”
+        ...picture.could.flatMap(({ assumed, cells }) =>
+          assumed ? cells : [],
+        ),
         ...shown.emptied,
         ...(picture.out?.cells ?? []),
-        ...(ghost.hint.action?.make.kind === 'place'
-          ? [ghost.hint.action.make.position]
-          : []),
         ...shown.amiss,
         ...picture.lit,
       ]
@@ -975,6 +979,7 @@ const Play = ({
         ...(picture.out?.cells ?? []),
         ...shown.amiss,
       ].map(pointAt.cell)}
+      lit={picture.lit.map(pointAt.cell)}
       reading={picture.clues.map(pointAt.clue)}
       controls={
         <>
@@ -985,7 +990,16 @@ const Play = ({
               <Choice main label={ghost.hint.action.label} onClick={takeHint} />
             )
           )}
-          <Choice label="Got it" keys="Esc" onClick={closeHint} />
+          <Choice
+            // “Got it” leaves open whether the ghost has done the step
+            label={
+              ghost.isStep && (ghost.further || !ghost.hint.next)
+                ? 'I’ll do it myself'
+                : 'Got it'
+            }
+            keys="Esc"
+            onClick={closeHint}
+          />
         </>
       }
     >
