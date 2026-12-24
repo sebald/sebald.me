@@ -23,9 +23,13 @@ export const transitionOf = (tokens: readonly string[]): Transition | null => {
     transitions,
     eased: utilities.some(u => (MOTION_EASE as readonly string[]).includes(u)),
     ms: utilities.flatMap(u => {
-      const m = /^duration-(?:(\d+)|\[(\d+)ms\]|\[([\d.]+)s\])$/.exec(u);
-      if (!m) return [];
-      return [m[1] ? Number(m[1]) : m[2] ? Number(m[2]) : Number(m[3]) * 1000];
+      const plain = /^duration-(\d+)$/.exec(u);
+      if (plain) return [Number(plain[1])];
+      // One, or one per property: `duration-[100ms,200ms]`
+      const list = /^duration-\[([\d.]+m?s(?:,[\d.]+m?s)*)\]$/.exec(u);
+      return (list?.[1]!.split(',') ?? []).map(time =>
+        time.endsWith('ms') ? parseFloat(time) : parseFloat(time) * 1000,
+      );
     }),
   };
 };
