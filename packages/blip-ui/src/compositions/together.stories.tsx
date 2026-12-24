@@ -29,7 +29,12 @@ const Stage = ({ children }: { children: ReactNode }) => {
     >
       {children}
       <Controls show="always">
-        <IconButton slot="leave" icon="back" aria-label="Back" label="Back" />
+        <IconButton
+          slot="leave"
+          icon="back"
+          label="Main menu"
+          aria-label="Main menu (Esc)"
+        />
 
         <IconToggle
           icon="soundOff"
