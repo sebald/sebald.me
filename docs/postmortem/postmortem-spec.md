@@ -478,7 +478,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 - Statements carry no faces: the names are underlined, and a comma or full stop never leaves its name.
 - Where not all of them fit, the list moves only when it has to: to the first that names the selected person if none is in sight, to those of an open hint, and never away from the one with the keyboard’s focus.
 - The full list of statements is one tap away (a window over the board on a phone, a column beside it on a wide screen).
-- On a wide screen the faces, the statements and the actions stand well apart, and a thin line separates the actions from the keys under them. Where the window is too low for that, the spacing shrinks before a statement is left out.
+- On a wide screen the faces, the statements and the actions stand well apart, and the keys stand under the actions, a gap below them and ending where they end. A key that has no room is left out whole. Where the window is too low for that, the spacing shrinks before a statement is left out.
 
 ### Undo and reset
 

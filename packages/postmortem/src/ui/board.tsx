@@ -1627,7 +1627,7 @@ const Play = ({
               ]
       }
       className={cn(
-        'tall:text-right tall:whitespace-nowrap',
+        'text-right tall:whitespace-nowrap',
         // One line: an entry that does not fit is left out whole
         'not-tall:max-h-lh not-tall:overflow-hidden not-tall:*:inline-block not-tall:*:whitespace-pre',
       )}
@@ -1773,9 +1773,7 @@ const Play = ({
               inert={named !== null}
             >
               {actions}
-              <div className="border-t border-(--bui-frame-dim) pt-related">
-                {legend}
-              </div>
+              <div className="pt-related">{legend}</div>
             </div>
           </div>
         </div>
