@@ -260,7 +260,7 @@ export const chooseMore = async (page: Page, name: string) => {
   const focused = () =>
     page.evaluate(() => document.activeElement?.textContent ?? '');
   for (
-    let left = await moreMenu(page).locator('> *').count();
+    let left = await moreMenu(page).locator('[role^=menuitem]').count();
     left > 0;
     left--
   ) {
