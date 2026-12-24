@@ -159,7 +159,8 @@ export const FloatingGhost = ({
     const root = stage.current;
     const bubble = box.current;
     if (!root || !bubble) return;
-    const place = (moves: boolean) => {
+    /** Flies from `leaves`, or is there at once without it */
+    const place = (leaves: Floating | null) => {
       const from = root.getBoundingClientRect();
       const lowered = parseFloat(root.style.getPropertyValue(LOWERED)) || 0;
       const boxOf = (element: Element): Box => {
@@ -256,14 +257,10 @@ export const FloatingGhost = ({
         ...(atFace && { apart: CLOSE }),
         ...(points === pointAt.boxes && { only: 'down' as const }),
       });
-      const last = lastAt.current;
-      if (!samePlace(last, next)) {
-        // A window that changes its size takes the ghost along at once, but a
-        // bubble that grows on the way only leads it elsewhere
-        const flies = moves || performance.now() < lands.current;
+      if (!samePlace(lastAt.current, next)) {
         const flight =
-          flies && !reduced && last && next
-            ? flightTo(last.ghost, next.ghost, scale)
+          leaves && next && !reduced
+            ? flightTo(leaves.ghost, next.ghost, scale)
             : null;
         lands.current = performance.now() + (flight?.ms ?? 0);
         lastAt.current = next;
@@ -279,10 +276,21 @@ export const FloatingGhost = ({
       root.style.setProperty(LOWERED, `${Math.max(0, ...under)}px`);
     };
     const told = [says, points, needs, bright, read].join('\n');
-    place(lastTold.current !== null && lastTold.current !== told);
+    const leaves =
+      lastTold.current !== null && lastTold.current !== told
+        ? lastAt.current
+        : null;
+    place(leaves);
     lastTold.current = told;
-    // Its first call matters too: only then has the board settled its own layout
-    const watch = new ResizeObserver(() => place(false));
+    // Its first call belongs to the same move: only then has the board settled
+    // its own layout. Later a window that changes its size takes the ghost
+    // along at once, but on its way it is only led elsewhere
+    let settled = false;
+    const watch = new ResizeObserver(() => {
+      const flying = performance.now() < lands.current;
+      place(settled ? (flying ? lastAt.current : null) : leaves);
+      settled = true;
+    });
     watch.observe(root);
     watch.observe(bubble);
     return () => {
