@@ -85,7 +85,9 @@ export const IconButton = ({
         <>
           {cursor}
           <PixelIcon icon={icon} />
-          {label}
+          {label !== undefined && (
+            <span data-slot="icon-button-label">{label}</span>
+          )}
         </>
       ) : (
         // The cursor beside the icon: the box is wider than the icon

@@ -40,7 +40,7 @@ rules:
 when-not:
   - text: A rare action or a switch goes in the bar's menu, as a MenuItem or a MenuSwitch.
     use: menu
-  - text: The way back, Pause, the sound or fullscreen is an IconButton in Controls.
+  - text: Pause, the sound or fullscreen is an IconButton in Controls; a phone's way back a ControlsButton there.
     use: controls
   - text: A window's or a dialog's choice (Continue, Retry) is a Button.
     use: button
