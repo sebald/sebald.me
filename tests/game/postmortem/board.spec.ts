@@ -725,6 +725,51 @@ test.describe('the board', () => {
     }
   });
 
+  test('on a very large screen its cells stop growing, and it stays in the middle with its column', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'the wide stage');
+    await page.setViewportSize({ width: 3840, height: 2160 });
+    const board = screen(page, 'Board');
+    const boxOf = async (part: string) =>
+      (await board.locator(part).boundingBox())!;
+    for (const save of [
+      saveWith(started),
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    ]) {
+      await onBoard(page, save);
+      await expect(async () => {
+        const cell = (await board.getByRole('gridcell').first().boundingBox())!;
+        expect(cell.width).toBeCloseTo(192, 0);
+        const [title, plan, faces, keys] = await Promise.all(
+          ['h2', '[data-plan]', '[data-point=faces]', '[data-slot=legend]'].map(
+            boxOf,
+          ),
+        );
+        const left = plan!.x;
+        const right = 3840 - (faces!.x + faces!.width);
+        expect(Math.abs(left - right)).toBeLessThan(4);
+        const stage = (await board.boundingBox())!;
+        const over = title!.y - stage.y;
+        const end = Math.max(plan!.y + plan!.height, keys!.y + keys!.height);
+        expect(Math.abs(over - (stage.y + stage.height - end))).toBeLessThan(
+          24,
+        );
+        expect(faces!.x - (plan!.x + plan!.width)).toBeLessThan(60);
+        // It has something to say on Day One only, and stays with them
+        for (const ghost of await board
+          .locator('[data-slot=ghost], [data-ghost]')
+          .all()) {
+          const { x, y, width, height } = (await ghost.boundingBox())!;
+          expect(x).toBeGreaterThan(plan!.x - 60);
+          expect(x + width).toBeLessThan(faces!.x + faces!.width + 60);
+          expect(y).toBeGreaterThan(title!.y - 60);
+          expect(y + height).toBeLessThan(end + 60);
+        }
+      }).toPass({ timeout: 10_000 });
+    }
+  });
+
   test('the keys under its bar end where the bar ends, on one line', async ({
     page,
   }, { project }) => {
