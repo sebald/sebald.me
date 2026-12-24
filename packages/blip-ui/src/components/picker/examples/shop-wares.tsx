@@ -64,7 +64,7 @@ export function ShopWares() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Village
+                Back to village
               </PickerItem>
             </PickerGroup>
           </Picker>

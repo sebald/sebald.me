@@ -30,7 +30,7 @@ const menu = (page: Page) => page.locator('[data-slot=picker]').first();
 const left = (page: Page) =>
   page.evaluate(() => Number(document.documentElement.dataset.left ?? 0));
 
-const toRow = async (page: Page, name: 'Search' | 'Village') => {
+const toRow = async (page: Page, name: 'Search' | 'Back to village') => {
   for (let i = 0; i < 3 && (await current(page)) !== name; i++)
     await page.keyboard.press('ArrowUp');
   expect(await current(page)).toBe(name);
@@ -75,7 +75,12 @@ test.describe('the filtered-list pattern', () => {
       await page.keyboard.press('ArrowDown');
       seen.push(await current(page));
     }
-    expect(seen).toEqual([...ALL.slice(1), 'Village', 'Search', 'Tonic']);
+    expect(seen).toEqual([
+      ...ALL.slice(1),
+      'Back to village',
+      'Search',
+      'Tonic',
+    ]);
     await page.keyboard.press('ArrowUp');
     expect(await current(page)).toBe('Search');
   });
@@ -91,7 +96,7 @@ test.describe('the filtered-list pattern', () => {
     expect(await current(page)).toBe('Search');
     await expect(position(page)).toHaveText('– of 10');
     await page.keyboard.press('ArrowUp');
-    expect(await current(page)).toBe('Village');
+    expect(await current(page)).toBe('Back to village');
     await expect(position(page)).toHaveText('– of 10');
     await page.keyboard.press('ArrowUp');
     expect(await current(page)).toBe('Lamp oil');
@@ -356,7 +361,7 @@ test.describe('the filtered-list pattern', () => {
       await page.keyboard.press('Tab');
       seen.push(await current(page));
     }
-    expect(seen).toEqual(['Search', ...ALL, 'Village']);
+    expect(seen).toEqual(['Search', ...ALL, 'Back to village']);
     await page.keyboard.press('Enter');
     expect(await left(page)).toBe(1);
     await page.keyboard.press('Escape');

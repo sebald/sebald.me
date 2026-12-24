@@ -12,7 +12,7 @@ rules:
     fix: |
       <Controls>
         {/* label is what the bar shows; aria-label is what a screen reader says, with the key */}
-        <IconButton slot="leave" icon="back" label="Village" aria-label="Village (Esc)" onClick={back} />
+        <IconButton slot="leave" icon="back" label="Back to village" aria-label="Back to village (Esc)" onClick={back} />
       </Controls>
   - id: C-CONTROLS-3
     text: Bind each action a Controls button has to a key with useKeys.

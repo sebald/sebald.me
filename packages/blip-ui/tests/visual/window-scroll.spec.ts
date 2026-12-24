@@ -94,11 +94,13 @@ for (const shot of SHOTS) {
       await list.evaluate(ul => {
         ul.scrollTop = ul.scrollHeight;
       });
-      const back = page.getByRole('button', { name: 'Village' });
+      const back = page.getByRole('button', { name: 'Back to village' });
       await expect(back).toBeInViewport();
       if (shot.layout === 'tall') await back.tap();
       else await back.click();
-      await expect(page.locator('[aria-current=true]')).toHaveText('Village');
+      await expect(page.locator('[aria-current=true]')).toHaveText(
+        'Back to village',
+      );
     });
   });
 }

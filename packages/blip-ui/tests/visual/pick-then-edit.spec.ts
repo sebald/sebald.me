@@ -62,9 +62,9 @@ test.describe('the pick-then-edit pattern', () => {
       await page.keyboard.press('ArrowDown');
       seen.push(await current(page));
     }
-    expect(seen).toEqual(['Mira', 'Empty', 'Camp', 'Rowan']);
+    expect(seen).toEqual(['Mira', 'Empty', 'Back to camp', 'Rowan']);
     await page.keyboard.press('ArrowUp');
-    expect(await current(page)).toBe('Camp');
+    expect(await current(page)).toBe('Back to camp');
   });
 
   test('in the menu Left and Right do nothing; Tab visits each row in order', async ({
@@ -79,7 +79,7 @@ test.describe('the pick-then-edit pattern', () => {
       await page.keyboard.press('Tab');
       seen.push(await current(page));
     }
-    expect(seen).toEqual(['Rowan', 'Mira', 'Empty', 'Camp']);
+    expect(seen).toEqual(['Rowan', 'Mira', 'Empty', 'Back to camp']);
   });
 
   test('Enter on a hero stacks its window: titled by it, its name filled in, the menu held under it', async ({

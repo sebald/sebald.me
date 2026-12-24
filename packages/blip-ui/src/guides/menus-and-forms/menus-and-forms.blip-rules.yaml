@@ -23,17 +23,24 @@ rules:
     markers: [review]
     source: docs/open-questions.md (Q18)
   - id: C-MENUS-AND-FORMS-4
-    text: Name what leaves a screen for the place it leads to, as that screen's own title says it ("Incidents", "Main menu"), and lead there every time, by the button and by Escape. In a window over a screen say Close, or Cancel where leaving drops what was entered. Never just "Back", nor "Back to ...".
+    text: 'Name what leaves a screen "Back to" and the place it leads to, as that screen''s own title says it ("Back to incidents", "Back to main menu"), and lead there every time, by the button and by Escape. In a window over a screen say Close, or Cancel where leaving drops what was entered; a question names its safe choice ("Keep the board"). Never just "Back".'
     web: contradicts
     severity: warning
     check: names-the-place
     source: https://www.nngroup.com/articles/cancel-vs-close/
     fix: |
-      <PickerItem id="back" variant="back" onSelect={toMenu}>Main menu</PickerItem>
+      <PickerItem id="back" variant="back" onSelect={toMenu}>Back to main menu</PickerItem>
       // In a window over the screen:
       <PickerItem id="close" variant="back" onSelect={close}>Close</PickerItem>
       // In one whose form has a Save:
       <Button variant="secondary" onClick={close}>Cancel</Button>
+  - id: C-MENUS-AND-FORMS-5
+    text: Draw a way back in a window as any other item or as the form's secondary Button; never the accent variant, no icon or arrow, no line of its own above it.
+    web: contradicts
+    severity: warning
+    check: way-back-plain
+    fix: |
+      <PickerItem id="back" variant="back" onSelect={toMenu}>Back to main menu</PickerItem>
   - id: P-MENUS-AND-FORMS-1
     text: Give a list beside a form its own window, or its own step before the form (pick, then edit); never a Picker and fields in one window.
     web: neutral

@@ -32,8 +32,8 @@ const Stage = ({ children }: { children: ReactNode }) => {
         <IconButton
           slot="leave"
           icon="back"
-          label="Main menu"
-          aria-label="Main menu (Esc)"
+          label="Back to main menu"
+          aria-label="Back to main menu (Esc)"
         />
 
         <IconToggle

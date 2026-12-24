@@ -49,7 +49,7 @@ export function SettingsMenu() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Main menu
+                Back to main menu
               </PickerItem>
             </PickerGroup>
           </Picker>

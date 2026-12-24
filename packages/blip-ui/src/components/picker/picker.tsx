@@ -604,7 +604,7 @@ export interface PickerItemProps {
   /**
    * What kind of item: `accent`, the loud one, in the primary colour and
    * blinking (the closer on offer; drawn as any other while `disabled`);
-   * `back`, it leaves (a place's name, Close, Cancel), and
+   * `back`, it leaves (`Back to` a place, Close, Cancel), and
    * sounds like stepping back, not like confirming
    * @default 'default'
    */

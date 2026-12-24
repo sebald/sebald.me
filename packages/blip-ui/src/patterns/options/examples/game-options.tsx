@@ -159,7 +159,7 @@ export function GameOptions({ onLeave = noop }: GameOptionsProps) {
                 ))}
               </FormPages>
               <Actions>
-                <Button onClick={onLeave}>Main menu</Button>
+                <Button onClick={onLeave}>Back to main menu</Button>
                 <Button variant="secondary" onClick={reset}>
                   Defaults
                 </Button>

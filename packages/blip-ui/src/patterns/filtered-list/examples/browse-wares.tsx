@@ -186,7 +186,7 @@ export function BrowseWares({
               })}
               <PickerGroup pinned="bottom">
                 <PickerItem id="back" variant="back" onSelect={onLeave}>
-                  Village
+                  Back to village
                 </PickerItem>
               </PickerGroup>
               {asking && (

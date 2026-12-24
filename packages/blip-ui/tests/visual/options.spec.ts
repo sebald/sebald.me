@@ -41,10 +41,16 @@ test.describe('the options pattern', () => {
       await page.keyboard.press('ArrowDown');
       seen.push(await focused(page));
     }
-    expect(seen).toEqual(['Effects', 'Away', 'Main menu', 'Music', 'Effects']);
+    expect(seen).toEqual([
+      'Effects',
+      'Away',
+      'Back to main menu',
+      'Music',
+      'Effects',
+    ]);
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowUp');
-    expect(await focused(page)).toBe('Main menu');
+    expect(await focused(page)).toBe('Back to main menu');
   });
 
   test('a volume steps and stops at its ends; a choice goes round', async ({
@@ -102,7 +108,7 @@ test.describe('the options pattern', () => {
 
   test('Back and Esc leave', async ({ page }) => {
     await page.keyboard.press('ArrowUp');
-    expect(await focused(page)).toBe('Main menu');
+    expect(await focused(page)).toBe('Back to main menu');
     await page.keyboard.press('Enter');
     expect(await left(page)).toBe(1);
     await page.keyboard.press('Escape');
@@ -112,7 +118,7 @@ test.describe('the options pattern', () => {
   test('Back and Defaults stay in one place on every tab', async ({ page }) => {
     const at = async () => {
       const box = await page
-        .getByRole('button', { name: 'Main menu' })
+        .getByRole('button', { name: 'Back to main menu' })
         .boundingBox();
       return [Math.round(box!.x), Math.round(box!.y)];
     };
@@ -228,7 +234,7 @@ test.describe('the options as a menu and settings', () => {
     await expect.poll(() => focused(page)).toBe('Game');
     await page.getByRole('button', { name: 'Display' }).click();
     await expect.poll(() => focused(page)).toBe('Text');
-    await page.getByRole('button', { name: 'Options' }).click();
+    await page.getByRole('button', { name: 'Back to options' }).click();
     await expect(page.locator('[data-slot=picker]')).toHaveCount(1);
     expect(await left(page)).toBe(0);
   });

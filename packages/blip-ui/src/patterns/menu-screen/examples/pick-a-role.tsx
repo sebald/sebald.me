@@ -45,7 +45,7 @@ export function PickARole() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={back}>
-                Main menu
+                Back to main menu
               </PickerItem>
             </PickerGroup>
           </Picker>

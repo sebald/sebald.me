@@ -63,7 +63,7 @@ export function FormWindow() {
             <Actions>
               <Button type="submit">Start</Button>
               <Button variant="secondary" onClick={back}>
-                Main menu
+                Back to main menu
               </Button>
             </Actions>
           </Form>

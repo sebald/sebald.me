@@ -49,6 +49,7 @@ import transitionDuration from './transition-duration.ts';
 import transitionProperties from './transition-properties.ts';
 import unknownProp from './unknown-prop.ts';
 import valueOutsideValues from './value-outside-values.ts';
+import wayBackPlain from './way-back-plain.ts';
 import wholeStagePixels from './whole-stage-pixels.ts';
 import windowLegend from './window-legend.ts';
 import windowMenuOrForm from './window-menu-or-form.ts';
@@ -107,6 +108,7 @@ export const CHECKS: readonly Check[] = [
   valueOutsideValues,
   wholeStagePixels,
   windowLegend,
+  wayBackPlain,
   windowMenuOrForm,
   windowNested,
 ];

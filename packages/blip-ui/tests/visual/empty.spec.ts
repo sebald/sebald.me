@@ -42,7 +42,7 @@ test('the shop says why, and Back stays the cursor', async ({ page }) => {
     page.getByText('Nothing to sell. Your pack is empty.'),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Village', exact: true }),
+    page.getByRole('button', { name: 'Back to village', exact: true }),
   ).toHaveAttribute('aria-current', 'true');
 });
 

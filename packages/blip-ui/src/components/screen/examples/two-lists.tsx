@@ -39,7 +39,7 @@ export function TwoLists() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Village
+                Back to village
               </PickerItem>
             </PickerGroup>
           </Picker>
@@ -64,7 +64,7 @@ export function TwoLists() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="quests-back" variant="back" onSelect={noop}>
-                Village
+                Back to village
               </PickerItem>
             </PickerGroup>
           </Picker>
