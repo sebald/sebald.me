@@ -73,8 +73,9 @@ export interface Rating {
 }
 
 /**
- * The ghost's next hint. It adds X marks when asked (`stepAction`), but
- * never places anyone, moves them back or clears an X: that is the player's
+ * The ghost's next hint. When asked it makes its step (`stepAction`): adds
+ * X marks, or places someone on the only cell left for them. It never moves
+ * anyone back or clears an X: that is the player's
  */
 export type Hint =
   /** The board breaks this statement; said before any new deduction */

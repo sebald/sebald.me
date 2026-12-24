@@ -363,6 +363,10 @@ export const castMember = (page: Page, name: string) =>
     .getByRole('group', { name: 'Cast' })
     .getByRole('button', { name: new RegExp(`^${escape(shown(name))},`) });
 
+/** The X beside the cast row */
+export const crossTool = (page: Page) =>
+  screen(page, 'Board').getByRole('button', { name: /^Cross out, for a cell/ });
+
 interface HandedOn {
   shared?: string;
   copied?: string;

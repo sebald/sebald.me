@@ -56,8 +56,8 @@ export interface ShownHint extends Picture {
   next: Picture | null;
   /** Where the people of a broken statement stand: which of them is wrong, nobody can tell */
   amiss: readonly Position[];
-  /** The X marks to add. Null where the ghost only points: it never places anyone or undoes the player's moves */
-  action: { label: string; make: Action } | null;
+  /** The step itself, for the player to ask for. Null where the ghost only points: it never undoes the player's moves */
+  action: Action | null;
 }
 
 const has = (cells: readonly Position[], cell: Position) =>
@@ -634,10 +634,7 @@ export const showHint = (
         ...(facts ? onto(board, facts) : shown),
         next: facts && !saysItAll(step) ? shown : null,
         amiss: [],
-        action:
-          step.deduction.kind === 'place'
-            ? null
-            : { label: 'Add the X', make: stepAction(step) },
+        action: stepAction(step),
       };
     }
     default: {

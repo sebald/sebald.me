@@ -99,14 +99,9 @@ describe('showHint, on every step of every incident', () => {
     }
   });
 
-  it('adds an X when asked, and leaves placing to the player', () => {
+  it('can make its step when asked', () => {
     for (const { step, view } of all)
-      assert.deepEqual(
-        view.action,
-        step.deduction.kind === 'place'
-          ? null
-          : { label: 'Add the X', make: stepAction(step) },
-      );
+      assert.deepEqual(view.action, stepAction(step));
   });
 
   it('points at a cell for someone only when it is the last one, and says who is missing', () => {

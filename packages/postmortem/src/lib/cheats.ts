@@ -4,7 +4,7 @@ import { samePosition } from './rules';
 
 /**
  * Typed on the board where cheats are on, it shows the solution. None of
- * its letters is a board shortcut (X N U R S H F L M, the digits), so
+ * its letters is a board shortcut (X N U R S H A F L M, the digits), so
  * typing it does nothing on the way
  */
 export const CHEAT_CODE = 'peek';
