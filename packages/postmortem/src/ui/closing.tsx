@@ -76,7 +76,7 @@ const View = ({ onClose }: { onClose: () => void }) => {
               }
         }
       >
-        <Heading className="text-[2em] leading-none text-(--bui-text-bright) tall:text-[1.5em]">
+        <Heading className="text-[3em] leading-none text-(--bui-text-bright) tall:text-[1.5em]">
           {TITLE}
         </Heading>
         <SpeechBubble
