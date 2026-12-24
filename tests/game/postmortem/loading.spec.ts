@@ -12,6 +12,23 @@ const named = async (page: Page) =>
 const isNamed = (scripts: Set<string>, url: string) =>
   scripts.has(new URL(url).pathname.split('/').at(-1)!);
 
+/** The splash, while the screens behind the title never come */
+const arriveWithoutScreens = async (page: Page) => {
+  const scripts = await named(page);
+  let asked = () => {};
+  const listening = new Promise<void>(resolve => (asked = resolve));
+  await page.route(CODE, route => {
+    if (isNamed(scripts, route.request().url())) return route.continue();
+    asked();
+  });
+  // Not `arrive`: a script held back before the page's load event keeps
+  // that from ever coming
+  await page.goto(PATH, { waitUntil: 'commit' });
+  await expect(callToPlay(page)).toBeVisible();
+  // The title asks for them in the effects that also make it hear a press
+  await listening;
+};
+
 test.describe('the game while it loads', () => {
   test('shows the wall over the whole window before its code is there', async ({
     page,
@@ -67,15 +84,11 @@ test.describe('the game while it loads', () => {
 
     test('waits for the screens, and nobody waits for it', async ({ page }) => {
       test.skip(!BUILT, 'the dev server names its scripts another way');
-      const scripts = await named(page);
       const lit: string[] = [];
       page.on('request', request => {
         if (LIT.test(request.url())) lit.push(request.url());
       });
-      await page.route(CODE, route =>
-        isNamed(scripts, route.request().url()) ? route.continue() : undefined,
-      );
-      await arrive(page);
+      await arriveWithoutScreens(page);
       await callToPlay(page).click();
       await expect(
         screen(page, 'Title').getByRole('button', { name: 'Start' }),
@@ -88,13 +101,7 @@ test.describe('the game while it loads', () => {
 
       test('without it the call still goes for good', async ({ page }) => {
         test.skip(!BUILT, 'the dev server names its scripts another way');
-        const scripts = await named(page);
-        await page.route(CODE, route =>
-          isNamed(scripts, route.request().url())
-            ? route.continue()
-            : undefined,
-        );
-        await arrive(page);
+        await arriveWithoutScreens(page);
         const back = page.evaluate(
           () =>
             new Promise<boolean>(resolve => {
