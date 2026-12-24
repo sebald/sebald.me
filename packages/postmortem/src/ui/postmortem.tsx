@@ -362,7 +362,8 @@ const Shelf = ({
             assisted={screen.assisted}
             next={screen.assisted ? null : (next ?? null)}
             onNext={() => next && brief(next.id, 'incidents')}
-            onIncidents={screen.completes ? toClosing : toIncidents}
+            onClosing={screen.completes ? toClosing : undefined}
+            onIncidents={toIncidents}
           />
         </Untracked>
       );

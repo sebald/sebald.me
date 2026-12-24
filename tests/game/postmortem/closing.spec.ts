@@ -75,13 +75,16 @@ const closeIt = (page: Page) =>
   press(page, fridge(page).getByRole('button', { name: 'Close the fridge' }));
 
 test.describe('the closing screen', () => {
-  test('comes after the result of the incident that completes the list, and leads to the list', async ({
+  test('is the first line on the result of the incident that completes the list, and leads to the list', async ({
     page,
   }) => {
     const events = await recordEvents(page);
     await openWith(page, saveWith(skipOnboarding, ...others, fullBoard));
     await toResult(page);
-    await leaveResult(page);
+    await expect(
+      screen(page, 'Result').getByRole('button', { name: /^Next:/ }),
+    ).toHaveCount(0);
+    await choose(page, 'Check the fridge');
     await expect(
       fridge(page).getByRole('heading', { name: 'All quiet' }),
     ).toBeVisible();
@@ -100,12 +103,26 @@ test.describe('the closing screen', () => {
     await expect(screen(page, 'Incidents')).toBeVisible();
   });
 
-  test('does not come by itself again', async ({ page }) => {
+  test('never comes by itself: Incidents leads to the list', async ({
+    page,
+  }) => {
+    await openWith(page, saveWith(skipOnboarding, ...others, fullBoard));
+    await toResult(page);
+    await leaveResult(page);
+    await expect(screen(page, 'Incidents')).toBeVisible();
+  });
+
+  test('is no line on the result of an incident resolved again', async ({
+    page,
+  }) => {
     await openWith(
       page,
       saveWith(skipOnboarding, ...others, resolved(LAST), fullBoard),
     );
     await toResult(page);
+    await expect(
+      page.getByRole('button', { name: 'Check the fridge' }),
+    ).toHaveCount(0);
     await leaveResult(page);
     await expect(screen(page, 'Incidents')).toBeVisible();
   });
@@ -138,12 +155,8 @@ test.describe('the closing screen', () => {
     await openWith(page, saveWith(skipOnboarding, ...others, fullBoard));
     await toResult(page);
     const line = screen(page, 'Result').getByRole('button', {
-      name: 'Incidents',
+      name: 'Check the fridge',
     });
-    for (let i = 0; i < 6; i++) {
-      if ((await line.getAttribute('aria-current')) === 'true') break;
-      await page.keyboard.press('ArrowDown');
-    }
     await expect(line).toHaveAttribute('aria-current', 'true');
     await page.keyboard.press('Enter');
     await expect(fridge(page).getByRole('button')).toBeFocused();
