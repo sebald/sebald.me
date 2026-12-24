@@ -681,6 +681,38 @@ test.describe('the board', () => {
     for (const seen of heights.values()) expect(new Set(seen).size).toBe(1);
   });
 
+  test('the keys under its bar end where the bar ends, on one line', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'the wide stage');
+    await onBoard(page, saveWith(started));
+    const board = screen(page, 'Board');
+    const bar = board.getByRole('group', { name: 'Actions' });
+    const keys = board.locator('[data-slot=legend]');
+    for (const [width, height] of [
+      [770, 560],
+      [1280, 800],
+      [1920, 1080],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(async () => {
+        const end = (await bar.boundingBox())!;
+        const { shown, lines } = await keys.evaluate(legend => {
+          const box = legend.getBoundingClientRect();
+          const rects = [...legend.children]
+            .map(key => key.getBoundingClientRect())
+            .filter(({ bottom }) => bottom <= box.bottom + 1);
+          return {
+            shown: Math.max(...rects.map(({ right }) => right)),
+            lines: new Set(rects.map(({ top }) => Math.round(top))).size,
+          };
+        });
+        expect(Math.abs(shown - (end.x + end.width))).toBeLessThan(2);
+        expect(lines).toBe(1);
+      }).toPass();
+    }
+  });
+
   test('a statement points at its people, whichever word is under the pointer and by the keyboard', async ({
     page,
   }, { project }) => {
