@@ -26,7 +26,7 @@ export interface IconButtonProps extends Omit<
   'aria-label' | 'slot'
 > {
   /**
-   * What it is, for `Controls` to place it: `leave` (the way back, Pause) goes to
+   * What it is, for `Controls` to place it: `leave` (Pause) goes to
    * the start, `system` (the sound, fullscreen) to the end
    * @default 'system'
    */
@@ -85,9 +85,7 @@ export const IconButton = ({
         <>
           {cursor}
           <PixelIcon icon={icon} />
-          {label !== undefined && (
-            <span data-slot="icon-button-label">{label}</span>
-          )}
+          {label && <span data-slot="icon-button-label">{label}</span>}
         </>
       ) : (
         // The cursor beside the icon: the box is wider than the icon

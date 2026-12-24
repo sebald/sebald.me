@@ -1,3 +1,4 @@
+import { useKeys } from '../../../hooks/use-keys';
 import { usePixels } from '../../../providers/pixels';
 import { IconToggle } from '../../icon-button/icon-button';
 import { Actions, Title } from '../../parts/parts';
@@ -15,10 +16,11 @@ export interface WayBackProps {
 
 /**
  * A screen's one way back: on a phone in the bar, in words alone, on a wide
- * stage the last item of its window. Put it on a `Stage`
+ * stage the last item of its window, and Esc on both. Put it on a `Stage`
  */
 export function WayBack({ onBack = noop }: WayBackProps) {
   const { tall } = usePixels();
+  useKeys({ Escape: onBack });
   return (
     <>
       <Screen>

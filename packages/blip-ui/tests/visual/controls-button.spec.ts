@@ -48,6 +48,8 @@ test('on a wide stage the way back is the window’s, for touch too', async ({
   await expect(page.locator('[data-slot=controls]')).toBeVisible();
   await expect(inBar(page)).toHaveCount(0);
   await expect(inWindow(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(await left(page)).toBe(1);
 });
 
 test('on a phone it is the bar’s: a tap and Enter press it, words alone', async ({
@@ -62,6 +64,8 @@ test('on a phone it is the bar’s: a tap and Enter press it, words alone', asyn
   await inBar(page).focus();
   await page.keyboard.press('Enter');
   expect(await left(page)).toBe(2);
+  await page.keyboard.press('Escape');
+  expect(await left(page)).toBe(3);
 });
 
 for (const [width, word] of [
