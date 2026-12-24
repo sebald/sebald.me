@@ -64,8 +64,12 @@ const FACE_TOP_SHORT = 'tall:pt-0';
 const PICKED =
   'after:pointer-events-none after:absolute after:-inset-(--line) after:hidden after:border-(length:--line) after:border-(--bui-primary) group-aria-pressed:after:block';
 
-/** The stage's letters are 0.6 of their size wide; a little more, or a bold one touches the edge */
-const LETTER = 0.605;
+/**
+ * The stage's letters are 0.6 of their size wide. A little more, or a bold
+ * one touches the edge; and Chrome on Linux rounds each to a whole pixel, so
+ * seven of 6.5 on a 360 wide phone came out as 49, wider than their card
+ */
+const LETTER = 0.615;
 
 /** The room a line of a card has, in CSS */
 const lineRoom = (tall: boolean) => `(var(--card) - ${tall ? 2 : 4}px)`;
@@ -185,9 +189,6 @@ export const CastRow = ({
       className={cn(
         'flex items-stretch self-stretch [--apart:max(7px,calc(var(--px)*3))] tall:-mx-[calc(var(--px)*6)]',
         SIZES,
-        // Chrome on Linux else rounds each letter up to a whole pixel, and a
-        // long name in bold sticks out of its card
-        '[text-rendering:geometricPrecision]',
       )}
     >
       <div
