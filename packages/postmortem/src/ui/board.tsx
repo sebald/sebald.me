@@ -90,7 +90,7 @@ import { type ShownHint, showHint, shownHintKey } from '../lib/shown-hint';
 import { useAim } from './aim';
 import { answerOf } from './answers';
 import { useBareCell } from './bare-cell';
-import { lineStart, shortName, tagsOf } from './cast';
+import { cardName, lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { useHiddenClock } from './clock';
@@ -579,7 +579,12 @@ const Play = ({
       return;
     }
     const found = hintOn({ incident, board });
-    const view = showHint(incident, board, found);
+    const shows = showHint(incident, board, found);
+    // Day One is where the player learns to place
+    const view =
+      beats !== undefined && shows.action?.kind === 'place'
+        ? { ...shows, action: null }
+        : shows;
     const key = shownHintKey(board, view);
     const first = costs(key) ? lineOn('countedHint') : null;
     setLine(first);
@@ -604,18 +609,56 @@ const Play = ({
     const action = ghost?.hint.action;
     if (!action) return;
     leaveGhost();
-    make(action.make);
-    setFresh(notesOf(action.make));
     reply.current = '';
-    announce(`${action.label}: done`);
+    if (action.kind === 'place') return placeForThem(action);
+    make(action);
+    setFresh(notesOf(action));
+    announce(`${labelOf(action)}: done`);
   };
+  /** As the player's own press there would, but whoever they have picked stays picked */
+  const placeForThem = ({ member, position }: Action & { kind: 'place' }) => {
+    const result = pressCell({
+      incident,
+      board,
+      selected: member,
+      crossing: false,
+      notes: false,
+      position,
+    });
+    if (result.kind !== 'act') return setGhost(null);
+    const next = record(history, result.action);
+    commit(next, result.action);
+    // Not one of the player's two in a row, which Undo's line is about
+    lastPlaced.current = null;
+    const picks =
+      selected === null || next.present.placements.has(selected)
+        ? result.select
+        : selected;
+    if (picks !== selected) {
+      setSelected(picks);
+      setTwice(false);
+    }
+    say(
+      [
+        `${cellLabel(incident, next.present, position)}.`,
+        picks && picks !== selected && `${lineStart(nameOf(picks))} is next.`,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
+  };
+  const labelOf = (action: Action) =>
+    action.kind === 'place'
+      ? `Place ${cardName(memberOf(action.member), tall)}`
+      : 'Add the X';
 
   const make = (action: Action) => {
     commit(record(history, action), action);
   };
 
-  const nameOf = (id: CastId) =>
-    incident.cast.find(member => member.id === id)!.name;
+  const memberOf = (id: CastId) =>
+    incident.cast.find(member => member.id === id)!;
+  const nameOf = (id: CastId) => memberOf(id).name;
   /** The number that picks them, while it is one digit */
   const keyOf = (id: CastId) =>
     incident.cast.findIndex(member => member.id === id) + 1;
@@ -1216,7 +1259,11 @@ const Play = ({
             <Choice main label="What then?" keys="H" onClick={goFurther} />
           ) : (
             ghost.hint.action && (
-              <Choice main label={ghost.hint.action.label} onClick={takeHint} />
+              <Choice
+                main
+                label={labelOf(ghost.hint.action)}
+                onClick={takeHint}
+              />
             )
           )}
           <Choice
