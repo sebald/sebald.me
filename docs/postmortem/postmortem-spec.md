@@ -479,7 +479,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 - Statements carry no faces: the names are underlined, and a comma or full stop never leaves its name.
 - Where not all of them fit, the list moves only when it has to: to the first that names the selected person if none is in sight, to those of an open hint, and never away from the one with the keyboard’s focus.
 - The full list of statements is one tap away (a window over the board on a phone, a column beside it on a wide screen).
-- On a wide screen the faces, the statements and the actions stand well apart, and a thin line separates the actions from the keys under them. Where the window is too low for that, the spacing shrinks before a statement is left out.
+- On a wide screen the faces, the statements and the actions stand well apart, and the keys stand under the actions, a gap below them and ending where they end. A key that has no room is left out whole. Where the window is too low for that, the spacing shrinks before a statement is left out.
 
 ### Undo and reset
 
@@ -551,7 +551,7 @@ There is no button and no window: the game notices a full board by itself, and o
 - **One press on a person is the answer,** without a confirmation: on their cell, on their portrait, or by their number. A press on the target or on an empty cell does nothing.
 - **The ghost flies to whoever was named and points at them,** 750 ms, the same for a right and a wrong answer; only then does the answer come, in sound, words and picture. A press skips the flight. The guess counts as it is made, so an Undo on the way comes too late.
 - **Wrong:** the ghost says no beside them, they duck and their light goes out for good, then it flies back to wait. “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again does nothing, and the question stays open for the others.
-- **Right:** only the culprit’s room lights up, “Finn! Alone with the company inbox the whole time.”, and the late wave plays (see “Animation”); after its 4.5 seconds, or a press, the reveal scene. The clock stops with the answer.
+- **Right:** only the culprit’s room lights up, “Finn! Alone with the company inbox the whole time.”, and the late wave plays (see “Animation”); after its 4.5 seconds, or a press, the reveal scene. The clock stops with the answer, and the win is saved and reported with it: whoever closes the page while the ending plays has solved the incident. Opened again, the game goes on with the next one; the scene and the card are not shown again. Until the answer, while the ghost still flies, a closed page opens at the question again.
 - Day One ends the same way, with the same question.
 - A screen reader hears the doubt, the question and every answer in the live region, and while the ghost asks, each person’s cell and portrait say that a press names them.
 
