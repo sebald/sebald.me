@@ -295,6 +295,31 @@ test.describe('the ending', () => {
     expect(run?.board.crossed).toEqual([]);
   });
 
+  test('on small phones the question leaves the names on show, each line on its card', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'phones have the least room');
+    for (const size of [
+      { width: 360, height: 640 },
+      { width: 375, height: 553 },
+    ]) {
+      await page.setViewportSize(size);
+      await onBoard(page, saveWith(placedAt(SOLVED)));
+      await asked(page);
+      const cards = board(page).getByRole('group', { name: 'Cast' });
+      await expect(cards.getByText('Laptop', { exact: true })).toBeVisible();
+      const spare = await cards.evaluate(row => {
+        const card = row.lastElementChild!;
+        const text = document.createRange();
+        text.selectNodeContents(card.querySelector('[data-line]')!);
+        const line = text.getBoundingClientRect();
+        const { left, right } = card.getBoundingClientRect();
+        return Math.min(line.left - left, right - line.right);
+      });
+      expect(spare, `${size.width} wide`).toBeGreaterThan(0);
+    }
+  });
+
   test('a wrong guess says why, counts once and leaves the question open', async ({
     page,
   }) => {

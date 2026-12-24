@@ -4,7 +4,7 @@ import { Portrait, PortraitFallback } from '@sebald/blip-ui';
 
 import { type Sprite, artFor } from '../assets/art';
 import { PORTRAIT, TARGET_OBJECT } from '../assets/manifest';
-import { isPerson } from '../lib/cast';
+import { type CharacterId, isPerson } from '../lib/cast';
 import type { CastMember } from '../lib/incident';
 import { FILL_CROP, PORTRAIT_SIZES, SpriteImage } from './sprite';
 import { cn } from './styles.utils';
@@ -122,9 +122,19 @@ const bare = (name: string) => name.replace(/^the /i, '');
 /** A name where room is short, as statements name them without "the": "Laptop" */
 export const shortName = (name: string) => lineStart(bare(name));
 
-/** A name on one line where even that is too long: "Yoghurt", not whose it is */
-export const shortestName = (name: string) =>
-  shortName(name.replace(/^.*[’']s /, ''));
+/** Where the last word alone says nothing, or something else */
+const CARD_NAMES: Partial<Record<CharacterId, string>> = {
+  'label-maker': 'Label',
+  'main-branch': 'Main',
+};
+
+/** One word for a card of the cast row: "Yoghurt", not whose it is */
+export const cardName = ({ character, name }: CastMember, tall: boolean) => {
+  if (tall && character === 'production') return 'Prod';
+  return (
+    CARD_NAMES[character] ?? lineStart(name.slice(name.lastIndexOf(' ') + 1))
+  );
+};
 
 /**
  * Each member's tag on the board and in the notes: the first letter of

@@ -17,6 +17,7 @@ import {
   castMember,
   cell,
   choose,
+  crossTool,
   expect,
   moreMenu,
   open,
@@ -239,7 +240,7 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, castMember(page, 'Kim'));
     await says(page, 'Not sure? Tap Kim again.');
     // Nobody to tap again
-    await press(page, castMember(page, 'X'));
+    await press(page, crossTool(page));
     await quiet(page);
     await press(page, castMember(page, 'Kim'));
     await says(page, 'Not sure? Tap Kim again.');
@@ -291,6 +292,44 @@ test.describe('what the ghost says after Day One', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  test('that the numbers are keys, after four faces picked with the mouse', async ({
+    page,
+  }) => {
+    const names = byId('INC-001').cast.map(({ name }) => name);
+    const pick = (at: number) => press(page, castMember(page, names[at]!));
+    await onBoard(page, 'INC-001', 'number-keys');
+    for (const at of [1, 2, 3]) await pick(at);
+    await quiet(page);
+    await pick(4);
+    if (await touching(page)) {
+      await quiet(page);
+      return;
+    }
+    await says(page, `5 picks ${names[4]}.`);
+    // Still about the same one, and gone once a number is pressed
+    await pick(1);
+    await says(page, `5 picks ${names[4]}.`);
+    await page.keyboard.press('3');
+    await expect(castMember(page, names[2]!)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await quiet(page);
+    expect((await storedSave(page)).said).toContain('number-keys');
+  });
+
+  test('nothing about the number keys to a player who uses them', async ({
+    page,
+  }) => {
+    test.skip(await touching(page), 'no keys there');
+    const names = byId('INC-001').cast.map(({ name }) => name);
+    await onBoard(page, 'INC-001', 'number-keys');
+    await page.keyboard.press('2');
+    for (const at of [2, 3, 4, 1, 2])
+      await press(page, castMember(page, names[at]!));
+    await quiet(page);
   });
 
   test('never on Day One, which has its own words', async ({ page }) => {

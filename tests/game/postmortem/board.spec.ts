@@ -19,6 +19,7 @@ import {
   castMember,
   cell,
   choose,
+  crossTool,
   chooseMore,
   dayOne,
   expect,
@@ -841,7 +842,7 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placed));
-    const x = castMember(page, 'X');
+    const x = crossTool(page);
     const jo = castMember(page, 'Jo');
     await press(page, jo);
     await press(page, x);
@@ -909,7 +910,10 @@ test.describe('the board', () => {
     };
 
     for (const picked of ['Uwe', 'X']) {
-      await press(page, castMember(page, picked));
+      await press(
+        page,
+        picked === 'X' ? crossTool(page) : castMember(page, picked),
+      );
       await atRest(page);
       // The cursor goes along with the mouse: its tape is there before and after
       await aim();
@@ -944,7 +948,7 @@ test.describe('the board', () => {
         .toBe(true);
     };
 
-    await press(page, castMember(page, 'X'));
+    await press(page, crossTool(page));
     await press(page, target);
     await expect(target).toHaveAccessibleName(/, X(, |$)/);
     await expect(target).toBeFocused();
@@ -971,7 +975,7 @@ test.describe('the board', () => {
   });
 
   for (const width of [360, 375, 390])
-    test(`no name in the cast row comes closer than a letter to its neighbour, in any incident, ${width} wide`, async ({
+    test(`every name stays on its own card in the cast row, picked or not, and large enough to read, in any incident, ${width} wide`, async ({
       browser,
     }, { project }) => {
       test.skip(project.name !== 'phone', 'phones have the least room');
@@ -989,31 +993,46 @@ test.describe('the board', () => {
             startIncident(save, id),
           ),
         );
-        const { gaps, letter, inside } = await screen(page, 'Board')
-          .getByRole('group', { name: 'Cast' })
-          .evaluate(row => {
-            const names = [...row.querySelectorAll('button')].map(button => {
-              const range = document.createRange();
-              range.selectNodeContents(button.lastElementChild!);
-              const rects = [...range.getClientRects()];
-              return {
-                left: Math.min(...rects.map(({ left }) => left)),
-                right: Math.max(...rects.map(({ right }) => right)),
-                letter:
-                  parseFloat(
-                    getComputedStyle(button.lastElementChild!).fontSize,
-                  ) * 0.6,
-              };
-            });
+        const row = screen(page, 'Board').getByRole('group', { name: 'Cast' });
+        const target = row.getByRole('button', { name: /, the target/ });
+        // Bold, as the longest names are there. On Day One its turn comes later
+        if (id !== 'INC-000') {
+          await press(page, target);
+          await expect(target).toHaveAttribute('aria-pressed', 'true');
+        }
+        const cards = await row.evaluate(row =>
+          [...row.children].map(card => {
+            const box = card.getBoundingClientRect();
+            const texts = document.createTreeWalker(card, 4);
+            const range = document.createRange();
+            let spare = Infinity;
+            while (texts.nextNode()) {
+              range.selectNodeContents(texts.currentNode);
+              for (const { left, right, width } of range.getClientRects())
+                if (width > 0)
+                  spare = Math.min(spare, left - box.left, box.right - right);
+            }
+            const name = card.querySelector('[data-name]')!;
             return {
-              gaps: names.slice(1).map(({ left }, i) => left - names[i]!.right),
-              // The stage's font is 0.6 of its size wide
-              letter: names[0]!.letter,
-              inside: names[0]!.left >= 0 && names.at(-1)!.right <= innerWidth,
+              name: name.textContent,
+              spare,
+              size: parseFloat(getComputedStyle(name).fontSize),
+              left: box.left,
+              right: box.right,
             };
-          });
-        expect(Math.min(...gaps), `${id} at ${width}`).toBeGreaterThan(letter);
-        expect(inside, `${id} at ${width}`).toBe(true);
+          }),
+        );
+        for (const [i, { name, spare, size, left }] of cards.entries()) {
+          const card = `${name}, ${id} at ${width}`;
+          expect(spare, card).toBeGreaterThanOrEqual(0);
+          expect(size, card).toBeGreaterThan(10.5);
+          expect(left, card).toBeGreaterThan(cards[i - 1]?.right ?? 0);
+        }
+        const x = (await crossTool(page).boundingBox())!;
+        const apart = x.x - cards.at(-1)!.right;
+        expect(apart).toBeGreaterThan(cards[1]!.left - cards[0]!.right);
+        expect(x.width).toBeGreaterThanOrEqual(44);
+        expect(x.x + x.width).toBeLessThanOrEqual(width);
       }
       await page.close();
     });
@@ -1065,7 +1084,7 @@ test.describe('the board', () => {
           row === spot[0] && column !== spot[1] && furniture === null,
       )!.position;
     await expect(cell(page, of, beside)).toHaveAccessibleName(/, row taken$/);
-    await press(page, castMember(page, 'X'));
+    await press(page, crossTool(page));
     await press(page, cell(page, of, beside));
     await heard(/^X: /);
     await expect(cell(page, of, beside)).toHaveAccessibleName(
