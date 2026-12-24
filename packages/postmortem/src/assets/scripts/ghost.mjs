@@ -71,43 +71,51 @@ const drawn = rows => {
   return image;
 };
 
-const HAND = drawn([
-  '..OOOOOOO....',
-  '.OLLLLLLLOOO.',
-  '.OOOOOOFFFFFO',
-  '.....OSFFFFFO',
-  '.....OLFFFFBO',
-  '.....OSSFFFBO',
-  '......OBBBBO.',
-  '.......OOOO..',
-]);
-
-const distance = (points, x, y) =>
-  Math.min(
-    ...points.slice(1).map(([toX, toY], index) => {
-      const [fromX, fromY] = points[index];
-      const [dx, dy] = [toX - fromX, toY - fromY];
-      const along = ((x - fromX) * dx + (y - fromY) * dy) / (dx * dx + dy * dy);
-      const at = Math.max(0, Math.min(1, along));
-      return Math.hypot(x - fromX - at * dx, y - fromY - at * dy);
-    }),
+/** How far (x, y) lies outside a limb that goes from one round end to the other */
+const outside = ([fromX, fromY, from], [toX, toY, to], x, y) => {
+  const [dx, dy] = [toX - fromX, toY - fromY];
+  const along = ((x - fromX) * dx + (y - fromY) * dy) / (dx * dx + dy * dy);
+  const at = Math.max(0, Math.min(1, along));
+  return (
+    Math.hypot(x - fromX - at * dx, y - fromY - at * dy) -
+    (from + (to - from) * at)
   );
+};
 
-const SLEEVE = 3;
+const same = (a, b) => a.every((value, i) => value === b[i]);
 
-const sleeve = (image, points) =>
-  each(image, (x, y) => {
-    const away = distance(points, x, y);
-    if (away > SLEEVE + 1) return;
-    const lit = distance(points, x - 1.5, y - 1.5) > SLEEVE;
-    const shaded = distance(points, x + 1.6, y + 1.6) > SLEEVE;
-    set(
-      image,
-      x,
-      y,
-      away > SLEEVE ? OUTLINE : lit ? LIGHT : shaded ? BLUE : BODY,
-    );
+const isLanyard = ([red, green, , alpha]) =>
+  alpha > 128 && red > 190 && green < 120;
+
+/**
+ * An arm, its hand and its finger as one shape with one outline, in the
+ * body's light, grown out of the body: no line where they meet. `limbs` are
+ * pairs of round ends, [x, y, radius]; `folds` the pixels between finger and fist
+ */
+const reaching = (body, limbs, folds) => {
+  const inside = (x, y) =>
+    limbs.some(([from, to]) => outside(from, to, x, y) <= 0);
+  const out = paste(blank(WIDTH, HEIGHT), body, 0, 0);
+  each(out, (x, y) => {
+    const under = get(body, x, y);
+    if (isLanyard(under)) return;
+    if (inside(x, y)) {
+      const lit = !inside(x - 1, y - 1) || !inside(x, y - 2);
+      const shaded = !inside(x + 1, y + 1) || !inside(x, y + 2);
+      const within = under[3] > 128 && !same(under, OUTLINE);
+      if (!within) set(out, x, y, lit ? LIGHT : shaded ? BLUE : BODY);
+      return;
+    }
+    const beside =
+      inside(x - 1, y) ||
+      inside(x + 1, y) ||
+      inside(x, y - 1) ||
+      inside(x, y + 1);
+    if (beside && under[3] <= 128) set(out, x, y, OUTLINE);
   });
+  for (const [x, y] of folds) set(out, x, y, SHADE);
+  return out;
+};
 
 const [hover, hoverNext, point] = await Promise.all(
   ['hover-1', 'hover-2', 'point'].map(source),
@@ -143,19 +151,33 @@ const looking = dy => {
       for (let x = left; x < left + 5; x++) set(out, x, y, BODY);
     paste(out, eye, left, 11 + dy);
   }
-  return out;
+  return framed(out, FACE);
 };
 
-const pointing = (dy, arm, hand, [handX, handY]) => {
-  const image = blank(WIDTH, HEIGHT);
-  const left = WIDTH / 2 - FACE;
-  sleeve(
-    image,
-    arm.map(([x, y]) => [x + left, y + TOP]),
-  );
-  // The arm's outline would run across the body where the two meet
-  paste(image, looking(dy), left, TOP, (x, y) => x > 15 || y < 22 || y >= 33);
-  return paste(image, hand, left + handX, TOP + handY);
+const flipX = x => WIDTH - 1 - x;
+
+/**
+ * Looking right: the hovering body with the other face, turned over. The
+ * whole figure turned over would be lit from the wrong side
+ */
+const lookingRight = () => {
+  const out = framed(hover, 23);
+  const face = mirrored(framed(point, FACE));
+  for (let y = 18; y < 36; y++)
+    for (let x = 24; x < 43; x++) set(out, x - 1, y, get(face, x, y));
+  // Their highlights stay on the side of the light
+  for (const left of [26, 37])
+    paste(out, mirrored(crop(out, left, 23, 5, 6)), left, 23);
+  // Its side where the other arm hung, down to the tail
+  for (let y = 33; y < 58; y++) {
+    const side = 46 - Math.max(0, Math.round((y - 46) * 0.4));
+    for (let x = side - 2; x < WIDTH; x++) {
+      if (isLanyard(get(out, x, y))) continue;
+      const colour = x > side ? [0, 0, 0, 0] : x === side ? OUTLINE : BLUE;
+      set(out, x, y, colour);
+    }
+  }
+  return out;
 };
 
 const BROW = drawn(['..OO', 'OO..']);
@@ -178,15 +200,29 @@ const refusing = ({ brows, lids, cheeks, mouth }) => {
   return paste(out, MOUTH, mouth, 32);
 };
 
-const left = pointing(
-  0,
+/** The arm to the left; to the right it is turned over */
+const SIDEWAYS = [
   [
-    [20, 29],
-    [9, 28],
+    [
+      [21, 40.5, 3.4],
+      [15, 39.5, 2.4],
+    ],
+    [
+      [11.5, 40.8, 3.7],
+      [10.5, 40.8, 3.7],
+    ],
+    [
+      [10, 38.5, 1],
+      [2, 38.5, 1],
+    ],
   ],
-  HAND,
-  [-4, 24],
-);
+  [
+    [8, 40],
+    [9, 40],
+    [10, 40],
+    [11, 41],
+  ],
+];
 
 const poses = {
   'hover-1': framed(hover, 23),
@@ -237,27 +273,60 @@ const poses = {
     ],
     mouth: 35,
   }),
-  left,
-  right: mirrored(left),
-  up: pointing(
-    -1,
-    [
-      [20, 30],
-      [10, 28],
-      [9, 18],
-    ],
-    turned(HAND, true),
-    [5, 3],
+  left: reaching(looking(0), ...SIDEWAYS),
+  right: reaching(
+    lookingRight(),
+    ...SIDEWAYS.map(part =>
+      part.map(piece =>
+        Array.isArray(piece[0])
+          ? piece.map(([x, ...rest]) => [flipX(x), ...rest])
+          : [flipX(piece[0]), piece[1]],
+      ),
+    ),
   ),
-  down: pointing(
-    1,
+  up: reaching(
+    looking(-1),
     [
-      [20, 29],
-      [10, 31],
-      [8, 38],
+      [
+        [21, 42, 3.6],
+        [13.5, 30, 2.3],
+      ],
+      [
+        [12.5, 27, 3.3],
+        [12.5, 26, 3.3],
+      ],
+      [
+        [13.5, 24, 1],
+        [13.5, 17, 1],
+      ],
     ],
-    turned(HAND, false),
-    [4, 38],
+    [
+      [12, 25],
+      [12, 26],
+      [12, 27],
+    ],
+  ),
+  down: reaching(
+    looking(1),
+    [
+      [
+        [21, 41, 3.6],
+        [13, 50.5, 2.3],
+      ],
+      [
+        [11, 53, 3.3],
+        [11, 54, 3.3],
+      ],
+      [
+        [9.5, 55, 1],
+        [9.5, 63, 1],
+      ],
+    ],
+    [
+      [11, 55],
+      [11, 54],
+      [11, 53],
+    ],
   ),
 };
 
