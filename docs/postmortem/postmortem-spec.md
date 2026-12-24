@@ -746,7 +746,8 @@ Sound moves into Blip UI, so components and their sounds come together for every
 Postmortem’s own sounds:
 
 - **Effects:** place, pick up, refuse, note, hint, a full board that does not fit (two soft low notes), one that does (three rising ones), wrong guess, solved.
-- **Music:** a calm office loop on the board, a short sting for the reveal.
+- **Music:** a calm office loop on the board. It stops when someone is named, right or wrong, so its silence says nothing; after a wrong name it comes back.
+- **The ending:** a tick for each step of the ghost’s flight, each louder than the last, then a low hit when it was them. The lights go out and on with a click, the culprit speaks in their own voice (everyone has one but Leni, who cannot talk), the flash has a shutter, the photo lands with a rustle, and the solved tune ends it. A press that skips a part ends its sounds too.
 - Sound and music each have their own switch in Options; sound stays off until the player turns it on, and the setting lives under its own key outside the save, as in Pushback.
 
 ## Content

@@ -6,6 +6,7 @@ import {
   Typewriter,
   useKeydown,
   usePixels,
+  useSound,
 } from '@sebald/blip-ui';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
@@ -30,9 +31,11 @@ import {
   shadeAt,
 } from './reveal-parts';
 import { figureHeight, RevealRoom } from './reveal-room';
+import { SOUNDS } from './sounds';
 import { artPx, artUnit, px, useDevicePixelRatio } from './sprite';
 import { FULL_ROWS } from './stage';
 import { cn } from './styles.utils';
+import { voiceOf } from './voices';
 
 /** Two letters a step */
 const LETTERS_A_SECOND = 16;
@@ -110,6 +113,18 @@ export const RevealScene = ({
     return () => clearTimeout(timer);
   }, [part, pace]);
 
+  const sound = useSound();
+  const heard = useEffectEvent((what: 'lightsOn' | 'shutter') => {
+    sound.effect(SOUNDS[what]);
+  });
+  const isLit = part !== 'dark';
+  useEffect(() => {
+    if (isLit) heard('lightsOn');
+  }, [isLit]);
+  useEffect(() => {
+    if (part === 'flash') heard('shutter');
+  }, [part]);
+
   // In a window lower than the stage, what is said and who says it, not the empty wall
   const seen = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -129,6 +144,7 @@ export const RevealScene = ({
     <Typewriter
       rate={LETTERS_A_SECOND}
       sound={talks}
+      voice={voiceOf(culprit.character)}
       skipped={told}
       onDone={() => setPart(now => (now === 'talk' ? 'rest' : now))}
     >
