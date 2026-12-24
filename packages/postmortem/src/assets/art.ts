@@ -13,6 +13,8 @@ import pixelMarks from './atlas/pixel-marks.webp';
 import pixelObjects from './atlas/pixel-objects.webp';
 import pixelPortraits from './atlas/pixel-portraits.webp';
 import pixelWalls from './atlas/pixel-walls.webp';
+import closingTall from './closing/tall.webp';
+import closingWide from './closing/wide.webp';
 import agileCoach from './endings/agile-coach.webp';
 import boss from './endings/boss.webp';
 import ines from './endings/designer-ines.webp';
@@ -145,6 +147,10 @@ export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
   scenes,
   reveals,
   { ghost: sheet(ghost, Object.values(GHOST_CELLS).flat().length) },
+  {
+    'closing/wide': picture(closingWide),
+    'closing/tall': picture(closingTall),
+  },
   OPENING_ART,
 );
 

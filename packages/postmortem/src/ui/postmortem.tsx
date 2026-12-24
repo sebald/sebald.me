@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type ComponentType,
   useCallback,
   useEffect,
   useMemo,
@@ -23,6 +24,7 @@ import {
   hasMadeMaybe,
   hasProgress,
   inProgress,
+  isComplete,
   keepBoard,
   keepSaid,
   nextUp,
@@ -61,7 +63,10 @@ type Screen =
       run: Run;
       best: boolean;
       assisted: boolean;
-    };
+      /** It was the last one not yet resolved */
+      completes: boolean;
+    }
+  | { name: 'closing' };
 
 interface ShelfProps {
   incidents: readonly Incident[];
@@ -124,6 +129,18 @@ const Shelf = ({
   const toTitle = useCallback(() => setScreen({ name: 'title' }), []);
   const toIncidents = useCallback(() => setScreen({ name: 'incidents' }), []);
 
+  const [Closing, setClosing] = useState<ComponentType<{
+    onClose: () => void;
+  }> | null>(null);
+  /** Most players never see it, so it is not among the `screens` */
+  const loadClosing = () =>
+    import('./closing').then(module => setClosing(() => module.Closing));
+  const toClosing = () => {
+    setScreen({ name: 'closing' });
+    // Nobody waits for it: without it the list it leads to
+    loadClosing().catch(toIncidents);
+  };
+
   const brief = (id: IncidentId, from: 'title' | 'incidents') =>
     setScreen({ name: 'briefing', id, from });
 
@@ -185,6 +202,9 @@ const Shelf = ({
           save={save}
           drafts={drafts}
           onOpen={id => brief(id, 'incidents')}
+          onClosing={
+            !drafts && isComplete(save, incidents) ? toClosing : undefined
+          }
           onBack={onLeave ?? toTitle}
         />
       );
@@ -262,9 +282,17 @@ const Shelf = ({
               if (!resolution) return;
               if (assisted) {
                 const { run } = resolution;
-                setScreen({ name: 'result', id, run, best: false, assisted });
+                setScreen({
+                  name: 'result',
+                  id,
+                  run,
+                  best: false,
+                  assisted,
+                  completes: false,
+                });
                 return;
               }
+              const before = saveRef.current;
               update(() =>
                 id === DAY_ONE
                   ? advanceBeats(resolution.save, DAY_ONE_BEATS.length)
@@ -281,7 +309,19 @@ const Shelf = ({
                 misses: run.misses,
               });
               if (id === DAY_ONE) track({ type: 'onboarding:finish' });
-              setScreen({ name: 'result', id, run, best, assisted });
+              const completes =
+                !drafts &&
+                !isComplete(before, incidents) &&
+                isComplete(saveRef.current, incidents);
+              if (completes) loadClosing().catch(() => {});
+              setScreen({
+                name: 'result',
+                id,
+                run,
+                best,
+                assisted,
+                completes,
+              });
             }}
             onPlayed={ms => update(saved => playFor(saved, id, ms))}
             onRestart={() => {
@@ -313,11 +353,13 @@ const Shelf = ({
             assisted={screen.assisted}
             next={screen.assisted ? null : (next ?? null)}
             onNext={() => next && brief(next.id, 'incidents')}
-            onIncidents={toIncidents}
+            onIncidents={screen.completes ? toClosing : toIncidents}
           />
         </Untracked>
       );
     }
+    case 'closing':
+      return Closing ? <Closing onClose={toIncidents} /> : <LoadingScreens />;
   }
 };
 

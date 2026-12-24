@@ -5,6 +5,8 @@ import type { CastId, Incident } from '../lib/incident';
 export type LineMoment =
   | 'opened'
   | 'picked'
+  /** Picked by a mouse, on their face */
+  | 'clicked'
   | 'placed'
   | 'countedHint'
   | 'undoneNext';
@@ -29,12 +31,14 @@ export interface Listener {
   /** Ids of the lines said before */
   said: readonly string[];
   hasMadeMaybe: boolean;
+  /** Faces a mouse picked in this incident; 0 once a number key was pressed */
+  clicks: number;
 }
 
 const isDue = (
   { when }: GhostLine,
   moment: LineMoment,
-  { incident, picked, hasMadeMaybe }: Listener,
+  { incident, picked, hasMadeMaybe, clicks }: Listener,
 ): boolean => {
   switch (when.kind) {
     case 'openedIncident':
@@ -47,7 +51,7 @@ const isDue = (
       );
     case 'pickedBeside':
       return (
-        (moment === 'opened' || moment === 'picked') &&
+        (moment === 'opened' || moment === 'picked' || moment === 'clicked') &&
         besideClue(incident, picked) !== null
       );
     case 'placedSomeone':
@@ -56,6 +60,8 @@ const isDue = (
       return moment === 'countedHint';
     case 'undoneNext':
       return moment === 'undoneNext';
+    case 'clickedFaces':
+      return moment === 'clicked' && clicks >= when.times;
     default: {
       const unhandled: never = when;
       return unhandled;

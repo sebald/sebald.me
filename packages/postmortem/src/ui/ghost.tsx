@@ -44,7 +44,7 @@ interface ChoiceProps {
 export const Choice = ({ label, keys, main = false, onClick }: ChoiceProps) => {
   const { tall } = usePixels();
   const touch = useInputKind() === 'touch';
-  return (
+  const button = (
     <Button
       variant={main ? 'primary' : 'secondary'}
       // The statements under it need the room on a low window
@@ -57,15 +57,26 @@ export const Choice = ({ label, keys, main = false, onClick }: ChoiceProps) => {
       {keys && <span className="touch:hidden">{`\u00a0(${keys})`}</span>}
     </Button>
   );
+  if (!main || !tall) return button;
+  return (
+    <>
+      {button}
+      <span aria-hidden className="max-w-6 flex-[1_0_0px]" />
+    </>
+  );
 };
 
 /**
  * The answers under the ghost's words, the first starting where the words
  * do. The kit sets a row of buttons in by the cursor's room, which a
- * bubble with answers has at its own edge instead (`useAnswersEdge`)
+ * bubble with answers has at its own edge instead (`useAnswersEdge`). On a
+ * phone their gap is the kit's 36 CSS pixels where there is room, and less
+ * (the space after a main `Choice`) before a long name takes a second row
  */
 export const Answers = ({ children }: { children: ReactNode }) => (
-  <Actions className="has-[>[data-slot=button]]:pl-0">{children}</Actions>
+  <Actions className="has-[>[data-slot=button]]:pl-0 tall:gap-x-1.5 tall:[&>button+button]:ml-7.5">
+    {children}
+  </Actions>
 );
 
 /** The left edge of a bubble with `Answers`: room for the cursor, which a finger never shows */

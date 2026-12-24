@@ -17,6 +17,7 @@ import {
   keepBoard,
   keepSaid,
   listed,
+  isComplete,
   nextUp,
   playFor,
   resolveIncident,
@@ -88,6 +89,25 @@ describe('the incident list', () => {
     assert.equal(nextUp(past, LIST)?.id, 'INC-004');
     const all = resolved(past, 'INC-004', 'INC-010');
     assert.equal(nextUp(all, LIST), null);
+  });
+
+  it('is complete with every incident resolved, Day One resolved or skipped', () => {
+    const others = ['INC-001', 'INC-002', 'INC-004', 'INC-010'] as const;
+    const skipped = skipOnboarding(emptySave());
+    assert.equal(isComplete(emptySave(), LIST), false);
+    assert.equal(isComplete(skipped, []), false);
+    assert.equal(
+      isComplete(resolved(skipped, ...others.slice(0, -1)), LIST),
+      false,
+    );
+    const all = resolved(skipped, ...others);
+    assert.equal(isComplete(all, LIST), true);
+    assert.equal(
+      isComplete(resolved(emptySave(), 'INC-000', ...others), LIST),
+      true,
+    );
+    const again = startIncident(all, 'INC-002');
+    assert.equal(isComplete(again, LIST), true, 'also while one is replayed');
   });
 
   it('opens every incident of an unlocked set, and starts it', () => {

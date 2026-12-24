@@ -64,6 +64,10 @@ export const nextUp = <T extends Listed>(
       !(id === DAY_ONE && save.onboarding.skipped),
   ) ?? null;
 
+/** Every incident resolved; Day One may have been skipped instead */
+export const isComplete = (save: Save, incidents: readonly Listed[]) =>
+  incidents.length > 0 && nextUp(save, incidents) === null;
+
 export interface ContinueTarget {
   id: IncidentId;
   /** Its board in progress, rather than a fresh start from the briefing */

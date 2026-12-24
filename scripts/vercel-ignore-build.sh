@@ -4,8 +4,8 @@
 # site renders: Blip UI's stories, docs, tests and baselines, the harness's
 # docs, the evals, CI and scripts never reach a page. `main` always builds,
 # and so does a push whose base can't be found (better a build too many).
-# A branch's first push is compared with where it split off. `blip-harness`
-# and branches named `no-build/...` never deploy (vercel.json
+# A branch's first push is compared with where it split off. `blip-harness`,
+# `postmortem` and branches named `no-build/...` never deploy (vercel.json
 # `git.deploymentEnabled`), so this never runs for them.
 set -u
 
