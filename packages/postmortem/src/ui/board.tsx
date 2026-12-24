@@ -86,7 +86,12 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
-import { type ShownHint, showHint, shownHintKey } from '../lib/shown-hint';
+import {
+  type Picture,
+  type ShownHint,
+  showHint,
+  shownHintKey,
+} from '../lib/shown-hint';
 import { useAim } from './aim';
 import { answerOf } from './answers';
 import { useBareCell } from './bare-cell';
@@ -125,6 +130,14 @@ import { useTrack } from './tracking';
 import { useAir } from './use-air';
 import { useRefused } from './use-refused';
 import { WavingPlan } from './waving-plan';
+
+interface OpenHint {
+  hint: ShownHint;
+  /** A step to make, not a mistake on the board */
+  isStep: boolean;
+  /** A “what if” on its second picture */
+  further: boolean;
+}
 
 interface BoardScreenProps {
   incident: Incident;
@@ -303,13 +316,7 @@ const Play = ({
   const [twice, setTwice] = useState(false);
   const [active, setActive] = useState<GridPosition>([1, 1]);
   const [overlay, setOverlay] = useState<Overlay>(null);
-  const [ghost, setGhost] = useState<{
-    hint: ShownHint;
-    /** A step to make, not a mistake on the board */
-    isStep: boolean;
-    /** A “what if” on its second picture */
-    further: boolean;
-  } | null>(null);
+  const [ghost, setGhost] = useState<OpenHint | null>(null);
   /** Faces picked with the mouse in this incident, or null once a number key was pressed */
   const faceClicks = useRef<number | null>(0);
   const lineOn = (moment: LineMoment, picked = selected, clicks = 0) =>
@@ -590,11 +597,12 @@ const Play = ({
     setLine(first);
     if (first) return;
     onHint(key);
-    setGhost({ hint: view, isStep: found.kind === 'step', further: false });
+    const shown = { hint: view, isStep: found.kind === 'step', further: false };
+    setGhost(shown);
     setWalked(false);
     setLooking(null);
     sound.effect(SOUNDS.hint);
-    announce(pictureText(incident, view, view));
+    tellHint(shown, view);
   };
   const closeHint = () => {
     leaveGhost();
@@ -602,11 +610,35 @@ const Play = ({
   };
   const goFurther = () => {
     if (!ghost?.hint.next) return;
-    setGhost({ ...ghost, further: true });
-    announce(pictureText(incident, ghost.hint, ghost.hint.next));
+    const shown = { ...ghost, further: true };
+    setGhost(shown);
+    tellHint(shown, ghost.hint.next);
+  };
+  /** What the open hint can be answered with; its step comes with the last picture */
+  const answersTo = ({ hint, isStep, further }: OpenHint) => {
+    const goesOn = hint.next !== null && !further;
+    return {
+      goesOn,
+      action: goesOn ? null : hint.action,
+      // “Got it” leaves open whether the ghost has done the step
+      close: isStep && !goesOn ? 'I’ll do it myself' : 'Got it',
+    };
+  };
+  const tellHint = (shown: OpenHint, picture: Picture) => {
+    const { goesOn, action, close } = answersTo(shown);
+    announce(
+      [
+        pictureText(incident, shown.hint, picture),
+        !touch && goesOn && 'H: What then?',
+        !touch && action && `A: ${labelOf(action)}.`,
+        !touch && `Escape: ${close}.`,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
   };
   const takeHint = () => {
-    const action = ghost?.hint.action;
+    const action = ghost && answersTo(ghost).action;
     if (!action) return;
     leaveGhost();
     reply.current = '';
@@ -1003,6 +1035,7 @@ const Play = ({
         r: forward,
         s: () => statementCount > 0 && setOverlay('statements'),
         h: hint,
+        a: takeHint,
         g: () => {
           if (explains) goOn();
           else if (open) hushGhost();
@@ -1051,6 +1084,7 @@ const Play = ({
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
     setLooking(member ? { members: [member], from } : null);
 
+  const answers = ghost && answersTo(ghost);
   const picture = ghost && ((ghost.further && ghost.hint.next) || ghost.hint);
   const shown = useMemo(
     () =>
@@ -1226,7 +1260,7 @@ const Play = ({
       )}
     </FloatingGhost>
   );
-  const hintBubble = ghost && picture && shown && (
+  const hintBubble = ghost && answers && picture && shown && (
     <FloatingGhost
       size={size}
       stage={stageRef}
@@ -1255,27 +1289,19 @@ const Play = ({
       reading={picture.clues.map(pointAt.clue)}
       controls={
         <>
-          {ghost.hint.next && !ghost.further ? (
+          {answers.goesOn ? (
             <Choice main label="What then?" keys="H" onClick={goFurther} />
           ) : (
-            ghost.hint.action && (
+            answers.action && (
               <Choice
                 main
-                label={labelOf(ghost.hint.action)}
+                label={labelOf(answers.action)}
+                keys="A"
                 onClick={takeHint}
               />
             )
           )}
-          <Choice
-            // “Got it” leaves open whether the ghost has done the step
-            label={
-              ghost.isStep && (ghost.further || !ghost.hint.next)
-                ? 'I’ll do it myself'
-                : 'Got it'
-            }
-            keys="Esc"
-            onClick={closeHint}
-          />
+          <Choice label={answers.close} keys="Esc" onClick={closeHint} />
         </>
       }
     >

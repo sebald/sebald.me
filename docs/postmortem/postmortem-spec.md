@@ -495,6 +495,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 | Maybe on or off (SEV-2, SEV-1)         | Tap the picked portrait again         | Its number again, or N                      |
 | Undo, redo                             | Action bar                            | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
 | Hint                                   | Action bar                            | H                                           |
+| Take the hint’s step, while it is open | “Add the X” or “Place Uwe”            | A                                           |
 | Statements, tick one                   | Action bar, tap its box               | S, then T                                   |
 | Name the culprit, once everything fits | Tap them, or their portrait           | Enter on their cell, or 1 to 9              |
 | Sound on or off                        | Blip Controls                         | M (Blip’s mute key)                         |
@@ -519,7 +520,7 @@ A hint is one picture. The board goes dark but for the cells the step needs, and
 - where the X goes; when a cell is ruled out for one person only, their small face stands beside it
 - the statements the step uses, lit where they are in the list, which moves to the first of them if one is out of sight
 
-“I’ll do it myself” (Esc) closes a hint that shows a step: nobody should think the ghost has done it. A step that rules cells out for everyone also has “Add the X”; what it wrote blinks once, and one Undo takes it back. A step that finds someone’s only cell also has “Place Uwe”, with the name as on the cards: “Uwe is still missing. This is the only free cell beside the coffee machine.” It is a placement like the player’s own, whoever they have picked stays picked, and one Undo takes it back. Day One doesn’t have this button. H opens a hint and closes it, but never does the step.
+“I’ll do it myself” (Esc) closes a hint that shows a step: nobody should think the ghost has done it. A step that rules cells out for everyone also has “Add the X”; what it wrote blinks once, and one Undo takes it back. A step that finds someone’s only cell also has “Place Uwe”, with the name as on the cards: “Uwe is still missing. This is the only free cell beside the coffee machine.” It is a placement like the player’s own, whoever they have picked stays picked, and one Undo takes it back. Day One doesn’t have this button. H opens a hint and closes it, but never does the step; A does it, while its button is on show. A screen reader hears the answers with their keys after the hint’s text.
 
 A step that first needs **a fact about one person** comes in two pictures, never more. The first has the fact: “Walter was in the column just right of Nadia’s. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left, so Piet wasn’t.”, with a yellow line round what would end up empty and a thin, pale dashed one round everyone the picture only assumes, so nobody takes them for placed. “What then?” (H) goes on to the X or the only cell it leads to, “Got it” (Esc) closes it. Two facts at once share the first picture. Beside a “what if”, the other fact only lights its statement. Where the fact itself leaves one cell, there is no second picture.
 
