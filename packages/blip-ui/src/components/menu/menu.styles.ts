@@ -8,13 +8,25 @@ import { cva } from '../../utils/styles';
  */
 export const menu = {
   scrim: cva({
-    base: 'absolute inset-0 z-(--bui-layer-dialog) bg-(--bui-scrim)',
+    base: [
+      'absolute inset-0 z-(--bui-layer-dialog) bg-(--bui-scrim)',
+      'transition-opacity duration-200 ease-bui-out data-ending-style:duration-125 motion-reduce:transition-none',
+      'data-starting-style:opacity-0 data-ending-style:opacity-0',
+      // On its way out a press goes through it to the button, and opens it again
+      'data-closed:pointer-events-none',
+    ],
   }),
   positioner: cva({ base: 'z-(--bui-layer-dialog)' }),
   root: cva({
     base: [
       'overflow-y-auto border-(length:--bui-px) border-(--bui-surface-light) bg-(--bui-surface) p-window leading-[1.35] text-(--bui-text-bright) outline-none',
-      'transition-opacity duration-150 ease-bui-out data-starting-style:opacity-0 motion-reduce:transition-none',
+      // The fade is over before the move: what lies behind shows through its
+      // rows only for a moment
+      'transition-[opacity,translate] duration-[100ms,200ms] ease-bui-out data-ending-style:duration-[75ms,125ms] motion-reduce:transition-none',
+      // By a few pixels, not from beyond the edge: opened by a key, the
+      // browser would scroll the stage to the row that has the focus
+      'data-starting-style:translate-y-[calc(var(--bui-px)*4)] data-starting-style:opacity-0',
+      'data-ending-style:translate-y-[calc(var(--bui-px)*4)] data-ending-style:opacity-0',
     ],
     variants: {
       sheet: {
