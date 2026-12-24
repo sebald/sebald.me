@@ -26,6 +26,11 @@ const progressOf = (save: Save, id: IncidentId): IncidentProgress =>
 const isResolved = (save: Save, id: IncidentId) =>
   progressOf(save, id).best !== null;
 
+/** The ending plays in full for the first two incidents a player solves, not when one is played again */
+export const endsInFull = (save: Save, id: IncidentId) =>
+  !isResolved(save, id) &&
+  Object.values(save.incidents).filter(progress => progress?.best).length < 2;
+
 export const onboarded = (save: Save) =>
   save.onboarding.skipped || isResolved(save, DAY_ONE);
 

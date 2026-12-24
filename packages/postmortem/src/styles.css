@@ -183,14 +183,56 @@ html:has([data-opening]) {
     }
   }
 
-  /* The reveal scene, as its lights come on */
-  @keyframes lights-on {
-    from {
+  /* A bubble in the reveal scene, hidden until it has something to show */
+  @keyframes first-letter {
+    0% {
       opacity: 0;
+    }
+    /* Not at the end: with a delay Chrome stops just short of it, and stays there */
+    50%,
+    100% {
+      opacity: 1;
     }
   }
 
-  --animate-lights-on: lights-on 375ms steps(3) both;
+  /* The last picture of the board before the reveal: 45%, 12%, dark. Half a second, which the short ending cuts after its second step */
+  @keyframes lights-out {
+    0% {
+      opacity: 0.55;
+    }
+    25% {
+      opacity: 0.88;
+    }
+    50%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  --animate-lights-out: lights-out 500ms step-end forwards;
+  /* The typewriter's first letter comes after a sixteenth of a second */
+  /* The photo falls onto the card, in three pictures */
+  @keyframes photo-lands {
+    0% {
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+      translate: 0 calc(var(--art) * -12);
+    }
+    50% {
+      opacity: 1;
+      translate: 0 calc(var(--art) * -4);
+    }
+    75%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  --animate-photo-lands: photo-lands 500ms step-end both;
+  --animate-first-letter: first-letter 160ms step-end both;
   --animate-figure-duck: figure-duck 375ms steps(1);
   --animate-figure-duck-pose: figure-duck-pose 375ms steps(1);
   --animate-note-blink: note-blink 750ms steps(1);
