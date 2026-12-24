@@ -68,17 +68,17 @@ and a field's underline, and the error itself is a sentence in
 Take every colour from a `--bui-*` token (`tokens.css`). The roles, by what
 they paint:
 
-| Token                                                 | Paints                                                                                    |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `--bui-ground`, `--bui-ink`                           | The stage behind everything; the ink line round every sprite and window                   |
-| `--bui-surface`, `-light`, `-shade`                   | A window's fill, lit under its frame and shaded at the bottom                             |
-| `--bui-frame`, `--bui-frame-dim`, `--bui-frame-inner` | A window's line, the same where it stays quiet (a framed `ActionBar`), the ring inside it |
-| `--bui-text`, `--bui-text-bright`, `--bui-heading`    | Body text, a line to pick, headings                                                       |
-| `--bui-text-selected`                                 | The row under the cursor, brighter and not gold                                           |
-| `--bui-muted`, `--bui-dim`                            | Hints and legends (read); separators and rests (not read)                                 |
-| `--bui-primary`                                       | "Look here": the cursor, the focus, the next step                                         |
-| `--bui-secondary`, `--bui-neutral`, `--bui-info`      | The other side; the quieter keys and a `Notification`'s frame; time                       |
-| `--bui-danger`                                        | What can't be undone, a stamp, the last seconds, a refusal's rim                          |
+| Token                                                 | Paints                                                                                                           |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--bui-ground`, `--bui-ink`                           | The stage behind everything; the ink line round every sprite and window                                          |
+| `--bui-surface`, `-light`, `-shade`                   | A window's fill, lit under its frame and shaded at the bottom; the light one is also a framed `ActionBar`'s line |
+| `--bui-frame`, `--bui-frame-dim`, `--bui-frame-inner` | A window's line, a quieter one (a `KeyCap`, a `Portrait`), the ring inside it                                    |
+| `--bui-text`, `--bui-text-bright`, `--bui-heading`    | Body text, a line to pick, headings                                                                              |
+| `--bui-text-selected`                                 | The row under the cursor, brighter and not gold                                                                  |
+| `--bui-muted`, `--bui-dim`                            | Hints and legends (read); separators and rests (not read)                                                        |
+| `--bui-primary`                                       | "Look here": the cursor, the focus, the next step                                                                |
+| `--bui-secondary`, `--bui-neutral`, `--bui-info`      | The other side; the quieter keys and a `Notification`'s frame; time                                              |
+| `--bui-danger`                                        | What can't be undone, a stamp, the last seconds, a refusal's rim                                                 |
 
 Each coloured role has a `-light`, a `-shade` and a `-foreground` (the
 letters on it).
