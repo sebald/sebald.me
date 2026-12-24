@@ -1,6 +1,7 @@
 import type { CastId, Incident } from '../lib/incident';
 import { DUCK_DELAY_MS, STEP_MS } from './ghost-moves';
-import { WAVE_STEPS } from './late-wave';
+import { ANSWER_AT, WAVE_STEPS } from './late-wave';
+import { type RevealPace, LIGHTS_OUT_STEPS } from './reveal-parts';
 
 /** Everything fits: the ghost asks who it was, then the culprit is named */
 export type EndingPhase = 'asking' | 'named';
@@ -17,8 +18,19 @@ export const NOT_THEM = 'it was not them';
  */
 export const SETTLE_MS = 700;
 
-/** From the answer to the scene, unless a press skips it: the late wave, or one still of it to look at */
-export const NAMED_MS = { wave: WAVE_STEPS * STEP_MS, still: 14 * STEP_MS };
+/** From the answer to the lights going out, unless a press skips it: the late wave, or only its end */
+export const WAVE_MS: Record<RevealPace, number> = {
+  full: WAVE_STEPS * STEP_MS,
+  short: (WAVE_STEPS - ANSWER_AT) * STEP_MS,
+};
+
+export const LIGHTS_OUT_MS: Record<RevealPace, number> = {
+  full: LIGHTS_OUT_STEPS.full * STEP_MS,
+  short: LIGHTS_OUT_STEPS.short * STEP_MS,
+};
+
+/** With reduced motion one still of the wave to look at, then the card */
+export const STILL_MS = 14 * STEP_MS;
 
 /** A second tap right after the answer is the end of a double tap, not a skip */
 export const SKIP_AFTER_MS = 300;

@@ -7,7 +7,7 @@ import {
   useInputKind,
   usePixels,
 } from '@sebald/blip-ui';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { cn } from './styles.utils';
 
@@ -18,13 +18,16 @@ import { cn } from './styles.utils';
  */
 export const Tailless = ({
   className,
+  style,
   children,
 }: {
   className?: string;
+  style?: CSSProperties;
   children: ReactNode;
 }) => (
   <SpeechBubble
     offset={-20}
+    style={style}
     className={cn('w-full [clip-path:inset(0)]', className)}
   >
     {children}

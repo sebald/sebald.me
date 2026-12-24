@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent } from 'react';
 
 import { FloorPlan, type FloorPlanProps } from './floor-plan';
-import { cueAt, WAVE_STEPS } from './late-wave';
+import { ANSWER_AT, cueAt, WAVE_STEPS } from './late-wave';
 import { useStep } from './use-step';
 
 interface WavingPlanProps extends Omit<FloorPlanProps, 'wave'> {
   /** The late wave, once the culprit is named; `still` is the step to show where nothing moves */
-  wave: { idle: NonNullable<FloorPlanProps['wave']>['idle'] } | null;
+  wave: Pick<NonNullable<FloorPlanProps['wave']>, 'idle' | 'onlyAnswer'> | null;
   still: number | null;
   /** Each step that changes the board, as it comes */
   onStep: (step: number) => void;
@@ -24,8 +24,14 @@ export const WavingPlan = ({
   ...plan
 }: WavingPlanProps) => {
   const moves = still === null;
-  const played = useStep(wave !== null && moves, WAVE_STEPS, cueAt);
-  const step = still ?? played;
+  const played = useStep(
+    wave !== null && moves,
+    WAVE_STEPS,
+    cueAt,
+    wave?.onlyAnswer ? ANSWER_AT : 0,
+  );
+  const step =
+    still ?? (wave?.onlyAnswer ? Math.max(ANSWER_AT, played) : played);
   const tell = useEffectEvent(onStep);
   const waving = wave !== null;
   useEffect(() => {
