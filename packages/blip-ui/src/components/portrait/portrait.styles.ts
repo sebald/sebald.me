@@ -6,21 +6,19 @@ export const PORTRAIT_PLACE =
 
 /**
  * The frame, for every portrait and state: how thick its line is and its
- * colour at rest. Half a stage pixel, finer than the grid: beside
- * Postmortem's board a whole team stands in one row, where whole pixels left
- * no room between two faces. A border and an outline, not shadows: browsers
+ * colour at rest. A border and an outline, not shadows: browsers
  * round those down to whole device pixels, so no side is blurred or thicker
  * than another (measured at ratios 1 to 3 and scales 1 to 5)
  */
 const FRAME =
-  '[--portrait-line:max(1px,calc(var(--px)*0.5))] [--portrait-colour:var(--bui-frame-dim)]';
+  '[--portrait-line:var(--px)] [--portrait-colour:var(--bui-frame-dim)]';
 
 /**
- * Over the border and as far again outside the box, so nothing moves: a
- * whole stage pixel, one line of one colour, never as thin as the border
+ * Over the border and as far again outside the box, so nothing moves: one
+ * line of one colour, twice as thick as the border
  */
 const THICK =
-  'outline-solid outline-[length:max(2px,var(--px))] outline-offset-[calc(var(--portrait-line)*-1)]';
+  'outline-solid outline-[length:calc(var(--portrait-line)*2)] outline-offset-[calc(var(--portrait-line)*-1)]';
 
 /** The art's box is its `size`; the frame lies round it and takes nothing from it */
 export const portrait = {

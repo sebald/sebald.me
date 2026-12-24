@@ -58,9 +58,6 @@ const ALLOWED: Record<string, string> = {
     'on the text',
   // Art on the grid: neighbouring window tabs share their ink column
   'tabs/tabs.styles.ts -ml-(--px)': 'art',
-  // The one line finer than the grid: a full row of faces has no room for a whole pixel (C-PORTRAIT-3)
-  'portrait/portrait.styles.ts [--portrait-line:max(1px,calc(var(--px)*0.5))]':
-    'frame',
 };
 
 const allowed = ({ file, utility }: { file: string; utility: string }) =>

@@ -28,7 +28,7 @@ Mira: We need this by Monday.
    (`svg`, `canvas`) is a direct child; a picture file goes through
    `PortraitImage`, which draws it with hard edges and hands over to the fallback
    while it loads or if it fails
-2. **Frame**, a quiet line half a stage pixel thick round the art, which keeps its
+2. **Frame**, a quiet line one stage pixel thick round the art, which keeps its
    whole size. Never taken away: it is what sets a dark face apart from a dark
    room. Behind the art the lighter surface, so dark hair keeps its edge
 3. **Fallback**, `PortraitFallback`: the character's initials in the stage's
@@ -36,13 +36,10 @@ Mira: We need this by Monday.
    and fit at every scale), shown while a `PortraitImage` loads or when
    there is none
 
-The art sits on the grid in `--px`, whole stage pixels at every scale. The
-frame is the one line that does not: at a whole stage pixel, two with the
-player's pick, the faces of a full team in one row ran into each other. It is
-half a stage pixel and at least 1 CSS pixel, rounded down to whole device
-pixels, so it is even on every side at any scale. The
-player's pick has a whole stage pixel, at least 2 CSS pixels, so it is always
-the thicker one.
+The art and its frame sit on the grid in `--px`, whole stage pixels at every
+scale. Where a stage pixel is not a whole number of the screen's, as on a phone,
+the browser rounds the line down, the same on every side. The player's pick has
+two stage pixels, so it is always the thicker one.
 
 ## Sizes
 
@@ -54,7 +51,7 @@ the thicker one.
 | `large`   | 48 × 48              |
 | `huge`    | 72 × 72              |
 
-The frame comes on top, half a stage pixel on each side.
+The frame comes on top, one stage pixel on each side.
 
 `medium` is the default; the initials grow with the size. A game that draws
 its faces 24 pixels square shows them 1:1 in `medium` and doubled, whole
@@ -77,9 +74,9 @@ of its own, as it is about the player's pick, not about the character. A state
 is for the eye only: the text beside the portrait says it in words, and the
 control a chosen face stands in says it to a screen reader.
 
-The thicker line grows outwards, so no face moves when one is chosen: keep one
-and a half stage pixels between the art of two faces, or the chosen one's line
-lies over its neighbour's.
+The thicker line grows outwards, so no face moves when one is chosen: leave a
+stage pixel between the frames of two faces, or the chosen one's line lies over
+its neighbour's.
 
 `blink` lets the frame of the `chosen` one switch between two yellows, twice a
 second, for a screen that is about this choice alone, as a role to pick before
