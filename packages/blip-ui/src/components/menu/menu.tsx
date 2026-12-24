@@ -6,6 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
   type RefObject,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -19,6 +20,22 @@ import { QuietFrame } from '../window/rings';
 import { menu } from './menu.styles';
 
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
+
+/** Whether the last input was a key, also one the game itself opens a menu on */
+const useLastWasKey = () => {
+  const [key, setKey] = useState(false);
+  useEffect(() => {
+    const onKey = () => setKey(true);
+    const onPointer = () => setKey(false);
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onPointer, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onPointer, true);
+    };
+  }, []);
+  return key;
+};
 
 /** In milliseconds: how long Windows waits for a double click by default */
 const DOUBLE_TAP = 500;
@@ -89,10 +106,12 @@ export const Menu = ({
   const play = useFeedback();
   const [inner, setInner] = useState(false);
   const shown = open ?? inner;
-  // A row was chosen: the menu is gone at once, as what the row leads to is
-  // there at once, and two dimmed stages over each other would flash
-  const [chosen, setChosen] = useState(false);
-  const gone = chosen && !shown;
+  const lastWasKey = useLastWasKey();
+  // Kept from when it opened: a key pressed on its way doesn't cut it short
+  const [opened, setOpened] = useState({ shown: false, atOnce: false });
+  if (opened.shown !== shown)
+    setOpened({ shown, atOnce: shown ? lastWasKey : opened.atOnce });
+  const { atOnce } = opened;
   const layer = useKeyLayer(shown);
   const stage = useStage();
   const { tall } = usePixels();
@@ -157,8 +176,6 @@ export const Menu = ({
             event.type === 'click' &&
             event.detail === 0);
         pressedAt.current = next && !byKey.current ? event.timeStamp : null;
-        if (next) setChosen(false);
-        else if (reason === 'item-press') setChosen(true);
         setInner(next);
         onOpenChange?.(next);
       }}
@@ -167,15 +184,13 @@ export const Menu = ({
       <FocusFrom open={shown} button={button} byKey={byKey} />
       {stage !== null && (
         <BaseMenu.Portal container={stage}>
-          <BaseMenu.Backdrop
-            className={menu.scrim({ className: gone && 'hidden' })}
-          />
+          <BaseMenu.Backdrop className={menu.scrim({ atOnce })} />
           <BaseMenu.Positioner
             side="top"
             align="start"
             sideOffset={clear}
             collisionBoundary={stage}
-            className={menu.positioner({ className: gone && 'hidden' })}
+            className={menu.positioner()}
             style={
               tall
                 ? {
@@ -188,7 +203,7 @@ export const Menu = ({
           >
             <BaseMenu.Popup
               data-slot="menu"
-              className={menu.root({ sheet: tall })}
+              className={menu.root({ sheet: tall, atOnce })}
               style={{
                 ['--stage-height' as string]:
                   stage?.clientHeight ?? window.innerHeight,
