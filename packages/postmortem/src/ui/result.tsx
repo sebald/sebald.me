@@ -56,6 +56,8 @@ interface ResultProps {
   /** The incident to go on with, if any */
   next: Incident | null;
   onNext: () => void;
+  /** Set on the incident that completes the list: the closing screen is what comes next */
+  onClosing?: () => void;
   onIncidents: () => void;
 }
 
@@ -71,6 +73,7 @@ const Card = ({
   assisted = false,
   next,
   onNext,
+  onClosing,
   onIncidents,
 }: ResultProps) => {
   const { tall, rows } = usePixels();
@@ -191,10 +194,16 @@ const Card = ({
           </Content>
           <Actions>
             <Picker>
-              {next && (
-                <PickerItem id="next" variant="accent" onSelect={onNext}>
-                  {`Next: ${next.title}`}
+              {onClosing ? (
+                <PickerItem id="closing" variant="accent" onSelect={onClosing}>
+                  Check the fridge
                 </PickerItem>
+              ) : (
+                next && (
+                  <PickerItem id="next" variant="accent" onSelect={onNext}>
+                    {`Next: ${next.title}`}
+                  </PickerItem>
+                )
               )}
               <PickerGroup>
                 <PickerItem id="share" onSelect={share}>
