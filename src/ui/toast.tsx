@@ -29,8 +29,10 @@ export const toast = {
 
 // Nearly every toast answers a press or a key, so the first one of either
 // loads the region: no page waits for it, and it is in the document before a
-// toast lands in it, which a live region needs to be announced
-const WAKE_EVENTS = ['pointerdown', 'keydown'] as const;
+// toast lands in it, which a live region needs to be announced. On the click,
+// not the pointer going down: when something appears in the page between the
+// two, iOS Safari takes the tap for a hover and sends no click at all
+const WAKE_EVENTS = ['click', 'keydown'] as const;
 
 export const Toaster = () => {
   const [Region, setRegion] = useState<ComponentType<ToastRegionProps>>();
