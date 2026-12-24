@@ -111,14 +111,14 @@ test.describe('zoomed to 200%', () => {
     await open(page);
     await choose(page, 'How to play');
     const rules = page.getByRole('dialog', { name: 'How to play' });
-    const back = rules.getByRole('button', { name: /^Back/ });
+    const close = rules.getByRole('button', { name: 'Close' });
     await expect(rules).toBeVisible();
-    await expect(back).not.toBeInViewport();
+    await expect(close).not.toBeInViewport();
     await page.mouse.move(320, 200);
     // First the text to its end, then the page
     await expect(async () => {
       await page.mouse.wheel(0, 100);
-      await expect(back).toBeInViewport({ ratio: 1, timeout: 200 });
+      await expect(close).toBeInViewport({ ratio: 1, timeout: 200 });
     }).toPass();
   });
 

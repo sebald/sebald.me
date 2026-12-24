@@ -57,8 +57,8 @@ export const RulesDialog = ({ onClose }: { onClose: () => void }) => (
           </Content>
           <Actions>
             <Picker label="How to play">
-              <PickerItem id="back" variant="back" onSelect={onClose}>
-                Back
+              <PickerItem id="close" variant="back" onSelect={onClose}>
+                Close
               </PickerItem>
             </Picker>
           </Actions>
@@ -66,7 +66,7 @@ export const RulesDialog = ({ onClose }: { onClose: () => void }) => (
             keys={[
               ['←→', 'page'],
               ['↑↓', 'scroll'],
-              ['Esc', 'back'],
+              ['Esc', 'close'],
             ]}
             touch="Tap a tab"
           />

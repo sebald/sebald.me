@@ -14,6 +14,7 @@ import {
   Typewriter,
   Window,
   useKeys,
+  usePixels,
 } from '@sebald/blip-ui';
 import { useMemo, useState } from 'react';
 
@@ -34,6 +35,19 @@ interface BriefingProps {
   onContinue: () => void;
   onBack: () => void;
 }
+
+/** Upright the bar of controls has it. Its own part: only inside the stage is its shape known */
+const WayBack = ({ onSelect }: { onSelect: () => void }) => {
+  const { tall } = usePixels();
+  if (tall) return null;
+  return (
+    <PickerGroup>
+      <PickerItem id="back" variant="back" onSelect={onSelect}>
+        Back to incidents
+      </PickerItem>
+    </PickerGroup>
+  );
+};
 
 /** The incident's ticket: what happened, who was there, what went missing */
 export const Briefing = ({
@@ -114,24 +128,20 @@ export const Briefing = ({
                   {resolved ? 'Play again' : 'Start'}
                 </PickerItem>
               )}
-              <PickerGroup>
-                <PickerItem id="back" variant="back" onSelect={onBack}>
-                  Back
-                </PickerItem>
-              </PickerGroup>
+              <WayBack onSelect={onBack} />
             </Picker>
           </Actions>
           <Legend
             keys={[
               ['↑↓', 'choose'],
               ['Enter', 'confirm'],
-              ['Esc', 'back'],
+              ['Esc', 'incidents'],
             ]}
             touch="Tap a line"
           />
         </Window>
       </Page>
-      <Controls escape={{ kind: 'back', onPress: onBack }} />
+      <Controls back={{ to: 'incidents', onPress: onBack }} />
       {asking && (
         <Confirm
           className={HUGS_ROWS}

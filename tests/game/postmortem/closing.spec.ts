@@ -60,13 +60,10 @@ const toResult = async (page: Page) => {
   await expect(screen(page, 'Result')).toBeVisible();
 };
 
-/** By its last line; on a phone with few rows only the bar has the way out */
 const leaveResult = (page: Page) =>
   press(
     page,
-    screen(page, 'Result')
-      .getByRole('button', { name: /^(Incidents|Back \(Esc\))$/ })
-      .last(),
+    screen(page, 'Result').getByRole('button', { name: 'Back to incidents' }),
   );
 
 const fridge = (page: Page) => screen(page, 'All quiet');
