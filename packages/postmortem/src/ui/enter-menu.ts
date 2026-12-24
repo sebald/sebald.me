@@ -1,7 +1,9 @@
-import { useReducedMotion } from '@sebald/blip-ui';
+import {
+  openWindow,
+  useReducedMotion,
+  type WindowOpening,
+} from '@sebald/blip-ui';
 import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
-
-import { type Entrance, openWindow, together } from './open-window';
 
 /** Blip UI's `ease-bui-in-out`, for what moves across the stage */
 const IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
@@ -71,7 +73,18 @@ const flare = (light: HTMLElement) =>
     { duration: 550, easing: 'ease-out' },
   );
 
-const enterMenu = (stage: HTMLElement, from: Place): Entrance => {
+/** Animations as one: over when the last is */
+const together = (animations: Animation[]): WindowOpening => ({
+  ended: Promise.allSettled(animations.map(({ finished }) => finished)).then(
+    () => {},
+  ),
+  finish: () => {
+    // Back to the styles they rest in: none of them fills forwards
+    for (const animation of animations) animation.cancel();
+  },
+});
+
+const enterMenu = (stage: HTMLElement, from: Place): WindowOpening => {
   const part = (name: string) => [
     ...stage.querySelectorAll<HTMLElement>(`[data-title="${name}"]`),
   ];
