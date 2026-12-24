@@ -312,9 +312,16 @@ export const clueCells = (
   }
 };
 
-/** The people a statement names: its subject, and whoever it relates them to */
+/**
+ * The people a statement names: its subject, and whoever it relates them to.
+ * One that counts a room (“None of the cast was in the kitchen”) has a
+ * subject too, but its text names nobody
+ */
 export const namedIn = (incident: Incident, clue: Clue): CastMember[] =>
-  [clue.subject, 'other' in clue ? clue.other : null]
+  (clue.type === 'roomCount'
+    ? []
+    : [clue.subject, 'other' in clue ? clue.other : null]
+  )
     .map(id => incident.cast.find(member => member.id === id))
     .filter((member): member is CastMember => member !== undefined);
 

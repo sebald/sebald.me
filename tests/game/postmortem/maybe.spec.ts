@@ -23,6 +23,7 @@ import {
   castMember,
   cell,
   choose,
+  crossTool,
   expect,
   openWith,
   press,
@@ -132,7 +133,10 @@ test.describe('maybe', () => {
       await press(page, castMember(page, 'Kim'));
       await press(page, castMember(page, 'Kim'));
       await isMaybe(page, 'Kim');
-      await press(page, castMember(page, other));
+      await press(
+        page,
+        other === 'X' ? crossTool(page) : castMember(page, other),
+      );
       await isCertain(page, 'Kim');
       await isCertain(page, 'Lena');
       await press(page, castMember(page, 'Kim'));

@@ -13,6 +13,7 @@ const on = (
   picked: null,
   said: [],
   hasMadeMaybe: false,
+  clicks: 0,
   ...rest,
 });
 const idOf = (moment: LineMoment, listener: Listener) =>
@@ -58,6 +59,14 @@ describe('lineFor', () => {
     assert.equal(idOf('picked', listener(bo)), null);
     assert.equal(idOf('picked', listener(null)), null);
     assert.equal(idOf('picked', listener(jo, ['beside'])), null);
+  });
+
+  it('tells of the number keys once faces were clicked often enough', () => {
+    const listener = (clicks: number) => on('INC-002', 'SEV-4', { clicks });
+    assert.equal(idOf('clicked', listener(3)), null);
+    assert.equal(idOf('clicked', listener(4)), 'number-keys');
+    assert.equal(idOf('clicked', listener(5)), 'number-keys');
+    assert.equal(idOf('picked', listener(4)), null);
   });
 
   it('explains no maybe to a player who has made one', () => {

@@ -1,14 +1,14 @@
 'use client';
 
-import { usePixels } from '@sebald/blip-ui';
+import { KeyCap, useInputKind, usePixels } from '@sebald/blip-ui';
 import { useRef } from 'react';
 
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
-import { FaceTile, shortestName, shortName } from './cast';
+import { cardName, FaceTile, shortName } from './cast';
 import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
 import { pointAt } from './floating-ghost';
-import { CrossFace, MaybeSign } from './marks';
+import { CrossFace, MaybeSign, PlacedPin } from './marks';
 import { useFaceTile } from './sprite';
 import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
@@ -30,7 +30,8 @@ interface CastRowProps {
   denied: readonly CastId[];
   /** People the statement looked at names */
   pointed: readonly CastId[];
-  onSelect: (member: CastId) => void;
+  /** `byPointer`: with a mouse or a finger, not by a key */
+  onSelect: (member: CastId, byPointer: boolean) => void;
   onCross: () => void;
   /** Day One: whose turn has come; the others can't be picked yet */
   canPick: (member: CastId) => boolean;
@@ -41,36 +42,106 @@ interface CastRowProps {
 }
 
 /**
- * As wide as the name's longest word, so a long one takes its room from the
- * short ones. 44 CSS pixels for a thumb, 40 on a phone 360 wide, or
- * Production would touch its neighbour
+ * A face's width, on a phone 42 CSS pixels at 360 and 46 from 393 on (on
+ * the wide stage `useFaceTile`), and its card's: a phone has room for a
+ * margin beside the face, the wide stage has none
  */
-const SLOT = 'relative flex w-min min-w-(--slot) flex-col items-center';
+const SIZES =
+  '[--card:var(--tile)] [--line:max(2px,calc(var(--px)*0.5))] tall:[--card:calc(var(--tile)+6px)] tall:[--tile:min(2.875rem,11.7vw)]';
 
-/** A face's width, on a phone 42 CSS pixels at 360 and 46 from 393 on (on the wide stage `useFaceTile`), and its slot's least */
-const TILE =
-  '[--slot:calc(var(--tile)+var(--px))] [--line:max(2px,calc(var(--px)*0.5))] tall:[--slot:min(2.75rem,100vw-20rem)] tall:[--tile:min(2.875rem,11.7vw)]';
+/** The ground is the one behind the picked person's statements */
+const CARD =
+  'relative flex-none bg-(--bui-surface) hover:bg-(--bui-frame-inner) has-aria-disabled:bg-(--bui-surface) has-aria-pressed:z-1';
 
-/** A tile a little wider than its slot takes no room from the names */
-const IN_SLOT = 'relative mx-[calc((var(--slot)-var(--tile))/2)]';
+const BUTTON =
+  'group relative flex size-full cursor-pointer flex-col items-center text-(--bui-text) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) aria-disabled:cursor-default aria-pressed:text-(--bui-text-bright)';
 
-/** What the next press on the board puts down: a line right at the tile's edge. The name in bold says it without colour */
+/** On a phone the face stands a little below its card's edge, where the height allows it */
+const FACE_TOP = 'tall:pt-[3px]';
+const FACE_TOP_SHORT = 'tall:pt-0';
+
+/** What the next press on the board puts down: a line right at the edge. The name in bold says it without colour */
 const PICKED =
   'after:pointer-events-none after:absolute after:-inset-(--line) after:hidden after:border-(length:--line) after:border-(--bui-primary) group-aria-pressed:after:block';
 
-/** Key, tick and who the target is, between the tile and the name */
-const UNDER_TILE =
-  'pointer-events-none absolute inset-x-0 top-[calc(var(--tile)+var(--px)*1.5)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--tile)+var(--px)*1.75)]';
+/**
+ * The stage's letters are 0.6 of their size wide. A little more, or a bold
+ * one touches the edge; and Chrome on Linux rounds each to a whole pixel, so
+ * seven of 6.5 on a 360 wide phone came out as 49, wider than their card
+ */
+const LETTER = 0.615;
 
-const UNDER_TILE_ROOM = 'h-[0.8em] tall:h-[0.65em] data-roomy:tall:h-[0.85em]';
+/** The room a line of a card has, in CSS */
+const lineRoom = (tall: boolean) => `(var(--card) - ${tall ? 2 : 4}px)`;
+
+/** Under the face: the name, over the room for the quiet line */
+const Name = ({
+  children,
+  quiet = false,
+  hidden,
+  edge,
+}: {
+  children: string;
+  /** Placed, or not to be picked yet */
+  quiet?: boolean;
+  hidden: boolean;
+  /** `LINES_EDGE`, by the room there is */
+  edge: string;
+}) => {
+  const { tall } = usePixels();
+  return (
+    <span
+      className={cn(
+        'flex w-full flex-auto flex-col items-center justify-between gap-[calc(var(--px)*1.5)] tall:gap-px',
+        edge,
+        hidden && 'invisible',
+      )}
+    >
+      <span
+        data-name
+        style={{
+          fontSize: `min(${tall ? 0.74 : 0.84}em, calc(${lineRoom(tall)} / ${children.length * LETTER}))`,
+        }}
+        className={cn(
+          'leading-[1.1] whitespace-nowrap group-aria-pressed:font-bold',
+          FOCUSED,
+          quiet && 'text-(--bui-muted)',
+        )}
+      >
+        {children}
+      </span>
+      <span aria-hidden className={QUIET_LINE} />
+    </span>
+  );
+};
+
+/** The kit's line, closer to the name: at its own distance it ran behind the key */
+const FOCUSED =
+  'group-focus-visible:bui-focus-line group-focus-visible:underline-offset-[calc(var(--px)*0.25)]! tall:group-focus-visible:underline-offset-[calc(var(--px)*0.75)]!';
+
+const LINES_EDGE = 'py-[calc(var(--px)*2.25)] tall:py-[4px]';
+/** All the room there is: with 5 CSS pixels more a statement is cut at 375 by 553 */
+const LINES_EDGE_SHORT = 'tall:py-[1.5px]';
+/** At the final question the ghost's bubble stands right under the cards */
+const LINES_EDGE_ASKED = 'tall:py-[0.5px] tall:gap-0';
+
+/** Beside a card's button, not in it: a key is no part of the name */
+const KEY_LINE =
+  'pointer-events-none absolute inset-x-0 bottom-0 flex justify-center text-(--bui-muted)';
+
+const QUIET_LINE = 'h-[1.5em] text-[0.66em] tall:h-[1em]';
+
+/** What stands in the quiet line and how wide it is there, in its own size, with the space before it */
+const LINE_WIDTHS = { key: 1.9, target: 3.95 };
 
 /**
- * The cast under the board, each face over its name, so a statement's
- * name finds its face: press one (or its number) to pick who the next
- * press on the board is about. Placed people stay in the row, dimmed and
- * ticked, so the numbers never shift. The X comes last, one more thing to
- * pick: one frame says what a press does, with no mode beside it. Dashed
- * it is a maybe: the picked face pressed again
+ * The cast under the board, a card each: the face, the name and its number
+ * key, so a statement's name finds its face. Press one (or its number) to
+ * pick who the next press on the board is about. Placed people stay in the
+ * row, dimmed under a map pin, and keep their key, which is how to move them.
+ * The X beside them is one more thing to pick: one frame says what a press
+ * does, with no mode beside it. Dashed it is a maybe: the picked face
+ * pressed again
  */
 export const CastRow = ({
   incident,
@@ -92,137 +163,219 @@ export const CastRow = ({
   const row = useRef<HTMLDivElement>(null);
   const tile = useFaceTile(row, incident.cast.length + 1);
   const { tall, rows } = usePixels();
-  // A name on two lines takes them from the statement under it
+  const touch = useInputKind() === 'touch';
+  // Every pixel of height is the statement's there
   const short = tall && rows < SHORT_ROWS;
+  const edge = cn(
+    LINES_EDGE,
+    short && LINES_EDGE_SHORT,
+    short && ending !== null && LINES_EDGE_ASKED,
+  );
   return (
     <div
       ref={row}
-      role="group"
-      aria-label="Cast"
       data-point={pointAt.faces}
       style={tile}
       className={cn(
-        'flex items-start justify-between self-stretch tall:-mx-[calc(var(--px)*6)]',
-        TILE,
+        'flex items-stretch self-stretch [--apart:max(7px,calc(var(--px)*3))] tall:-mx-[calc(var(--px)*6)]',
+        SIZES,
       )}
     >
-      {incident.cast.map((member, i) => {
-        const placed = board.placements.has(member.id);
-        const target = member.id === incident.target;
-        const picked = !crossing && member.id === selected;
-        const sign = picked && !placed ? maybe : null;
-        const waits = !canPick(member.id);
-        const bright =
-          (!placed && !waits) ||
-          pointed.includes(member.id) ||
-          (ending === 'asking' && !denied.includes(member.id)) ||
-          (ending === 'named' && member.id === selected);
-        return (
-          <div
-            key={member.id}
-            data-point={pointAt.cast(member.id)}
-            className={SLOT}
-          >
-            <button
-              type="button"
-              aria-pressed={picked}
-              aria-disabled={waits || undefined}
-              aria-keyshortcuts={
-                [i < 9 && i + 1, sign !== null && 'N']
-                  .filter(Boolean)
-                  .join(' ') || undefined
-              }
-              aria-label={`${shortName(member.name)}${target ? ', the target' : ''}${sign ? ', maybe' : ''}, ${placed ? 'placed' : 'not placed'}${ending === 'asking' && !target ? `, ${denied.includes(member.id) ? NOT_THEM : NAMES_THEM}` : ''}`}
-              onClick={() => onSelect(member.id)}
-              onPointerEnter={() => onLook(member.id)}
-              onPointerLeave={() => onLook(null)}
-              onFocus={() => onLook(member.id)}
-              onBlur={() => onLook(null)}
+      <div
+        role="group"
+        aria-label="Cast"
+        // A share of the free room for each gap in here and one for the X's,
+        // which is wider by `--apart`
+        style={{ flexGrow: incident.cast.length - 1 }}
+        className="flex items-stretch justify-between"
+      >
+        {incident.cast.map((member, i) => {
+          const placed = board.placements.has(member.id);
+          const target = member.id === incident.target;
+          const picked = !crossing && member.id === selected;
+          const sign = picked && !placed ? maybe : null;
+          const waits = !canPick(member.id);
+          const lineWidth =
+            (touch ? 0 : LINE_WIDTHS.key) + (target ? LINE_WIDTHS.target : 0) ||
+            1;
+          const isPointed = pointed.includes(member.id);
+          const bright =
+            (!placed && !waits) ||
+            isPointed ||
+            (ending === 'asking' && !denied.includes(member.id)) ||
+            (ending === 'named' && member.id === selected);
+          return (
+            <div
+              key={member.id}
+              data-point={pointAt.cast(member.id)}
               className={cn(
-                'group relative flex w-full cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none aria-disabled:cursor-default',
-                'hover:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)',
+                CARD,
+                'w-(--card)',
+                // Its line lies over the neighbours, which are closer than it is thick
+                isPointed && 'z-1',
               )}
             >
-              <span
-                aria-hidden
-                className={cn(
-                  IN_SLOT,
-                  PICKED,
-                  sign && 'after:border-dashed',
-                  !bright && 'opacity-50',
-                )}
+              <button
+                type="button"
+                aria-pressed={picked}
+                aria-disabled={waits || undefined}
+                aria-keyshortcuts={
+                  [i < 9 && i + 1, sign !== null && 'N']
+                    .filter(Boolean)
+                    .join(' ') || undefined
+                }
+                aria-label={`${shortName(member.name)}${target ? ', the target' : ''}${sign ? ', maybe' : ''}, ${placed ? 'placed' : 'not placed'}${ending === 'asking' && !target ? `, ${denied.includes(member.id) ? NOT_THEM : NAMES_THEM}` : ''}`}
+                onClick={event => onSelect(member.id, event.detail > 0)}
+                onPointerEnter={() => onLook(member.id)}
+                onPointerLeave={() => onLook(null)}
+                onFocus={() => onLook(member.id)}
+                onBlur={() => onLook(null)}
+                className={cn(BUTTON, FACE_TOP, short && FACE_TOP_SHORT)}
               >
-                <FaceTile member={member} initials={tags.get(member.id)} />
-                {sign !== null && <MaybeSign on={sign} />}
-                {pointed.includes(member.id) && (
-                  <span
-                    aria-hidden
+                <span aria-hidden className="relative">
+                  <span className={cn('block', !bright && 'opacity-50')}>
+                    <FaceTile member={member} initials={tags.get(member.id)} />
+                  </span>
+                  {/* At the question everyone is placed, and it would only cover faces */}
+                  {placed && ending === null && <PlacedPin />}
+                  {sign !== null && <MaybeSign on={sign} />}
+                </span>
+                <Name quiet={placed || waits} hidden={nameless} edge={edge}>
+                  {cardName(member, tall) + (sign ? '?' : '')}
+                </Name>
+                <span
+                  aria-hidden
+                  className={cn(
+                    'pointer-events-none absolute inset-0',
+                    PICKED,
+                    sign && 'after:border-dashed',
                     // Outside the picked person's yellow line, which stays
-                    className="pointer-events-none absolute inset-0 shadow-[0_0_0_var(--line)_var(--bui-text-selected)] group-aria-pressed:shadow-[0_0_0_calc(var(--line)*2)_var(--bui-text-selected)]"
-                  />
-                )}
-              </span>
+                    isPointed &&
+                      'shadow-[0_0_0_var(--line)_var(--bui-text-selected)] group-aria-pressed:shadow-[0_0_0_calc(var(--line)*2)_var(--bui-text-selected)]',
+                  )}
+                />
+              </button>
               <span
                 aria-hidden
-                data-roomy={!short || undefined}
-                className={UNDER_TILE_ROOM}
-              />
-              <span
-                className={cn(
-                  'text-center text-[0.8em] leading-[1.1] tall:text-[0.72em] text-balance group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
-                  (placed || waits) && 'text-(--bui-muted)',
-                  nameless && 'invisible',
-                  short && 'whitespace-nowrap',
-                )}
+                className={cn(KEY_LINE, edge, nameless && 'invisible')}
               >
-                {(short ? shortestName : shortName)(member.name)}
-                {sign && '?'}
+                <span
+                  data-line
+                  style={{
+                    fontSize: `min(0.66em, calc(${lineRoom(tall)} / ${lineWidth}))`,
+                  }}
+                  className={cn(
+                    QUIET_LINE,
+                    'flex items-center gap-[0.5ch] leading-none whitespace-nowrap',
+                  )}
+                >
+                  {i < 9 && <KeyCap>{`${i + 1}`}</KeyCap>}
+                  {target && <span>Target</span>}
+                </span>
               </span>
-            </button>
-            {/* Beside the button, not in it: the number is a key, no part of the name */}
-            <span aria-hidden className={cn(UNDER_TILE, 'gap-[0.5ch]')}>
-              {placed && <span>✓</span>}
-              {!placed && i < 9 && (
-                <span className="touch:hidden">{i + 1}</span>
-              )}
-              {target && <span>Target</span>}
-            </span>
-          </div>
-        );
-      })}
-      <div
-        data-point={pointAt.button('x')}
-        className={cn(
-          SLOT,
-          'before:absolute before:top-0 before:right-[calc(50%+var(--tile)/2+var(--line)*1.5)] before:h-(--tile) before:w-px before:bg-(--bui-frame-dim)',
-        )}
-      >
-        <button
-          type="button"
-          aria-pressed={crossing}
-          aria-disabled={ending !== null || !canCross || undefined}
-          aria-label="X, for a cell where nobody was"
-          onClick={onCross}
-          className="group flex w-full cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) aria-disabled:cursor-default aria-disabled:opacity-50 aria-pressed:text-(--bui-text-bright)"
-        >
-          <span aria-hidden className={cn(IN_SLOT, PICKED)}>
-            <CrossFace />
-          </span>
-          <span
-            aria-hidden
-            data-roomy={!short || undefined}
-            className={UNDER_TILE_ROOM}
-          />
-          <span
-            className={cn(
-              'text-[0.8em] leading-[1.1] tall:text-[0.72em] group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
-              nameless && 'invisible',
-            )}
-          >
-            X
-          </span>
-        </button>
+            </div>
+          );
+        })}
       </div>
+      <div className="flex-[1_0_var(--apart)]" />
+      <CrossTool
+        picked={crossing}
+        disabled={ending !== null || !canCross}
+        nameless={nameless}
+        short={short}
+        edge={edge}
+        onPick={onCross}
+      />
     </div>
   );
 };
+
+/**
+ * The X: no one of the cast, so it stands apart from their cards, in their
+ * style. Its two words take two lines on a phone, where the key stands
+ * beside the second
+ */
+const CrossTool = ({
+  picked,
+  disabled,
+  nameless,
+  short,
+  edge,
+  onPick,
+}: {
+  picked: boolean;
+  disabled: boolean;
+  nameless: boolean;
+  short: boolean;
+  edge: string;
+  onPick: () => void;
+}) => {
+  const { tall } = usePixels();
+  // With its key beside it the second word else fills the card to its edges
+  const words = useInputKind() === 'touch' ? 'text-[0.74em]' : 'text-[0.68em]';
+  return (
+    <div
+      data-point={pointAt.button('x')}
+      // On a phone 44 CSS pixels at 360, a thumb's least
+      className={cn(
+        CARD,
+        'w-(--card) [--card:var(--tile)] tall:[--card:max(44px,calc(var(--tile)+2px))]',
+      )}
+    >
+      <button
+        type="button"
+        aria-pressed={picked}
+        aria-disabled={disabled || undefined}
+        aria-label="Cross out, for a cell where nobody was"
+        onClick={onPick}
+        className={cn(BUTTON, FACE_TOP, short && FACE_TOP_SHORT)}
+      >
+        <span aria-hidden className={cn(disabled && 'opacity-50')}>
+          <CrossFace className="tall:w-[calc(var(--card)-6px)]" />
+        </span>
+        {tall ? (
+          <span
+            data-name
+            className={cn(
+              // Before the leading, which a size set after it takes away
+              words,
+              'flex flex-auto flex-col items-center justify-between leading-none group-aria-pressed:font-bold',
+              edge,
+              disabled && 'text-(--bui-muted)',
+              nameless && 'invisible',
+            )}
+          >
+            <span>Cross </span>
+            <span className={BESIDE_KEY}>
+              {/* Under both lines it would strike this one through */}
+              <span className={FOCUSED}>out</span>
+              <KeyCap className="invisible">X</KeyCap>
+            </span>
+          </span>
+        ) : (
+          <Name quiet={disabled} hidden={nameless} edge={edge}>
+            Cross out
+          </Name>
+        )}
+        <span
+          aria-hidden
+          className={cn('pointer-events-none absolute inset-0', PICKED)}
+        />
+      </button>
+      <span aria-hidden className={cn(KEY_LINE, edge, nameless && 'invisible')}>
+        {tall ? (
+          <span className={cn(BESIDE_KEY, words, 'leading-none')}>
+            <span className="invisible">out</span>
+            <KeyCap>X</KeyCap>
+          </span>
+        ) : (
+          <span className={cn(QUIET_LINE, 'flex items-center leading-none')}>
+            <KeyCap>X</KeyCap>
+          </span>
+        )}
+      </span>
+    </div>
+  );
+};
+
+const BESIDE_KEY = 'flex items-center gap-[0.2ch]';

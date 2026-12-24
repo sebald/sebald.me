@@ -25,7 +25,12 @@ export type GhostMoment =
    * game had picked by itself: the player probably meant to move the
    * first, which is who `{name}` is
    */
-  | { kind: 'undoneNext' };
+  | { kind: 'undoneNext' }
+  /**
+   * So many times in one incident a mouse picked someone by their face,
+   * and no number key was pressed in it. `{name}` is who was picked last
+   */
+  | { kind: 'clickedFaces'; times: number };
 
 /**
  * Something the ghost says once per player, also to one who skipped Day
@@ -35,14 +40,20 @@ export interface GhostLine {
   /** Kept in the save once said, so an id never changes */
   id: string;
   when: GhostMoment;
-  /** `{name}` is who it is about, whoever is picked unless `when` says otherwise, as statements name them: `sayTo` fills it in */
+  /** `{name}` is who it is about, whoever is picked unless `when` says otherwise, as statements name them, and `{key}` their number: `sayTo` fills both in */
   say: string;
   /** How to do it, where keys and touch differ: a line of its own under `say` */
   how?: { keys: string; touch: string };
 }
 
-export const sayTo = ({ say }: GhostLine, name: string) =>
-  say.replaceAll('{name}', name);
+/** `who` is null while nobody is picked, for a line about nobody */
+export const sayTo = (
+  { say }: GhostLine,
+  who: { name: string; key: number } | null,
+) =>
+  say
+    .replaceAll('{name}', who?.name ?? '')
+    .replaceAll('{key}', String(who?.key ?? ''));
 
 /** When several could be said at once, the first is, and the others wait for their next chance */
 export const GHOST_LINES: readonly GhostLine[] = [
@@ -80,5 +91,10 @@ export const GHOST_LINES: readonly GhostLine[] = [
     id: 'move-first',
     when: { kind: 'undoneNext' },
     say: 'To move {name}, pick {name} first.',
+  },
+  {
+    id: 'number-keys',
+    when: { kind: 'clickedFaces', times: 4 },
+    say: 'The numbers are keys, by the way. {key} picks {name}.',
   },
 ];
