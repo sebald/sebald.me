@@ -51,7 +51,7 @@ test.describe('erasing the save', () => {
       running: 1,
       resolved: 1,
     });
-    await choose(page, 'Back');
+    await choose(page, 'Close');
     await expect(start(page)).toBeVisible();
 
     // Not `page.reload`: `openWith` writes its save again on every load
@@ -77,7 +77,7 @@ test.describe('erasing the save', () => {
     else await page.keyboard.press('Enter');
     await expect(confirm(page)).toBeHidden();
     expect(await storedSave(page)).toEqual(played);
-    await choose(page, 'Back');
+    await choose(page, 'Close');
     await expect(
       screen(page, 'Title').getByRole('button', { name: 'Continue' }),
     ).toBeVisible();

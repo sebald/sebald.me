@@ -93,7 +93,7 @@ test.describe('the game as an app', () => {
     await choose(page, name);
     const hint = page.getByRole('dialog', { name });
     await expect(hint).toContainText('browser');
-    await hint.getByRole('button', { name: 'Back' }).click();
+    await hint.getByRole('button', { name: 'Close' }).click();
     await expect(hint).toBeHidden();
     await expect(page.getByRole('dialog', { name: 'Options' })).toBeVisible();
   });

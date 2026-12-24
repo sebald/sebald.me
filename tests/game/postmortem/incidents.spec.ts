@@ -100,7 +100,7 @@ test.describe('the incident list', () => {
     await choose(page, 'Incidents');
     await choose(page, /^INC-000 Day One/);
     await expect(screen(page, 'Briefing')).toBeVisible();
-    await choose(page, 'Back');
+    await choose(page, 'Back to incidents');
     await expect(screen(page, 'Incidents')).toBeVisible();
     await goBack(page);
     await expect(screen(page, 'Title')).toBeVisible();
@@ -119,7 +119,9 @@ test.describe('the incident list', () => {
     await page.setViewportSize({ width: 2560, height: 1440 });
     await expect.poll(height).toBeGreaterThan(usual * 1.2);
     await expect(
-      screen(page, 'Incidents').getByRole('button', { name: 'Back' }).last(),
+      screen(page, 'Incidents')
+        .getByRole('button', { name: 'Back to main menu' })
+        .last(),
     ).toBeInViewport({ ratio: 1 });
     await page.setViewportSize({ width: 1920, height: 1080 });
     await expect.poll(height).toBe(usual);
@@ -156,7 +158,7 @@ test.describe('the incident list', () => {
     const lines = list.getByRole('button', { name: /^INC-/ });
     const count = INCIDENT_FILES.length;
     await expect(lines).toHaveCount(count);
-    const back = list.getByRole('button', { name: 'Back' }).last();
+    const back = list.getByRole('button', { name: 'Back to main menu' }).last();
     const floor =
       project.name === 'phone'
         ? (await back.boundingBox())!.y
@@ -203,7 +205,7 @@ test.describe('the incident list', () => {
     await expect(lines.nth(upTo - 1)).toBeInViewport({ ratio: 0.99 });
     await expect(lines.first()).not.toBeInViewport();
     const back = list.getByRole('listitem').getByRole('button', {
-      name: 'Back',
+      name: 'Back to main menu',
     });
     if (project.name === 'phone') await expect(back).toHaveCount(0);
     else await expect(back).toBeInViewport({ ratio: 0.99 });
@@ -216,9 +218,11 @@ test.describe('the incident list', () => {
     await choose(page, 'Incidents');
     const list = screen(page, 'Incidents');
     await expect(list).toBeVisible();
-    const back = list.getByRole('button', { name: 'Back' }).last();
+    const back = list.getByRole('button', { name: 'Back to main menu' }).last();
     if (project.name === 'phone')
-      await expect(list.getByRole('button', { name: 'Back' })).toHaveCount(1);
+      await expect(
+        list.getByRole('button', { name: 'Back to main menu' }),
+      ).toHaveCount(1);
     await expect(async () => {
       await page.keyboard.press('Tab');
       await expect(back).toBeFocused({ timeout: 50 });
