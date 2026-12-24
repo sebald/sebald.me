@@ -16,6 +16,7 @@ import {
   useKeys,
   usePixels,
   useReducedMotion,
+  useSound,
 } from '@sebald/blip-ui';
 import {
   type CSSProperties,
@@ -42,6 +43,7 @@ import { SEVERITY_LABELS } from './incidents';
 import { PHOTO } from './photo';
 import type { RevealPace } from './reveal-parts';
 import { RevealScene } from './reveal-scene';
+import { SOUNDS } from './sounds';
 import { px } from './sprite';
 import { FULL_ROWS, Page, SHORT_ROWS, Stage } from './stage';
 import { cn } from './styles.utils';
@@ -56,6 +58,10 @@ import { useTrack } from './tracking';
 const LARGE_PHOTO_EMS = { width: 22, height: 47.5 } as const;
 
 const PHOTO_ALONE_MS = 1250;
+
+/** From the photo's fall on: it lands, and then the tune starts */
+const LANDED_MS = 125;
+const TUNE_MS = 500;
 
 /** The large photo on a wide stage, its tape and one line under the picture included, in stage pixels */
 const PHOTO_HEIGHT = 135;
@@ -337,6 +343,28 @@ export const Result = ({ pace, skipped, ...props }: ResultProps) => {
     shownAt.current = performance.now();
     setShown(next);
   };
+  const sound = useSound();
+  const hear = useEffectEvent((what: 'paper' | 'solved') =>
+    sound.effect(SOUNDS[what]),
+  );
+  // With reduced motion the board has played the tune already
+  const [plays] = useState(shown === 'scene');
+  const isCaught = plays && shown !== 'scene';
+  useEffect(() => {
+    if (!isCaught) return;
+    if (!lands) return hear('solved');
+    let stop = () => {};
+    const timers = [
+      setTimeout(() => hear('paper'), LANDED_MS),
+      setTimeout(() => {
+        stop = hear('solved');
+      }, TUNE_MS),
+    ];
+    return () => {
+      timers.forEach(clearTimeout);
+      stop();
+    };
+  }, [isCaught, lands]);
   const culprit = incident.cast.find(({ id }) => id === incident.culprit)!;
   return (
     <Stage
