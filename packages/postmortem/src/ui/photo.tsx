@@ -17,6 +17,29 @@ export const PHOTO = {
   small: { width: 80, picture: 73 },
 } as const;
 
+/**
+ * How much larger than the stage's own pixels `large` is on a phone. At 1
+ * its words looked too large for the paper; a device pixel more per art
+ * pixel than this gives pushes the card's menu out of view at 390 x 844
+ */
+const TALL_ZOOM = 1.25;
+
+/** How large the photo is on this screen, for `Reveal`: its `zoom` and `height` */
+export const usePhotoFit = (size: keyof typeof PHOTO) => {
+  const { scale, tall } = usePixels();
+  const dpr = useDevicePixelRatio();
+  const enlarged = tall && size === 'large';
+  const zoom = enlarged ? TALL_ZOOM : 1;
+  const art = artPixel({ space: zoom, art: 1, scale, dpr, density: 1 });
+  const { width, picture } = PHOTO[size];
+  return {
+    art,
+    zoom,
+    width: enlarged ? artPx(width) : px(width),
+    height: enlarged ? (picture * art) / scale : picture,
+  };
+};
+
 /** The paper beside the picture, in art pixels */
 const EDGE = 5;
 /** The rows the tape stands out over the paper */
@@ -38,7 +61,7 @@ const TORN = `polygon(${[
 
 interface PhotoProps {
   size: keyof typeof PHOTO;
-  /** The picture, as wide as its room and `PHOTO`'s `picture` high, then `PhotoStrip` */
+  /** The picture, as wide as its room and `usePhotoFit`'s `height` high, then `PhotoStrip` */
   children: ReactNode;
   className?: string;
 }
@@ -49,9 +72,7 @@ interface PhotoProps {
  * stage and its foot the text, while its lines stay one art pixel
  */
 export const Photo = ({ size, children, className }: PhotoProps) => {
-  const { scale } = usePixels();
-  const dpr = useDevicePixelRatio();
-  const art = artPixel({ space: 1, art: 1, scale, dpr, density: 1 });
+  const { art, width } = usePhotoFit(size);
   const line = (x: number, y: number, colour: string) =>
     `inset ${artPx(x)} ${artPx(y)} ${colour}`;
   return (
@@ -64,7 +85,7 @@ export const Photo = ({ size, children, className }: PhotoProps) => {
       )}
       style={{
         ...artUnit(`${art}px`),
-        width: px(PHOTO[size].width),
+        width,
         marginTop: artPx(OVER),
         padding: artPx(EDGE),
         paddingBottom: 0,
@@ -91,11 +112,15 @@ export const Photo = ({ size, children, className }: PhotoProps) => {
   );
 };
 
-/** The paper under the picture: one line on a wide stage, room for two on a tall one */
+/**
+ * The paper under the picture: one line on `large`, two on `small`. On a
+ * phone its text is under the kit's smallest: larger, it takes over the
+ * photo (the user's call), and the card says the name again at full size
+ */
 export const PhotoStrip = ({ children }: { children?: ReactNode }) => (
   <div
     data-slot="photo-strip"
-    className="-mx-[calc(var(--art)*4)] flex min-h-[calc(var(--px)*20)] flex-col items-center justify-center py-[calc(var(--art)*3)] text-center text-[1em] leading-[1.2] group-data-[size=small]/photo:text-[0.75em] tall:min-h-[calc(var(--px)*30)] tall:text-[0.85em]"
+    className="-mx-[calc(var(--art)*4)] flex min-h-[calc(var(--px)*20)] flex-col items-center justify-center py-[calc(var(--art)*3)] text-center text-[1em] leading-[1.2] tall:text-[0.6em]"
   >
     {children}
   </div>
