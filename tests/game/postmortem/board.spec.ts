@@ -1388,6 +1388,49 @@ test.describe('the board', () => {
     ).toBeVisible();
   });
 
+  for (const deviceScaleFactor of [1, 2])
+    test.describe(`at a pixel ratio of ${deviceScaleFactor}`, () => {
+      test.use({ deviceScaleFactor });
+
+      test('the largest board ends before the faces and the statements', async ({
+        page,
+      }, { project }) => {
+        test.skip(project.name === 'phone', 'they stand below the board there');
+        const largest = Math.max(...incidents.map(({ board }) => board.size));
+        const index = incidents.findIndex(
+          ({ board }) => board.size === largest,
+        );
+        await onBoard(
+          page,
+          saveWith(skipOnboarding, ...solvedBefore(index), save =>
+            startIncident(save, incidents[index]!.id),
+          ),
+        );
+        const board = screen(page, 'Board').getByRole('grid');
+        const beside = [
+          screen(page, 'Board').getByRole('group', { name: 'Cast' }),
+          statementLines(page).first(),
+        ];
+        for (const [width, height] of [
+          [1180, 740],
+          [1280, 800],
+          [1280, 850],
+          [1440, 900],
+          [1920, 1080],
+        ] as const) {
+          await page.setViewportSize({ width, height });
+          await expect(async () => {
+            const { x, width: wide } = (await board.boundingBox())!;
+            // Its outer wall stands outside the grid, 13 to 18 px
+            for (const part of beside)
+              expect((await part.boundingBox())!.x).toBeGreaterThan(
+                x + wide + 20,
+              );
+          }, `${width} by ${height}`).toPass({ timeout: 2000 });
+        }
+      });
+    });
+
   test('a low window shows all eight statements, the spacing gives way', async ({
     page,
   }, { project }) => {
