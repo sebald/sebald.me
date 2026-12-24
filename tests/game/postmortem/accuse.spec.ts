@@ -29,6 +29,7 @@ import {
   openWith,
   press,
   recordEvents,
+  reload,
   saveWith,
   screen,
   storedSave,
@@ -620,6 +621,62 @@ test.describe('the ending', () => {
     if (info.project.name === 'phone') await page.touchscreen.tap(200, 300);
     else await page.keyboard.press('Enter');
     await expect(screen(page, 'Result')).toBeVisible({ timeout: 1000 });
+  });
+
+  for (const during of ['wave', 'scene'] as const)
+    test(`the win is kept when the page goes during the ${during}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const events = await recordEvents(page);
+      await onBoard(page, saveWith(placedAt(SOLVED)));
+      await asked(page);
+      await nameCulprit(page, 'Uwe');
+      await heard(page, 'Uwe! Alone with the laptop the whole time.');
+      if (during === 'scene')
+        await expect(
+          screen(page, 'Result').getByRole('button', {
+            name: 'Go on to the result',
+          }),
+        ).toBeVisible();
+      const won = (await storedSave(page)).incidents['INC-000'];
+      expect(won?.current).toBeNull();
+      expect(won?.best).not.toBeNull();
+      const told = (await events()).map(({ type }) => type);
+      expect(told.filter(type => type === 'incident:resolve')).toHaveLength(1);
+      expect(told.filter(type => type === 'onboarding:finish')).toHaveLength(1);
+
+      await reload(page);
+      expect((await storedSave(page)).incidents['INC-000']).toEqual(won);
+      await choose(page, 'Continue');
+      await expect(screen(page, 'Briefing')).toContainText(
+        'The Missing Yoghurt',
+      );
+      expect((await events()).map(({ type }) => type)).not.toContain(
+        'incident:resolve',
+      );
+    });
+
+  test('the win is counted once, with the time the card shows', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const events = await recordEvents(page);
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    await nameCulprit(page, 'Uwe');
+    await heard(page, 'Uwe! Alone with the laptop the whole time.');
+    const won = (await storedSave(page)).incidents['INC-000'];
+    await expect(
+      screen(page, 'Result').getByText('Wrong person named'),
+    ).toBeVisible({ timeout: 15_000 });
+    expect((await storedSave(page)).incidents['INC-000']).toEqual(won);
+    const resolved = (await events()).filter(
+      ({ type }) => type === 'incident:resolve',
+    );
+    expect(resolved).toEqual([
+      expect.objectContaining({ timeMs: won!.best!.timeMs }),
+    ]);
   });
 
   test('the scene goes on to the result by itself', async ({ page }) => {
