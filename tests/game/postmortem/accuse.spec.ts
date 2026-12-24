@@ -320,6 +320,49 @@ test.describe('the ending', () => {
     }
   });
 
+  test('the question leaves them on show over a six by six board too', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'phones have the least room');
+    const { id, solution } = yoghurt();
+    const full = [...solution]
+      .map(([member, position]): Action => ({
+        kind: 'place',
+        member,
+        position,
+      }))
+      .reduce(act, emptyBoard());
+    for (const [width, height, deviceScaleFactor] of [
+      [375, 553, 3],
+      [390, 553, 3],
+      [360, 640, 3],
+    ] as const) {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        deviceScaleFactor,
+        isMobile: true,
+        hasTouch: true,
+        baseURL: project.use.baseURL,
+      });
+      await onBoard(
+        page,
+        saveWith(
+          skipOnboarding,
+          save => startIncident(save, id),
+          save => keepBoard(save, id, full),
+        ),
+      );
+      await says(page, 'Everything fits!');
+      const cards = board(page).getByRole('group', { name: 'Cast' });
+      for (const name of ['Walter', 'Target'])
+        await expect(
+          cards.getByText(name, { exact: true }),
+          `${name} at ${width} by ${height}`,
+        ).toBeVisible();
+      await page.close();
+    }
+  });
+
   test('a wrong guess says why, counts once and leaves the question open', async ({
     page,
   }) => {

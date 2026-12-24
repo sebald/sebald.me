@@ -194,7 +194,7 @@ const notesOf = (action: Action): readonly Position[] =>
   action.kind === 'exclude' || action.kind === 'narrow' ? action.cells : [];
 
 /** Empty ground under a card's last line, in CSS pixels: a bubble may touch that much */
-const CARD_EDGE = 2;
+const CARD_EDGE = 3;
 
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
