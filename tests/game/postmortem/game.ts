@@ -210,10 +210,7 @@ export const choose = async (page: Page, name: string | RegExp) => {
 };
 
 /** Leaves the incident list: by its last line, on a phone by the bar */
-export const goBack = async (page: Page) =>
-  (await touching(page))
-    ? screen(page, 'Incidents').getByRole('button', { name: 'Back' }).tap()
-    : choose(page, 'Back');
+export const goBack = (page: Page) => choose(page, 'Back to main menu');
 
 /** INC-000 as the game reads it, for names the screens take from the board */
 export const dayOne = (): Incident => {

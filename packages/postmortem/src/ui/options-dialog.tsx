@@ -147,8 +147,8 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
             </PickerGroup>
           )}
           <PickerGroup>
-            <PickerItem id="back" variant="back" onSelect={onClose}>
-              Back
+            <PickerItem id="close" variant="back" onSelect={onClose}>
+              Close
             </PickerItem>
           </PickerGroup>
         </Picker>
@@ -157,7 +157,7 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
         keys={[
           ['↑↓', 'choose'],
           ['Enter', 'change'],
-          ['Esc', 'back'],
+          ['Esc', 'close'],
         ]}
         touch="Tap a line"
       />

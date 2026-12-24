@@ -112,7 +112,7 @@ const Queue = ({
       )}
       {!tall && (
         <PickerItem id="back" variant="back" onSelect={onBack}>
-          Back
+          Back to main menu
         </PickerItem>
       )}
     </PickerGroup>
@@ -233,14 +233,14 @@ export const IncidentList = ({
                 ['↑↓', 'choose'],
                 ['←→', 'show'],
                 ['Enter', 'open'],
-                ['Esc', 'back'],
+                ['Esc', 'main menu'],
               ]}
               touch="Tap an incident or a tab"
             />
           </TabPanel>
         </Tabs>
       </Page>
-      <Controls escape={{ kind: 'back', onPress: onBack }} />
+      <Controls back={{ to: 'main menu', onPress: onBack }} />
     </Stage>
   );
 };

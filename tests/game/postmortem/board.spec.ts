@@ -900,7 +900,7 @@ test.describe('the board', () => {
     await expect(dots).toContainText('Off');
     await choose(page, /^Dots on taken cells/);
     await expect(dots).toContainText('On');
-    await choose(page, 'Back');
+    await choose(page, 'Close');
     await expect(dots).toBeHidden();
     await expect
       .poll(async () => plain.equals(await taken.screenshot()))
@@ -1516,7 +1516,7 @@ test.describe('the board', () => {
           exact: true,
         }),
       ).toBeVisible();
-    await choose(page, 'Back');
+    await choose(page, 'Close');
     await expect(all).toBeHidden();
   });
 
@@ -1651,7 +1651,7 @@ test.describe('the board', () => {
     await moreLine(page, 'Options').click();
     await expect(page.getByRole('dialog', { name: 'Options' })).toBeVisible();
     await page.clock.runFor(60_000);
-    await choose(page, 'Back');
+    await choose(page, 'Close');
     await chooseMore(page, 'Leave');
     const after =
       (await storedSave(page)).incidents['INC-000']?.current?.timeMs ?? 0;
