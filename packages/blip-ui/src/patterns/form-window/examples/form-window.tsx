@@ -13,8 +13,8 @@ import { useKeys } from '../../../hooks/use-keys';
 /**
  * A form window: the values of one thing, set together and sent with one
  * button. A name to type, a stepper for each choice (On and Off too), then
- * the main button and Back. The Form moves its rows by the arrows, with
- * no key code of the screen's own; Esc does what Back does. Put it on a
+ * the main button and the way back. The Form moves its rows by the arrows, with
+ * no key code of the screen's own; Esc does what the way back does. Put it on a
  * `Stage`
  */
 export function FormWindow() {
@@ -63,7 +63,7 @@ export function FormWindow() {
             <Actions>
               <Button type="submit">Start</Button>
               <Button variant="secondary" onClick={back}>
-                Back
+                Main menu
               </Button>
             </Actions>
           </Form>

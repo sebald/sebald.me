@@ -19,8 +19,8 @@ const noop = () => {};
 
 /**
  * One menu window and one form window on a screen. The menu is a Picker:
- * a setting stepped by Left and Right, Back last. The form is a Form of
- * fields: a name to type, a stepper for a choice, Save and Back as
+ * a setting stepped by Left and Right, the way back last. The form is a Form of
+ * fields: a name to type, a stepper for a choice, Save and Cancel as
  * buttons. Each window is as short as that, so held upright both fit the
  * stage and the menu shows every row. No key code of the game's own: the
  * Picker and the Form move by Up and Down, change by Left and Right, and
@@ -45,7 +45,7 @@ export function MenuAndForm() {
             </PickerSetting>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Back
+                Main menu
               </PickerItem>
             </PickerGroup>
           </Picker>
@@ -72,7 +72,7 @@ export function MenuAndForm() {
             <Actions>
               <Button type="submit">Save</Button>
               <Button variant="secondary" onClick={noop}>
-                Back
+                Cancel
               </Button>
             </Actions>
           </Form>

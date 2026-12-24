@@ -23,7 +23,7 @@ export function AMenu() {
           </PickerItem>
           <PickerGroup>
             <PickerItem id="back" variant="back" onSelect={noop}>
-              Back
+              Close
             </PickerItem>
           </PickerGroup>
         </Picker>

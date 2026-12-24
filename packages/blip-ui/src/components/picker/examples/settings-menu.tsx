@@ -15,7 +15,7 @@ const noop = () => {};
  * Settings among other rows: the settings share a label column as wide as
  * the longest name (`Language`), each value right after it, on a phone's
  * stage too; an item that opens something, with a value of its own, and
- * Back keep the whole row. A screen of its own: put it on a `Stage`
+ * the way back keep the whole row. A screen of its own: put it on a `Stage`
  */
 export function SettingsMenu() {
   return (
@@ -49,7 +49,7 @@ export function SettingsMenu() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Back
+                Main menu
               </PickerItem>
             </PickerGroup>
           </Picker>

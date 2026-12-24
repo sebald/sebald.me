@@ -61,7 +61,7 @@ export function ShopColumns() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Back
+                Village
               </PickerItem>
             </PickerGroup>
           </Picker>

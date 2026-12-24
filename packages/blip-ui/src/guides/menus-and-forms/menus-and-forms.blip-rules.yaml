@@ -22,6 +22,18 @@ rules:
     web: neutral
     markers: [review]
     source: docs/open-questions.md (Q18)
+  - id: C-MENUS-AND-FORMS-4
+    text: Name what leaves a screen for the place it leads to, as that screen's own title says it ("Incidents", "Main menu"), and lead there every time, by the button and by Escape. In a window over a screen say Close, or Cancel where leaving drops what was entered. Never just "Back", nor "Back to ...".
+    web: contradicts
+    severity: warning
+    check: names-the-place
+    source: https://www.nngroup.com/articles/cancel-vs-close/
+    fix: |
+      <PickerItem id="back" variant="back" onSelect={toMenu}>Main menu</PickerItem>
+      // In a window over the screen:
+      <PickerItem id="close" variant="back" onSelect={close}>Close</PickerItem>
+      // In one whose form has a Save:
+      <Button variant="secondary" onClick={close}>Cancel</Button>
   - id: P-MENUS-AND-FORMS-1
     text: Give a list beside a form its own window, or its own step before the form (pick, then edit); never a Picker and fields in one window.
     web: neutral

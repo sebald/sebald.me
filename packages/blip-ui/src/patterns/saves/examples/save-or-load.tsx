@@ -167,7 +167,7 @@ export function SaveOrLoad({
                 )}
                 <PickerGroup>
                   <PickerItem id="back" variant="back" onSelect={onLeave}>
-                    Back
+                    Camp
                   </PickerItem>
                 </PickerGroup>
               </Picker>

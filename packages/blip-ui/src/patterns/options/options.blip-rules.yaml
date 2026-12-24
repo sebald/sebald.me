@@ -5,7 +5,7 @@ rules:
     web: neutral
     markers: [review]
   - id: P-OPTIONS-2
-    text: Apply each change as it is made (a controlled Stepper's `onValueChange`); no Save or OK button. Back and Defaults go after the FormPages, in the same place for every kind, Back the main Button (C-BUTTON-1) and, under tabs, Esc the same; with a menu of kinds, Esc goes from the settings to the menu first.
+    text: Apply each change as it is made (a controlled Stepper's `onValueChange`); no Save or OK button. The way back and Defaults go after the FormPages, in the same place for every kind, the way back the main Button (C-BUTTON-1) and, under tabs, Esc the same; with a menu of kinds, Esc goes from the settings to the menu first.
     web: contradicts
     markers: [review]
   - id: P-OPTIONS-3
@@ -17,7 +17,7 @@ rules:
     web: contradicts
     markers: [review]
   - id: P-OPTIONS-5
-    text: With a menu of kinds, Enter on a kind moves the focus into its settings (`focusPart`) and Esc back to the menu, whose Picker marks the kind with `opened`; upright show one window at a time, the settings with a Back of their own.
+    text: With a menu of kinds, Enter on a kind moves the focus into its settings (`focusPart`) and Esc back to the menu, whose Picker marks the kind with `opened`; upright show one window at a time, the settings with a way back of their own.
     web: neutral
     markers: [review]
 when-not:

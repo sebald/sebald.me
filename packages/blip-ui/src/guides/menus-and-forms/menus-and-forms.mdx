@@ -41,13 +41,14 @@ row shows, or two different lists. See [Screen](?path=/docs/components-screen--d
 Every window is one of four shapes. Most are a menu or a form; a question
 and a readout are the other two.
 
-|                | A menu                                           | A form                                                                           |
-| -------------- | ------------------------------------------------ | -------------------------------------------------------------------------------- |
-| What it is for | Actions and places: Start, Shop, Options, Back   | Values the player fills in or sets, saved together: a name, a class, options     |
-| Built from     | `Title`, one `Picker` in `Actions`, a `Legend`   | `Title`, one `Form` in `Content` (fields, then `Actions` of buttons), a `Legend` |
-| Its name       | The window's `Title` names the list              | The window's `Title`; each field's label names it                                |
-| A choice       | A `PickerSetting` row, stepped by Left and Right | A `Stepper` in a `Field`                                                         |
-| Back           | The last `PickerItem`, `variant="back"`          | A secondary `Button` beside the main one                                         |
+|                | A menu                                                             | A form                                                                           |
+| -------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| What it is for | Actions and places: Start, Shop, Options, the way back             | Values the player fills in or sets, saved together: a name, a class, options     |
+| Built from     | `Title`, one `Picker` in `Actions`, a `Legend`                     | `Title`, one `Form` in `Content` (fields, then `Actions` of buttons), a `Legend` |
+| Its name       | The window's `Title` names the list                                | The window's `Title`; each field's label names it                                |
+| A choice       | A `PickerSetting` row, stepped by Left and Right                   | A `Stepper` in a `Field`                                                         |
+| The way back   | The last `PickerItem`, `variant="back"`                            | A secondary `Button` beside the main one                                         |
+| Its word       | The name of the place it leads to; in a window over a screen Close | Cancel; the name of the place where the form is the whole screen                 |
 
 | Shape      | Built from                                                                      | Legend |
 | ---------- | ------------------------------------------------------------------------------- | ------ |
@@ -67,16 +68,16 @@ under the game's name.
 
 ## Which control for which job
 
-| The player wants to                          | Use                                                                                        | Where                   |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------- |
-| Do something or go somewhere                 | `PickerItem`                                                                               | a menu                  |
-| Change a setting on the spot                 | `PickerSetting`                                                                            | a menu                  |
-| Choose one of several values, On and Off too | `Stepper` (`values={['Off', 'On']}`)                                                       | a form                  |
-| Type a name or a line                        | `TextField`                                                                                | a form                  |
-| Set a value with a control of your own       | `Field` around it, with a `FieldLabel`                                                     | a form                  |
-| Send or leave a form                         | `Button type="submit"`, a secondary `Button`                                               | a form's `Actions`      |
-| Read a number (gold, HP 42/50)               | `Readout`; rows of numbers a `Ledger`                                                      | anywhere, not a control |
-| Leave a screen                               | Back as above, and Esc; for touch also `Controls slot="leave"` (never an icon in a window) | every screen            |
+| The player wants to                          | Use                                                                                                | Where                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------- |
+| Do something or go somewhere                 | `PickerItem`                                                                                       | a menu                  |
+| Change a setting on the spot                 | `PickerSetting`                                                                                    | a menu                  |
+| Choose one of several values, On and Off too | `Stepper` (`values={['Off', 'On']}`)                                                               | a form                  |
+| Type a name or a line                        | `TextField`                                                                                        | a form                  |
+| Set a value with a control of your own       | `Field` around it, with a `FieldLabel`                                                             | a form                  |
+| Send or leave a form                         | `Button type="submit"`, a secondary `Button`                                                       | a form's `Actions`      |
+| Read a number (gold, HP 42/50)               | `Readout`; rows of numbers a `Ledger`                                                              | anywhere, not a control |
+| Leave a screen                               | The way back as above, and Esc; for touch also `Controls slot="leave"` (never an icon in a window) | every screen            |
 
 There is no switch: a setting that is on or off is a `Stepper` of
 `['Off', 'On']` in a form, a `PickerSetting` in a menu. The `Stepper` and
@@ -90,6 +91,7 @@ error while it is true, and how many characters are left.
 - <Rule id="C-FIELD-1" />
 - <Rule id="C-FORM-1" />
 - <Rule id="C-BUTTON-1" />
+- <Rule id="C-MENUS-AND-FORMS-4" />
 - <Rule id="C-PICKER-4" />
 
 ## The keys

@@ -178,7 +178,7 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
               ))}
               <PickerGroup>
                 <PickerItem id="back" variant="back" onSelect={onLeave}>
-                  Back
+                  Main menu
                 </PickerItem>
               </PickerGroup>
             </Picker>
@@ -220,7 +220,7 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
               <Actions>
                 {/* Upright the menu is not in sight: back to it, for a
                     finger, as Esc does */}
-                {tall && <Button onClick={() => go('menu')}>Back</Button>}
+                {tall && <Button onClick={() => go('menu')}>Options</Button>}
                 <Button variant="secondary" onClick={reset}>
                   Defaults
                 </Button>

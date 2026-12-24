@@ -21,7 +21,7 @@ dialog, a tab's panel or a `Content`. The touch way out of a screen is
 
 ## Anatomy
 
-1. **`slot="leave"`**, what leaves the screen (Back, Pause): the top left
+1. **`slot="leave"`**, what leaves the screen (the way back, Pause): the top left
    corner, or the left of the bar
 2. **`slot="system"`**, the game's switches (the sound, fullscreen), the
    default: the top right corner, or the right of the bar, where the labels
@@ -63,8 +63,8 @@ useKeys({ Escape: back, m: toggleSound });
   <IconButton
     slot="leave"
     icon="back"
-    label="Back"
-    aria-label="Back (Esc)"
+    label="Village"
+    aria-label="Village (Esc)"
     onClick={back}
   />
   <IconToggle
