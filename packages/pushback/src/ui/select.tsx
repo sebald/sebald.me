@@ -17,18 +17,16 @@ import { useMemo, useState } from 'react';
 import { LOOKS, type Look } from '../lib/characters';
 import { ROLE_LABELS, ROLES, type Role } from '../lib/lines';
 import { PLAYER_SHEETS } from '../lib/sprites';
-import { LAYOUT } from '../lib/stage';
-import { Character } from './character';
 import { Controls, useBack } from './controls';
 import { Backdrop } from './frame';
+import { Guard } from './guard';
 import { PALETTE } from './palette';
-import { Portrait } from './portrait';
-import { SHEETS } from './sheets';
+import { ArenaPortrait } from './portrait';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn, cva } from './styles.utils';
 import { useSfx } from './use-sound';
 
-const PORTRAIT_SCALE = { wide: 2, tall: 3 } as const;
+const FACE = { wide: 48, tall: 72 } as const;
 
 const STAMP_BOTTOM = 0;
 
@@ -146,9 +144,8 @@ export const SelectScreen = ({
         grid: { ...TALL_PLACE.grid, y: tallTop(rows, scale) },
       }
     : PLACE;
-  const portraitScale = PORTRAIT_SCALE[tall ? 'tall' : 'wide'];
-  const head = SHEETS[sheet].meta.features?.head.width ?? 24;
-  const tile = head * portraitScale + place.frame * 2;
+  const face = FACE[tall ? 'tall' : 'wide'];
+  const tile = face + place.frame * 2;
   const step = {
     x: tile + place.grid.gap.column,
     y: tile + place.grid.gap.row,
@@ -206,9 +203,10 @@ export const SelectScreen = ({
                   }}
                 >
                   <span className={styles.face({ active })}>
-                    <Portrait
-                      sheet={PLAYER_SHEETS[r][l]}
-                      scale={portraitScale}
+                    <ArenaPortrait
+                      who={PLAYER_SHEETS[r][l]}
+                      size={face}
+                      cut="head"
                     />
                   </span>
                   {stamped && (
@@ -235,10 +233,10 @@ export const SelectScreen = ({
       </div>
 
       {!tall && (
-        <Character
+        <Guard
           key={sheet}
-          sheet={sheet}
-          x={place.column.x + (place.column.width - LAYOUT.cell.width) / 2}
+          who={sheet}
+          x={place.column.x + place.column.width / 2}
           feet={place.grid.y + place.feet}
           still={reduced}
         />

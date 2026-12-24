@@ -2,6 +2,7 @@ import type { Actor, DrawingId } from './cast';
 import { rollChair } from './chair';
 import type { Effect, EffectInit } from './effects';
 import { type GestureId, GESTURES, idle } from './gestures';
+import type { Mouth } from './mouths';
 import { reel } from './steps';
 
 /**
@@ -42,6 +43,8 @@ export interface Fighter {
   busy: boolean;
   doing: string;
   talking: boolean;
+  /** While talking, over the drawing's own */
+  mouth: Mouth | null;
   blink: number;
 }
 
@@ -66,6 +69,7 @@ const fighter = (actor: Actor, side: 0 | 1): Fighter => ({
   busy: false,
   doing: 'idle',
   talking: false,
+  mouth: null,
   blink: 60 + side * 47,
 });
 
@@ -188,6 +192,7 @@ export class Arena {
   gesture(side: 0 | 1, id: GestureId) {
     const f = this.fighters[side];
     f.talking = false;
+    f.mouth = null;
     this.run(f, GESTURES[id](this, f), id);
   }
 

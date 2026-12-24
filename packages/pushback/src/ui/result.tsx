@@ -27,7 +27,7 @@ import type { SavedRun } from '../lib/save';
 import { PLAYER_SHEETS, type SheetId } from '../lib/sprites';
 import { LAYOUT } from '../lib/stage';
 import { Controls, useBack } from './controls';
-import { Portrait } from './portrait';
+import { ArenaPortrait } from './portrait';
 import { canShareImage, resultImage, shareResult } from './share';
 import { Stage, px } from './stage';
 import { useTrack } from './tracking';
@@ -41,7 +41,7 @@ interface ResultScreenProps {
 
 const noChange = () => () => {};
 
-const PORTRAIT_SCALE = { wide: 3, tall: 2 };
+const FACE = { wide: 72, tall: 48 };
 
 const RunPortrait = ({ sheet }: { sheet: SheetId }) => {
   const { tall } = usePixels();
@@ -52,7 +52,11 @@ const RunPortrait = ({ sheet }: { sheet: SheetId }) => {
         boxShadow: `0 0 0 ${px(2)} var(--pb-frame), 0 0 0 ${px(3)} var(--pb-ink)`,
       }}
     >
-      <Portrait sheet={sheet} scale={PORTRAIT_SCALE[tall ? 'tall' : 'wide']} />
+      <ArenaPortrait
+        who={sheet}
+        size={FACE[tall ? 'tall' : 'wide']}
+        cut="head"
+      />
     </span>
   );
 };

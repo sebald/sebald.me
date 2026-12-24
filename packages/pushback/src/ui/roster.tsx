@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  usePixels,
   Legend,
   Picker,
   PickerItem,
@@ -17,10 +16,11 @@ import { ROLE_LABELS } from '../lib/lines';
 import { bossUnlocked, canPlay, nextSlot } from '../lib/run';
 import type { SavedRun } from '../lib/save';
 import { PLAYER_SHEETS } from '../lib/sprites';
+import { preloadRoom } from './arena-sheets';
 import { Controls, useBack } from './controls';
-import { Backdrop, preloadRoom } from './frame';
+import { Backdrop } from './frame';
 import { PALETTE } from './palette';
-import { Portrait } from './portrait';
+import { ArenaPortrait } from './portrait';
 import { Stage, px } from './stage';
 import { cn } from './styles.utils';
 
@@ -38,21 +38,20 @@ const tierLabel = (tier: 1 | 2 | 3 | 'boss') =>
 
 const FRAME = `0 0 0 var(--px) ${PALETTE.frameDim}, 0 0 0 calc(var(--px) * 2) ${PALETTE.ink}`;
 
-const FACE_INSET = 4;
+const FACE = 16;
 
 // Over the frame's lower edge, clear of the next row's face
 const STAMP_BOTTOM = -2;
 
 const BeatenStamp = ({ flawless }: { flawless: boolean }) => {
   const word = flawless ? 'FLAWLESS' : 'DONE';
-  const face = 24 - FACE_INSET * 2;
   return (
     <Stamp
       word={word}
       variant={flawless ? 'primary' : 'danger'}
       className="absolute"
       style={{
-        left: px((face - stampSize(word).width) / 2),
+        left: px((FACE - stampSize(word).width) / 2),
         bottom: px(STAMP_BOTTOM),
       }}
     />
@@ -94,13 +93,12 @@ export const RosterScreen = ({
 }: RosterScreenProps) => {
   const next = nextSlot(run);
 
-  const { crisp } = usePixels();
   const nextCharacter = next >= 0 ? run.run.slots[next]!.character : null;
   useEffect(() => {
     if (!nextCharacter) return;
     const character = characterById(nextCharacter);
-    preloadRoom(SCENE_OF[character.role], crisp);
-  }, [nextCharacter, crisp]);
+    preloadRoom(SCENE_OF[character.role]);
+  }, [nextCharacter]);
 
   const back = useBack(onBack);
 
@@ -135,11 +133,7 @@ export const RosterScreen = ({
               <span
                 className={cn('block', locked && 'brightness-50 grayscale')}
               >
-                <Portrait
-                  sheet={character.sheet}
-                  scale={1}
-                  inset={FACE_INSET}
-                />
+                <ArenaPortrait who={character.sheet} size={FACE} cut="close" />
               </span>
               {beaten && <BeatenStamp flawless={beaten.flawless} />}
             </span>
@@ -182,10 +176,10 @@ export const RosterScreen = ({
                 <Row
                   icon={
                     <span className="block" style={{ boxShadow: FRAME }}>
-                      <Portrait
-                        sheet={PLAYER_SHEETS[run.role][run.look]}
-                        scale={1}
-                        inset={FACE_INSET}
+                      <ArenaPortrait
+                        who={PLAYER_SHEETS[run.role][run.look]}
+                        size={FACE}
+                        cut="close"
                       />
                     </span>
                   }

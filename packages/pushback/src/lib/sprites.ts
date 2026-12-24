@@ -28,6 +28,10 @@ export const PLAYER_SHEETS: Record<Role, Record<Look, SheetId>> = {
   designer: { a: 'designer-ines', b: 'designer-theo' },
 };
 
+export const PLAYER_IDS: readonly SheetId[] = Object.values(
+  PLAYER_SHEETS,
+).flatMap(looks => Object.values(looks));
+
 export interface Rect {
   x: number;
   y: number;

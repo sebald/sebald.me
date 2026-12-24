@@ -1,6 +1,7 @@
 import { type Arena, type Fighter, drawingOf } from '../lib/arena/arena';
 import { ARENA, type ArenaId } from '../lib/arena/cast';
 import type { Effect } from '../lib/arena/effects';
+import { LIPS, mouthOf } from '../lib/arena/mouths';
 import { easeOut, pointOf } from '../lib/arena/steps';
 import type { SceneId } from '../lib/characters';
 import {
@@ -320,6 +321,14 @@ export const createArenaPainter = ({
         part(d.chest, d.hip - 1 - d.chest, 1);
         part(0, d.chest - 1, 2);
       }
+    }
+    if (f.mouth && !dye) {
+      const { colours } = LIPS[f.actor.id];
+      for (const [y, x, pixels] of mouthOf(f.actor.id, f.drawing, f.mouth))
+        [...pixels].forEach((c, i) => {
+          ctx.fillStyle = colours[c]!;
+          ctx.fillRect(x + i - anchor, y - d.height + f.sink, 1, 1);
+        });
     }
     ctx.restore();
     if (f.stuck) {

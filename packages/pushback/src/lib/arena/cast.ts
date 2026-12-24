@@ -101,6 +101,24 @@ export const PORTRAITS: Record<ArenaId, readonly [number, number]> = {
   boss: [22, 4],
 };
 
+/**
+ * The cuts of a portrait: where each starts from the bars' face, and its
+ * size. The head goes to the left only: to the right are raised hands.
+ */
+const CUTS = {
+  close: { x: 3, y: 3, size: PORTRAIT - 6 },
+  face: { x: 0, y: 0, size: PORTRAIT },
+  head: { x: -7, y: -3, size: PORTRAIT + 6 },
+} as const;
+
+export type PortraitCut = keyof typeof CUTS;
+
+export const portraitBox = (who: ArenaId, cut: PortraitCut = 'face') => {
+  const [x, y] = PORTRAITS[who];
+  const by = CUTS[cut];
+  return { x: x + by.x, y: y + by.y, size: by.size };
+};
+
 /** Who fights, and where */
 export interface ArenaCast {
   left: ArenaId;

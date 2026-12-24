@@ -16,6 +16,7 @@ import piet from '../assets/arena/pm-piet.png';
 import studio from '../assets/arena/studio.png';
 import type { ArenaId } from '../lib/arena/cast';
 import type { SceneId } from '../lib/characters';
+import { loadImage } from './sheets';
 
 export const ARENA_SHEETS: Record<ArenaId, StaticImageData> = {
   'pm-jo': jo,
@@ -35,4 +36,14 @@ export const ARENA_ROOMS: Record<SceneId, StaticImageData> = {
   meeting,
   studio,
   office,
+};
+
+const preload = ({ src }: StaticImageData) => {
+  loadImage(src).catch(() => {});
+};
+
+export const preloadRoom = (scene: SceneId) => preload(ARENA_ROOMS[scene]);
+
+export const preloadPeople = (ids: readonly ArenaId[]) => {
+  for (const id of ids) preload(ARENA_SHEETS[id]);
 };
