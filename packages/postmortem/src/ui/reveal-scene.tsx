@@ -2,147 +2,240 @@
 
 import {
   SpeechBubble,
-  Stamp,
-  stampSize,
+  TAIL_REACH,
   Typewriter,
   useKeydown,
   usePixels,
 } from '@sebald/blip-ui';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { SCENE } from '../assets/manifest';
 import { canTalk } from '../lib/cast';
 import { lastLine } from '../lib/ending';
 import type { CastMember, Incident } from '../lib/incident';
+import { artPixel } from './art-pixel';
 import { SKIP_AFTER_MS } from './ending';
 import { Tailless } from './ghost';
 import { STEP_MS } from './ghost-moves';
-import { Reveal } from './reveal';
-import { px } from './sprite';
-
-export const ROOT_CAUSE = 'ROOT CAUSE';
+import {
+  type RevealPace,
+  type RevealPart,
+  PART_STEPS,
+  coveringPixel,
+  feetAt,
+  inTwoLines,
+  flashAt,
+  partAfter,
+  pressedAt,
+  shadeAt,
+} from './reveal-parts';
+import { figureHeight, RevealRoom } from './reveal-room';
+import { artPx, artUnit, px, useDevicePixelRatio } from './sprite';
+import { FULL_ROWS } from './stage';
+import { cn } from './styles.utils';
 
 /** Two letters a step */
 const LETTERS_A_SECOND = 16;
 
-/** The scene's parts and their lengths in steps; `talk` takes as long as the line */
-const STEPS = { calm: 6, win: 4, rest: 11 } as const;
-
-const NEXT = { calm: 'talk', win: 'rest' } as const;
-
-type Part = keyof typeof STEPS | 'talk';
-
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
-/** The stamp over the picture's lower edge, in its middle */
-export const RootCause = ({ sound }: { sound?: boolean }) => (
-  <Stamp
-    word={ROOT_CAUSE}
-    size="large"
-    sound={sound}
-    className="absolute bottom-(--px)"
-    style={{
-      left: `calc(50% - var(--px) * ${Math.floor(stampSize(ROOT_CAUSE, 'large').width / 2)})`,
-    }}
-  />
-);
+/** Between a head and the tail over it, in art pixels */
+const OVER_HEAD = 2;
+
+/** Where the tail of a wide stage's bubble is, over the speaker, in stage pixels */
+const TAIL = 62;
+
+/** What a tall stage shows of the floor under the bubble, and between it and the feet, in stage and art pixels */
+const UNDER_BUBBLE = 36;
+const UNDER_FEET = 8;
+
+/** The bubble comes with its first letter, never empty */
+const FIRST_LETTER = 'animate-first-letter';
+
+/** Beside the bubble on a tall stage, in stage pixels */
+const TALL_EDGE = 6;
 
 interface RevealSceneProps {
   incident: Incident;
   culprit: CastMember;
-  onDone: () => void;
+  pace: RevealPace;
+  /** The way here was skipped: the lights are on, and the excuse starts */
+  lit: boolean;
+  /** `flashed`: the flash played out, no press cut it short; `alone`: the card has no room for the photo */
+  onDone: (flashed: boolean, alone: boolean) => void;
 }
 
 /**
- * The culprit in the room where it is told: a beat, their line as they
- * say it, the last word, and the ROOT CAUSE stamp. A press anywhere, or
- * any key, goes on to the card
+ * The culprit caught in the room it was about, over the whole window: the
+ * lights go on, their excuse as they say it, a silence, and one flash,
+ * which leaves the card. A press finishes what is running
  */
 export const RevealScene = ({
   incident,
   culprit,
+  pace,
+  lit,
   onDone,
 }: RevealSceneProps) => {
-  const { tall, columns, rows } = usePixels();
-  // The wide stage's picture, 250 by 142 of 320 by 214, grows with the window
-  const grown = tall ? 1 : Math.max(1, Math.min(columns / 320, rows / 214));
-  const [part, setPart] = useState<Part>('calm');
+  const { tall, columns, rows, scale, scrolls } = usePixels();
+  const dpr = useDevicePixelRatio();
+  const [part, setPart] = useState<RevealPart>(lit ? 'talk' : 'dark');
   const [mouthOpen, setMouthOpen] = useState(false);
   const since = useRef(0);
+  const go = (next: RevealPart | null, flashed: boolean) =>
+    next === null ? onDone(flashed, tall && rows < FULL_ROWS) : setPart(next);
+  const press = () => {
+    if (performance.now() - since.current <= SKIP_AFTER_MS) return;
+    since.current = performance.now();
+    go(pressedAt(part), false);
+  };
   useEffect(() => {
     since.current = performance.now();
   }, []);
-  const skip = () => {
-    if (performance.now() - since.current > SKIP_AFTER_MS) onDone();
-  };
   useKeydown(event => {
     if (event.repeat || MODIFIERS.has(event.key)) return;
     event.preventDefault();
-    skip();
+    press();
   }, true);
-  const go = useEffectEvent((next: Part | null) =>
-    next === null ? onDone() : setPart(next),
-  );
+  const goInTime = useEffectEvent(() => go(partAfter(part), true));
   useEffect(() => {
     if (part === 'talk') {
       const timer = setInterval(() => setMouthOpen(open => !open), STEP_MS * 2);
       return () => clearInterval(timer);
     }
-    const next = part === 'rest' ? null : NEXT[part];
-    const timer = setTimeout(() => go(next), STEPS[part] * STEP_MS);
-    return () => clearTimeout(timer);
-  }, [part]);
-  const pose =
-    part === 'calm'
-      ? 'idle'
-      : part === 'talk'
-        ? mouthOpen || !canTalk(culprit.character)
-          ? 'idle'
-          : 'talk'
-        : 'win';
-  const talks = canTalk(culprit.character);
-  const line = lastLine(incident);
-  const words =
-    part === 'calm' ? (
-      <span className="invisible">{line}</span>
-    ) : (
-      <Typewriter
-        rate={LETTERS_A_SECOND}
-        sound={talks}
-        onDone={() => setPart('win')}
-      >
-        {line}
-      </Typewriter>
+    const timer = setTimeout(
+      () => goInTime(),
+      PART_STEPS[pace][part] * STEP_MS,
     );
+    return () => clearTimeout(timer);
+  }, [part, pace]);
+
+  // In a window lower than the stage, what is said and who says it, not the empty wall
+  const seen = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (scrolls) seen.current?.scrollIntoView({ block: 'end' });
+  }, [scrolls, tall]);
+
+  const talks = canTalk(culprit.character);
+  const told = part === 'rest' || part === 'flash' || part === 'fading';
+  // The font has one width for every letter, so the longer half says how
+  // wide. Its curly quotes are half a letter wider, at most one a half
+  const halves = inTwoLines(lastLine(incident));
+  const line = tall ? lastLine(incident) : halves.join('\n');
+  const width = tall
+    ? undefined
+    : `calc(${Math.max(...halves.map(({ length }) => length)) + 0.5}ch + 2 * var(--spacing-window))`;
+  const words = (
+    <Typewriter
+      rate={LETTERS_A_SECOND}
+      sound={talks}
+      skipped={told}
+      onDone={() => setPart(now => (now === 'talk' ? 'rest' : now))}
+    >
+      {line}
+    </Typewriter>
+  );
+  // From the start, so the feet stand over the whole line from the start
+  const saying =
+    part === 'talk' || told ? words : <span aria-hidden>{line}</span>;
+  const bubble = talks ? (
+    <SpeechBubble
+      side={tall ? 'top' : 'bottom'}
+      align="start"
+      offset={tall ? Math.round(columns / 2) - TALL_EDGE : TAIL}
+      style={{ width }}
+    >
+      {saying}
+    </SpeechBubble>
+  ) : (
+    <Tailless style={{ width }}>{saying}</Tailless>
+  );
+  const isSaid = part === 'talk' || told;
+
+  const art = tall
+    ? artPixel({ space: 2, art: 1, scale, dpr, density: 1 })
+    : coveringPixel({
+        width: columns / SCENE.width,
+        height: rows / SCENE.height,
+        scale,
+        dpr,
+      });
+  const room = (
+    <RevealRoom
+      scene={incident.revealScene}
+      culprit={culprit}
+      target={incident.cast.find(({ id }) => id === incident.target)!}
+      pose={
+        told ? 'win' : part === 'talk' && mouthOpen && talks ? 'talk' : 'idle'
+      }
+      shade={shadeAt(part)}
+      black={part === 'dark'}
+    />
+  );
   return (
     <button
       type="button"
       aria-label="Go on to the result"
-      onClick={skip}
-      className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-regular px-window text-left text-[1em] outline-none tall:px-0"
+      onClick={press}
+      className="absolute inset-0 cursor-pointer text-left text-[1em] outline-none tall:overflow-hidden"
+      style={artUnit(`${art}px`)}
     >
-      <Reveal
-        scene={incident.revealScene}
-        culprit={culprit}
-        pose={pose}
-        zoom={tall ? 2 : grown}
-        height={tall ? Math.min(250, rows - 150) : Math.floor(142 * grown)}
-        style={{ width: tall ? undefined : px(Math.floor(250 * grown)) }}
-        className="shrink-0 animate-lights-on motion-reduce:animate-none tall:w-full"
-      >
-        {part === 'rest' && <RootCause sound />}
-      </Reveal>
-      <span
-        aria-hidden
-        className="block w-[calc(var(--px)*250)] tall:w-full tall:px-window"
-      >
-        {talks ? (
-          <SpeechBubble align="start" offset={tall ? 150 : 125}>
-            {words}
-          </SpeechBubble>
-        ) : (
-          <Tailless>{words}</Tailless>
-        )}
-      </span>
+      {tall ? (
+        <span
+          className="absolute"
+          style={{
+            left: px(TALL_EDGE),
+            right: px(TALL_EDGE),
+            bottom: px(UNDER_BUBBLE),
+          }}
+        >
+          <span
+            className="absolute left-1/2"
+            style={{ top: artPx(-UNDER_FEET) }}
+          >
+            {room}
+          </span>
+          <span
+            ref={seen}
+            aria-hidden
+            className={cn(
+              'relative block text-pretty',
+              isSaid ? FIRST_LETTER : 'invisible',
+            )}
+          >
+            {bubble}
+          </span>
+        </span>
+      ) : (
+        <span
+          className="absolute left-1/2"
+          style={{ top: artPx(feetAt(Math.floor((rows * scale) / art))) }}
+        >
+          {room}
+          <span ref={seen} className="absolute" />
+          <span
+            aria-hidden
+            className={cn(
+              // Larger than a screen's text: the whole window is the picture
+              'absolute block text-[1.5em] whitespace-pre',
+              isSaid ? FIRST_LETTER : 'invisible',
+            )}
+            style={{
+              left: px(-TAIL),
+              bottom: `calc(${artPx(figureHeight(culprit.character) + OVER_HEAD)} + ${px(TAIL_REACH)})`,
+            }}
+          >
+            {bubble}
+          </span>
+        </span>
+      )}
+      {flashAt(part) > 0 && (
+        <span
+          aria-hidden
+          className="absolute -inset-(--px) bg-[#fff6e0]"
+          style={{ opacity: flashAt(part) }}
+        />
+      )}
     </button>
   );
 };
