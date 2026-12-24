@@ -43,8 +43,6 @@ const REST = [
   ['[aria-label=Cast]', 6],
   ['[aria-label=Actions]', 8],
   ['[data-taken]', 8],
-  // Next to the last face, where the whole ghost would lie on it
-  ['[data-point="button x"]', 25],
   ['h2, [data-goal]', 4],
 ] as const;
 /** Beside a wide board there is room, so its walls count too: a statement may be about their windows */
@@ -64,6 +62,8 @@ const FACES = 20;
 const TOGETHER = 5;
 /** Beside the faces, where a tail has no room: near enough to belong to the ghost */
 const CLOSE = 20;
+/** The Cross out button next to the last face, where the whole ghost would lie on it */
+const BESIDE_FACE = ['[data-point="button x"]', 25] as const;
 /** How far the figures on a cell reach over it, of its height */
 const HEAD = 0.5;
 
@@ -232,6 +232,7 @@ export const FloatingGhost = ({
                 ['[aria-label=Cast]', FACES],
               ] as const)
             : []),
+          ...(atFace ? [BESIDE_FACE] : []),
           [
             tall ? PLAN.tall : PLAN.wide,
             overBoard ? DARK_WEIGHT : PLAN_WEIGHT,
@@ -280,16 +281,8 @@ export const FloatingGhost = ({
     const told = [says, points, needs, bright, read].join('\n');
     place(lastTold.current !== null && lastTold.current !== told);
     lastTold.current = told;
-    const sizes = () =>
-      [root, bubble].map(e => `${e.offsetWidth} ${e.offsetHeight}`).join();
-    let placedFor = sizes();
-    // It also calls for the sizes there are when it starts to watch
-    const watch = new ResizeObserver(() => {
-      const now = sizes();
-      if (now === placedFor) return;
-      placedFor = now;
-      place(false);
-    });
+    // Its first call matters too: only then has the board settled its own layout
+    const watch = new ResizeObserver(() => place(false));
     watch.observe(root);
     watch.observe(bubble);
     return () => {
