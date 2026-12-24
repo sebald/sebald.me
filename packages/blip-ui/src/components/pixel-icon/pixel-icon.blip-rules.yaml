@@ -6,7 +6,7 @@ rules:
     markers: [review]
     fix: |
       <Controls>
-        <IconButton slot="leave" icon="back" label="Back to village" aria-label="Back to village (Esc)" onClick={back} />
+        <IconButton slot="leave" icon="pause" label="Pause" aria-label="Pause (Esc)" onClick={pause} />
       </Controls>
   - id: A-PIXEL-ICON-2
     text: Never use a PixelIcon alone to carry a meaning; it is aria-hidden.
