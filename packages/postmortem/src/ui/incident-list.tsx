@@ -37,6 +37,8 @@ interface IncidentListProps {
   /** The drafts: named so, and none of them locked */
   drafts: boolean;
   onOpen: (id: IncidentId) => void;
+  /** Shows the closing screen again, once every incident is resolved */
+  onClosing?: () => void;
   onBack: () => void;
 }
 
@@ -69,6 +71,7 @@ const Queue = ({
   save,
   drafts,
   onOpen,
+  onClosing,
   onBack,
 }: QueueProps) => {
   const { tall } = usePixels();
@@ -100,18 +103,25 @@ const Queue = ({
     return () => sized.disconnect();
   }, []);
   // Upright the bar of controls has Back, and the list its room
-  const back = tall ? null : (
+  const foot = (!tall || onClosing) && (
     <PickerGroup pinned="bottom">
-      <PickerItem id="back" variant="back" onSelect={onBack}>
-        Back
-      </PickerItem>
+      {onClosing && (
+        <PickerItem id="closing" onSelect={onClosing}>
+          Check the fridge
+        </PickerItem>
+      )}
+      {!tall && (
+        <PickerItem id="back" variant="back" onSelect={onBack}>
+          Back
+        </PickerItem>
+      )}
     </PickerGroup>
   );
   if (incidents.length === 0)
-    return back ? (
+    return foot ? (
       <Actions>
         <Empty why={why}>
-          <Picker>{back}</Picker>
+          <Picker>{foot}</Picker>
         </Empty>
       </Actions>
     ) : (
@@ -156,7 +166,7 @@ const Queue = ({
             </PickerItem>
           );
         })}
-        {back}
+        {foot}
       </Picker>
     </Actions>
   );
@@ -168,6 +178,7 @@ export const IncidentList = ({
   save,
   drafts,
   onOpen,
+  onClosing,
   onBack,
 }: IncidentListProps) => {
   const [show, setShow] = useState<Show>('All');
@@ -214,6 +225,7 @@ export const IncidentList = ({
               save={save}
               drafts={drafts}
               onOpen={onOpen}
+              onClosing={onClosing}
               onBack={onBack}
             />
             <Legend
