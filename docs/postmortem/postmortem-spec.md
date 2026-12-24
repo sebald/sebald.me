@@ -472,7 +472,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 ### Statements (clues)
 
 - Clues are shown as witness statements. They keep one order, the incident’s own, whoever is selected: a list that moves is annoying to read. The statements that name the selected person get a lighter ground where they are, and the name in them is bold with a line under it; a name that is only looked at has the line alone.
-- A box in front of each statement ticks it off as used. Ticked and open differ by shape (a tick in the box), not by colour alone, and the text is never struck through. On a phone the area to press is at least 44 by 44 CSS pixels, and no two overlap.
+- A box in front of each statement ticks it off as used. Ticked and open differ by shape (a tick in the box, a thin line through the text), not by colour alone. A ticked text is also quieter, beside the board and in the full list, but still easy to read, since players go back to it. The dotted lines under its names stay. On a phone the area to press is at least 44 by 44 CSS pixels, and no two overlap.
 - Looking at a statement marks the people it names, in the cast row and on the board, and puts a soft light on the room or furniture it names. With a mouse that is pointing at it (a click anywhere on it ticks); on a phone it is a tap on its text, and a second tap ends it; with the keyboard it is focus.
 - Statements carry no faces: the names are underlined, and a comma or full stop never leaves its name.
 - Where not all of them fit, the list moves only when it has to: to the first that names the selected person if none is in sight, to those of an open hint, and never away from the one with the keyboard’s focus.
@@ -495,6 +495,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 | Maybe on or off (SEV-2, SEV-1)         | Tap the picked portrait again         | Its number again, or N                      |
 | Undo, redo                             | Action bar                            | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
 | Hint                                   | Action bar                            | H                                           |
+| Take the hint’s step, while it is open | “Add the X” or “Place Uwe”            | A                                           |
 | Statements, tick one                   | Action bar, tap its box               | S, then T                                   |
 | Name the culprit, once everything fits | Tap them, or their portrait           | Enter on their cell, or 1 to 9              |
 | Sound on or off                        | Blip Controls                         | M (Blip’s mute key)                         |
@@ -519,7 +520,7 @@ A hint is one picture. The board goes dark but for the cells the step needs, and
 - where the X goes; when a cell is ruled out for one person only, their small face stands beside it
 - the statements the step uses, lit where they are in the list, which moves to the first of them if one is out of sight
 
-“I’ll do it myself” (Esc) closes a hint that shows a step: nobody should think the ghost has done it. A step that rules cells out for everyone also has “Add the X”; what it wrote blinks once, and one Undo takes it back. A step that finds someone’s only cell also has “Place Uwe”, with the name as on the cards: “Uwe is still missing. This is the only free cell beside the coffee machine.” It is a placement like the player’s own, whoever they have picked stays picked, and one Undo takes it back. Day One doesn’t have this button. H opens a hint and closes it, but never does the step.
+“I’ll do it myself” (Esc) closes a hint that shows a step: nobody should think the ghost has done it. A step that rules cells out for everyone also has “Add the X”; what it wrote blinks once, and one Undo takes it back. A step that finds someone’s only cell also has “Place Uwe”, with the name as on the cards: “Uwe is still missing. This is the only free cell beside the coffee machine.” It is a placement like the player’s own, whoever they have picked stays picked, and one Undo takes it back. Day One doesn’t have this button. H opens a hint and closes it, but never does the step; A does it, while its button is on show. A screen reader hears the answers with their keys after the hint’s text.
 
 A step that first needs **a fact about one person** comes in two pictures, never more. The first has the fact: “Walter was in the column just right of Nadia’s. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left, so Piet wasn’t.”, with a yellow line round what would end up empty and a thin, pale dashed one round everyone the picture only assumes, so nobody takes them for placed. “What then?” (H) goes on to the X or the only cell it leads to, “Got it” (Esc) closes it. Two facts at once share the first picture. Beside a “what if”, the other fact only lights its statement. Where the fact itself leaves one cell, there is no second picture.
 
