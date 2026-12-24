@@ -52,16 +52,6 @@ const mirrored = image => {
   return out;
 };
 
-const turned = (image, clockwise) => {
-  const out = blank(image.height, image.width);
-  each(image, (x, y) =>
-    clockwise
-      ? set(out, image.height - 1 - y, x, get(image, x, y))
-      : set(out, y, image.width - 1 - x, get(image, x, y)),
-  );
-  return out;
-};
-
 const drawn = rows => {
   const image = blank(rows[0].length, rows.length);
   each(image, (x, y) => {
