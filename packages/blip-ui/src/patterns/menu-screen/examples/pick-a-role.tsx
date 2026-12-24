@@ -14,7 +14,7 @@ const noop = () => {};
 /**
  * A menu screen: the title along the top, a window titled by its list
  * with the roles to pick (the first the main one, one locked with a
- * `note` saying why), Back as the last item, which Esc does too, and the
+ * `note` saying why), the way back as the last item, which Esc does too, and the
  * legend. A `Screen` places it: put it on a `Stage`
  */
 export function PickARole() {
@@ -45,7 +45,7 @@ export function PickARole() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={back}>
-                Back
+                Back to main menu
               </PickerItem>
             </PickerGroup>
           </Picker>

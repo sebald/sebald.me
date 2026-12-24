@@ -15,7 +15,7 @@ const noop = () => {};
  * Two windows on one screen, `variant="split"`: the party and its quests,
  * two lists of different things, side by side on the wide stage, one above
  * the other upright. Each is a menu of its own, with its title, its legend,
- * its Back and its keys: the one last pointed at or tapped has them
+ * its way back and its keys: the one last pointed at or tapped has them
  */
 export function TwoLists() {
   return (
@@ -39,7 +39,7 @@ export function TwoLists() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Back
+                Back to village
               </PickerItem>
             </PickerGroup>
           </Picker>
@@ -64,7 +64,7 @@ export function TwoLists() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="quests-back" variant="back" onSelect={noop}>
-                Back
+                Back to village
               </PickerItem>
             </PickerGroup>
           </Picker>

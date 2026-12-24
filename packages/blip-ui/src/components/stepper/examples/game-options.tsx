@@ -11,7 +11,7 @@ import { Stepper } from '../stepper';
  * A game's options as a form window: every choice is a stepper, two
  * values (Music, Hints) or more (Speed). Up and Down go from row to row
  * and on to the buttons, Left and Right change the value; Save sends the
- * form with each stepper's value by its `name`; Back leaves without it
+ * form with each stepper's value by its `name`; Cancel leaves without it
  */
 export function GameOptions() {
   const [saved, setSaved] = useState('');
@@ -44,9 +44,9 @@ export function GameOptions() {
             <Button type="submit">Save</Button>
             <Button
               variant="secondary"
-              onClick={() => setSaved('Back to the menu, nothing kept.')}
+              onClick={() => setSaved('Nothing kept.')}
             >
-              Back
+              Cancel
             </Button>
           </Actions>
         </Form>

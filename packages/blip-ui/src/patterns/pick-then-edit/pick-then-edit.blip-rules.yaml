@@ -5,11 +5,11 @@ rules:
     web: neutral
     markers: [review]
   - id: P-PICK-THEN-EDIT-2
-    text: Close the stacked window by its main button, its Back, Escape and a tap beside it, all with one handler; write no focus or cursor handling of your own, the Picker puts both back on the row.
+    text: Close the stacked window by its main button, its Cancel, Escape and a tap beside it, all with one handler; write no focus or cursor handling of your own, the Picker puts both back on the row.
     web: neutral
     markers: [review]
   - id: P-PICK-THEN-EDIT-3
-    text: Make the stacked window's Back, Escape and a tap beside it drop what was changed; only its main button keeps it, and only the menu's Back and Escape leave the screen.
+    text: Make the stacked window's Cancel, Escape and a tap beside it drop what was changed; only its main button keeps it, and only the menu's way back and Escape leave the screen.
     web: aligns
     markers: [review]
   - id: P-PICK-THEN-EDIT-4

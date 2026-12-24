@@ -105,7 +105,7 @@ test.describe('the form window pattern', () => {
     await page.keyboard.press('ArrowUp');
     expect(await focused(page)).toBe('Start');
     await page.keyboard.press('ArrowRight');
-    expect(await focused(page)).toBe('Back');
+    expect(await focused(page)).toBe('Back to main menu');
     await page.keyboard.press('ArrowRight');
     expect(await focused(page)).toBe('Start');
   });
@@ -216,7 +216,7 @@ test.describe('the form window pattern', () => {
       'Difficulty',
       'Hints',
       'Start',
-      'Back',
+      'Back to main menu',
     ]);
   });
 });

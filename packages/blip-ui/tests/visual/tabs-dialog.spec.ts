@@ -71,7 +71,7 @@ test.describe('a dialog with tabs', () => {
       for (const name of ['Rules', 'Furniture', 'Doors']) {
         await page.getByRole('tab', { name }).click();
         const panel = page.getByRole('tabpanel', { name });
-        const back = panel.getByRole('button', { name: 'Back' });
+        const back = panel.getByRole('button', { name: 'Close' });
         await expect(back).toBeInViewport();
         const { x, y, height } = (await back.boundingBox())!;
         const legend = (await panel
@@ -115,7 +115,7 @@ test.describe('a dialog with tabs', () => {
 
     const panel = page.getByRole('tabpanel');
     await expect(panel.getByText(/^Coffee machine/)).toBeInViewport();
-    await expect(panel.getByRole('button', { name: 'Back' })).toBeInViewport();
+    await expect(panel.getByRole('button', { name: 'Close' })).toBeInViewport();
     await expect(panel.locator('[data-slot=legend]')).toBeInViewport();
   });
 

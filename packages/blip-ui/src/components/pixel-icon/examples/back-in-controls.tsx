@@ -11,8 +11,8 @@ export function BackInControls() {
       <IconButton
         slot="leave"
         icon="back"
-        label="Back"
-        aria-label="Back (Esc)"
+        label="Back to village"
+        aria-label="Back to village (Esc)"
       />
     </Controls>
   );
