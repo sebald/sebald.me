@@ -19,7 +19,6 @@ export const window = {
     },
     defaultVariants: { size: 'default' },
   }),
-  ring: cva({ base: 'absolute' }),
   body: cva({
     base: [
       'relative flex min-h-0 flex-1 flex-col bg-(--bui-surface) leading-[1.35] text-(--bui-text)',
