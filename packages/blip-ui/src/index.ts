@@ -188,6 +188,7 @@ export {
   type PixelIconProps,
 } from './components/pixel-icon/pixel-icon';
 export { Screen, type ScreenProps } from './components/screen/screen';
+export { WayOut, type WayOutProps } from './components/way-out/way-out';
 export { Stage, type StageProps, TALL_BAR } from './components/stage/stage';
 export { useScale } from './components/stage/use-scale';
 export { Confirm, type ConfirmProps } from './components/confirm/confirm';

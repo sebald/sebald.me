@@ -153,6 +153,10 @@ describe('the kit’s styles', () => {
  * (an outline of its own, a ring, a fill) fails here.
  */
 const FOCUS_ALLOWED: Record<string, string> = {
+  // A way out's cursor shows on any focus: pressed and let go of beside it, it has the keys too. Its word brightens, as a menu row's
+  'way-out/way-out.styles.ts group-focus:opacity-100': 'cursor',
+  'way-out/way-out.styles.ts group-focus-visible:text-(--bui-text-selected)':
+    'word',
   // A field's underline: its colour and thickness turn, nothing moves
   'text-field/text-field.styles.ts focus:[--ul:var(--bui-primary)]':
     'underline',

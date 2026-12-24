@@ -8,7 +8,7 @@ import {
   useContext,
 } from 'react';
 
-import { ControlsLayout } from '../controls/controls';
+import { ControlsLayout } from '../controls/controls-layout';
 import { type IconName } from '../pixel-icon/icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { iconButton } from './icon-button.styles';

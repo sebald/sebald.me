@@ -82,10 +82,14 @@ const subscribe = (listener: () => void) => {
   };
 };
 
+/** What gives a part the keys: the pointer over it too, or only the focus */
+export type ClaimedBy = 'pointer' | 'focus';
+
 export const joinKeyScope = (
   kind: KeyKind,
   layer: symbol | null,
   element: HTMLElement,
+  by: ClaimedBy = 'pointer',
 ) => {
   const layers = scopeOf(kind);
   const scope = layers.get(layer) ?? { members: [], claimed: null };
@@ -99,9 +103,11 @@ export const joinKeyScope = (
   const claimMoved = (event: PointerEvent) => {
     if (moved(event)) claim();
   };
-  element.addEventListener('pointerdown', claim, true);
-  // Not `pointerenter`: a menu that opens under a resting mouse gets one
-  element.addEventListener('pointermove', claimMoved);
+  if (by === 'pointer') {
+    element.addEventListener('pointerdown', claim, true);
+    // Not `pointerenter`: a menu that opens under a resting mouse gets one
+    element.addEventListener('pointermove', claimMoved);
+  }
   element.addEventListener('focusin', claim);
   emit();
   return () => {
@@ -115,18 +121,32 @@ export const joinKeyScope = (
   };
 };
 
+export const keyHolder = (kind: KeyKind, layer: symbol | null) => {
+  const scope = scopeOf(kind).get(layer);
+  if (!scope) return null;
+  // Members mount in render order, which is not always the page's
+  const [first] = [...scope.members].sort((a, b) =>
+    a.compareDocumentPosition(b) & FOLLOWING ? -1 : 1,
+  );
+  return scope.claimed ?? first ?? null;
+};
+
 export const holdsKeys = (
+  kind: KeyKind,
+  layer: symbol | null,
+  element: HTMLElement,
+) => keyHolder(kind, layer) === element;
+
+/** The part gives the keys back to the first on its layer */
+export const releaseKeys = (
   kind: KeyKind,
   layer: symbol | null,
   element: HTMLElement,
 ) => {
   const scope = scopeOf(kind).get(layer);
-  if (!scope) return false;
-  // Members mount in render order, which is not always the page's
-  const [first] = [...scope.members].sort((a, b) =>
-    a.compareDocumentPosition(b) & FOLLOWING ? -1 : 1,
-  );
-  return (scope.claimed ?? first) === element;
+  if (scope?.claimed !== element) return;
+  scope.claimed = null;
+  emit();
 };
 
 export const restsInScope = (
@@ -149,11 +169,15 @@ export const restsInScope = (
  * render state, true while another part on the layer has the keys, for
  * showing this one at rest (no cursor): a menu that does not answer
  * must not look as if it does.
+ *
+ * A single button joins `by` its focus alone: a mouse that only passes over
+ * it would take the keys from a menu and have nothing to show for them.
  */
 export const useKeyScope = (
   kind: KeyKind,
   ref: RefObject<HTMLElement | null>,
   active = true,
+  by: ClaimedBy = 'pointer',
 ) => {
   const layer = useContext(KeyLayerContext);
   const inReach = useContext(ReachContext);
@@ -161,8 +185,8 @@ export const useKeyScope = (
   useLayoutEffect(() => {
     const element = ref.current;
     if (!joined || !element) return;
-    return joinKeyScope(kind, layer, element);
-  }, [kind, ref, joined, layer]);
+    return joinKeyScope(kind, layer, element, by);
+  }, [kind, ref, joined, layer, by]);
   const holds = useCallback(() => {
     const element = ref.current;
     return element ? holdsKeys(kind, layer, element) : false;

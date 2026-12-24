@@ -5,6 +5,7 @@ import { createContext, useContext, useMemo, useState } from 'react';
 
 import { useScale } from '../components/stage/use-scale';
 import { BACKING, NATIVE, fontSizeFor } from '../foundations/scale';
+import { WayOutContext, createWayOut } from '../hooks/way-out';
 import { cn } from '../utils/styles';
 import { Announcer } from './announcer';
 
@@ -102,6 +103,7 @@ export const Pixels = ({
   children,
 }: PixelsProps) => {
   const [root, setRoot] = useState<HTMLElement | null>(null);
+  const [wayOut] = useState(createWayOut);
   const measured = useScale(scale);
   const value = useMemo(() => ({ ...measured, tall }), [measured, tall]);
   return (
@@ -118,7 +120,9 @@ export const Pixels = ({
         }}
       >
         <StageContext value={root}>
-          <Announcer>{children}</Announcer>
+          <Announcer>
+            <WayOutContext value={wayOut}>{children}</WayOutContext>
+          </Announcer>
         </StageContext>
       </div>
     </PixelsContext.Provider>

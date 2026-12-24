@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { onAStage } from '../../../.storybook/stage';
-import { ControlsLayout } from '../controls/controls';
+import { ControlsLayout } from '../controls/controls-layout';
 import { BackInControls as BackInControlsExample } from './examples/back-in-controls';
 import { ICONS, type IconName } from './icons';
 import { PixelIcon } from './pixel-icon';

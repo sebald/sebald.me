@@ -1,0 +1,23 @@
+page: way-out
+rules:
+  - id: C-WAY-OUT-1
+    text: Write a WayOut as a child of the Screen, after its window or tabs; it places itself, so give it no position or margin.
+    web: neutral
+    markers: [review]
+    fix: |
+      <Screen>
+        <ScreenTitle>Incidents</ScreenTitle>
+        <Window>…</Window>
+        <WayOut onSelect={toMenu}>Main menu</WayOut>
+      </Screen>
+  - id: C-WAY-OUT-2
+    text: Let WayOut bind Escape; don't bind it again on the same screen, or one press leaves twice.
+    web: neutral
+    markers: [review]
+  - id: C-WAY-OUT-3
+    text: On a screen with a WayOut write no leave button in Controls; the bar shows the WayOut's own.
+    web: neutral
+    markers: [review]
+when-not:
+  - text: A window over a screen (a dialog, a pause) closes; its own choices say so.
+    use: dialog

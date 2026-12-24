@@ -3,7 +3,7 @@
 import { useContext } from 'react';
 
 import { DOT, FLOOR, px } from '../../foundations/pixel';
-import { ControlsLayout } from '../controls/controls';
+import { ControlsLayout } from '../controls/controls-layout';
 import { ICONS, ICON_COLOURS, type IconName } from './icons';
 import { pixelIcon } from './pixel-icon.styles';
 

@@ -1,6 +1,35 @@
 import { type ClassValue, cva } from '../../utils/styles';
 import type { ScreenProps } from './screen';
 
+const UNDER = [
+  // The way out hangs into the edge's inset, so the window keeps its room
+  'has-[>[data-slot=way-out]]:pb-related',
+  // Its face three stage pixels under the window's frame and level with its
+  // left side, as seen: the ink round both can't be told from the stage
+  '*:data-[slot=way-out]:justify-self-start *:data-[slot=way-out]:ml-[calc(var(--px)-var(--bui-px))]',
+  '*:data-[slot=way-out]:mt-[calc(var(--px)*2-var(--bui-px)+--theme(--spacing-regular)*-1)]',
+];
+
+// With a way out (the wide stage only, upright it is in the bar) the column is
+// a grid of three: the middle one as wide as the window, so the way out
+// starts at the window's left edge, which a column of centred boxes has no
+// name for. A row is as high as it would like, and the one with a list in it
+// takes the cut
+const WAY_OUT = [
+  'has-[>[data-slot=way-out]]:grid',
+  'has-[>[data-slot=way-out]]:grid-cols-[minmax(0,1fr)_minmax(0,max-content)_minmax(0,1fr)]',
+  'has-[>[data-slot=way-out]]:auto-rows-[minmax(auto,max-content)]',
+  // `shrink-0` and `flex-1` of the column mean nothing in a grid: a form's
+  // window keeps its height, and one whose list has its position takes the
+  // stage's, for the one window such a screen has
+  '*:data-[slot=window]:has-[[data-slot=form]]:min-h-max',
+  'has-[>[data-slot=way-out]]:has-[[data-positioned]]:grid-rows-[minmax(0,1fr)_auto]',
+  'has-[>[data-slot=way-out]]:has-[>[data-slot=screen-title]]:has-[[data-positioned]]:grid-rows-[auto_minmax(0,1fr)_auto]',
+  'has-[>[data-slot=way-out]]:*:col-start-2 has-[>[data-slot=way-out]]:*:data-[slot=screen-title]:col-span-full',
+  'has-[>[data-slot=way-out]]:*:data-[slot=window]:self-stretch has-[>[data-slot=way-out]]:*:data-[slot=tabs]:self-stretch',
+  UNDER,
+];
+
 export const screen = {
   root: cva({
     base: [
@@ -25,10 +54,16 @@ export const screen = {
     variants: {
       variant: {
         default: [
+          WAY_OUT,
+          'has-[>[data-slot=way-out]]:content-start',
           '*:data-[slot=window]:self-center *:data-[slot=tabs]:self-center',
           'tall:*:data-[slot=window]:w-full tall:*:data-[slot=tabs]:w-full',
         ],
-        centered: 'items-center justify-center text-center',
+        centered: [
+          'items-center justify-center text-center',
+          WAY_OUT,
+          'has-[>[data-slot=way-out]]:content-center',
+        ],
         split: [
           // A third, flexible column takes the room the two leave, so the
           // title spans the stage and is centred on it, and a longer title
@@ -38,6 +73,12 @@ export const screen = {
           'has-[>[data-slot=screen-title]]:grid-rows-[auto_minmax(0,1fr)]',
           '*:data-[slot=screen-title]:col-span-full',
           'tall:flex',
+          // Right under the first of the two, however high the second is: that
+          // one reaches down beside it
+          'has-[>[data-slot=way-out]]:grid-rows-[minmax(0,max-content)_minmax(auto,1fr)]',
+          'has-[>[data-slot=way-out]]:has-[>[data-slot=screen-title]]:grid-rows-[auto_minmax(0,max-content)_minmax(auto,1fr)]',
+          '*:data-[slot=way-out]:col-start-1 has-[>[data-slot=way-out]]:[&>:is([data-slot=window],[data-slot=tabs])~:is([data-slot=window],[data-slot=tabs])]:row-span-2',
+          UNDER,
         ],
       } satisfies Record<NonNullable<ScreenProps['variant']>, ClassValue>,
     },

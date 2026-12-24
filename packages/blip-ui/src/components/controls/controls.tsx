@@ -1,21 +1,21 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, createContext } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { useInputKind } from '../../hooks/use-input-kind';
+import { useShownWayOut } from '../../hooks/way-out';
 import { usePixels } from '../../providers/pixels';
+import { IconButton } from '../icon-button/icon-button';
+import { ControlsLayout, type Layout } from './controls-layout';
 import { controls } from './controls.styles';
-
-type Layout = 'bar' | 'corner';
-
-export const ControlsLayout = createContext<Layout>('corner');
 
 export interface ControlsProps {
   /**
    * Its buttons (`IconButton`, `IconToggle`), each with the `slot` it
-   * fills: `leave` (Back, Pause) or `system` (the sound, fullscreen)
+   * fills: `leave` (Back, Pause) or `system` (the sound, fullscreen). None where a screen's
+   * `WayOut` is all it shows
    */
-  children: ReactNode;
+  children?: ReactNode;
   /**
    * On the wide stage: show the corners for touch only (the keyboard has
    * its keys), or on every input. The tall bar always shows
@@ -35,6 +35,9 @@ export interface ControlsProps {
  * sized for a thumb; on a wide stage, for touch, small pixel buttons in
  * the top corners. The buttons take their look from where they are.
  *
+ * A screen's `WayOut` is its `leave` button on the bar, without being
+ * written here again.
+ *
  * Controls knows no keys. The game binds Esc and M (see `useKeys`) and
  * its buttons call the same actions.
  */
@@ -46,6 +49,7 @@ export const Controls = ({
 }: ControlsProps) => {
   const { tall } = usePixels();
   const kind = useInputKind();
+  const wayOut = useShownWayOut();
   const layout: Layout = tall ? 'bar' : 'corner';
   if (layout === 'corner' && show === 'touch' && kind !== 'touch') return null;
   return (
@@ -56,6 +60,16 @@ export const Controls = ({
         className={controls.root({ layout, className })}
         style={style}
       >
+        {layout === 'bar' && wayOut && (
+          <IconButton
+            slot="leave"
+            icon="back"
+            label={wayOut.place}
+            aria-label={wayOut.place}
+            aria-keyshortcuts="Escape"
+            onClick={wayOut.leave}
+          />
+        )}
         {children}
       </div>
     </ControlsLayout>

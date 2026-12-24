@@ -1,0 +1,81 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as WayOutStories from './way-out.stories';
+
+<Meta of={WayOutStories} />
+
+# WayOut
+
+A screen's one way out, named for the place it leads to. Written once in the
+`Screen`; on the wide stage it is a quiet button under the window, on the tall
+one the `leave` button of the bar (`Controls`). Escape does the same.
+
+<Canvas of={WayOutStories.Default} />
+<Controls of={WayOutStories.Default} />
+
+## Anatomy
+
+1. **Arrow**, small and in the word's colour, not the icon of the bar: it says
+   "out", the word says where
+2. **The place**, as that screen's title says it
+3. **Its key**, "(Esc)", while the player uses keys. Text and not a `KeyCap`,
+   as in an `ActionBar`
+4. **Face**, the window's lit surface as a key with the kit's cut corners and
+   bevel: a `Button`, quieter than a secondary one, with a joined step more room
+   inside
+
+<Canvas of={WayOutStories.Overview} />
+
+## Layouts
+
+| Layout | Where                                                                 |
+| ------ | --------------------------------------------------------------------- |
+| Wide   | Three stage pixels under the window's frame, level with its left side |
+| Tall   | In the bar of `Controls`, first, so the stage needs one               |
+
+It goes by the window, never by the stage's edge, so on a large stage it stays
+with what it belongs to. A window with a long list leaves it its room and
+scrolls. In a `split` screen it stands under the first window.
+
+## Usage
+
+- **Do** write it as the `Screen`'s child, after the window or the tabs.
+- **Don't** list it among the choices as well, or its key in the `Legend`: it
+  says both itself.
+
+<Canvas of={WayOutStories.UnderAList} />
+
+A long list ends where it needs its room.
+
+<Canvas of={WayOutStories.UnderALongList} />
+
+Under tabs it stays where the tab changes, also with nothing in it.
+
+<Canvas of={WayOutStories.UnderTabs} />
+<Canvas of={WayOutStories.UnderTwoLists} />
+
+<Rules for="way-out" />
+
+## Input
+
+- **Up and down** (W, S) reach it from the list it stands under, past the last
+  row and past the first, and go on round to the other end. A screen still
+  starts on its first choice. With no list they go to it at once. From a
+  form or a grid, whose arrows are their own, Tab reaches it; an arrow goes back
+- **Left and right** are the tabs' as before; from the way out the cursor goes
+  into the new tab's list
+- **One cursor**: the mouse over a row takes it back into the list, Enter with it
+- **Escape** from anywhere on the screen. A dialog or a menu over it has the
+  key first, and a key still held after closing one does not leave as well
+
+<Canvas of={WayOutStories.AskedFirst} />
+
+It plays `move` as the cursor comes and goes and `back` as it leaves.
+
+## Accessibility
+
+- A native `<button>` named for the place alone; the key is in
+  `aria-keyshortcuts` and the drawn "(Esc)" is hidden, or it is read twice
+- 44 CSS pixels high for a finger
+- "(Esc)" is 4.54:1 on the face, so the face goes no lighter

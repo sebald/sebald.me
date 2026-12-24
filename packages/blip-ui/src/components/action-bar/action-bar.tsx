@@ -11,7 +11,7 @@ import {
 import { useInputKind } from '../../hooks/use-input-kind';
 import { usePixels } from '../../providers/pixels';
 import { Button } from '../button/button';
-import { ControlsLayout } from '../controls/controls';
+import { ControlsLayout } from '../controls/controls-layout';
 import { Menu } from '../menu/menu';
 import { type IconName } from '../pixel-icon/icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';

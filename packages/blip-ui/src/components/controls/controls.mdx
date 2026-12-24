@@ -14,7 +14,8 @@ says what it is with its `slot`, and Controls places it, so the same JSX
 works in both layouts. The buttons take their look from it, so they have
 no layout prop. It is the only home of icon buttons: never in a window, a
 dialog, a tab's panel or a `Content`. The touch way out of a screen is
-`slot="leave"` here; where it sits in the `Stage` is on the Stage page.
+`slot="leave"` here, which a screen's `WayOut` fills by itself; where it sits
+in the `Stage` is on the Stage page.
 
 <Canvas of={ControlsStories.Default} />
 <Controls of={ControlsStories.Default} />

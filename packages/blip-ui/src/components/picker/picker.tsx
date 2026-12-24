@@ -28,6 +28,7 @@ import {
 import { useInputKind } from '../../hooks/use-input-kind';
 import { useKeys } from '../../hooks/use-keys';
 import { type Scroll, overflows, useScroll } from '../../hooks/use-scroll';
+import { focusMarked, isSpent, useBesideWayOut } from '../../hooks/way-out';
 import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels } from '../../providers/pixels';
@@ -459,14 +460,34 @@ export const Picker = ({
     entry.onSelect();
   };
 
+  const toWayOut = useBesideWayOut(
+    rootRef,
+    end => {
+      const all = rows();
+      const row = end === 'first' ? all[0] : all.at(-1);
+      const button = row?.querySelector('button');
+      if (!row || !button) return false;
+      setCurrent(row.dataset.id!);
+      // Itself, not by the row becoming current: in a list of one it is already
+      focusMarked(button);
+      return true;
+    },
+    live,
+  );
+
   useKeydown(event => {
     wheeled.current = false;
-    if (!hasKeys()) return;
+    if (isSpent(event) || !hasKeys()) return;
     const move = (step: number) => {
       const ids = order();
+      const at = current === undefined ? -1 : ids.indexOf(current);
+      const past = at + step < 0 || at + step >= ids.length;
+      if (past && toWayOut(event)) {
+        play('move');
+        return;
+      }
       if (!ids.length) return;
       play('move');
-      const at = current === undefined ? -1 : ids.indexOf(current);
       const next = ids[(at + step + ids.length) % ids.length]!;
       // A list of one goes nowhere: no row to take the focus
       movedByKeys.current = next === current ? null : next;

@@ -164,8 +164,19 @@ export const cursorRoom = (
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && el.checkVisibility();
       };
+      // A row of a list further down than it shows has its box there all the
+      // same, over whatever lies under the list
+      const scrolledOut = (el: Element) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        for (let p = el.parentElement; p; p = p.parentElement) {
+          if (!/auto|scroll/.test(getComputedStyle(p).overflowY)) continue;
+          const box = p.getBoundingClientRect();
+          if (bottom <= box.top || top >= box.bottom) return true;
+        }
+        return false;
+      };
       const cursors = [...root.querySelectorAll('[data-slot="cursor"]')].filter(
-        c => c.parentElement && shown(c.parentElement),
+        c => c.parentElement && shown(c.parentElement) && !scrolledOut(c),
       );
       const target = (cursor: Element) => {
         const host = cursor.parentElement!;

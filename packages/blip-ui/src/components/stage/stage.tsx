@@ -10,6 +10,7 @@ import type {
 import { useEffect, useRef, useState } from 'react';
 
 import { NATIVE, fontSizeFor, scrollToShow } from '../../foundations/scale';
+import { WayOutContext, createWayOut } from '../../hooks/way-out';
 import { Announcer } from '../../providers/announcer';
 import { PixelsContext, StageContext } from '../../providers/pixels';
 import { stage } from './stage.styles';
@@ -148,6 +149,7 @@ export const Stage = ({
   const crop = whole ? 0 : cropProp === 'fit' ? measured.crop : cropProp;
   const lift = tall ? liftProp : 0;
   const [root, setRoot] = useState<HTMLElement | null>(null);
+  const [wayOut] = useState(createWayOut);
   // Settled once the measured size has been painted: from then on a
   // change of lift moves smoothly, the first size never does
   const [settled, setSettled] = useState(false);
@@ -280,7 +282,7 @@ export const Stage = ({
                 height: (rows - lift) * scale,
               }}
             >
-              {children}
+              <WayOutContext value={wayOut}>{children}</WayOutContext>
             </div>
           </Announcer>
         </StageContext>
