@@ -136,8 +136,8 @@ export const SoundProvider = ({
 };
 
 export interface Sound {
-  /** Play one of the game's own effects */
-  effect: (sound: Effect) => void;
+  /** Play one of the game's own effects; call what it returns to end it early */
+  effect: (sound: Effect) => () => void;
   /**
    * Play a piece from its start, crossfading from the one before; null
    * stops. The same piece again plays on: pass one object (a module
