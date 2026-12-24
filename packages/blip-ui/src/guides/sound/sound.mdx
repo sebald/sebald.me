@@ -121,7 +121,7 @@ music(OFFICE_LOOP, { quiet: true });
 
 | From `useSound()`         | Does                                                                                            |
 | ------------------------- | ----------------------------------------------------------------------------------------------- |
-| `effect(sound)`           | plays an `Effect`; its `duck` dips the music under it                                           |
+| `effect(sound)`           | plays an `Effect`; its `duck` dips the music under it; call what it returns to end it early     |
 | `music(piece, { quiet })` | plays a piece from its start, crossfading; `null` stops; `quiet` halves it under something said |
 | `cut()`                   | stops the music at once, for a sound that must stand alone                                      |
 | `layers(n)`               | brings in the piece's tracks up to layer `n`, as a fight heats up                               |
