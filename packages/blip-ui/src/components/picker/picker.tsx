@@ -795,6 +795,7 @@ const Row = ({
         aria-current={isCurrent ? 'true' : undefined}
         className={styles.item({
           selected: marked,
+          disabled,
           stepsShown: marked || picker.touch,
           variant: look,
           className: columns && styles.itemColumned(),
