@@ -21,6 +21,7 @@ import {
   MenuItem,
   MenuSwitch,
 } from '@sebald/blip-ui';
+import type { Effect } from '@sebald/blip-ui/sound';
 import {
   useCallback,
   useEffect,
@@ -106,6 +107,7 @@ import {
   duckOnDoubt,
   type EndingPhase,
   LIGHTS_OUT_MS,
+  MUSIC_BACK_MS,
   SETTLE_MS,
   SKIP_AFTER_MS,
   STILL_MS,
@@ -114,7 +116,7 @@ import {
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { Choice, GhostSays } from './ghost';
 import { besideClue, type LineMoment, lineFor } from './ghost-line';
-import { FLIGHT_MS, type GhostMove } from './ghost-moves';
+import { FLIGHT_MS, type GhostMove, STEP_MS } from './ghost-moves';
 import { restingSpot, spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
 import {
@@ -127,7 +129,7 @@ import { hasSign, type Shaker, previewOf, shakerOf } from './mark-layout';
 import { type Asked, MoreWindow } from './more';
 import { preloadReveal } from './reveal-art';
 import type { RevealPace } from './reveal-parts';
-import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
+import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf, rollTick } from './sounds';
 import { px, useBoardMost, useTopRow } from './sprite';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
@@ -293,7 +295,12 @@ const Play = ({
   beats,
   onBeats,
   restarted,
-}: BoardScreenProps & { restarted: boolean }) => {
+  onHush,
+}: BoardScreenProps & {
+  restarted: boolean;
+  /** Whether the music has to be silent: someone is named */
+  onHush: (hushed: boolean) => void;
+}) => {
   const { tall, rows, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
   const { refuse, showing: refusing, cell: refused } = useRefused();
@@ -484,15 +491,38 @@ const Play = ({
   useEffect(() => {
     if (named !== null) solve();
   }, [named]);
+  /** The ending's sounds that a skip has to end with the board */
+  const stops = useRef<(() => void)[]>([]);
+  const playUntilLeft = (effect: Effect) => {
+    stops.current.push(sound.effect(effect));
+  };
+  useEffect(
+    () => () => {
+      stops.current.forEach(stop => stop());
+      stops.current = [];
+    },
+    [],
+  );
   const finishInTime = useEffectEvent(finish);
+  const darken = useEffectEvent(() => playUntilLeft(SOUNDS.lightsOut));
   useEffect(() => {
     if (named === null) return;
-    const timer = setTimeout(
-      () => finishInTime(false),
-      reduced ? STILL_MS : WAVE_MS[pace] + LIGHTS_OUT_MS[pace],
-    );
-    return () => clearTimeout(timer);
+    const timers = reduced
+      ? [setTimeout(() => finishInTime(false), STILL_MS)]
+      : [
+          setTimeout(() => darken(), WAVE_MS[pace]),
+          setTimeout(
+            () => finishInTime(false),
+            WAVE_MS[pace] + LIGHTS_OUT_MS[pace],
+          ),
+        ];
+    return () => timers.forEach(clearTimeout);
   }, [named, reduced, pace]);
+
+  // The same for a right and a wrong name, so its silence says nothing
+  const isNaming = flight !== null || named !== null;
+  const hush = useEffectEvent(onHush);
+  useEffect(() => hush(isNaming), [isNaming]);
 
   // While the player still wonders who it was, or the lights go on in an empty room
   useEffect(() => {
@@ -508,9 +538,9 @@ const Play = ({
   const onWave = (step: number) => {
     if (isAnswered(step)) setWaved(true);
     if (reduced) return;
-    if (step === WAVE_SOUNDS_AT.wave) sound.effect(SOUNDS.wave);
-    if (step === WAVE_SOUNDS_AT.hop) sound.effect(SOUNDS.lateHop);
-    if (step === WAVE_SOUNDS_AT.answer && answer) sound.effect(answer.sound);
+    if (step === WAVE_SOUNDS_AT.wave) playUntilLeft(SOUNDS.wave);
+    if (step === WAVE_SOUNDS_AT.hop) playUntilLeft(SOUNDS.lateHop);
+    if (step === WAVE_SOUNDS_AT.answer && answer) playUntilLeft(answer.sound);
   };
 
   const isDoubleTap = () =>
@@ -526,6 +556,7 @@ const Play = ({
       const others = idleCandidates(incident, flight);
       setIdle(others[Math.floor(Math.random() * others.length)] ?? null);
       if (reduced) sound.effect(SOUNDS.solved);
+      else playUntilLeft(SOUNDS.hit);
       announce(namedText(incident, flight));
       return;
     }
@@ -534,10 +565,19 @@ const Play = ({
     announce(deniedText(incident, flight));
   };
   const landInTime = useEffectEvent(land);
+  const roll = useEffectEvent((step: number) => {
+    sound.effect(rollTick(step));
+  });
   useEffect(() => {
     if (flight === null || overlay !== null) return;
-    const timer = setTimeout(() => landInTime(), reduced ? 0 : FLIGHT_MS);
-    return () => clearTimeout(timer);
+    const steps = reduced ? 0 : FLIGHT_MS / STEP_MS;
+    const timers = [
+      ...Array.from({ length: steps }, (_, step) =>
+        setTimeout(() => roll(step), step * STEP_MS),
+      ),
+      setTimeout(() => landInTime(), reduced ? 0 : FLIGHT_MS),
+    ];
+    return () => timers.forEach(clearTimeout);
   }, [flight, overlay, reduced]);
 
   /** Whether the press on this person was taken by the ending: once everyone has a place nobody moves until the ghost spoke, and none once everything fits */
@@ -1893,11 +1933,23 @@ const Play = ({
  */
 export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
   const [attempt, setAttempt] = useState(0);
-  const { music } = useSound();
+  const { music, cut } = useSound();
+  const [hushed, setHushed] = useState(false);
+  const wasHushed = useRef(false);
   useEffect(() => {
-    music(OFFICE_LOOP);
-    return () => music(null);
-  }, [music]);
+    if (hushed) {
+      wasHushed.current = true;
+      cut();
+      return;
+    }
+    if (!wasHushed.current) {
+      music(OFFICE_LOOP);
+      return;
+    }
+    const timer = setTimeout(() => music(OFFICE_LOOP), MUSIC_BACK_MS);
+    return () => clearTimeout(timer);
+  }, [hushed, music, cut]);
+  useEffect(() => () => music(null), [music]);
   return (
     <Stage name="Board" wholeWindow>
       <NotificationProvider>
@@ -1905,6 +1957,7 @@ export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
           // A restart starts all of the board's state over, the open hint included
           key={attempt}
           restarted={attempt > 0}
+          onHush={setHushed}
           {...props}
           onRestart={() => {
             onRestart();

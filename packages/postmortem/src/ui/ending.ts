@@ -35,6 +35,9 @@ export const STILL_MS = 14 * STEP_MS;
 /** A second tap right after the answer is the end of a double tap, not a skip */
 export const SKIP_AFTER_MS = 300;
 
+/** After a wrong name the music stays away for as long as the no sounds */
+export const MUSIC_BACK_MS = 700;
+
 /** Someone's light goes out in the last three of the eight steps of the ghost's no */
 export const LIGHT_OUT_DELAY_MS = 5 * STEP_MS;
 
