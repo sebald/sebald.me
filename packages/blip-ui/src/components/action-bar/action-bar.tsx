@@ -16,7 +16,6 @@ import { Menu } from '../menu/menu';
 import { type IconName } from '../pixel-icon/icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { QuietFrame } from '../window/rings';
-import { WINDOW_LIGHT } from '../window/window';
 import { actionBar } from './action-bar.styles';
 
 type Layout = 'bar' | 'row';
@@ -75,10 +74,7 @@ export const ActionBar = ({
           aria-label={label}
           className={actionBar.root({ layout, variant, className })}
         >
-          {/* Only the light: the bar is low, and the shade's dots would lie behind its words */}
-          {framed && (
-            <QuietFrame fill={WINDOW_LIGHT} edge={tall ? 'top' : 'all'} />
-          )}
+          {framed && <QuietFrame edge={tall ? 'top' : 'all'} />}
           {children}
         </div>
       </ControlsLayout>
