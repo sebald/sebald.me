@@ -9,6 +9,7 @@ import {
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
   keepBoard,
+  resolveIncident,
   skipOnboarding,
   startIncident,
 } from '@sebald/postmortem/lib/progress';
@@ -533,7 +534,7 @@ test.describe('the ending', () => {
       await expect(
         result.getByText(incident.reveal, { exact: false }),
       ).toBeVisible();
-      await expect(result.getByText('ROOT CAUSE')).toBeAttached();
+      await expect(result.getByText('Root cause: Uwe').first()).toBeAttached();
       await expect(result.getByText('Time')).toBeVisible();
       await expect(result.getByText('Wrong person named')).toBeVisible();
       await expect(
@@ -600,13 +601,43 @@ test.describe('the ending', () => {
     const result = screen(page, 'Result');
     const goOn = result.getByRole('button', { name: 'Go on to the result' });
     await expect(goOn).toBeVisible();
-    await page.waitForTimeout(400);
-    if (info.project.name === 'phone') await goOn.tap();
-    else await page.keyboard.press('Enter');
-    await expect(
-      result.getByRole('heading', { name: 'Solved!' }),
-    ).toBeVisible();
+    // Each finishes what is running: the lights, the excuse, the silence
+    // and the flash
+    const card = result.getByRole('heading', { name: 'Solved!' });
+    for (let presses = 0; presses < 4 && (await goOn.isVisible()); presses++) {
+      await page.waitForTimeout(400);
+      if (await card.isVisible()) break;
+      if (info.project.name === 'phone') await goOn.tap();
+      else await page.keyboard.press('Enter');
+    }
+    await expect(card).toBeVisible({ timeout: 1000 });
     await expect(goOn).toBeHidden();
+  });
+
+  test('the wave is only for the first two cases a player solves', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const solve = (id: 'INC-001' | 'INC-002') => (save: Save) =>
+      resolveIncident(startIncident(save, id)!, id)!.save;
+    await onBoard(
+      page,
+      saveWith(
+        skipOnboarding,
+        solve('INC-001'),
+        solve('INC-002'),
+        placedAt(SOLVED),
+      ),
+    );
+    await asked(page);
+    await nameCulprit(page, 'Uwe');
+    await heard(page, 'Uwe! Alone with the laptop the whole time.');
+    // The wave alone takes 4.5 seconds
+    await expect(
+      screen(page, 'Result').getByRole('button', {
+        name: 'Go on to the result',
+      }),
+    ).toBeVisible({ timeout: 3500 });
   });
 
   test('a press skips the late wave', async ({ page }, info) => {
@@ -638,7 +669,8 @@ test.describe('the ending', () => {
           screen(page, 'Result').getByRole('button', {
             name: 'Go on to the result',
           }),
-        ).toBeVisible();
+          // The wave and the lights going out take five seconds
+        ).toBeVisible({ timeout: 10_000 });
       const won = (await storedSave(page)).incidents['INC-000'];
       expect(won?.current).toBeNull();
       expect(won?.best).not.toBeNull();

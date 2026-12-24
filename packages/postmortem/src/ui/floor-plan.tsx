@@ -106,7 +106,13 @@ export interface FloorPlanProps {
   /** Who ducks under the ghost's no */
   ducking: Ducking | null;
   /** The late wave, once the culprit is named: how far it is, the colleague who sits it out too, and whether anything moves (not with reduced motion) */
-  wave: { step: number; idle: CastId | null; moves: boolean } | null;
+  wave: {
+    step: number;
+    idle: CastId | null;
+    moves: boolean;
+    /** Only its end, what it was all about: nobody rises, nobody hops */
+    onlyAnswer: boolean;
+  } | null;
   /** What the ghost acts out over the building */
   ghost: GhostMove | null;
   /** Every placed figure wears its name, not only the selected one */
@@ -721,7 +727,7 @@ export const FloorPlan = ({
   };
   /** A piece on two cells rises from its middle */
   const riseOf = (cells: readonly Position[]) =>
-    wave?.moves && !cells.some(sitsOut)
+    wave?.moves && !wave.onlyAnswer && !cells.some(sitsOut)
       ? waveRise((cells[0]![1] + cells.at(-1)![1]) / 2, size)
       : null;
 
@@ -823,7 +829,11 @@ export const FloorPlan = ({
                   ducking?.members.includes(who) ? ducking.delay : null
                 }
                 rise={
-                  isCulprit ? (wave.moves ? HOP : null) : riseOf([position])
+                  isCulprit
+                    ? wave.moves && !wave.onlyAnswer
+                      ? HOP
+                      : null
+                    : riseOf([position])
                 }
                 shake={
                   shaking?.kind === 'figure' && shaking.member === who
