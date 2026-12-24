@@ -131,6 +131,19 @@
 
   --animate-bui-blink: bui-blink 1s steps(1) infinite;
 
+  /* A chosen portrait's frame: between two yellows, so it is never gone */
+  @keyframes bui-frame-blink {
+    0%,
+    100% {
+      --portrait-colour: var(--bui-primary);
+    }
+    50% {
+      --portrait-colour: var(--bui-primary-light);
+    }
+  }
+
+  --animate-bui-frame-blink: bui-frame-blink 500ms steps(1) infinite;
+
   @keyframes bui-enter {
     from {
       opacity: 0;
