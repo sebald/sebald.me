@@ -101,7 +101,7 @@ The exact words, and the ones to avoid, are in the [glossary](glossary.md).
 ## What the game has to offer for it
 
 - The **X is a main tool**, not a hidden gesture: visible, explained in Day One, quick to use on many cells.
-- Hints say what is missing and why, in the player's words. They rule cells out; the player places people.
+- Hints say what is missing and why, in the player's words. They rule cells out or find someone's only cell. Nothing goes on the board until the player presses for it.
 - Day One teaches the line lock with the window example above.
 - Placing someone keeps darkening the row and column, so only what the player worked out needs an X.
 
