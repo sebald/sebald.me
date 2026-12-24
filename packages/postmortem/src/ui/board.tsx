@@ -105,9 +105,11 @@ import {
   duckOnDenial,
   duckOnDoubt,
   type EndingPhase,
-  NAMED_MS,
+  LIGHTS_OUT_MS,
   SETTLE_MS,
   SKIP_AFTER_MS,
+  STILL_MS,
+  WAVE_MS,
 } from './ending';
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { Choice, GhostSays } from './ghost';
@@ -123,6 +125,8 @@ import {
 } from './late-wave';
 import { hasSign, type Shaker, previewOf, shakerOf } from './mark-layout';
 import { type Asked, MoreWindow } from './more';
+import { preloadReveal } from './reveal-art';
+import type { RevealPace } from './reveal-parts';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { px, useBoardMost, useTopRow } from './sprite';
 import { SHORT_ROWS, Stage } from './stage';
@@ -161,8 +165,10 @@ interface BoardScreenProps {
   onWrongGuess: () => void;
   /** The culprit is named, and the clock has reported its time: the run is over, though its ending still plays */
   onSolve: () => void;
+  /** How much of the ending plays; the one it was opened with counts, since naming the culprit saves the win */
+  pace: RevealPace;
   /** The ending on the board has played, or was skipped */
-  onResolve: () => void;
+  onResolve: (skipped: boolean) => void;
   onPlayed: (ms: number) => void;
   onRestart: () => void;
   /** The solution was shown (`GameProps.cheats`) */
@@ -277,6 +283,7 @@ const Play = ({
   onMiss,
   onWrongGuess,
   onSolve,
+  pace: paceNow,
   onResolve,
   onPlayed,
   onRestart,
@@ -463,13 +470,14 @@ const Play = ({
   const resolved = useRef(false);
   /** When the last press that named someone, or cut the flight to them short, was made */
   const namedAt = useRef(0);
-  const finish = () => {
+  const [pace] = useState(paceNow);
+  const finish = (skipped: boolean) => {
     if (resolved.current) return;
     resolved.current = true;
-    onResolve();
+    onResolve(skipped);
   };
   const skip = () => {
-    if (!isDoubleTap()) finish();
+    if (!isDoubleTap()) finish(true);
   };
   // An effect, since the clock reports the last of its time as it stops
   const solve = useEffectEvent(() => onSolve());
@@ -480,11 +488,16 @@ const Play = ({
   useEffect(() => {
     if (named === null) return;
     const timer = setTimeout(
-      () => finishInTime(),
-      reduced ? NAMED_MS.still : NAMED_MS.wave,
+      () => finishInTime(false),
+      reduced ? STILL_MS : WAVE_MS[pace] + LIGHTS_OUT_MS[pace],
     );
     return () => clearTimeout(timer);
-  }, [named, reduced]);
+  }, [named, reduced, pace]);
+
+  // While the player still wonders who it was, or the lights go on in an empty room
+  useEffect(() => {
+    if (fits && !reduced) preloadReveal(incident);
+  }, [fits, reduced, incident]);
 
   const target = incident.cast.find(({ id }) => id === incident.target)!;
   const answer = answerOf(target.character);
@@ -1458,7 +1471,7 @@ const Play = ({
         ending={ending}
         denied={denied}
         ducking={ducking}
-        wave={named === null ? null : { idle }}
+        wave={named === null ? null : { idle, onlyAnswer: pace === 'short' }}
         still={reduced ? ANSWER_AT + (answer?.peak ?? 0) : null}
         onStep={onWave}
         ghost={move}
@@ -1746,7 +1759,16 @@ const Play = ({
           aria-hidden
           className="absolute inset-0 z-50 cursor-pointer"
           onClick={skip}
-        />
+        >
+          {!reduced && (
+            <span
+              className="absolute inset-0 animate-lights-out bg-black opacity-0"
+              style={{
+                animationDelay: `${WAVE_MS[pace]}ms`,
+              }}
+            />
+          )}
+        </div>
       )}
       <div
         className={cn('absolute inset-0', !tall && 'm-auto box-content p-edge')}

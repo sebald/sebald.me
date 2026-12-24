@@ -41,7 +41,7 @@ export const usePhotoFit = (size: keyof typeof PHOTO) => {
 };
 
 /** The paper beside the picture, in art pixels */
-const EDGE = 5;
+export const EDGE = 5;
 /** The rows the tape stands out over the paper */
 const OVER = 3;
 const TAPE = { width: 26, height: 8 };

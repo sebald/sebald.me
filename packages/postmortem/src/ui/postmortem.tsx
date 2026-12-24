@@ -15,6 +15,7 @@ import { type ScreenName, saveErased } from '../lib/events';
 import type { Incident, IncidentId } from '../lib/incident';
 import {
   DAY_ONE,
+  endsInFull,
   FIRST,
   continueTarget,
   advanceBeats,
@@ -50,6 +51,7 @@ import {
 import { INCIDENTS, parseIncidents } from './incidents';
 import { useLastPress } from './last-press';
 import { Loading, LoadingScreens } from './loading';
+import type { RevealPace } from './reveal-parts';
 import { TitleScreen } from './title';
 import { Untracked, useTrack } from './tracking';
 import { useScreens } from './use-screens';
@@ -60,6 +62,7 @@ interface Outcome {
   assisted: boolean;
   /** It was the last one not yet resolved */
   completes: boolean;
+  pace: RevealPace;
 }
 
 type Screen =
@@ -72,7 +75,12 @@ type Screen =
       /** Its ending plays: the run is saved and no longer in progress, so its board is kept here */
       solved?: Outcome & { board: SavedBoard };
     }
-  | ({ name: 'result'; id: IncidentId } & Outcome)
+  | ({
+      name: 'result';
+      id: IncidentId;
+      /** The player cut the board's part of the ending short */
+      skipped: boolean;
+    } & Outcome)
   | { name: 'closing' };
 
 interface ShelfProps {
@@ -286,6 +294,7 @@ const Shelf = ({
                   reason: 'culprit',
                 });
             }}
+            pace={endsInFull(save, id) ? 'full' : 'short'}
             onSolve={() => {
               const before = saveRef.current;
               const at = before.incidents[id]?.current;
@@ -324,13 +333,14 @@ const Shelf = ({
                   best: best && !assisted,
                   assisted,
                   completes,
+                  pace: endsInFull(before, id) ? 'full' : 'short',
                 },
               });
             }}
-            onResolve={() => {
+            onResolve={skipped => {
               if (!solved) return;
               const { board: _board, ...result } = solved;
-              setScreen({ name: 'result', id, ...result });
+              setScreen({ name: 'result', id, skipped, ...result });
             }}
             onPlayed={ms => update(saved => playFor(saved, id, ms))}
             onRestart={() => {
@@ -360,6 +370,8 @@ const Shelf = ({
             run={screen.run}
             best={screen.best}
             assisted={screen.assisted}
+            pace={screen.pace}
+            skipped={screen.skipped}
             next={screen.assisted ? null : (next ?? null)}
             onNext={() => next && brief(next.id, 'incidents')}
             onClosing={screen.completes ? toClosing : undefined}
