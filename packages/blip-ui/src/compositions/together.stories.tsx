@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
 import { Controls } from '../components/controls/controls';
-import { IconButton, IconToggle } from '../components/icon-button/icon-button';
+import { IconToggle } from '../components/icon-button/icon-button';
 import { Meeting as DuelMeeting } from '../patterns/duel/examples/meeting';
 import { PickARole as MenuScreen } from '../patterns/menu-screen/examples/pick-a-role';
 import { Pixels, usePixels } from '../providers/pixels';
@@ -29,13 +29,6 @@ const Stage = ({ children }: { children: ReactNode }) => {
     >
       {children}
       <Controls show="always">
-        <IconButton
-          slot="leave"
-          icon="back"
-          label="Back to main menu"
-          aria-label="Back to main menu (Esc)"
-        />
-
         <IconToggle
           icon="soundOff"
           pressedIcon="soundOn"

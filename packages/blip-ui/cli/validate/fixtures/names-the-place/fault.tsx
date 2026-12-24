@@ -1,4 +1,4 @@
-import { Actions, Button, Controls, IconButton, Picker, PickerItem, Screen, Stage, Title, Window } from '@sebald/blip-ui';
+import { Actions, Button, Controls, ControlsButton, IconButton, Picker, PickerItem, Screen, Stage, Title, Window } from '@sebald/blip-ui';
 
 export const Journal = ({ leave }: { leave: () => void }) => (
   <Stage name="Journal">
@@ -16,7 +16,10 @@ export const Journal = ({ leave }: { leave: () => void }) => (
       <Actions><Button variant="secondary" onClick={leave}>Back</Button></Actions>
     </Screen>
     <Controls>
-      <IconButton slot="leave" icon="back" label="Back to the menu" aria-label="Back (Esc)" onClick={leave} />
+      <IconButton slot="leave" icon="pause" label="Back to the menu" aria-label="Back (Esc)" onClick={leave} />
+    </Controls>
+    <Controls>
+      <ControlsButton onClick={leave}>Back</ControlsButton>
     </Controls>
     <Actions>
       <Button variant="secondary" onClick={leave}>Back</Button>
@@ -28,3 +31,4 @@ export const Journal = ({ leave }: { leave: () => void }) => (
 // expect: C-MENUS-AND-FORMS-4 @ 16
 // expect: C-MENUS-AND-FORMS-4 @ 19
 // expect: C-MENUS-AND-FORMS-4 @ 22
+// expect: C-MENUS-AND-FORMS-4 @ 25
