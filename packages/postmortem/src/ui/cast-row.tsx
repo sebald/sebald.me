@@ -311,6 +311,8 @@ const CrossTool = ({
   onPick: () => void;
 }) => {
   const { tall } = usePixels();
+  // With its key beside it the second word else fills the card to its edges
+  const words = useInputKind() === 'touch' ? 'text-[0.74em]' : 'text-[0.68em]';
   return (
     <div
       data-point={pointAt.button('x')}
@@ -335,7 +337,9 @@ const CrossTool = ({
           <span
             data-name
             className={cn(
-              'flex flex-auto flex-col items-center justify-between text-[0.74em] leading-none group-aria-pressed:font-bold',
+              // Before the leading, which a size set after it takes away
+              words,
+              'flex flex-auto flex-col items-center justify-between leading-none group-aria-pressed:font-bold',
               edge,
               disabled && 'text-(--bui-muted)',
               nameless && 'invisible',
@@ -360,7 +364,7 @@ const CrossTool = ({
       </button>
       <span aria-hidden className={cn(KEY_LINE, edge, nameless && 'invisible')}>
         {tall ? (
-          <span className={cn(BESIDE_KEY, 'text-[0.74em] leading-none')}>
+          <span className={cn(BESIDE_KEY, words, 'leading-none')}>
             <span className="invisible">out</span>
             <KeyCap>X</KeyCap>
           </span>
