@@ -8,6 +8,7 @@ import {
   logoPixel,
   onArtGrid,
   snapOffset,
+  topRow,
   wideRoom,
 } from './art-pixel';
 
@@ -148,8 +149,28 @@ describe('boardPixel', () => {
 
 describe('wideRoom', () => {
   it('leaves the column its width, and more with a larger cast', () => {
-    const stage = { columns: 411, rows: 257 };
+    const stage = { columns: 411, rows: 257, top: 0 };
     assert.deepEqual(wideRoom(stage, 6), { width: 227, height: 241 });
     assert.deepEqual(wideRoom(stage, 10), { width: 167, height: 241 });
+  });
+
+  it('takes the row across the top off the height', () => {
+    assert.deepEqual(wideRoom({ columns: 411, rows: 257, top: 14 }, 6), {
+      width: 227,
+      height: 227,
+    });
+  });
+});
+
+describe('topRow', () => {
+  it('takes the same share of the stage while the text grows with it', () => {
+    const at = (scale: number) => topRow({ font: (16 * scale) / 3, scale });
+    assert.ok(Math.abs(at(3) - at(6)) < 1e-9);
+  });
+
+  it('is higher where the text keeps its least size on a small stage', () => {
+    assert.ok(
+      topRow({ font: 14, scale: 2 }) > topRow({ font: 16, scale: 3 }) + 2,
+    );
   });
 });

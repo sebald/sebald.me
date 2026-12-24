@@ -123,6 +123,7 @@ import {
 import { hasSign, type Shaker, previewOf, shakerOf } from './mark-layout';
 import { type Asked, MoreWindow } from './more';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
+import { px, useTopRow } from './sprite';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
@@ -157,7 +158,6 @@ interface BoardScreenProps {
   onMiss: () => void;
   /** Someone named who was not the culprit */
   onWrongGuess: () => void;
-  /** The culprit named on a board that fits: the incident is resolved */
   /** The culprit is named, and the clock has reported its time: the run is over, though its ending still plays */
   onSolve: () => void;
   /** The ending on the board has played, or was skipped */
@@ -251,6 +251,9 @@ const How = ({ keys, touch }: Ways) => (
     <span className="hidden touch:inline"> {touch}</span>
   </>
 );
+
+/** The most the wide column takes, in stage pixels: wider, its lines are hard to follow */
+const COLUMN_MOST = 240;
 
 /** Between the wide column's parts: `section` with room, down to `related` (`useAir`) */
 const COLUMN_GAP =
@@ -1601,7 +1604,7 @@ const Play = ({
     <h2
       {...titleHold}
       className={cn(
-        'm-0 text-[1em] font-normal text-balance text-(--bui-heading) tall:text-center',
+        'm-0 text-[1em] font-normal text-(--bui-heading) tall:text-center tall:text-balance',
         titleHold.className,
         short && 'sr-only',
       )}
@@ -1614,11 +1617,21 @@ const Play = ({
     </h2>
   );
 
+  const topHeight = useTopRow();
+  const resting = talking && !open && (
+    <RestingGhost
+      size={incident.board.size}
+      onCall={callGhost}
+      // Wide, right before the question: the only words in the row that leave room for it are Day One's
+      className={tall ? 'top-0 right-0' : 'right-full bottom-0'}
+    />
+  );
+
   const goalLine = (
     <p
       data-goal
       className={cn(
-        'm-0 text-[1.15em] text-balance text-(--bui-primary) not-tall:mt-[calc(var(--px)*1.5*var(--air,1))] tall:text-center tall:text-[0.9em]',
+        'm-0 text-[1.15em] text-(--bui-primary) tall:text-center tall:text-[0.9em] tall:text-balance',
         // Each pixel here is one a statement lacks
         short && 'leading-none tall:text-[0.84em]',
       )}
@@ -1772,23 +1785,27 @@ const Play = ({
       ) : (
         <div
           ref={stageRef}
-          className="absolute inset-0 flex justify-center gap-section p-edge"
+          className="absolute inset-0 grid justify-center gap-x-section p-edge"
+          style={{
+            gridTemplate: `${px(topHeight)} minmax(0, 1fr) / auto minmax(0, ${px(COLUMN_MOST)})`,
+          }}
         >
-          <div className="relative shrink-0 self-center">
+          {/* As wide as the board and the column under it, whatever its words: they don't count for the board's own column */}
+          <div className="col-span-2 flex w-0 min-w-full items-baseline justify-between gap-section whitespace-nowrap">
+            {heading}
+            <div className="relative">
+              {resting}
+              {goalLine}
+            </div>
+          </div>
+          <div className="relative self-start">
             {plan}
             {notice}
           </div>
           <div
             ref={columnRef}
-            className={cn(
-              'flex min-h-0 max-w-[calc(var(--px)*240)] min-w-0 flex-1 flex-col',
-              COLUMN_GAP,
-            )}
+            className={cn('flex min-h-0 min-w-0 flex-col', COLUMN_GAP)}
           >
-            <div>
-              {heading}
-              {goalLine}
-            </div>
             {cast}
             {ghostSays && (
               // Room for the bubble's tail under the names
@@ -1808,9 +1825,7 @@ const Play = ({
       {floating}
       {hintBubble}
       {lineBubble}
-      {talking && !open && (
-        <RestingGhost size={incident.board.size} onCall={callGhost} />
-      )}
+      {tall && resting}
       {overlay === 'statements' && (
         <StatementsDialog
           incident={told}

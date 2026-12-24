@@ -136,13 +136,34 @@ const WIDE_GAP = 8;
 const COLUMN = 160;
 const FACE_SLOT = 22;
 
-/** The stage pixels the wide board may take beside its column, in a window `columns` by `rows` */
+/** The question's size, in the stage's own, and its line height */
+const TOP_LINE = 1.15 * 1.4;
+const TOP_GAP = 5;
+
+/**
+ * The row across the top of the wide board, title and question on one line,
+ * and the gap under it, in stage pixels. Known before anything is drawn, so
+ * the board never has to be moved; more where the text has its least size
+ */
+export const topRow = ({ font, scale }: { font: number; scale: number }) =>
+  (TOP_LINE * font) / scale + TOP_GAP;
+
+/** The stage pixels the wide board may take beside its column and under the top row, in a window `columns` by `rows` */
 export const wideRoom = (
-  { columns, rows }: { columns: number; rows: number },
+  {
+    columns,
+    rows,
+    top,
+  }: {
+    columns: number;
+    rows: number;
+    /** `topRow` */
+    top: number;
+  },
   /** The cast and the X */
   faces: number,
 ) => ({
   width:
     columns - WIDE_MARGIN * 2 - WIDE_GAP - Math.max(COLUMN, faces * FACE_SLOT),
-  height: rows - WIDE_MARGIN * 2,
+  height: rows - top - WIDE_MARGIN * 2,
 });

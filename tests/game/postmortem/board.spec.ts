@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
+import { goalText } from '@sebald/postmortem/lib/ending';
 import { parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
 import { namedIn } from '@sebald/postmortem/lib/press';
@@ -679,6 +680,49 @@ test.describe('the board', () => {
       }
     }
     for (const seen of heights.values()) expect(new Set(seen).size).toBe(1);
+  });
+
+  test('title and question share one line over the board, and the faces start where it does', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'the wide stage');
+    const board = screen(page, 'Board');
+    const words = (of: (typeof incidents)[number]) =>
+      of.title.length + goalText(of).length;
+    const longest = incidents.reduce((a, b) => (words(b) > words(a) ? b : a));
+    for (const { id } of [incident, longest]) {
+      const index = incidents.findIndex(one => one.id === id);
+      await openWith(
+        page,
+        id === incident.id
+          ? saveWith(started)
+          : saveWith(skipOnboarding, ...solvedBefore(index), save =>
+              startIncident(save, id),
+            ),
+      );
+      await choose(page, 'Continue');
+      // The narrowest has the least room for the longest words
+      for (const [width, height] of [
+        [770, 500],
+        [1280, 800],
+        [1920, 1080],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await expect(async () => {
+          const [title, goal, plan, faces] = await Promise.all(
+            ['h2', '[data-goal]', '[data-plan]', '[data-point=faces]'].map(
+              async part => (await board.locator(part).boundingBox())!,
+            ),
+          );
+          expect(title!.x).toBeCloseTo(plan!.x, 0);
+          expect(goal!.x + goal!.width).toBeCloseTo(faces!.x + faces!.width, 0);
+          expect(title!.x + title!.width + 12).toBeLessThan(goal!.x);
+          expect(goal!.y + goal!.height).toBeLessThanOrEqual(faces!.y);
+          expect(Math.abs(faces!.y - plan!.y)).toBeLessThanOrEqual(1);
+          expect(goal!.height).toBeLessThan(title!.height * 1.5);
+        }).toPass({ timeout: 5000 });
+      }
+    }
   });
 
   test('the keys under its bar end where the bar ends, on one line', async ({
