@@ -30,6 +30,13 @@ import { TurnPhone } from './turn-phone';
  */
 export const SHORT_ROWS = 620;
 
+/**
+ * With fewer rows (a 375 by 667 phone in a browser) the result's card leaves out the
+ * photo, which is shown on its own before it, and Incidents, which Back
+ * opens too
+ */
+export const FULL_ROWS = 500;
+
 const offersFullscreen = () => canFullscreen() && fullscreenFits();
 
 const Ask = ({ ask, or }: { ask: string; or: string }) => (
