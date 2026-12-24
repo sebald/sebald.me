@@ -37,7 +37,7 @@ function Wares() {
               ))}
               <PickerGroup>
                 <PickerItem id="back" variant="back" onSelect={noop}>
-                  Back
+                  Back to village
                 </PickerItem>
               </PickerGroup>
             </Picker>
@@ -57,8 +57,8 @@ function Wares() {
         <IconButton
           slot="leave"
           icon="back"
-          label="Back"
-          aria-label="Back (Esc)"
+          label="Back to village"
+          aria-label="Back to village (Esc)"
         />
       </Controls>
     </>

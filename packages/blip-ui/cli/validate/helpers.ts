@@ -78,7 +78,10 @@ export const NATIVE_CONTROLS = new Set([
 export const isControl = (el: Element) =>
   el.blip ? CONTROLS.has(el.name) : NATIVE_CONTROLS.has(el.name);
 
-export const isBack = (el: Element) => /^back$/i.test(textOf(el) ?? '');
+/** What leaves a window or a screen, whichever of its words it has */
+export const LEAVES = /^(?:back(?:\s+to\b.*)?|close|cancel)$/i;
+
+export const isBack = (el: Element) => LEAVES.test(textOf(el) ?? '');
 
 export const holds = (context: Context, el: Element, ...names: string[]) =>
   context.descendants(el).some(d => d.blip && names.includes(d.name));

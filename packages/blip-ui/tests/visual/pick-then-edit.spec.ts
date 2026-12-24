@@ -62,9 +62,9 @@ test.describe('the pick-then-edit pattern', () => {
       await page.keyboard.press('ArrowDown');
       seen.push(await current(page));
     }
-    expect(seen).toEqual(['Mira', 'Empty', 'Back', 'Rowan']);
+    expect(seen).toEqual(['Mira', 'Empty', 'Back to camp', 'Rowan']);
     await page.keyboard.press('ArrowUp');
-    expect(await current(page)).toBe('Back');
+    expect(await current(page)).toBe('Back to camp');
   });
 
   test('in the menu Left and Right do nothing; Tab visits each row in order', async ({
@@ -79,7 +79,7 @@ test.describe('the pick-then-edit pattern', () => {
       await page.keyboard.press('Tab');
       seen.push(await current(page));
     }
-    expect(seen).toEqual(['Rowan', 'Mira', 'Empty', 'Back']);
+    expect(seen).toEqual(['Rowan', 'Mira', 'Empty', 'Back to camp']);
   });
 
   test('Enter on a hero stacks its window: titled by it, its name filled in, the menu held under it', async ({
@@ -117,7 +117,7 @@ test.describe('the pick-then-edit pattern', () => {
     expect(seen).toEqual(['Save', 'Name']);
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowRight');
-    expect(await focused(page)).toBe('Back');
+    expect(await focused(page)).toBe('Cancel');
     await page.keyboard.press('ArrowRight');
     expect(await focused(page)).toBe('Save');
     expect(await current(page)).toBe('Mira');
@@ -155,7 +155,7 @@ test.describe('the pick-then-edit pattern', () => {
     await page.keyboard.type(' 2');
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');
-    expect(await focused(page)).toBe('Back');
+    expect(await focused(page)).toBe('Cancel');
     await page.keyboard.press('Enter');
     await expect(stacked(page)).toBeHidden();
     expect(await current(page)).toBe('Mira');
@@ -199,7 +199,7 @@ test.describe('the pick-then-edit pattern', () => {
       await page.keyboard.press('Tab');
       seen.push(await focused(page));
     }
-    expect(seen).toEqual(['Name', 'Save', 'Back']);
+    expect(seen).toEqual(['Name', 'Save', 'Cancel']);
   });
 
   test('only the menu leaves the screen: Esc, Back and a tap in the window never reach it', async ({

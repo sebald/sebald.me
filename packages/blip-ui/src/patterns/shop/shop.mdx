@@ -33,7 +33,7 @@ Selling with nothing to sell:
   to sell from.
 - Not for a list the player narrows by a kind or a name (a long catalogue
   of wares): the [filtered list](?path=/docs/patterns-filtered-list--docs),
-  which this page's window can also be built as, with Search and Back
+  which this page's window can also be built as, with Search and the way back
   pinned.
 - Not for one price or one trade among actions in a menu (a camp's "Rest,
   10g"): a `PickerItem` with its price as a value, and a `Confirm` where it
@@ -50,8 +50,8 @@ Selling with nothing to sell:
 | `Picker`                | `columns` for Item, Price and Held, `position` for its place; each tab's rows are its own                                                                          |
 | `PickerItem`            | A ware or an item: the name, its price and how many are held as `PickerItemValue`s; its `note` says what it does                                                   |
 | `PickerItemValue`       | The price; `variant="short"` (red) on a price over the gold in hand                                                                                                |
-| `PickerGroup pinned`    | Back, written last, under the rows                                                                                                                                 |
-| `Empty`, `Text`         | An empty list's lines, with the Back that stays as its action                                                                                                      |
+| `PickerGroup pinned`    | The way back, written last, under the rows                                                                                                                         |
+| `Empty`, `Text`         | An empty list's lines, with the way back that stays as its action                                                                                                  |
 | `Confirm`               | Before an item that can't be bought back is sold                                                                                                                   |
 | `Notification`          | What the buy or the sale did (`Bought a Rope for 45g. 15g left.`): a toast out of the stage's bottom edge, said once to a screen reader, gone with the next key    |
 | `Legend`                | The keys, or the one line a touch screen shows                                                                                                                     |
@@ -85,7 +85,7 @@ the readout stays `silent`.
   what is missing.
 - **Empty.** With nothing in the pack the Sell tab shows an
   [`Empty`](?path=/docs/components-empty--docs) in the list's place: a line
-  that says why (`Nothing to sell. Your pack is empty.`), never a window with no rows or a cursor on nothing. The Back row
+  that says why (`Nothing to sell. Your pack is empty.`), never a window with no rows or a cursor on nothing. The way back row
   stays as its action, so the player can leave.
 - **Selling something the shop doesn't stock.** An item the shop sells again
   can go without asking: the player can buy it back. One it never stocks (an
@@ -103,7 +103,7 @@ the readout stays `silent`.
 No layout of its own. The `Screen` places the title, the gold, the tabs and
 their window, in that order, and gives the window the
 stage's height; a longer list scrolls inside it, the columns' names staying
-at its top and Back at its bottom. The window keeps its size as the tab
+at its top and the way back at its bottom. The window keeps its size as the tab
 changes (a `TabPanel` for each tab, all there at once, the larger one
 sizing it), so what the player is looking
 at never moves under the cursor. Both tabs have the same three columns, so
@@ -111,11 +111,11 @@ Held reads the same on each: what is in the pack, whether buying or
 selling.
 
 The tab is the answer to "which list": buying and selling are two views of
-one stock, not two screens, and Back leaves the shop from either.
+one stock, not two screens, and the way back leaves the shop from either.
 
 ## Keys
 
-| Key         | On an item                        | On Back           |
+| Key         | On an item                        | On the way back   |
 | ----------- | --------------------------------- | ----------------- |
 | Up, Down    | the row above, below; round       | the same          |
 | Left, Right | the other tab; round              | the same          |

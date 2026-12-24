@@ -8,7 +8,7 @@ const noop = () => {};
 /**
  * A quest log with nothing in it yet: where the list would be, a line says
  * why it is empty and what fills it, and a Picker keeps the cursor on a
- * row, the way on and Back
+ * row, the way on and the way back
  */
 export function NoQuests() {
   return (
@@ -22,7 +22,7 @@ export function NoQuests() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Back
+                Close
               </PickerItem>
             </PickerGroup>
           </Picker>

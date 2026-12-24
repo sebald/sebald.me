@@ -12,9 +12,9 @@ import { Button } from '../button';
 const noop = () => {};
 
 /**
- * Back in each kind of window: in a menu the last item, `variant="back"`
+ * What leaves each kind of window: in a menu Close, the last item, `variant="back"`
  * in a group of its own; in a form the secondary button beside the main
- * one. Esc is Back in both: the screen gives Escape the same handler
+ * one. Esc is the same in both: the screen gives Escape the same handler
  * (`useKeys`). In a field Esc first lets go of it, the next goes back
  */
 export function Back() {
@@ -36,7 +36,7 @@ export function Back() {
               </PickerItem>
               <PickerGroup>
                 <PickerItem id="back" variant="back" onSelect={back}>
-                  Back
+                  Close
                 </PickerItem>
               </PickerGroup>
             </Picker>
@@ -60,7 +60,7 @@ export function Back() {
               <Actions>
                 <Button type="submit">Rename</Button>
                 <Button variant="secondary" onClick={back}>
-                  Back
+                  Cancel
                 </Button>
               </Actions>
             </Form>
@@ -76,7 +76,7 @@ export function Back() {
         </Window>
       </div>
       <Text variant="hint">
-        {went ? `Back, ${went}×.` : 'Nothing yet: pick Back or press Esc.'}
+        {went ? `Left, ${went}×.` : 'Nothing yet: pick one or press Esc.'}
       </Text>
     </div>
   );

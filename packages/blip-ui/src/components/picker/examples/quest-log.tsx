@@ -53,7 +53,7 @@ export function QuestLog() {
             </PickerGroup>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Back
+                Back to village
               </PickerItem>
             </PickerGroup>
           </Picker>

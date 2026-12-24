@@ -26,7 +26,7 @@ export interface IconButtonProps extends Omit<
   'aria-label' | 'slot'
 > {
   /**
-   * What it is, for `Controls` to place it: `leave` (Back, Pause) goes to
+   * What it is, for `Controls` to place it: `leave` (the way back, Pause) goes to
    * the start, `system` (the sound, fullscreen) to the end
    * @default 'system'
    */
