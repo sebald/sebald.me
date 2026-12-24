@@ -221,6 +221,27 @@ export const TITLE = {
 } as const satisfies Record<string, Size>;
 
 /**
+ * The closing screen's background, the open fridge: both cover the stage from
+ * its bottom edge up, what does not fit goes at the top and the sides
+ */
+export const CLOSING = {
+  wide: { width: 320, height: 214 },
+  tall: { width: 320, height: 800 },
+} as const satisfies Record<string, Size>;
+
+/**
+ * Where nothing but wall and floor lies, for the closing screen's text. `top`
+ * and `bottom` are counted up from the picture's bottom edge, on which it stands
+ */
+export const CLOSING_CALM = {
+  wide: { x: 102, width: 116, top: 118, bottom: 10 },
+  tall: { x: 0, width: 320, top: 800, bottom: 294 },
+} as const satisfies Record<
+  keyof typeof CLOSING,
+  { x: number; width: number; top: number; bottom: number }
+>;
+
+/**
  * The phone that turns upright, over the message a phone held sideways shows,
  * one art pixel per stage pixel. `x` is where each picture starts in its file
  */
@@ -340,6 +361,7 @@ export type SpriteName =
   | `ghost/${GhostPose}`
   | 'logo'
   | `title/${keyof typeof TITLE}${'' | '-lit'}`
+  | `closing/${keyof typeof CLOSING}`
   | `turn-phone/${TurnPhonePose}`;
 
 const FLOOR: Size = { width: CELL, height: CELL_HEIGHT };
@@ -381,6 +403,8 @@ export const sizeOf = (name: SpriteName): Size => {
       return LOGO;
     case 'title':
       return TITLE[type!.replace(/-lit$/, '') as keyof typeof TITLE];
+    case 'closing':
+      return CLOSING[type as keyof typeof CLOSING];
     case 'turn-phone': {
       const { width, height } = TURN_PHONE[type as TurnPhonePose];
       return { width, height };

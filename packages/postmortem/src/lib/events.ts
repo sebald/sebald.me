@@ -10,6 +10,8 @@ export type ScreenName =
   | 'briefing'
   | 'board'
   | 'result'
+  /** The open fridge, once every incident is resolved */
+  | 'closing'
   /** Views over another screen */
   | 'how'
   | 'options'

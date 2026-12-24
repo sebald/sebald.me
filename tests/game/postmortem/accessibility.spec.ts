@@ -1,7 +1,15 @@
 import type { Page } from '@playwright/test';
+import type { IncidentId } from '@sebald/postmortem/lib/incident';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard } from '@sebald/postmortem/lib/progress';
+import {
+  keepBoard,
+  resolveIncident,
+  skipOnboarding,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
+import type { Save } from '@sebald/postmortem/lib/save';
 
+import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
 import {
   castMember,
   choose,
@@ -115,6 +123,25 @@ test.describe('accessibility', () => {
     expect(await faults(page)).toEqual([]);
     await choose(page, /^INC-000/);
     await expect(screen(page, 'Briefing')).toBeVisible();
+    expect(await faults(page)).toEqual([]);
+  });
+
+  test('the closing screen, and the list it leads to', async ({ page }) => {
+    await openWith(
+      page,
+      saveWith(
+        skipOnboarding,
+        ...INCIDENT_FILES.map(file => (save: Save) => {
+          const { id } = file as { id: IncidentId };
+          return resolveIncident(startIncident(save, id, true), id)!.save;
+        }),
+      ),
+    );
+    await choose(page, 'Incidents');
+    await expect(screen(page, 'Incidents')).toBeVisible();
+    expect(await faults(page)).toEqual([]);
+    await choose(page, 'Check the fridge');
+    await expect(screen(page, 'All quiet')).toBeVisible();
     expect(await faults(page)).toEqual([]);
   });
 
