@@ -44,7 +44,7 @@ Nothing saved yet:
 | `Screen`, `ScreenTitle` | The screen and its title; its blurb says what a save would write down now (`Now: The old well, Rowan, level 4`)        |
 | `Tabs`, `Tab`           | Save and Load, switched by Left and Right (`keys="arrows"`); one `TabPanel` for both, the slots stay in place          |
 | `Title`                 | The list's name, `Slots`; the selected tab says whether it saves or loads                                              |
-| `Picker`                | The slots, then Back; keyed by the tab so the cursor starts on the first slot of each                                  |
+| `Picker`                | The slots, then the way back; keyed by the tab so the cursor starts on the first slot of each                          |
 | `PickerItem`            | A slot: `Slot 1: Hollow Gate`; Empty for a free one, `disabled` with a note when loading                               |
 | `PickerItemValue`       | The play time at the row's end, `3:25:00`, in a `<time>`                                                               |
 | `PickerItemDetail`      | Under the name: who leads, their level, and when it was saved, `Rowan, level 4 · 1 Dec, 18:40`, its date in a `<time>` |
@@ -102,7 +102,7 @@ reason) appears beside the list, and held upright under the window.
 
 ## Keys
 
-| Key         | On a slot                         | On Back           |
+| Key         | On a slot                         | On the way back   |
 | ----------- | --------------------------------- | ----------------- |
 | Up, Down    | the slot above, below; round      | the same          |
 | Left, Right | the other tab; round              | the same          |

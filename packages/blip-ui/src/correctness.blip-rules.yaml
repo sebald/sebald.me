@@ -13,8 +13,8 @@ rules:
     severity: error
     check: unknown-prop
     fix: |
-      // wrong: <Button colour="red">Back</Button>
-      <Button variant="secondary">Back</Button>
+      // wrong: <Button colour="red">Cancel</Button>
+      <Button variant="secondary">Cancel</Button>
   - id: X-VALUE-1
     text: Give a prop only a value from its listed values.
     web: neutral

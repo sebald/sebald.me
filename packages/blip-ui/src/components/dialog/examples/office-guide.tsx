@@ -108,7 +108,7 @@ export function OfficeGuide({
                     variant="back"
                     onSelect={() => setOpen(false)}
                   >
-                    Back
+                    Close
                   </PickerItem>
                 </Picker>
               </Actions>

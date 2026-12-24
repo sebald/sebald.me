@@ -37,5 +37,5 @@ rules:
     severity: warning
     check: colour-named-variant
     fix: |
-      // wrong: <Button variant="yellow">Back</Button>
-      <Button variant="secondary">Back</Button>
+      // wrong: <Button variant="yellow">Cancel</Button>
+      <Button variant="secondary">Cancel</Button>

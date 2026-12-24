@@ -51,15 +51,15 @@ Picked, the window of who can have it:
 
 ## Parts
 
-| Part                    | What it does here                                                                                    |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| `Screen`, `ScreenTitle` | The screen and its title; the menu window under it                                                   |
-| `Window`, `Picker`      | The menu: a `Title`, the items as `PickerItem`s with their parts in `Actions`, Back last, a `Legend` |
-| `PickerWindow`          | In the Picker, while one item is edited: the stacked window, hung from the item's row                |
-| `Title`                 | In the stacked window, the item's name                                                               |
-| `Content`, `Form`       | The fields, filled in with the item's values, and their `Actions` inside the form: Save and Back     |
-| `Actions`, `Picker`     | In place of the form, the second list: each row with what decides the pick, Back last                |
-| `Legend`                | In each window, its keys                                                                             |
+| Part                    | What it does here                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `Screen`, `ScreenTitle` | The screen and its title; the menu window under it                                                           |
+| `Window`, `Picker`      | The menu: a `Title`, the items as `PickerItem`s with their parts in `Actions`, the way back last, a `Legend` |
+| `PickerWindow`          | In the Picker, while one item is edited: the stacked window, hung from the item's row                        |
+| `Title`                 | In the stacked window, the item's name                                                                       |
+| `Content`, `Form`       | The fields, filled in with the item's values, and their `Actions` inside the form: Save and Cancel           |
+| `Actions`, `Picker`     | In place of the form, the second list: each row with what decides the pick, Cancel last                      |
+| `Legend`                | In each window, its keys                                                                                     |
 
 An item that can't be edited (an empty slot) stays in the menu, disabled,
 with a `note` that says why.
@@ -79,7 +79,7 @@ The `Screen` places the menu window under its title. The stacked window
 places itself (`blip docs picker`, "A window about one item"): hung from the
 row, over the menu, its top under the row and its left at the row's name, so
 the menu's title and the row picked stay in sight while it covers the rows
-below, the menu's Back and Legend included; held upright as wide as the
+below, the menu's way back and Legend included; held upright as wide as the
 menu. Keep it small: a field or two and its buttons fit under the row on
 every stage.
 
@@ -91,15 +91,15 @@ under a dialog.
 
 ## Keys
 
-| Key         | In the menu                                         | In the stacked window                                |
-| ----------- | --------------------------------------------------- | ---------------------------------------------------- |
-| Up, Down    | the row above, below; round at the ends             | the row above, below; round at the ends              |
-| Left, Right | —                                                   | the caret in a field, the next button                |
-| Enter       | stacks the item's window, its first control focused | in the field or on Save, saves; the menu is back     |
-| Esc         | Back: leaves the screen                             | lets go of a field, then Back: the menu, on the item |
-| Tab         | the next row                                        | the next control, in reading order                   |
+| Key         | In the menu                                         | In the stacked window                                  |
+| ----------- | --------------------------------------------------- | ------------------------------------------------------ |
+| Up, Down    | the row above, below; round at the ends             | the row above, below; round at the ends                |
+| Left, Right | —                                                   | the caret in a field, the next button                  |
+| Enter       | stacks the item's window, its first control focused | in the field or on Save, saves; the menu is back       |
+| Esc         | leaves the screen                                   | lets go of a field, then Cancel: the menu, on the item |
+| Tab         | the next row                                        | the next control, in reading order                     |
 
-Back, Esc and a tap beside the stacked window close it and drop what was
+Cancel, Esc and a tap beside the stacked window close it and drop what was
 changed; only Save keeps it. The menu under it answers no tap while it is
 open.
 

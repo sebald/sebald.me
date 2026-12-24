@@ -86,11 +86,11 @@ test.describe('a form window', () => {
     await page.keyboard.press('ArrowUp');
     expect(await focused(page)).toBe('Save');
     await page.keyboard.press('ArrowRight');
-    expect(await focused(page)).toBe('Back');
+    expect(await focused(page)).toBe('Cancel');
     await page.keyboard.press('ArrowRight');
     expect(await focused(page)).toBe('Save');
     await page.keyboard.press('ArrowLeft');
-    expect(await focused(page)).toBe('Back');
+    expect(await focused(page)).toBe('Cancel');
   });
 
   test('Enter in a field sends the form, and so does the submit button', async ({
@@ -129,7 +129,7 @@ test.describe('a form window', () => {
       await page.keyboard.press('Tab');
       seen.push(await focused(page));
     }
-    expect(seen).toEqual(['name', 'motto', 'Save', 'Back']);
+    expect(seen).toEqual(['name', 'motto', 'Save', 'Cancel']);
     await page.keyboard.press('Shift+Tab');
     expect(await focused(page)).toBe('Save');
   });

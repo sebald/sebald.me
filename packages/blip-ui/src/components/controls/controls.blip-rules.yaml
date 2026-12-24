@@ -12,7 +12,7 @@ rules:
     fix: |
       <Controls>
         {/* label is what the bar shows; aria-label is what a screen reader says, with the key */}
-        <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" onClick={back} />
+        <IconButton slot="leave" icon="back" label="Back to village" aria-label="Back to village (Esc)" onClick={back} />
       </Controls>
   - id: C-CONTROLS-3
     text: Bind each action a Controls button has to a key with useKeys.
@@ -25,7 +25,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-CONTROLS-5
-    text: Give a button that leaves the screen (Back, Pause) slot="leave"; the rest are system.
+    text: Give a button that leaves the screen (the way back, Pause) slot="leave"; the rest are system.
     web: neutral
     markers: [review]
   - id: C-CONTROLS-6

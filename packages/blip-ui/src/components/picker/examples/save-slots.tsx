@@ -44,7 +44,7 @@ export function SaveSlots() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Back
+                Back to main menu
               </PickerItem>
             </PickerGroup>
           </Picker>
