@@ -15,6 +15,8 @@ import { KeyLayerContext, useKeyLayer } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels, useStage } from '../../providers/pixels';
 import { useSwallowedPress } from '../dialog/use-swallowed-press';
+import { QuietFrame } from '../window/rings';
+import { WINDOW_FILL } from '../window/window';
 import { menu } from './menu.styles';
 
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
@@ -127,11 +129,10 @@ export const Menu = ({
     const from = button.current;
     const bar = from?.closest(clearOf);
     if (!from || !bar) return 0;
-    const px = parseFloat(getComputedStyle(bar).borderTopWidth) || 0;
+    // As far from a framed bar as its frame is wide
+    const frame = parseFloat(getComputedStyle(bar).borderTopWidth) || 0;
     return (
-      from.getBoundingClientRect().top -
-      bar.getBoundingClientRect().top +
-      px * 2
+      from.getBoundingClientRect().top - bar.getBoundingClientRect().top + frame
     );
   };
   return (
@@ -200,7 +201,10 @@ export const Menu = ({
                 if (ARROWS.has(event.key)) play('move');
               }}
             >
-              <KeyLayerContext value={layer}>{children}</KeyLayerContext>
+              <QuietFrame fill={WINDOW_FILL} edge={tall ? 'top' : 'all'} />
+              <div className={menu.rows()}>
+                <KeyLayerContext value={layer}>{children}</KeyLayerContext>
+              </div>
             </BaseMenu.Popup>
           </BaseMenu.Positioner>
         </BaseMenu.Portal>

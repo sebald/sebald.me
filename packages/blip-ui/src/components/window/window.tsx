@@ -2,7 +2,6 @@
 
 import { type CSSProperties, type PropsWithChildren, useContext } from 'react';
 
-import { CORNERS, rounded } from '../../foundations/corners';
 import {
   type DitherRow,
   ditherBackground,
@@ -10,6 +9,7 @@ import {
 } from '../../foundations/dither';
 import { useInputKind } from '../../hooks/use-input-kind';
 import { NamedByTitle, PartsContext } from '../parts/parts';
+import { Rings } from './rings';
 import { window as styles } from './window.styles';
 
 const RINGS = ['var(--bui-ink)', 'var(--bui-frame)', 'var(--bui-frame-inner)'];
@@ -71,19 +71,7 @@ export const WindowFrame = ({
       style={style}
     >
       {/* The rings; the content is not clipped, so nothing is cut at a corner */}
-      {RINGS.map((colour, i) => (
-        <span
-          key={colour}
-          data-slot="window-ring"
-          aria-hidden
-          className={styles.ring()}
-          style={{
-            inset: `calc(var(--px) * ${i})`,
-            backgroundColor: colour,
-            clipPath: rounded(CORNERS[i]!),
-          }}
-        />
-      ))}
+      <Rings slot="window-ring" colours={RINGS} />
       <div
         data-slot="window-body"
         className={styles.body()}
