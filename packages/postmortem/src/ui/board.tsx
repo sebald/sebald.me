@@ -99,6 +99,7 @@ import { cardName, lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { useHiddenClock } from './clock';
+import { useCursorAway } from './cursor-away';
 import {
   duckOnDenial,
   duckOnDoubt,
@@ -704,12 +705,29 @@ const Play = ({
     )?.[0] ?? null;
 
   const { bare, strip, cover } = useBareCell();
-  const { aimed, aim, release, unaim, handlers } = useAim(position => {
+  const { aimed, over, aim, release, unaim, handlers } = useAim(position => {
     cover();
     setActive([...position]);
   });
+  const away = useCursorAway({
+    over,
+    active: overlay === null && named === null,
+    takesEnter: () => {
+      const focused = document.activeElement;
+      return (
+        !focused ||
+        focused === document.body ||
+        focused.matches('[data-slot=stage], [role=gridcell]')
+      );
+    },
+    onReveal: () => {
+      cover();
+      aim(active);
+      toCursor();
+    },
+  });
   const preview =
-    aimed && ending === null && !landing && !ghost
+    aimed && !away && ending === null && !landing && !ghost
       ? previewOf({
           incident,
           board,
@@ -1051,7 +1069,7 @@ const Play = ({
     overlay === null && named === null,
   );
 
-  const onActive = onGrid ? occupant(active) : null;
+  const onActive = onGrid && !away ? occupant(active) : null;
   const seen: Looking | null =
     looking ?? (onActive ? { members: [onActive], from: 'board' } : null);
   // A statement's own names light up in its line only, not in every other one
@@ -1433,7 +1451,7 @@ const Play = ({
         ghost={move}
         lit={lit}
         hint={shown}
-        hidesCursor={ghost !== null && !walked}
+        hidesCursor={away || (ghost !== null && !walked)}
         fresh={fresh}
         light={light}
         pointed={figuresPointed}
@@ -1445,7 +1463,7 @@ const Play = ({
         onLook={lookFrom('board')}
         active={active}
         preview={preview}
-        refused={refused}
+        refused={away ? null : refused}
         bare={bare}
         onActiveChange={position => {
           cover();
