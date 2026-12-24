@@ -586,6 +586,7 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 | Board             | The floor plan, cast row, statements, bottom bar                                                                                                   | Game’s own board, `Controls`, `Legend`                  |
 | Statements        | All witness statements, ticked or not                                                                                                              | `Window` over the board (tall), column beside it (wide) |
 | Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                                                                                | `Stamp`, `Ledger`, `Readout`                            |
+| All quiet         | The open fridge at night, the ghost’s two lines and one button, “Close the fridge”, once every incident is resolved                                | `Heading`, `SpeechBubble`, `Button`                     |
 | More              | A menu over the board: Names on the board and Sound as switches, How to play, Options, Restart incident, Skip Day One (there only), Leave          | `ActionBarMenu`                                         |
 | Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting), how to install the game; from the title also Erase save | Options pattern, `Setting`                              |
 | How to play       | Three pages, also reachable from More: Rules; Furniture (what can be sat on, what fills its cell); Doors (windows too)                             | `TabsDialog`                                            |
@@ -879,6 +880,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - INC-000 Day One comes first (or is skipped), then INC-001 The Missing Yoghurt. After INC-001 every incident is open.
 - The incident list is sorted by severity and marks the easiest unresolved incident as next up, so nobody is stuck behind one hard puzzle.
 - A resolved incident can be played again on a fresh board; its card keeps the best run (time, hints).
+- The incident that completes the list, whichever it is, leads from its result card to the closing screen, “All quiet”, and from there to the list. It comes by itself only that once, and again if new incidents are added and resolved. While every incident is resolved the list has the line “Check the fridge” at its foot, on every tab, which opens it: also for a save that was complete before there was such a screen. Day One counts as resolved when it was skipped.
 
 * Continue opens the incident in progress, or else the next-up incident.
 * INC-000 can be skipped from its first bubble and from More; after its result comes the briefing of INC-001.
