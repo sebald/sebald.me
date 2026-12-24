@@ -3,12 +3,14 @@ import type { Position } from '@sebald/postmortem/lib/board';
 import { parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
+  advanceBeats,
   keepBoard,
   skipOnboarding,
   startIncident,
 } from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
+import { DAY_ONE_BEATS } from '../../../packages/postmortem/src/incidents/day-one';
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
 import {
   atRest,
@@ -27,6 +29,7 @@ import {
 
 const incident = dayOne();
 const it_ = incident.cast.find(member => member.id === 'it')!;
+const jo = incident.cast.find(member => member.id === 'jo')!;
 
 const SOFA: Position = [4, 2];
 const IT_CELL: Position = [2, 3];
@@ -196,5 +199,104 @@ test.describe('motion on the board', () => {
       screen(page, 'Board').getByText('Uwe is already in this row.'),
     ).toBeVisible();
     expect(await motion(cell(page, incident, IT_CELL))).toEqual([]);
+  });
+});
+
+test.describe('the ghost of Day One', () => {
+  const beat = (id: string) => DAY_ONE_BEATS.findIndex(beat => beat.id === id);
+
+  /** Opened at a line, with every size and flight of the ghost from then on */
+  const openedAt = async (page: Parameters<typeof choose>[0], id: string) => {
+    await openWith(
+      page,
+      saveWith(
+        save => startIncident(save, 'INC-000'),
+        save =>
+          id === 'lines'
+            ? keepBoard(
+                save,
+                'INC-000',
+                act(emptyBoard(), {
+                  kind: 'place',
+                  member: jo.id,
+                  position: SOFA,
+                }),
+              )
+            : save,
+        save => advanceBeats(save, beat(id)),
+      ),
+    );
+    await page.evaluate(() => {
+      const seen = { sizes: [] as string[], flights: [] as string[] };
+      Object.assign(window, { __ghost: seen });
+      const look = () => {
+        const ghost = document.querySelector<HTMLElement>('[data-slot=ghost]');
+        const size = ghost && `${ghost.offsetWidth} ${ghost.offsetHeight}`;
+        if (size && !seen.sizes.includes(size)) seen.sizes.push(size);
+        requestAnimationFrame(look);
+      };
+      look();
+      document.addEventListener('transitionrun', ({ target }) => {
+        if (!(target instanceof HTMLElement)) return;
+        if (target.dataset.slot !== 'ghost') return;
+        seen.flights.push(
+          `${target.getAnimations()[0]?.effect?.getTiming().easing}`,
+        );
+      });
+    });
+    await choose(page, 'Continue');
+    const ghost = screen(page, 'Board').getByRole('region', {
+      name: 'Ghost',
+      exact: true,
+    });
+    const says = (id: string) =>
+      expect(ghost).toContainText(DAY_ONE_BEATS[beat(id)]!.say);
+    await says(id);
+    return {
+      says,
+      next: () => press(page, ghost.getByRole('button', { name: /^Next/ })),
+      seen: () =>
+        page.evaluate(
+          () =>
+            (
+              window as unknown as {
+                __ghost: { sizes: string[]; flights: string[] };
+              }
+            ).__ghost,
+        ),
+    };
+  };
+
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    // On a phone the board only settles after the line has changed, and then
+    // the ghost has to glide all the same
+    for (const [from, to] of [
+      ['missing', 'goal'],
+      ['lines', 'windows'],
+    ] as const)
+      test(`glides from “${from}” to “${to}” at one size`, async ({ page }) => {
+        const { says, next, seen } = await openedAt(page, from);
+        // It is there at first, and flies only for something new to say
+        expect((await seen()).flights).toEqual([]);
+        await next();
+        await says(to);
+        await expect
+          .poll(async () => (await seen()).flights.at(-1))
+          .toMatch(/^cubic-bezier/);
+        expect((await seen()).sizes).toHaveLength(1);
+      });
+  });
+
+  test('is at once where it goes with reduced motion', async ({ page }) => {
+    const { says, next, seen } = await openedAt(page, 'missing');
+    await next();
+    await says('goal');
+    await next();
+    await says('furniture');
+    const { sizes, flights } = await seen();
+    expect(flights).toEqual([]);
+    expect(sizes).toHaveLength(1);
   });
 });
