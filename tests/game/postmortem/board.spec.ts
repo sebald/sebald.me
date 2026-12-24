@@ -928,7 +928,7 @@ test.describe('the board', () => {
         picked === 'X' ? crossTool(page) : castMember(page, picked),
       );
       await atRest(page);
-      // The cursor goes along with the mouse: its tape is there before and after
+      // The mouse takes the cursor along, so it is on this cell before and after
       await aim();
       await leave();
       const plain = await target.screenshot();
@@ -942,6 +942,70 @@ test.describe('the board', () => {
       await expect.poll(shows).toBe(false);
       await expect(target).toHaveAttribute('aria-label', label!);
     }
+  });
+
+  test('the cursor goes with the mouse and comes back with the keys, which change nothing unseen', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'the mouse');
+    await onBoard(page, saveWith(started));
+    await page.waitForLoadState('networkidle');
+    const target = cell(page, incident, FLOOR);
+    const desk = cell(
+      page,
+      incident,
+      incident.board.furniture.find(({ type }) => type === 'desk')!.cells[0]!,
+    );
+    const showsOn = async (at: Locator, plain: Buffer) =>
+      looksDifferent(page, plain, await at.screenshot());
+    const mouseOut = () => page.mouse.move(0, 0);
+
+    // A mouse that never pressed anything takes no cursor away
+    await target.hover();
+    await mouseOut();
+    await atRest(page);
+    const byKeys = await target.screenshot();
+    await press(page, castMember(page, 'Uwe'));
+    await mouseOut();
+    await atRest(page);
+    const empty = await target.screenshot();
+    expect(await looksDifferent(page, byKeys, empty)).toBe(true);
+
+    const plainDesk = await desk.screenshot();
+    await desk.hover();
+    await expect.poll(() => showsOn(desk, plainDesk)).toBe(true);
+    await desk.click();
+    await mouseOut();
+    await expect.poll(() => showsOn(desk, plainDesk)).toBe(false);
+
+    await press(page, crossTool(page));
+    for (const key of ['x', 'Enter']) {
+      await target.hover();
+      await page.mouse.down();
+      await page.mouse.up();
+      await expect(target).toHaveAccessibleName(/, X(, |$)/);
+      await target.click();
+      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+      await mouseOut();
+      await expect.poll(() => showsOn(target, empty)).toBe(false);
+      await page.keyboard.press(key);
+      await expect.poll(() => showsOn(target, empty)).toBe(true);
+      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+      await page.keyboard.press(key);
+      await expect(target).toHaveAccessibleName(/, X(, |$)/);
+      await page.keyboard.press(key);
+      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+    }
+
+    await target.hover();
+    await target.click();
+    await target.click();
+    await mouseOut();
+    await expect.poll(() => showsOn(target, empty)).toBe(false);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    await expect(target).toBeFocused();
+    await expect.poll(() => showsOn(target, empty)).toBe(true);
   });
 
   test('leaves an X alone on its cell, but keeps the cursor for the keys', async ({

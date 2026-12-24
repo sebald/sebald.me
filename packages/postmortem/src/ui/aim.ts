@@ -18,6 +18,7 @@ const cellOf = (element: Element | null): Position | null => {
  */
 export const useAim = (onHover: (position: Position) => void) => {
   const [aimed, setAimed] = useState<Position | null>(null);
+  const [over, setOver] = useState(false);
   const pressed = useRef<Position | null>(null);
 
   const aim = (position: Position) => {
@@ -28,6 +29,8 @@ export const useAim = (onHover: (position: Position) => void) => {
 
   return {
     aimed,
+    /** The mouse is on a cell */
+    over,
     aim,
     release,
     /**
@@ -41,7 +44,11 @@ export const useAim = (onHover: (position: Position) => void) => {
     },
     handlers: {
       onPointerDown: (event: PointerEvent) => {
-        if (event.pointerType === 'mouse') return;
+        if (event.pointerType === 'mouse') {
+          // A board that opened under a resting mouse had no move before
+          setOver(cellOf(event.target as Element) !== null);
+          return;
+        }
         const at = event.isPrimary ? cellOf(event.target as Element) : null;
         if (at) aim(at);
         else release();
@@ -49,6 +56,7 @@ export const useAim = (onHover: (position: Position) => void) => {
       onPointerMove: (event: PointerEvent) => {
         if (event.pointerType === 'mouse') {
           const at = cellOf(event.target as Element);
+          setOver(at !== null);
           if (!at) return release();
           if (pressed.current && samePosition(pressed.current, at)) return;
           if (aimed && samePosition(aimed, at)) return;
@@ -69,6 +77,7 @@ export const useAim = (onHover: (position: Position) => void) => {
       onPointerCancel: release,
       onPointerLeave: () => {
         pressed.current = null;
+        setOver(false);
         release();
       },
     },
