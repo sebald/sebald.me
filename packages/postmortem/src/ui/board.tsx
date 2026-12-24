@@ -94,6 +94,7 @@ import {
 } from '../lib/shown-hint';
 import { useAim } from './aim';
 import { answerOf } from './answers';
+import { WIDE_GAP } from './art-pixel';
 import { useBareCell } from './bare-cell';
 import { cardName, lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
@@ -123,7 +124,7 @@ import {
 import { hasSign, type Shaker, previewOf, shakerOf } from './mark-layout';
 import { type Asked, MoreWindow } from './more';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
-import { px, useTopRow } from './sprite';
+import { px, useBoardMost, useTopRow } from './sprite';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
@@ -1618,6 +1619,7 @@ const Play = ({
   );
 
   const topHeight = useTopRow();
+  const most = useBoardMost(incident.board.size);
   const resting = talking && !open && (
     <RestingGhost
       size={incident.board.size}
@@ -1746,85 +1748,100 @@ const Play = ({
           onClick={skip}
         />
       )}
-      {tall ? (
-        <div
-          ref={stageRef}
-          className={cn(
-            'absolute inset-0 flex flex-col items-center px-window',
-            short ? 'gap-related pt-joined' : 'gap-regular pt-window',
-          )}
-        >
-          <div className="w-full">
-            {heading}
-            {goalLine}
-          </div>
-          <div className="relative">
-            {plan}
-            {notice}
-          </div>
-          {cast}
-          {short && ghostSays ? (
-            // From the bar up, over the faces if it is long: the bar stays put
-            <div className="relative min-h-0 w-full flex-1">
-              <div
-                ref={hintRef}
-                className="absolute inset-x-0 bottom-0 z-20 min-h-full"
-              >
-                {ghostSays}
-              </div>
-            </div>
-          ) : (
-            ghostSays
-          )}
-          {!(short && ghostSays) && lines}
-          <div className="w-full" inert={named !== null}>
-            {!short && legend}
-            <div className="-mx-window">{actions}</div>
-          </div>
-        </div>
-      ) : (
-        <div
-          ref={stageRef}
-          className="absolute inset-0 grid justify-center gap-x-section p-edge"
-          style={{
-            gridTemplate: `${px(topHeight)} minmax(0, 1fr) / auto minmax(0, ${px(COLUMN_MOST)})`,
-          }}
-        >
-          {/* As wide as the board and the column under it, whatever its words: they don't count for the board's own column */}
-          <div className="col-span-2 flex w-0 min-w-full items-baseline justify-between gap-section whitespace-nowrap">
-            {heading}
-            <div className="relative">
-              {resting}
+      <div
+        className={cn('absolute inset-0', !tall && 'm-auto box-content p-edge')}
+        style={
+          // Only as large as what is in it, or in a very large window the
+          // ghost goes to a corner far from the board
+          tall
+            ? undefined
+            : {
+                maxWidth: `calc(${most.width} + ${px(WIDE_GAP + COLUMN_MOST)})`,
+                maxHeight: `calc(${px(topHeight)} + ${most.height})`,
+              }
+        }
+      >
+        {tall ? (
+          <div
+            ref={stageRef}
+            className={cn(
+              'absolute inset-0 flex flex-col items-center px-window',
+              short ? 'gap-related pt-joined' : 'gap-regular pt-window',
+            )}
+          >
+            <div className="w-full">
+              {heading}
               {goalLine}
             </div>
-          </div>
-          <div className="relative self-start">
-            {plan}
-            {notice}
-          </div>
-          <div
-            ref={columnRef}
-            className={cn('flex min-h-0 min-w-0 flex-col', COLUMN_GAP)}
-          >
+            <div className="relative">
+              {plan}
+              {notice}
+            </div>
             {cast}
-            {ghostSays && (
-              // Room for the bubble's tail under the names
-              <div className="pt-regular">{ghostSays}</div>
+            {short && ghostSays ? (
+              // From the bar up, over the faces if it is long: the bar stays put
+              <div className="relative min-h-0 w-full flex-1">
+                <div
+                  ref={hintRef}
+                  className="absolute inset-x-0 bottom-0 z-20 min-h-full"
+                >
+                  {ghostSays}
+                </div>
+              </div>
+            ) : (
+              ghostSays
             )}
-            {lines}
-            <div
-              className={cn('flex flex-col', FOOT_GAP)}
-              inert={named !== null}
-            >
-              {actions}
-              <div className="pt-related">{legend}</div>
+            {!(short && ghostSays) && lines}
+            <div className="w-full" inert={named !== null}>
+              {!short && legend}
+              <div className="-mx-window">{actions}</div>
             </div>
           </div>
-        </div>
-      )}
-      {floating}
-      {hintBubble}
-      {lineBubble}
+        ) : (
+          <div
+            ref={stageRef}
+            className="absolute inset-0 grid justify-center gap-x-section p-edge"
+            style={{
+              gridTemplate: `${px(topHeight)} minmax(0, 1fr) / auto minmax(0, ${px(COLUMN_MOST)})`,
+            }}
+          >
+            {/* As wide as the board and the column under it, whatever its words: they don't count for the board's own column */}
+            <div className="col-span-2 flex w-0 min-w-full items-baseline justify-between gap-section whitespace-nowrap">
+              {heading}
+              <div className="relative">
+                {resting}
+                {goalLine}
+              </div>
+            </div>
+            <div className="relative self-start">
+              {plan}
+              {notice}
+            </div>
+            <div
+              ref={columnRef}
+              className={cn('flex min-h-0 min-w-0 flex-col', COLUMN_GAP)}
+            >
+              {cast}
+              {ghostSays && (
+                // Room for the bubble's tail under the names
+                <div className="pt-regular">{ghostSays}</div>
+              )}
+              {lines}
+              <div
+                className={cn('flex flex-col', FOOT_GAP)}
+                inert={named !== null}
+              >
+                {actions}
+                <div className="pt-related">{legend}</div>
+              </div>
+            </div>
+          </div>
+        )}
+        {/* After the stage, never in it: they measure it as they mount, and its ref is set only once its children are */}
+        {floating}
+        {hintBubble}
+        {lineBubble}
+      </div>
       {tall && resting}
       {overlay === 'statements' && (
         <StatementsDialog

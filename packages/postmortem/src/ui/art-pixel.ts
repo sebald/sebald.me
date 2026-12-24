@@ -45,6 +45,27 @@ export const artPixel = ({
 };
 
 /**
+ * The widest a cell gets, in CSS pixels, on every screen: 4 for each pixel
+ * of the art. The user chose it (Decision desk, 36): larger, the art
+ * looks coarse
+ */
+export const LARGEST_CELL = 192;
+
+/**
+ * The `--art` of a board whose cells are `LARGEST_CELL` wide, or the whole
+ * device pixels an art pixel under it where the screen's zoom has none there
+ */
+export const largestArt = ({
+  cell,
+  dpr,
+  density,
+}: Pick<Fit, 'dpr' | 'density'> & {
+  /** A cell in stage pixels of art */
+  cell: number;
+}): number =>
+  artPixel({ space: LARGEST_CELL, art: cell, scale: 1, dpr, density });
+
+/**
  * Whether a sprite scaled to `k` stage pixels per image pixel draws each
  * image pixel over whole device pixels on `artPixel`'s grid: pixel art
  * at `density`, or a whole multiple. Painted art, with more image pixels,
@@ -130,7 +151,7 @@ export const boardPixel = ({
 
 /** The wide board's margins and the gap to the column beside it, in stage pixels (`edge` and `section`) */
 const WIDE_MARGIN = 8;
-const WIDE_GAP = 8;
+export const WIDE_GAP = 8;
 
 /** The column's least width: a statement of usual length in two lines, and no two faces of the cast touch */
 const COLUMN = 160;

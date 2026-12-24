@@ -4,7 +4,9 @@ import { describe, it } from 'node:test';
 import { LOGO, MIN_DENSITY } from '../assets/manifest';
 import {
   artPixel,
+  LARGEST_CELL,
   boardPixel,
+  largestArt,
   logoPixel,
   onArtGrid,
   snapOffset,
@@ -63,6 +65,24 @@ describe('artPixel', () => {
       artPixel({ space: 4, art: 24, scale: 1, dpr: 2, density: 2 }),
       1,
     );
+  });
+});
+
+describe('largestArt', () => {
+  const at = (dpr: number) =>
+    largestArt({ cell: 24, dpr, density: MIN_DENSITY });
+
+  it('is the same on a 1x and a 2x screen', () => {
+    assert.equal(at(1) * 24, LARGEST_CELL);
+    assert.equal(at(2) * 24, LARGEST_CELL);
+  });
+
+  it('stays under it on whole device pixels where a zoom has none at it', () => {
+    for (const dpr of [1.1, 1.75, 2.2, 2.625]) {
+      const devices = (at(dpr) * dpr) / MIN_DENSITY;
+      assert.ok(Math.abs(devices - Math.round(devices)) < 1e-9);
+      assert.ok(at(dpr) * 24 <= LARGEST_CELL && at(dpr) * 24 > 160);
+    }
   });
 });
 

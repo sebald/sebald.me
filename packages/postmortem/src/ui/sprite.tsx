@@ -17,6 +17,8 @@ import { faceRoom } from './air';
 import {
   artPixel,
   boardPixel,
+  LARGEST_CELL,
+  largestArt,
   onArtGrid,
   snapOffset,
   topRow,
@@ -237,7 +239,7 @@ export const useTopRow = (): number => {
 
 /**
  * The board's `--art`, for one of `size` cells a side: on the wide stage as
- * large as the window's height, the row on top and the column beside it allow, on the tall
+ * large as the window's height, the row on top and the column beside it allow, up to `LARGEST_CELL`, on the tall
  * one by its cell (`boardPixel`)
  */
 export const useBoardPixel = (size: number): string => {
@@ -249,11 +251,25 @@ export const useBoardPixel = (size: number): string => {
   if (!tall) {
     const room = wideRoom({ columns, rows, top }, size + 1);
     const building = buildingSize(size);
-    return `${Math.min(fit(room.width, building.width), fit(room.height, building.height))}px`;
+    return `${Math.min(
+      fit(room.width, building.width),
+      fit(room.height, building.height),
+      largestArt({ cell: CELL, dpr, density: MIN_DENSITY }),
+    )}px`;
   }
   const whole = fit(TALL_CELL, CELL);
   const width = STAGE_WIDTH * scale;
   return `${boardPixel({ whole, cell: CELL, width, height: rows * scale })}px`;
+};
+
+/** The most the wide board takes, as lengths in CSS: across as it is, down as one of the largest cells, or the column beside a small board would end with it */
+export const useBoardMost = (size: number) => {
+  const art = useBoardPixel(size);
+  const { width, height } = buildingSize(size);
+  return {
+    width: `${parseFloat(art) * width}px`,
+    height: `${(LARGEST_CELL / CELL) * height}px`,
+  };
 };
 
 /** A sign's letters on the wide stage, in the kit's pixels: as high as its small text */
