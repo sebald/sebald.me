@@ -199,10 +199,10 @@ export const GHOST: Size = { width: 33, height: 38 };
  * head and the tail reach a little past the finger
  */
 export const GHOST_TIP = {
-  left: { x: 0.5, y: 18.75 },
-  right: { x: 32.5, y: 18.75 },
-  up: { x: 7.25, y: 8 },
-  down: { x: 5.25, y: 31 },
+  left: { x: 0.5, y: 19.5 },
+  right: { x: 32.5, y: 19.5 },
+  up: { x: 7, y: 8 },
+  down: { x: 5, y: 32.5 },
 } as const satisfies Partial<Record<GhostPose, { x: number; y: number }>>;
 
 /** The title's logo, 208 by 76 art pixels. The tall stage draws it larger (`logoPixel`) */
