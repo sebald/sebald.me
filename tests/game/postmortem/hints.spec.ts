@@ -207,7 +207,7 @@ test.describe('hints', () => {
     const place = (await button(page, /^Place /).boundingBox())!;
     const myself = (await button(page, /^I’ll do it myself/).boundingBox())!;
     expect(myself.y, 'in one row').toBe(place.y);
-    await press(page, button(page, new RegExp(`^Place ${name}$`)));
+    await press(page, button(page, new RegExp(`^Place ${name}\\b`)));
     await expect(ghost(page)).toBeHidden();
     await expect.poll(placed).toEqual({ ...before, [member]: position });
     await expect(cell(page, incident, position)).toHaveAccessibleName(
@@ -242,7 +242,7 @@ test.describe('hints', () => {
     const focused = screen(page, 'Board').locator('[role=gridcell]:focus');
 
     await page.keyboard.press('h');
-    const place = button(page, new RegExp(`^Place ${name}$`));
+    const place = button(page, new RegExp(`^Place ${name}\\b`));
     await expect(place).toBeVisible();
     for (let i = 0; i < 40; i++) {
       if (await place.evaluate(e => e === document.activeElement)) break;
@@ -257,6 +257,57 @@ test.describe('hints', () => {
     await page.keyboard.press('u');
     await expect.poll(isPlaced).toBe(false);
     await expect(focused).toHaveCount(1);
+  });
+
+  test('A takes the step while its button is on show, and leaves the keyboard where it was', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
+    const { id } = beforeFact.incident;
+    await onBoard(page, saveWith(skipOnboarding, atFact));
+    const boardNow = async () =>
+      (await storedSave(page)).incidents[id]?.current?.board;
+    const heard = (text: string) =>
+      expect(
+        page.locator('[aria-live]').filter({ hasText: text }).first(),
+      ).toBeAttached();
+    const before = await boardNow();
+    await page.keyboard.press('ArrowRight');
+    const focused = screen(page, 'Board').locator('[role=gridcell]:focus');
+    const name = await focused.getAttribute('aria-label');
+
+    await page.keyboard.press('a');
+    await expect(ghost(page)).toBeHidden();
+    await page.keyboard.press('h');
+    await expect(button(page, /^What then\?/)).toBeVisible();
+    await heard('H: What then? Escape: Got it.');
+    await page.keyboard.press('a');
+    await expect(ghost(page)).toContainText(fact);
+    expect(await boardNow()).toEqual(before);
+
+    await page.keyboard.press('h');
+    await expect(button(page, /^Add the X.\(A\)/)).toBeVisible();
+    await heard('A: Add the X. Escape: I’ll do it myself.');
+    await expect(focused).toHaveAttribute('aria-label', name!);
+    await page.keyboard.press('a');
+    await expect(ghost(page)).toBeHidden();
+    await expect.poll(boardNow).not.toEqual(before);
+    await expect(focused).toHaveCount(1);
+    await page.keyboard.press('u');
+    await expect.poll(boardNow).toEqual(before);
+  });
+
+  test('a finger’s hint says nothing of keys', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the phone’s');
+    await onBoard(page, saveWith(skipOnboarding, atFact));
+    await ask(page);
+    await expect(ghost(page)).toContainText(fact);
+    await expect(
+      page.locator('[aria-live]').filter({ hasText: fact }).first(),
+    ).toBeAttached();
+    await expect(
+      page.locator('[aria-live]').filter({ hasText: 'Escape:' }),
+    ).toHaveCount(0);
   });
 
   test('places the last one too, and the ghost then asks its question', async ({
