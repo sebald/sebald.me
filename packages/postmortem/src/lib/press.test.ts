@@ -372,6 +372,17 @@ describe('statementsFor', () => {
       [2, true],
     ]);
   });
+
+  it('counts a statement about how many were in a room for nobody', () => {
+    const nobody = {
+      type: 'roomCount',
+      subject: jo,
+      room: 'kitchen',
+      count: 0,
+      text: 'None of the cast was in the kitchen.',
+    } as Clue;
+    assert.deepEqual(lines([nobody], jo), [[0, false]]);
+  });
 });
 
 describe('litText', () => {

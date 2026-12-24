@@ -529,7 +529,7 @@ const amissIn = (
   { placements }: BoardState,
   clue: Clue,
 ): Position[] => {
-  const named = clue.type === 'roomCount' ? [] : namedIn(incident, clue);
+  const named = namedIn(incident, clue);
   const at = named.flatMap(({ id }) => {
     const cell = placements.get(id);
     return cell ? [cell] : [];
