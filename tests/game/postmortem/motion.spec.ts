@@ -3,12 +3,14 @@ import type { Position } from '@sebald/postmortem/lib/board';
 import { parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
+  advanceBeats,
   keepBoard,
   skipOnboarding,
   startIncident,
 } from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
+import { DAY_ONE_BEATS } from '../../../packages/postmortem/src/incidents/day-one';
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
 import {
   atRest,
@@ -196,5 +198,88 @@ test.describe('motion on the board', () => {
       screen(page, 'Board').getByText('Uwe is already in this row.'),
     ).toBeVisible();
     expect(await motion(cell(page, incident, IT_CELL))).toEqual([]);
+  });
+});
+
+test.describe('the ghost of Day One', () => {
+  const beat = (id: string) => DAY_ONE_BEATS.findIndex(beat => beat.id === id);
+
+  /** Opened at its desk, with every size and flight of the ghost from then on */
+  const atTheDesk = async (page: Parameters<typeof choose>[0]) => {
+    await openWith(
+      page,
+      saveWith(
+        save => startIncident(save, 'INC-000'),
+        save => advanceBeats(save, beat('missing')),
+      ),
+    );
+    await page.evaluate(() => {
+      const seen = { sizes: [] as string[], flights: [] as string[] };
+      Object.assign(window, { __ghost: seen });
+      const look = () => {
+        const ghost = document.querySelector<HTMLElement>('[data-slot=ghost]');
+        const size = ghost && `${ghost.offsetWidth} ${ghost.offsetHeight}`;
+        if (size && !seen.sizes.includes(size)) seen.sizes.push(size);
+        requestAnimationFrame(look);
+      };
+      look();
+      document.addEventListener('transitionrun', ({ target }) => {
+        if (!(target instanceof HTMLElement)) return;
+        if (target.dataset.slot !== 'ghost') return;
+        seen.flights.push(
+          `${target.getAnimations()[0]?.effect?.getTiming().easing}`,
+        );
+      });
+    });
+    await choose(page, 'Continue');
+    const ghost = screen(page, 'Board').getByRole('region', {
+      name: 'Ghost',
+      exact: true,
+    });
+    const says = (id: string) =>
+      expect(ghost).toContainText(DAY_ONE_BEATS[beat(id)]!.say);
+    await says('missing');
+    return {
+      says,
+      next: () => press(page, ghost.getByRole('button', { name: /^Next/ })),
+      seen: () =>
+        page.evaluate(
+          () =>
+            (
+              window as unknown as {
+                __ghost: { sizes: string[]; flights: string[] };
+              }
+            ).__ghost,
+        ),
+    };
+  };
+
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('glides to the faces, as large there as everywhere', async ({
+      page,
+    }) => {
+      const { says, next, seen } = await atTheDesk(page);
+      // It is there at first, and flies only for something new to say
+      expect((await seen()).flights).toEqual([]);
+      await next();
+      await says('goal');
+      await expect.poll(async () => (await seen()).flights.length).toBe(1);
+      const { sizes, flights } = await seen();
+      expect(flights[0]).toMatch(/^cubic-bezier/);
+      expect(sizes).toHaveLength(1);
+    });
+  });
+
+  test('is at once where it goes with reduced motion', async ({ page }) => {
+    const { says, next, seen } = await atTheDesk(page);
+    await next();
+    await says('goal');
+    await next();
+    await says('furniture');
+    const { sizes, flights } = await seen();
+    expect(flights).toEqual([]);
+    expect(sizes).toHaveLength(1);
   });
 });

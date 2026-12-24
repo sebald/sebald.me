@@ -1,6 +1,6 @@
 'use client';
 
-import { SpeechBubble, usePixels } from '@sebald/blip-ui';
+import { SpeechBubble, usePixels, useReducedMotion } from '@sebald/blip-ui';
 import {
   type ReactNode,
   type RefObject,
@@ -16,6 +16,7 @@ import type { Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import { type Floating, type Obstacle, floatSpot } from './float-spot';
 import { Answers, useAnswersEdge } from './ghost';
+import { type Flight, flightTo } from './ghost-flight';
 import type { Box } from './room-signs';
 import { artPx, artUnit, spriteBackground, useGhostPixel } from './sprite';
 import { cn } from './styles.utils';
@@ -42,6 +43,8 @@ const REST = [
   ['[aria-label=Cast]', 6],
   ['[aria-label=Actions]', 8],
   ['[data-taken]', 8],
+  // Next to the last face, where the whole ghost would lie on it
+  ['[data-point="button x"]', 25],
   ['h2, [data-goal]', 4],
 ] as const;
 /** Beside a wide board there is room, so its walls count too: a statement may be about their windows */
@@ -63,6 +66,13 @@ const TOGETHER = 5;
 const CLOSE = 20;
 /** How far the figures on a cell reach over it, of its height */
 const HEAD = 0.5;
+
+/** The kit's `ease-bui-in-out` does most of the way in a few frames, over which the ghost jumped by its own width */
+const EVEN = 'cubic-bezier(0.45, 0, 0.25, 1)';
+
+/** How far the words slide in, in stage pixels, and how long they take */
+const NUDGE = 8;
+const WORDS_MS = 180;
 
 /** A statement as far as its words go: its row is as wide as the list, and the room behind them is free */
 const wordsOf = (line: Element): DOMRect => {
@@ -129,13 +139,18 @@ export const FloatingGhost = ({
 }: FloatingGhostProps) => {
   const { tall, scale, scrolls } = usePixels();
   const atFace = !tall && (targets[0]?.startsWith('cast ') ?? false);
-  const usual = useGhostPixel(size);
-  // One step smaller it fits between a wide stage's top and the faces
-  const art = atFace ? `${Math.max(1, parseFloat(usual) - 1)}px` : usual;
+  const art = useGhostPixel(size);
   const edge = useAnswersEdge();
   const box = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState<Floating | null>(null);
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const reduced = useReducedMotion();
+  const lastAt = useRef<Floating | null>(null);
+  /** What it was placed for: it flies for something new to say or show, not as the stage finds its size */
+  const lastTold = useRef<string | null>(null);
+  /** When the flight under way ends */
+  const lands = useRef(0);
   const points = targets.join('|');
   const needs = needed.join('|');
   const bright = lit.join('|');
@@ -144,7 +159,7 @@ export const FloatingGhost = ({
     const root = stage.current;
     const bubble = box.current;
     if (!root || !bubble) return;
-    const place = () => {
+    const place = (moves: boolean) => {
       const from = root.getBoundingClientRect();
       const lowered = parseFloat(root.style.getPropertyValue(LOWERED)) || 0;
       const boxOf = (element: Element): Box => {
@@ -240,7 +255,20 @@ export const FloatingGhost = ({
         ...(atFace && { apart: CLOSE }),
         ...(points === pointAt.boxes && { only: 'down' as const }),
       });
-      setAt(last => (samePlace(last, next) ? last : next));
+      const last = lastAt.current;
+      if (!samePlace(last, next)) {
+        // A window that changes its size takes the ghost along at once, but a
+        // bubble that grows on the way only leads it elsewhere
+        const flies = moves || performance.now() < lands.current;
+        const flight =
+          flies && !reduced && last && next
+            ? flightTo(last.ghost, next.ghost, scale)
+            : null;
+        lands.current = performance.now() + (flight?.ms ?? 0);
+        lastAt.current = next;
+        setFlight(flight);
+        setAt(next);
+      }
       const foot = next ? next.bubble.y + bubble.offsetHeight : 0;
       const under = tall
         ? find(read)
@@ -249,8 +277,19 @@ export const FloatingGhost = ({
         : [];
       root.style.setProperty(LOWERED, `${Math.max(0, ...under)}px`);
     };
-    place();
-    const watch = new ResizeObserver(place);
+    const told = [says, points, needs, bright, read].join('\n');
+    place(lastTold.current !== null && lastTold.current !== told);
+    lastTold.current = told;
+    const sizes = () =>
+      [root, bubble].map(e => `${e.offsetWidth} ${e.offsetHeight}`).join();
+    let placedFor = sizes();
+    // It also calls for the sizes there are when it starts to watch
+    const watch = new ResizeObserver(() => {
+      const now = sizes();
+      if (now === placedFor) return;
+      placedFor = now;
+      place(false);
+    });
     watch.observe(root);
     watch.observe(bubble);
     return () => {
@@ -269,7 +308,28 @@ export const FloatingGhost = ({
     atFace,
     overBoard,
     together,
+    reduced,
+    // Its bubble is as large as its words
+    says,
   ]);
+
+  // Its words are at their new place at once, to be read and answered while
+  // the ghost is still on its way: they only come in from where it does
+  useLayoutEffect(() => {
+    if (!flight) return;
+    const { x, y } = flight.towards;
+    const nudge = -NUDGE * scale;
+    box.current?.animate(
+      [{ opacity: 0, translate: `${x * nudge}px ${y * nudge}px` }, {}],
+      { duration: WORDS_MS, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    );
+  }, [flight, scale]);
+
+  useEffect(() => {
+    if (!flight) return;
+    const landing = setTimeout(() => setFlight(null), flight.ms);
+    return () => clearTimeout(landing);
+  }, [flight]);
 
   // Below the window's edge where the stage is higher than the window (a page
   // zoomed to 200%), and on a phone until the first tap centres the stage
@@ -285,7 +345,7 @@ export const FloatingGhost = ({
     else stage.current?.scrollIntoView({ block: 'center' });
   }, [stage, at, says, scrolls]);
 
-  const sprite = at && artFor(`ghost/${at.ghost.pose}`);
+  const sprite = at && artFor(`ghost/${flight?.pose ?? at.ghost.pose}`);
   const side = at?.bubble.side ?? null;
   return (
     <>
@@ -294,10 +354,11 @@ export const FloatingGhost = ({
           ref={figure}
           aria-hidden
           data-slot="ghost"
-          className="pointer-events-none absolute top-0 left-0 z-30 transition-[translate] duration-375 ease-[steps(3)] motion-reduce:transition-none"
+          className="pointer-events-none absolute top-0 left-0 z-30 will-change-[translate]"
           style={{
             ...artUnit(art),
             translate: `${at.ghost.x}px ${at.ghost.y}px`,
+            transition: flight ? `translate ${flight.ms}ms ${EVEN}` : undefined,
             width: artPx(GHOST.width),
             height: artPx(GHOST.height),
             ...spriteBackground(sprite, GHOST.width),
@@ -312,7 +373,10 @@ export const FloatingGhost = ({
           'absolute z-30 w-max max-w-[calc(var(--px)*154)] tall:max-w-[calc(var(--px)*264)]',
           !at && 'invisible',
         )}
-        style={{ left: at?.bubble.x ?? 0, top: at?.bubble.y ?? 0 }}
+        style={{
+          left: at?.bubble.x ?? 0,
+          top: at?.bubble.y ?? 0,
+        }}
       >
         <SpeechBubble
           side={side ?? 'top'}

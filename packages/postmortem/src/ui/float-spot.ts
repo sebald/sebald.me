@@ -145,54 +145,45 @@ const spotFor = ({
       box.y + box.height + margin,
     ]),
   ];
-  // Apart from the ghost, whichever place that takes
+  // Apart from the ghost, whichever place that takes, what hides least first
   const loose = heightsFor(bubble.height)
     .flatMap(y => steps(margin, last).map(x => ({ x, y })))
     .filter(spot => within(spot, bubble))
     .map(spot => ({
       spot: { ...spot, side: null, tail: 0 },
       hides: costOf({ ...spot, ...bubble }),
-    }));
+    }))
+    .toSorted((a, b) => a.hides - b.hides);
 
-  const bubbles = (
-    ghost: Spot,
-  ): { spot: Floating['bubble']; cost: number }[] => {
+  /** The best place for the bubble of a ghost there, if it costs less than `limit` */
+  const bubbleFor = (ghost: Spot, limit: number) => {
+    let least = limit;
+    let found: Floating['bubble'] | undefined;
+    const offer = (spot: Floating['bubble'], cost: number) => {
+      if (cost < least) [found, least] = [spot, cost];
+    };
     const middle = ghost.x + ghostSize.width / 2;
     const reach = REACH * px;
     const xs = steps(
       Math.max(margin, middle - bubble.width + CORNER * px),
       Math.min(last, middle - CORNER * px),
     );
-    const tailed = xs
-      .flatMap(x => [
-        {
-          x,
-          y: ghost.y - reach - bubble.height,
-          side: 'bottom' as const,
-          tail: middle - x,
-        },
-        {
-          x,
-          y: ghost.y + ghostSize.height + reach,
-          side: 'top' as const,
-          tail: middle - x,
-        },
-      ])
-      .filter(spot => within(spot, bubble))
-      .map(spot => ({ spot, cost: costOf({ ...spot, ...bubble }) }));
+    for (const x of xs)
+      for (const [side, y] of [
+        ['bottom', ghost.y - reach - bubble.height],
+        ['top', ghost.y + ghostSize.height + reach],
+      ] as const) {
+        const spot = { x, y, side, tail: middle - x };
+        if (within(spot, bubble)) offer(spot, costOf({ ...spot, ...bubble }));
+      }
     const body = { ...ghost, ...ghostSize };
-    return [
-      ...tailed,
-      ...loose
-        .filter(({ spot }) => area({ ...spot, ...bubble }, body) === 0)
-        .map(({ spot, hides }) => ({
-          spot,
-          cost:
-            hides +
-            noTail +
-            (apart * gap({ ...spot, ...bubble }, body)) / stage.height,
-        })),
-    ];
+    for (const { spot, hides } of loose) {
+      if (hides + noTail >= least) break;
+      const words = { ...spot, ...bubble };
+      if (area(words, body) > 0) continue;
+      offer(spot, hides + noTail + (apart * gap(words, body)) / stage.height);
+    }
+    return found && { spot: found, cost: least };
   };
 
   const anywhere = () =>
@@ -210,23 +201,27 @@ const spotFor = ({
           .flatMap(target => besides(target, art))
           .filter(({ pose }) => !only || pose === only);
 
-  let best: (Floating & { cost: number }) | null = null;
-  for (const ghost of ghosts) {
-    if (!within(ghost, ghostSize)) continue;
-    const hides = costOf({
-      ...ghost,
-      ...ghostSize,
-      // Meant to reach over the edge there: that is pointing, not hiding
-      ...(ghost.pose === 'up' && { y: ghost.y + OVER * art }),
-      ...((ghost.pose === 'up' || ghost.pose === 'down') && {
-        height: ghostSize.height - OVER * art,
+  const byHiding = ghosts
+    .filter(ghost => within(ghost, ghostSize))
+    .map(ghost => ({
+      ghost,
+      hides: costOf({
+        ...ghost,
+        ...ghostSize,
+        // Meant to reach over the edge there: that is pointing, not hiding
+        ...(ghost.pose === 'up' && { y: ghost.y + OVER * art }),
+        ...((ghost.pose === 'up' || ghost.pose === 'down') && {
+          height: ghostSize.height - OVER * art,
+        }),
       }),
-    });
-    if (best && hides >= best.cost) continue;
-    for (const { spot, cost: words } of bubbles(ghost)) {
-      const cost = hides + words;
-      if (!best || cost < best.cost) best = { ghost, bubble: spot, cost };
-    }
+    }))
+    .toSorted((a, b) => a.hides - b.hides);
+
+  let best: (Floating & { cost: number }) | null = null;
+  for (const { ghost, hides } of byHiding) {
+    if (best && hides >= best.cost) break;
+    const words = bubbleFor(ghost, (best?.cost ?? Infinity) - hides);
+    if (words) best = { ghost, bubble: words.spot, cost: hides + words.cost };
   }
   return best && { ghost: best.ghost, bubble: best.bubble };
 };
