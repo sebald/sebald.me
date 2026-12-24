@@ -41,6 +41,7 @@ import {
   type Run,
   SAVE_KEY,
   type Save,
+  type SavedBoard,
   emptySave,
   fromSaved,
   loadSave,
@@ -53,20 +54,25 @@ import { TitleScreen } from './title';
 import { Untracked, useTrack } from './tracking';
 import { useScreens } from './use-screens';
 
+interface Outcome {
+  run: Run;
+  best: boolean;
+  assisted: boolean;
+  /** It was the last one not yet resolved */
+  completes: boolean;
+}
+
 type Screen =
   | { name: 'title' }
   | { name: 'incidents' }
   | { name: 'briefing'; id: IncidentId; from: 'title' | 'incidents' }
-  | { name: 'board'; id: IncidentId }
   | {
-      name: 'result';
+      name: 'board';
       id: IncidentId;
-      run: Run;
-      best: boolean;
-      assisted: boolean;
-      /** It was the last one not yet resolved */
-      completes: boolean;
+      /** Its ending plays: the run is saved and no longer in progress, so its board is kept here */
+      solved?: Outcome & { board: SavedBoard };
     }
+  | ({ name: 'result'; id: IncidentId } & Outcome)
   | { name: 'closing' };
 
 interface ShelfProps {
@@ -228,8 +234,9 @@ const Shelf = ({
     }
     case 'board': {
       const incident = incidentById(screen.id);
-      const current = save.incidents[screen.id]?.current;
-      if (!incident || !current) return null;
+      const { solved } = screen;
+      const board = solved?.board ?? save.incidents[screen.id]?.current?.board;
+      if (!incident || !board) return null;
       const id = incident.id;
       const assisted = peeked === id;
       return (
@@ -237,7 +244,7 @@ const Shelf = ({
           <screens.BoardScreen
             key={id}
             incident={incident}
-            board={fromSaved(incident, current.board)}
+            board={fromSaved(incident, board)}
             onChange={board => update(saved => keepBoard(saved, id, board))}
             onHint={hint => {
               const before = saveRef.current;
@@ -279,51 +286,51 @@ const Shelf = ({
                   reason: 'culprit',
                 });
             }}
-            onResolve={() => {
-              const resolution = resolveIncident(saveRef.current, id);
-              if (!resolution) return;
-              if (assisted) {
-                const { run } = resolution;
-                setScreen({
-                  name: 'result',
-                  id,
-                  run,
-                  best: false,
-                  assisted,
-                  completes: false,
-                });
-                return;
-              }
+            onSolve={() => {
               const before = saveRef.current;
-              update(() =>
-                id === DAY_ONE
-                  ? advanceBeats(resolution.save, DAY_ONE_BEATS.length)
-                  : resolution.save,
-              );
+              const at = before.incidents[id]?.current;
+              const resolution = resolveIncident(before, id);
+              if (!at || !resolution) return;
               const { run, best } = resolution;
-              track({
-                type: 'incident:resolve',
-                incident: id,
-                severity: incident.severity,
-                timeMs: run.timeMs,
-                hints: run.hints,
-                rejected: run.rejected,
-                misses: run.misses,
-              });
-              if (id === DAY_ONE) track({ type: 'onboarding:finish' });
+              if (!assisted) {
+                update(() =>
+                  id === DAY_ONE
+                    ? advanceBeats(resolution.save, DAY_ONE_BEATS.length)
+                    : resolution.save,
+                );
+                track({
+                  type: 'incident:resolve',
+                  incident: id,
+                  severity: incident.severity,
+                  timeMs: run.timeMs,
+                  hints: run.hints,
+                  rejected: run.rejected,
+                  misses: run.misses,
+                });
+                if (id === DAY_ONE) track({ type: 'onboarding:finish' });
+              }
               const completes =
+                !assisted &&
                 !drafts &&
                 !isComplete(before, incidents) &&
                 isComplete(saveRef.current, incidents);
               if (completes) loadClosing().catch(() => {});
               setScreen({
-                name: 'result',
+                name: 'board',
                 id,
-                run,
-                best,
-                assisted,
-                completes,
+                solved: {
+                  board: at.board,
+                  run,
+                  best: best && !assisted,
+                  assisted,
+                  completes,
+                },
               });
+            }}
+            onResolve={() => {
+              if (!solved) return;
+              const { board: _board, ...result } = solved;
+              setScreen({ name: 'result', id, ...result });
             }}
             onPlayed={ms => update(saved => playFor(saved, id, ms))}
             onRestart={() => {

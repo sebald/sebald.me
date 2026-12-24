@@ -158,6 +158,9 @@ interface BoardScreenProps {
   /** Someone named who was not the culprit */
   onWrongGuess: () => void;
   /** The culprit named on a board that fits: the incident is resolved */
+  /** The culprit is named, and the clock has reported its time: the run is over, though its ending still plays */
+  onSolve: () => void;
+  /** The ending on the board has played, or was skipped */
   onResolve: () => void;
   onPlayed: (ms: number) => void;
   onRestart: () => void;
@@ -269,6 +272,7 @@ const Play = ({
   onSaid,
   onMiss,
   onWrongGuess,
+  onSolve,
   onResolve,
   onPlayed,
   onRestart,
@@ -463,6 +467,11 @@ const Play = ({
   const skip = () => {
     if (!isDoubleTap()) finish();
   };
+  // An effect, since the clock reports the last of its time as it stops
+  const solve = useEffectEvent(() => onSolve());
+  useEffect(() => {
+    if (named !== null) solve();
+  }, [named]);
   const finishInTime = useEffectEvent(finish);
   useEffect(() => {
     if (named === null) return;
