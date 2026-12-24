@@ -1,4 +1,4 @@
-import { Actions, Button, Controls, IconButton, Picker, PickerItem, Screen, Stage, Title, Window } from '@sebald/blip-ui';
+import { Actions, Button, Controls, ControlsButton, Picker, PickerItem, Screen, Stage, Title, Window } from '@sebald/blip-ui';
 
 export const Journal = ({ leave, close }: { leave: () => void; close: () => void }) => (
   <Stage name="Journal">
@@ -17,7 +17,7 @@ export const Journal = ({ leave, close }: { leave: () => void; close: () => void
       <Actions><Button variant="secondary" onClick={leave}>Back to main menu</Button></Actions>
     </Screen>
     <Controls>
-      <IconButton slot="leave" icon="back" label="Back to village" aria-label="Back to village (Esc)" onClick={leave} />
+      <ControlsButton onClick={leave}>Back to village</ControlsButton>
     </Controls>
     <Actions>
       <Button variant="secondary" onClick={close}>Cancel</Button>

@@ -56,6 +56,7 @@ export const exclusive = (context: Context, a: Element, b: Element) =>
 
 export const CONTROLS = new Set([
   'Button',
+  'ControlsButton',
   'IconButton',
   'IconToggle',
   'Picker',

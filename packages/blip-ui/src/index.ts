@@ -177,6 +177,10 @@ export { Readout, type ReadoutProps } from './components/readout/readout';
 export { Timer, TIMER_SIZE, type TimerProps } from './components/timer/timer';
 export { Controls, type ControlsProps } from './components/controls/controls';
 export {
+  ControlsButton,
+  type ControlsButtonProps,
+} from './components/controls/controls-button';
+export {
   IconButton,
   type IconButtonProps,
   IconToggle,

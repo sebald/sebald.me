@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { onAStage } from '../../../.storybook/stage';
 import { ControlsLayout } from '../controls/controls';
-import { BackInControls as BackInControlsExample } from './examples/back-in-controls';
+import { PauseInControls as PauseInControlsExample } from './examples/pause-in-controls';
 import { ICONS, type IconName } from './icons';
 import { PixelIcon } from './pixel-icon';
 
@@ -47,5 +47,5 @@ export const InControls: Story = {
   tags: ['no-vrt'],
   decorators: onAStage,
   parameters: { controls: { disable: true } },
-  render: () => <BackInControlsExample />,
+  render: () => <PauseInControlsExample />,
 };
