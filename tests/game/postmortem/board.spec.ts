@@ -577,9 +577,9 @@ test.describe('the board', () => {
     }
   });
 
-  test('a name in a statement says where that person is, and a press on it ticks nothing', async ({
+  test('a name in a statement says where that person is; a click on it ticks the line, a tap points', async ({
     page,
-  }) => {
+  }, { project }) => {
     await onBoard(page, saveWith(placed));
     await press(page, castMember(page, 'Uwe'));
     const statements = screen(page, 'Board').getByRole('list', {
@@ -591,16 +591,29 @@ test.describe('the board', () => {
       `Uwe: ${incident.board.rowNames[row - 1]}, ${incident.board.columnNames[column - 1]}`,
     );
     await press(page, castMember(page, 'Jo'));
-    await press(
-      page,
-      statements.getByRole('button', { name: 'Jo: not placed' }).first(),
-    );
-    await expect(
-      page.locator('[aria-live]').filter({ hasText: 'Jo: not placed' }),
-    ).toBeAttached();
-    await expect(
-      statements.getByRole('button', { name: 'Jo was sitting on the sofa.' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+    const joName = statements
+      .getByRole('button', { name: 'Jo: not placed' })
+      .first();
+    const line = statements.getByRole('button', {
+      name: 'Jo was sitting on the sofa.',
+    });
+    const pointed = page
+      .locator('[aria-live]')
+      .filter({ hasText: 'Jo: not placed' });
+    if (project.name === 'phone') {
+      await press(page, joName);
+      await expect(pointed).toBeAttached();
+      await expect(line).toHaveAttribute('aria-pressed', 'false');
+      return;
+    }
+    await joName.click();
+    await expect(line).toHaveAttribute('aria-pressed', 'true');
+    await joName.click();
+    await expect(line).toHaveAttribute('aria-pressed', 'false');
+    // As a screen reader presses it: a click without a pointer
+    await joName.evaluate((name: HTMLElement) => name.click());
+    await expect(pointed).toBeAttached();
+    await expect(line).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('its bar keeps every action on one line, whatever the size of the screen', async ({
