@@ -8,7 +8,7 @@ import type { BoardState } from '../lib/play';
 import { cardName, FaceTile, shortName } from './cast';
 import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
 import { pointAt } from './floating-ghost';
-import { CrossFace, MaybeSign } from './marks';
+import { CrossFace, MaybeSign, PlacedPin } from './marks';
 import { useFaceTile } from './sprite';
 import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
@@ -79,21 +79,21 @@ const Name = ({
   children,
   quiet = false,
   hidden,
-  short,
+  edge,
 }: {
   children: string;
   /** Placed, or not to be picked yet */
   quiet?: boolean;
   hidden: boolean;
-  short: boolean;
+  /** `LINES_EDGE`, by the room there is */
+  edge: string;
 }) => {
   const { tall } = usePixels();
   return (
     <span
       className={cn(
-        'flex w-full flex-auto flex-col items-center justify-between gap-[calc(var(--px)*0.5)]',
-        LINES_EDGE,
-        short && LINES_EDGE_SHORT,
+        'flex w-full flex-auto flex-col items-center justify-between gap-[calc(var(--px)*1.5)] tall:gap-px',
+        edge,
         hidden && 'invisible',
       )}
     >
@@ -119,8 +119,11 @@ const Name = ({
 const FOCUSED =
   'group-focus-visible:bui-focus-line group-focus-visible:underline-offset-[calc(var(--px)*0.25)]! tall:group-focus-visible:underline-offset-[calc(var(--px)*0.75)]!';
 
-const LINES_EDGE = 'py-[calc(var(--px)*1)]';
-const LINES_EDGE_SHORT = 'py-[calc(var(--px)*0.5)]';
+const LINES_EDGE = 'py-[calc(var(--px)*2.25)] tall:py-[4px]';
+/** All the room there is: with 5 CSS pixels more a statement is cut at 375 by 553 */
+const LINES_EDGE_SHORT = 'tall:py-[1.5px]';
+/** At the final question the ghost's bubble stands right under the cards */
+const LINES_EDGE_ASKED = 'tall:py-[0.5px] tall:gap-0';
 
 /** Beside a card's button, not in it: a key is no part of the name */
 const KEY_LINE =
@@ -129,7 +132,7 @@ const KEY_LINE =
 const QUIET_LINE = 'h-[1.3em] text-[0.66em] tall:h-[1em]';
 
 /** What stands in the quiet line and how wide it is there, in its own size, with the space before it */
-const LINE_WIDTHS = { key: 1.8, target: 3.95, tick: 0.95 };
+const LINE_WIDTHS = { key: 1.8, target: 3.95 };
 
 /** Drawn as a key: the brackets of the other keys would make every name four letters longer */
 const KeyCap = ({
@@ -153,7 +156,7 @@ const KeyCap = ({
  * The cast under the board, a card each: the face, the name and its number
  * key, so a statement's name finds its face. Press one (or its number) to
  * pick who the next press on the board is about. Placed people stay in the
- * row, dimmed and ticked, and keep their key, which is how to move them.
+ * row, dimmed under a map pin, and keep their key, which is how to move them.
  * The X beside them is one more thing to pick: one frame says what a press
  * does, with no mode beside it. Dashed it is a maybe: the picked face
  * pressed again
@@ -181,6 +184,11 @@ export const CastRow = ({
   const touch = useInputKind() === 'touch';
   // Every pixel of height is the statement's there
   const short = tall && rows < SHORT_ROWS;
+  const edge = cn(
+    LINES_EDGE,
+    short && LINES_EDGE_SHORT,
+    short && ending !== null && LINES_EDGE_ASKED,
+  );
   return (
     <div
       ref={row}
@@ -206,9 +214,8 @@ export const CastRow = ({
           const sign = picked && !placed ? maybe : null;
           const waits = !canPick(member.id);
           const lineWidth =
-            (touch ? 0 : LINE_WIDTHS.key) +
-              (target ? LINE_WIDTHS.target : 0) +
-              (placed ? LINE_WIDTHS.tick : 0) || 1;
+            (touch ? 0 : LINE_WIDTHS.key) + (target ? LINE_WIDTHS.target : 0) ||
+            1;
           const isPointed = pointed.includes(member.id);
           const bright =
             (!placed && !waits) ||
@@ -243,14 +250,15 @@ export const CastRow = ({
                 onBlur={() => onLook(null)}
                 className={cn(BUTTON, FACE_TOP, short && FACE_TOP_SHORT)}
               >
-                <span
-                  aria-hidden
-                  className={cn('relative', !bright && 'opacity-50')}
-                >
-                  <FaceTile member={member} initials={tags.get(member.id)} />
+                <span aria-hidden className="relative">
+                  <span className={cn('block', !bright && 'opacity-50')}>
+                    <FaceTile member={member} initials={tags.get(member.id)} />
+                  </span>
+                  {/* At the question everyone is placed, and it would only cover faces */}
+                  {placed && ending === null && <PlacedPin />}
                   {sign !== null && <MaybeSign on={sign} />}
                 </span>
-                <Name quiet={placed || waits} hidden={nameless} short={short}>
+                <Name quiet={placed || waits} hidden={nameless} edge={edge}>
                   {cardName(member, tall) + (sign ? '?' : '')}
                 </Name>
                 <span
@@ -267,12 +275,7 @@ export const CastRow = ({
               </button>
               <span
                 aria-hidden
-                className={cn(
-                  KEY_LINE,
-                  LINES_EDGE,
-                  short && LINES_EDGE_SHORT,
-                  nameless && 'invisible',
-                )}
+                className={cn(KEY_LINE, edge, nameless && 'invisible')}
               >
                 <span
                   data-line
@@ -286,7 +289,6 @@ export const CastRow = ({
                 >
                   {i < 9 && <KeyCap>{i + 1}</KeyCap>}
                   {target && <span>Target</span>}
-                  {placed && <span>✓</span>}
                 </span>
               </span>
             </div>
@@ -299,6 +301,7 @@ export const CastRow = ({
         disabled={ending !== null || !canCross}
         nameless={nameless}
         short={short}
+        edge={edge}
         onPick={onCross}
       />
     </div>
@@ -315,16 +318,17 @@ const CrossTool = ({
   disabled,
   nameless,
   short,
+  edge,
   onPick,
 }: {
   picked: boolean;
   disabled: boolean;
   nameless: boolean;
   short: boolean;
+  edge: string;
   onPick: () => void;
 }) => {
   const { tall } = usePixels();
-  const edge = cn(LINES_EDGE, short && LINES_EDGE_SHORT);
   return (
     <div
       data-point={pointAt.button('x')}
@@ -363,7 +367,7 @@ const CrossTool = ({
             </span>
           </span>
         ) : (
-          <Name quiet={disabled} hidden={nameless} short={short}>
+          <Name quiet={disabled} hidden={nameless} edge={edge}>
             Cross out
           </Name>
         )}

@@ -104,6 +104,31 @@ const MAYBE = drawn(MAYBE_ROWS, { '#': INK, o: PAPER });
 /** The muted text's blue at full strength: it lies on hair and hats */
 const MAYBE_OFF = drawn(MAYBE_ROWS, { '#': INK, o: '#a9b0dc' });
 
+const PIN_ROWS = [
+  '  #####  ',
+  ' #ooooo# ',
+  '#ooooooo#',
+  '#oo###oo#',
+  '#oo###oo#',
+  '#oo###oo#',
+  '#ooooooo#',
+  ' #ooooo# ',
+  '  #ooo#  ',
+  '   #o#   ',
+  '    #    ',
+] as const;
+const PIN = drawn(PIN_ROWS, { '#': INK, o: PAPER });
+
+/** On the face of someone who stands on the board. The maybe's corner: nobody placed can be one */
+export const PlacedPin = () => (
+  <span
+    aria-hidden
+    data-slot="placed-pin"
+    className="absolute top-[5%] right-[5%] h-[44%]"
+    style={{ aspectRatio: PIN_ROWS[0].length / PIN_ROWS.length, ...PIN }}
+  />
+);
+
 /** On the picked face: press again for a maybe, bright once it is one */
 export const MaybeSign = ({ on }: { on: boolean }) => (
   <span

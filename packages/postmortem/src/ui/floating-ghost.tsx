@@ -189,7 +189,7 @@ export const FloatingGhost = ({
       const obstacles: Obstacle[] = [
         ...pointed.map(box => ({
           box,
-          weight: overBoard ? CELL_NEEDED : NEEDED,
+          weight: overBoard || atFace ? CELL_NEEDED : NEEDED,
         })),
         ...find(needs).map(box => ({
           box,
