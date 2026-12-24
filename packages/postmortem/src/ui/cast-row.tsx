@@ -1,7 +1,7 @@
 'use client';
 
-import { useInputKind, usePixels } from '@sebald/blip-ui';
-import { type ReactNode, useRef } from 'react';
+import { KeyCap, useInputKind, usePixels } from '@sebald/blip-ui';
+import { useRef } from 'react';
 
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
@@ -129,28 +129,10 @@ const LINES_EDGE_ASKED = 'tall:py-[0.5px] tall:gap-0';
 const KEY_LINE =
   'pointer-events-none absolute inset-x-0 bottom-0 flex justify-center text-(--bui-muted)';
 
-const QUIET_LINE = 'h-[1.3em] text-[0.66em] tall:h-[1em]';
+const QUIET_LINE = 'h-[1.5em] text-[0.66em] tall:h-[1em]';
 
 /** What stands in the quiet line and how wide it is there, in its own size, with the space before it */
-const LINE_WIDTHS = { key: 1.8, target: 3.95 };
-
-/** Drawn as a key: the brackets of the other keys would make every name four letters longer */
-const KeyCap = ({
-  className,
-  children,
-}: {
-  className?: string;
-  children?: ReactNode;
-}) => (
-  <span
-    className={cn(
-      'inline-flex h-[1.3em] min-w-[1.5em] items-center justify-center border-(length:--cap) border-b-[calc(var(--cap)*2)] border-(--bui-frame-dim) font-normal [--cap:max(1px,calc(var(--px)*0.5))] touch:hidden',
-      className,
-    )}
-  >
-    {children}
-  </span>
-);
+const LINE_WIDTHS = { key: 1.9, target: 3.95 };
 
 /**
  * The cast under the board, a card each: the face, the name and its number
@@ -287,7 +269,7 @@ export const CastRow = ({
                     'flex items-center gap-[0.5ch] leading-none whitespace-nowrap',
                   )}
                 >
-                  {i < 9 && <KeyCap>{i + 1}</KeyCap>}
+                  {i < 9 && <KeyCap>{`${i + 1}`}</KeyCap>}
                   {target && <span>Target</span>}
                 </span>
               </span>
@@ -329,6 +311,8 @@ const CrossTool = ({
   onPick: () => void;
 }) => {
   const { tall } = usePixels();
+  // With its key beside it the second word else fills the card to its edges
+  const words = useInputKind() === 'touch' ? 'text-[0.74em]' : 'text-[0.68em]';
   return (
     <div
       data-point={pointAt.button('x')}
@@ -353,7 +337,9 @@ const CrossTool = ({
           <span
             data-name
             className={cn(
-              'flex flex-auto flex-col items-center justify-between text-[0.74em] leading-none group-aria-pressed:font-bold',
+              // Before the leading, which a size set after it takes away
+              words,
+              'flex flex-auto flex-col items-center justify-between leading-none group-aria-pressed:font-bold',
               edge,
               disabled && 'text-(--bui-muted)',
               nameless && 'invisible',
@@ -363,7 +349,7 @@ const CrossTool = ({
             <span className={BESIDE_KEY}>
               {/* Under both lines it would strike this one through */}
               <span className={FOCUSED}>out</span>
-              <KeyCap className="invisible" />
+              <KeyCap className="invisible">X</KeyCap>
             </span>
           </span>
         ) : (
@@ -378,7 +364,7 @@ const CrossTool = ({
       </button>
       <span aria-hidden className={cn(KEY_LINE, edge, nameless && 'invisible')}>
         {tall ? (
-          <span className={cn(BESIDE_KEY, 'text-[0.74em] leading-none')}>
+          <span className={cn(BESIDE_KEY, words, 'leading-none')}>
             <span className="invisible">out</span>
             <KeyCap>X</KeyCap>
           </span>
@@ -392,4 +378,4 @@ const CrossTool = ({
   );
 };
 
-const BESIDE_KEY = 'flex items-center gap-[0.4ch]';
+const BESIDE_KEY = 'flex items-center gap-[0.2ch]';
