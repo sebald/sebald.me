@@ -75,21 +75,21 @@ const Name = ({
   children,
   quiet = false,
   hidden,
-  short,
+  edge,
 }: {
   children: string;
   /** Placed, or not to be picked yet */
   quiet?: boolean;
   hidden: boolean;
-  short: boolean;
+  /** `LINES_EDGE`, by the room there is */
+  edge: string;
 }) => {
   const { tall } = usePixels();
   return (
     <span
       className={cn(
         'flex w-full flex-auto flex-col items-center justify-between gap-[calc(var(--px)*1.5)] tall:gap-px',
-        LINES_EDGE,
-        short && LINES_EDGE_SHORT,
+        edge,
         hidden && 'invisible',
       )}
     >
@@ -118,6 +118,8 @@ const FOCUSED =
 const LINES_EDGE = 'py-[calc(var(--px)*2.25)] tall:py-[4px]';
 /** All the room there is: with 5 CSS pixels more a statement is cut at 375 by 553 */
 const LINES_EDGE_SHORT = 'tall:py-[1.5px]';
+/** At the final question the ghost's bubble stands right under the cards */
+const LINES_EDGE_ASKED = 'tall:py-[0.5px] tall:gap-0';
 
 /** Beside a card's button, not in it: a key is no part of the name */
 const KEY_LINE =
@@ -178,6 +180,11 @@ export const CastRow = ({
   const touch = useInputKind() === 'touch';
   // Every pixel of height is the statement's there
   const short = tall && rows < SHORT_ROWS;
+  const edge = cn(
+    LINES_EDGE,
+    short && LINES_EDGE_SHORT,
+    short && ending !== null && LINES_EDGE_ASKED,
+  );
   return (
     <div
       ref={row}
@@ -250,7 +257,7 @@ export const CastRow = ({
                   {placed && ending === null && <PlacedPin />}
                   {sign !== null && <MaybeSign on={sign} />}
                 </span>
-                <Name quiet={placed || waits} hidden={nameless} short={short}>
+                <Name quiet={placed || waits} hidden={nameless} edge={edge}>
                   {cardName(member, tall) + (sign ? '?' : '')}
                 </Name>
                 <span
@@ -267,12 +274,7 @@ export const CastRow = ({
               </button>
               <span
                 aria-hidden
-                className={cn(
-                  KEY_LINE,
-                  LINES_EDGE,
-                  short && LINES_EDGE_SHORT,
-                  nameless && 'invisible',
-                )}
+                className={cn(KEY_LINE, edge, nameless && 'invisible')}
               >
                 <span
                   data-line
@@ -298,6 +300,7 @@ export const CastRow = ({
         disabled={ending !== null || !canCross}
         nameless={nameless}
         short={short}
+        edge={edge}
         onPick={onCross}
       />
     </div>
@@ -314,16 +317,17 @@ const CrossTool = ({
   disabled,
   nameless,
   short,
+  edge,
   onPick,
 }: {
   picked: boolean;
   disabled: boolean;
   nameless: boolean;
   short: boolean;
+  edge: string;
   onPick: () => void;
 }) => {
   const { tall } = usePixels();
-  const edge = cn(LINES_EDGE, short && LINES_EDGE_SHORT);
   return (
     <div
       data-point={pointAt.button('x')}
@@ -362,7 +366,7 @@ const CrossTool = ({
             </span>
           </span>
         ) : (
-          <Name quiet={disabled} hidden={nameless} short={short}>
+          <Name quiet={disabled} hidden={nameless} edge={edge}>
             Cross out
           </Name>
         )}
