@@ -1,7 +1,7 @@
 'use client';
 
-import { useInputKind, usePixels } from '@sebald/blip-ui';
-import { type ReactNode, useRef } from 'react';
+import { KeyCap, useInputKind, usePixels } from '@sebald/blip-ui';
+import { useRef } from 'react';
 
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
@@ -129,28 +129,10 @@ const LINES_EDGE_ASKED = 'tall:py-[0.5px] tall:gap-0';
 const KEY_LINE =
   'pointer-events-none absolute inset-x-0 bottom-0 flex justify-center text-(--bui-muted)';
 
-const QUIET_LINE = 'h-[1.3em] text-[0.66em] tall:h-[1em]';
+const QUIET_LINE = 'h-[1.5em] text-[0.66em] tall:h-[1em]';
 
 /** What stands in the quiet line and how wide it is there, in its own size, with the space before it */
-const LINE_WIDTHS = { key: 1.8, target: 3.95 };
-
-/** Drawn as a key: the brackets of the other keys would make every name four letters longer */
-const KeyCap = ({
-  className,
-  children,
-}: {
-  className?: string;
-  children?: ReactNode;
-}) => (
-  <span
-    className={cn(
-      'inline-flex h-[1.3em] min-w-[1.5em] items-center justify-center border-(length:--cap) border-b-[calc(var(--cap)*2)] border-(--bui-frame-dim) font-normal [--cap:max(1px,calc(var(--px)*0.5))] touch:hidden',
-      className,
-    )}
-  >
-    {children}
-  </span>
-);
+const LINE_WIDTHS = { key: 1.9, target: 3.95 };
 
 /**
  * The cast under the board, a card each: the face, the name and its number
@@ -287,7 +269,7 @@ export const CastRow = ({
                     'flex items-center gap-[0.5ch] leading-none whitespace-nowrap',
                   )}
                 >
-                  {i < 9 && <KeyCap>{i + 1}</KeyCap>}
+                  {i < 9 && <KeyCap>{`${i + 1}`}</KeyCap>}
                   {target && <span>Target</span>}
                 </span>
               </span>
@@ -363,7 +345,7 @@ const CrossTool = ({
             <span className={BESIDE_KEY}>
               {/* Under both lines it would strike this one through */}
               <span className={FOCUSED}>out</span>
-              <KeyCap className="invisible" />
+              <KeyCap className="invisible">X</KeyCap>
             </span>
           </span>
         ) : (
@@ -392,4 +374,4 @@ const CrossTool = ({
   );
 };
 
-const BESIDE_KEY = 'flex items-center gap-[0.4ch]';
+const BESIDE_KEY = 'flex items-center gap-[0.2ch]';
