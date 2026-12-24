@@ -52,7 +52,7 @@ export const actionBar = {
           'flex-wrap gap-y-related border-x-0 border-t-(length:--bui-px) border-b-0 py-related',
       },
       // The first cursor is as far from the frame's line as from its icon. The
-      // ring inside the line is the room above, below and right of the tools
+      // pixel inside the line is the room above, below and right of the tools
       {
         layout: 'row',
         variant: 'framed',
@@ -77,7 +77,7 @@ export const actionBar = {
         row: [
           'flex items-center gap-x-cursor-apart',
           '[[data-slot=action-bar-group]+&]:relative [[data-slot=action-bar-group]+&]:ml-regular [[data-slot=action-bar-group]+&]:pl-cursor-column',
-          '[[data-slot=action-bar-group]+&]:before:absolute [[data-slot=action-bar-group]+&]:before:inset-y-related [[data-slot=action-bar-group]+&]:before:left-0 [[data-slot=action-bar-group]+&]:before:w-(--bui-px) [[data-slot=action-bar-group]+&]:before:bg-(--bui-frame-dim)',
+          '[[data-slot=action-bar-group]+&]:before:absolute [[data-slot=action-bar-group]+&]:before:inset-y-related [[data-slot=action-bar-group]+&]:before:left-0 [[data-slot=action-bar-group]+&]:before:w-(--bui-px) [[data-slot=action-bar-group]+&]:before:bg-(--bui-surface-light)',
         ],
       },
     },

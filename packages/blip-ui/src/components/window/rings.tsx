@@ -52,23 +52,23 @@ export const Rings = ({
     );
   });
 
-const QUIET = ['var(--bui-frame-dim)', 'var(--bui-frame-inner)'];
+// The line, then the fill: a ring of its own, so the corner inside the line
+// steps as the window's does
+const QUIET = ['var(--bui-surface-light)', 'var(--bui-surface)'];
 
 export interface QuietFrameProps {
-  /** The dots on the fill: `WINDOW_LIGHT` or `WINDOW_FILL` */
-  fill: Record<string, unknown>;
   edge?: RingsProps['edge'];
 }
 
 /**
- * The window's frame and fill for what stands beside the windows and must not
- * outshine them (a framed `ActionBar`, its menu): the line in the dim colour,
- * and no ring of ink. Behind the content of its parent, which is `isolate`
- * and leaves it room as a clear border: two `--bui-px`, or along the `top`
- * only one, as height is scarce held upright and the second ring lies in the
- * padding there.
+ * The frame of what stands beside the windows and must not outshine them (a
+ * framed `ActionBar`, its menu): the window's cut corners, but one line, a
+ * shade above the fill, and a plain fill. Behind the content of its parent,
+ * which is `isolate` and leaves it room as a clear border: two `--bui-px`, or
+ * along the `top` only one, as height is scarce held upright and the second
+ * ring lies in the padding there.
  */
-export const QuietFrame = ({ fill, edge }: QuietFrameProps) => (
+export const QuietFrame = ({ edge }: QuietFrameProps) => (
   <>
     <Rings
       slot="frame-ring"
@@ -84,7 +84,6 @@ export const QuietFrame = ({ fill, edge }: QuietFrameProps) => (
       data-slot="frame-ground"
       aria-hidden
       className={styles.ground({ edge })}
-      style={fill}
     />
   </>
 );

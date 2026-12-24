@@ -16,7 +16,6 @@ import { useFeedback } from '../../providers/feedback';
 import { usePixels, useStage } from '../../providers/pixels';
 import { useSwallowedPress } from '../dialog/use-swallowed-press';
 import { QuietFrame } from '../window/rings';
-import { WINDOW_FILL } from '../window/window';
 import { menu } from './menu.styles';
 
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
@@ -201,7 +200,7 @@ export const Menu = ({
                 if (ARROWS.has(event.key)) play('move');
               }}
             >
-              <QuietFrame fill={WINDOW_FILL} edge={tall ? 'top' : 'all'} />
+              <QuietFrame edge={tall ? 'top' : 'all'} />
               <div className={menu.rows()}>
                 <KeyLayerContext value={layer}>{children}</KeyLayerContext>
               </div>
