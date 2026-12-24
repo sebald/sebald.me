@@ -35,7 +35,7 @@ export interface Pointing {
   highlight: ReadonlySet<CastId>;
   /** Where someone is on the board, for their name's label: "the window row, by the left wall" */
   whereIs: (member: CastId) => string;
-  /** A name pressed */
+  /** A name tapped, or pressed by a screen reader. A mouse click on it belongs to the line */
   onPoint: (member: CastId) => void;
 }
 
@@ -53,9 +53,10 @@ const Words = ({ struck, children }: { struck: boolean; children: string }) =>
 /**
  * A statement's text with the people it names marked, the first time only
  * (Uwe was in the IT corner). With `pointing`, each of those names is a
- * control: a press on it shows that person on the board. Out of the Tab
- * order: the statement's own button points at everyone it names when it
- * takes the focus
+ * control: a tap on it, or a screen reader's press, shows that person on the
+ * board. A mouse has shown them by pointing at the line, so its click goes on
+ * to the line, which ticks. Out of the Tab order: the statement's own button
+ * points at everyone it names when it takes the focus
  */
 export const StatementText = ({
   incident,
@@ -120,6 +121,8 @@ export const StatementText = ({
             data-selected={picked}
             aria-label={`${part}: ${pointing.whereIs(member.id)}`}
             onClick={event => {
+              const { pointerType } = event.nativeEvent as PointerEvent;
+              if (pointerType === 'mouse') return;
               event.stopPropagation();
               pointing.onPoint(member.id);
             }}
