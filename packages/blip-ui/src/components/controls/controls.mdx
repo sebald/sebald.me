@@ -13,8 +13,8 @@ pixel buttons in the corners. It knows no buttons of its own: each button
 says what it is with its `slot`, and Controls places it, so the same JSX
 works in both layouts. The buttons take their look from it, so they have
 no layout prop. It is the only home of icon buttons: never in a window, a
-dialog, a tab's panel or a `Content`. The touch way out of a screen is
-`slot="leave"` here; where it sits in the `Stage` is on the Stage page.
+dialog, a tab's panel or a `Content`. A phone's way back is
+a `ControlsButton` here; where it sits in the `Stage` is on the Stage page.
 
 <Canvas of={ControlsStories.Default} />
 <Controls of={ControlsStories.Default} />
@@ -45,6 +45,23 @@ On the wide stage `--bui-controls-end` is where the corner buttons end from the
 stage's edge (their offset, a 44 CSS pixel button and a cursor's room past it),
 so a top row of a screen can start after them; it is 0 upright.
 
+## The way back
+
+A screen has one way back, and it moves with the stage. On a phone it is a
+`ControlsButton` in the bar, words alone: `Back to village`. A low phone has no
+row to spare for it in the window, so the window leaves it out there. On a wide
+stage it is the last item of the window, and the `ControlsButton` draws
+nothing, for touch too: that is on purpose. A corner has no room for words, an
+arrow alone does not say where to, and a second way back beside the window's
+would be one too many. Esc does the same on both.
+
+Beside it, the word next to an icon (`Sound`) goes away when the bar has no
+room for all of them, and the icon stays; its `aria-label` still says it. Longer
+than `Back to main menu` the words of a way back don't fit beside two icons on
+a phone 320 CSS pixels wide.
+
+<Canvas of={ControlsStories.WayBack} />
+
 ## Usage
 
 Where a button goes is Controls' rule, not the screen's, which is why a
@@ -57,15 +74,15 @@ bar holds at most three buttons in a slot before its labels crowd.
 <Rules for="controls" />
 
 ```tsx
-useKeys({ Escape: back, m: toggleSound });
+useKeys({ Escape: pause, m: toggleSound });
 
 <Controls>
   <IconButton
     slot="leave"
-    icon="back"
-    label="Back to village"
-    aria-label="Back to village (Esc)"
-    onClick={back}
+    icon="pause"
+    label="Pause"
+    aria-label="Pause (Esc)"
+    onClick={pause}
   />
   <IconToggle
     icon="soundOff"
@@ -86,5 +103,6 @@ keyboard player never sees them. The tall bar is always there.
 
 ## Accessibility
 
-- Each button is a native `<button>` with an `aria-label`
+- Each button is a native `<button>` with an `aria-label`; a `ControlsButton`'s
+  words are its name
 - Tab order follows the DOM, so write the `leave` buttons first, then the rest

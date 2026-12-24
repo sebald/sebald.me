@@ -8,18 +8,17 @@ const open = async (page: Page, globals = 'scale:3') => {
   await page.goto(
     `/iframe.html?id=components-notification--bought-a-rope&viewMode=story&globals=${globals}`,
   );
-  await back(page).waitFor();
-  await back(page).evaluate(button => {
+  await sound(page).waitFor();
+  await sound(page).evaluate(button => {
     button.addEventListener('click', () => {
       button.dataset.pressed = String(Number(button.dataset.pressed ?? 0) + 1);
     });
   });
 };
 
-const back = (page: Page) =>
-  page.getByRole('button', { name: 'Back to village (Esc)' });
+const sound = (page: Page) => page.getByRole('button', { name: 'Sound (M)' });
 const pressed = (page: Page) =>
-  back(page).evaluate(button => Number(button.dataset.pressed ?? 0));
+  sound(page).evaluate(button => Number(button.dataset.pressed ?? 0));
 /** The menu's pick buys and says so */
 const bought = (page: Page) =>
   page.locator('[data-slot=notification]').getByText('Bought a Rope for 45g.');
@@ -36,7 +35,7 @@ for (const [where, globals, viewport] of [
         page,
       }) => {
         await open(page, globals);
-        await back(page).focus();
+        await sound(page).focus();
         await page.keyboard.press(key);
         expect(await pressed(page)).toBe(1);
         await expect(bought(page)).toBeHidden();
@@ -45,7 +44,7 @@ for (const [where, globals, viewport] of [
     for (const key of ['Enter', 'Space'])
       test(`after a click on it ${key} is the menu's`, async ({ page }) => {
         await open(page, globals);
-        await back(page).click();
+        await sound(page).click();
         expect(await pressed(page)).toBe(1);
         await page.keyboard.press(key);
         await expect(bought(page)).toBeVisible();
@@ -57,7 +56,7 @@ test('the arrows are still the menu’s from a focused button', async ({
   page,
 }) => {
   await open(page);
-  await back(page).focus();
+  await sound(page).focus();
   await page.keyboard.press('ArrowDown');
   await expect(
     page.locator('[data-slot=picker-item] [aria-current=true]'),

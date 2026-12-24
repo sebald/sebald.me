@@ -12,7 +12,7 @@ export const ControlsLayout = createContext<Layout>('corner');
 
 export interface ControlsProps {
   /**
-   * Its buttons (`IconButton`, `IconToggle`), each with the `slot` it
+   * Its buttons (`IconButton`, `IconToggle`, a way back as a `ControlsButton`), each with the `slot` it
    * fills: `leave` (the way back, Pause) or `system` (the sound, fullscreen)
    */
   children: ReactNode;

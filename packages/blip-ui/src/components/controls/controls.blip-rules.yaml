@@ -12,7 +12,7 @@ rules:
     fix: |
       <Controls>
         {/* label is what the bar shows; aria-label is what a screen reader says, with the key */}
-        <IconButton slot="leave" icon="back" label="Back to village" aria-label="Back to village (Esc)" onClick={back} />
+        <IconButton slot="leave" icon="pause" label="Pause" aria-label="Pause (Esc)" onClick={pause} />
       </Controls>
   - id: C-CONTROLS-3
     text: Bind each action a Controls button has to a key with useKeys.
@@ -25,7 +25,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-CONTROLS-5
-    text: Give a button that leaves the screen (the way back, Pause) slot="leave"; the rest are system.
+    text: Give a button that leaves the screen (the way back, Pause) slot="leave", a ControlsButton's default; the rest are system.
     web: neutral
     markers: [review]
   - id: C-CONTROLS-6
@@ -36,3 +36,17 @@ rules:
     text: Write the leave buttons first, as Tab order follows the DOM.
     web: aligns
     markers: [review]
+  - id: C-CONTROLS-8
+    text: 'Make a way back in Controls a ControlsButton, words alone ("Back to village"), never an IconButton with an arrow. Only a phone''s bar shows it: leave the way back out of the window there, and keep it as the window''s last item on a wide stage, so a screen has one.'
+    web: contradicts
+    severity: warning
+    check: way-back-in-words
+    fix: |
+      const { tall } = usePixels();
+      <Picker>
+        …
+        {!tall && <PickerItem id="back" variant="back" onSelect={back}>Back to village</PickerItem>}
+      </Picker>
+      <Controls>
+        <ControlsButton onClick={back}>Back to village</ControlsButton>
+      </Controls>
