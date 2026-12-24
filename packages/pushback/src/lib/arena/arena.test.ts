@@ -10,6 +10,7 @@ import {
 } from './arena';
 import { type ArenaId, PORTRAIT, PORTRAITS } from './cast';
 import { loadActor } from './load';
+import { LIPS } from './mouths';
 
 const people = await Promise.all(
   (Object.keys(PORTRAITS) as ArenaId[]).map(loadActor),
@@ -145,6 +146,37 @@ describe('a gesture', () => {
     arena.hush();
     for (let i = 0; i < 10; i++) arena.tick();
     assert.equal(arena.busy, false);
+  });
+
+  it('opens and closes the mouth while talking, and only then', () => {
+    const arena = new Arena(JO_BO);
+    const talker = arena.fighters[1];
+    arena.gesture(1, 'talk');
+    const seen = new Set<string | null>();
+    for (let i = 0; i < 120; i++) {
+      arena.tick();
+      if (talker.drawing === 'k2') seen.add(talker.mouth);
+      assert.equal(arena.fighters[0].mouth, null);
+    }
+    assert.deepEqual([...seen].sort(), ['half', 'open', 'shut']);
+    arena.hush();
+    for (let i = 0; i < 10; i++) arena.tick();
+    assert.equal(talker.mouth, null);
+  });
+
+  it('has a mouth that changes for everybody, inside the drawing', () => {
+    for (const { id, drawings } of people) {
+      for (const drawing of ['k2', 'k3'] as const) {
+        const lips = LIPS[id][drawing];
+        if (!lips) continue;
+        const { width, height } = drawings[drawing];
+        assert.ok(Object.keys(lips).length > 0, `${id} ${drawing}`);
+        for (const [y, x, pixels] of Object.values(lips).flat()) {
+          assert.ok(y < height && x + pixels.length <= width, `${id} ${y}`);
+          for (const c of pixels) assert.ok(LIPS[id].colours[c], `${id} ${c}`);
+        }
+      }
+    }
   });
 
   it('leaves the loser on the floor', () => {

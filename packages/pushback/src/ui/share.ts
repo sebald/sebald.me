@@ -1,6 +1,7 @@
 import { type BitmapColours, drawBitmapText } from '@sebald/blip-ui';
 
 import logo from '../assets/sheets/logo.png';
+import { ARENA, portraitBox } from '../lib/arena/cast';
 import {
   CARD,
   type CardInput,
@@ -9,10 +10,9 @@ import {
   resultCard,
 } from '../lib/result-card';
 import { PLAYER_SHEETS } from '../lib/sprites';
-import { roomBox } from '../lib/stage';
+import { ARENA_ROOMS, ARENA_SHEETS } from './arena-sheets';
 import { PALETTE } from './palette';
-import { SCENE_ASSETS } from './scenes';
-import { SHEETS, loadImage } from './sheets';
+import { loadImage } from './sheets';
 
 export type { CardInput } from '../lib/result-card';
 
@@ -65,40 +65,23 @@ export const loadCardImages = async ({
   look,
 }: Pick<CardInput['run'], 'role' | 'look'>): Promise<CardImages> => {
   const [room, sheet, mark] = await Promise.all([
-    loadImage(SCENE_ASSETS.office.poster.src),
-    loadImage(SHEETS[PLAYER_SHEETS[role][look]].image.src),
+    loadImage(ARENA_ROOMS.office.src),
+    loadImage(ARENA_SHEETS[PLAYER_SHEETS[role][look]].src),
     loadImage(logo.src),
   ]);
   return { room, sheet, logo: mark };
 };
 
-const roomCrop = (room: CanvasImageSource) => {
-  const box = roomBox('office');
-  const k = (room as HTMLImageElement).width / 480;
-  return {
-    x: box.x * k,
-    y: box.y * k,
-    width: box.width * k,
-    height: box.height * k,
-  };
-};
-
 const drawRoom = (ctx: CanvasRenderingContext2D, room: CanvasImageSource) => {
   const { width, height } = CARD_SIZE;
-  const crop = roomCrop(room);
-  // Cover the card, centred, smooth: the room is a backdrop, not art on the grid
-  const k = Math.max(width / crop.width, height / crop.height);
-  ctx.imageSmoothingEnabled = true;
+  // Covers the card, centred, by whole pixels, so the art stays sharp
+  const k = Math.ceil(Math.max(width / ARENA.width, height / ARENA.height));
   ctx.drawImage(
     room,
-    crop.x + (crop.width - width / k) / 2,
-    crop.y + (crop.height - height / k) / 2,
-    width / k,
-    height / k,
-    0,
-    0,
-    width,
-    height,
+    Math.round((width - ARENA.width * k) / 2),
+    Math.round((height - ARENA.height * k) / 2),
+    ARENA.width * k,
+    ARENA.height * k,
   );
   const shade = ctx.createRadialGradient(
     width / 2,
@@ -112,7 +95,6 @@ const drawRoom = (ctx: CanvasRenderingContext2D, room: CanvasImageSource) => {
   shade.addColorStop(1, 'rgba(11, 14, 21, 0.8)');
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, width, height);
-  ctx.imageSmoothingEnabled = false;
 };
 
 const at = (n: number) => n * CARD.unit;
@@ -121,7 +103,7 @@ const drawPart = (
   ctx: CanvasRenderingContext2D,
   part: CardPart,
   images: CardImages,
-  sheetHead: { x: number; y: number },
+  face: ReturnType<typeof portraitBox>,
 ) => {
   const u = CARD.unit;
   switch (part.kind) {
@@ -171,10 +153,10 @@ const drawPart = (
       ctx.fillRect(at(x), at(y), at(size), at(size));
       ctx.drawImage(
         images.sheet,
-        sheetHead.x,
-        sheetHead.y,
-        24,
-        24,
+        face.x,
+        face.y,
+        face.size,
+        face.size,
         at(x),
         at(y),
         at(size),
@@ -208,11 +190,13 @@ export const drawResultCard = (
   images: CardImages,
 ) => {
   const parts = resultCard(input);
-  const meta = SHEETS[PLAYER_SHEETS[input.run.role][input.run.look]].meta;
-  const head = meta.features?.head ?? { x: 24, y: 32 };
+  const face = portraitBox(
+    PLAYER_SHEETS[input.run.role][input.run.look],
+    'head',
+  );
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, CARD_SIZE.width, CARD_SIZE.height);
-  for (const part of parts) drawPart(ctx, part, images, head);
+  for (const part of parts) drawPart(ctx, part, images, face);
 };
 
 export const resultImage = async (input: CardInput): Promise<Blob> => {

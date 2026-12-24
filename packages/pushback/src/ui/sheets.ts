@@ -114,10 +114,6 @@ export const loadSprite = (key: SheetKey): Promise<Sprite> => {
   return pending;
 };
 
-export const preloadSprites = (keys: Iterable<SheetKey>) => {
-  for (const key of keys) loadSprite(key).catch(() => {});
-};
-
 export type Sprites = Partial<Record<SheetKey, Sprite>>;
 
 export const useSprites = (keys: readonly SheetKey[]): Sprites => {

@@ -1,5 +1,7 @@
 import type { Act, Arena, Fighter } from './arena';
 import type { DrawingId } from './cast';
+import { BREATH } from './guard';
+import { LIPS, mouthAt } from './mouths';
 import { breathe, hold, home, jump, land, show } from './steps';
 
 /** Breathing and, now and then, a blink: what a fighter does between things */
@@ -8,12 +10,7 @@ export function* idle(arena: Arena, f: Fighter): Act {
   f.busy = false;
   show(f, 'k1');
   for (;;) {
-    for (const [sink, ticks] of [
-      [0, 30],
-      [1, 8],
-      [2, 28],
-      [1, 8],
-    ] as const) {
+    for (const [sink, ticks] of BREATH) {
       for (let i = 0; i < ticks; i++) {
         f.sink = sink;
         f.drawing = --f.blink < 0 ? 'blink' : 'k1';
@@ -39,13 +36,18 @@ function* speak(f: Fighter, drawing: DrawingId): Act {
   yield* breathe(f, [2], 3);
   show(f, drawing);
   f.talking = true;
+  let tick = 0;
   for (let i = 0; f.talking; i++) {
     const beat = SPEECH[i % SPEECH.length]!;
     for (const sink of [0, 1] as const) {
       f.sink = sink;
-      for (let j = 0; j < beat[sink] && f.talking; j++) yield;
+      for (let j = 0; j < beat[sink] && f.talking; j++) {
+        f.mouth = mouthAt(tick++);
+        yield;
+      }
     }
   }
+  f.mouth = null;
   show(f, 'k1');
   yield* breathe(f, [1], 3);
 }
@@ -93,8 +95,8 @@ export type GestureId = 'talk' | 'boast' | 'win' | 'lose';
 
 export const GESTURES: Record<GestureId, (arena: Arena, f: Fighter) => Act> = {
   talk: (_, f) => speak(f, 'k2'),
-  // A finishing line is said with folded arms
-  boast: (_, f) => speak(f, 'k3'),
+  // A finishing line is said looking pleased, if the mouth shows
+  boast: (_, f) => speak(f, LIPS[f.actor.id].k3 ? 'k3' : 'k2'),
   win,
   lose,
 };

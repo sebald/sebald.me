@@ -37,14 +37,14 @@ import {
   type Role,
   poolPairs,
 } from '../lib/lines';
-import { SHEET_IDS } from '../lib/sprites';
+import { PLAYER_IDS } from '../lib/sprites';
 import { tallShift } from '../lib/title-scene';
 import { VERSION } from '../lib/version';
+import { preloadPeople, preloadRoom } from './arena-sheets';
 import { Controls } from './controls';
 import { useEnterMenu } from './enter-menu';
 import { Glossary } from './glossary';
 import { Options, type SaveSummary } from './options';
-import { preloadSprites } from './sheets';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn } from './styles.utils';
 import { TitleArt } from './title-art';
@@ -192,9 +192,12 @@ export const TitleScreen = ({
   const partsRef = useRef<HTMLDivElement>(null);
   const { entering, enter } = useEnterMenu(partsRef);
 
-  // While the title waits for a key: the whole cast (about 90 KB), so
-  // Pick a role and the first duel open on drawn figures and faces
-  useEffect(() => preloadSprites(SHEET_IDS), []);
+  // While the title waits for a key: who can be picked and the room behind
+  // them (about 400 KB), so Pick a role opens drawn
+  useEffect(() => {
+    preloadRoom('office');
+    preloadPeople(PLAYER_IDS);
+  }, []);
 
   useIdle(ATTRACT_AFTER_MS, () => onAttract?.(), Boolean(onAttract));
 

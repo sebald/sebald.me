@@ -1,4 +1,4 @@
-import { type ArenaId, PORTRAIT, PORTRAITS } from '../lib/arena/cast';
+import { type ArenaId, type PortraitCut, portraitBox } from '../lib/arena/cast';
 import type { Facing, SheetId } from '../lib/sprites';
 import { LAYOUT } from '../lib/stage';
 import { ARENA_SHEETS } from './arena-sheets';
@@ -41,18 +41,25 @@ export const Portrait = ({
   );
 };
 
-/** A face from the arena's sheet, at its own pixels */
+/**
+ * A face from the arena's sheet. A `size` keeps the art sharp when an art
+ * pixel is whole screen pixels at the stage's 3x: 20 for the `face`, 16
+ * for the `close` cut, a multiple of 24 for the `head` with its hair.
+ */
 export const ArenaPortrait = ({
   who,
   facing = 'right',
+  size = LAYOUT.arenaHeads,
+  cut = 'face',
 }: {
   who: ArenaId;
   facing?: Facing;
+  size?: number;
+  cut?: PortraitCut;
 }) => {
-  const [x, y] = PORTRAITS[who];
+  const { x, y, size: crop } = portraitBox(who, cut);
   const image = ARENA_SHEETS[who];
-  const size = LAYOUT.arenaHeads;
-  const art = size / PORTRAIT;
+  const art = size / crop;
   return (
     <span
       aria-hidden

@@ -1,6 +1,6 @@
 'use client';
 
-import { prefersReducedMotion, usePixels } from '@sebald/blip-ui';
+import { usePixels } from '@sebald/blip-ui';
 import NextImage, { type StaticImageData } from 'next/image';
 import type { CSSProperties, PropsWithChildren, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -8,12 +8,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ARENA } from '../lib/arena/cast';
 import type { SceneId } from '../lib/characters';
 import { FRAME_MS } from '../lib/sprites';
-import { LAYOUT, SCENE, STAGE, roomBox } from '../lib/stage';
+import { LAYOUT, SCENE, STAGE } from '../lib/stage';
+import { ARENA_ROOMS } from './arena-sheets';
 import { useArtPixels } from './art-pixels';
 import { fadeMask } from './dither';
 import { type FrameModel, drawFrame } from './draw';
 import { SCENE_ASSETS, loopFor } from './scenes';
-import { loadImage } from './sheets';
 import { Stage } from './stage';
 import { cn } from './styles.utils';
 
@@ -21,12 +21,6 @@ const sceneLoop = (scene: SceneId, crisp: boolean) => {
   const assets = SCENE_ASSETS[scene];
   const loop = loopFor(assets, crisp);
   return { assets, loop, key: `${scene}:${loop.src}` };
-};
-
-export const preloadRoom = (scene: SceneId, crisp: boolean) => {
-  const still = prefersReducedMotion();
-  const { assets, loop } = sceneLoop(scene, crisp);
-  loadImage((still ? assets.poster : loop).src).catch(() => {});
 };
 
 interface RoomProps {
@@ -270,21 +264,18 @@ const FrameBody = ({
   );
 };
 
-const OFFICE = roomBox('office');
-
+/** The top floor, dimmed, an art pixel to the stage pixel on a wide stage */
 export const Backdrop = () => (
   <div
     aria-hidden
-    className="[container-type:size] absolute inset-0 overflow-hidden brightness-[0.22]"
+    className="[container-type:size] absolute inset-0 overflow-hidden brightness-[0.35] tall:brightness-[0.22]"
   >
     <div
-      className="absolute top-1/2 left-1/2 -translate-1/2 bg-no-repeat [image-rendering:pixelated]"
+      className="absolute top-1/2 left-1/2 -translate-1/2 bg-size-[100%_100%] [image-rendering:pixelated]"
       style={{
-        width: `calc(max(100cqw, 100cqh * ${OFFICE.width / OFFICE.height}) * 1.02)`,
-        aspectRatio: `${OFFICE.width} / ${OFFICE.height}`,
-        backgroundImage: `url(${SCENE_ASSETS.office.poster.src})`,
-        backgroundSize: `${(SCENE.width / OFFICE.width) * 100}% auto`,
-        backgroundPosition: `${(OFFICE.x / (SCENE.width - OFFICE.width)) * 100}% ${(OFFICE.y / (SCENE.height - OFFICE.height)) * 100}%`,
+        width: `max(150cqw, 100cqh * ${ARENA.width / ARENA.height})`,
+        aspectRatio: `${ARENA.width} / ${ARENA.height}`,
+        backgroundImage: `url(${ARENA_ROOMS.office.src})`,
       }}
     />
   </div>
