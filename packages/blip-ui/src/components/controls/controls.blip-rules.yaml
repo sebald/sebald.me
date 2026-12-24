@@ -37,7 +37,7 @@ rules:
     web: aligns
     markers: [review]
   - id: C-CONTROLS-8
-    text: 'Make a way back in Controls a ControlsButton, words alone ("Back to village"), never an IconButton with an arrow. Only a phone''s bar shows it: leave the way back out of the window there, and keep it as the window''s last item on a wide stage, so a screen has one.'
+    text: 'Make a screen''s way back in Controls a ControlsButton, words alone ("Back to village"), never an IconButton with an arrow. Only a phone''s bar shows it: leave it out of the screen''s window there, and keep it as the window''s last item on a wide stage, so the screen has one. A window over the screen keeps its own Close or Cancel, and a screen without Controls its item in the window.'
     web: contradicts
     severity: warning
     check: way-back-in-words

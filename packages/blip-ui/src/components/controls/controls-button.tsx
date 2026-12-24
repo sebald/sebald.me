@@ -34,7 +34,8 @@ export interface ControlsButtonProps extends Omit<
  * A button of the controls in words alone, for a screen's way back on a
  * phone. Only the tall stage's bar shows it. On a wide stage it draws
  * nothing, touch or not: words have no room in a corner, and the way back is
- * the last item of the screen's window there. Put it in `Controls`.
+ * the last item of the screen's window there. Put it in `Controls`: anywhere
+ * else it draws nothing either.
  */
 export const ControlsButton = ({
   slot = 'leave',
