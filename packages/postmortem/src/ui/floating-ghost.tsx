@@ -394,13 +394,15 @@ export const FloatingGhost = ({
   );
 };
 
-/** The ghost put away: small, in the corner, a press brings its bubble back */
+/** The ghost put away: small, where its screen has room, a press brings its bubble back */
 export const RestingGhost = ({
   size,
   onCall,
+  className,
 }: {
   size: number;
   onCall: () => void;
+  className?: string;
 }) => {
   const art = useGhostPixel(size);
   const sprite = artFor('ghost/hover-1');
@@ -411,7 +413,10 @@ export const RestingGhost = ({
       aria-label="Ghost, say it again"
       aria-keyshortcuts="G"
       onClick={onCall}
-      className="absolute top-0 right-0 z-30 flex min-h-11 min-w-11 cursor-pointer items-center justify-center outline-none focus-visible:bui-focus-line"
+      className={cn(
+        'absolute z-30 flex min-h-11 min-w-11 cursor-pointer items-center justify-center outline-none focus-visible:bui-focus-line',
+        className,
+      )}
     >
       <span
         aria-hidden

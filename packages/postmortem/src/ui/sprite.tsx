@@ -1,6 +1,6 @@
 'use client';
 
-import { usePixels } from '@sebald/blip-ui';
+import { fontSizeFor, usePixels } from '@sebald/blip-ui';
 import {
   type CSSProperties,
   type RefObject,
@@ -19,6 +19,7 @@ import {
   boardPixel,
   onArtGrid,
   snapOffset,
+  topRow,
   wideRoom,
 } from './art-pixel';
 import { SIGN_FONT } from './room-signs';
@@ -228,18 +229,25 @@ export const useOnDevicePixels = (ref: RefObject<HTMLElement | null>) => {
 /** The tall stage's width in stage pixels, whatever its height */
 const STAGE_WIDTH = 320;
 
+/** The height of the row across the top of the wide board (`topRow`) */
+export const useTopRow = (): number => {
+  const { scale } = usePixels();
+  return topRow({ font: fontSizeFor(scale), scale });
+};
+
 /**
  * The board's `--art`, for one of `size` cells a side: on the wide stage as
- * large as the window's height and the column beside it allow, on the tall
+ * large as the window's height, the row on top and the column beside it allow, on the tall
  * one by its cell (`boardPixel`)
  */
 export const useBoardPixel = (size: number): string => {
   const { tall, columns, rows, scale } = usePixels();
   const dpr = useDevicePixelRatio();
+  const top = useTopRow();
   const fit = (space: number, art: number) =>
     artPixel({ space, art, scale, dpr, density: MIN_DENSITY });
   if (!tall) {
-    const room = wideRoom({ columns, rows }, size + 1);
+    const room = wideRoom({ columns, rows, top }, size + 1);
     const building = buildingSize(size);
     return `${Math.min(fit(room.width, building.width), fit(room.height, building.height))}px`;
   }
