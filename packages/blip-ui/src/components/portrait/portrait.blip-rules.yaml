@@ -9,7 +9,7 @@ rules:
     web: contradicts
     markers: [review]
   - id: C-PORTRAIT-3
-    text: Keep a Portrait's frame, and keep one and a half stage pixels between the art of two faces. Its line is half a stage pixel, off the grid on purpose, so a full row of faces fits; no other line in the kit or a game may be.
+    text: Keep a Portrait's frame, one stage pixel, and leave a stage pixel between the frames of two faces, as a chosen one grows by that much.
     web: neutral
     markers: [review]
   - id: A-PORTRAIT-1

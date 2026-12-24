@@ -80,8 +80,8 @@ const line = (page: Page) =>
   });
 
 const chosen = (colour: string) => ({
-  border: `1px ${colour}`,
-  outline: `3px solid ${colour}`,
+  border: `3px ${colour}`,
+  outline: `6px solid ${colour}`,
 });
 
 const YELLOW = 'rgb(242, 193, 78)';
@@ -100,8 +100,7 @@ for (const [size, art] of [
     const { frame, art: face } = await boxes(page);
     expect(face!.width).toBe(art * 3);
     expect(face!.height).toBe(art * 3);
-    // Half of 3 CSS pixels, whole on a screen at 1x
-    expect(frame!.width).toBe(art * 3 + 2);
+    expect(frame!.width).toBe((art + 2) * 3);
   });
 
 test('chosen, its frame grows outwards and nothing moves', async ({ page }) => {
