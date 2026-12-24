@@ -27,7 +27,7 @@ export function Menu() {
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Back
+                Main menu
               </PickerItem>
             </PickerGroup>
           </Picker>

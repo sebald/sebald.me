@@ -9,9 +9,9 @@ import { FormPage, FormPages } from '../form-pages';
 
 /**
  * Two kinds of settings in one window, picked by the first row: the
- * window keeps the size of the larger kind, and Back stays where it is as
- * the kind changes. Each change applies as it is made, so there is no Save:
- * Back is the main button and Defaults the quieter one
+ * window keeps the size of the larger kind, and the way back stays where it is as
+ * the kind changes. Each change applies as it is made, so there is no Save.
+ * The way back is the main button and Defaults the quieter one
  */
 export function KindsOfSettings() {
   const [kind, setKind] = useState('Sound');
@@ -49,7 +49,7 @@ export function KindsOfSettings() {
             </FormPage>
           </FormPages>
           <Actions>
-            <Button>Back</Button>
+            <Button>Close</Button>
             <Button variant="secondary">Defaults</Button>
           </Actions>
         </Form>

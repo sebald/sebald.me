@@ -41,7 +41,7 @@ export interface GiveACharmProps {
 /**
  * Pick a thing, then who gets it: a menu window of charms, and a second menu
  * about the one picked, hung from its row over the first. Each hero's row
- * shows what decides the pick. Picking one, Back or Esc closes it, and the
+ * shows what decides the pick. Picking one, Cancel or Esc closes it, and the
  * first menu has the keys again on that charm. Put it on a `Stage`
  */
 export function GiveACharm({
@@ -84,7 +84,7 @@ export function GiveACharm({
             ))}
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={leave}>
-                Back
+                Camp
               </PickerItem>
             </PickerGroup>
             {charm && (
@@ -109,7 +109,7 @@ export function GiveACharm({
                     ))}
                     <PickerGroup>
                       <PickerItem id="back" variant="back" onSelect={close}>
-                        Back
+                        Cancel
                       </PickerItem>
                     </PickerGroup>
                   </Picker>

@@ -39,8 +39,8 @@ export interface NameAHeroProps {
 /**
  * Pick, then edit: a menu window of heroes, and a window about the one
  * picked, hung from its row over the menu. The menu stays in sight, its cursor
- * held on the hero; the stacked window has the keys. Save, Back
- * or Esc closes it, and the menu has the keys again on that hero. Back in
+ * held on the hero; the stacked window has the keys. Save, Cancel
+ * or Esc closes it, and the menu has the keys again on that hero. The way back in
  * the menu, and Esc there, leave the screen. Put it on a `Stage`
  */
 export function NameAHero({
@@ -51,7 +51,7 @@ export function NameAHero({
   const [editing, setEditing] = useState(initial);
   const hero = heroes.find(each => each.id === editing);
   const close = () => setEditing(undefined);
-  // The menu's Back and Esc leave the screen. While the stacked window is
+  // The menu's way back and Esc leave the screen. While the stacked window is
   // open it has Esc, not the screen
   useKeys({ Escape: leave });
 
@@ -83,7 +83,7 @@ export function NameAHero({
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={leave}>
-                Back
+                Camp
               </PickerItem>
             </PickerGroup>
             {hero && (
@@ -114,7 +114,7 @@ export function NameAHero({
                     <Actions>
                       <Button type="submit">Save</Button>
                       <Button variant="secondary" onClick={close}>
-                        Back
+                        Cancel
                       </Button>
                     </Actions>
                   </Form>

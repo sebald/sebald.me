@@ -144,7 +144,7 @@ test.describe('the shop pattern', () => {
       .waitFor();
     await expect(tab(page)).toHaveText('Sell');
     await expect(page.getByText('Nothing to sell.')).toBeVisible();
-    expect(await current(page)).toBe('Back');
+    expect(await current(page)).toBe('Village');
   });
 
   test('Back and Esc leave', async ({ page }) => {
@@ -153,7 +153,7 @@ test.describe('the shop pattern', () => {
       .locator('[data-slot=tab-panel]:not([inert]) [data-slot=picker]')
       .waitFor();
     await page.keyboard.press('ArrowUp');
-    expect(await current(page)).toBe('Back');
+    expect(await current(page)).toBe('Village');
     await page.keyboard.press('Enter');
     expect(await left(page)).toBe(1);
     await page.keyboard.press('Escape');

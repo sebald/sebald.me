@@ -53,7 +53,7 @@ export function Options(props: Partial<ComponentProps<typeof Dialog>>) {
               variant="back"
               onSelect={() => setOpen(false)}
             >
-              Back
+              Close
             </PickerItem>
           </Picker>
         </Actions>

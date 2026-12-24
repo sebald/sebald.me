@@ -9,7 +9,7 @@ export function Pair() {
   return (
     <Actions>
       <Button>Start</Button>
-      <Button variant="secondary">Back</Button>
+      <Button variant="secondary">Cancel</Button>
     </Actions>
   );
 }

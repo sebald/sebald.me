@@ -104,7 +104,7 @@ export interface GameOptionsProps {
  * The options under tabs: a kind on each (Sound, Display, Game), turned
  * by Q and E (a pad's shoulder buttons), as the arrows step the rows.
  * One window, one form: its settings in `FormPages`, the tab's open, and its
- * buttons after them, Back and Defaults in the same place on every tab.
+ * buttons after them, the way back and Defaults in the same place on every tab.
  * Each change counts at once, so there is nothing to send. Put it on a
  * `Stage`
  */
@@ -159,7 +159,7 @@ export function GameOptions({ onLeave = noop }: GameOptionsProps) {
                 ))}
               </FormPages>
               <Actions>
-                <Button onClick={onLeave}>Back</Button>
+                <Button onClick={onLeave}>Main menu</Button>
                 <Button variant="secondary" onClick={reset}>
                   Defaults
                 </Button>

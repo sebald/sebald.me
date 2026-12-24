@@ -12,7 +12,7 @@ rules:
     web: aligns
     markers: [review]
   - id: C-ACTION-BAR-3
-    text: Put only a screen's own actions in an ActionBar; Back, Pause, the sound and fullscreen go in Controls.
+    text: Put only a screen's own actions in an ActionBar; the way back, Pause, the sound and fullscreen go in Controls.
     web: neutral
     markers: [review]
   - id: C-ACTION-BAR-4
@@ -40,7 +40,7 @@ rules:
 when-not:
   - text: A rare action or a switch goes in the bar's menu, as a MenuItem or a MenuSwitch.
     use: menu
-  - text: Back, Pause, the sound or fullscreen is an IconButton in Controls.
+  - text: The way back, Pause, the sound or fullscreen is an IconButton in Controls.
     use: controls
   - text: A window's or a dialog's choice (Continue, Retry) is a Button.
     use: button

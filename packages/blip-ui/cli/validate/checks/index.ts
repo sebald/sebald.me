@@ -24,6 +24,7 @@ import meterLabel from './meter-label.ts';
 import meterMax from './meter-max.ts';
 import meterWholeValue from './meter-whole-value.ts';
 import motionReduceGuard from './motion-reduce-guard.ts';
+import namesThePlace from './names-the-place.ts';
 import noOwnAriaLive from './no-own-aria-live.ts';
 import noOwnArrowKeys from './no-own-arrow-keys.ts';
 import noOwnKeyListener from './no-own-key-listener.ts';
@@ -79,6 +80,7 @@ export const CHECKS: readonly Check[] = [
   meterMax,
   meterWholeValue,
   motionReduceGuard,
+  namesThePlace,
   noOwnAriaLive,
   noOwnArrowKeys,
   noOwnKeyListener,

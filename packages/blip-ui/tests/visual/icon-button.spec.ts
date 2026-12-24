@@ -16,7 +16,8 @@ const open = async (page: Page, globals = 'scale:3') => {
   });
 };
 
-const back = (page: Page) => page.getByRole('button', { name: 'Back (Esc)' });
+const back = (page: Page) =>
+  page.getByRole('button', { name: 'Village (Esc)' });
 const pressed = (page: Page) =>
   back(page).evaluate(button => Number(button.dataset.pressed ?? 0));
 /** The menu's pick buys and says so */

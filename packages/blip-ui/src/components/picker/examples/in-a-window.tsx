@@ -45,7 +45,7 @@ export function InAWindow() {
             </PickerGroup>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Back
+                Main menu
               </PickerItem>
             </PickerGroup>
           </Picker>

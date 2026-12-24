@@ -31,7 +31,7 @@ and its window's title is its name:
       </PickerItem>
       <PickerGroup>
         <PickerItem id="back" variant="back" onSelect={close}>
-          Back
+          Main menu
         </PickerItem>
       </PickerGroup>
     </Picker>
@@ -77,7 +77,7 @@ at its ends, which `first` and `last` say by dimming the arrow there.
 | Prop               | Effect                                                                                                             |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion); while `disabled`, drawn as any disabled item |
-| `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming                                     |
+| `variant="back"`   | It leaves: a place's name, Close or Cancel, which sound like stepping back, not like confirming                    |
 | `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why                                               |
 | `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this                                       |
 | `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick                                        |
@@ -102,7 +102,7 @@ its end (`3 of 12`): quiet and small, following the cursor, wrapping with
 it. It counts every item, a disabled one and those in groups too; in
 `columns` it counts the entries, the rows that write their values (every
 one does, `–` where it has none), not the rows that act on the list (a
-filter, a Search, Back), and on one of those it says how many there are
+filter, a Search, the way back), and on one of those it says how many there are
 (`– of 12`). A list
 that fits its window needs none, since every row is in sight: use it
 where the list scrolls, or where the player needs the count (a roster, an
@@ -117,7 +117,7 @@ nothing leaves its room empty.
 
 The rows that act on such a list, not entries of it, go in a
 `PickerGroup` with `pinned`: `pinned="top"` (a Search) stays at the list's
-top, over the columns' names, and `pinned="bottom"` (Back), written last,
+top, over the columns' names, and `pinned="bottom"` (the way back), written last,
 at its bottom. In sight while the rows scroll between them, and in the
 same place when the list is short. Where a group sits is never what pins
 it: a group of entries first (Favourites) is no more than a group. The
@@ -204,7 +204,7 @@ place, not by name: a row writes every value, one it has none for as `–`
 (`<PickerItemValue>–</PickerItemValue>`), so the next stays under its own
 name. One with fewer leaves the last columns empty, and one with more than there are
 columns is refused while building (the rest are left out). A row with no
-values (Back, a `PickerSetting`) takes the whole width.
+values (the way back, a `PickerSetting`) takes the whole width.
 
 ```tsx
 <Picker columns={['Item', 'Price', 'Owned']}>
@@ -245,8 +245,8 @@ two can't drift apart. A `label` is only for a Picker with no window, straight
 on the stage, and for a title screen's menu, whose title is the game's name
 (`Window size="large"`).
 
-**Back is an item like the others**, so the cursor reaches it; a
-`PickerGroup` gives it room in a longer list (`Button`, Back, shows it
+**The way back is an item like the others**, so the cursor reaches it; a
+`PickerGroup` gives it room in a longer list (`Button`, The way back, shows it
 beside a form's).
 
 What is off differs from what is out of reach. `disabled` dims what is not
@@ -259,7 +259,7 @@ cursor's row, and a screen reader hears the price as `45g short`.
 
 A list with no rows is not a `Picker` with nothing in it: the cursor would be
 on nothing. Show an [`Empty`](?path=/docs/components-empty--docs) in its place,
-a line saying why and a `Picker` of the way on and Back.
+a line saying why and a `Picker` of the way on and the way back.
 
 A disabled item stays in the list with its note: nothing in a menu is
 hidden, so the player learns what exists and what unlocks it. A dialog is a
@@ -298,7 +298,7 @@ pattern [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
   focus, no pointer, not read. The row's note hides while the window is
   open and shows again, read out once more, when it closes.
 - The window has its own key layer and the focus. Escape (a text field
-  takes the first, to let go of itself), a tap beside it and its own Back
+  takes the first, to let go of itself), a tap beside it and its own Cancel
   close it; the focus goes back to the row, and the list has the keys
   again, the cursor where it was.
 - Where it goes: hung from the row, over the menu's window, as an RPG's
@@ -357,7 +357,7 @@ picked, `back` for a `back` item and `bump` for a disabled or refused one.
   (`aria-posinset`, `aria-setsize`, on the row's `li`: a `button` can't
   carry them), for a screen reader to say with its name; in `columns`
   its place among the rows with values, as the position counts, and a
-  filter, a Search or Back carries none. A move by the keys
+  filter, a Search or the way back carries none. A move by the keys
   takes the focus to the row, so the reader says the row as the cursor
   reaches it; the list's opening and a pointer move take no focus. How each
   reader says the place differs and is not checked with one yet. The position under the

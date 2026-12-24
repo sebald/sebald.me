@@ -10,7 +10,7 @@ test('the list is described by the reason, the cursor is on a row and the action
 }) => {
   await page.goto(story('components-empty--no-quests'));
   const ask = page.getByRole('button', { name: 'Ask around' });
-  const back = page.getByRole('button', { name: 'Back' });
+  const back = page.getByRole('button', { name: 'Close' });
   const list = page.getByRole('list', { name: 'Quests' });
   await expect(list).toHaveAccessibleDescription(
     'No quests yet. Talk to people in town.',
@@ -42,7 +42,7 @@ test('the shop says why, and Back stays the cursor', async ({ page }) => {
     page.getByText('Nothing to sell. Your pack is empty.'),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Back', exact: true }),
+    page.getByRole('button', { name: 'Village', exact: true }),
   ).toHaveAttribute('aria-current', 'true');
 });
 
