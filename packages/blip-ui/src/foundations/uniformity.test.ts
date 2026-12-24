@@ -53,6 +53,9 @@ const ALLOWED: Record<string, string> = {
   'ledger/ledger.styles.ts mb-[0.3em]': 'on the text',
   // A picker row's cursor centred on its name's line, over a detail under it
   'picker/picker.styles.ts mt-[calc((1lh-var(--bui-px)*5)/2)]': 'on the text',
+  // A border, which a browser draws in whole device pixels, as thin as the letter in it
+  'key-cap/key-cap.styles.ts [--cap:max(1px,calc(var(--px)*0.5))]':
+    'on the text',
   // Art on the grid: neighbouring window tabs share their ink column
   'tabs/tabs.styles.ts -ml-(--px)': 'art',
 };
@@ -76,7 +79,11 @@ describe('the kit’s styles', () => {
   });
 
   it('count stage pixels in whole pixels, with no CSS pixels added', () => {
-    const off = classes.filter(c => fractionalPixels(c.token));
+    const off = classes.filter(
+      c =>
+        fractionalPixels(c.token) &&
+        !allowed({ file: c.file, utility: c.token }),
+    );
     assert.deepEqual(
       off.map(c => `${c.file}: ${c.token}`),
       [],
