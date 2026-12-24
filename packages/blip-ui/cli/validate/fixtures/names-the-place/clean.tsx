@@ -14,10 +14,10 @@ export const Journal = ({ leave, close }: { leave: () => void; close: () => void
           </Picker>
         </Actions>
       </Window>
-      <Actions><Button variant="secondary" onClick={leave}>Main menu</Button></Actions>
+      <Actions><Button variant="secondary" onClick={leave}>Back to main menu</Button></Actions>
     </Screen>
     <Controls>
-      <IconButton slot="leave" icon="back" label="Village" aria-label="Village (Esc)" onClick={leave} />
+      <IconButton slot="leave" icon="back" label="Back to village" aria-label="Back to village (Esc)" onClick={leave} />
     </Controls>
     <Actions>
       <Button variant="secondary" onClick={close}>Cancel</Button>

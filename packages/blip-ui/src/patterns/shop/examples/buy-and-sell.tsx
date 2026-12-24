@@ -184,7 +184,7 @@ function Shop({
                     <Picker>
                       <PickerGroup>
                         <PickerItem id="back" variant="back" onSelect={onLeave}>
-                          Village
+                          Back to village
                         </PickerItem>
                       </PickerGroup>
                     </Picker>
@@ -249,7 +249,7 @@ function Shop({
                         ))}
                     <PickerGroup pinned="bottom">
                       <PickerItem id="back" variant="back" onSelect={onLeave}>
-                        Village
+                        Back to village
                       </PickerItem>
                     </PickerGroup>
                   </Picker>

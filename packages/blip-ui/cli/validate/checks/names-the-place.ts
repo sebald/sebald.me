@@ -2,7 +2,7 @@ import type { Check } from '../check.ts';
 import type { Context, Element } from '../context.ts';
 import { at, blip, textOf } from '../helpers.ts';
 
-const BACK = /^back(?:\s+to\b.*)?$/i;
+const BACK = /^back$/i;
 
 const wordsOf = (context: Context, el: Element) => [
   textOf(el),
@@ -11,7 +11,7 @@ const wordsOf = (context: Context, el: Element) => [
   String(context.value(el, 'aria-label') ?? '').replace(/\s*\(Esc\)$/, ''),
 ];
 
-/** C-MENUS-AND-FORMS-4: a control named just "Back", or "Back to …" */
+/** C-MENUS-AND-FORMS-4: a control named just "Back" */
 export default {
   name: 'names-the-place',
   run: context =>
@@ -24,7 +24,7 @@ export default {
       .map(el =>
         at(
           el,
-          `This ${el.name} is named “Back”, which does not say where to: name the place as its own title does, or say Close or Cancel in a window over a screen.`,
+          `This ${el.name} is named “Back”, which does not say where to: say “Back to” and the place, as its own title names it, or Close or Cancel in a window over a screen.`,
         ),
       ),
 } satisfies Check;

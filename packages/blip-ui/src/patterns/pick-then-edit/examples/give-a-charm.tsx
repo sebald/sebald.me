@@ -84,7 +84,7 @@ export function GiveACharm({
             ))}
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={leave}>
-                Camp
+                Back to camp
               </PickerItem>
             </PickerGroup>
             {charm && (

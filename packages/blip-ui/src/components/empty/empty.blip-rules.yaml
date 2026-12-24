@@ -20,7 +20,7 @@ rules:
         <Title>Your pack</Title>
         <Actions>
           <Empty why="Nothing to sell. Your pack is empty.">
-            <Picker>…Main menu…</Picker>
+            <Picker>…Back to main menu…</Picker>
           </Empty>
         </Actions>
         <Legend keys={[['Enter', 'back'], ['Esc', 'back']]} touch="Tap a line" />

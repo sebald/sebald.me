@@ -8,8 +8,8 @@ export function Toolbar(props: Partial<ControlsProps>) {
       <IconButton
         slot="leave"
         icon="back"
-        label="Village"
-        aria-label="Village (Esc)"
+        label="Back to village"
+        aria-label="Back to village (Esc)"
       />
 
       <IconToggle

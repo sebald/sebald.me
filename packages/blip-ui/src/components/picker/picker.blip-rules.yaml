@@ -42,7 +42,7 @@ rules:
       <Picker>
         <PickerItem id="sound" onSelect={openSound}>Sound</PickerItem>
         <PickerGroup>
-          <PickerItem id="back" variant="back" onSelect={back}>Main menu</PickerItem>
+          <PickerItem id="back" variant="back" onSelect={back}>Back to main menu</PickerItem>
         </PickerGroup>
       </Picker>
   - id: C-PICKER-5
@@ -116,7 +116,7 @@ rules:
     markers: [review]
     fix: |
       <PickerGroup pinned="bottom">
-        <PickerItem id="back" variant="back" onSelect={back}>Main menu</PickerItem>
+        <PickerItem id="back" variant="back" onSelect={back}>Back to main menu</PickerItem>
       </PickerGroup>
   - id: C-PICKER-23
     text: Pin only the rows that act on the list, never a group of entries.

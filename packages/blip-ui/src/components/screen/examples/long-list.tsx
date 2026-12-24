@@ -40,7 +40,7 @@ export function LongList() {
             ))}
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
-                Village
+                Back to village
               </PickerItem>
             </PickerGroup>
           </Picker>
