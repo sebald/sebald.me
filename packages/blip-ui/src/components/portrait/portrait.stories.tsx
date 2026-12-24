@@ -10,13 +10,19 @@ import { Portrait } from './portrait';
 const meta = {
   title: 'Components/Portrait',
   component: Portrait,
-  args: { size: 'medium', 'aria-label': 'Mira', children: <Face /> },
+  args: {
+    size: 'medium',
+    chosen: false,
+    blink: false,
+    'aria-label': 'Mira',
+    children: <Face />,
+  },
   argTypes: {
     children: { control: false },
     'aria-label': { control: 'text' },
     size: {
       control: 'inline-radio',
-      options: ['small', 'medium', 'large'],
+      options: ['small', 'compact', 'medium', 'large', 'huge'],
       table: { defaultValue: { summary: 'medium' } },
     },
     state: {
@@ -31,14 +37,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-const SIZES = ['small', 'medium', 'large'] as const;
+const SIZES = ['small', 'compact', 'medium', 'large', 'huge'] as const;
 
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
-    <div className="grid w-fit grid-cols-[auto_repeat(3,auto)] items-end gap-x-6 gap-y-3">
+    <div className="grid w-fit grid-cols-[auto_repeat(4,auto)] items-end gap-x-6 gap-y-3">
       <span />
-      {['rest', 'speaking', 'fallen'].map(col => (
+      {['rest', 'chosen', 'speaking', 'fallen'].map(col => (
         <span key={col} className="text-[0.75em] text-(--bui-dim)">
           {col}
         </span>
@@ -48,6 +54,9 @@ export const Overview: Story = {
           {size}
         </span>,
         <Portrait key={`${size}-rest`} size={size} aria-label="Mira">
+          <Face />
+        </Portrait>,
+        <Portrait key={`${size}-chosen`} size={size} chosen aria-label="Mira">
           <Face />
         </Portrait>,
         <Portrait

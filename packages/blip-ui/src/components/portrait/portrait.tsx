@@ -10,16 +10,29 @@ export interface PortraitProps extends Omit<
   'tabIndex' | 'onClick' | 'role'
 > {
   /**
-   * How much room it takes: the art is 16, 24 or 48 stage pixels square (48 holds a 24-pixel face doubled)
+   * How large the art is, in stage pixels square: 16, 20, 24, 48 or 72 (48 holds a 24-pixel face doubled). The frame lies round it
    * @default 'medium'
    */
-  size?: 'small' | 'medium' | 'large';
+  size?: 'small' | 'compact' | 'medium' | 'large' | 'huge';
   /**
    * What the character is doing: `speaking` has a thicker, brighter frame,
    * `fallen` a checkerboard over the art. Both are for the eye: say the
    * state in words beside the portrait
    */
   state?: 'speaking' | 'fallen';
+  /**
+   * It is the one picked of several: the frame is yellow and twice as thick,
+   * outwards, over what is right beside it. For the eye: the control it
+   * stands in says it to a screen reader (`aria-pressed`)
+   * @default false
+   */
+  chosen?: boolean;
+  /**
+   * The frame of a `chosen` one blinks between two yellows, for a screen
+   * that is about this choice alone. It stays lit under reduced motion
+   * @default false
+   */
+  blink?: boolean;
 }
 
 /**
@@ -33,6 +46,8 @@ export interface PortraitProps extends Omit<
 export const Portrait = ({
   size,
   state,
+  chosen = false,
+  blink = false,
   className,
   children,
   ...props
@@ -40,7 +55,8 @@ export const Portrait = ({
   <Avatar.Root
     data-slot="portrait"
     data-state={state}
-    className={portrait.root({ size, state, className })}
+    data-chosen={chosen || undefined}
+    className={portrait.root({ size, state, chosen, blink, className })}
     {...(props['aria-label'] || props['aria-labelledby']
       ? { role: 'img' }
       : { 'aria-hidden': true })}

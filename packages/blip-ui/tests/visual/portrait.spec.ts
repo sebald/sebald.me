@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 import { cursorRoom, escapes } from './layout';
 
@@ -10,10 +10,10 @@ test('named it is an image, unnamed it is hidden, and it is no focus stop', asyn
 }) => {
   await page.goto(story('overview'));
   const named = page.getByRole('img', { name: 'Mira' });
-  await expect(named).toHaveCount(9);
+  await expect(named).toHaveCount(20);
   await expect(
     page.locator('[data-slot=portrait][data-state=fallen]'),
-  ).toHaveCount(3);
+  ).toHaveCount(5);
   expect(await named.first().evaluate(node => node.tabIndex)).toBe(-1);
   await page.goto(`${story('default')}&args=aria-label:!undefined`);
   await expect(page.locator('[data-slot=portrait]')).toHaveAttribute(
@@ -55,3 +55,92 @@ for (const [id, scale, layout] of [
     expect(await cursorRoom(page)).toEqual([]);
   });
 }
+
+const open = async (page: Page, args = '') => {
+  await page.goto(`${story('default')}&args=${args}`);
+  await portrait(page).waitFor();
+};
+
+const portrait = (page: Page) => page.locator('[data-slot=portrait]');
+
+const boxes = (page: Page) =>
+  portrait(page).evaluate(root => {
+    const [frame, art] = [root, root.firstElementChild!].map(element => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    });
+    return { frame, art };
+  });
+
+/** Border and outline: how thick and in what colour */
+const line = (page: Page) =>
+  portrait(page).evaluate(root => {
+    const { borderWidth, borderColor, outline } = getComputedStyle(root);
+    return { border: `${borderWidth} ${borderColor}`, outline };
+  });
+
+const chosen = (colour: string) => ({
+  border: `1px ${colour}`,
+  outline: `3px solid ${colour}`,
+});
+
+const YELLOW = 'rgb(242, 193, 78)';
+
+for (const [size, art] of [
+  ['small', 16],
+  ['compact', 20],
+  ['medium', 24],
+  ['large', 48],
+  ['huge', 72],
+] as const)
+  test(`${size}: the art has its whole ${art} pixels, the frame round it`, async ({
+    page,
+  }) => {
+    await open(page, `size:${size}`);
+    const { frame, art: face } = await boxes(page);
+    expect(face!.width).toBe(art * 3);
+    expect(face!.height).toBe(art * 3);
+    // Half of 3 CSS pixels, whole on a screen at 1x
+    expect(frame!.width).toBe(art * 3 + 2);
+  });
+
+test('chosen, its frame grows outwards and nothing moves', async ({ page }) => {
+  await open(page);
+  const rest = await boxes(page);
+  expect((await line(page)).outline).toContain('none');
+  await open(page, 'chosen:!true');
+  expect(await boxes(page)).toEqual(rest);
+  expect(await line(page)).toEqual(chosen(YELLOW));
+});
+
+test.describe('blink', () => {
+  const animations = (page: Page) =>
+    portrait(page).evaluate(root => root.getAnimations().length);
+
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('switches a chosen frame between two yellows', async ({ page }) => {
+    await open(page, 'chosen:!true;blink:!true');
+    const seen = new Set<string>();
+    await expect(async () => {
+      seen.add((await line(page)).outline);
+      expect(seen.size).toBe(2);
+    }).toPass({ intervals: [100] });
+    expect([...seen].toSorted()).toEqual([
+      chosen(YELLOW).outline,
+      chosen('rgb(255, 241, 184)').outline,
+    ]);
+  });
+
+  test('does nothing for one not chosen', async ({ page }) => {
+    await open(page, 'blink:!true');
+    expect(await animations(page)).toBe(0);
+  });
+
+  test('stays lit under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, 'chosen:!true;blink:!true');
+    expect(await animations(page)).toBe(0);
+    expect(await line(page)).toEqual(chosen(YELLOW));
+  });
+});

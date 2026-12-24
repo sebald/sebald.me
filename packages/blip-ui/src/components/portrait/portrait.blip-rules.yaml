@@ -5,8 +5,12 @@ rules:
     web: neutral
     markers: [review]
   - id: C-PORTRAIT-2
-    text: Show speaking and fallen with the state prop, never a filter, opacity or colour of your own over the art.
+    text: Show speaking and fallen with the state prop and the player's pick with chosen, never a filter, opacity, frame or colour of your own, nor a bold name.
     web: contradicts
+    markers: [review]
+  - id: C-PORTRAIT-3
+    text: Keep a Portrait's frame, and keep one and a half stage pixels between the art of two faces. Its line is half a stage pixel, off the grid on purpose, so a full row of faces fits; no other line in the kit or a game may be.
+    web: neutral
     markers: [review]
   - id: A-PORTRAIT-1
     text: Give a Portrait an aria-label only when no text beside it names the character; with none it is hidden, and the name and the state (speaking, fallen) are said in words beside it.
