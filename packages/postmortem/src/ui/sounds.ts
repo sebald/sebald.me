@@ -99,7 +99,35 @@ export const SOUNDS = {
     ],
     duck: { depth: 0.6, ms: 500 },
   },
-  // Pushback's YOU WIN jingle, for the solve when nothing on the board moves
+  // The one who was named was it: the roll ends in a low hit
+  hit: {
+    notes: [
+      {
+        channel: 'triangle',
+        at: 0,
+        midi: 41,
+        seconds: 0.25,
+        volume: 0.55,
+        slideTo: 29,
+      },
+      noise(0, 0.08, 0.32, 0.4),
+    ],
+  },
+  lightsOut: {
+    notes: [noise(0, 0.018, 0.4, 1.4, true), triangle(0.012, 33, 0.07, 0.6)],
+  },
+  lightsOn: {
+    notes: [noise(0, 0.015, 0.32, 2, true), pulse(0, 88, 0.012, 0.07, 0.125)],
+  },
+  shutter: {
+    notes: [
+      noise(0, 0.025, 0.4, 1.8, true),
+      noise(0.06, 0.03, 0.34, 1.2, true),
+    ],
+  },
+  // The photo lands on the card
+  paper: { notes: [noise(0, 0.06, 0.16, 0.7)] },
+  // Pushback's YOU WIN jingle, the ending's last word
   solved: {
     notes: [
       ...[75, 79, 82].flatMap((midi, i) => [
@@ -118,6 +146,11 @@ export const SOUNDS = {
     duck: { depth: 0.6, ms: 1500 },
   },
 } as const satisfies Record<string, Effect>;
+
+/** A tick for each step of the ghost's flight to whoever was named, each louder than the last */
+export const rollTick = (step: number): Effect => ({
+  notes: [noise(0, 0.05, 0.05 + step * 0.03, 0.45)],
+});
 
 /** What the board sounds like as an action lands: a note for anything that isn't a person moved */
 export const effectOf = (action: Action): Effect =>
