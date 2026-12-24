@@ -48,6 +48,7 @@ import {
   writeSave,
 } from '../lib/save';
 import { INCIDENTS, parseIncidents } from './incidents';
+import { useLastPress } from './last-press';
 import { Loading, LoadingScreens } from './loading';
 import { TitleScreen } from './title';
 import { Untracked, useTrack } from './tracking';
@@ -93,6 +94,7 @@ const Shelf = ({
   onLeave,
   onDrafts,
 }: ShelfProps) => {
+  useLastPress();
   const drafts = onLeave !== undefined;
   const incidentById = (id: IncidentId) =>
     incidents.find(incident => incident.id === id);
