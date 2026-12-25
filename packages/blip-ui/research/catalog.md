@@ -2,7 +2,7 @@
 
 What a small pixel game's screens are made of, element by element: when to use
 one, when not, and the Blip page that covers it or **gap**. Written for the
-harness (`docs/blip-harness/spec.md`, section 4). Nothing here is a rule; the
+harness ([spec](https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/spec.md), section 4). Nothing here is a rule; the
 candidate rules are in `candidates/`, and where game and web conventions
 disagree is in `conflicts.md`.
 
@@ -729,7 +729,7 @@ The player makes text larger.
 ## By task
 
 What each eval task touches, read from its ticket and rubric
-(`origin/eval-tasks`, `evals/blip/tasks/<id>/`). Every entry below is above. An
+([the tasks](https://github.com/sebald/sebald.me/tree/blip-harness-final/evals/blip/tasks), one folder an id). Every entry below is above. An
 entry stays out of a task when neither the ticket nor the rubric asks for it:
 `fight-hud` says nothing needs to be chosen, so it has no menu, way back,
 hints, keys or input; `camp-rest` changes a screen that exists, so it has no
