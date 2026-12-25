@@ -9,6 +9,7 @@ import {
   fullscreenFits,
   px,
   toggleFullscreen,
+  useFullscreen,
 } from '@sebald/blip-ui';
 
 import { paletteVars } from './palette';
@@ -38,24 +39,30 @@ type StageProps = Pick<
   'children' | 'className' | 'label' | 'scale' | 'crop' | 'lift'
 >;
 
-export const Stage = ({ label = 'Pushback', ...props }: StageProps) => (
-  <BlipStage
-    label={label}
-    style={paletteVars}
-    turned={
-      <Ask
-        ask="Turn your phone upright."
-        or="Or have the screen to itself, sideways."
-      />
-    }
-    small={
-      <Ask
-        ask="Make the window bigger to play."
-        or="Or have the screen to itself."
-      />
-    }
-    {...props}
-  />
-);
+export const Stage = ({ label = 'Pushback', ...props }: StageProps) => {
+  const full = useFullscreen();
+  return (
+    <BlipStage
+      label={label}
+      style={paletteVars}
+      turned={
+        <Ask
+          ask="Turn your phone upright."
+          or="Or have the screen to itself, sideways."
+        />
+      }
+      small={
+        <Ask
+          ask="Make the window bigger to play."
+          or="Or have the screen to itself."
+        />
+      }
+      // In the page it stays a part of it, at 3x; with the screen to itself it
+      // takes what fits: 10 is a 4K screen's
+      fill={full ? 10 : undefined}
+      {...props}
+    />
+  );
+};
 
 Stage.Center = BlipStage.Center;

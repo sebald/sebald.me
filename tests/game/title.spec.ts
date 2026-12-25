@@ -140,6 +140,23 @@ test.describe('the title', () => {
     ).toBeVisible();
   });
 
+  test('the game grows in fullscreen, and is its old size after it', async ({
+    page,
+  }, { project }) => {
+    // Room for a whole step more than in the page
+    if (project.name === 'desktop')
+      await page.setViewportSize({ width: 1440, height: 900 });
+    await toMenu(page);
+    const width = () =>
+      screen(page).evaluate(stage => stage.getBoundingClientRect().width);
+    const before = await width();
+    await choose(page, 'Options');
+    await choose(page, 'Fullscreen Off');
+    await expect.poll(width).toBeGreaterThan(before * 1.1);
+    await page.evaluate(() => document.exitFullscreen());
+    await expect.poll(width).toBe(before);
+  });
+
   test('without fullscreen in the browser, Options leave it out', async ({
     page,
   }) => {

@@ -67,6 +67,22 @@ test.describe('on a phone, by touch', () => {
     await expect(offer).toHaveCount(0);
   });
 
+  test('the game fills the width in fullscreen, and is its old size after it', async ({
+    page,
+  }) => {
+    await open(page);
+    const width = () =>
+      screen(page).evaluate(stage => stage.getBoundingClientRect().width);
+    const before = await width();
+    const full = screen(page).getByRole('button', { name: 'Fullscreen' });
+    await full.tap();
+    await expect(full).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(width).toBe(await page.evaluate(() => innerWidth));
+    expect(before).toBeLessThan(await width());
+    await full.tap();
+    await expect.poll(width).toBe(before);
+  });
+
   test('the corner Back leaves the roster', async ({ page }) => {
     await open(page);
     await screen(page).tap();
