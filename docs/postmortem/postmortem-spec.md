@@ -646,7 +646,7 @@ The art looks like a polished 16-bit game: clean sprites with real shading, not 
 | Nadia     | purple blazer                   | silver bob, headset with a mic boom                     | hand on the hip, clipboard                                |
 | Sam       | cobalt blue hoodie              | big headphones on the head                              | both hands in the pouch                                   |
 | Lena      | bottle-green shirt              | red ponytail swinging out to one side                   | arms crossed                                              |
-| Bo        | light grey jumper               | very wide, rust beanie with a pompom, grey beard        | a biscuit in each hand                                    |
+| Bo        | rust jacket over a green check  | very wide, high grey wave of hair, pointed grey beard   | a mug in one hand                                         |
 | Ines      | pink cardigan                   | very long hair, round glasses, wide dark skirt          | a large mug in both hands                                 |
 | Theo      | wine-red coat                   | the tallest and thinnest, flat-top hair, knee-long coat | hand on the chin                                          |
 | Kim       | white dungarees                 | high bun with a pencil through it, long blue paper roll | walking, the roll under one arm                           |
