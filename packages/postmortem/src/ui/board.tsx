@@ -206,8 +206,8 @@ const unsureLine = (name: string) =>
 const notesOf = (action: Action): readonly Position[] =>
   action.kind === 'exclude' || action.kind === 'narrow' ? action.cells : [];
 
-/** Empty ground under a card's last line, in CSS pixels: a bubble may touch that much */
-const CARD_EDGE = 3;
+/** Empty ground under a face's last line, in CSS pixels: a bubble may touch that much */
+const FACE_EDGE = 1;
 
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
@@ -1455,7 +1455,7 @@ const Play = ({
     setCovered(
       top !== undefined &&
         !!faces &&
-        top < faces.getBoundingClientRect().bottom - CARD_EDGE,
+        top < faces.getBoundingClientRect().bottom - FACE_EDGE,
     );
   }, [ghost, doubted, ending, answered, rows, tall]);
 

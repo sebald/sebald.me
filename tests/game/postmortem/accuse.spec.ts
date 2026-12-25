@@ -313,7 +313,7 @@ test.describe('the ending', () => {
       const spare = await cards.evaluate(row => {
         const card = row.lastElementChild!;
         const text = document.createRange();
-        text.selectNodeContents(card.querySelector('[data-line]')!);
+        text.selectNodeContents(card.querySelector('[data-slot=face-info]')!);
         const line = text.getBoundingClientRect();
         const { left, right } = card.getBoundingClientRect();
         return Math.min(line.left - left, right - line.right);

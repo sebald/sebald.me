@@ -1193,7 +1193,7 @@ test.describe('the board', () => {
         );
         const row = screen(page, 'Board').getByRole('group', { name: 'Cast' });
         const target = row.getByRole('button', { name: /, the target/ });
-        // Bold, as the longest names are there. On Day One its turn comes later
+        // On Day One its turn comes later
         if (id !== 'INC-000') {
           await press(page, target);
           await expect(target).toHaveAttribute('aria-pressed', 'true');
@@ -1210,7 +1210,7 @@ test.describe('the board', () => {
                 if (width > 0)
                   spare = Math.min(spare, left - box.left, box.right - right);
             }
-            const name = card.querySelector('[data-name]')!;
+            const name = card.querySelector('[data-slot=face-name] > span')!;
             return {
               name: name.textContent,
               spare,
