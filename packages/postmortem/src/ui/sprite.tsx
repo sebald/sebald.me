@@ -131,17 +131,22 @@ export const useFaceTile = (
   const width = useWidth(row);
   if (tall) return { crop: FILL_CROP };
   const room = faceRoom({ width: (width ?? Infinity) / scale, faces, scale });
-  const crop = isTight(room) ? TIGHT_CROP : FILL_CROP;
   // On a whole device pixel, or the borders of two faces come out uneven
   const space = Math.floor(room * scale * dpr + 1e-6) / dpr;
-  const art = artPixel({
-    space,
-    art: PORTRAIT.width,
-    scale: 1,
-    dpr,
-    density: MIN_DENSITY,
-    crop,
-  });
+  const artAt = (crop: number) =>
+    artPixel({
+      space,
+      art: PORTRAIT.width,
+      scale: 1,
+      dpr,
+      density: MIN_DENSITY,
+      crop,
+    });
+  // At a zoom of 110 or 125% two device pixels for each of the art's just
+  // don't fit, and one leaves the faces at two thirds of their room
+  const halved = dpr > 1 && artAt(FILL_CROP) * dpr <= MIN_DENSITY;
+  const crop = halved || isTight(room) ? TIGHT_CROP : FILL_CROP;
+  const art = artAt(crop);
   return {
     style: {
       '--tile': `${Math.min(space, art * PORTRAIT.width)}px`,
@@ -174,7 +179,7 @@ const FACE_CROP = 1 / 16;
 // a hood's edge. An object fills its art and may only lose what a face does
 export const FILL_CROP = 1 / 6;
 
-// Beside a full cast the heads keep their size and lose more of their edge:
+// Beside a full cast, and where the art would halve, the heads keep their size and lose more of their edge:
 // hair, hats and shoulders, on none of the 15 portraits a face
 const TIGHT_CROP = 1 / 4;
 
