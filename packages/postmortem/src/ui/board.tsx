@@ -650,7 +650,7 @@ const Play = ({
 
   /** Everything a move sets off, in this order; what it changes on the board is in `step` */
   const onMoved = (fact: Fact & { kind: 'moved' }) => {
-    const { how, after } = fact;
+    const { how, before, after } = fact;
     const action = 'action' in fact ? fact.action : null;
     const placed = action?.kind === 'place' ? action.member : null;
     sound.effect(
@@ -668,13 +668,13 @@ const Play = ({
     setGhost(null);
     // Statements can be ticked while the ghost asks: only a move makes it
     // another question
-    if (after.placements !== placements) {
+    if (after.placements !== before.placements) {
       setDenied([]);
       setFlight(null);
     }
     onChange(after);
     if (placed !== null) {
-      const clue = toldClue(incident, placed, board, after, ticksOff);
+      const clue = toldClue(incident, placed, before, after, ticksOff);
       const met =
         how === 'played' ? lineOn('picked', { picked: fact.next }) : null;
       setDue({
@@ -691,17 +691,17 @@ const Play = ({
     tellMove(fact);
   };
   const tellMove = (fact: Fact & { kind: 'moved' }) => {
-    const { how, after, next } = fact;
+    const { how, before, after, next } = fact;
     if (how === 'undone' || how === 'redone')
       return say(
-        `${how === 'undone' ? 'Undone' : 'Redone'}. ${changeText(incident, board, after)}`,
+        `${how === 'undone' ? 'Undone' : 'Redone'}. ${changeText(incident, before, after)}`,
       );
     const { action } = fact;
     if (action.kind === 'place')
       return say(
         [
           `${cellLabel(incident, after, action.position)}.`,
-          tickedText(board, after),
+          tickedText(before, after),
           next && `${lineStart(nameOf(next))} is next.`,
         ]
           .filter(Boolean)
@@ -712,15 +712,18 @@ const Play = ({
         `${after.ticked.has(action.clue) ? 'Ticked' : 'Unticked'}: ${incident.clues[action.clue]!.text}`,
       );
     if (how === 'helped') return announce(`${labelOf(action)}: done`);
-    say(changeText(incident, board, after));
+    say(changeText(incident, before, after));
   };
-  /** The one way to change the game. Its own update, so a second command before the next render adds to the first */
+  /** The game as it is, before it is drawn too: a long press comes from a timer, and the next press may be there first */
+  const latest = useRef(game);
+  /** The one way to change the game, so what is drawn, saved and said comes from the same one */
   const send = (command: Command): Turn => {
-    const rules = { incident, ticksOff };
-    const turn = step(game, command, rules);
-    setGame(now => (now === game ? turn.game : step(now, command, rules).game));
+    const { done: was } = latest.current;
+    const turn = step(latest.current, command, { incident, ticksOff });
+    latest.current = turn.game;
+    setGame(turn.game);
     if (turn.fact?.kind === 'moved') onMoved(turn.fact);
-    if (turn.game.done !== undefined && turn.game.done !== done)
+    if (turn.game.done !== undefined && turn.game.done !== was)
       onBeats?.(turn.game.done);
     return turn;
   };

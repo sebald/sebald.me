@@ -5,6 +5,7 @@ import { skipOnboarding, startIncident } from '@sebald/postmortem/lib/progress';
 import inc004 from '../../../packages/postmortem/src/incidents/inc-004.json' with { type: 'json' };
 import {
   castMember,
+  crossTool,
   cell,
   choose,
   expect,
@@ -138,5 +139,33 @@ test.describe('statements tick themselves off', () => {
     await expect(options.getByText('Options', { exact: true })).toBeInViewport({
       ratio: 1,
     });
+  });
+
+  // A long press comes from a timer, and React may draw only after the next press
+  test('two presses before the board is drawn again are both in the save', async ({
+    page,
+  }) => {
+    await onBoard(page);
+    await press(page, crossTool(page));
+    const [first, second] = [
+      await at(page, one).elementHandle(),
+      await at(page, two).elementHandle(),
+    ];
+    await page.evaluate(
+      cells => cells.forEach(cell => (cell as HTMLElement).click()),
+      [first, second],
+    );
+    for (const member of [one, two])
+      await expect(at(page, member)).toHaveAccessibleName(/, X\b/);
+    await expect
+      .poll(
+        async () =>
+          (await storedSave(page)).incidents['INC-004']?.current?.board.crossed
+            .length,
+      )
+      .toBe(2);
+    await undo(page);
+    await expect(at(page, one)).toHaveAccessibleName(/, X\b/);
+    await expect(at(page, two)).not.toHaveAccessibleName(/, X\b/);
   });
 });
