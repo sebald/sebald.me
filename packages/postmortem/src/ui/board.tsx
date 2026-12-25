@@ -664,8 +664,12 @@ const Play = ({
     } else lastPlaced.current = null;
     if (action?.kind === 'tick' && isTickLine) setLine(null);
     setFresh([]);
-    setDenied([]);
-    setFlight(null);
+    // Statements can be ticked while the ghost asks: only a move makes it
+    // another question
+    if (next.present.placements !== placements) {
+      setDenied([]);
+      setFlight(null);
+    }
     onChange(next.present);
     hear(undefined, next.present);
     letGo(next.present);
