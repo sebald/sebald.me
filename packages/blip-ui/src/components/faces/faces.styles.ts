@@ -1,4 +1,5 @@
 import { cva } from '../../utils/styles';
+import { GROW } from '../portrait/portrait.styles';
 
 /**
  * The name's and the line's own room is the face's width, whatever they say.
@@ -19,7 +20,7 @@ export const faces = {
       '*:data-[slot=face-mark]:col-start-1 *:data-[slot=face-mark]:row-start-1',
     ],
     variants: {
-      /** Its thicker line lies over the faces beside it */
+      /** Its line, thicker on a phone, lies over the faces beside it */
       raised: { true: 'z-1' },
       disabled: { true: '', false: 'hover:text-(--bui-text-selected)' },
       quiet: { true: 'text-(--bui-muted)' },
@@ -31,7 +32,7 @@ export const faces = {
       'group-not-has-data-[slot=face-name]/face:focus-visible:bui-focus',
     ],
   }),
-  /** Outside the frame, and outside a chosen one's, which grows by a line */
+  /** Outside the frame, and outside a chosen one's where that grows */
   pointed: cva({
     base: [
       // Half a stage pixel, so it fits beside a chosen neighbour; a browser draws a border in whole device pixels
@@ -40,7 +41,7 @@ export const faces = {
     ],
     variants: {
       chosen: {
-        true: '-m-[calc(var(--px)+var(--line))]',
+        true: [GROW, '-m-[calc(var(--portrait-grow)+var(--line))]'],
         false: '-m-(--line)',
       },
     },

@@ -27,10 +27,11 @@ export interface PortraitProps extends Omit<
    */
   state?: 'speaking' | 'fallen';
   /**
-   * It is the one picked of several: the frame is yellow and twice as thick,
-   * outwards, over what is right beside it. For the eye: the control it
-   * stands in says it to a screen reader (`aria-pressed`). In a `Face` that
-   * one says it
+   * It is the one picked of several: the frame is yellow, and where a
+   * stage pixel is thinner than 2 CSS pixels, as on a phone, twice as thick,
+   * outwards, over what is right beside it. For the eye: the control it stands
+   * in says it to a screen reader (`aria-pressed`). In a `Face` that one
+   * says it
    * @default false
    */
   chosen?: boolean;
