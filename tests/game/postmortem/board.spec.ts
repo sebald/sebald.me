@@ -2,8 +2,8 @@ import type { Locator } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
 import { goalText } from '@sebald/postmortem/lib/ending';
 import { parseIncident } from '@sebald/postmortem/lib/incident';
+import { namedIn } from '@sebald/postmortem/lib/named';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { namedIn } from '@sebald/postmortem/lib/press';
 import {
   keepBoard,
   resolveIncident,
@@ -238,7 +238,7 @@ test.describe('the board', () => {
     for (const { id, name } of [...cast, ...cast.toReversed()]) {
       const before = await lines.allTextContents();
       const about = clues
-        .filter(clue => namedIn(result.incident, clue).some(m => m.id === id))
+        .filter(clue => namedIn(clue).includes(id))
         .map(({ text }) => text);
       await press(page, castMember(page, name));
       await atRest(page);

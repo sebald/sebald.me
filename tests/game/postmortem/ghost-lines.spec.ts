@@ -129,6 +129,46 @@ test.describe('what the ghost says after Day One', () => {
     await quiet(page);
   });
 
+  test('of ticks only once a statement has ticked itself, and points at that one', async ({
+    page,
+  }) => {
+    await onBoard(page, 'INC-004', 'tick');
+    const incident = byId('INC-004');
+    const { cast, clues, solution } = incident;
+    const place = async ({ id, name }: (typeof cast)[number]) => {
+      await press(page, castMember(page, name));
+      await press(page, cell(page, incident, solution.get(id)!));
+    };
+    const own = (id: string) => clues.filter(({ subject }) => subject === id);
+    // Said of two people: with one of them placed it stays open
+    await place(
+      cast.find(({ id }) => own(id).every(({ type }) => type === 'aloneWith'))!,
+    );
+    await quiet(page);
+
+    const next = cast.find(({ id }) =>
+      own(id).every(({ type }) => type === 'besideFurniture'),
+    )!;
+    await place(next);
+    await says(page, 'I tick off most statements');
+    if (await touching(page)) return;
+    const line = screen(page, 'Board')
+      .getByRole('list', { name: 'Statements' })
+      .getByRole('listitem')
+      .filter({ hasText: own(next.id)[0]!.text });
+    await expect(line.getByRole('button').first()).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect
+      .poll(async () => {
+        const figure = (await page.locator('[data-slot=ghost]').boundingBox())!;
+        const at = (await line.boundingBox())!;
+        return figure.y < at.y + at.height && at.y < figure.y + figure.height;
+      })
+      .toBe(true);
+  });
+
   test('what “beside” means, once someone it is said of is picked', async ({
     page,
   }) => {
