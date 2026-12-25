@@ -219,3 +219,21 @@ test.describe('zoomed to 200%', () => {
     await expect(last).toBeInViewport({ ratio: 1 });
   });
 });
+
+test.describe('zoomed to 125%', () => {
+  test.use({ viewport: { width: 819, height: 614 }, deviceScaleFactor: 1.25 });
+
+  // With one device pixel for each of the art's they were 38 CSS pixels wide,
+  // and their names too small to read
+  test('the faces beside the board keep their size', async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name === 'phone', 'a laptop’s zoom');
+    await onBoard(page);
+    const faces = screen(page, 'Board')
+      .getByRole('group', { name: 'Cast', exact: true })
+      .getByRole('button');
+    const { width } = (await faces.first().boundingBox())!;
+    expect(width).toBeGreaterThan(60);
+  });
+});
