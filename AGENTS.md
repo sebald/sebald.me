@@ -44,6 +44,11 @@ CI runs `lint`, `format:check`, `test`, Blip UI's docs build (`pnpm --filter @se
 
 Vercel builds `main` and a preview of every other branch except those named `no-build/<name>` (`vercel.json` `git.deploymentEnabled`); a preview is skipped when nothing the site renders changed (`scripts/vercel-ignore-build.sh`). Name a branch `no-build/...` when it needs no preview.
 
+### Tests first
+
+- A bug fix, and any change to a game's rules (`packages/*/src/lib` of both games), starts with a test that fails for the right reason, then the fix. The pull request names that test and how it failed
+- Not for looks and movement, where pictures and clips are the check, and not where a test would be slow or brittle
+
 ### The game's flows
 
 - `tests/game/` (`playwright.game.config.ts`): Pushback played by keys (desktop) and by taps (a phone), from the title through a duel won and one lost, the pause, leaving, options, the save, the demo. Run `pnpm test:game` after any change to the game or to the Blip UI parts it uses; it reuses a running `pnpm dev` (port 3000, `GAME_PORT` for another) and the installed Chrome
