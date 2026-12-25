@@ -30,6 +30,7 @@ import {
   type PairId,
   closersOf,
   isCloserId,
+  isFumbleId,
   pairById,
   poolOf,
 } from './lines';
@@ -392,6 +393,38 @@ describe('the silence bar', () => {
   });
 });
 
+describe('a fumble', () => {
+  const attack = (overrides?: Partial<DuelSetup>) =>
+    next(right(begin({ repertoire: devPool, ...overrides })));
+
+  it('is what a colleague with no comeback says, and the player wins', () => {
+    const before = attack();
+    const s = throwFirst(before);
+    assert.equal(s.outcome?.winner, 'player');
+    assert.ok(isFumbleId(s.outcome!.picked!));
+    assert.match(s.outcome!.picked!, /^dev-/);
+    assert.equal(s.fumbles, 1);
+    assert.deepEqual(s.collected, before.collected);
+  });
+
+  it('is never said by a colleague who has the comeback', () => {
+    const s = throwFirst(attack({ repertoire: deck }));
+    assert.equal(s.outcome?.winner, 'opponent');
+    assert.equal(s.outcome?.picked, s.exchange?.phrase);
+    assert.equal(s.fumbles, 0);
+  });
+
+  it('moves on to the next line with each one, from where the setup starts', () => {
+    const picked = (fumbleTurn: number) => {
+      const first = throwFirst(attack({ fumbleTurn }));
+      return [first, throwFirst(next(first))].map(s => s.outcome!.picked);
+    };
+    const [a, b] = picked(0);
+    assert.notEqual(a, b);
+    assert.equal(picked(1)[0], b);
+  });
+});
+
 describe('the boss barrage', () => {
   const boss = (overrides: Partial<DuelSetup> = {}) =>
     begin({
@@ -442,6 +475,8 @@ describe('the boss barrage', () => {
     assert.equal(s.momentum.player, RULES.momentum);
     const dropped = throwFirst(s);
     assert.ok(dropped.outcome?.offline);
+    assert.equal(dropped.outcome?.picked, null);
+    assert.equal(dropped.fumbles, 0);
     assert.equal(dropped.scale, 2 + RULES.micDrop.worth);
     assert.equal(dropped.momentum.player, 0);
     assert.equal(next(dropped).phase, 'defend');

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { RULES, bossIndex } from './characters';
 import { type DuelState, createDuel, reduce } from './duel';
-import { closersOf, deckPool, poolPairs } from './lines';
+import { closersOf, deckPool, isPairId, poolPairs } from './lines';
 import {
   attemptFor,
   bossUnlocked,
@@ -69,6 +69,23 @@ describe('a run', () => {
     assert.ok(canPlay(run, 0));
     assert.ok(canPlay(run, 1));
     assert.ok(!canPlay(run, 2));
+  });
+
+  it("goes on with a colleague's fumbles in a rematch, and never collects one", () => {
+    let run = createRunState('pm', 'a', 5);
+    const turn = () =>
+      duelSetupFor(run, 0, { seed: 1, silence: false }).fumbleTurn!;
+    const start = turn();
+    run = playSlot(run, 0, true);
+    const heard = Object.values(run.fumbles!).reduce((a, b) => a + b, 0);
+    assert.ok(heard > 0);
+    assert.equal(turn(), start + heard);
+    assert.ok(run.collected.every(isPairId));
+  });
+
+  it('plays on from a save without fumbles', () => {
+    const { fumbles: _, ...old } = createRunState('pm', 'a', 5);
+    assert.ok(playSlot(old, 0, true).fumbles);
   });
 
   it('keeps what the duel collected and adds up the stats', () => {

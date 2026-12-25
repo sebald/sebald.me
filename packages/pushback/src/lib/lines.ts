@@ -34,6 +34,9 @@ export type CloserId = `${PoolPrefix}-mic-${1 | 2 | 3}`;
 
 export type PairId = PoolPairId | CloserId;
 
+/** Not a `PairId`, so a fumble can't be collected or thrown */
+export type FumbleId = `${PoolPrefix}-fumble-${number}`;
+
 export const POOL_SIZE = 20;
 
 export const CLOSERS_PER_ROLE = 3;
@@ -49,6 +52,9 @@ export type BossPairId =
 
 /** Longest line that fits two rows of the dialogue box */
 export const MAX_LINE_LENGTH = 70;
+
+const fumbleId = (role: Role, n: number): FumbleId =>
+  `${POOL_PREFIX[role]}-fumble-${n + 1}`;
 
 const pool = (role: Role, lines: [phrase: string, counter: string][]): Pair[] =>
   lines.map(([phrase, counter], index) => ({
@@ -430,6 +436,53 @@ export const poolOfPhrase = (id: PairId | BossPairId): Role =>
 
 export const FALLBACK = "Uh… that's a good point.";
 
+/** What a colleague says who has no comeback, by their role */
+export const FUMBLES: Record<Role, readonly string[]> = {
+  pm: [
+    "I'll have a comeback for that. In Q3.",
+    'Could somebody else on this call be witty, please?',
+    'My best comeback was descoped this morning.',
+    'Action item for me: think of a comeback.',
+    'My comeback is on the next slide. There is no next slide.',
+    'Let me ask the team what my comeback is.',
+  ],
+  dev: [
+    'Hang on. My comeback is still compiling.',
+    "I had a comeback. It's on another branch.",
+    'Undefined. Sorry, there should be a comeback there.',
+    'My comeback is stuck in code review.',
+    "Comeback not found. I'll check the logs.",
+    'That comeback crashed on the way out. Sorry.',
+  ],
+  designer: [
+    "I wrote a comeback on a sticky note. No, that's lunch.",
+    "Lorem ipsum. Sorry, the real comeback isn't in yet.",
+    'I have nine drafts of a comeback. All of them are bad.',
+    'My comeback was on a hidden layer. It still is.',
+    'All I have is a mood board of comebacks.',
+    "Can we do a workshop on my comeback? I'll bring pens.",
+  ],
+};
+
+const fumbleIndex = new Map(
+  ROLES.flatMap(role =>
+    FUMBLES[role].map((line, n) => [fumbleId(role, n), line] as const),
+  ),
+);
+
+/** The role's fumble at a turn, going round */
+export const fumbleInTurn = (role: Role, turn: number): FumbleId =>
+  fumbleId(role, Math.abs(turn) % FUMBLES[role].length);
+
+export const isFumbleId = (id: string): id is FumbleId =>
+  fumbleIndex.has(id as FumbleId);
+
+export const fumbleText = (id: FumbleId): string => {
+  const line = fumbleIndex.get(id);
+  if (line === undefined) throw new Error(`Unknown fumble ${id}`);
+  return line;
+};
+
 export const HINT = 'Pick the reply that answers it.';
 
 export const MENU_PROMPTS = {
@@ -531,6 +584,7 @@ export const allLines = (): string[] => [
   ...[...PAIRS, ...CLOSERS].flatMap(pair => [pair.phrase, pair.counter]),
   ...BOSS_PAIRS.map(pair => pair.phrase),
   FALLBACK,
+  ...Object.values(FUMBLES).flat(),
   HINT,
   OFFLINE,
   ...Object.values(PLAYER_BARKS).flatMap(bark => [...bark.win, ...bark.lose]),

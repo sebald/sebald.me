@@ -1,5 +1,6 @@
 import type { Attempt } from './ai';
 import {
+  type Character,
   type Look,
   type Mode,
   type Rules,
@@ -33,6 +34,8 @@ export interface RunState {
   collected: PairId[];
   finished: boolean;
   attempts: number;
+  /** Fumbles heard, by the colleague's role; saves from before have none */
+  fumbles?: Partial<Record<Role, number>>;
   mode?: Mode;
   stats: DuelStats;
 }
@@ -79,6 +82,9 @@ export const attemptFor = (state: RunState, index: number): Attempt => {
   return 'first';
 };
 
+const fumblesOf = (state: RunState, role: Character['role']): number =>
+  role === 'boss' ? 0 : (state.fumbles?.[role] ?? 0);
+
 export const duelSetupFor = (
   state: RunState,
   index: number,
@@ -103,6 +109,7 @@ export const duelSetupFor = (
     collected: state.collected,
     seed: options.seed,
     encounter: state.run.seed + state.attempts,
+    fumbleTurn: state.run.seed + fumblesOf(state, character.role),
     silence: options.silence,
     buddy: options.buddy === true,
     rules: options.rules,
@@ -140,6 +147,7 @@ export const recordDuel = <T extends RunState>(
       score: Math.max(duelScore(duel), beaten[index]?.score ?? 0),
     };
   }
+  const { role } = duel.setup.character;
   const lost =
     !won && !state.lost.includes(index) ? [...state.lost, index] : state.lost;
   return {
@@ -149,6 +157,13 @@ export const recordDuel = <T extends RunState>(
     collected: duel.collected,
     finished: state.finished || (won && index === bossIndex(state.run)),
     attempts: state.attempts + 1,
+    fumbles:
+      role === 'boss'
+        ? state.fumbles
+        : {
+            ...state.fumbles,
+            [role]: fumblesOf(state, role) + duel.fumbles,
+          },
     mode: duel.setup.mode ?? state.mode,
     stats: addStats(state.stats, duel.stats),
   };
