@@ -70,6 +70,9 @@ const HEAD = 0.5;
 /** The kit's `ease-bui-in-out` does most of the way in a few frames, over which the ghost jumped by its own width */
 const EVEN = 'cubic-bezier(0.45, 0, 0.25, 1)';
 
+/** Inside what glides, so it goes on through a glide and neither moves the other */
+const FLOATS = 'animate-ghost-floats motion-reduce:animate-none';
+
 /** How far the words slide in, in stage pixels, and how long they take */
 const NUDGE = 8;
 const WORDS_MS = 180;
@@ -368,9 +371,13 @@ export const FloatingGhost = ({
             transition: flight ? `translate ${flight.ms}ms ${EVEN}` : undefined,
             width: artPx(GHOST.width),
             height: artPx(GHOST.height),
-            ...spriteBackground(sprite, GHOST.width),
           }}
-        />
+        >
+          <span
+            className={cn('block size-full', FLOATS)}
+            style={spriteBackground(sprite, GHOST.width)}
+          />
+        </span>
       )}
       <section
         ref={box}
@@ -432,7 +439,7 @@ export const RestingGhost = ({
     >
       <span
         aria-hidden
-        className="block"
+        className={cn('block', FLOATS)}
         style={{
           ...artUnit(art),
           width: artPx(GHOST.width / 2),
