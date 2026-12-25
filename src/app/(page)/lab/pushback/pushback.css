@@ -7,29 +7,47 @@
 @import '@sebald/pushback/styles.css';
 
 /* The stage measures the window before it has its size. Its room is kept
-   until then, so the footer doesn't jump: the sizes are those of the kit's
-   `useScale` and `fitFor`, uncropped */
+   until then, so the footer doesn't jump, and in the server's page
+   (`data-opening`) the stage already fills it: the sizes are those of the
+   kit's `useScale`, `fitFor` and `fontSizeFor`, uncropped, but for the
+   snapping to device pixels */
 @layer components {
-  .stage-room:not(:has([data-settled])) {
-    @media (orientation: portrait) {
-      min-height: 100svh;
-    }
+  .stage-room {
+    --opening-width: 100vw;
+    --opening-height: 100svh;
+    --opening-text: 17px;
 
     /* 320 x 214 at up to 3x, 24px clear of the window's edges. A short window
        may cut 60 of the 214 rows before the stage shrinks */
     @media (orientation: landscape) {
-      min-height: min(
-        642px,
-        (100vw - 48px) * 214 / 320,
-        (100svh - 48px) * 214 / 154
-      );
+      --opening-width: min(960px, 100vw - 48px, (100svh - 48px) * 320 / 154);
+      --opening-height: calc(var(--opening-width) * 214 / 320);
+      --opening-text: max(14px, var(--opening-width) / 60);
     }
 
     /* Under 2.25x, or a phone on its side: the ask that stands in for it */
     @media (orientation: landscape) and (max-width: 767.98px),
       (orientation: landscape) and (max-height: 394px),
       (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
-      min-height: 60svh;
+      --opening-width: 100%;
+      --opening-height: 60svh;
+      --opening-text: 14px;
+    }
+  }
+
+  .stage-room:not(:has([data-settled])) {
+    min-height: var(--opening-height);
+  }
+
+  /* Over the stage's inline size, which is still the unmeasured one */
+  [data-opening] [data-slot='stage'] {
+    width: var(--opening-width) !important;
+    height: var(--opening-height) !important;
+    margin-inline: calc(50% - var(--opening-width) / 2) !important;
+    font-size: var(--opening-text) !important;
+
+    > div {
+      height: 100% !important;
     }
   }
 }
