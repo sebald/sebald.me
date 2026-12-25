@@ -394,7 +394,7 @@ export const FloatingGhost = ({
             edge,
             fit === 'large' && 'text-[0.95em] leading-snug',
             // From the room over a button's word, which is a thumb high
-            fit === 'low' && '[&_[data-slot=actions]]:-mt-[0.7em]',
+            fit === 'low' && '[&_[data-slot=actions]]:-mt-[0.9em]',
             side === null && '[clip-path:inset(0)]',
           )}
         >
