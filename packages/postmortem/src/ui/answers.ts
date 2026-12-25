@@ -164,19 +164,17 @@ const padlock =
     g.fillRect(lock.x + 4, lock.y + 5, 1, 2);
   };
 
-/** Sam's updates, `done` of the bar's 6 art pixels */
+/** Sam's updates, `done` of the bar's 14 art pixels */
 const updated = (done: number) => (sheet: Sheet) => {
   whole(sheet);
   const { g } = sheet;
-  const bar = { x: 17, y: 45, width: 6 };
-  g.fillStyle = '#1e2a42';
-  g.fillRect(bar.x, bar.y, bar.width, 1);
+  const bar = { x: 13, y: 43, width: 14 };
   g.fillStyle = '#f5f1e9';
-  g.fillRect(bar.x, bar.y + 1, bar.width, 1);
-  g.fillStyle = '#308735';
+  g.fillRect(bar.x, bar.y, bar.width, 3);
+  g.fillStyle = '#7fdc8c';
   g.fillRect(bar.x, bar.y, done, 1);
-  g.fillStyle = '#afe39e';
-  g.fillRect(bar.x, bar.y + 1, done, 1);
+  g.fillStyle = '#3eaf60';
+  g.fillRect(bar.x, bar.y + 1, done, 2);
 };
 
 /** What Piet has packed: its colour, and where and how far it sticks out */
@@ -546,7 +544,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
   // Nearly done, and then the next update
   'dev-sam': {
     at: step => ({
-      paint: updated(held([2, 3, 4, 5, 6, 6, 1, 2], step)),
+      paint: updated(held([5, 8, 11, 13, 14, 14, 1, 2], step)),
       up: held([0, 0, 0, 0, 2, 0], step),
     }),
     sound: {
