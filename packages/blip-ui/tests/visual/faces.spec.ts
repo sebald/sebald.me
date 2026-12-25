@@ -93,6 +93,26 @@ test('no name is bold or wider than its face', async ({ page }) => {
   }
 });
 
+test('the names of a row have one size, so what is under them lines up', async ({
+  page,
+}) => {
+  await page.goto(story('team-row', 1.256, 'tall'));
+  await expect(chosen(page)).toHaveCount(1);
+  const [sizes, tops] = await page
+    .locator('[data-slot=faces]')
+    .evaluate(row => [
+      [...row.querySelectorAll('[data-slot=face-name] > span')].map(
+        name => getComputedStyle(name).fontSize,
+      ),
+      [...row.querySelectorAll('[data-slot=face-info]')].map(
+        info => info.getBoundingClientRect().y,
+      ),
+    ]);
+  expect(sizes).toHaveLength(4);
+  expect(new Set(sizes).size).toBe(1);
+  expect(new Set(tops).size).toBe(1);
+});
+
 test('no face moves when another is chosen', async ({ page }) => {
   await page.goto(story('role-choice'));
   const places = () =>
@@ -129,17 +149,16 @@ for (const [scale, layout, width] of [
     expect(await outline('Mira, chosen')).toBe(`${width}px solid`);
     expect(await outline('Mira, maybe')).toBe(`${width}px dashed`);
 
-    const gap = await frame('Mira, both').evaluate(one => {
-      const line = one.parentElement!.querySelector(
-        '[data-slot=face-pointed]',
-      )!;
-      return (
-        one.getBoundingClientRect().x -
-        line.getBoundingClientRect().x -
-        parseFloat(getComputedStyle(line).borderLeftWidth)
-      );
-    });
-    expect(Math.abs(gap - (width - scale))).toBeLessThan(1);
+    // From the frame's edge to outside the chosen line, with no gap to round
+    const pointed = await page
+      .locator('[data-slot=face]', { has: face(page, 'Mira, both') })
+      .locator('[data-slot=face-pointed]')
+      .evaluate(one => {
+        const { outlineOffset, outlineWidth } = getComputedStyle(one);
+        return [parseFloat(outlineOffset), parseFloat(outlineWidth)] as const;
+      });
+    expect(pointed[0]).toBe(0);
+    expect(pointed[1]).toBeGreaterThanOrEqual(Math.floor(width - scale + 1));
   });
 
 for (const id of ['overview', 'role-choice', 'team-row'])

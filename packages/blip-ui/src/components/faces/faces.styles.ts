@@ -32,17 +32,24 @@ export const faces = {
       'group-not-has-data-[slot=face-name]/face:focus-visible:bui-focus',
     ],
   }),
-  /** Outside the frame, and outside a chosen one's where that grows */
+  /**
+   * Outside the frame, and outside a chosen one's where that grows. It starts
+   * at the frame's edge and lies under the chosen line: set beside it, the two
+   * round apart and the ground shows between them. Not for a dashed one, whose
+   * gaps would show it
+   */
   pointed: cva({
     base: [
-      // Half a stage pixel, so it fits beside a chosen neighbour; a browser draws a border in whole device pixels
+      GROW,
+      // Half a stage pixel, so it fits beside a chosen neighbour; a browser draws it in whole device pixels
       '[--line:max(1px,calc(var(--px)*0.5))]',
-      'pointer-events-none z-1 col-start-1 row-start-1 self-stretch justify-self-stretch border-(length:--line) border-(--bui-text-selected)',
+      'pointer-events-none col-start-1 row-start-1 self-stretch justify-self-stretch outline-(--bui-text-selected) outline-solid',
     ],
     variants: {
       chosen: {
-        true: [GROW, '-m-[calc(var(--portrait-grow)+var(--line))]'],
-        false: '-m-(--line)',
+        true: 'outline-[length:calc(var(--portrait-grow)+var(--line))]',
+        maybe: 'outline-(length:--line) outline-offset-(--portrait-grow)',
+        false: 'outline-(length:--line)',
       },
     },
   }),
@@ -51,11 +58,12 @@ export const faces = {
   }),
   name: cva({ base: [FITTED, 'pt-related leading-[1.1] tall:pt-joined'] }),
   /**
-   * As large as fits, at most the readouts' size. The stage's letters are
+   * As large as the longest name of the row fits, so they all have one size and
+   * what is under them lines up; at most the readouts' size. The stage's letters are
    * 0.6 of their size wide; a little more, as Chrome on Linux rounds each up
    */
   word: cva({
-    base: 'text-[length:min(var(--most),calc(100cqi/(var(--letters)*0.615)))] [--most:0.85em] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
+    base: 'text-[length:min(var(--most),calc(100cqi/(var(--longest,var(--letters))*0.615)))] [--most:0.85em] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
   }),
   /** Far enough below the name that its focus line doesn't run through a key */
   info: cva({
