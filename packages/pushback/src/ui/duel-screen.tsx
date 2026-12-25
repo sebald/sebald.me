@@ -111,6 +111,13 @@ const DEMO_LABEL_Y = 44;
 const HOLD_MS = 250;
 
 /**
+ * How long the replies are up, and Enter has rested, before one can be
+ * picked: a press meant to skip the line before must not answer for the
+ * player (three of the stage's 8 fps steps)
+ */
+const REST_MS = 375;
+
+/**
  * The window's height in stage pixels, from the stage's bottom: its top
  * two rows under the duellists' feet, a few rows more than the panel
  */
@@ -397,6 +404,26 @@ export const DuelScreen = ({
     !demo && pause !== 'leave',
     true,
   );
+
+  // Ahead of the menu's own listener (a layout effect of the screen's mount,
+  // long before a menu opens), so a press too early isn't heard at all, not
+  // even as a sound. The arrows work at once
+  const choosing = step?.kind === 'menu' && !paused && !demo;
+  const fresh = choosing && cursor.elapsed < REST_MS;
+  const enteredAt = useRef(-REST_MS);
+  const guardEnter = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const rested = clockRef.current - enteredAt.current >= REST_MS;
+    enteredAt.current = clockRef.current;
+    if (!choosing || (rested && !fresh && !event.repeat)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  });
+  useLayoutEffect(() => {
+    const listener = (event: KeyboardEvent) => guardEnter(event);
+    window.addEventListener('keydown', listener, true);
+    return () => window.removeEventListener('keydown', listener, true);
+  }, []);
 
   // What the arena plays follows the script: who speaks, who attacks and
   // who is left standing. The bars move when the attack lands
@@ -987,12 +1014,13 @@ export const DuelScreen = ({
       {/* The window and the ghost perched on its corner, which moves
           up with it when a long menu grows the window: its height, as
           an accordion's, the one size a transform can't stand in for.
-          Only a menu is tapped in it; otherwise a tap goes through to
-          the stage's Continue under it, on the card as anywhere */}
+          Only a menu is tapped in it, once it has been up for a moment;
+          otherwise a tap goes through to the stage's Continue under it,
+          on the card as anywhere */}
       <div
         className={cn(
           'absolute flex flex-col transition-[height] duration-200 ease-bui-out motion-reduce:transition-none',
-          step?.kind !== 'menu' && 'pointer-events-none',
+          (step?.kind !== 'menu' || fresh) && 'pointer-events-none',
         )}
         style={
           tall
