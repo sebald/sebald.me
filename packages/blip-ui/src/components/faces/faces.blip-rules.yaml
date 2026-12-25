@@ -1,0 +1,35 @@
+page: faces
+rules:
+  - id: C-FACES-1
+    text: Show who is chosen with chosen alone, never a bold name, a ground behind the face or a frame of your own.
+    web: contradicts
+    markers: [review]
+  - id: C-FACES-2
+    text: Give Faces columns only for a choice that has the screen to itself, with value and onValueChange; beside a board leave them off, as the arrows are the board's.
+    web: neutral
+    markers: [review]
+  - id: C-FACES-3
+    text: Use blink only on a screen that is about this choice alone.
+    web: neutral
+    markers: [review]
+  - id: C-FACES-4
+    text: Leave a stage pixel or more between two faces, as a chosen one's frame grows by one on a phone.
+    web: neutral
+    markers: [review]
+  - id: A-FACES-1
+    text: Say in a Face's aria-label everything it shows, the name and the state in words (placed, maybe, shipped); the picture is hidden.
+    web: aligns
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+  - id: A-FACES-2
+    text: Bind a key a FaceInfo prints with useKeys and name it in the Face's aria-keyshortcuts.
+    web: aligns
+    markers: [review]
+    source: https://www.w3.org/TR/wai-aria-1.2/#aria-keyshortcuts
+when-not:
+  - text: A face that is only looked at, of a speaker or on a result, is a Portrait.
+    use: portrait
+  - text: Characters in a list, with more to read than a name, are PickerItems with a small Portrait each.
+    use: picker
+  - text: A board of tiles to move over is a Grid.
+    use: grid

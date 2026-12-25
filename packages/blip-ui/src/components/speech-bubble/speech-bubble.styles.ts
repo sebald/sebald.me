@@ -7,7 +7,7 @@ export const speechBubble = {
   }),
   ink: cva({ base: 'absolute inset-0 bg-(--bui-ink)' }),
   paper: cva({ base: 'absolute inset-(--px)' }),
-  tailInk: cva({ base: 'absolute h-(--px) bg-(--bui-ink)' }),
+  tailInk: cva({ base: 'absolute bg-(--bui-ink)' }),
   tailPaper: cva({ base: 'absolute bg-(--bui-paper)' }),
   /**
    * A thumb-high row of words has its own air: no gap above it, and the

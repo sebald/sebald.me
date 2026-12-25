@@ -17,7 +17,7 @@ const meta = {
     children: { control: 'text' },
     side: {
       control: 'inline-radio',
-      options: ['top', 'bottom'],
+      options: ['top', 'bottom', 'left', 'right'],
       table: { defaultValue: { summary: 'top' } },
     },
     align: {
@@ -44,14 +44,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-const SIDES = ['top', 'bottom'] as const;
+const SIDES = ['top', 'bottom', 'left', 'right'] as const;
 const ALIGNS = ['end', 'start'] as const;
 
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   decorators: [],
   render: () => (
-    <div className="grid w-[calc(var(--px)*340)] max-w-full grid-cols-[auto_1fr_1fr] items-center gap-x-6 gap-y-[calc(var(--px)*14)] py-[calc(var(--px)*6)]">
+    <div className="grid w-[calc(var(--px)*340)] max-w-full grid-cols-[auto_1fr_1fr] items-center gap-x-6 gap-y-[calc(var(--px)*14)] py-[calc(var(--px)*6)] pr-[calc(var(--px)*6)]">
       <span />
       {ALIGNS.map(align => (
         <span key={align} className="text-[0.75em] text-(--bui-dim)">
