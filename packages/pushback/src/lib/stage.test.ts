@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { RULES, STAKEHOLDER, type SceneId, characterById } from './characters';
-import { type DuelState, createDuel, reduce } from './duel';
+import { type DuelState, createDuel, reduce, toWin } from './duel';
 import { OFFLINE, PLAYER_BARKS, PAIRS, poolOf } from './lines';
 import {
   AMBIENT,
@@ -270,6 +270,47 @@ describe('scriptFor', () => {
       } else s = reduce(s, { type: 'continue' });
     }
     assert.deepEqual(moves, [false, false, true]);
+  });
+
+  /** A comeback or a throw that lands on the Stakeholder, from this score */
+  const hitsBoss = (move: 'counter' | 'throw', scale: number) => {
+    let s = reduce(start(true), { type: 'begin' });
+    while (move === 'throw' && s.phase !== 'attack')
+      s = reduce(
+        s,
+        s.phase === 'defend'
+          ? { type: 'counter', phrase: s.exchange!.answer }
+          : { type: 'continue' },
+      );
+    s = { ...s, scale };
+    s = reduce(
+      s,
+      move === 'throw'
+        ? { type: 'throw', phrase: s.hand[0]! }
+        : { type: 'counter', phrase: s.exchange!.answer },
+    );
+    const strike = scriptFor(s, true).find(step => step.kind === 'strike');
+    return { winner: s.winner, strike };
+  };
+
+  it("cuts the Stakeholder's excuse off with the finishing move, on the deciding blow only", () => {
+    const last = hitsBoss('throw', toWin(start(true)) - 1);
+    assert.equal(last.winner, 'player');
+    assert.equal(last.strike?.epic, true);
+    assert.equal(last.strike?.by, 'player');
+    assert.equal(last.strike?.text, OFFLINE);
+    const middle = hitsBoss('throw', 0);
+    assert.equal(middle.winner, null);
+    assert.equal(middle.strike, undefined);
+  });
+
+  it('ends the last duel on the finishing move when a comeback wins it, too', () => {
+    const last = hitsBoss('counter', toWin(start(true)) - 1);
+    assert.equal(last.winner, 'player');
+    assert.equal(last.strike?.epic, true);
+    const middle = hitsBoss('counter', 0);
+    assert.equal(middle.winner, null);
+    assert.equal(middle.strike?.epic, false);
   });
 
   for (const won of [true, false])

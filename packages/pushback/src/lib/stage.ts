@@ -378,17 +378,21 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
         });
       }
       const line = steps.at(-1);
-      const strikes = arena && !outcome.offline && line?.kind === 'line';
+      // The Stakeholder's excuse holds off every blow but the deciding one
+      const strikes =
+        arena &&
+        (!outcome.offline || state.winner !== null) &&
+        line?.kind === 'line';
       if (strikes) {
         line.hold = PACE.beforeStrike;
         steps.push({
           kind: 'strike',
           by: outcome.winner,
-          // The last opponent never drops the mic: his own move is the blow
-          // that ends the duel
+          // The last duel ends on a finishing move, whoever wins it and
+          // with whatever line
           epic:
             (exchange.micDrop && exchange.by === outcome.winner) ||
-            (state.boss && state.winner === 'opponent'),
+            (state.boss && state.winner !== null),
           short: !exchange.micDrop && state.winner === null,
           speaker: line.speaker,
           text: line.text,
