@@ -27,6 +27,7 @@ import {
   longPress,
   moreMenu,
   nameCulprit,
+  openStatements,
   openWith,
   press,
   recordEvents,
@@ -386,6 +387,58 @@ test.describe('the ending', () => {
     await press(page, castMember(page, 'Jo'));
     await says(page, 'Not Jo.');
     await expect.poll(async () => (await current(page))?.rejected).toBe(2);
+  });
+
+  test('a statement ticked while the ghost asks brings no wrong guess back', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    await nameCulprit(page, 'Finn');
+    await says(page, 'Not Finn.');
+    const run = async () => {
+      const now = await current(page);
+      return { wrong: now?.rejected, ticked: now?.board.ticked.length };
+    };
+    expect(await run()).toEqual({ wrong: 1, ticked: 0 });
+
+    const list = page.getByRole('dialog', { name: 'Statements' });
+    for (const ticked of [1, 0]) {
+      await openStatements(page);
+      await press(
+        page,
+        list.getByRole('button', { name: /Jo was sitting/ }).first(),
+      );
+      await expect.poll(run).toEqual({ wrong: 1, ticked });
+      await page.keyboard.press('Escape');
+      await expect(list).toBeHidden();
+      await says(page, 'Not Finn.');
+      await expect(castMember(page, 'Finn')).toHaveAccessibleName(
+        /it was not them$/,
+      );
+    }
+    await press(page, castMember(page, 'Finn'));
+    await says(page, 'Not Finn.');
+    expect(await run()).toEqual({ wrong: 1, ticked: 0 });
+  });
+
+  test('a statement ticked while the ghost flies to someone keeps its answer', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'by keys, fast enough');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    await nameCulprit(page, 'Finn');
+    // The flight waits under the window
+    await page.keyboard.press('s');
+    await page.keyboard.press('t');
+    await expect
+      .poll(async () => (await current(page))?.board.ticked.length)
+      .toBe(1);
+    await page.keyboard.press('Escape');
+    await says(page, 'Not Finn.');
+    expect((await current(page))?.rejected).toBe(1);
   });
 
   test('nothing but the ghost tells a wrong board from a right one', async ({
