@@ -13,7 +13,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-FACES-4
-    text: Leave a stage pixel or more between two faces, as a chosen one's frame grows by one.
+    text: Leave a stage pixel or more between two faces, as a chosen one's frame grows by one on a phone.
     web: neutral
     markers: [review]
   - id: A-FACES-1

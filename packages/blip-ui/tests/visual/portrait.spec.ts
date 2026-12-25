@@ -56,8 +56,8 @@ for (const [id, scale, layout] of [
   });
 }
 
-const open = async (page: Page, args = '') => {
-  await page.goto(`${story('default')}&args=${args}`);
+const open = async (page: Page, args = '', scale = 3) => {
+  await page.goto(`${story('default', scale)}&args=${args}`);
   await portrait(page).waitFor();
 };
 
@@ -81,7 +81,7 @@ const line = (page: Page) =>
 
 const chosen = (colour: string) => ({
   border: `3px ${colour}`,
-  outline: `6px solid ${colour}`,
+  outline: `3px solid ${colour}`,
 });
 
 const YELLOW = 'rgb(242, 193, 78)';
@@ -103,7 +103,7 @@ for (const [size, art] of [
     expect(frame!.width).toBe((art + 2) * 3);
   });
 
-test('chosen, its frame grows outwards and nothing moves', async ({ page }) => {
+test('chosen, its frame turns yellow and nothing moves', async ({ page }) => {
   await open(page);
   const rest = await boxes(page);
   expect((await line(page)).outline).toContain('none');
@@ -111,6 +111,28 @@ test('chosen, its frame grows outwards and nothing moves', async ({ page }) => {
   expect(await boxes(page)).toEqual(rest);
   expect(await line(page)).toEqual(chosen(YELLOW));
 });
+
+for (const [scale, width] of [
+  [1.25, 2.5],
+  [1.75, 3.5],
+  [2, 2],
+  [2.25, 2.25],
+])
+  test(`chosen at ${scale}x: ${width} px, and nothing moves`, async ({
+    page,
+  }) => {
+    await open(page, '', scale);
+    const rest = await boxes(page);
+    await open(page, 'chosen:!true', scale);
+    expect(await boxes(page)).toEqual(rest);
+    // A browser rounds a line down to whole device pixels
+    const ratio = await page.evaluate(() => devicePixelRatio);
+    expect(
+      await portrait(page).evaluate(root =>
+        parseFloat(getComputedStyle(root).outlineWidth),
+      ),
+    ).toBeCloseTo(Math.floor(width! * ratio) / ratio, 2);
+  });
 
 test.describe('blink', () => {
   const animations = (page: Page) =>

@@ -102,11 +102,45 @@ test('no face moves when another is chosen', async ({ page }) => {
         return [x, y, width];
       }),
     );
+  await expect(chosen(page)).toHaveCount(1);
   const before = await places();
   await page.keyboard.press('ArrowRight');
   await expect(chosen(page)).toHaveAccessibleName('Dev, Sam, shipped');
   expect(await places()).toEqual(before);
 });
+
+for (const [scale, layout, width] of [
+  [3, 'wide', 3],
+  [1.5, 'tall', 3],
+] as const)
+  test(`a pick at ${scale}x: ${width} px, dashed for a maybe, the pointed line outside it`, async ({
+    page,
+  }) => {
+    await page.goto(story('overview', scale, layout));
+    const frame = (name: string) =>
+      page
+        .locator('[data-slot=face]', { has: face(page, name) })
+        .locator('[data-slot=portrait]');
+    const outline = (name: string) =>
+      frame(name).evaluate(one => {
+        const { outlineStyle, outlineWidth } = getComputedStyle(one);
+        return `${outlineWidth} ${outlineStyle}`;
+      });
+    expect(await outline('Mira, chosen')).toBe(`${width}px solid`);
+    expect(await outline('Mira, maybe')).toBe(`${width}px dashed`);
+
+    const gap = await frame('Mira, both').evaluate(one => {
+      const line = one.parentElement!.querySelector(
+        '[data-slot=face-pointed]',
+      )!;
+      return (
+        one.getBoundingClientRect().x -
+        line.getBoundingClientRect().x -
+        parseFloat(getComputedStyle(line).borderLeftWidth)
+      );
+    });
+    expect(Math.abs(gap - (width - scale))).toBeLessThan(1);
+  });
 
 for (const id of ['overview', 'role-choice', 'team-row'])
   for (const [scale, layout] of [

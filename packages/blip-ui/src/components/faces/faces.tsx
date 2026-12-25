@@ -168,8 +168,8 @@ export interface FaceProps extends Omit<
   /** What it is called in a `Faces` with `columns`, which then says whether it is chosen */
   value?: string;
   /**
-   * It is the one picked: the frame is yellow and twice as thick. `maybe` is
-   * a pick not made for good, the same line dashed
+   * It is the one picked: the frame is yellow, and on a phone twice as
+   * thick. `maybe` is a pick not made for good, the same line dashed
    * @default false
    */
   chosen?: boolean | 'maybe';
