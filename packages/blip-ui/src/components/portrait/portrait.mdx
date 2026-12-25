@@ -78,9 +78,14 @@ The thicker line grows outwards, so no face moves when one is chosen: leave a
 stage pixel between the frames of two faces, or the chosen one's line lies over
 its neighbour's.
 
+In a duel or a conversation of two sides, `variant` draws the frame in the
+side's colour, as a `Line`'s mark: `primary` the player's, `secondary` the
+other's. It stays one stage pixel thick, so it doesn't read as `chosen`; the
+name beside it says whose it is.
+
 `blink` lets the frame of the `chosen` one switch between two yellows, twice a
 second, for a screen that is about this choice alone, as a role to pick before
-a game. Leave it off where the choice stays on screen while the player does
+a game. In a `Face` both come from it. Leave it off where the choice stays on screen while the player does
 something else. Under reduced motion the frame stays lit.
 
 <Canvas of={PortraitStories.Overview} />
@@ -103,10 +108,12 @@ places, so the screen stays readable and the cursor has room.
 <Canvas of={PortraitStories.SpeakerLine} />
 <Canvas of={PortraitStories.PartyCard} />
 
-Never in a `Picker` row, `Actions`, a `Legend`, a `Title` or `Controls`: those
-are for the cursor, and a face there reads as a button. A portrait takes no
-focus and has no handlers; a character to choose is a `PickerItem` with the
-name, the face beside the list. On the stage itself the game places a portrait
+- **Before the name in a `PickerItem`**, `small`, in a list of characters. The
+  row is the control, the face its picture
+
+Never in `Actions`, a `Legend`, a `Title` or `Controls`: a face there reads as
+a button. A portrait takes no focus and has no handlers; a face to press is a
+[Face](?path=/docs/components-faces--docs), which lists every place a face goes. On the stage itself the game places a portrait
 over its scene as it places any art; the kit's rule on what sits bare on the
 stage is about text.
 

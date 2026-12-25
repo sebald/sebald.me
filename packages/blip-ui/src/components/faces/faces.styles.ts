@@ -1,0 +1,66 @@
+import { cva } from '../../utils/styles';
+
+/**
+ * The name's and the line's own room is the face's width, whatever they say.
+ * A flex box, so its height is its small text's, not the stage's
+ */
+const FITTED =
+  '@container flex w-full justify-center justify-self-stretch text-center';
+
+export const faces = {
+  root: cva({
+    base: 'grid w-max gap-regular',
+    variants: { row: { true: 'grid-flow-col auto-cols-auto items-start' } },
+  }),
+  face: cva({
+    base: [
+      'group/face relative grid w-max grid-cols-[auto] justify-items-center text-(--bui-text)',
+      '*:data-[slot=portrait]:col-start-1 *:data-[slot=portrait]:row-start-1',
+      '*:data-[slot=face-mark]:col-start-1 *:data-[slot=face-mark]:row-start-1',
+    ],
+    variants: {
+      /** Its thicker line lies over the faces beside it */
+      raised: { true: 'z-1' },
+      disabled: { true: '', false: 'hover:text-(--bui-text-selected)' },
+      quiet: { true: 'text-(--bui-muted)' },
+    },
+  }),
+  button: cva({
+    base: [
+      'absolute inset-0 z-1 cursor-pointer touch-manipulation outline-none aria-disabled:cursor-default',
+      'group-not-has-data-[slot=face-name]/face:focus-visible:bui-focus',
+    ],
+  }),
+  /** Outside the frame, and outside a chosen one's, which grows by a line */
+  pointed: cva({
+    base: [
+      // Half a stage pixel, so it fits beside a chosen neighbour; a browser draws a border in whole device pixels
+      '[--line:max(1px,calc(var(--px)*0.5))]',
+      'pointer-events-none z-1 col-start-1 row-start-1 self-stretch justify-self-stretch border-(length:--line) border-(--bui-text-selected)',
+    ],
+    variants: {
+      chosen: {
+        true: '-m-[calc(var(--px)+var(--line))]',
+        false: '-m-(--line)',
+      },
+    },
+  }),
+  mark: cva({
+    base: 'pointer-events-none z-1 self-end justify-self-center',
+  }),
+  name: cva({ base: [FITTED, 'pt-related leading-[1.1] tall:pt-joined'] }),
+  /**
+   * As large as fits, at most the readouts' size. The stage's letters are
+   * 0.6 of their size wide; a little more, as Chrome on Linux rounds each up
+   */
+  word: cva({
+    base: 'text-[length:min(var(--most),calc(100cqi/(var(--letters)*0.615)))] [--most:0.85em] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
+  }),
+  /** Far enough below the name that its focus line doesn't run through a key */
+  info: cva({
+    base: [FITTED, 'pt-related text-(--bui-muted) tall:touch:pt-0'],
+  }),
+  detail: cva({
+    base: 'inline-flex items-center gap-[0.5ch] text-[length:min(0.65em,calc(100cqi/(var(--letters)*0.615)))] leading-none whitespace-nowrap',
+  }),
+};

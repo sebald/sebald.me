@@ -10,7 +10,7 @@ test('named it is an image, unnamed it is hidden, and it is no focus stop', asyn
 }) => {
   await page.goto(story('overview'));
   const named = page.getByRole('img', { name: 'Mira' });
-  await expect(named).toHaveCount(20);
+  await expect(named).toHaveCount(30);
   await expect(
     page.locator('[data-slot=portrait][data-state=fallen]'),
   ).toHaveCount(5);

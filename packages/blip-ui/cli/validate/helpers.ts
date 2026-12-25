@@ -66,6 +66,7 @@ export const CONTROLS = new Set([
   'Stepper',
   'Field',
   'Tab',
+  'Face',
 ]);
 
 export const NATIVE_CONTROLS = new Set([
