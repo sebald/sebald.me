@@ -880,9 +880,12 @@ export const DuelScreen = ({
           <Line variant="secondary">{step.phrase}</Line>
           {/* In line with the words above, without a speaker's mark: with
               the player's, it read as something they had said */}
-          <p className="m-0 pl-[calc(0.55em+var(--px)*2)]">
-            <span className="text-(--bui-muted)">Should have said:</span>{' '}
-            {step.text}
+          <p className="m-0 flex gap-related">
+            <span className="w-[0.55em] shrink-0" aria-hidden />
+            <span>
+              <span className="text-(--bui-muted)">Should have said:</span>{' '}
+              {step.text}
+            </span>
           </p>
         </div>
       )}
