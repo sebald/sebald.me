@@ -1,0 +1,19 @@
+page: menu
+rules:
+  - id: C-MENU-1
+    text: Keep what a player does all the time on the bar; only rare actions and switches go in its menu.
+    web: aligns
+    markers: [review]
+  - id: C-MENU-2
+    text: Put what leaves the screen (Restart, Leave) last, after a MenuDivider.
+    web: neutral
+    markers: [review]
+  - id: A-MENU-1
+    text: Keep a MenuSwitch's label the same in both states; its value and aria-checked say whether it is on.
+    web: aligns
+    markers: [review]
+when-not:
+  - text: A menu that is the screen itself (a title screen's, a pause's) is a Picker.
+    use: picker
+  - text: A question before something that can't be undone is a Confirm.
+    use: confirm

@@ -106,6 +106,26 @@ test.describe('a grid', () => {
     expect(await focused(page)).toBe('the second row, the third seat');
   });
 
+  test('shows one mark after a press let go over another cell', async ({
+    page,
+  }) => {
+    await page.keyboard.press('ArrowRight');
+    await cell(page, 'the third row, the third seat').hover();
+    await page.mouse.down();
+    await cell(page, 'the second row, the left wall').hover();
+    await page.mouse.up();
+    // A key the grid leaves alone: the browser shows the focus from here on
+    await page.keyboard.press('l');
+    const marked = page.locator(
+      '[data-slot=grid-cell]:is([data-current], :focus-visible)',
+    );
+    await expect(marked).toHaveCount(1);
+    await expect(marked).toBeFocused();
+    await expect(marked).toHaveAttribute('tabindex', '0');
+    // Pressed on, not let go on: the focus moved, nothing was pressed
+    await expect(marked).toHaveAccessibleName('the third row, the third seat');
+  });
+
   test('crosses out on a long press, and the tap that ends it is no press', async ({
     page,
   }) => {

@@ -1,4 +1,4 @@
-import { Button, SpeechBubble } from '@sebald/blip-ui';
+import { Actions, Button, SpeechBubble } from '@sebald/blip-ui';
 
 export const Talk = () => (
   <>
@@ -7,4 +7,14 @@ export const Talk = () => (
     </SpeechBubble>
     <Button>Pick</Button>
   </>
+);
+
+export const Answered = () => (
+  <SpeechBubble side="top">
+    Finn is in the kitchen.
+    <Actions>
+      <Button>Mark it</Button>
+      <Button variant="secondary">Got it</Button>
+    </Actions>
+  </SpeechBubble>
 );

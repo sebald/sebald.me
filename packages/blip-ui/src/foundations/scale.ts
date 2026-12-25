@@ -110,11 +110,34 @@ export const fitFor = (
   };
 };
 
+/** The scale a stage stops growing at, unless the game asks for more (`fill`) */
+const FULL_SCALE = 3;
+
+/**
+ * The scale above 3x for a game that fills a big window: up to `max`, in
+ * whole device pixels, and only while the full width and height fit,
+ * nothing cropped. Null where there is no room for more than 3x: then
+ * `fitFor` decides as ever.
+ */
+export const grownFor = (
+  width: number,
+  height: number,
+  max: number,
+  dpr = 1,
+  native: Native = NATIVE,
+): number | null => {
+  const fits = scaleFor(width, height, max, native);
+  const whole = Math.floor(fits * dpr + 1e-6) / dpr;
+  return whole > FULL_SCALE ? whole : null;
+};
+
 /**
  * The tall stage, for a window held upright: the full native width
- * across the window's width, at whatever scale that takes (`crispScale`
- * snaps it where it can), and as many rows as the height holds, never
- * fewer than the stage's own.
+ * across the window's width, at whatever scale that takes, and as many
+ * rows as the height holds, never fewer than the stage's own.
+ * `crispScale` snaps the scale where it can, which leaves a margin at the
+ * sides (23 px each on a phone 412 wide at 2.625); with `fill` the width
+ * is filled instead, at a fraction, as on most iPhones either way.
  */
 export const tallFor = (
   width: number,
@@ -122,16 +145,66 @@ export const tallFor = (
   max = 3,
   dpr = 1,
   native: Native = NATIVE,
+  fill = false,
 ): { scale: number; rows: number } => {
-  const scale = crispScale(
-    Math.min(max, width / native.width),
-    dpr,
-    TALL_MIN_SCALE,
-  );
+  const across = Math.min(max, width / native.width);
+  const scale = fill ? across : crispScale(across, dpr, TALL_MIN_SCALE);
   return {
     scale,
     rows: Math.max(native.height, Math.floor(height / scale + 1e-6)),
   };
+};
+
+/**
+ * The stage pixels a window holds at a scale, whole ones only and never
+ * fewer than the native size: a screen laid out for that keeps its room in
+ * a window too low for it, and the stage is then higher than the window
+ */
+export const wholeWindowFor = (
+  width: number,
+  height: number,
+  scale: number,
+  native: Native = NATIVE,
+): { columns: number; rows: number } => ({
+  columns: Math.max(native.width, Math.floor(width / scale + 1e-6)),
+  rows: Math.max(native.height, Math.floor(height / scale + 1e-6)),
+});
+
+/** The least a tall screen is laid out for: a phone's rows */
+export const PHONE_ROWS = 640;
+
+/** About a phone's scale, under which the tall stage's words get too small */
+const PHONE_SCALE = 1.25;
+
+/**
+ * The tall stage in a window that is no phone and too low for one, which a
+ * page zoom of 200% makes of a laptop's: as large as shows a phone's rows,
+ * and never smaller than on a phone, so it may be higher than the window
+ */
+export const smallTallFor = (
+  width: number,
+  height: number,
+  dpr = 1,
+  native: Native = NATIVE,
+): { scale: number; rows: number } => {
+  const max = Math.min(3, Math.max(PHONE_SCALE, height / PHONE_ROWS));
+  const { scale, rows } = tallFor(width, height, max, dpr, native);
+  return { scale, rows: Math.max(rows, PHONE_ROWS) };
+};
+
+/**
+ * How far to scroll so that a box from `top` to `bottom` shows in a window
+ * `height` high, with a quarter of the window around it where there is
+ * room; 0 while it shows. A box higher than the window shows its top
+ */
+export const scrollToShow = (
+  { top, bottom }: { top: number; bottom: number },
+  height: number,
+): number => {
+  const room = Math.max(0, Math.min(height / 4, (height - (bottom - top)) / 2));
+  if (top < room || bottom - top > height) return top - room;
+  if (bottom > height - room) return bottom - height + room;
+  return 0;
 };
 
 /**

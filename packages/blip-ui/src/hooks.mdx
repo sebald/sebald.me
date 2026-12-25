@@ -16,6 +16,7 @@ screen reader hears. Each one is a shared helper, not a component.
 | `useKeys(handlers, active, quiet)`        | Key handlers by `event.key`, while mounted. Escape sounds like going back unless `quiet`                                                                                                                                                                                                   |
 | `useAnyKey(onPress, active)`              | Any key or a tap: press start, tap to continue, leave the demo. A tap counts on its click; the press that opened the screen does not count                                                                                                                                                 |
 | `useIdle(ms, onIdle, active)`             | `onIdle` once nothing was pressed or touched for `ms`: the attract mode                                                                                                                                                                                                                    |
+| `useNotificationShown()`                  | Whether a `Notification`'s message is showing, for a mark that comes and goes with it                                                                                                                                                                                                      |
 | `useInputKind()`                          | `keys` or `touch`, by the last input, so a legend names the right thing                                                                                                                                                                                                                    |
 | `useKeydown(onKey, active, { fromLine })` | One listener for any key, on the top layer only and never for a key a focused element handles itself; `fromLine` lists keys heard even in a single line of text. `useKeys` is built on it                                                                                                  |
 | `useOnTop()`, `useKeyLayer(open)`         | The layers keys go to. `useOnTop()` returns a function to call when a key comes in (true when this layer has the keys); `useKeyLayer(open)` returns the layer to give to its parts through `KeyLayerContext`. A `Dialog` opens a layer for its parts, so the screen under it hears nothing |
@@ -28,21 +29,22 @@ which would hear the keys of a screen under a dialog.
 
 ## Time, scale, sound
 
-| Hook                                     | Does                                                                                                                                                            |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useClock(running, tick)`                | Milliseconds since mount in whole `tick` steps (`TICK_MS`, 125, by default), for a piece that animates on its own: time, not a count; stopped, it rests at zero |
-| `useReducedMotion()`                     | Whether the player asked for less motion, for a render: false on the server, then following the setting                                                         |
-| `usePixels()`                            | The stage around a piece: `scale`, `tall`, `rows`, `crop`, `crisp`, `backing`, `turn` and `small` (`useScale` gives the scale alone)                            |
-| `useScroll(ref, key)`                    | `{ top, height, view }` of a scrolling list: how far it is scrolled, how tall it is, how much shows (`overflows(scroll)` says it does not fit)                  |
-| `useFeedback()`                          | Play a UI sound by what happened: `move`, `confirm`, `back`, `bump`, `tick`, `ping` and `type` (with the text a step typed); the game decides what plays        |
-| `useAnnounce()`                          | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it                                           |
-| `useTimeReadout({ locale?, timeZone? })` | Play time and a save's date as a player reads them; see Time readouts below                                                                                     |
-| `useFullscreen()`                        | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                                                           |
+| Hook                                     | Does                                                                                                                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useClock(running, tick)`                | Milliseconds since mount in whole `tick` steps (`TICK_MS`, 125, by default), for a piece that animates on its own: time, not a count; stopped, it rests at zero        |
+| `useReducedMotion()`                     | Whether the player asked for less motion, for a render: false on the server, then following the setting                                                                |
+| `usePixels()`                            | The stage around a piece: `scale`, `tall`, `columns`, `rows`, `crop`, `crisp`, `backing`, `turn` and `small` (`useScale` gives the scale alone)                        |
+| `useScroll(ref, key)`                    | `{ top, height, view }` of a scrolling list: how far it is scrolled, how tall it is, how much shows (`overflows(scroll)` says it does not fit)                         |
+| `useFeedback()`                          | Play a UI sound by what happened: `move`, `confirm`, `back`, `bump`, `tick`, `ping`, `type` (with the text a step typed), `stamp`, `notify`, `refuse`, `open`, `close` |
+| `useSound()`                             | The game's own effects and music, and the Sound and Music switches, inside a `SoundProvider`                                                                           |
+| `useAnnounce()`                          | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it                                                  |
+| `useTimeReadout({ locale?, timeZone? })` | Play time and a save's date as a player reads them; see Time readouts below                                                                                            |
+| `useFullscreen()`                        | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                                                                  |
 
-A game decides what plays through `useFeedback()`: it wraps the stage in
-`<FeedbackProvider play={play}>`, and `play(event, text?)` plays the sound
-(nothing plays without one). A part that plays its own sound speaks over the
-game's choice. `Pixels` (the stage's own provider) and `Announcer` (the live
+A game hears the kit's sounds by wrapping its stage in a `SoundProvider`
+(see [Sound](?path=/docs/guides-sound--docs)): every `useFeedback()` event
+plays the sound the part owns, or the game's override of it. Without a
+provider nothing plays. `Pixels` (the stage's own provider) and `Announcer` (the live
 region `useAnnounce()` speaks through) are in a `Stage` already; outside one
 `prefersReducedMotion()` (in a render `useReducedMotion()`), `isFullscreen()`
 and `fullscreenFits()` answer without a hook. The scale belongs to the stage and

@@ -1,7 +1,7 @@
 page: window
 rules:
   - id: C-WINDOW-1
-    text: Build a menu window from a Title, at most one line of Content, one Picker in Actions and a Legend; never a form in it too.
+    text: Build a menu window from a Title, at most one line of Content, one Picker in Actions and a Legend; never a form in it too. Only a title screen's menu has no Title and no Actions (C-WINDOW-14).
     web: neutral
     severity: warning
     check: window-menu-or-form
@@ -77,6 +77,19 @@ rules:
     markers: [review]
   - id: C-WINDOW-13
     text: Put no Screen, Dialog or second window in a Window.
+    web: neutral
+    markers: [review]
+  - id: C-WINDOW-14
+    text: Give only a title screen's menu size="large", the one window under the game's name, with no Title and a label on its Picker; keep every window in the game, and the dialogs over the title, at the default. Never set a font size on a Window yourself.
+    web: neutral
+    markers: [review]
+    fix: |
+      <Window size="large">
+        <Picker label="Menu">…</Picker>
+        <Legend keys={[['↑↓', 'choose'], ['Enter', 'confirm']]} touch="Tap a line" />
+      </Window>
+  - id: C-WINDOW-15
+    text: Open a Window with openWindow only on the way from a title screen's call into its menu; finish it on the first press, and keep what it replaces hidden until it has ended.
     web: neutral
     markers: [review]
 when-not:

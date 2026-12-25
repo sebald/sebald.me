@@ -1,0 +1,75 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as MenuStories from './menu.stories';
+
+<Meta of={MenuStories} />
+
+# Menu
+
+The rows of the menu behind an
+[ActionBarMenu](?path=/docs/components-actionbar--docs), a bar's More: what
+a screen needs now and then and its bar has no room for. `MenuItem` does
+something, `MenuSwitch` is on or off, `MenuDivider` is a line between two
+groups.
+
+<Canvas of={MenuStories.Default} />
+<Controls of={MenuStories.Default} />
+
+## Anatomy
+
+1. **Panel**: a sheet along the stage's bottom edge held upright, a small panel above the bar on the wide stage, the stage dimmed behind it
+2. **Cursor**, the menus' own, before the row the keys or the pointer are on
+3. **Label**, what the row does or switches
+4. **Value**, a switch's: On or Off, at the row's end
+5. **Divider**, between two groups of rows
+
+<Canvas of={MenuStories.Overview} />
+
+## Usage
+
+Hidden actions get missed, so only what is rare goes in a menu, and what a
+player does all the time stays on the bar. Put the switches first and what
+leaves the screen last, after a divider. A switch leaves the menu open, so
+the player sees its value change; an action closes it. Hold `open` in the
+game where something must stand still meanwhile, as a clock does.
+
+A menu that is the screen itself (a title screen's, a pause's) is a
+[Picker](?path=/docs/components-picker--docs).
+
+<Rules for="menu" />
+
+```tsx
+<ActionBarMenu label="More" open={open} onOpenChange={setOpen}>
+  <MenuSwitch checked={sound} onCheckedChange={setSound}>
+    Sound
+  </MenuSwitch>
+  <MenuDivider />
+  <MenuItem onClick={leave}>Leave</MenuItem>
+</ActionBarMenu>
+```
+
+<Canvas of={MenuStories.MoreMenu} />
+
+## Motion
+
+It fades in and lifts by four stage pixels into its place, and goes the same
+way, faster. The keys, a press and the focus don't wait for it, and Escape or
+its button on the way turn it round. A row that was chosen takes the menu
+away at once, as what it leads to is there at once. With reduced motion it
+is there, and gone, at once.
+
+## Input
+
+- Enter, Space, or the arrows open it from its button; up and down move, Enter or a tap chooses
+- The second tap of a double tap on its button does nothing: held upright the sheet lies over the button, and the tap would choose the row there
+- Escape and a press anywhere else close it, and do nothing else: what lies under the press isn't pressed
+- While it is open the game's own keys (`useKeys`) are not heard
+- Closed, the focus is back on its button, or where it was if a key of the game's opened it (a cell of the board); a dialog opened from a row gives it back the same way
+
+## Accessibility
+
+- A `menu` named by its button, of `menuitem`s and `menuitemcheckbox`es (`aria-checked`); the value's word is for the eye only
+- A disabled row is still reached by the arrows, so a player learns it is there
+- Rows are 44 CSS pixels high on both stages (WCAG 2.5.5)
+- The highlighted row has the cursor's shape and a brighter label, never colour alone (`foundations/focus.mdx`)

@@ -9,6 +9,9 @@ export const stage = {
       'relative overflow-hidden outline-none',
       'bg-(--bui-ground) font-(family-name:--bui-font) text-(--bui-text)',
       'select-none',
+      // A window is seldom a whole number of stage pixels: the ground covers
+      // the rest at its edges. A shadow, as it makes no page scroll
+      'data-whole-window:shadow-[0_0_0_var(--px)_var(--bui-ground)]',
       // A game, not a page: no double-tap zoom, no tap flash, no
       // long-press menu on a face
       'touch-manipulation [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]',

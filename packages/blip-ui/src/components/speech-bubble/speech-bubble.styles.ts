@@ -9,5 +9,11 @@ export const speechBubble = {
   paper: cva({ base: 'absolute inset-(--px)' }),
   tailInk: cva({ base: 'absolute h-(--px) bg-(--bui-ink)' }),
   tailPaper: cva({ base: 'absolute bg-(--bui-paper)' }),
-  text: cva({ base: ['relative', PORTRAIT_PLACE] }),
+  /**
+   * A thumb-high row of words has its own air: no gap above it, and the
+   * bubble's edge a little closer under it
+   */
+  text: cva({
+    base: ['relative', PORTRAIT_PLACE, '*:data-[slot=actions]:-mb-related'],
+  }),
 };

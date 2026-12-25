@@ -14,9 +14,15 @@ export interface PixelsValue {
   scale: number;
   /** Held upright: the tall layout of a phone in portrait */
   tall: boolean;
-  /** The stage's width in stage pixels: the native width */
+  /**
+   * The stage's width in stage pixels: the native width, more with
+   * `Stage`'s `wholeWindow`
+   */
   columns: number;
-  /** The stage's height in stage pixels: the native height, more when tall */
+  /**
+   * The stage's height in stage pixels: the native height, more when tall
+   * or with `Stage`'s `wholeWindow`
+   */
   rows: number;
   /** The ceiling rows a short window takes off the top (`Stage`) */
   crop: number;
@@ -31,6 +37,12 @@ export interface PixelsValue {
    * game asks for a bigger one
    */
   small: boolean;
+  /**
+   * The tall stage in a window it may be higher than (`tallWhenSmall`):
+   * the page scrolls, so what is laid at the stage's edge may be out of
+   * sight
+   */
+  scrolls: boolean;
 }
 
 /** What a piece outside any stage sees: 3x, wide, nothing cropped */
@@ -44,6 +56,7 @@ export const DEFAULT_PIXELS: PixelsValue = {
   backing: BACKING,
   turn: false,
   small: false,
+  scrolls: false,
 };
 
 /** The context `Pixels` and `Stage` provide; read it with `usePixels` */
