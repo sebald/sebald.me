@@ -78,7 +78,7 @@ function* paperPlane(arena: Arena, f: Fighter): Act {
   yield* hold(20);
   show(f, 'a3');
   f.x = 8;
-  const start = pointOf(f, 118, 22);
+  const start = pointOf(f, 118, 27);
   const { nape, drawings: theirs } = foe.actor;
   const x = foe.base + foe.dir * (nape[0] - theirs.k1.anchor);
   const y = FLOOR - theirs.k1.height + nape[1];
@@ -237,7 +237,7 @@ function* paperJet(arena: Arena, f: Fighter): Act {
   // Back into the hand, tail first; held behind the head like a javelin
   showHere(f, 'e4');
   f.x = 0;
-  const [handX, handY] = pointOf(f, 8, 34);
+  const [handX, handY] = pointOf(f, 8, 39);
   const heldX = handX + d * 10;
   const heldY = handY - 4;
   for (let i = 1; i <= 26; i++) {
@@ -381,9 +381,9 @@ function* win(arena: Arena, f: Fighter): Act {
 export const actor: Actor = {
   id: 'designer-theo',
   drawings,
-  face: [28, 16],
-  nape: [36, 14],
-  bust: [28, 16, 18, 18],
+  face: [28, 21],
+  nape: [36, 20],
+  bust: [28, 18, 18, 19],
   heavy: false,
   attack: paperPlane,
   epic: paperJet,

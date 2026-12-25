@@ -67,7 +67,7 @@ function* shove(arena: Arena, f: Fighter): Act {
   arena.add({ kind: 'pop', x: touch, y: FLOOR - 60, big: true, life: 9 });
   arena.hit(f, shoved, 11);
   yield* hold(26);
-  const [cupX, cupY] = pointOf(f, 108, 18);
+  const [cupX, cupY] = pointOf(f, 108, 20);
   arena.add({ kind: 'drop', x: cupX, y: cupY, life: 40 });
   show(f, 'a5');
   yield* jump(f, x - 24, 7, 13);
@@ -120,13 +120,13 @@ function* coffee(arena: Arena, f: Fighter): Act {
   yield* hold(34);
   yield* light(arena, 3, 3);
   arena.spot = f;
-  const [eyeX, eyeY] = pointOf(f, 45, 28);
+  const [eyeX, eyeY] = pointOf(f, 45, 34);
   arena.add({ kind: 'tick', x: eyeX, y: eyeY, life: 10 });
   for (let i = 0; i < 58; i++) {
     f.x = i < 20 ? (i >> 2) % 2 : (i >> 1) % 2 ? 1 : -1;
     if (i % (i < 30 ? 9 : 4) === 0) {
       for (const ear of [0, 1]) {
-        const [x, y] = pointOf(f, ear ? 46 : 12, 30);
+        const [x, y] = pointOf(f, ear ? 46 : 12, 36);
         arena.add({ kind: 'puff', x, y, d: ear ? d : -d, life: 26 });
       }
     }
@@ -267,9 +267,9 @@ function* win(arena: Arena, f: Fighter): Act {
 export const actor: Actor = {
   id: 'dev-bo',
   drawings: drawings,
-  face: [46, 18],
-  nape: [23, 16],
-  bust: [33, 17, 20, 20],
+  face: [46, 17],
+  nape: [23, 17],
+  bust: [33, 20, 20, 21],
   heavy: true,
   attack: shove,
   epic: coffee,
