@@ -1,0 +1,65 @@
+{
+  "task": "lost-and-found",
+  "run": "rules-only/lost-and-found-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bfe1ec2a7db48792",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lost-and-found.tsx:42 <Picker> in src/screens/lost-and-found.tsx:37 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx the things are rendered as a `<Picker>` containing `<PickerItem>`s (mapped from `waiting`), inside a `<Window>` with `<Title>Lost and found</Title>`. There are no hand-made rows and no column of `Button`s."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lost-and-found.tsx:44 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx the note is rendered in `<PickerItemDetail>{lost.note}</PickerItemDetail>` and the count in `<PickerItemValue>×{lost.count}</PickerItemValue>`. Both are separate row parts. The name is just `{nameOf(lost)}`, and no span with its own size, opacity or colour is used."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lost-and-found.tsx:66 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, when `waiting.length` is 0 the ternary renders `<Content><Empty why=\"Nothing is left to claim.\" /></Content>` instead of the `Actions`/`Picker` branch. The `why` is a single line, and no Picker with zero rows is rendered."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/lost-and-found.tsx:28; a NotificationProvider (src/screens/lost-and-found.tsx:74 <NotificationProvider>); one Notification (src/screens/lost-and-found.tsx:79 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `Waiting` calls `useNotify()` and on a successful `claim(lost.id).ok` calls `notify(...)` with the item name and count; `LostAndFound` wraps the screen in `NotificationProvider` and renders one `<Notification />`. No Dialog, Confirm or self-set text is used for the claim message."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lost-and-found.tsx:75 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/lost-and-found.tsx uses `Screen` with no extra props, but never renders or imports a `Stage`. `Screen` is the first child of `NotificationProvider`, so the diff does not show it as the first child of the `Stage`."
+      }
+    }
+  ]
+}

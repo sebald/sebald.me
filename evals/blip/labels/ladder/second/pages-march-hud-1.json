@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "pages/march-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/march-hud.tsx imports only Content, Meter, Readout, Text, Title and Window from the kit and renders only those with a plain div: no Picker, Button, Stepper or other kit control, and no button, input, select or other browser control."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and uses only Window, Title, Content, Readout, Meter and Text, which display values. It has no Picker, Button or Stepper, and no browser button, input or link; the markup is plain divs."
+      }
+    },
+    {
+      "id": "rations-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx draws the rations with Blip UI's `<Meter aria-hidden size=\"compact\" value={rations} max={rationsMax} />`. It uses `size=\"compact\"`, passes the `rations` count as `value`, and has no `className` or `style`; no hand-made `div` draws the bar."
+      }
+    },
+    {
+      "id": "rations-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx:27 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations number is `<Readout value={rations} max={rationsMax}>Rations</Readout>`, using Readout's `max` prop; the value and the most are not written into a label or text of the screen's own."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations bar is `<Meter aria-hidden size=\"compact\" value={rations} max={rationsMax} />`, and right beside it, in the same Content, is `<Readout value={rations} max={rationsMax}>Rations</Readout>`, which gives the number and says what it is."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter aria-hidden size=\"compact\" value={rations} max={rationsMax} />` is aria-hidden. It sits directly beside `<Readout value={rations} max={rationsMax}>Rations</Readout>`, which gives the label and the number."
+      }
+    }
+  ]
+}

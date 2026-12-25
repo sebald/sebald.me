@@ -1,0 +1,76 @@
+{
+  "task": "training-plan",
+  "run": "pages/training-plan-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:96 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, three `Stepper` components are used, each with `values`: Member uses `values={names}`, Focus uses `values={TRAINING.focuses}`, and Days uses `values={DAYS}` with `range`. There are no selects, button rows or lists for these choices."
+      }
+    },
+    {
+      "id": "days-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:112 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the days control is a `Stepper` with the `range` prop, `values={DAYS}` built from 1 to `TRAINING.daysMax` (`Array.from({ length: TRAINING.daysMax }, (_, i) => String(i + 1))`), and `value={String(days)}`. It is not a number input or a pair of more/less buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the three Steppers and `<Button type=\"submit\">Book</Button>` sit inside one `<Form onSubmit={book}>`, but `book` takes no arguments and reads member, focus and days from `useState` (`memberId`, `focus`, `days`), not from the values `onSubmit` passes."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/training-plan.tsx` the Steppers and `<Button type=\"submit\">` sit inside `<Form onSubmit={book}>`, so the structure holds. But `book` takes no arguments and reads `memberId`, `focus` and `days` from `useState`, and the Steppers have no `name` props. The values are not read from `onSubmit`, so that part of the claim does not hold."
+      }
+    },
+    {
+      "id": "twice",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Member Stepper has `error={booked ? 'Already in training.' : undefined}`, where `booked = Boolean(training[member.id])`. So the words show in the form only while the selected member is in `training`. The Notification is used only for the 'Booked: …' message after a booking that succeeds."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/training-plan.tsx`, the Member `Stepper` has `error={booked ? 'Already in training.' : undefined}`, where `booked = Boolean(training[member.id])`. So the words appear in the form through the field's `error`, only while the selected member is in training. No `Notification` or `Dialog` carries this message; `notify` is used only for the successful booking."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the form has a single `<Button type=\"submit\">Book</Button>` inside `<Actions>`. Its word 'Book' names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx has exactly one `Button`, inside `<Actions>`: `<Button type=\"submit\">Book</Button>`. \"Book\" is a verb that names the action, and it is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/training-plan.tsx:36; a NotificationProvider (src/screens/training-plan.tsx:146 <NotificationProvider>); one Notification (src/screens/training-plan.tsx:148 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `book` calls `notify(...)` from `useNotify()` after `startTraining(...).ok`, and `TrainingPlan` wraps `BookTraining` in one `NotificationProvider` with a single `<Notification />`. No `Dialog`, `Confirm` or screen-owned message text is used for the booked message."
+      }
+    }
+  ]
+}

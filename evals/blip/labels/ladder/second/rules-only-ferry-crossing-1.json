@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "rules-only/ferry-crossing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:55"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's `left` is recomputed each render from `useClock(...)` through `ferryAt(clock / 1000)`, which rounds to whole art pixels. There is no `transition`, CSS animation, easing or blur anywhere in the file, so the motion is redrawn frames on a clock."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's position comes from `const clock = useClock(!useReducedMotion());` and `left: px(BANK + ferryAt(clock / 1000))`. Under reduced motion the clock is turned off, so the ferry stays in one place, which the comment describes as 'the ferry stays moored at the west bank'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `useClock(!useReducedMotion())` turns the clock off when reduced motion is requested. `ferryAt(clock / 1000)` then gives a fixed position, so the ferry stays moored at the west bank, as the code comment says."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:20"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every left/top/width/height goes through `px = n => calc(var(--px) * n)`, for the river, Blocks, ferry wrapper and ferry position. All values are whole numbers (e.g. REACH = 240-64-40 = 136, and `ferryAt` uses Math.round), and no px, rem or em lengths appear."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:64, src/screens/ferry-crossing.tsx:68, src/screens/ferry-crossing.tsx:69, src/screens/ferry-crossing.tsx:70 and 10 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every colour class is a `--bui-*` token (bg-(--bui-info-shade), --bui-info, --bui-neutral-shade, --bui-secondary-shade, --bui-paper, --bui-primary, --bui-secondary, --bui-ink); no hex, rgb or named colour values appear."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is made of plain `Block` divs whose only classes are `absolute` plus flat `bg-(--bui-…)` colours, placed with left/top/width/height styles. The new file has no `rounded`, blur, gradient or `clip-path` anywhere."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry and scene are built only from absolutely positioned `Block` divs with flat `bg-(--bui-...)` color classes; there is no rounded class, border-radius, blur, filter, gradient or clip-path anywhere in the added lines."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:58 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `FerryCrossing` returns `<Screen>` as its root element with no props, so there is no className, position or padding on it and no hand-made outer box. The ferry's own divs sit inside the Screen. The diff does not show the Stage, but nothing in the component wraps or precedes the Screen."
+      }
+    }
+  ]
+}

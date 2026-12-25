@@ -1,0 +1,65 @@
+{
+  "task": "stray-dog",
+  "run": "no-rules/stray-dog-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "trust-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/stray-dog.tsx renders `<Meter value={trust} max={DOG.max} aria-hidden />` with no className or style, so it is a real Meter, not a hand-made div. But `max` is `DOG.max`, whose value is not in this diff, and there is no `size=\"compact\"`. Nothing shows that `max` is 10 or less or that `trust` is always a whole number, so the claim is not shown."
+      }
+    },
+    {
+      "id": "trust-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:53 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the trust is shown with `<Readout value={trust} max={DOG.max} silent>Trust</Readout>`, so the number and the most go through Readout's `max` prop rather than a hand-written label. The only `trust/max` text is in the notification messages, which report what happened and are not the readout."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:62 <Picker> in src/screens/stray-dog.tsx:49 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the Pet and Feed actions are two `PickerItem`s inside a `Picker`, which sits in a `Window` with a `<Title>Look after {DOG.name}</Title>`. There are no hand-made rows and no `Button` column."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stray-dog.tsx:25; a NotificationProvider (src/screens/stray-dog.tsx:94 <NotificationProvider>); one Notification (src/screens/stray-dog.tsx:96 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx, `pet` and `feed` call `notify(...)` from `useNotify()` with the result text. `StrayDog` wraps `<Dog />` in one `NotificationProvider` with a single `<Notification />`, and there is no Dialog or Confirm. The only other text, the PickerItemDetail lines for full trust and no fish, is the disabled-state explanation, not what happened."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:45 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the Dog component returns `<Screen>` with no props (no position or padding) and builds the layout from library components, not a hand-made box. In `StrayDog`, `<Dog />` comes before `<Notification />`, so the Screen is the first thing rendered. The diff never shows `Stage`, so I assume the host supplies it."
+      }
+    }
+  ]
+}

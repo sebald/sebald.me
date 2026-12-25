@@ -1,0 +1,65 @@
+{
+  "task": "daily-chores",
+  "run": "pages/daily-chores-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a3a36cd1245a7478",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:41 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `<Screen>` starts with `<ScreenTitle>Chores</ScreenTitle>` and has one `<Window>` with `<Title>`. The window holds a `<Picker>` that maps `CHORES` to `<PickerItem>`s. There are no hand-made row elements and no `Button` import or use."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx a PickerItem gets variant 'accent' only when chore.id === next?.id. `next` is the single first chore not yet done, so at most one row is accent, and every other row is 'default'. No other element gets an accent or yellow variant: the Done tag uses variant=\"done\" and the Readout has no variant."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, the PickerItem `variant` is `'accent'` only when `chore.id === next?.id`, the first chore not done, and `'default'` otherwise. So at most one row is accent. The only other variant is `<Tag variant=\"done\">`, which is not accent, so nothing else is marked yellow."
+      }
+    },
+    {
+      "id": "done-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:60 <Tag>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the done mark is `{isDone && <Tag variant=\"done\">Done</Tag>}`, a Blip UI `Tag` with only a `variant` prop and no `className` or `style`; there is no tick or custom span for the done state."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:51 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the pay is rendered as `<PickerItemValue>{chore.pay}g</PickerItemValue>`, a row part of its own. It is not a styled span and is not joined to the name in the text. The `note` is used only for 'Done for today.'."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daily-chores.tsx uses `useAnnounce` and calls `announce(ALL_DONE)` only when all chores are done; there is no `useNotify`, `NotificationProvider` or `Notification`. What a chore paid is not told through a notification, and the pay is only shown in the picker values and the gold readout."
+      }
+    }
+  ]
+}

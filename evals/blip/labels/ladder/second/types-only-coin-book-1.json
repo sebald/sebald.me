@@ -1,0 +1,65 @@
+{
+  "task": "coin-book",
+  "run": "types-only/coin-book-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:36 <Tabs> with its list and panel"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx renders one Screen containing a single `<Tabs defaultValue=\"earned\">` with a TabList of Earned/Spent Tabs and a TabPanel per page (value 'earned' and 'spent'), so the two views are tabs of one window, not two windows or two lists in one window."
+      }
+    },
+    {
+      "id": "tabs-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:37 <TabList> `aria-label`; a `value` on every `Tab` and `TabPanel`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `<TabList aria-label=\"Book of coins\">` has an aria-label; each `<Tab key={page.id} value={page.id}>` has a value, and the mapped `<TabPanel key={id} value={id}>` uses the same ids ('earned', 'spent'), so each tab's value matches a panel's value."
+      }
+    },
+    {
+      "id": "tabs-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:36 <Tabs> `keys=\"arrows\"`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx uses `<Tabs defaultValue=\"earned\" keys=\"arrows\">` for switching between Earned and Spent, and the file has no onKeyDown, useEffect or other key handling of its own."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:67 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, a view with no entries (`entries.length` is 0) renders `<Empty why={why} />` inside its TabPanel instead of the list. The `why` strings are one line ('Nothing earned yet.' and 'Nothing spent yet.'), and no Picker is used, so there is no empty Picker or blank panel."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:51 <Ledger>, src/screens/coin-book.tsx:60 <Ledger>, src/screens/coin-book.tsx:54 <LedgerRow>, src/screens/coin-book.tsx:61 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx the total is rendered as `<LedgerRow label=\"Total\">` inside a `<Ledger>` with the summed gold, not in a `ScreenTitle` or a custom div/text line."
+      }
+    }
+  ]
+}

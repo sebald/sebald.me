@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "rules-only/inn-bill-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:49 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx wraps `BILL.map` in a `<Ledger>`, rendering one `<LedgerRow key={entry.label} label={entry.label}>` per entry with `{entry.gold}` as its content, the amount. There is no custom table, list or grid for the entries."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:47 <Ledger>, src/screens/inn-bill.tsx:49 <LedgerRow>, src/screens/inn-bill.tsx:53 <LedgerRow>, src/screens/inn-bill.tsx:43 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the party's gold is `<Readout value={gold}>Gold</Readout>` and the total is `<LedgerRow label=\"Total\">{TOTAL}</LedgerRow>`, both Blip UI components. Neither is text in a `Title` or a line of the screen's own."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:63 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the pay PickerItem gets `refusal={shortLine}` (\"Not enough gold: N short.\" when TOTAL exceeds gold), and its `PickerItemValue` has `variant={short > 0 ? 'short' : undefined}`. It has no `disabled` prop, and the screen renders no separate short-gold message; the `note` prop only repeats the same text."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/inn-bill.tsx:30; a NotificationProvider (src/screens/inn-bill.tsx:86 <NotificationProvider>); one Notification (src/screens/inn-bill.tsx:80 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx wraps Bill in NotificationProvider, renders one <Notification />, and calls `notify(`Paid the inn ${TOTAL} gold.`)` from `useNotify()` after `payBill().ok`. No Dialog or Confirm is used; the only other text, 'Paid. There is nothing left to pay.', is a persistent state line and not the pay confirmation."
+      }
+    }
+  ]
+}

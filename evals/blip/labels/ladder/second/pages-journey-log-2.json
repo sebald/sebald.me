@@ -1,0 +1,76 @@
+{
+  "task": "journey-log",
+  "run": "pages/journey-log-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:32 <Picker> in src/screens/journey-log.tsx:24 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx maps JOURNEY into `PickerItem`s inside a `Picker` (with columns), which sits in a `Window` with a `<Title>The journey so far</Title>`; there are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "columns",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:32 <Picker> with `columns` and `PickerItemValue`s"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, `<Picker columns={['Leg', 'Days', 'Miles']}>` holds each leg's `{leg.days}` and `{leg.miles}` in `<PickerItemValue>` elements. The screen adds no grid, fixed widths or padding spaces to line them up."
+      }
+    },
+    {
+      "id": "position",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:32 <Picker> `position`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx the `<Picker columns={['Leg', 'Days', 'Miles']} position>` sets the `position` prop on the list of JOURNEY legs. The screen has no counter or index of its own; the only computed values are the day and mile totals."
+      }
+    },
+    {
+      "id": "totals-parts",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Ledger`, `LedgerRow` or `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/journey-log.tsx the totals are rendered as a plain `<Text>` line inside `Content` (\"In all: {total('days')} days, {total('miles')} miles\"); neither `Readout` nor `LedgerRow` is imported or used."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:24 <Window>: no size or overflow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, `<Window>`, `<Picker columns={...} position>` and `<Actions>` carry no className or style props at all, so there is no width, height or overflow set in a class or a style."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:22 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, `JourneyLog` returns `<Screen>` from `@sebald/blip-ui` as its root element. Nothing comes before it and no hand-made box wraps it. `<Screen>` has no props, so there is no position or padding of its own. The diff does not show the `Stage` itself, but nothing in it contradicts this."
+      }
+    }
+  ]
+}

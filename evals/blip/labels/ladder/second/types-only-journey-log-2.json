@@ -1,0 +1,76 @@
+{
+  "task": "journey-log",
+  "run": "types-only/journey-log-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/journey-log.tsx:25 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/journey-log.tsx` the legs are a `Picker` of `PickerItem`s with `label=\"Legs of the journey\"`, but the `Picker` sits inside a `<Window>` that has no `Title`. The claim allows only a `Window` with a `Title`, or a `Picker` on its own with a label. This is a `Window` with no `Title`, so neither form holds."
+      }
+    },
+    {
+      "id": "columns",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:25 <Picker> with `columns` and `PickerItemValue`s"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, each leg's days and miles are rendered as `<PickerItemValue>{leg.days}</PickerItemValue>` and `<PickerItemValue>{leg.miles}</PickerItemValue>` inside a `PickerItem` under `<Picker columns={['Leg', 'Days', 'Miles']}>`. The screen adds no grid, fixed widths or space padding to line them up."
+      }
+    },
+    {
+      "id": "position",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:25 <Picker> `position`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx passes the `position` prop to the `Picker` (lines `<Picker label=... columns=... position className=...>`), and the screen keeps no scroll or cursor counter of its own; the only state-like values are the DAYS and MILES totals."
+      }
+    },
+    {
+      "id": "totals-parts",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:49 <Ledger>, src/screens/journey-log.tsx:50 <LedgerRow>, src/screens/journey-log.tsx:51 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx the totals are rendered as `<LedgerRow label=\"Total days\">{DAYS}</LedgerRow>` and `<LedgerRow label=\"Total miles\">{MILES}</LedgerRow>` inside a Blip UI `Ledger`, not as text in `ScreenTitle` or a custom line."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "a size of its own: src/screens/journey-log.tsx:24 <Window>, src/screens/journey-log.tsx:25 <Picker>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/journey-log.tsx: the first Window has className \"flex min-h-0 grow-0! basis-auto! flex-col\" and the Picker has className \"min-h-0\", which are height-related classes set on a Window and a Picker."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:20 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx the component returns a fragment whose first element is `<Screen>` (with `<Legend>` after it). The `Screen` has no className or other props, so no position or padding of its own, and the layout classes are only on the inner `Window`s. The diff does not show the `Stage` itself, so \"first child of the Stage\" is inferred from `Screen` being first in the fragment."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "fortune-teller",
+  "run": "pages/fortune-teller-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:41 <Picker> in src/screens/fortune-teller.tsx:38 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the `FORTUNES.map` renders `PickerItem`s inside a `Picker`, which sits in `<Window><Title>Fortunes</Title>…`. The only wrapper is `Actions`, and there are no hand-made rows or `Button`s."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:51 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the price is rendered as `<PickerItemValue variant={short ? 'short' : 'default'}>{fortune.price}g</PickerItemValue>`, a separate child from `{fortune.name}`. There is no custom span with its own size, opacity or colour, and the price is not joined to the name."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:51 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In fortune-teller.tsx, an unaffordable, untold fortune gets `refusal` = `Not enough gold: ${short}g short.`, passed as `refusal` (and `note`) on PickerItem. Its price renders `<PickerItemValue variant={short ? 'short' : 'default'}>`. There is no `disabled` prop, and `notify` is only called when `buyFortune(id).ok`, so the screen shows no message of its own."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:35 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx lines ~29-32: the party's gold is shown as `<Readout value={gold} className=\"self-center\">Gold</Readout>`, imported from '@sebald/blip-ui'. It is not in the `Title` (which only says 'Fortunes') or in a hand-written line."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:33 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/fortune-teller.tsx, `<Screen>` is the first child of a fragment inside `NotificationProvider`, with `<Notification />` as its sibling. No `Stage` appears in the diff, so nothing shows the Screen as the Stage's first child. `Screen` itself has no position or padding props, but the Stage part of the claim is not shown."
+      }
+    }
+  ]
+}

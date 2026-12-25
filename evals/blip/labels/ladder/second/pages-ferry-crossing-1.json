@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "pages/ferry-crossing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:57"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's x comes from `useClock(!useReducedMotion())` fed into `ferryAt`, which rounds to whole stage pixels, so it is redrawn frame by frame on a clock. The diff has no CSS `transition`, no keyframe or eased animation, and no blur."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the clock is `useClock(!useReducedMotion())`, so under reduced motion the clock stays at zero. The ferry's x is `RIVER.bank + ferryAt(clock / 1000)`, which leaves it standing still at the west bank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx calls `useClock(!useReducedMotion())`, so the clock is switched off under reduced motion. The comment says it stays at zero, and `ferryAt(0)` is 0, which leaves the ferry still at the west bank. The claim names `useReducedMotion` as an accepted route."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:46, src/screens/ferry-crossing.tsx:47, src/screens/ferry-crossing.tsx:48, src/screens/ferry-crossing.tsx:49 and 2 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, every Block and the river wrapper set left, top, width and height as `calc(var(--px) * N)`. All the numbers are whole: RIVER 240x72 with bank 40, FERRY 24x16, REACH 136, y = 28, and the x offset goes through Math.round. No `px`, `rem` or `em` lengths appear."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:78, src/screens/ferry-crossing.tsx:87, src/screens/ferry-crossing.tsx:99, src/screens/ferry-crossing.tsx:109 and 5 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every Block color is a --bui-* token (--bui-info-shade, --bui-info, --bui-frame-dim, --bui-frame, --bui-ink, --bui-secondary-shade, --bui-secondary-light, --bui-danger-shade), applied via var(). No hex, rgb or named colour appears in the diff."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is five `Block` divs whose only style is position, left, top, width, height and a flat `background: var(--...)` colour; the diff has no border-radius, filter/blur, gradient or clip-path anywhere."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is drawn only with `Block` divs that set position, left/top/width/height and a flat `background: var(--bui-...)` colour. There is no border-radius, filter/blur, gradient or clip-path anywhere in the added lines."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:63 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx returns `<Screen variant=\"centered\">` as the component's root, with nothing rendered before it and no style, className or padding props on it. The absolutely positioned div sits inside the Screen as content, so the Screen itself is not a hand-made box."
+      }
+    }
+  ]
+}

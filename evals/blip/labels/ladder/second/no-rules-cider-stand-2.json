@@ -1,0 +1,76 @@
+{
+  "task": "cider-stand",
+  "run": "no-rules/cider-stand-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:46 <Picker> in src/screens/cider-stand.tsx:38 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx the members are rendered by `game.party.map` into `<PickerItem>`s inside a `<Picker columns={['Name','MP']}>`. The Picker sits in a `<Window>` that has `<Title>Who drinks?</Title>`, and there are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:56 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cider-stand.tsx the MP is a `<PickerItemValue>{m.mp}/{m.maxMp}</PickerItemValue>` inside the row, but the mug price (`CIDER.price`) appears only in a `<Text>` paragraph in `Content` above the Picker. No row part (`PickerItemValue`, `PickerItemDetail` or `note`) carries it, so the claim does not hold for the price."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/cider-stand.tsx:56 <PickerItem>: its `PickerItemValue` has no `variant=\"short\"`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/cider-stand.tsx`, `PickerItem` gets a `refusal` (`Not enough gold: ${short} short.`) and is not `disabled`. But no element anywhere has `variant=\"short\"`: the price is only plain text in `<Text>`, and the gold `Readout` has no variant. So the price part of the claim does not hold."
+      }
+    },
+    {
+      "id": "full-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx every party member is mapped to a PickerItem. When `full` (m.mp >= m.maxMp) the item gets `refusal={refusal}` with the text \"${m.name}’s MP is full: no mug needed.\" and a 'MP full' detail, so the member stays listed. Per the noted picker contract, a refused item is not selected, so no drinkCider charge happens."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cider-stand.tsx the full-MP member stays in the list, and `refusal` is set to `${m.name}’s MP is full: no mug needed.` with the same text as `note`. But the `PickerItem` is never given a `disabled` prop, and the claim requires a `disabled` item. Nothing in the diff shows that `refusal` disables it or stops `onSelect` from calling `drinkCider`."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/cider-stand.tsx:26; a NotificationProvider (src/screens/cider-stand.tsx:97 <NotificationProvider>); one Notification (src/screens/cider-stand.tsx:91 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, `CiderStand` wraps `Stand` in a `NotificationProvider`, and `Stand` renders a single `<Notification />`. After `drinkCider(m.id).ok`, `onSelect` calls `notify(...)` from `useNotify()` with the drank-a-mug message. The file uses no `Dialog` or `Confirm`, and the screen keeps no text state for the drink result."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:35 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx the party's gold is rendered as `<Readout value={game.gold} silent className=\"self-center\">Gold</Readout>`, imported from '@sebald/blip-ui'. It is not placed in a `Title` or in a line of the screen's own text."
+      }
+    }
+  ]
+}

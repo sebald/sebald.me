@@ -1,0 +1,65 @@
+{
+  "task": "troll-riddle",
+  "run": "no-rules/troll-riddle-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/troll-riddle.tsx:71 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/troll-riddle.tsx imports `Timer` from '@sebald/blip-ui' and renders `<Timer duration={DURATION} remaining={remaining} />`. Both props come from the same clock: `DURATION` is `TROLL.seconds * 1000`, and `remaining` is state set by a single `setInterval` using `performance.now()`. No custom shrinking bar, countdown number or own animation shows the time; the Readouts show only the right and needed counts."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/troll-riddle.tsx:71 <Timer>: no `aria-label` of its own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the Timer is rendered as `<Timer duration={DURATION} remaining={remaining} />` with no `aria-label` prop, so no label like 'Time to answer: 8 seconds' is set in the diff."
+      }
+    },
+    {
+      "id": "answers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/troll-riddle.tsx:89 <Picker> in src/screens/troll-riddle.tsx:73 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the choices are rendered as `<Picker>` with `riddle.choices.map(... <PickerItem ...>)` inside `<Actions>`, within a `<Window>` that has a `<Title>`. There are no hand-made rows and no `Button` column."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle text (`says`) is rendered in a `<SpeechBubble side=\"bottom\" align=\"start\">`, but the bubble carries no speaker name. The only nearby naming is `<ScreenTitle blurb={TROLL.who}>Troll Bridge</ScreenTitle>`, and the diff does not show that it names Grumm."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle text is in a `SpeechBubble`, but nothing in the diff names Grumm in words. The title is the literal 'Troll Bridge', and the only other candidate is `ScreenTitle blurb={TROLL.who}`, whose content the diff doesn't show."
+      }
+    },
+    {
+      "id": "no-aria-live",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx there is no `aria-live` attribute anywhere; the screen announces its speech through `useAnnounce` (`const announce = useAnnounce();` and `useEffect(() => announce(says), [announce, says])`)."
+      }
+    }
+  ]
+}

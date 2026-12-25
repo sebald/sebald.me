@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "hand-starters/wait-a-day-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/wait-a-day.tsx:22; a NotificationProvider (src/screens/wait-a-day.tsx:60 <NotificationProvider>); one Notification (src/screens/wait-a-day.tsx:62 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `WaitADay` wraps `Ford` in one `NotificationProvider` with a single `<Notification />`. `wait` calls `notify(`${weather}: ${news}`)` from `useNotify` with the new day's `DAYS` entry after `waitADay()`. No `Dialog` or `Confirm` is used, and the screen sets no text of its own for the new day's news."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no setTimeout or setInterval of the run’s own, notify given no time, no button in the Notification"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx: the notice is sent with `notify(`${weather}: ${news}`)` from `useNotify`, shown by `<Notification />` inside `NotificationProvider`. The diff has no `setTimeout`, delay or duration, and no Close button or action for the notice, so the kit's default of staying until the next key or tap applies."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` and no `useAnnounce` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the new day's weather and news are announced only via `notify(`${weather}: ${news}`)`, rendered by `<Notification />`. The diff has no `aria-live` and no `useAnnounce`, and the Readout is marked `silent`. The only other text is the static `Weather: …` line and the last-day note, neither of which is a live announcement of the notice."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:43 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the single PickerItem id=\"wait\" is always rendered, with `disabled={last}` and `note={last ? 'There is nothing more to wait for.' : undefined}`, where `last = day >= DAYS.length - 1`. On the last day it stays in the list, disabled, with a note saying why."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:32 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx, `Screen` has no props, so it has no position or padding of its own. But no `Stage` appears anywhere in the diff, and `Ford`, which renders the `Screen`, is a child of `NotificationProvider`. The diff does not show that the `Screen` is the first child of a `Stage`."
+      }
+    }
+  ]
+}

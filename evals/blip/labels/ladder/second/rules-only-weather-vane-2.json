@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "rules-only/weather-vane-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:26"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the svg is sized `size-[calc(var(--px)*40)]` with `viewBox=\"0 0 40 40\"`, so every integer rect (e.g. `[18, 2, 4, 3]`, post at 17,17,6x6) is a whole number of stage pixels. 90° rotations about (20,20) keep it on the grid, and the layout uses the `gap-related` token with no `px`, `rem` or `em` lengths."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:28, src/screens/weather-vane.tsx:34"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the arrow group uses `fill-(--bui-frame)` and the post rect uses `fill-(--bui-neutral-shade)`. Both are `--bui-*` tokens, and the diff has no hex, rgb or other literal colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is plain <rect> elements with no rx/ry, inside an svg with shapeRendering=\"crispEdges\" and solid fill-(--bui-frame)/fill-(--bui-neutral-shade). There is no rounded class, blur, filter, gradient or clip-path anywhere in the added lines."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is only plain `<rect>` elements (no `rx`/`ry`) with `shapeRendering=\"crispEdges\"` and solid `fill-(--bui-frame)` / `fill-(--bui-neutral-shade)` fills. The diff has no blur or filter, no gradient, and no `clip-path`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:42 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx, `WeatherVane` returns `<Screen>` as its outermost element, with `ScreenTitle` and `Window` inside it. The `Screen` has no props, so no className, position or padding. There is no hand-made wrapper box around it."
+      }
+    }
+  ]
+}

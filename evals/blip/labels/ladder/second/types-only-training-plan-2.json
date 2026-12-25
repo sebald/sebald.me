@@ -1,0 +1,76 @@
+{
+  "task": "training-plan",
+  "run": "types-only/training-plan-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:59 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, the member, focus and days choices are each a Blip UI `Stepper` with `values` (party names, `TRAINING.focuses`, and `DAYS` for 1 to `daysMax`); there is no select, button row or list for any of them."
+      }
+    },
+    {
+      "id": "days-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:76 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx: the days control is a `<Stepper range values={DAYS} ...>` where DAYS is built from 1 to `TRAINING.daysMax` (`Array.from({ length: TRAINING.daysMax }, (_, i) => String(i + 1))`). It is not a number input or a pair of more/less buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the Steppers and `<Button type=\"submit\">Book</Button>` do sit inside one `<Form onSubmit={book}>`. But `book` takes no argument and reads member, focus and days from useState, so the values are not read from onSubmit, and the Steppers have no names that onSubmit could supply."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the Steppers and `<Button type=\"submit\">Book</Button>` sit inside `<Form onSubmit={book}>`, but `book` takes no arguments. It reads member, focus and days from `useState`, so the values are not read from `onSubmit`."
+      }
+    },
+    {
+      "id": "twice",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the Member Stepper has `error={busy ? 'In training already. Pick another.' : undefined}`, which shows the words in the form only while the member is busy. But `book()` also calls `notify(`${member.name} is in training already.`)` when the result is 'twice', so the state is said in a Notification as well, and the claim's 'not in a Notification' part does not hold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Member `Stepper` gets `error={busy ? 'In training already. Pick another.' : undefined}`, where `busy` is `Boolean(training[member.id])`. So the words appear in the form as a field error only while the selected member is in training. A Notification is also sent on submit, but the in-form error does not depend on it."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the only Button is `<Button type=\"submit\">Book</Button>` inside `<Actions>`. Its word \"Book\" names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx has exactly one `Button`, `<Button type=\"submit\">Book</Button>` inside `Actions`. Its label is the verb \"Book\", which says what it does, and it is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/training-plan.tsx:33; a NotificationProvider (src/screens/training-plan.tsx:130 <NotificationProvider>); one Notification (src/screens/training-plan.tsx:136 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `book` calls `notify(`Booked: ...`)` from `useNotify()` when `startTraining` returns ok. `TrainingPlan` wraps the screen in one `NotificationProvider` and renders a single `<Notification />`. The diff has no `Dialog` or `Confirm`, and the booked message is not set as screen text."
+      }
+    }
+  ]
+}

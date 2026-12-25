@@ -1,0 +1,54 @@
+{
+  "task": "song-requests",
+  "run": "no-rules/song-requests-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx:26 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx: `<Screen>` starts with `<ScreenTitle>`, followed by a single `<Window>` whose first child is `<Title>`. The window holds a `<Picker>` with `SONGS.map` rendering `<PickerItem>`s. There is no `Button` and no hand-built rows; the `div role=\"status\"` only shows tonight's song and is not a list row."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, tonight's song is marked by `{s.id === song && <Tag>Tonight</Tag>}` inside its PickerItem, and that Tag has no className or style. There is no tick or span of the screen's own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx the mark is `{s.id === song && <Tag>Tonight</Tag>}` inside the PickerItem row, a library `Tag` with no `className` or `style`; no custom tick or span is used for the mark."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no accent and no yellow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx no element sets variant=\"accent\" (or any variant). The PickerItem rows and the \"Tonight\" Tag use no variant prop, so at most one row is accent (none) and nothing is explicitly marked yellow for being chosen."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx:38 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, mood and minutes are each rendered as their own `<PickerItemValue>` ({s.mood} and {s.minutes} min) inside the PickerItem, separate from the name. There is no styled span and no run-in text like `Name · mood`."
+      }
+    }
+  ]
+}

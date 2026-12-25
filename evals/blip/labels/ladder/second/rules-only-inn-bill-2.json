@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "rules-only/inn-bill-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:41 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx, `BILL.map` renders one `<LedgerRow label={entry.label}>` per entry inside a `<Ledger>`, with `{entry.gold}g` as the row's content. The total is a further `LedgerRow`, and there is no custom table, list or grid."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:39 <Ledger>, src/screens/inn-bill.tsx:41 <LedgerRow>, src/screens/inn-bill.tsx:45 <LedgerRow>, src/screens/inn-bill.tsx:48 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the total is rendered as `<LedgerRow label=\"Total\">{TOTAL}g</LedgerRow>` and the party's gold as `<Readout value={gold} silent>Gold</Readout>`. Neither appears in a `Title` or a `Text` line."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `PickerItem` with a `refusal`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/inn-bill.tsx the Pay button is `disabled={short > 0}`, there is no `refusal` and no price with `variant=\"short\"`, and the shortfall is shown in the screen's own `<Text>Not enough gold: {short}g short.</Text>`, which is what the claim rules out."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/inn-bill.tsx:27; a NotificationProvider (src/screens/inn-bill.tsx:73 <NotificationProvider>); one Notification (src/screens/inn-bill.tsx:75 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx, `pay` calls `notify(...)` from `useNotify()` after `payBill().ok`. `InnBill` wraps `Bill` in one `NotificationProvider` with a single `<Notification />`, and the diff has no `Dialog` or `Confirm`. The \"The bill is paid.\" text is the persistent `billPaid` status the ticket asks for separately, not how the payment is announced."
+      }
+    }
+  ]
+}

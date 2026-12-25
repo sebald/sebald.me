@@ -1,0 +1,76 @@
+{
+  "task": "wares-by-kind",
+  "run": "types-only/wares-by-kind-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a5bb307829ff150f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Tabs` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wares-by-kind.tsx uses a single Window with a Picker and a PickerSetting 'Kind' to switch the filter; it never imports or uses Tabs or TabPanel, so the kinds are not tabs of one window."
+      }
+    },
+    {
+      "id": "tabs-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `TabList` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wares-by-kind.tsx uses Picker, PickerGroup, PickerSetting and PickerItem; there is no TabList, Tab or TabPanel anywhere in the diff, so there is no aria-label on a TabList and no Tab/TabPanel values."
+      }
+    },
+    {
+      "id": "tabs-keys",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Tabs` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wares-by-kind.tsx uses no `Tabs` component and no `keys=\"arrows\"`; the kinds are switched with a `PickerSetting` (id \"kind\", `onStep={step}`) inside a `Picker`, so the claim about Tabs does not hold."
+      }
+    },
+    {
+      "id": "columns",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx:32 <Picker> with `columns` and `PickerItemValue`s"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wares-by-kind.tsx the price is rendered as `<PickerItemValue>{`${ware.price}g`}</PickerItemValue>` inside each PickerItem, under `<Picker columns={['Ware', 'Price']}>`. No grid, fixed widths or space padding is used to align it."
+      }
+    },
+    {
+      "id": "position",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx:32 <Picker> `position`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wares-by-kind.tsx the `<Picker label=\"Wares\" columns={['Ware', 'Price']} position>` sets the Picker's `position` prop, and the screen renders no position or count text of its own."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx:31 <Window>: no size or overflow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wares-by-kind.tsx, `<Window>`, `<Picker label=\"Wares\" columns={...} position>` and the `Legend` have no className or style props at all. `Actions` is not used. So no width, height or overflow is set in a class or a style."
+      }
+    }
+  ]
+}

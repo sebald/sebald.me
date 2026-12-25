@@ -1,0 +1,32 @@
+{
+  "name": "stable.refused.5ba464",
+  "settle": true,
+  "task": "stable",
+  "label": "ladder",
+  "run": "pages/stable-1",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/stable-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "refused",
+      "text": "An animal the party can’t pay for (the Warhorse: 150 with 120 held) takes a `refusal` saying why, and its fee shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can’t pay for now bumps and says why in its note.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show stable",
+        "files": ["src/screens/index.ts", "src/screens/stable.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/stable.tsx:71 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/stable.tsx the unaffordable mount gets `refusal` (`Not enough gold: ${short} short.`) and `PickerItemValue variant='short'`, and it isn't `disabled`. But it also renders its own `<PickerItemDetail>Not enough gold: {short} short.</PickerItemDetail>` when `short > 0`, which is a message of the screen's own, so the claim's \"not a message of the screen's own\" part fails."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "pages/hunt-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx renders only Window, Title, Content, Ledger, LedgerRow, Meter, Readout and Text from the kit, plus plain divs. There is no Picker, Button, Stepper or other kit control, and no native button, input or select."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Window, Title, Content, Ledger, LedgerRow, Meter, Readout and Text. These are display components, with no Picker, Button or Stepper and no native input, button or select element."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars (Distance and Noise) are Blip UI `Meter`s with `value={distance}` / `value={noise}`, `max={10}` and `size=\"compact\"`. Neither has a `className` or `style`, and there is no hand-made width or colour `div` for a bar. The `className`s in the file are on layout wrapper divs, not on the Meters."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars carry an aria-label: the distance Meter has aria-label=\"Distance\" and the noise Meter has aria-label=\"Noise\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the distance Meter has aria-label=\"Distance\" (with a \"Distance\" LedgerRow label) and the noise Meter has aria-label=\"Noise\" (with a \"Noise\" LedgerRow label), so both bars are labelled."
+      }
+    }
+  ]
+}

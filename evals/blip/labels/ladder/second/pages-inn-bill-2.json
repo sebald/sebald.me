@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "pages/inn-bill-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:42 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx imports `Ledger` and `LedgerRow` from '@sebald/blip-ui'. It wraps `BILL.map` in `<Ledger>`, rendering one `<LedgerRow label={entry.label}>{entry.gold}</LedgerRow>` per entry, so the amount is the row's value. No custom table, list or grid is used for the entries."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:40 <Ledger>, src/screens/inn-bill.tsx:42 <LedgerRow>, src/screens/inn-bill.tsx:46 <LedgerRow>, src/screens/inn-bill.tsx:50 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the total is `<LedgerRow label=\"Total\">{TOTAL}</LedgerRow>` and the party's gold is `<Readout value={gold} silent ...>Gold</Readout>`. Neither is text in a `Title` or a line of the screen's own."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:57 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx, the pay PickerItem sets `refusal={short ? `Not enough gold: ${short} short.` : undefined}` and `disabled={billPaid}`, so it is not disabled while unpaid. Its PickerItemValue uses `variant={short ? 'short' : 'default'}`. `pay` only calls `notify` when `payBill().ok`, so the shortfall goes through the picker's refusal and not a notification."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/inn-bill.tsx:28; a NotificationProvider (src/screens/inn-bill.tsx:88 <NotificationProvider>); one Notification (src/screens/inn-bill.tsx:90 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx, `InnBill` wraps `Bill` in one `NotificationProvider` with a single `<Notification />`. `pay` calls `notify('Bill paid. ...')` from `useNotify()` when `payBill().ok`. The file imports and uses no `Dialog` or `Confirm`, and the paid message is not set as screen text."
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "ferry-bell",
+  "run": "types-only/ferry-bell-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "controls-placed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx:116 <Controls> straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx the component returns a fragment with `<Screen variant=\"centered\">…</Screen>` followed by `<Controls>`, so Controls is a sibling placed after Screen and not inside Screen's column or a Window. No Notification is used, and the diff does not show Stage, which the shell presumably supplies as the fragment's parent."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch ring control is a plain `<Button onClick={ring}>Ring the bell</Button>` inside `<Screen>`, shown only when `touch` is true. Nothing is imported or rendered as `ActionBar` or `ActionBarButton`, and there is no `keys=\"B\"`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch ring control is a plain `<Button onClick={ring}>Ring the bell</Button>`, not an `ActionBarButton` in an `ActionBar` with `keys=\"B\"`; neither `ActionBar` nor `ActionBarButton` is imported or used."
+      }
+    },
+    {
+      "id": "kit-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useKeys at src/screens/ferry-bell.tsx:92, no listener of its own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx, `useKeys({ b: onB, B: onB, Escape: leave })` from '@sebald/blip-ui' binds B and Escape, and the diff adds no `addEventListener('keydown')` or other keydown listener of its own. The `onB` handler only filters `e.repeat` and modifier keys."
+      }
+    },
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-bell.tsx:63"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx: SwingingBell uses `useClock(true, FRAME_MS)` to compute a frame index into the discrete SWING array [4,8,4,0,-4,-8,-4,0] and redraws the Bell with whole-pixel `left` offsets each 70ms frame; there is no CSS transition, eased animation or blur."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-bell.tsx:35"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx every bell dimension goes through `px = n => calc(var(--px) * n)`: the row widths (8–48), the height `px(6)`, the top bar `px(64)` and the flex gap `px(16)`. The swing offset is `left: px(Math.round(...))`, which is a whole number of stage pixels, and no `px`, `rem` or `em` units appear."
+      }
+    },
+    {
+      "id": "rings-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the ring count is rendered as `<Heading>{String(rings)}</Heading>` between `<Text>Rung</Text>` and `<Text>time(s)</Text>`; `Readout` is never imported or used, so the count is not a Blip UI Readout."
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "training-plan",
+  "run": "no-rules/training-plan-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:54 <Stepper>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx, Focus and Days are `Stepper`s with `values`, but the member is chosen from a `Picker` with one `PickerItem` per party member (lines ~96-120), which is a list rather than a Stepper."
+      }
+    },
+    {
+      "id": "days-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:61 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Days control is a `<Stepper range values={DAYS} ...>` where DAYS is built from 1 to `TRAINING.daysMax`; it is not a number field or a pair of more/less buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the Steppers, Readouts and `<Button type=\"submit\">Book</Button>` are inside one `<Form onSubmit={book}>`, but `book` takes no arguments and reads `focus` and `days` from `useState` (the Steppers are controlled with `value`/`onValueChange`), so the values are not read from `onSubmit`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the Steppers and the `<Button type=\"submit\">Book</Button>` are inside `<Form onSubmit={book}>`. But `book` takes no arguments and reads `focus` and `days` from `useState`, set through `onValueChange`. The values are not read from `onSubmit`, and the Steppers have no names."
+      }
+    },
+    {
+      "id": "twice",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx, a member in training is marked by `disabled={!!booked}` and `note={booked ? 'In training already.' : undefined}` on the `PickerItem` in the member Picker. That is not a form field's `error` or a `FieldError`; the only field `error` in the diff is 'Not enough gold.' on the Days Stepper."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In training-plan.tsx the 'In training already.' text is a PickerItem `note` on a disabled item in the member list, not a field `error` or `FieldError` in a Form. The only `error` in the Form is 'Not enough gold.' on the Days Stepper, and Booking never opens for a member in training."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the form's one main button is `<Button type=\"submit\">Book</Button>`, a word that says what it does, not OK, Submit or Confirm. The only other button is `<Button variant=\"secondary\" onClick={close}>Back</Button>`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the booking form has one default (main) `<Button type=\"submit\">Book</Button>`, and the only other button is `variant=\"secondary\"` labelled `Back`. \"Book\" names the action and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/training-plan.tsx:35; a NotificationProvider (src/screens/training-plan.tsx:102 <NotificationProvider>); one Notification (src/screens/training-plan.tsx:151 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `Booking` calls `useNotify()` and, after `startTraining(...).ok`, calls `notify('Booked: ...')`. `TrainingPlan` wraps everything in one `NotificationProvider` with a single `<Notification />`, and the diff has no `Dialog` or `Confirm` and no screen-held booked text."
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "journey-log",
+  "run": "hand-starters/journey-log-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:34 <Picker> in src/screens/journey-log.tsx:31 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, `JOURNEY.map` renders a `PickerItem` for each leg inside a `<Picker>`, which sits in a `<Window>` with `<Title>Legs</Title>`. There are no hand-made rows and no `Button` column."
+      }
+    },
+    {
+      "id": "columns",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:34 <Picker> with `columns` and `PickerItemValue`s"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, each leg's days and miles are rendered as `<PickerItemValue>{leg.days}</PickerItemValue>` and `<PickerItemValue>{leg.miles}</PickerItemValue>` inside a `PickerItem`, under `<Picker columns={['Leg', 'Days', 'Miles']}>`. The screen adds no grid, fixed widths or space padding to line them up."
+      }
+    },
+    {
+      "id": "position",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:34 <Picker> `position`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx line `<Picker position columns={['Leg', 'Days', 'Miles']}>` passes the Picker's `position` prop to show the cursor's place in the list, and the file has no own counter or index state for the place (the only `i` is the map index used for key and id)."
+      }
+    },
+    {
+      "id": "totals-parts",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:28 <Readout>, src/screens/journey-log.tsx:29 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx the totals are `<Readout value={DAYS}>Days</Readout>` and `<Readout value={MILES}>Miles</Readout>`, both imported from '@sebald/blip-ui'. The only `Title` in the screen is the 'Legs' window title, and the totals appear in no Title or custom text line."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:31 <Window>: no size or overflow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, `<Window>`, `<Actions>` and `<Picker position columns=...>` have no className or style props, so no width, height or overflow is set. The only className in the file is on a plain `<div>` holding the Readouts (`flex justify-center gap-regular`)."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:25 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx returns `<Screen>` as the component's root element, with no className, style, position or padding props on it. It is imported from '@sebald/blip-ui' rather than built as a hand-made div, and it is registered in src/screens/index.ts like the other screens."
+      }
+    }
+  ]
+}

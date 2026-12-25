@@ -1,0 +1,32 @@
+{
+  "name": "sort-pack.keys-of-the-kit.1b5140",
+  "settle": true,
+  "task": "sort-pack",
+  "label": "ladder",
+  "run": "hand-starters/sort-pack-3",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/sort-pack-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "keys-of-the-kit",
+      "text": "The sort is changed with the kit’s own keys (Left and Right on the setting); the run adds no `keydown` listener for it.",
+      "note": "C-HOOKS-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show sort-pack",
+        "files": ["src/screens/pack.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/pack.tsx the Stepper is added, but the window `keydown` handler is also extended with an `ArrowLeft`/`ArrowRight` branch that calls `sortBy(...)`. The sort is therefore also changed by the run's own keydown code, not only by the kit's keys."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "no keydown listener or onKeyDown of the run’s own, no C-HOOKS-5 finding"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "task": "bank",
+  "run": "rules-only/bank-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c1a984a81252c187",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx:76 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx uses `Stepper` from '@sebald/blip-ui' for both choices: `name=\"deal\"` with `values={DEALS}` (Deposit/Withdraw) and `name=\"amount\"` with `values={BANK.amounts.map(String)}`. No select, button row or list is used for either choice; the only Button is the submit."
+      }
+    },
+    {
+      "id": "amount-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx:87 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx renders the amount as `<Stepper name=\"amount\" range values={BANK.amounts.map(String)} ...>`, so it is a range Stepper over BANK.amounts, not a number field or two buttons. The diff passes the values in BANK.amounts' own order and does not show that order, so I'm assuming it is already ascending."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx, both Steppers (name=\"deal\", name=\"amount\") and the Actions with `<Button type=\"submit\">{deal}</Button>` sit inside one `<Form onSubmit={send}>`. `send(data: FormData)` reads the values with `data.get('amount')` and `data.get('deal')`, and the button has no onClick."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx wraps both Steppers (deal, amount) and the main button in `<Form onSubmit={send}>`; the button is `<Button type=\"submit\">{deal}</Button>` with no onClick, and `send` reads values via `data.get('amount')` and `data.get('deal')` from FormData."
+      }
+    },
+    {
+      "id": "refused-in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx, a refused deposit or withdraw sets `error` to a worded message (\"Only 5 gold in your pack…\" or \"Only 80 gold in the bank…\") on the amount Stepper's `error` prop, and changing the deal or amount clears it. `notify` is called only on success, and no Dialog is used."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx, a refused deposit or withdrawal calls `setError(refusal(...))`, giving words like \"Only 5 gold in your pack. Pick 5 or less.\", which goes to the amount Stepper's `error` prop. The error is cleared when the amount or the action changes and on success, and it is not sent through `notify` or a Dialog (`notify` is used only for success)."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has exactly one `<Button type=\"submit\">{deal}</Button>` inside `<Actions>`. Its label is the chosen deal, either 'Deposit' or 'Withdraw' from `DEALS`, so it names the action and is never OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has exactly one `Button` (`<Button type=\"submit\">{deal}</Button>` in `Actions`), and its label is `Deposit` or `Withdraw` depending on the chosen action, so it says what it does and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/bank.tsx:37; a NotificationProvider (src/screens/bank.tsx:117 <NotificationProvider>); one Notification (src/screens/bank.tsx:111 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx, a successful deposit or withdrawal calls `notify(...)` from `useNotify` with 'Deposited/Withdrew N gold…'. `Bank` wraps `Counter` in one `NotificationProvider`, and `Counter` renders a single `<Notification />`. No `Dialog` or `Confirm` is used. The only screen-set text is the refusal `error`, which is not the report of what was done."
+      }
+    },
+    {
+      "id": "balances-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx:65 <Readout>, src/screens/bank.tsx:68 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx the party's gold is rendered as `<Readout value={gold} silent>Gold</Readout>` and the bank balance as `<Readout value={bank} silent>In bank</Readout>`. Both come from `@sebald/blip-ui`, and neither amount is placed in the `Title` ('Counter') or in a custom line."
+      }
+    }
+  ]
+}

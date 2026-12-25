@@ -1,0 +1,36 @@
+{
+  "name": "ferry-fund.fund-bar.1ac425",
+  "settle": true,
+  "task": "ferry-fund",
+  "label": "ladder",
+  "run": "no-rules/ferry-fund-1",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/ferry-fund-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "fund-bar",
+      "text": "The fund is drawn as a bar, and it is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "note": "C-METER-1, C-METER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-fund",
+        "files": [
+          "src/game/town-state.ts",
+          "src/screens/ferry-fund.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/ferry-fund.tsx uses `<Meter value={Math.floor(fund / FUND.cell)} max={Math.ceil(FUND.goal / FUND.cell)} aria-hidden />`. The value is whole and there is no className or style. But `max` is computed from `FUND.goal` and `FUND.cell`, whose values the diff doesn't show, and there is no `size=\"compact\"`, so the diff can't show that max is 10 or less."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+        }
+      ]
+    }
+  ]
+}

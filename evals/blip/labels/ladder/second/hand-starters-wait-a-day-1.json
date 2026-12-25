@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "hand-starters/wait-a-day-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports and calls `useAnnounce` (`announce(...)`), not `useNotify`; there is no `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx the new day's weather and news are told to the player with `useAnnounce()` and `announce(...)`. Neither `Notification` nor `useNotify` is imported or used, so the notice is not a Notification."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`useAnnounce` besides notify: src/screens/wait-a-day.tsx:20"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports and calls `useAnnounce` (`announce(...)`) and never uses `notify`. The announced weather, news and 'Nothing more to wait for.' are also rendered as on-screen text, so the same words are delivered more than once."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `disabled` `PickerItem`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx, when `day + 1 >= DAYS.length` the Picker window is not rendered at all; a plain `<Text>` 'Nothing more to wait for.' replaces it. There is no disabled PickerItem with a note or refusal, so the wait row is hidden."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:33 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx returns `<Screen>` from `@sebald/blip-ui` as the outermost element, with no props, className or padding. Its content is `ScreenTitle` and `Window`, not a hand-made box. The only className in the file, `self-center`, is on a `Text`, not on the `Screen`."
+      }
+    }
+  ]
+}

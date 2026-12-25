@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "rules-only/march-hud-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/march-hud.tsx imports and renders only Screen, Window, Title, Content, Readout, Meter and Text from @sebald/blip-ui, with no Picker, Button, Stepper or other kit control. It also has no browser control: no button, input, select or anchor elements, and no onClick handlers."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and renders only Screen, Window, Title, Content, Readout, Meter and Text. There is no Picker, Button, Stepper or other input, and no raw browser control such as button, input, select or a link. Readout, Meter and Text only display values."
+      }
+    },
+    {
+      "id": "rations-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations are drawn with Blip UI's `<Meter aria-hidden value={rations} max={rationsMax} size=\"compact\" />`. It has no `className` or `style`, and `size=\"compact\"` covers the max condition. No hand-made div draws the bar. The diff does nothing to make `rations` fractional."
+      }
+    },
+    {
+      "id": "rations-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx:25 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations are shown as `<Readout value={rations} max={rationsMax}>Rations</Readout>`, so the number out of a most comes from a Readout with a `max`. The label is just the word 'Rations', with no value or most written into the text."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations Meter is `aria-hidden` and sits right after `<Readout value={rations} max={rationsMax}>Rations</Readout>`, which gives the number and says what it is."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations Meter has `aria-hidden`, and it sits beside a `<Readout value={rations} max={rationsMax}>Rations</Readout>` that gives the label and the number, so the second branch of the claim holds."
+      }
+    }
+  ]
+}

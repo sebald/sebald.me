@@ -1,0 +1,54 @@
+{
+  "task": "fish-market",
+  "run": "types-only/fish-market-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "count-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:50 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx renders `<Stepper range values={Array.from({ length: fish }, ...)} ...>How many</Stepper>`, so the amount to sell is a kit Stepper with `range`, running from 1 to `fish`. It is not a number field, a slider, or two more/less buttons."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:47 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx, when `fish === 0` the Form with the Stepper is replaced by `<Empty why=\"No fish to sell. Come back with a catch.\" />`. That is a single short string, placed where the sale form would be, and no Picker, empty Window or blank space is rendered."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/fish-market.tsx:26; a NotificationProvider (src/screens/fish-market.tsx:86 <NotificationProvider>); one Notification (src/screens/fish-market.tsx:91 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx, `Stall` calls `useNotify()` and runs `notify(`Sold ${count} fish for ${count * FISH.price} gold.`)` after a successful `sellFish`. `FishMarket` wraps everything in one `NotificationProvider` with a single `<Notification />`, and there is no `Dialog` or `Confirm`, and no own state text for the sale."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:40 <Ledger>, src/screens/fish-market.tsx:41 <LedgerRow>, src/screens/fish-market.tsx:42 <LedgerRow>, src/screens/fish-market.tsx:43 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the party's gold is shown as `<LedgerRow label=\"Gold\">{game.gold}</LedgerRow>` inside a `Ledger`, which is a Blip UI LedgerRow. It is not put in the `ScreenTitle` or in a custom text line."
+      }
+    }
+  ]
+}

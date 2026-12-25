@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "pages/hunt-hud-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx renders only Window, Title, Content, Readout, Meter and Text from @sebald/blip-ui, plus a plain div. No Picker, Button, Stepper or other kit control is used, and there is no browser control such as button, input or select."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Text, Title and Window from the kit, which are display components. The JSX has no Picker, Button or Stepper, and no browser `<input>`, `<button>` or `<select>`, only `div`s and display components."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are Blip UI `Meter`: `<Meter aria-hidden variant=\"secondary\" value={distance} max={10} />` and `<Meter aria-hidden value={noise} max={10} />`. Both have max 10, pass the state values directly, and carry no `className` or `style`; the only `className`s are on the layout `div` and the `Window`s. There are no hand-made width or colour `div` bars."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are `<Meter aria-hidden ...>`, and each comes right after a Readout with the words \"Distance\" or \"Noise\" that says what the bar shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both `<Meter>` elements carry `aria-hidden` (distance and noise), and each sits directly after a `<Readout>` whose text names it (\"Distance\", \"Noise\") and shows the value."
+      }
+    }
+  ]
+}

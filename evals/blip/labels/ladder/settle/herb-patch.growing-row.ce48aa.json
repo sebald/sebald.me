@@ -1,0 +1,32 @@
+{
+  "name": "herb-patch.growing-row.ce48aa",
+  "settle": true,
+  "task": "herb-patch",
+  "label": "ladder",
+  "run": "rules-only/herb-patch-1",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/herb-patch-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "growing-row",
+      "text": "A plot that is growing stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show herb-patch",
+        "files": ["src/screens/herb-patch.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/herb-patch.tsx the growing plot stays in the list and gets a `note` ('Still growing.') and a `refusal`. But no `PickerItem` is given a `disabled` prop anywhere in the diff, so the claim that it is a `disabled` item is not shown."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/herb-patch.tsx every plot is rendered through `patch.map` with no filtering, and `about('growing')` gives that row `refusal: 'Still growing. You can’t plant or pick it yet.'` (plus a note). That matches the 'with a refusal' branch of the claim, even though the row has no `disabled` prop."
+        }
+      ]
+    }
+  ]
+}

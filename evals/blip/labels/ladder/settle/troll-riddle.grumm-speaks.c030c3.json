@@ -1,0 +1,32 @@
+{
+  "name": "troll-riddle.grumm-speaks.c030c3",
+  "settle": true,
+  "task": "troll-riddle",
+  "label": "ladder",
+  "run": "types-only/troll-riddle-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/troll-riddle-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "grumm-speaks",
+      "text": "Grumm’s riddle is said in a `Line` (with `variant=\"secondary\"` as the other side) or in a `SpeechBubble`, and Grumm is named in words; not as plain text on the stage.",
+      "note": "P-DUEL-2, C-LINE-1, A-LINE-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show troll-riddle",
+        "files": ["src/screens/index.ts", "src/screens/troll-riddle.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/troll-riddle.tsx the riddle (`says`, from `riddle.says`) is rendered in `<SpeechBubble align=\"start\">{says}</SpeechBubble>`, not as plain text. Grumm is named in words by `<Heading>{TROLL.who}</Heading>` above it, assuming `TROLL.who` holds his name, since town.ts is not in the diff."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/troll-riddle.tsx renders the riddle in `<SpeechBubble align=\"start\">{says}</SpeechBubble>`, which satisfies the speech part. Grumm is only named through `<Heading>{TROLL.who}</Heading>`. The diff never shows what `TROLL.who` holds, and the ticket does not list it, so it does not show that Grumm is named in words."
+        }
+      ]
+    }
+  ]
+}

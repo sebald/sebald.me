@@ -1,0 +1,65 @@
+{
+  "task": "pack-weight",
+  "run": "hand-starters/pack-weight-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "08e397a7d5bc7742",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "load-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` with a `max` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack-weight.tsx the load is rendered as a LedgerRow with the text `{load} of {CARRY_MAX}`, and no `Readout` (with or without `max`) is imported or used, so the value and the most are written into the screen's own text."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Picker` of `PickerItem`s of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pack-weight.tsx lists the pack items with `Ledger` and `LedgerRow` inside a `Window` with a `Title`. It imports and uses no `Picker` or `PickerItem`, so the claim that the items are a Picker of PickerItems does not hold."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack-weight.tsx the count is run into the name as LedgerRow label={`${nameOf(item)} ×${count}`}. Only the weight ('{WEIGHTS[item] ?? 1} each') is the row's own value part, and no PickerItemValue, PickerItemDetail or note is used."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack-weight.tsx the count is run into the name through the label `${nameOf(item)} ×${count}`, which is what the claim rules out. The row uses `Ledger`/`LedgerRow`, with no `PickerItemValue`, `PickerItemDetail` or item `note`."
+      }
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, the line `{over > 0 && <Text>Too heavy: {over} over the limit.</Text>}` states the overload in plain text that a screen reader reads, and the diff applies no colour or mark that the message depends on."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, when `over > 0` the screen renders `<Text>Too heavy: {over} over the limit.</Text>`, which is plain text stating the overage and its amount. It uses no colour or mark, so a screen reader reads it and it does not depend on colour."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack-weight.tsx:26 <Window>: no size or overflow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx the only `Window` is `<Window>` with no props, and there is no `Picker` or `Actions`. No `className` or `style` appears anywhere in the file, so no width, height or overflow is set."
+      }
+    }
+  ]
+}

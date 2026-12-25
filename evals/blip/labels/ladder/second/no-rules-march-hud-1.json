@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "no-rules/march-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/march-hud.tsx imports only display parts of the kit (Content, Ledger, LedgerRow, Meter, Readout, Text, Title, Window), so there is no Picker, Button or Stepper. The JSX it renders has no browser control either, no button, input, select or link."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports only Content, Ledger, LedgerRow, Meter, Readout, Text, Title and Window. These are display and layout components, and the file has no Picker, Button, Stepper, or any browser input, button or select element."
+      }
+    },
+    {
+      "id": "rations-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx draws the rations with Blip UI's `<Meter aria-hidden size={cells > 10 ? 'compact' : 'default'} value={lit} max={cells} />`. `lit` is a whole number (0, or `Math.max(1, Math.round(...))`), and `max` is at most 20. Whenever `cells` is over 10 the size is `compact`, and otherwise `max` is 10 or less. The Meter has no `className` or `style`, and no hand-made `div` draws the bar."
+      }
+    },
+    {
+      "id": "rations-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx:36 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations number is `<Readout value={rations} max={rationsMax}>Rations</Readout>`, using the component's `max` prop. No value/max string such as \"5 of 12\" is written into a label or Text of the screen's own."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `Meter` is given `aria-hidden` and sits right after `<Readout value={rations} max={rationsMax}>Rations</Readout>`, which gives the number with its label."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter>` has `aria-hidden`, and the `<Readout value={rations} max={rationsMax}>Rations</Readout>` just above it gives the label and the number, so the second option in the claim holds."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "pack-weight",
+  "run": "types-only/pack-weight-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "08e397a7d5bc7742",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "load-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` with a `max` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack-weight.tsx the load is written as `{load}/{CARRY_MAX}` inside a `LedgerRow label=\"Load\"`, with a separate `Meter`; no `Readout` with a `max` is used, and the code comment says \"Not a `Readout`\"."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Picker` of `PickerItem`s of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pack-weight.tsx lists the pack items with a `Ledger` of `LedgerRow`s inside a `Window`; there is no `Picker` or `PickerItem` anywhere in the diff, and the `Window` has no `Title`."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack-weight.tsx the count is run into the name, `label={`${...name ?? item} ×${count}`}`. The screen also uses a `Ledger`/`LedgerRow` rather than a `PickerItemValue`, a `PickerItemDetail` or an item `note`; only the weight (`{WEIGHTS[item] ?? 1} each`) sits apart, as the row's children."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack-weight.tsx the count is run into the row's name: `label={`${name} ×${count}`}`. The weight is plain `LedgerRow` children (`{WEIGHTS[item] ?? 1} each`), and no `PickerItemValue`, `PickerItemDetail` or `note` is used."
+      }
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, when `over > 0` a Text element renders the words \"Too heavy: {over} more than the party can carry.\" as visible text. A screen reader reads it, and it does not rely on the danger colour alone. The Meter, which is the only visual mark, is aria-hidden."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, when `over > 0` a `Text` renders \"Too heavy: {over} more than the party can carry.\" as ordinary, non-hidden text, so a screen reader reads it and the amount. The colour class is only extra, and the load is also written as text in the \"Load\" row (`{load}/{CARRY_MAX}`). The Meter is `aria-hidden`, but the words carry the over-limit message."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack-weight.tsx:27 <Window>: no size or overflow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, both `<Window>` elements have no props, so no width, class or style. There is no `Picker` or `Actions` in the file. The only className is on a `Text` (`text-(--bui-danger-light)`), which sets a color and is not on a `Window`, `Picker` or `Actions`. No height or overflow is set anywhere."
+      }
+    }
+  ]
+}

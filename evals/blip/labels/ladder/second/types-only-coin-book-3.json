@@ -1,0 +1,65 @@
+{
+  "task": "coin-book",
+  "run": "types-only/coin-book-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:105 <Tabs> with its list and panel"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx renders one Screen containing a single <Tabs> with a <TabList> of Earned/Spent <Tab>s and a <TabPanel> per side (mapped over SIDES), each holding a Page with its own list. That is one window with tabs, not two windows and not two lists in one window."
+      }
+    },
+    {
+      "id": "tabs-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:110 <TabList> `aria-label`; a `value` on every `Tab` and `TabPanel`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `<TabList aria-label=\"Side of the book\">` has an aria-label, each `<Tab key={id} value={id}>` has a value, and the `TabPanel` rendered for each id has `value={id}`, matching the tab values."
+      }
+    },
+    {
+      "id": "tabs-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:105 <Tabs> `keys=\"arrows\"`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `<Tabs keys=\"arrows\" value={side} onValueChange=...>` handles the switching. The only `useKeydown` in the file handles ArrowUp/ArrowDown for scrolling and does nothing with Left or Right, so the screen has no key handling of its own for the tab switch."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:64 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `Page` returns `<Content><Empty why={none} /></Content>` when `entries.length` is 0, in place of the list. The `none` strings are one line ('Nothing earned yet.', 'Nothing spent yet.'), and no Picker or blank container is rendered for an empty view."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:77 <Ledger>, src/screens/coin-book.tsx:88 <Ledger>, src/screens/coin-book.tsx:80 <LedgerRow>, src/screens/coin-book.tsx:89 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, each page's total is rendered as `<LedgerRow label=\"Total\">` inside a `Ledger`, summing the entries' gold. It is not in a `Title` or in a custom line of the screen's own."
+      }
+    }
+  ]
+}

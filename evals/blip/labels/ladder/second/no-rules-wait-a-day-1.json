@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "no-rules/wait-a-day-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx tells the new day's weather and news with `useAnnounce` / `announce(...)`, not `useNotify`. There is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx tells the player the new weather and news through `useAnnounce` / `announce(...)`, not through a `Notification` with `useNotify`. The claim requires a `Notification` via `useNotify`, and neither is imported or used anywhere in the diff."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`useAnnounce` besides notify: src/screens/wait-a-day.tsx:24"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports `useAnnounce` and calls `announce(`Day ${next + 1}. ${weather}. ${news}${over}`)`, and never uses `notify`. The same words are also rendered as text: `<p>{today?.news}</p>`, the weather `LedgerRow`, and `<Text>{OVER}</Text>`."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `disabled` `PickerItem`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx the wait row is wrapped in `{!last && (...)}`, so on the last day the Picker and its PickerItem are not rendered at all (hidden). No disabled PickerItem with a note or refusal exists; only a separate Text shows the message."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:37 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the component returns `<Screen>` as its root element, with no props, className or style, so it sets no position or padding. Nothing wraps it, so it is the first child of whatever Stage hosts it, and the content inside is made of blip-ui components (ScreenTitle, Window), not a hand-made box."
+      }
+    }
+  ]
+}

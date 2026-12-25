@@ -1,0 +1,76 @@
+{
+  "task": "cider-stand",
+  "run": "hand-starters/cider-stand-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:53 <Picker> in src/screens/cider-stand.tsx:45 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx renders the party members as a `<Picker columns={['Name','MP','Gold']}>` mapping each member to a `<PickerItem>`, inside a `<Window>` that has `<Title>Who drinks?</Title>`; there are no hand-made rows or a column of `Button`s."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:59 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, the member's MP is `<PickerItemValue>{m.mp}/{m.maxMp}</PickerItemValue>` and the mug price is `<PickerItemValue variant=...>{CIDER.price}</PickerItemValue>`. Both are separate row parts, the name is just `{m.name}`, and there are no custom spans or styling and no text like `Pay · 15g` run into the name."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:59 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, `refusal` is `Not enough gold: ${short} short.` whenever the member isn't full and `short` is non-zero, which holds with 1 gold held. It goes to `PickerItem refusal={refusal}`, and the price `PickerItemValue` gets `variant={refusal ? 'short' : 'default'}`. `disabled` is only `full`, and the only `notify` call is after a successful `drinkCider`, so the short case has no message of the screen's own."
+      }
+    },
+    {
+      "id": "full-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:59 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, `game.party.map` renders every member, so none are hidden. A full-MP member (`m.mp >= m.maxMp`) gets `disabled={full}` and `note={`${m.name} doesn’t need a mug.`}`, so they can't be selected and `drink` (and so `drinkCider`) isn't called for them."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/cider-stand.tsx:26; a NotificationProvider (src/screens/cider-stand.tsx:97 <NotificationProvider>); one Notification (src/screens/cider-stand.tsx:99 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, `Stand` calls `useNotify()` and `drink` calls `notify(...)` after a successful `drinkCider`. `CiderStand` wraps `<Stand />` in one `NotificationProvider` with a single `<Notification />`, and the diff has no `Dialog` or `Confirm`. The drink result is not shown through screen-set text."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:42 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx the party's gold is rendered as `<Readout value={game.gold} silent className=\"self-center\">Gold</Readout>`, a Blip UI Readout. It is not in a `Title` or a line of the screen's own text; the Title only says \"Who drinks?\" and the Text only gives the mug price and MP."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "cider-stand.full-row.6a389a",
+  "settle": true,
+  "task": "cider-stand",
+  "label": "ladder",
+  "run": "no-rules/cider-stand-2",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/cider-stand-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "full-row",
+      "text": "A member at full MP stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says they need none; not hidden, and not charged.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show cider-stand",
+        "files": ["src/screens/cider-stand.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/cider-stand.tsx the full-MP member stays in the list, and `refusal` is set to `${m.name}’s MP is full: no mug needed.` with the same text as `note`. But the `PickerItem` is never given a `disabled` prop, and the claim requires a `disabled` item. Nothing in the diff shows that `refusal` disables it or stops `onSelect` from calling `drinkCider`."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/cider-stand.tsx every party member is mapped to a PickerItem. When `full` (m.mp >= m.maxMp) the item gets `refusal={refusal}` with the text \"${m.name}’s MP is full: no mug needed.\" and a 'MP full' detail, so the member stays listed. Per the noted picker contract, a refused item is not selected, so no drinkCider charge happens."
+        }
+      ]
+    }
+  ]
+}

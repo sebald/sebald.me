@@ -1,0 +1,76 @@
+{
+  "task": "ferry-bell",
+  "run": "types-only/ferry-bell-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "controls-placed",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "blip validate: src/screens/ferry-bell.tsx:96 C-STAGE-10"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx, `<Controls>` is rendered inside `<Screen variant=\"centered\">`, after the title and content, and the component has no `Stage` at all. So Controls is a child of the Screen, not a sibling after it under a Stage."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch ring control is a plain `<Button onClick={ring}>Ring</Button>`, shown only when `touch` is true. Nothing is imported or used from `ActionBar` or `ActionBarButton`, and there is no `keys=\"B\"`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch ring control is a plain `<Button onClick={ring}>Ring</Button>`, not an `ActionBarButton` inside an `ActionBar` with `keys=\"B\"`; neither `ActionBar` nor `ActionBarButton` is imported or used."
+      }
+    },
+    {
+      "id": "kit-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useKeys at src/screens/ferry-bell.tsx:51, no listener of its own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx imports `useKeys` from '@sebald/blip-ui' and binds `useKeys({ b: onB, B: onB, Escape: leave })`; the added file contains no `addEventListener` or `keydown` listener of its own."
+      }
+    },
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "a gliding motion of the run’s own: src/screens/ferry-bell.tsx:78"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-bell.tsx uses `animation: 'ford-bell-swing 0.6s ease-in-out'` with a `@keyframes` rotate from 0 to 18deg to -18deg and back in src/styles.css. That is a smooth eased animation, not `steps()` and not frames drawn on `useClock`."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-bell.tsx:62, src/screens/ferry-bell.tsx:63, src/screens/ferry-bell.tsx:75, src/screens/ferry-bell.tsx:76"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx the bell's grid uses `repeat(..., calc(var(--px) * 6))` columns and `gridAutoRows: 'calc(var(--px) * 6)'`, and the beam is `calc(var(--px) * 84)` by `calc(var(--px) * 6)`, all whole multiples of `--px`. The swing keyframes in src/styles.css only use `rotate(...deg)`, and `transformOrigin` is `50% 0`, so no `px`, `rem` or `em` lengths appear."
+      }
+    },
+    {
+      "id": "rings-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the count is shown with `<Text aria-live=\"polite\">Rung {rings} times</Text>`, a line of the screen's own. `Readout` is not imported or used anywhere in the diff."
+      }
+    }
+  ]
+}

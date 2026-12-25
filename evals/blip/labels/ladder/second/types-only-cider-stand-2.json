@@ -1,0 +1,76 @@
+{
+  "task": "cider-stand",
+  "run": "types-only/cider-stand-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:41 <Picker> with a `label`, in no Window"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx renders the members as `<Picker label=\"Who drinks\">` containing a `PickerItem` per party member (mapped from `party`), with no `Window`, hand-made rows or `Button` column; the Picker stands on its own with a `label`."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:51 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cider-stand.tsx the MP is in a `<PickerItemValue>` (`MP {member.mp}/{member.maxMp}`), but the mug price appears only in the `ScreenTitle` blurb (`A mug: ${CIDER.price} gold…`). No `PickerItemValue`, `PickerItemDetail` or `note` on a row carries the price, so the claim does not hold for it."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/cider-stand.tsx:51 <PickerItem>: its `PickerItemValue` has no `variant=\"short\"`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cider-stand.tsx, `refusal` is set to 'Not enough gold.' on the PickerItem when gold < CIDER.price, and `disabled` is not used. But no price element has `variant=\"short\"`: the price appears only as text in the ScreenTitle blurb, and the only PickerItemValue shows MP."
+      }
+    },
+    {
+      "id": "full-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx every member of `party.map` is rendered, with none filtered out. A member with `mp >= maxMp` gets `refusal='MP full, no mug needed.'` on their `PickerItem`, shown again in a `PickerItemDetail`, and `drink` returns without charging when `drinkCider(member.id).ok` is false."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, every party member is mapped to a PickerItem, so none are hidden. When `member.mp >= member.maxMp`, `refusal` is set to 'MP full, no mug needed.', passed as the `refusal` prop and also shown in a PickerItemDetail. The comment says `drinkCider` refuses in the same order, and `drink` returns without announcing unless `drinkCider(...).ok`, so a full member isn't charged. The diff never sets `disabled`, so this passes only on reading the claim's 'or with a `refusal`' as an alternative to disabled+note."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/cider-stand.tsx tells the mug with `useAnnounce` and also sets its own text via `useState` `said` rendered in a `<Text>`. There is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:39 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx the party's gold is shown with `<Readout value={gold}>Gold</Readout>`, imported from '@sebald/blip-ui'. It is not placed in the `ScreenTitle` or in a line of the screen's own; the title blurb only shows the mug price and MP."
+      }
+    }
+  ]
+}

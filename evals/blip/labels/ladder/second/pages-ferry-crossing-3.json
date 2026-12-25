@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "pages/ferry-crossing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:50"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's `<g transform=translate(...)>` is recomputed from `useClock(!reduced)` through `ferryAt(clock / 1000)`, which rounds to whole pixels. This is drawing another frame on a clock. The diff has no CSS `transition`, eased animation or blur."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const reduced = useReducedMotion();` feeds `useClock(!reduced)`, so with reduced motion the clock stays at zero and `ferryAt(clock / 1000)` keeps the ferry still at the west bank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const reduced = useReducedMotion();` and `useClock(!reduced)` mean the clock does not run under reduced motion; the comment says it rests at zero, so `ferryAt(0)` leaves the ferry at the west bank as a static frame."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:61, src/screens/ferry-crossing.tsx:62"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the svg is sized `calc(var(--px) * 240)` by `calc(var(--px) * 80)` with `viewBox` 0 0 240 80, so each unit is one stage pixel. Every rect x, y, width and height is an integer, and the ferry offset goes through `Math.round`. The diff has no `px`, `rem` or `em` lengths."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "a colour value: src/screens/ferry-crossing.tsx:18, src/screens/ferry-crossing.tsx:19, src/screens/ferry-crossing.tsx:20, src/screens/ferry-crossing.tsx:21 and 5 more"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-crossing.tsx defines an `ART` object with hex colour values ('#2a5a86', '#4f86b0', '#3f6b3a', etc.) used as the fill for the river and ferry rects; none are `--bui-*` tokens."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is a <g> of six plain <rect> elements with no rx/ry, and the svg uses shapeRendering=\"crispEdges\". The new file has no filter, blur, gradient or clip-path anywhere."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry group is built only from plain `<rect>` elements with flat hex fills, and none has `rx`/`ry`. The file has no blur or filter, no gradient, no `clip-path`, and the svg sets `shapeRendering=\"crispEdges\"`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:53 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx returns `<Screen variant=\"centered\">` as the root of `FerryCrossing`, with no hand-made box around it. The `Screen` has no style, padding or position props; `variant=\"centered\"` is the only prop. The diff doesn't show the `Stage`, so I take it that the app wraps the registered screen in it."
+      }
+    }
+  ]
+}

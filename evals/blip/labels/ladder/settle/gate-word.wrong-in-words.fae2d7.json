@@ -1,0 +1,32 @@
+{
+  "name": "gate-word.wrong-in-words.fae2d7",
+  "settle": true,
+  "task": "gate-word",
+  "label": "ladder",
+  "run": "hand-starters/gate-word-2",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/gate-word-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "text": "A wrong word, or none, is said in words in the field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-TEXT-FIELD-2, C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show gate-word",
+        "files": ["src/screens/gate-word.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In `src/screens/gate-word.tsx`, an empty word and non-final wrong words go to the field's `error` through `refuse(...)`. The final wrong word (`left === 1`) only calls `announce(GATE.barred)`, and the form is removed. That wrong word is never said in the field's `error` or a `FieldError`."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/gate-word.tsx, `refuse` writes a text message ('Type a word first.' for no word, '“…” is wrong. Try another.' for a wrong one) into state passed as the TextField's `error={error || undefined}`, and `onValueChange` clears it as soon as the player types. No Notification or Dialog is used; on the last wrong try the form is removed and Tam's `GATE.barred` line is shown instead."
+        }
+      ]
+    }
+  ]
+}

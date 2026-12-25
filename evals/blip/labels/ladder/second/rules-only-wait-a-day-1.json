@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "rules-only/wait-a-day-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx uses `useAnnounce` and calls `announce(...)` with the new day's weather and news; there is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports and uses `useAnnounce` (`announce(...)` in `wait`), and there is no `useNotify` or `Notification` anywhere in the diff, so the notice is not a Notification."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`useAnnounce` besides notify: src/screens/wait-a-day.tsx:20"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports `useAnnounce` and calls `announce(...)` with the day, weather, news and the 'There is nothing more to wait for.' text. It never uses `notify`. The same 'nothing more to wait for' words are also rendered as a separate `<Text>`, so the claim does not hold."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `disabled` `PickerItem`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx the wait control is a `Button` with `disabled={last}` inside `Actions`, not a `PickerItem` in a list; there is no `PickerItem`, `note` or `refusal` anywhere in the diff. The reason is given in a separate `Text`, so the claim does not hold."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:33 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the component returns `<Screen>` as its root element, with no wrapper or hand-made box around it. `<Screen>` has no props, so there is no position, padding or style on it, and the contents (ScreenTitle, Window) are nested inside."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "coin-book",
+  "run": "hand-starters/coin-book-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:42 <Tabs> with its list and panel"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx uses one `<Tabs>` with a `<TabList>` of `<Tab>`s for earned and spent, and renders a `<TabPanel>` per page via PAGES.map inside that single Tabs. There are not two windows or two lists in one window."
+      }
+    },
+    {
+      "id": "tabs-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:48 <TabList> `aria-label`; a `value` on every `Tab` and `TabPanel`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `<TabList aria-label=\"Book of coins\">` has an aria-label, and each `<Tab key={page.id} value={page.id}>` has a value, with the `<TabPanel key={page.id} value={page.id}>` using the same value from the same PAGES list."
+      }
+    },
+    {
+      "id": "tabs-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:42 <Tabs> `keys=\"arrows\"`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx the `<Tabs>` has `keys=\"arrows\"` and switches views through it. The screen's own `useKeys` handles only `ArrowUp` and `ArrowDown` (scrolling), with no Left/Right handler."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:81 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, when `book[page.id].length` is 0 the TabPanel renders `<Content><Empty why={page.none} /></Content>` in place of the Ledger list. The `why` strings are one-line ('Nothing earned yet.' / 'Nothing spent yet.'), and no Picker is used."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:63 <Ledger>, src/screens/coin-book.tsx:66 <LedgerRow>, src/screens/coin-book.tsx:72 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx the total for each page is rendered as `<Readout value={book[page.id].reduce(...)}>Total {page.id}</Readout>`, a Blip UI Readout, not text in a ScreenTitle or a custom line. The entries use LedgerRow, and no total appears as plain text."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "types-only/sort-pack-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "goes-round",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack.tsx:103 <Stepper> goes round"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack.tsx adds `const SORTS = ['Name', 'Count', 'Price']` and renders `<Stepper values={SORTS} value={sort} onValueChange={sortBy}>Sort</Stepper>` with no `range`, `first` or `last` props, and not buttons or a drop-down."
+      }
+    },
+    {
+      "id": "keys-of-the-kit",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no keydown listener or onKeyDown of the run’s own, no C-HOOKS-5 finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the diff adds a `useKeydown(e => ...)` handler that catches ArrowLeft/ArrowRight from anywhere, calls preventDefault and runs `sortBy`. That is a keydown handler added for the sort, on top of the kit's `Stepper`, so the claim that no keydown listener is added fails."
+      }
+    }
+  ]
+}

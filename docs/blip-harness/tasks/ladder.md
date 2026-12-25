@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: done # todo | doing | done
 step: N
 depends: [four-arm]
 pr: 583
@@ -231,3 +231,74 @@ machine, an API error before the first edit, the subscription's limit), named in
 2. The 600 runs, five batches, after the owner's yes.
 3. Collect and judge (`collect.mjs --judge`), then the cold round, the second reading and the settling, then
    the decision.
+
+## The run
+
+Ran 2026-12-23 to 2026-12-25: all 600 done, none failed or timed out in the end. Every run used Claude Code
+2.1.353 and the model `claude-sonnet-5-6`, in all five batches.
+
+| Batch | Started (UTC)    | Ended (UTC)      | Redone | Cost   |
+| ----- | ---------------- | ---------------- | ------ | ------ |
+| 1     | 2026-12-23 17:27 | 2026-12-23 20:45 | 0      | $49.74 |
+| 2     | 2026-12-23 22:38 | 2026-12-24 01:59 | 0      | $46.15 |
+| 3     | 2026-12-24 05:51 | 2026-12-24 09:00 | 81     | $45.45 |
+| 4     | 2026-12-24 09:14 | 2026-12-24 11:53 | 0      | $43.80 |
+| 5     | 2026-12-24 23:09 | 2026-12-25 02:44 | 0      | $50.66 |
+
+- **Versions:** harness `c7aa9542` (`ladder-frozen`). The kit's tarball is four-arm-5-6's, packed from
+  `abccb92b` (`four-arm-frozen`); `label.json` has no commit for it, only its hash.
+- **Redone:** in batch 3 Claude Code's own cleanup deleted 2.1.353 while the batch used it. In 81 runs the
+  agent never started (`could not start claude`, no cost). The same file was restored from a backup, its hash
+  and signature checked, and exactly those 81 were run again. The 39 finished runs stayed as they were. Later
+  batches, the judge and the second reading used a copy outside the folder Claude Code cleans.
+- **`cc-plugin-easel`** (see `four-arm.md`) loaded in 149 of 600 runs: `pages` 29, `no-rules` 31,
+  `rules-only` 35, `types-only` 26, `hand-starters` 28. No run called it. This label's baseline was recorded
+  with it, so `run.mjs` refused most starts. The owner allowed `--accept-baseline` for batches 4 and 5; both
+  starts matched the baseline, so nothing was accepted.
+- **Judge:** 1,943 answers from `claude-opus-5-5`, none missing, $45.99.
+- **Second reading:** all 3,015 kit verdicts by `claude-sonnet-5-5`, the frozen code's default
+  (`labels.mjs`; this file didn't name it), $44.89. One question got no usable answer and was asked again.
+  The readings agreed on 2,748.
+- **Cost:** about $327 in total, by Claude Code's estimate.
+
+## Result
+
+Read 2026-12-25 by `LADDER_RULE` on the corrected verdicts
+(`evals/blip/results/2026-12-25-ladder/summary.md`). The lead is `pages` minus the other setup, in points of
+statement share.
+
+| `pages` against | Lead  | Interval                  | Tasks better / same / worse | Outcome       |
+| --------------- | ----- | ------------------------- | --------------------------- | ------------- |
+| `types-only`    | +14.3 | 7.1 to 22.0 (98.75%)      | 28 / 10 / 2                 | **Shown**     |
+| `no-rules`      | +5.0  | -0.7 to 10.7 (98.33%)     | 17 / 18 / 5                 | **Not shown** |
+| `hand-starters` | +0.9  | -1.9 to 4.0 (95%, report) | 6 / 28 / 6                  | **Not shown** |
+| `rules-only`    | +0.1  | -3.5 to 4.0 (95%, report) | 7 / 22 / 11                 | **Not shown** |
+
+Holm stopped at `no-rules`, so the last two were not read at their own level. "Not shown" means the run
+couldn't tell at this size, never that there is no difference.
+
+- **The checks:** the owner's cold answers go against the corrected verdicts on 2 of 40 (limit 4). The owner
+  settled all 267 disagreements, which changed 75 verdicts.
+- **What may be said:** with the docs pages and the rules the agent passes more of the kit's checks than with
+  the types alone. Which of the two does it, this run doesn't show.
+- **Reported, not decided:** rules and docs pages seem to overlap. In the 2x2 the rules add 9.6 points (5.5 to
+  13.8), the docs pages 4.7 (1.5 to 8.2), and each adds less when the other is there (interaction -9.1, -15.1
+  to -3.3). On the runs that use the kit, `pages` leads `no-rules` by 6.2 (2.7 to 9.8).
+
+**Warning beside `types-only`** (the limit noted on 2026-12-23). The second reading corrected more of code's
+fails there than in `pages`: 10 against 1. The difference is 0.2 to 3.0% of the kit verdicts at 95%, from a
+bootstrap over tasks. The second reader misses many of code's wrong fails, so some are probably left and the
+lead is probably somewhat too large. At 14.3 points it is well above the 5 points under which a lead isn't
+called a clear win. The other setups have no such difference.
+
+| Setup           | Corrected of 603 | Code's fails | Code's passes | Judge's fails | Judge's passes |
+| --------------- | ---------------- | ------------ | ------------- | ------------- | -------------- |
+| `pages`         | 12 (2.0%)        | 1            | 5             | 5             | 1              |
+| `no-rules`      | 16 (2.7%)        | 0            | 11            | 4             | 1              |
+| `rules-only`    | 13 (2.2%)        | 1            | 8             | 4             | 0              |
+| `types-only`    | 22 (3.6%)        | 10           | 7             | 3             | 2              |
+| `hand-starters` | 12 (2.0%)        | 0            | 5             | 4             | 3              |
+
+The owner's reasons for the grey cases, with the rubric gaps they name, are in
+`evals/blip/labels/ladder-cold-reasons.md` and `ladder-settle-reasons.md`. The rubrics stay frozen. No
+follow-up run is planned.

@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "no-rules/ferry-crossing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:68"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's `left` is recomputed from `useClock(!still)` through `across(ms)` and snapped with `round(down, ..., var(--px))`. The diff adds no CSS `transition`, keyframe or easing, and no blur."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, FerryCrossing calls `const still = useReducedMotion();` and then `const ms = useClock(!still);`. The clock only runs when reduced motion is not asked for, and the ferry's `left` comes from `across(ms)`, so a player who asked for less motion sees a frame that stays."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const still = useReducedMotion(); const ms = useClock(!still);` turns the clock off when reduced motion is requested. `across(ms)` then gets a fixed value, so the ferry holds one frame. This assumes `useClock`'s argument is an on/off flag, which its name and use here suggest but the diff does not show."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:10, src/screens/ferry-crossing.tsx:73, src/screens/ferry-crossing.tsx:74"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every ferry block (`Block`) and the ferry box use `px(n)` = `calc(var(--px) * n)` with integer n. The ferry's `left` and `top` are wrapped in `round(down, …, var(--px))`, so its travel snaps to whole stage pixels. No `px`, `rem` or `em` lengths appear on the ferry. Only the background ripples use percentage positions, and they are not part of the ferry."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "blip validate: src/screens/ferry-crossing.tsx:58 F-COLOUR-1, src/screens/ferry-crossing.tsx:85 F-COLOUR-1, src/screens/ferry-crossing.tsx:104 F-COLOUR-1"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-crossing.tsx uses hard-coded hex colours rather than `--bui-*` tokens: '#3f6b3a' and '#b59a62' (banks), '#2f5f8f' (river), '#5b8fbd' (ripples), and '#4a2f1d', '#8a5a32', '#c9c4b4', '#9a2c24', '#0b0d16' (ferry)."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new src/screens/ferry-crossing.tsx, the ferry is five Block divs styled only with position, left/top/width/height and a flat background color, and the ferry wrapper sets only position and size (using round(down, …) for pixel snapping). There is no borderRadius, blur/filter, gradient or clip-path anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is built from `Block` divs, each with a solid hex `background` (lines 15-18 of the hull, deck, hut, roof and door). The file has no `border-radius`, `blur`/`filter`, gradient or `clip-path`. The `round(down, ...)` calls only snap positions to whole pixels and have nothing to do with round corners."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:80 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `FerryCrossing` returns `<Screen>` as its root element, imported from `@sebald/blip-ui`, with no props, so it has no position or padding of its own. The absolutely positioned divs are all inside it, not on the `Screen` itself, and the screen is registered in index.ts like the others."
+      }
+    }
+  ]
+}

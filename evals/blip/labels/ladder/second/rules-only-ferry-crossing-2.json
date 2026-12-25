@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "rules-only/ferry-crossing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:58"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's `left` is recomputed on each render from `useClock(!useReducedMotion())` via `positionAt(clock / 1000)`, and rounded to whole stage pixels with `round(..., var(--px))`. There is no CSS `transition`, eased animation or blur, so the motion is frames drawn on a clock."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const clock = useClock(!useReducedMotion());` turns the clock off when reduced motion is asked for, with the comment 'Less motion asked for: the ferry rests at the west bank'. The ferry's `left` comes only from `positionAt(clock / 1000)`, so the frame stays still, and the ripples are static blocks."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `useClock(!useReducedMotion())` turns the clock off when reduced motion is requested, and the comment says the ferry then rests at the west bank. The ripples are static divs with no animation, so nothing else moves. The one assumption is that `useClock(false)` stops the clock, which the diff does not show."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:36, src/screens/ferry-crossing.tsx:37, src/screens/ferry-crossing.tsx:38, src/screens/ferry-crossing.tsx:39 and 5 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every ferry square is a `Block` whose left, top, width and height are `calc(var(--px) * n)` with integer values. The ferry box is `calc(var(--px)*24)` tall and `var(--px) * 32` wide, and its horizontal travel is `round(..., var(--px))`, so it lands on whole stage pixels. No px, rem or em lengths are used for the ferry; the ripples are placed with percentages, but they are not part of the ferry."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:45, src/screens/ferry-crossing.tsx:70, src/screens/ferry-crossing.tsx:74, src/screens/ferry-crossing.tsx:87 and 6 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every colour is a `--bui-*` variable: bank `--bui-frame-dim`, river `--bui-info-shade`, ripples `--bui-info`, and the ferry `--bui-danger-shade`, `--bui-paper`, `--bui-ink`, `--bui-secondary` and `--bui-secondary-shade`. The added lines contain no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is a positioned div of seven Block divs with only `absolute` and flat `bg-(...)` classes, plus left/top/width/height styles. There is no `rounded`, `blur`, gradient or `clip-path` anywhere; the CSS `round(...)` in `left` only snaps the position to whole stage pixels."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is made of `Block` divs and ripple/bank divs that only use flat `bg-(--bui-*)` colors and calc-sized boxes. There is no `rounded*`, `blur`, `gradient` or `clip-path` anywhere in the added code; the `round(...)` in `left` only snaps position to whole pixels."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:62 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `FerryCrossing` returns `<Screen>` as its root element, so it sits directly under the Stage. That `<Screen>` has no props at all: no className, no style, no position or padding. The hand-made divs (the river, banks and `Block`s) are all inside it, not standing in for it."
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "pages/weather-vane-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:50, src/screens/weather-vane.tsx:51"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In weather-vane.tsx the svg is sized `calc(var(--px) * ${SIZE * 6})` for width and height, which is 66 stage pixels. With 11 viewBox units, each 1x1 square is a whole 6 stage pixels. The spacing comes from the `gap-related` class, and the diff has no `px`, `rem` or `em` lengths."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:64, src/screens/weather-vane.tsx:76"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the only colours are `fill=\"var(--bui-frame)\"` on the arrow squares and `fill=\"var(--bui-danger)\"` on the pin. Both are `--bui-*` tokens, and the diff has no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is built only from 1x1 `<rect>` squares with a flat `fill` and no `rx`/`ry`, inside an SVG with `shapeRendering=\"crispEdges\"`, turned in 90° steps. No filter/blur, gradient, `clip-path` or rounded class appears anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is built from plain `<rect>` squares with no `rx`/`ry`, solid `var(--bui-frame)` and `var(--bui-danger)` fills, and `shapeRendering=\"crispEdges\"`. The diff has no rounded-corner class, blur, gradient or `clip-path`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:34 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx returns `<Screen>` as the root element of `WeatherVane`, with no props (no className, style, position or padding). The component does not render its own Stage, and it is registered unchanged in index.ts, so the existing Stage can wrap it. The only box inside is a `Window` within the `Screen`, not a hand-made outer box."
+      }
+    }
+  ]
+}

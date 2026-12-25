@@ -1,0 +1,32 @@
+{
+  "name": "cold-draught.lamp-row.84d5c8",
+  "settle": true,
+  "task": "cold-draught",
+  "label": "ladder",
+  "run": "rules-only/cold-draught-2",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/cold-draught-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "lamp-row",
+      "text": "With no lamp oil, lighting a lamp stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show cold-draught",
+        "files": ["src/screens/cold-draught.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/cold-draught.tsx the 'Light a lamp first' PickerItem (id=\"lamp\") is always rendered, never conditionally hidden. With no oil it gets `refusal={oil ? undefined : noOil}`, where noOil is 'No lamp oil, so the lamp can’t be lit.', and the same text as its `note`."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/cold-draught.tsx the `lamp` PickerItem stays in the list and has a `note` and a `refusal` that say why when oil is 0, but it never gets the `disabled` prop. The claim requires a `disabled` PickerItem, so it fails."
+        }
+      ]
+    }
+  ]
+}

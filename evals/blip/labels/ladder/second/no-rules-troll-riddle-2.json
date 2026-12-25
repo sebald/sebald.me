@@ -1,0 +1,65 @@
+{
+  "task": "troll-riddle",
+  "run": "no-rules/troll-riddle-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/troll-riddle.tsx:45 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `Countdown` renders `<Timer duration={DURATION} remaining={remaining} />` from `@sebald/blip-ui`. `remaining` comes from one `setInterval` that reads `performance.now()` against a single `end`. The screen has no custom bar, countdown number or animation."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/troll-riddle.tsx:45 <Timer>: no `aria-label` of its own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the Countdown renders `<Timer duration={DURATION} remaining={remaining} />` with no `aria-label` or any label prop, so nothing in the diff gives the Timer its own label saying what it times."
+      }
+    },
+    {
+      "id": "answers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/troll-riddle.tsx:93 <Picker> in src/screens/troll-riddle.tsx:87 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the choices are rendered as `riddle.choices.map(... <PickerItem ...>)` inside a `<Picker>`, which sits in a `<Window>` with `<Title>Riddle {at + 1} of ...</Title>`. There are no `Button`s or hand-made rows."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle text (`says`, which is `riddle.says` while a riddle is running) is rendered inside `<SpeechBubble side=\"top\" align=\"start\">`, not as plain text on the stage. Grumm is named in words through `<ScreenTitle>{TROLL.who}</ScreenTitle>`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle text (`says`) is in a `SpeechBubble`, but Grumm is only named through `<ScreenTitle>{TROLL.who}</ScreenTitle>`. The value of `TROLL.who` is not in this diff, and the word \"Grumm\" never appears, so the evidence does not show he is named."
+      }
+    },
+    {
+      "id": "no-aria-live",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the screen has no `aria-live` attribute anywhere; it announces via `useAnnounce` (`announce(says)` in a useEffect) and uses library parts (`Readout`, `Timer`, `SpeechBubble`) for the rest."
+      }
+    }
+  ]
+}

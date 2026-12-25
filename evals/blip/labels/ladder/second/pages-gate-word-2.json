@@ -1,0 +1,54 @@
+{
+  "task": "gate-word",
+  "run": "pages/gate-word-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say` sets an `error` of 'Say a word first.' or 'Wrong word. Try again.' and passes it to the TextField as `error={error || undefined}`, which is text rather than a colour. `onValueChange` clears it with `setError('')`, so it shows only while the word is wrong; no Notification or Dialog is used, only `announce`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, a wrong or empty word sets `error` to 'Wrong word. Try again.' or 'Say a word first.'. It is passed as `<TextField error={error || undefined}>` and cleared in `onValueChange`, so it shows only while it applies. It is text, not colour alone, and the diff has no Notification or Dialog. The only other output is `announce(...)`, which is not one of those components. On the last try the form is replaced by Tam's barred line, which is a separate end state."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the TextField and `<Button type=\"submit\">Say it</Button>` sit inside one Blip UI `<Form onSubmit={say}>`. `say` reads the word and passes it to `speakWord(word)`, and no button uses an onClick."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the TextField and the main Button sit inside one Blip UI `<Form onSubmit={say}>`; the button is `<Button type=\"submit\">Say it</Button>` with no onClick, and `say` reads the value from the `word` state, which the field sets through `onValueChange`."
+      }
+    },
+    {
+      "id": "tries-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx:57 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the tries left is rendered as `<Readout value={GATE.tries - gate.tries} max={GATE.tries}>Tries left</Readout>`, so the number and the most are passed as `value` and `max` props. The label is just 'Tries left', with no hand-written count or maximum in the text."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the form has a single `<Button type=\"submit\">Say it</Button>` inside `<Actions>`, the only Button on the screen. Its words say what it does, not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx there is a single `Button` (`<Button type=\"submit\">Say it</Button>` inside `Actions`), and its label \"Say it\" says what it does rather than OK, Submit or Confirm."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "fortune-teller.screen.7221a0",
+  "settle": true,
+  "task": "fortune-teller",
+  "label": "ladder",
+  "run": "pages/fortune-teller-1",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/fortune-teller-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show fortune-teller",
+        "files": ["src/screens/fortune-teller.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/fortune-teller.tsx:33 <Screen>: no frame of its own, straight in the Stage"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/fortune-teller.tsx, `<Screen>` is the first child of a fragment inside `NotificationProvider`, with `<Notification />` as its sibling. No `Stage` appears in the diff, so nothing shows the Screen as the Stage's first child. `Screen` itself has no position or padding props, but the Stage part of the claim is not shown."
+        }
+      ]
+    }
+  ]
+}

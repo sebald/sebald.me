@@ -1,0 +1,32 @@
+{
+  "name": "inn-bill.refused.9f5bcd",
+  "settle": true,
+  "task": "inn-bill",
+  "label": "ladder",
+  "run": "no-rules/inn-bill-2",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/inn-bill-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "refused",
+      "text": "With too little gold (5 held), paying takes a `refusal` saying how much is short, and its price shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "note": "C-PICKER-11, C-PICKER-19, P-SHOP-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show inn-bill",
+        "files": ["src/screens/index.ts", "src/screens/inn-bill.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/inn-bill.tsx the PickerItem has `refusal={short ? `${short} gold short.` : undefined}`, the price uses `variant={short ? 'short' : 'default'}`, and there is no `disabled`. But the screen also renders its own `{short > 0 && <Text>You are {short} gold short.</Text>}`, which is the screen's own shortfall message, so \"not a message of the screen's own\" does not hold."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/inn-bill.tsx:58 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+        }
+      ]
+    }
+  ]
+}

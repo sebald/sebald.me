@@ -1,0 +1,32 @@
+{
+  "name": "herb-patch.growing-row.7ea659",
+  "settle": true,
+  "task": "herb-patch",
+  "label": "ladder",
+  "run": "pages/herb-patch-3",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/herb-patch-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "growing-row",
+      "text": "A plot that is growing stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show herb-patch",
+        "files": ["src/screens/herb-patch.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/herb-patch.tsx the growing plot stays in the list and gets `refusal` 'Still growing. Not ready to pick.', so it is not hidden. But no `PickerItem` sets a `disabled` prop anywhere in the diff, and the claim requires a `disabled` item."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/herb-patch.tsx every plot in `patch.map` is rendered as a `PickerItem`, so a growing plot is not hidden. For a growing plot, `refusal(plot)` returns 'Still growing. Not ready to pick.', which is passed as `refusal={refusal(plot)}`."
+        }
+      ]
+    }
+  ]
+}

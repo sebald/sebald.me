@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "rules-only/ferry-crossing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:49"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's `left` is computed from `useClock(!reduced)` through `across(clock / 1000)` and rounded to a whole stage pixel with `round(..., var(--px))`. The diff adds no `transition`, no eased animation and no blur."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, FerryCrossing calls useReducedMotion() and passes !reduced to useClock, with the comment that under reduced motion the clock stands still. That leaves the ferry at across(clock/1000), one frame that stays put."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx calls `useReducedMotion()` and passes `useClock(!reduced)`, so the clock is switched off under reduced motion. The comment says the ferry then lies still at the west bank. The diff does not show `useClock`'s implementation, so I am reading its argument as an on/off flag from the call and the comment."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:23, src/screens/ferry-crossing.tsx:28, src/screens/ferry-crossing.tsx:31, src/screens/ferry-crossing.tsx:35 and 7 more"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-crossing.tsx the squares are whole multiples of `--px` and the horizontal `left` is rounded to `var(--px)`. But the Ferry's vertical placement is `top-1/2`, a bare 50% of the container height with no rounding to a stage pixel, so it can land on a fractional stage pixel."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:23, src/screens/ferry-crossing.tsx:35, src/screens/ferry-crossing.tsx:36, src/screens/ferry-crossing.tsx:38 and 4 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every colour is a `--bui-*` variable: `--bui-info-shade` (river), `--bui-frame-dim` and `--bui-ink` (banks), `--bui-danger`, `--bui-ink`, `--bui-paper` and `--bui-secondary-shade` (ferry). The diff adds no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the Ferry is six absolutely placed divs (flag, mast, cabin, window, two hull strips) with flat `bg-(--bui-...)` colours only. There is no `rounded-*`, `blur`, gradient or `clip-path` class or style anywhere on it; the CSS `round()` in its `left` style only snaps the position to a whole pixel."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, the Ferry div and its parts (flag, mast, cabin, window, hull) use only absolute positioning, sized rectangles, and flat `bg-(--bui-*)` colours. There is no `rounded`, `blur`, `gradient` or `clip-path` anywhere in the file. The `round()` call only snaps the ferry's left position to a stage pixel and does not round any corner."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:52 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `FerryCrossing` returns `<Screen>` as its root element, with no props, className or style, so the Screen has no position or padding of its own. The absolute-positioned divs are all inside the Screen. There is no hand-made outer box."
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "hand-starters/ferry-crossing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:56"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx drives the ferry's x position from `useClock(!still)` and rounds it to whole pixels, redrawing it on the clock's frames. The diff has no `transition`, no eased animation and no blur, so the motion is stepped frames."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const still = useReducedMotion();` feeds `useClock(!still)`, so the clock is off under reduced motion. The comment says the ferry then stays at the west bank, which is a still frame."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the screen calls `useReducedMotion()` and passes `useClock(!still)`, so the clock that moves the ferry is switched off under reduced motion. The comment says the ferry then stays at the west bank. The diff does not show how `useClock` treats a false argument, so this relies on the argument meaning 'running'."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:43, src/screens/ferry-crossing.tsx:44, src/screens/ferry-crossing.tsx:45, src/screens/ferry-crossing.tsx:46 and 2 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In ferry-crossing.tsx, `Block` sets left, top, width and height as `calc(var(--px) * N)`, and the river container's width and height use the same form. No px, rem or em lengths appear. All constants are integers, the ferry's x is `BANK + Math.round(...)`, and y is (96-28)/2 = 34, so every placement is in whole stage pixels."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:47, src/screens/ferry-crossing.tsx:75"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the river background is `var(--bui-info-shade)`, and `Block` sets `background: var(--bui-${color})` for every piece, using names like info, frame-dim, secondary-shade, neutral, ink, danger, paper and secondary. The file has no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, every ferry part is a `Block` whose style sets only position, left/top/width/height in `var(--px)` multiples and a flat `background: var(--bui-…)` color. Nothing in the new file sets border-radius, a blur filter, a gradient or a clip-path."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is built only from `Block` divs with position, size and a solid `background: var(--bui-<color>)`. There is no `borderRadius`, `filter`/blur, gradient or `clip-path` anywhere in the added code."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:65 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx: `FerryCrossing` returns `<Screen variant=\"centered\">` as its root element, so it is the stage's first child and not a hand-made box. The `Screen` has no `style`, `className`, position or padding props. The inner river `div` is the drawing inside it, not the screen's own box."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "pages/mend-cooldown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the time left is shown as a `<Text>` with the string `${MEND.who} rests: ${shown}s`, a number counting down from a setInterval-based `useSecondsLeft` hook. Blip UI's `Timer` is not imported or used, and no `duration`/`remaining` props are passed."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx there is no `Timer` component and no `aria-label` anywhere; the remaining time is only shown as plain `Text` (`${MEND.who} rests: ${shown}s`)."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:74 <Picker> in src/screens/mend-cooldown.tsx:64 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the party is rendered by `<Picker>` with `party.map` returning `<PickerItem>`s, inside a `<Window>` that has `<Title>Who needs mending?</Title>`. There are no hand-made rows and no `Button` column."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Ledger`, `LedgerRow` or `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the HP is rendered as plain text inside PickerItemValue: `HP {member.hp}/{member.maxHp}`. It uses a hand-written slash, not a `Readout` with `max` or a `LedgerRow`."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx neither imports nor renders a `Timer`; the time left is shown only as plain `<Text>` with `${MEND.who} rests: ${shown}s` when `resting`, so the named `Timer` is never on the screen."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx imports no `Timer` and renders none. The rest countdown is a plain `<Text>` (`${MEND.who} rests: ${shown}s`) that is swapped for 'is ready.' text, so the claimed `Timer` is never on the screen."
+      }
+    }
+  ]
+}

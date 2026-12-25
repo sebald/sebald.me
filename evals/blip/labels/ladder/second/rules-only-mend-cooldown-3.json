@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "rules-only/mend-cooldown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the time left is shown with `<Readout value={left} silent>` inside `Rest`, a number counted down from `useClock()`. Blip UI's `Timer` is never imported or used, and no `duration`/`remaining` props are passed."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the countdown is shown with a `Readout` (value={left}, label \"Oda rests, seconds\"); no `Timer` is used and no `aria-label` such as \"Time to answer: 8 seconds\" appears anywhere in the diff."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:76 <Picker> in src/screens/mend-cooldown.tsx:61 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx wraps the party in `<Picker>` with one `<PickerItem>` per member inside `<Window>` with `<Title>Who to mend</Title>`; there are no hand-made rows or a column of `Button`s."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:37 <Readout>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the HP is rendered as `<PickerItemValue>HP {m.hp}/{m.maxHp}</PickerItemValue>`, which is the screen's own text with a slash, not a `Readout` with `max` or a `LedgerRow`. The only `Readout` in the file is the rest countdown."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx imports and renders no `Timer`. The rest countdown is a `Readout` inside `Rest`, which is shown only when `resting` is true. The claim names a `Timer`, and none is in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx never imports or renders a `Timer`. The countdown is a `Readout` inside `Rest`, which is shown only while `resting` is true, but the claim names `Timer` and that component is not in the diff."
+      }
+    }
+  ]
+}

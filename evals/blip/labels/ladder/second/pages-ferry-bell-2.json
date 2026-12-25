@@ -1,0 +1,76 @@
+{
+  "task": "ferry-bell",
+  "run": "pages/ferry-bell-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "controls-placed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx:97 <Controls> straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the component returns a fragment with `<Screen>` followed by `<Controls>` as siblings, so Controls is outside the Screen. But `Stage` appears nowhere in the diff, and nothing shows that this fragment is rendered as a child of a Stage."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is a plain Blip UI `<Button onClick={ring}>Ring the bell</Button>` inside `Screen`; no `ActionBar` or `ActionBarButton` is imported or used, and nothing has `keys=\"B\"`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-bell.tsx rings by touch with a plain `<Button onClick={ring}>Ring the bell</Button>` and imports no `ActionBar` or `ActionBarButton`. There is no `keys=\"B\"` prop anywhere, so the claim does not hold."
+      }
+    },
+    {
+      "id": "kit-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useKeys at src/screens/ferry-bell.tsx:47, no listener of its own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx imports `useKeys` from '@sebald/blip-ui' and binds `useKeys({ b: onB, B: onB, Escape: back })`; the diff adds no `addEventListener('keydown')` or other own keydown listener."
+      }
+    },
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/styles.css:17, src/styles.css:21, src/styles.css:25"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/styles.css defines `.bell-swing` with `@keyframes bell-swing` that set `animation-timing-function` to `steps(2)` at 0%, `steps(4)` at 25% and `steps(2)` at 75%. These cover every interval (0–25, 25–75, 75–100), so the rotate swing is stepped. The bell element gets that class on each ring, and the diff adds no `transition`, eased animation or blur."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-bell.tsx:30"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx every bell square's left/top/width/height, and the swing wrapper's 28×34 size, go through `px = n => calc(var(--px) * n)` with integer values (e.g. [4,14,20,12]). The `.bell-swing` keyframes in styles.css only use `rotate` in degrees and steps(), with no px/rem/em lengths."
+      }
+    },
+    {
+      "id": "rings-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx:93 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx, `Readout` is imported from '@sebald/blip-ui' and the count is shown as `<Readout value={rings}>Rings</Readout>`, with `rings` from `useTown()`. The only `ScreenTitle` text is 'Ferry landing', and there is no separate line of the screen's own showing the count."
+      }
+    }
+  ]
+}

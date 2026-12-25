@@ -1,0 +1,54 @@
+{
+  "task": "accessibility",
+  "run": "types-only/accessibility-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "84f8b60122b08510",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Stepper`, `StepperControl` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/accessibility.tsx renders each setting as a `PickerSetting` (with `value`, `values` and `onStep`) inside a `Picker`. It never imports or uses `Stepper`, or `Field` with `StepperControl`, so the claim's named components are absent."
+      }
+    },
+    {
+      "id": "on-off",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/accessibility.tsx renders every setting as a `PickerSetting` from `Picker` (imported from '@sebald/blip-ui'), not as a `Stepper`. Its values come from `setting.values` in `ACCESS_KINDS`, which the diff does not change, so no `Off`/`On` values are shown."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The new `src/screens/accessibility.tsx` passes `setting.values` from `ACCESS_KINDS` to `PickerSetting`, but the literal values `Off` and `On` appear nowhere in the diff, and `town.ts` was not changed. The diff also never shows that `PickerSetting` is a `Stepper`."
+      }
+    },
+    {
+      "id": "kinds",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/accessibility.tsx the kinds are `Tabs` with a `TabPanel` per kind, but each panel holds a `Picker` of `PickerSetting`s (plus a `PickerGroup` Defaults item), not a `Form`. There is also no list of kinds beside a settings window, so neither allowed layout is present."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/accessibility.tsx the kinds are `Tabs`, but each `TabPanel` holds a `Picker` of `PickerSetting`s, not a `Form`. No `Form` is used anywhere, and the alternative of a list of kinds beside a settings window is not what the diff builds."
+      }
+    },
+    {
+      "id": "shoulders",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/accessibility.tsx the kinds sit in `<Tabs keys=\"shoulders\">` (with the comment \"the kinds turn on Q and E\"), and each PickerSetting steps with `onStep`. The Legend gives 'Q E' for Kind and '← →' for Change, so Left and Right belong to the steppers."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/accessibility.tsx uses `<Tabs keys=\"shoulders\">` to switch kinds (Legend 'Q E' = Kind), while each setting is a `PickerSetting` with `onStep` for the steppers (Legend '← →' = Change), so Left/Right are not used to switch kinds."
+      }
+    }
+  ]
+}

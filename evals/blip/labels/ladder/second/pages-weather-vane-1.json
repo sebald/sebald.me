@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "pages/weather-vane-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:41"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the svg is sized with `calc(var(--px) * 52)` for width and height over a 13×13 viewBox, so each square is exactly 4 whole stage pixels. The rects use whole-number viewBox coordinates, rotations are 90° steps about 6.5,6.5, and the spacing is the `gap-related` token. No px, rem or em lengths appear."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:44, src/screens/weather-vane.tsx:52, src/screens/weather-vane.tsx:53"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx every colour is a `--bui-*` variable: `fill=\"var(--bui-text-bright)\"` on the arrow group, `var(--bui-frame)` on the pin square, and `var(--bui-ink)` on the centre square. The file has no hex, rgb or named colour values and no colour classes."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is a 13x13 SVG built only from `<rect>` squares, each with a flat `fill` and no `rx`/`ry`. The SVG uses `shapeRendering=\"crispEdges\"`, and its wrapper classes are `grid grid-cols-[auto_auto_auto] place-items-center gap-related self-center`, with no rounded, blur, gradient or `clip-path` anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is built only from `<rect>` squares with `shapeRendering=\"crispEdges\"` and flat `var(--bui-...)` fills. No `rx`/`ry`, rounded class, blur or filter, gradient, or `clip-path` appears, and the rotation is only in 90° steps."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:64 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx, `WeatherVane` returns `<Screen>` as its outermost element, so nothing wraps it inside the screen. The `Screen` has no props at all (no className, position or padding) and holds a `ScreenTitle` and a `Window`, not a hand-made box."
+      }
+    }
+  ]
+}

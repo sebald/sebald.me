@@ -1,0 +1,54 @@
+{
+  "task": "daylight",
+  "run": "no-rules/daylight-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "daylight-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daylight.tsx renders `<Meter value={left} max={DAYLIGHT} aria-hidden />` with no className or style, but it has no `size=\"compact\"`. `DAYLIGHT` is `TOWN.dusk.sunset - TOWN.dusk.hour`, and the diff does not show those values, so it cannot show that max is 10 or less or that the value is whole."
+      }
+    },
+    {
+      "id": "hour-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx:49 <Readout>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/daylight.tsx the hour (`clock(dusk.hour)`) is rendered as text inside `<Title>{`${clock(dusk.hour)}, sunset ${clock(dusk.sunset)}`}</Title>`. The only `Readout` shows `value={left}` (hours of light left), not the hour."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/daylight.tsx:29; a NotificationProvider (src/screens/daylight.tsx:77 <NotificationProvider>); one Notification (src/screens/daylight.tsx:79 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx, `Daylight` wraps `Day` in one `NotificationProvider` with a single `<Notification />`. `walk` calls `notify(...)` from `useNotify()` after a successful `walkOn()`. No `Dialog` or `Confirm` is used, and the walk message is not put in screen-set text."
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar `<Meter value={left} max={DAYLIGHT} aria-hidden />` is aria-hidden, and it sits directly beside the `<Readout value={left} max={DAYLIGHT} silent>Hours of light</Readout>`, which gives the same value in words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is `<Meter value={left} max={DAYLIGHT} aria-hidden />`. Right before it, `<Readout value={left} max={DAYLIGHT} silent>Hours of light</Readout>` says in words what the bar shows."
+      }
+    }
+  ]
+}

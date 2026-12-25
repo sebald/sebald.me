@@ -1,0 +1,65 @@
+{
+  "task": "stray-dog",
+  "run": "hand-starters/stray-dog-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "trust-bar",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Meter` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stray-dog.tsx the trust is rendered with `<Readout value={trust} max={DOG.max} silent>`. `Meter` is not imported or used anywhere in the diff, and nothing in the evidence shows that `Readout` renders a `Meter`, so the claim is not shown."
+      }
+    },
+    {
+      "id": "trust-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:54 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the trust is rendered as `<Readout value={trust} max={DOG.max} silent>Trust</Readout>`, so the number and the most go through Readout's `max` prop; the label is just 'Trust' and no custom text writes 'x / max'."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:63 <Picker> in src/screens/stray-dog.tsx:49 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx, Pet and Feed are two `PickerItem`s (ids \"pet\" and \"feed\") inside one `Picker`. The `Picker` sits in a `Window` that has `<Title>{DOG.name}</Title>`, and no hand-made rows or `Button`s are used for the actions."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stray-dog.tsx:25; a NotificationProvider (src/screens/stray-dog.tsx:111 <NotificationProvider>); one Notification (src/screens/stray-dog.tsx:105 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx, `StrayDog` wraps `Dog` in one `NotificationProvider`, renders a single `<Notification />`, and `care()` reports the pet/feed outcome via `notify(...)` from `useNotify`. There is no `Dialog` or `Confirm`, and no screen-owned state holds the result text. The `PickerItemDetail` text only explains disabled states."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:47 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx, `<Screen>` is the first element returned (ahead of `<Notification />`), and it has no props, so no className, position or padding. The only wrapper, `NotificationProvider`, adds no box in the diff, and the outer `Stage` is not part of the diff."
+      }
+    }
+  ]
+}

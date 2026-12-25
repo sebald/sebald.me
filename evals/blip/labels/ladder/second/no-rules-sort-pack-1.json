@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "no-rules/sort-pack-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "goes-round",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack.tsx:56 <PickerSetting> goes round"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the sort is `<PickerSetting id=\"sort\" value={sort} values={SORTS} onStep={step}>` with `SORTS = ['Name','Count','Price']`. It has no `range`, `first` or `last` props, and `step` wraps with modulo, so the choice goes round. It is not a button row or a drop-down."
+      }
+    },
+    {
+      "id": "keys-of-the-kit",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no keydown listener or onKeyDown of the run’s own, no C-HOOKS-5 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the old `useEffect` with `window.addEventListener('keydown', ...)` is removed and no listener is added. Sorting goes through the kit's `PickerSetting` with `onStep={step}`, and the Legend shows '←→ sort'."
+      }
+    }
+  ]
+}

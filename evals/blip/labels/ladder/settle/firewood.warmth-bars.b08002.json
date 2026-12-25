@@ -1,0 +1,32 @@
+{
+  "name": "firewood.warmth-bars.b08002",
+  "settle": true,
+  "task": "firewood",
+  "label": "ladder",
+  "run": "rules-only/firewood-2",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/firewood-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "warmth-bars",
+      "text": "Each member’s warmth is drawn as a bar, and every bar is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "note": "C-METER-1, C-METER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show firewood",
+        "files": ["src/screens/firewood.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/firewood.tsx uses `<Meter aria-hidden value={warmth} max={FIRE.max} />` with no `size=\"compact\"`, and the diff does not show `FIRE.max` (defined in src/game/town.ts), so a max of 10 or less is not shown. It also does not show that `warmth` is always a whole number. The Meter has no className or style, but the other two conditions are unproven."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "no-rules/inn-bill-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:43 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx maps `BILL` inside a `<Ledger>` to one `<LedgerRow label={entry.label}>` per entry, with `{entry.gold} gold` as the row's content. There is no custom table, list or grid for the entries."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:41 <Ledger>, src/screens/inn-bill.tsx:43 <LedgerRow>, src/screens/inn-bill.tsx:47 <LedgerRow>, src/screens/inn-bill.tsx:48 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the total is `<LedgerRow label=\"Total\">{TOTAL} gold</LedgerRow>` and the party's gold is `<LedgerRow label=\"Your gold\">{gold} gold</LedgerRow>`, both inside a `Ledger`. Neither appears in the `Title` or in a `Text` line of the screen's own."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/inn-bill.tsx:57 <PickerItem>: its `PickerItemValue` has no `variant=\"short\"`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/inn-bill.tsx the PickerItem gets `refusal={short > 0 ? shortfall : undefined}`, but nothing in the diff uses `variant=\"short\"` on a price, since the cost is only text in `Pay {TOTAL} gold`. The screen also renders its own `<Text>{shortfall}</Text>` when `short > 0`, which the claim rules out."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/inn-bill.tsx:27; a NotificationProvider (src/screens/inn-bill.tsx:77 <NotificationProvider>); one Notification (src/screens/inn-bill.tsx:71 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx imports `useNotify`, wraps `Bill` in a `NotificationProvider`, renders a single `<Notification />`, and `pay` calls `notify(...)` when `payBill().ok`. No `Dialog` or `Confirm` is used. The persistent \"Nothing left to pay\" text is the ticket's separate paid-state requirement, not how the payment is announced."
+      }
+    }
+  ]
+}

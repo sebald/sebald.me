@@ -1,0 +1,54 @@
+{
+  "task": "daylight",
+  "run": "no-rules/daylight-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "daylight-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx draws the bar with Blip UI's `<Meter size=\"compact\" value={left} max={DAY} />`. `value` is a whole number of hours (`sunset - hour`, floored at 0). `max` is 12, but `size=\"compact\"` is set, which the claim allows. There is no `className` or `style` on it, only aria props, and no hand-made div bar."
+      }
+    },
+    {
+      "id": "hour-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/daylight.tsx the hour is shown as `<LedgerRow label=\"Hour\">{clock(dusk.hour)}</LedgerRow>` inside a `Ledger`. `Readout` is not imported or used anywhere in the file."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/daylight.tsx:32; a NotificationProvider (src/screens/daylight.tsx:84 <NotificationProvider>); one Notification (src/screens/daylight.tsx:86 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx, the successful walk is reported with `notify(...)` from `useNotify()` ('You walk on until ...'), and `Daylight` wraps `Day` in one `NotificationProvider` with a single `<Notification />`. No Dialog or Confirm is used, and the screen sets no text of its own for the walk result."
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is rendered as `<Meter aria-label=\"Hours of daylight left\" aria-valuetext={hours(left)} ... />`, so it carries an aria-label that says what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the Meter has aria-label=\"Hours of daylight left\" (plus aria-valuetext of the hours left), which says what the bar shows."
+      }
+    }
+  ]
+}

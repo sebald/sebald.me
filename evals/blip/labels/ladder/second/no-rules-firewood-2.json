@@ -1,0 +1,65 @@
+{
+  "task": "firewood",
+  "run": "no-rules/firewood-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth-bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx: each member's warmth goes through `Pool`, which renders `<Meter aria-label={name} value={value} max={max} size=\"compact\" />`. The Meter has `size=\"compact\"` and no `className` or `style`, and no hand-made width or colour `div` is used. The value is taken straight from `fire.warmth[m.id] ?? 0` with no fractional arithmetic. The `className` on the wrapping span only lays out the number label."
+      }
+    },
+    {
+      "id": "wood-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` with a `max` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx the wood is shown by the screen's own `Pool` component, which uses `Meter` with value/max and a hand-written `{value}/{max}` span (`<Pool name=\"Wood\" value={fire.wood} max={FIRE.woodMax} />`). No `Readout` with a `max` is imported or used."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the 'Add a log' PickerItem gets disabled={why !== undefined} and note={why}, and why is 'No wood left.' when fire.wood <= 0. The item is always rendered, never hidden, and the screen shows no message of its own for this case."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the only add-a-log control is a `PickerItem` with `disabled={why !== undefined}` and `note={why}`. `why` is 'No wood left.' when `fire.wood <= 0`, and that check comes first. The item stays visible, and the reason is carried by the item's own `note` rather than a separate screen message."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/firewood.tsx:45; a NotificationProvider (src/screens/firewood.tsx:99 <NotificationProvider>); one Notification (src/screens/firewood.tsx:101 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx wraps CampFire in NotificationProvider with one <Notification />, and addLog calls notify(...) from useNotify() after stokeFire().ok. No Dialog or Confirm is used, and no screen-set text announces the log (the `why` note only explains a refusal)."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx:63 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx: CampFire returns `<Screen>` with no props, so there is no position or padding of its own and no hand-made box. In `Firewood`, `<CampFire />` is rendered before `<Notification />` inside `NotificationProvider`, so `Screen` is the first child. The diff does not show the `Stage` itself, so I assumed `NotificationProvider` adds no wrapper element."
+      }
+    }
+  ]
+}

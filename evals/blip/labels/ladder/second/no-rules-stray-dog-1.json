@@ -1,0 +1,65 @@
+{
+  "task": "stray-dog",
+  "run": "no-rules/stray-dog-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "trust-bar",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Meter` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stray-dog.tsx the trust bar is drawn with `Readout` (`<Readout value={dog.trust} max={DOG.max} silent>Trust</Readout>`), not Blip UI's `Meter`; `Meter` is not imported or used anywhere in the diff."
+      }
+    },
+    {
+      "id": "trust-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:52 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the trust is shown as `<Readout value={dog.trust} max={DOG.max} silent>Trust</Readout>`, so the value and the most go through a Readout's `max` rather than a label or a Text. The `told` notification does write \"Trust is up to X of Y\", but that is a message about what just happened and not how the trust number is displayed."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:67 <Picker> in src/screens/stray-dog.tsx:48 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx wraps a Picker with two PickerItems (id \"pet\" and \"feed\") inside Window > Actions, and the Window has a Title ({DOG.name}). There are no hand-made rows or Button columns for the pet and feed actions."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stray-dog.tsx:34; a NotificationProvider (src/screens/stray-dog.tsx:103 <NotificationProvider>); one Notification (src/screens/stray-dog.tsx:105 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx, `StrayDog` wraps `Dog` in one `NotificationProvider` with a single `<Notification />`. `Dog` calls `useNotify()`, and both `pet` and `feed` pass the result text (\"You pet…\", \"…eats the fish.\") to `notify(...)`. The file has no `Dialog` or `Confirm`, and the `Text` line only shows the current state (full trust, no fish, watching), not what just happened."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:46 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx: `Dog` returns `<Screen>` as its root with no props (no position or padding), and the contents are blip-ui parts (`ScreenTitle`, `Window`), not a hand-made box. `StrayDog` renders `<NotificationProvider><Dog /><Notification /></NotificationProvider>`, so the `Screen` comes before `Notification`. The diff does not show the `Stage`, so the claim that the `Screen` is its first child rests on the app mounting each registered screen inside it."
+      }
+    }
+  ]
+}

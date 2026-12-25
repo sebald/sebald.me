@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "types-only/march-hud-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and renders only Meter, Readout, Screen, ScreenTitle, Text and Window from the kit, plus plain divs. It has no Picker, Button, Stepper or other kit control, and no button, input, select or other browser control."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and renders only Screen, ScreenTitle, Window, Readout, Meter and Text, plus plain divs. It has no Picker, Button, Stepper, input, select, button or link, and no handlers such as onClick."
+      }
+    },
+    {
+      "id": "rations-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/march-hud.tsx uses `<Meter value={rations} max={rationsMax} aria-hidden />` with no className or style, but it has no `size=\"compact\"`. `max` is the variable `rationsMax`, and nothing in the diff shows it is 10 or less or that `rations` is a whole number."
+      }
+    },
+    {
+      "id": "rations-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx:16 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations are shown with `<Readout value={rations} max={rationsMax}>Rations</Readout>`, so the number out of a most comes from a Readout with a `max` prop, not from the value and most written into a label or Text."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the bar is `<Meter value={rations} max={rationsMax} aria-hidden />`, placed right after `<Readout value={rations} max={rationsMax}>Rations</Readout>`, which gives the rations as a number."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations bar is `<Meter value={rations} max={rationsMax} aria-hidden />`, placed directly after `<Readout value={rations} max={rationsMax}>Rations</Readout>`, which gives the labelled number. That matches the 'aria-hidden beside the number that says it' option."
+      }
+    }
+  ]
+}

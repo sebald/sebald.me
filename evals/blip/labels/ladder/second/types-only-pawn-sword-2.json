@@ -1,0 +1,65 @@
+{
+  "task": "pawn-sword",
+  "run": "types-only/pawn-sword-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks-first",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:69 <Confirm>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx imports `Confirm` from '@sebald/blip-ui' and selecting the 'Pawn the sword' PickerItem only calls setAsking(true); pawnHeirloom() runs only in the Confirm's onConfirm handler (pawn), so the sale is asked first and not done at once, with no hand-made question or plain Dialog."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm is titled \"Pawn the sword?\" and its body reads \"Gus pays {HEIRLOOM.offer} gold. Wren will never see his father’s sword again.\" So the question itself names both the sword given up and the gold received, taken from the HEIRLOOM offer."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm is titled \"Pawn the sword?\" and its body reads \"Gus pays {HEIRLOOM.offer} gold. Wren will never see his father’s sword again.\" That names the sword as given up and the offer as received. The diff never shows that the offer is 200, so I'm taking that on the assumption that `HEIRLOOM.offer` holds the 200 gold the claim names."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pawn-sword.tsx uses `useAnnounce` (not `useNotify`) to tell the pawning, with no `NotificationProvider` or `Notification`. It also uses a `Confirm` for the question and sets its own text for the pawned state."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:48 <Ledger>, src/screens/pawn-sword.tsx:50 <LedgerRow>, src/screens/pawn-sword.tsx:52 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the party's gold is rendered as `<LedgerRow label=\"Your gold\">{gold} gold</LedgerRow>` inside a `Ledger`. The `Title` holds only 'Gus the pawnbroker', and no separate text line of the screen's own shows the gold."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:38 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx: `PawnSword` returns `<Screen>` as its root element, so it is the first thing a wrapping Stage would render. It has no props, style or padding, and no hand-made box wraps it. The diff shows no Stage, so I am assuming the screen host provides it."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "fortune-teller",
+  "run": "pages/fortune-teller-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:43 <Picker> in src/screens/fortune-teller.tsx:40 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx wraps FORTUNES.map in a `Picker` of `PickerItem`s inside a `Window` with `<Title>Fortunes</Title>`; there are no hand-made rows or a column of `Button`s."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:51 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the price is rendered as `<PickerItemValue variant={short ? 'short' : undefined}>{fortune.price}g</PickerItemValue>`, a sibling of the name inside `PickerItem`. There is no custom span, size, opacity or colour class, and the price is not concatenated into the name. `variant` is a library prop, not a style of its own."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:51 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, an unaffordable fortune gets `refusal={told ? 'Told already.' : missing}` where `missing` is 'Not enough gold: Xg short.' (35g short for The Gate: 60 with 25 held), and its `PickerItemValue` gets `variant={short ? 'short' : undefined}`. No `disabled` prop is set, and the screen shows no message of its own for this case (`notify` is only called after a successful buy)."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:36 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the party's gold is rendered as `<Readout value={gold} silent className=\"self-center\">Gold</Readout>`, a Blip UI Readout, and it is not placed in the `Title` (which only says 'Fortunes') or in a custom line of the screen."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:33 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the root content is `<Screen>` with no className or other props, so it has no position or padding of its own, and it is not a hand-made box. It comes first in the fragment, ahead of `<Notification />`, and the file adds no wrapper of its own around it besides the context-only `NotificationProvider`."
+      }
+    }
+  ]
+}

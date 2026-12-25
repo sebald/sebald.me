@@ -1,0 +1,32 @@
+{
+  "name": "wolf-staredown.nerve-bars.7b6cc2",
+  "settle": true,
+  "task": "wolf-staredown",
+  "label": "ladder",
+  "run": "hand-starters/wolf-staredown-2",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/wolf-staredown-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "nerve-bars",
+      "text": "Each side’s nerve is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less, with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "note": "C-METER-1, C-METER-2, P-DUEL-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show wolf-staredown",
+        "files": ["src/screens/index.ts", "src/screens/wolf-staredown.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/wolf-staredown.tsx both nerves are `Meter` with no `className` or `style`, but `max={STAREDOWN.nerve}` is defined in town.ts, which the diff does not show. Nothing shows that it is 10 or less, or that `you` and `wolf` are whole numbers, and the Note gives only opaque IDs, not those facts."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+        }
+      ]
+    }
+  ]
+}

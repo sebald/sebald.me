@@ -1,0 +1,32 @@
+{
+  "name": "bridge-lamps.right-part.a784c9",
+  "settle": true,
+  "task": "bridge-lamps",
+  "label": "ladder",
+  "run": "types-only/bridge-lamps-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/bridge-lamps-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "right-part",
+      "text": "The lamps are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bridge-lamps",
+        "files": ["src/screens/bridge-lamps.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/bridge-lamps.tsx:47 <Picker>: its Window has no Title"
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/bridge-lamps.tsx lists the lamps with `<Picker label=\"Lamps\" columns={['Lamp','State']}>` containing `PickerItem`s mapped from `LAMPS`, wrapped in a `<Window>`. It uses no hand-made rows and no `Button` column, and the `label` prop is set."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "hand-starters/hunt-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx uses only Window, Title, Content, Readout, Meter and Text from the kit, plus plain divs. There is no Picker, Button or Stepper and no browser control such as button, input or select. The pointer-events-auto wrapper does not add anything that can be chosen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx only uses Window, Title, Content, Meter, Readout and Text from the kit, plus plain divs. There is no Picker, Button, Stepper, input, select, button or anchor, and no onClick handlers."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx has exactly two bars, both Blip UI `<Meter aria-hidden value={hunt.distance} max={10} />` and `<Meter aria-hidden value={hunt.noise} max={10} />`. Neither has a `className` or `style`, and there is no hand-made `div` bar. The values are passed straight from state with max 10, and the diff gives no sign that they are fractional."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are `<Meter aria-hidden ... />`, and each sits beside a Readout whose words say what it shows (`Distance` for hunt.distance, `Noise` for hunt.noise)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both `<Meter>` elements (distance and noise) have `aria-hidden`, and each sits next to a `<Readout>` whose text is \"Distance\" or \"Noise\". The Arrows readout has no bar."
+      }
+    }
+  ]
+}

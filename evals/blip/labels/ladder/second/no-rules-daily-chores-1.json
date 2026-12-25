@@ -1,0 +1,65 @@
+{
+  "task": "daily-chores",
+  "run": "no-rules/daily-chores-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a3a36cd1245a7478",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:29 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `Screen` opens with `ScreenTitle`, followed by one `Window` containing `Title` and a `Picker` whose `PickerItem`s come from `CHORES.map`. There is no `Button` and no hand-built chore rows; the `Readout`, `Text` and `Legend` are not chore rows."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, only the PickerItem whose id matches `next` (the first chore not done) gets `variant={chore.id === next?.id ? 'accent' : 'default'}`, so at most one row is accent. Every other row is 'default', and done chores get `Tag variant=\"done\"`, not accent or yellow."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `variant={chore.id === next?.id ? 'accent' : 'default'}` gives 'accent' only to `next`, the first chore not yet done, so at most one row is accent. Every other row is 'default', and the done tag uses its own `variant=\"done\"` rather than accent."
+      }
+    },
+    {
+      "id": "done-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:49 <Tag>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the done mark is `{isDone && <Tag variant=\"done\">Done</Tag>}`, a Blip UI `Tag` with only a `variant` prop, no `className` or `style`; there is no custom tick or span."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:40 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the pay is rendered as `<PickerItemValue>{chore.pay}g</PickerItemValue>`, a dedicated row part, separate from the `{chore.name}` text, with no custom span styling and no `Pay · 15g` string."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daily-chores.tsx never imports or calls `useNotify`, and there is no `NotificationProvider` or `Notification`. The pay is only shown as a `PickerItemValue` (`{chore.pay}g`) and the gold `Readout`, so nothing tells the player what a chore paid."
+      }
+    }
+  ]
+}

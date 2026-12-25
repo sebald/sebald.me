@@ -1,0 +1,65 @@
+{
+  "task": "firewood",
+  "run": "hand-starters/firewood-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth-bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx: each member's warmth is rendered through `Pool`, which returns `<Meter aria-hidden size=\"compact\" value={value} max={max} />` with `value={warmth(m.id)}` and `max={FIRE.max}`. It is Blip UI's `Meter`, `size=\"compact\"` covers the max limit, and there is no `className`, `style` or hand-made `div`. The warmth values come from game state with a `?? 0` fallback and nothing in the diff makes them fractional."
+      }
+    },
+    {
+      "id": "wood-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` with a `max` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx the wood is shown by the screen's own `Pool` helper, which renders a `Meter` plus a hand-written `{value}/{max}` text inside `LedgerRow label=\"Wood\"`. No `Readout` with a `max` is imported or used."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the 'Add a log' PickerItem gets disabled={blocked !== undefined} and note={blocked}, where blocked is 'No wood left.' when fire.wood <= 0. The item is always rendered, never hidden, and the screen adds no message of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx: the single `PickerItem id=\"stoke\"` is always rendered, with `disabled={blocked !== undefined}` and `note={blocked}`. `blocked` is 'No wood left.' when `fire.wood <= 0`, so with no wood the control is disabled with a note saying there is none. It is not hidden, and the screen adds no message of its own."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/firewood.tsx:32; a NotificationProvider (src/screens/firewood.tsx:88 <NotificationProvider>); one Notification (src/screens/firewood.tsx:82 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx wraps `Fire` in `NotificationProvider`, renders one `<Notification />`, and `addLog` calls `notify(...)` from `useNotify()` after `stokeFire().ok`. No Dialog or Confirm is imported or used, and no screen-owned text reports the added log (the `blocked` text only explains why a log can't be added)."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx:51 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx, `Screen` is used with no props, so it has no position or padding. But there is no `Stage` anywhere in the diff. `Screen` is the first child of a fragment inside `Fire`, which sits inside `NotificationProvider`, and nothing shows that a `Stage` wraps it or that it is the `Stage`'s first child."
+      }
+    }
+  ]
+}

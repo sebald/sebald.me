@@ -1,0 +1,54 @@
+{
+  "task": "gate-word",
+  "run": "rules-only/gate-word-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/gate-word.tsx the `say` handler checks `result.reason === 'none' && left === 1` and returns `announce(GATE.barred)` without calling `setError`, so an empty word on the last try puts no message in the TextField's `error`. It also shows 'You said nothing' for `reason === 'name'`, so the words do not reliably say why the word was wrong, even though `error={error || undefined}` is cleared by `onValueChange` and no Notification or Dialog is used."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/gate-word.tsx`, a wrong word on the last try (`result.reason === 'none' && left === 1`) returns `announce(GATE.barred)` before `setError` is called. No field `error` or `FieldError` says it was wrong, so only the earlier wrong words appear in the field's `error`."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the TextField name=\"word\" and the Button type=\"submit\" (\"Say the word\") both sit inside one Blip UI <Form onSubmit={say}>. The value is read in say from the FormData via data.get('word'), and the main button has no onClick."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the TextField (name=\"word\") and the main Button `type=\"submit\"` are both inside one `<Form onSubmit={say}>`; `say` reads the value via `data.get('word')`. There is no onClick button and no loose field."
+      }
+    },
+    {
+      "id": "tries-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx:51 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the tries left is rendered as `<Readout value={left} max={GATE.tries}>Tries left</Readout>`, with a numeric value and a max prop. No text or label of the screen's own writes the value and the most together."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the form's only Button is `<Button type=\"submit\">Say the word</Button>` inside `<Actions>`. Its label says what it does, not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one `Button` (`<Button type=\"submit\">Say the word</Button>` inside `Actions`), and its label describes the action rather than OK, Submit or Confirm."
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "hand-starters/ferry-crossing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:66"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's `x` comes from `ferryAt(useClock(...) / 1000)`, rounded with `Math.round`, so each clock tick redraws it at a new position. The diff adds no `transition`, no eased animation and no blur."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, FerryCrossing calls `useClock(!useReducedMotion())`, and the comment says the clock rests at zero under reduced motion. `ferryAt(0)` then places the ferry still at the west bank (x = BANK)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `useClock(!useReducedMotion())` turns the clock off when reduced motion is requested. The comment says it then rests at zero, so `ferryAt(0)` leaves the ferry at the west bank (x = BANK). The diff doesn't show `useClock`'s implementation, so I'm taking its argument to mean running or not."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:23"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every size and position goes through `px = (n) => calc(var(--px) * n)` with integer values (ripples, banks, rope, posts, ferry parts, the 4-unit bank edge), and `ferryAt` rounds x with Math.round. The only non-stage-pixel value is the `50%` vertical anchor, and no `px`, `rem` or `em` lengths appear."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:46, src/screens/ferry-crossing.tsx:75, src/screens/ferry-crossing.tsx:94, src/screens/ferry-crossing.tsx:95"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every colour is a `var(--bui-…)` reference: the river is `--bui-info-shade`, the banks `--bui-secondary-shade` and `--bui-secondary`, and `Block` builds `var(--bui-${color})` from `info`, `ink`, `paper-shade`, `neutral-light` and `danger-shade`. The diff contains no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is five `Block` divs (hull, deck, hut, roof, door), each styled only with position, left/top, width/height and a flat `background: var(--bui-...)` colour. The diff has no border-radius, filter/blur, gradient or clip-path anywhere."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, every shape is a plain absolutely positioned div with a solid `var(--bui-*)` background, and the banks use a solid border. The diff has no border-radius, blur or filter, gradient, box-shadow or clip-path anywhere."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:70 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/ferry-crossing.tsx`, `FerryCrossing` returns `<Screen>` as its root element, so it is the top-level piece that goes into the Stage. That `<Screen>` has no props, so it sets no position or padding. The `absolute inset-0` div is content inside it, not a replacement for it."
+      }
+    }
+  ]
+}

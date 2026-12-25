@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "rules-only/cold-draught-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is `<Dialog open={asking && outside}>` with `<Title>Go in?</Title>` and an `<Actions><Picker>` holding three `PickerItem`s (enter, lamp, back). The only `Window` is the door panel on the screen itself, not the question."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog>` containing `<Title>Go in?</Title>` and a `<Picker>` of three `PickerItem`s (enter, lamp, back). The only `Window` is the door display behind it, not the question, and there is no hand-made box."
+      }
+    },
+    {
+      "id": "lamp-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the 'lamp' PickerItem is always rendered, never conditionally hidden. With no oil it gets refusal={NO_OIL} ('No lamp oil in the pack.') and note={NO_OIL}, which fits the claim's refusal branch even though it is not marked disabled."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cold-draught.tsx the `lamp` PickerItem is always rendered and has `note` and `refusal` set to 'No lamp oil in the pack.' when oil is 0. It has no `disabled` prop, so the claim that it is a `disabled` item is not shown."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cold-draught.tsx:41 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the component renders a fragment whose first child is the library `<Screen>` with no props, so no position or padding, and the `Dialog` comes after it. The window is built from library components, not a hand-made box. The diff never shows a `Stage`, so I am assuming the app shell supplies it."
+      }
+    }
+  ]
+}

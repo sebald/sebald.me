@@ -1,0 +1,65 @@
+{
+  "task": "fortune-teller",
+  "run": "hand-starters/fortune-teller-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:32 <Picker> in src/screens/fortune-teller.tsx:29 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx wraps the fortunes in a `<Window>` with `<Title>Fortunes</Title>`, and renders them as a `<Picker>` whose children are `<PickerItem>`s mapped from FORTUNES, with no hand-made rows or Button column."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:37 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the price is rendered as `<PickerItemValue variant={short ? 'short' : undefined}>{price}g</PickerItemValue>`, a separate row part next to the `{name}` text. There is no custom span with its own size, opacity or colour, and the price is not joined into the name."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:37 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, an unaffordable fortune (The Gate: 60 with 25 held gives short = 35) gets `refusal` = `Not enough gold: 35g short.`, and its `PickerItemValue` gets `variant={short ? 'short' : undefined}`. There is no `disabled` prop, and no separate message element outside the picker's `refusal`."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:26 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the party's gold is rendered as `<Readout value={gold} className=\"self-center\">Gold</Readout>`, a Blip UI Readout. It is not placed in a `Title` or in a custom line of the screen."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:24 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `FortuneTeller` returns `<Screen>` as the outermost element, with no wrapper or hand-made box before it. `<Screen>` has no props, so no className, position or padding. The only `className` is `self-center` on the inner `Readout`."
+      }
+    }
+  ]
+}

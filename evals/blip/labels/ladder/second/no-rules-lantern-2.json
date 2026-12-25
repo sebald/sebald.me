@@ -1,0 +1,65 @@
+{
+  "task": "lantern",
+  "run": "no-rules/lantern-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "24124b628851b7b9",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "brightness-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lantern.tsx:48 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/lantern.tsx renders every setting through one generic `<Stepper values={setting.values} range={setting.range} ...>`. Whether Brightness gets a truthy `range` depends on `LANTERN_KINDS` in `src/game/town.ts`, which is not in the diff, so the stop-at-the-ends range behaviour for Brightness is not shown."
+      }
+    },
+    {
+      "id": "glow-goes-round",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/lantern.tsx every setting renders through one `<Stepper ... range={setting.range} ...>`, so Glow gets a `range` prop like the others. Nothing in the diff names Glow or shows that its range is unset, and no `PickerSetting` appears, so the diff does not show Glow as a choice that goes round."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/lantern.tsx every setting gets `range={setting.range}` on its `Stepper`, taken from `LANTERN_KINDS` data that is not in the diff. The diff never names Glow, never shows whether its `range` is unset, and has no `PickerSetting` with or without `first` or `last`."
+      }
+    },
+    {
+      "id": "on-off",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/lantern.tsx renders every setting as a `Stepper` with `values={setting.values}` taken from `LANTERN_KINDS`, but `src/game/town.ts` is not in the diff. Nothing in the diff or the Note names Snuff at dawn or Oil saver or shows their values as `Off` and `On`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/lantern.tsx the Steppers get `values={setting.values}` from `LANTERN_KINDS`, and that data in src/game/town.ts is not in the diff. Nothing shown names `Off`/`On` for Snuff at dawn or Oil saver, and the screen does not set those values itself."
+      }
+    },
+    {
+      "id": "oil-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lantern.tsx:43 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lantern.tsx the oil a night is rendered as `<Readout value={oilPerNight(lantern)}>Oil a night</Readout>`, with `Readout` imported from '@sebald/blip-ui'; it is not placed in a ScreenTitle or in a custom line."
+      }
+    },
+    {
+      "id": "kinds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lantern.tsx adds `Tabs` with a `TabList` of `Tab`s, one per entry in LANTERN_KINDS, and a single `<TabPanel value={kind}>` that holds a `Form` of `Stepper`s for the settings. No `Picker` or `PickerSetting` appears anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/lantern.tsx renders `Tabs` with a `TabList` of the `LANTERN_KINDS`, then a single `<TabPanel value={kind}>` containing one `<Form>` with `FormPages` of `Stepper` settings. It does not use a `Picker` or `PickerSetting`."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "pawn-sword",
+  "run": "pages/pawn-sword-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks-first",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:74 <Confirm>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx imports Blip UI's `Confirm` and renders it when `asking` is true. Selecting the PickerItem only calls `setAsking(true)`, and `pawnHeirloom()` runs only in the `onConfirm` handler `pawn`, so pawning is not immediate. There is no hand-made question and no plain `Dialog`."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm body reads `Wren will never see his father’s sword again. Gus pays ${HEIRLOOM.offer}g.`, naming the sword given up and the offer received. The 200 itself is not in the diff; the text takes it from HEIRLOOM.offer."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm text reads \"Wren will never see his father’s sword again. Gus pays ${HEIRLOOM.offer}g.\", so it names the sword and an amount. The amount comes from HEIRLOOM.offer in src/game/town.ts, which is not in the diff, so nothing shows that it is 200."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/pawn-sword.tsx:29; a NotificationProvider (src/screens/pawn-sword.tsx:89 <NotificationProvider>); one Notification (src/screens/pawn-sword.tsx:72 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx wraps `Shop` in one `NotificationProvider`, renders a single `<Notification />`, and `pawn()` reports the pawning with `notify(...)` after `pawnHeirloom().ok`. `Confirm` is used only to ask beforehand, and the pawned state is shown with `Empty`, so neither is how the pawning is told."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:45 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the party's gold is shown with `<Readout value={gold} silent className=\"self-center\">Gold</Readout>`, a Blip UI Readout. It is not in the `Title` (which holds only `HEIRLOOM.name`) and not in a line of the screen's own text."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:42 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the layout root is `<Screen>` with no props, so no position or padding of its own. It is the first element in the fragment, ahead of `<Notification />` and `<Confirm>`, and the content is built from blip-ui components (`Window`, `Readout`) rather than a hand-made box. The diff does not show the `Stage`, but nothing here sits before `Screen` to displace it as the first child."
+      }
+    }
+  ]
+}

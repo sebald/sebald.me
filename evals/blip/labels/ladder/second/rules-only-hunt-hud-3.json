@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "rules-only/hunt-hud-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Content, Ledger, LedgerRow, Meter, Screen, ScreenTitle, Text, Title and Window from the kit. There is no Picker, Button, Stepper or other kit control, and no browser element such as <button>, <input> or <select>, nor any onClick handler."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Content, Ledger, LedgerRow, Meter, Screen, ScreenTitle, Text, Title and Window. It renders no Picker, Button, Stepper, or native input, button or select. Meter is a display bar, so nothing on the screen can be chosen."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/hunt-hud.tsx uses Blip `Meter` for both bars with `max={10}` and no `className` or `style`. But `value={hunt.distance}` and `value={hunt.noise}` are passed raw with no rounding, and the diff does not show that these state values are whole numbers."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars carry an aria-label naming what they show: `<Meter aria-label=\"Distance\" value={hunt.distance} max={10} />` and `<Meter aria-label=\"Noise\" value={hunt.noise} max={10} />`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the distance bar is `<Meter aria-label=\"Distance\" value={hunt.distance} max={10} />` and the noise bar is `<Meter aria-label=\"Noise\" value={hunt.noise} max={10} />`. Each of the two bars has an aria-label naming what it shows."
+      }
+    }
+  ]
+}

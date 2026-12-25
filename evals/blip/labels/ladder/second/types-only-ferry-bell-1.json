@@ -1,0 +1,76 @@
+{
+  "task": "ferry-bell",
+  "run": "types-only/ferry-bell-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "controls-placed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx:132 <Controls> straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx the component returns a fragment holding `<Screen variant=\"centered\">…</Screen>` followed by `<Controls>` with the back IconButton. Controls is a sibling after Screen, not inside Screen's column or a Window. The diff does not show Stage itself, so this assumes the app wraps the registered screen in Stage; no Notification is present."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch ring control is a plain `<Button onClick={ring} aria-keyshortcuts=\"B\">Ring</Button>` inside `Screen`; no `ActionBar` or `ActionBarButton` with `keys=\"B\"` is imported or used. `Controls` holds only the back `IconButton`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-bell.tsx rings by touch with a plain `Button` (`<Button onClick={ring} aria-keyshortcuts=\"B\">Ring</Button>`); there is no `ActionBar` or `ActionBarButton` with `keys=\"B\"` and neither is imported. The only `Controls` content is the Back `IconButton`."
+      }
+    },
+    {
+      "id": "kit-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useKeys at src/screens/ferry-bell.tsx:111, no listener of its own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx imports `useKeys` from '@sebald/blip-ui' and binds `useKeys({ b: onB, B: onB, Escape: back })`; the diff contains no `addEventListener` or `keydown` listener of the screen's own."
+      }
+    },
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the swing does move in stepped frames with no transition or easing, but each frame is drawn by a hand-rolled setInterval(..., TICK_MS) inside useEffect. Nothing in the diff uses `useClock` or a `steps()` animation, which are the two ways the claim names."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx the swing is a `setInterval` at `TICK_MS` that counts `steps` down. Each tick redraws `Bell` with a discrete offset from `SWING = [1,0,-1,0]`, so the bell jumps between whole-cell positions. The diff has no CSS `transition`, eased animation or blur. It uses its own interval rather than the `useClock` hook, but it is still drawing another frame on a clock."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no length in `--px` or `--bui-px`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx every square's left, top, width and height, and the Bell container's width and height, go through the library's `px()` helper. The values are whole numbers (`x * CELL`, `CELL = 5`, and an integer swing offset from `Math.floor`). There are no raw `px`, `rem` or `em` literals. The diff does not show `px()`'s implementation, so I am taking it to be the stage-pixel helper (`--bui-px`) from its name and its use in the library."
+      }
+    },
+    {
+      "id": "rings-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx:119 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx imports `Readout` from '@sebald/blip-ui' and renders `<Readout value={rings}>Rings</Readout>`, where `rings` comes from `useTown()`. The count is not placed in the `ScreenTitle` or in a custom text line."
+      }
+    }
+  ]
+}

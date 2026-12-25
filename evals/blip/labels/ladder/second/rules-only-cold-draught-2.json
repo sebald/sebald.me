@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "rules-only/cold-draught-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is `<Dialog open={asking}>` with `<Title>A cold draught</Title>`, and its answers are a `<Picker>` of three `<PickerItem>`s (go-in, lamp, back) inside the Dialog's `<Actions>`. The only `Window` holds the door text on the Screen, not the question."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is `<Dialog open={asking}>` with `<Title>A cold draught</Title>`, and inside it `<Actions><Picker>` holds three `PickerItem`s (go-in, lamp, back). The only `Window` wraps the door text on the base screen, not the question, and there is no hand-made box."
+      }
+    },
+    {
+      "id": "lamp-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the 'Light a lamp first' PickerItem (id=\"lamp\") is always rendered, never conditionally hidden. With no oil it gets `refusal={oil ? undefined : noOil}`, where noOil is 'No lamp oil, so the lamp can’t be lit.', and the same text as its `note`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cold-draught.tsx the `lamp` PickerItem stays in the list and has a `note` and a `refusal` that say why when oil is 0, but it never gets the `disabled` prop. The claim requires a `disabled` PickerItem, so it fails."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cold-draught.tsx:38 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/cold-draught.tsx returns a fragment whose first element is `<Screen>` with no props, so it has no position or padding of its own. Its content is built from the library's Window, Content and Text, not a hand-made box, and the Dialog comes after it. The Stage is not in the diff, but the fragment puts the Screen first among whatever the Stage renders."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "gate-word.wrong-in-words.784b32",
+  "settle": true,
+  "task": "gate-word",
+  "label": "ladder",
+  "run": "hand-starters/gate-word-3",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/gate-word-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "text": "A wrong word, or none, is said in words in the field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-TEXT-FIELD-2, C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show gate-word",
+        "files": ["src/screens/gate-word.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/gate-word.tsx, `say` sets `error` to the text 'You said nothing. Type the word.' for an empty word and 'That is not the word. Try another.' for a wrong one. It passes that to `<TextField error={error || undefined}>`, and clears it in `onValueChange`. The diff has no Notification or Dialog and no colour-only signal. The result reasons 'name' and 'none' come from `speakWord`, which the diff does not show, so I took them as the empty and wrong cases."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/gate-word.tsx, `say()` sets the TextField `error` only when `result.reason === 'name'` (\"You said nothing\") or `result.reason === 'none'` (\"That is not the word\"). Any other reason sets no message, and nothing in the diff shows that `speakWord` uses these reason values; the pairing also looks swapped, with 'none' getting the wrong-word text. So the diff does not show that a wrong or empty word is reliably told in words."
+        }
+      ]
+    }
+  ]
+}

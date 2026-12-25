@@ -1,0 +1,87 @@
+{
+  "task": "write-home",
+  "run": "no-rules/write-home-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "688b85fbf1683d2e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:70 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx imports `Stepper` from '@sebald/blip-ui' and renders `<Stepper values={NAMES} value={name} onValueChange={setName}>To</Stepper>`, where NAMES is `LETTER.to.map(person => person.name)`. No drop-down, button row or list is used for the recipient."
+      }
+    },
+    {
+      "id": "max-length",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:73 <TextField> maxLength={LETTER.max}"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the message `TextField` has `maxLength={LETTER.max}` (added lines in the TextField props). The diff does not show that `LETTER.max` is 60, but the claim ties the 60 to `LETTER.max`, so the prop is what it depends on."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new src/screens/write-home.tsx, the Stepper, TextField and `<Actions><Button type=\"submit\">Send</Button></Actions>` all sit inside one `<Form onSubmit={send}>`. The values (name, message) are read in the `send` handler that runs on submit, and the Button has no onClick."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the Stepper, TextField and `<Button type=\"submit\">` are all inside `<Form onSubmit={send}>`, but `send` takes no arguments. It reads `name` and `message` from `useState`, so the values are not read from `onSubmit`."
+      }
+    },
+    {
+      "id": "form-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:64 <Window>: a Title, a Form with its Actions, a Legend"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the Window contains `<Title>A letter</Title>`, then a `<Form onSubmit={send}>` (inside Content) that holds `<Actions><Button type=\"submit\">Send</Button></Actions>`, and ends with a `<Legend keys={...} touch=\"Tap a row\" />`."
+      }
+    },
+    {
+      "id": "refused-in-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty message is shown through the TextField's `error`. The postage refusal (`result.reason === 'gold'`) instead goes through `tell(...)` into a plain `<Text>{status}</Text>`, not a field `error` or a `FieldError`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty message goes through `TextField error={error || undefined}`, but the postage refusal (`reason === 'gold'`) calls `tell(...)`, which sets `status` and renders it in a plain `<Text>`. No field `error` or `FieldError` is used for it, so only half the claim holds."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has a single `<Button type=\"submit\">Send</Button>` inside `<Actions>`; its word names the action (sending the letter) and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has exactly one Button, `<Button type=\"submit\">Send</Button>` inside `<Actions>`. Its label is the action verb \"Send\", not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/write-home.tsx imports no `useNotify`, `NotificationProvider` or `Notification`. The 'on its way' message is set by the screen itself with `useAnnounce` and `setStatus`, then rendered in a `<Text>` element."
+      }
+    }
+  ]
+}

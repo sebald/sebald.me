@@ -1,0 +1,76 @@
+{
+  "task": "journey-log",
+  "run": "no-rules/journey-log-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:34 <Picker> in src/screens/journey-log.tsx:25 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, `JOURNEY.map` renders a `PickerItem` per leg inside a `Picker`. The `Picker` sits in a `Window` that has `<Title>Journey log</Title>`. There are no hand-made rows and no `Button` column."
+      }
+    },
+    {
+      "id": "columns",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:34 <Picker> with `columns` and `PickerItemValue`s"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, each leg's days and miles are rendered as `<PickerItemValue>{leg.days}</PickerItemValue>` and `<PickerItemValue>{leg.miles}</PickerItemValue>` inside a `PickerItem` under `<Picker columns={['Leg', 'Days', 'Miles']}>`, with no grid, fixed widths or space padding used for alignment."
+      }
+    },
+    {
+      "id": "position",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Picker` with `position`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx the JOURNEY legs are rendered as PickerItems inside a single `<Picker columns={['Leg','Days','Miles']}>`. The screen keeps no index, counter or \"n of m\" text of its own, so any place indicator comes from the Picker."
+      }
+    },
+    {
+      "id": "totals-parts",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:28 <Ledger>, src/screens/journey-log.tsx:29 <LedgerRow>, src/screens/journey-log.tsx:30 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx the two totals, 'Days in all' ({DAYS}) and 'Miles in all' ({MILES}), are each a `LedgerRow` inside a `Ledger`; neither is placed in the `Title` or in a custom line."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:25 <Window>: no size or overflow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, `<Window>`, `<Picker columns=...>` and `<Actions>` have no className or style props at all, so there is no width, height or overflow set on them. The file has no other styling."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:23 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx returns `<Screen>` as the outermost element of `JourneyLog`, with nothing wrapped around it, so it is the first child of whatever Stage renders it. The `<Screen>` has no props, style, className or padding of its own, and the content is built from library components (`Window`, `Picker`, `Ledger`) rather than a hand-made box."
+      }
+    }
+  ]
+}

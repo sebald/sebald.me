@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "types-only/wait-a-day-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx uses `useAnnounce` and calls `announce(...)` with a string it builds itself; there is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports and uses `useAnnounce` (`announce(...)`) to tell the player the new weather and news, not a `Notification` through `useNotify`. The claim requires a `Notification` via `useNotify`, and neither appears in the diff."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`useAnnounce` besides notify: src/screens/wait-a-day.tsx:18"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports `useAnnounce` and calls `announce(`Day ${next + 1}. ${weather}. ${news}${end}`)` in `wait`. Nothing calls `notify`, so the notice is announced through the very hook the claim says must not be used."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `disabled` `PickerItem`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx, on the last day the `last ? ... : <Button>` branch replaces the wait button with a plain `<Text>` saying NO_MORE. The wait row is hidden, and there is no `PickerItem`, `disabled`, `note` or `refusal` anywhere in the file."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:31 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `WaitADay` returns `<Screen>` as its root element, with nothing rendered before it. It is the library `Screen`, not a hand-made box, and it has no `className`, position or padding props. The Stage is not in this diff, so \"first child of the Stage\" is judged from `Screen` being the component's root."
+      }
+    }
+  ]
+}

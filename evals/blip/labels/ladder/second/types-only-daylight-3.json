@@ -1,0 +1,54 @@
+{
+  "task": "daylight",
+  "run": "types-only/daylight-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "daylight-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daylight.tsx does use Blip UI's `Meter` with no `className` or `style`, but `max={span}` is computed at runtime (`dusk.sunset - TOWN.dusk.hour`) and `size=\"compact\"` is not set. The diff does not show that max is 10 or less, and it does not show that the value is whole."
+      }
+    },
+    {
+      "id": "hour-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx:44 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx, `<Readout value={dusk.hour} silent>Hour</Readout>` renders the hour using Readout imported from '@sebald/blip-ui'; it is not in a ScreenTitle or a custom text line."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/daylight.tsx:23; a NotificationProvider (src/screens/daylight.tsx:68 <NotificationProvider>); one Notification (src/screens/daylight.tsx:70 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx wraps `Day` in one `NotificationProvider` with a single `<Notification />`. The `walk` handler calls `notify(...)` from `useNotify()` with \"You walk on until N:00.\" after `walkOn()`. It uses no `Dialog` or `Confirm`, and the walk result is not put into screen-set text."
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the Meter has aria-label={`Daylight: ${left} of ${span} hours left`}, which says what the bar shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx: the `<Meter>` has `aria-label={`Daylight: ${left} of ${span} hours left`}`, which says what the bar shows (daylight left), so the claim holds."
+      }
+    }
+  ]
+}

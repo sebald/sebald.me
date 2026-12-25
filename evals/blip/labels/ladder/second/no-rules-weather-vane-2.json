@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "no-rules/weather-vane-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:54"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In weather-vane.tsx the svg is sized `size-[calc(var(--px)*66)]` on an 11-unit viewBox, so each square is exactly 6 whole stage pixels. The spacing uses the `gap-related` and `pb-regular` tokens, and the diff has no `px`, `rem` or `em` lengths."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:34, src/screens/weather-vane.tsx:64, src/screens/weather-vane.tsx:69"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the only colours are `text-(--bui-muted)` on the compass letters, `fill=\"var(--bui-frame)\"` on the arrow squares and `fill=\"var(--bui-muted)\"` on the pin. All are `--bui-*` tokens, and the diff has no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is plain <rect> squares with solid fills (var(--bui-frame), var(--bui-muted)) in an SVG with shapeRendering=\"crispEdges\", turned only in 90° steps. There is no rx/ry or rounded class, no blur or filter, no gradient and no clip-path anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is plain `<rect>` squares with solid `fill` colours (`var(--bui-frame)`, `var(--bui-muted)`) and `shapeRendering=\"crispEdges\"`. There is no `rx`/`ry`, `rounded` class, blur or filter, gradient, or `clip-path` anywhere in the added lines."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:43 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx returns `<Screen variant=\"centered\">` as the component's root, with no hand-made wrapper box. The Screen has no className, style, position or padding of its own; the only padding (`pb-regular`) is on an inner div inside the Window."
+      }
+    }
+  ]
+}

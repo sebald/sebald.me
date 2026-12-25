@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "rules-only/mend-cooldown-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:48 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx imports Blip UI's `Timer` and renders `<Timer duration={REST_MS} remaining={remaining} />`, where `remaining = Math.max(0, REST_MS - useClock())`, so both props come from one clock. There is no custom shrinking bar or animation. A `Readout` of the seconds sits beside it, but it comes from the same `remaining` value."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:48 <Timer> `aria-label`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `Timer` gets its own `aria-label={`${MEND.who} rests, ${seconds} seconds left`}`, which says what it times (Oda's rest) and the seconds left, matching the claim's form."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:87 <Picker> in src/screens/mend-cooldown.tsx:77 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx wraps the members in a `Window` with a `Title` ('Who does {MEND.who} mend?'), inside it a `Picker` whose children are `PickerItem`s mapped from `party`; no hand-made rows or `Button` column are used for the members."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:53 <Readout>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx, each member's HP is rendered as plain text inside `<PickerItemValue>HP {member.hp}/{member.maxHp}</PickerItemValue>`, a slash written by the screen itself. It is not a `Readout` with `max` or a `LedgerRow`; the only `Readout` is for the rest seconds."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is rendered only inside `Rest`, which `Mending` mounts only under `{resting ? (<Rest onDone={endRest} />) : ...}`. `Rest` calls `onDone` once its own clock's `remaining` reaches 0, and that sets `resting` to false, so the Timer disappears when the rest ends."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `Timer` is rendered only inside `Rest`, and `Rest` is mounted only when `resting` is true (`{resting ? <Rest onDone={endRest} /> : <Text>…ready to mend.</Text>}`). `Rest` calls `onDone` when `remaining` reaches 0, which sets `resting` to false and unmounts the `Timer`."
+      }
+    }
+  ]
+}

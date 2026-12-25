@@ -1,0 +1,98 @@
+{
+  "task": "stable",
+  "run": "pages/stable-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "others-listed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:92 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx the `refusal` is computed as: already-hired, then `Not enough gold: ${short}g short.`, then `Return the ${hired.name} first.`. The gold-shortage message takes precedence over the hired one, so with the Pony hired a Mule or Warhorse the party can't afford gets a refusal that says nothing about an animal being hired. The items stay in the list and are not hidden, but the claim that the refusal says an animal is hired already holds only when the party can afford them."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:61 <Picker> in src/screens/stable.tsx:53 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `MOUNTS.map` renders each animal as a `PickerItem` inside a `Picker`. The Picker sits in a `Window` that has `<Title>Animals</Title>`, with no hand-made rows or `Button` column."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:73 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the fee is rendered as `<PickerItemValue>` (`Hired` or `${mount.fee}g`) and what the animal carries goes in the item's `note={mount.carries}` (with ` ${short}g short.` appended when the party can't pay). The name is the plain child `{mount.name}`, and there are no custom spans for size, opacity or colour, and nothing like `Pay · 15g` run into the name."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:73 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `short` is `mount.fee - gold` (30 for the Warhorse at 150 vs 120), which sets `refusal={...'Not enough gold: ${short}g short.'}` and `<PickerItemValue variant={short ? 'short' : undefined}>`. The mount PickerItems have no `disabled` prop, and `hire` has no refusal message of its own; only the Return item uses `disabled`."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, the hired row's `PickerItemValue` shows 'Hired' instead of the fee (`{mine ? 'Hired' : `${mount.fee}g`}`) and has no `className` or `style` (only `variant`, undefined for a hired row since `short` is 0). No tick or custom span is added."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, the hired mount's row (`mine`) renders `<PickerItemValue variant={short ? 'short' : undefined}>{mine ? 'Hired' : ...}</PickerItemValue>`. `short` is 0 for the hired row, so it has no variant, no `className` and no `style`, and no custom tick or span marks the row."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stable.tsx:29; a NotificationProvider (src/screens/stable.tsx:133 <NotificationProvider>); one Notification (src/screens/stable.tsx:116 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `hire` calls `notify(...)` from `useNotify()` after `hireMount(...).ok`. `Stable` wraps `Mounts` in one `NotificationProvider`, and there is a single `<Notification />`. The `Confirm` is used only for returning an animal, not for hiring."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, Mule, Pony and Warhorse are all still listed, but only the selected Mule has words saying the party can't pay, in its side panel ('10g short.'). Pony (40g) and Warhorse (150g) are only shown with red fees and no text."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen shows Gold 5 and all three animals listed (Mule 15g, Pony 40g, Warhorse 150g). The fees are red, but the only words about affordability are in the side panel for the selected Mule: \"10g short.\" Pony and Warhorse have no text saying the party can't pay, so the claim that each says so in words isn't shown."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:47 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `<Screen>` is the first element rendered (before `<Notification />` and `<Confirm>`), wrapped only by `NotificationProvider`, and the diff adds no `Stage` or other wrapper. It is a real `Screen` with no props, so no position or padding of its own, and the only `className` (`self-center`) is on `Readout`. The layout inside is built from library components (`Window`, `Picker`), not a hand-made box."
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "accessibility",
+  "run": "pages/accessibility-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "84f8b60122b08510",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/accessibility.tsx:73 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/accessibility.tsx lines mapping each `setting` in `each.settings` render a Blip UI `<Stepper name={setting.key} values={setting.values} ...>`; no Select, button row or list is used for the settings (the only Button is the Defaults reset)."
+      }
+    },
+    {
+      "id": "on-off",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/accessibility.tsx every setting is a `<Stepper>` with `values={setting.values}`, but the values come from ACCESS_KINDS in src/game/town.ts. That file is not in the diff, so nothing shows an on/off setting having the values `Off` and `On`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/accessibility.tsx renders each setting as a `Stepper` with `values={setting.values}`, taken from `ACCESS_KINDS` in town.ts, which the diff does not touch. The strings `Off` and `On` appear nowhere in the diff, so it does not show that on/off settings use those values."
+      }
+    },
+    {
+      "id": "kinds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/accessibility.tsx shows the kinds as `Tabs` with a `TabList` of `Tab`s and a single `TabPanel value={kind}` holding a `Form` (with `FormPages`/`Stepper` rows per kind); no `Picker` or `PickerSetting` is used."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/accessibility.tsx the kinds are `Tab`s in a `TabList` inside `Tabs`. There is a single `<TabPanel value={kind}>` holding `<Content><Form>` with the settings as `Stepper`s in `FormPages`. No `Picker` or `PickerSetting` is used."
+      }
+    },
+    {
+      "id": "shoulders",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/accessibility.tsx the kinds are tabs inside `<Tabs keys=\"shoulders\" ...>`, the Legend gives 'Q E' for tab and '←→' for change, and the Steppers take Left/Right. No Left/Right handler switches the kind."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/accessibility.tsx the `Tabs` has `keys=\"shoulders\"` (Q/E switch kinds), and the Steppers handle ←→ to change values, as the Legend ('Q E' tab, '←→' change) also shows; nothing in the diff binds Left/Right to switching kinds."
+      }
+    }
+  ]
+}

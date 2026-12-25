@@ -1,0 +1,65 @@
+{
+  "task": "pawn-sword",
+  "run": "types-only/pawn-sword-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks-first",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:72 <Confirm>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx, selecting the 'Pawn the sword' PickerItem only calls setAsking(true); pawnHeirloom() is called only in the `pawn` handler passed as onConfirm to Blip UI's `Confirm` (imported from '@sebald/blip-ui'), which is rendered when `asking` is true. So the pawn is not done at once and no hand-made question or plain Dialog is used."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx, the Confirm body reads \"Gus pays {HEIRLOOM.offer} gold. You will never see your father’s sword again.\", so the question names both the gold gained and the sword given up. The diff does not show that HEIRLOOM.offer is 200, because src/game/town.ts is not in it; the 200 is taken on trust that this is the offer it holds."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm is titled \"Pawn the sword?\" and its body reads \"Gus pays {HEIRLOOM.offer} gold. You will never see your father’s sword again.\" It names the sword and the gold in the dialog's own text. The diff doesn't show that `HEIRLOOM.offer` is 200, so that figure is assumed to be the offer."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pawn-sword.tsx tells the pawning with `useAnnounce` and `announce(...)`, not `useNotify`; there is no `NotificationProvider` or `Notification`, and the screen also uses `Confirm` and sets its own text."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:47 <Ledger>, src/screens/pawn-sword.tsx:49 <LedgerRow>, src/screens/pawn-sword.tsx:51 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the party's gold is rendered as `<LedgerRow label=\"Your gold\">{gold} gold</LedgerRow>` inside a `Ledger`; the `Title` holds only `HEIRLOOM.name` and no gold appears in the screen's own `Text` lines."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:37 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx, `PawnSword` returns `<Screen variant=\"centered\">` as its outermost element, with no wrapper around it, so it is the first thing the Stage would render. It uses the library `Screen`, not a hand-made box, and has no className, style, position or padding props. `variant=\"centered\"` is a library prop, not a position or padding of its own."
+      }
+    }
+  ]
+}

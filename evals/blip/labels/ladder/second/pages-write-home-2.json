@@ -1,0 +1,87 @@
+{
+  "task": "write-home",
+  "run": "pages/write-home-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "688b85fbf1683d2e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:56 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the recipient is chosen with `<Stepper values={NAMES} value={name} onValueChange={setName}>To</Stepper>`, where NAMES is `LETTER.to.map(person => person.name)`; there is no drop-down, button row or list for it."
+      }
+    },
+    {
+      "id": "max-length",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:62 <TextInput> maxLength={LETTER.max}"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the message input is a `TextInput` with `maxLength={LETTER.max}`, inside a `Field`. No `TextField` appears anywhere in the diff, so the claim's named component isn't there, and the note doesn't say `TextInput` is the same thing."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the Stepper, TextInput and `<Button type=\"submit\">Send</Button>` all sit inside one `<Form onSubmit={send}>`. But `send` takes no argument and reads `name` and `message` from its own `useState` hooks, so the values are not read from what `onSubmit` passes."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the Stepper, TextInput and `<Button type=\"submit\">` are all inside `<Form onSubmit={send}>`. But `send` takes no arguments and reads the `name` and `message` useState values. The controls have no `name` props and use `onValueChange` to mirror their values into state, so nothing is read from `onSubmit`."
+      }
+    },
+    {
+      "id": "form-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:96 <Window>: a Title, a Form with its Actions, a Legend"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the `Window` holds `Title`, then `Content`, then `Legend`. The `Form` (with `Actions` inside) is not a direct part of the window: it sits in `LetterForm`, which is wrapped in `Content`. So the window is Title + Content + Legend, not Title + Form + Legend."
+      }
+    },
+    {
+      "id": "refused-in-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty case uses a `FieldError` ('Write a few words before you send it.'), but the gold refusal is shown as a plain `<Text>{noGold}</Text>` after `<Actions>` (and through `announce`). It is not a field's `error` or a `FieldError`, so the claim does not hold for the postage case."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty-message case uses a `FieldError` (\"Write a few words before you send it.\"), but the can't-pay-postage case is a plain `<Text>{noGold}</Text>` after the Actions, with an `announce` call. It is neither a field's `error` nor a `FieldError`, so the claim does not hold for both cases."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has a single `<Button type=\"submit\">Send</Button>` inside `<Actions>`. Its word \"Send\" names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has exactly one `Button`, inside `<Actions>`: `<Button type=\"submit\">Send</Button>`. \"Send\" names the action and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/write-home.tsx:32; a NotificationProvider (src/screens/write-home.tsx:94 <NotificationProvider>); one Notification (src/screens/write-home.tsx:112 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx, the success branch calls `notify(`Your letter to ${person.name} is on its way.`)` from `useNotify()`. `WriteHome` wraps everything in one `NotificationProvider` with a single `<Notification />`, and there is no Dialog or Confirm. The only `Text` is the gold refusal, not the on-its-way message."
+      }
+    }
+  ]
+}

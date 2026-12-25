@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "hand-starters/weather-vane-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:39, src/screens/weather-vane.tsx:84"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane's svg is sized `calc(var(--px) * ${size * SQUARE})`, which is 11 × 6 = 66 whole stage pixels, so each square of the 11-unit viewBox is 6 stage pixels. The grid gap is `calc(var(--bui-px) * 3)`. No `px`, `rem` or `em` length appears anywhere in the file."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:22, src/screens/weather-vane.tsx:23, src/screens/weather-vane.tsx:64, src/screens/weather-vane.tsx:84"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx every colour is a token: FILL maps '#' to var(--bui-frame) and 't' to var(--bui-secondary), and the pin rect uses fill=\"var(--bui-ink)\". The diff adds no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of plain 1×1 `<rect>` squares with flat `var(--bui-...)` fills and `shapeRendering=\"crispEdges\"`. No rect sets `rx`/`ry`, and the diff has no filter or blur, no gradient and no `clip-path` anywhere."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is drawn only with plain `<rect>` squares with no `rx`/`ry`, using `shapeRendering=\"crispEdges\"` and solid `var(--bui-*)` fills. The file has no blur or filter, no gradient and no `clip-path`, and the rotation is in multiples of 90°."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:73 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx, `WeatherVane` returns `<Screen>` as its root element, so the Screen is the first thing the registered component renders. It has no props, so no className, style, position or padding. The only hand-made `div` is the compass grid, which sits inside `Window`, not in place of the Screen."
+      }
+    }
+  ]
+}

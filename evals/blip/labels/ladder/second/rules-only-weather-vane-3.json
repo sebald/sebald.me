@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "rules-only/weather-vane-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:31"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the svg is sized `calc(var(--px) * 44)` on both sides for an 11-unit viewBox, so each square is exactly 4 whole stage pixels. The vane has no `px`, `rem` or `em` lengths, and the only spacing is the `gap-related` class."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:34, src/screens/weather-vane.tsx:42"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the only colours are `fill=\"var(--bui-text)\"` on the arrow group and `fill=\"var(--bui-frame)\"` on the pin rect. Both are `--bui-*` tokens, and the diff has no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG made only of plain `<rect>` elements with no rx/ry, using shapeRendering=\"crispEdges\" and solid fills (var(--bui-text), var(--bui-frame)); there is no rounded corner, blur filter, gradient or clip-path anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is only SVG `<rect>` elements with `shapeRendering=\"crispEdges\"`, plain `fill` colors, and 90-degree rotations. The diff has no `rx`/`ry`, `border-radius` or `rounded` class, no blur or filter, no gradient, and no `clip-path`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:50 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx, `WeatherVane` returns `<Screen variant=\"centered\">` as its root element, with no wrapper before it. The `Screen` has no className, style, position or padding props. The grid `div` is inside the `Screen`, so it does not replace it."
+      }
+    }
+  ]
+}

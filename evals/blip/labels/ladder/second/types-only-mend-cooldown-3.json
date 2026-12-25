@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "types-only/mend-cooldown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:76 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx renders `<Timer duration={REST} remaining={left} />` while resting, with `left = until - now` from the single `useRest` clock (`performance.now()` via setInterval) and `REST = MEND.seconds * 1000`. No custom shrinking bar or animation is built; the extra \"N s left\" text is derived from the same `left` and sits beside the Timer rather than replacing it."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx:76 <Timer>: no `aria-label` of its own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer duration={REST} remaining={left} />` is given only `duration` and `remaining`, with no `aria-label` prop. The only text near it, 'Oda rests: N s left.', is a separate `Text` element and does not label the Timer."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx:85 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the party is a `Picker label=\"Party\"` of `PickerItem`s, but it sits inside a `<Window>` that has no `Title` (the heading is a `ScreenTitle` outside the Window). That is neither a Window with a Title nor a Picker on its own with a label."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Ledger`, `LedgerRow` or `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the HP is rendered as `<PickerItemValue>HP {m.hp}/{m.maxHp}</PickerItemValue>`, text with the screen's own slash, not a `Readout` with `max` or a `LedgerRow`."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, `<Timer duration={REST} remaining={left} />` sits inside `{resting ? (...) : (<Text>… is ready to mend.</Text>)}`. `resting` is `left > 0`, and `left` comes from the rest clock in `useRest`, so the Timer is shown only while she rests."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, `<Timer duration={REST} remaining={left} />` is in the `resting ? ... : ...` branch, where `resting = left > 0`. Otherwise only the text \"is ready to mend\" shows. `left` comes from the single `until - now` state in `useRest`, which starts at 0, so the Timer is absent before any mending and disappears when the rest ends."
+      }
+    }
+  ]
+}

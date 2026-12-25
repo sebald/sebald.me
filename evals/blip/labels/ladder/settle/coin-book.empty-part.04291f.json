@@ -1,0 +1,32 @@
+{
+  "name": "coin-book.empty-part.04291f",
+  "settle": true,
+  "task": "coin-book",
+  "label": "ladder",
+  "run": "types-only/coin-book-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/coin-book-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "empty-part",
+      "text": "With nothing in a view, an `Empty` with a one-line `why` stands where the list would be; not a `Picker` with no rows, an empty window or blank space.",
+      "note": "C-PICKER-26, P-EMPTY-101, P-EMPTY-102.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show coin-book",
+        "files": ["src/screens/coin-book.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/coin-book.tsx:74 <Empty> with a `why`"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/coin-book.tsx returns `<Empty why={empty} />` instead of a Picker or blank space when `entries` is empty. But each `why` is two sentences, e.g. 'Nothing earned yet. Gold the party earns is written here.' At about 57 characters in a panel 220 px wide, that is unlikely to be a one-line why."
+        }
+      ]
+    }
+  ]
+}

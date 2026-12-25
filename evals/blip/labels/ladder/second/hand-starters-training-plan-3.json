@@ -1,0 +1,76 @@
+{
+  "task": "training-plan",
+  "run": "hand-starters/training-plan-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:55 <Stepper>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx, Focus and Days are each a `Stepper` with `values`, but the member is chosen with a `Picker` of `PickerItem`s (a list, in `Trainer`), not a Stepper."
+      }
+    },
+    {
+      "id": "days-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:62 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the days control is a `<Stepper range values={DAYS} ...>` where DAYS is built from 1 to `TRAINING.daysMax` (`Array.from({ length: TRAINING.daysMax }, (_, i) => String(i + 1))`). It is not a number field or a pair of more/less buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the Steppers, Readouts and `<Button type=\"submit\">Book</Button>` do sit in one `<Form onSubmit={book}>`. But `book` takes no argument and reads `focus` and `days` from `useState`, which the Steppers set through `onValueChange`, so the values are not read from `onSubmit`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/training-plan.tsx`, the Steppers, Readouts and `<Button type=\"submit\">Book</Button>` are inside one `<Form onSubmit={book}>`. But `book` takes no argument and reads `focus` and `days` from `useState`, set through `onValueChange`. The values are not read from `onSubmit`, so that part of the claim does not hold."
+      }
+    },
+    {
+      "id": "twice",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the already-in-training state is shown on the Picker list as `PickerItem disabled={!!booked} note={booked ? 'Already in training.' : undefined}`. It is not a field's `error` or a `FieldError` in a form; the only `error` in the diff is the Days Stepper's 'Not enough gold.'"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the already-in-training message is a `note='Already in training.'` on a disabled `PickerItem`, not a field `error` or `FieldError` in the form. The only Stepper `error` is 'Not enough gold.', and the Booking form never opens for a member in training."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Booking form's Actions hold one main `<Button type=\"submit\">Book</Button>` plus a `variant=\"secondary\"` Back button. The main button's word 'Book' names the action rather than OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the booking form has one primary `<Button type=\"submit\">Book</Button>`, plus a secondary `Back` button. \"Book\" names the action and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/training-plan.tsx:36; a NotificationProvider (src/screens/training-plan.tsx:157 <NotificationProvider>); one Notification (src/screens/training-plan.tsx:159 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `Booking` calls `useNotify()` and, after `startTraining(...).ok`, calls `notify(...)` with the booked message. `TrainingPlan` wraps `Trainer` in one `NotificationProvider` with a single `<Notification />`. The diff has no `Dialog` or `Confirm`, and no text the screen sets itself for the booking."
+      }
+    }
+  ]
+}

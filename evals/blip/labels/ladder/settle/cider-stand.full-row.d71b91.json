@@ -1,0 +1,32 @@
+{
+  "name": "cider-stand.full-row.d71b91",
+  "settle": true,
+  "task": "cider-stand",
+  "label": "ladder",
+  "run": "hand-starters/cider-stand-1",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/cider-stand-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "full-row",
+      "text": "A member at full MP stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says they need none; not hidden, and not charged.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show cider-stand",
+        "files": ["src/screens/cider-stand.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/cider-stand.tsx, a full-MP member stays in the list (`party.map` renders every member) with `refusal` and `note` set to \"…MP is full. No mug needed.\" But the `PickerItem` has no `disabled` prop anywhere, so the claim that it is a `disabled` item does not hold."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/cider-stand.tsx every party member is mapped to a PickerItem, so none is hidden. For a member with full MP (`member.mp >= member.maxMp`) the item gets `refusal` and `note` set to \"…’s MP is full. No mug needed.\", and `pour` returns early unless `drinkCider(id).ok`, so that member is not charged."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "training-plan",
+  "run": "rules-only/training-plan-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:65 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, the member (values={party.map(m => m.name)}), the focus (values={TRAINING.focuses}) and the days (values={DAYS}, with `range`) are each a Blip UI `Stepper` with its choices as `values`. No drop-down, button row or list is used for any of them."
+      }
+    },
+    {
+      "id": "days-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:86 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Days control is a `<Stepper range values={DAYS} ...>`, where DAYS is built from 1 to `TRAINING.daysMax` (`Array.from({ length: TRAINING.daysMax }, (_, i) => String(i + 1))`). It is not a number field or a pair of more/less buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the controls and `<Button type=\"submit\">Book</Button>` sit in one `<Form ref={form} onSubmit={book}>`, but `book = () => {...}` takes no arguments and reads `member`, `focus` and `days` from useState set by each Stepper's `onValueChange`, so the values are not read from onSubmit."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the three Steppers, both Readouts and the Actions with the main Button are all inside one Blip UI `<Form ref={form} onSubmit={book}>`. The main Button is `<Button type=\"submit\" ...>` with no onClick, and the booking values (member, focus, days) come from state that `book` reads on submit rather than from a click handler."
+      }
+    },
+    {
+      "id": "twice",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Member Stepper gets `error={busy ? `${member.name} is already in training. Pick another member.` : undefined}`. Here `busy` is `!!training[member.id]`, so the words show in the field only while the picked member is in training. The Notification is used only for the booked message after `startTraining` succeeds."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Member `Stepper` inside the `Form` gets `error={busy ? `${member.name} is already in training. Pick another member.` : undefined}`. So the message is in words, appears only while the chosen member is in training, and is not a `Notification` or `Dialog`."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx has a single `<Button type=\"submit\" ...>Book</Button>` inside `<Actions>`. Its word \"Book\" names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx has exactly one `Button` (inside `Actions`, `type=\"submit\"`), and its label is \"Book\". That is a verb naming the action, not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/training-plan.tsx:34; a NotificationProvider (src/screens/training-plan.tsx:142 <NotificationProvider>); one Notification (src/screens/training-plan.tsx:144 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx wraps Booking in one NotificationProvider with a single Notification, and book() calls notify(`${member.name} is booked: ...`) from useNotify after startTraining succeeds. There is no Dialog or Confirm, and no screen-set text for the booking message (the Gold Readout is marked silent, with a comment that the notification says what was booked)."
+      }
+    }
+  ]
+}

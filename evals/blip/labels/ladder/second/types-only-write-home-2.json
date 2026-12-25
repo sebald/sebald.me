@@ -1,0 +1,87 @@
+{
+  "task": "write-home",
+  "run": "types-only/write-home-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "688b85fbf1683d2e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:65 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the recipient is chosen with `<Stepper values={NAMES} value={name} onValueChange={setName}>To</Stepper>`, where NAMES is `LETTER.to.map(person => person.name)`. No drop-down, button row or list is used for the recipient (the Picker is only for the OK button in the confirmation dialog)."
+      }
+    },
+    {
+      "id": "max-length",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:68 <TextField> maxLength={LETTER.max}"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the message `TextField` has `maxLength={LETTER.max}` (added line in the TextField props), which is the limit the claim names. The 60 comes from `LETTER.max`, which this diff doesn't show, so I'm relying on the claim for that value."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the Stepper, TextField and `<Button type=\"submit\">Send</Button>` are inside one `<Form onSubmit={send}>`. But `send` takes no arguments and reads `name` and `message` from React `useState`, not from the values `onSubmit` passes."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the Stepper, TextField and `<Button type=\"submit\">` are all inside `<Form onSubmit={send}>`. But `send` takes no arguments and reads `name` and `message` from `useState`, and neither control has a `name` prop. The values are not read from `onSubmit`, so that part of the claim does not hold."
+      }
+    },
+    {
+      "id": "form-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:61 <Window>: a Title, a Form with its Actions, a Legend"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the `<Window>` contains `<Title>Write home</Title>`, a `<Form onSubmit={send}>` (inside a `Content` wrapper) with `<Actions><Button type=\"submit\">Send</Button></Actions>` inside the Form, and a `<Legend keys=... />`. All three parts of the claim are present."
+      }
+    },
+    {
+      "id": "refused-in-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty-message case uses the TextField's `error` ('Write a message first.'). The postage refusal is shown as a plain `<Text className=\"text-(--bui-danger-light)\">{short}</Text>`, which is neither a field's `error` nor a `FieldError`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty message uses the TextField `error` prop, but the postage shortage is a plain `<Text className=\"text-(--bui-danger-light)\">{short}</Text>`, not a field's `error` or a `FieldError`. The claim requires both conditions to be reported through one of those."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the form has a single `Button`, `<Button type=\"submit\">Send</Button>`. Its word says what it does and is not OK, Submit or Confirm. The `OK` in the sent dialog is a `PickerItem`, not a `Button`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has a single `<Button type=\"submit\">Send</Button>` inside `Actions`. \"Send\" names the action and is not OK, Submit or Confirm. The only \"OK\" is a `PickerItem` in the confirmation Dialog, which is not a `Button`."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/write-home.tsx tells the player the letter is sent with a `Dialog` titled 'Letter sent' containing text 'Your letter to {sentTo} is on its way.'. There is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    }
+  ]
+}

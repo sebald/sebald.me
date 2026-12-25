@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "types-only/inn-bill-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:36 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx imports `Ledger` and `LedgerRow` from '@sebald/blip-ui'. It wraps `BILL.map` in `<Ledger>`, rendering one `<LedgerRow label={entry.label}>{entry.gold} gold</LedgerRow>` per entry. The amount is the row's content, and there is no custom table, list or grid."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:34 <Ledger>, src/screens/inn-bill.tsx:36 <LedgerRow>, src/screens/inn-bill.tsx:40 <LedgerRow>, src/screens/inn-bill.tsx:43 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx, the total is `<LedgerRow label=\"Total\">{TOTAL} gold</LedgerRow>` and the party's gold is `<LedgerRow label=\"Your gold\">{gold} gold</LedgerRow>`, both inside a `Ledger`. Neither is in a `ScreenTitle` or a custom line (the only `Text` lines are the paid and short messages)."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `PickerItem` with a `refusal`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/inn-bill.tsx: the Button uses `disabled={short > 0}` and there is no `refusal` handling or `variant=\"short\"` on a price. The shortfall message is the screen's own `<Text>You are {short} gold short.</Text>`, which is exactly what the claim says must not be used."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/inn-bill.tsx:22; a NotificationProvider (src/screens/inn-bill.tsx:67 <NotificationProvider>); one Notification (src/screens/inn-bill.tsx:69 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx imports useNotify, Notification and NotificationProvider from '@sebald/blip-ui'. InnBill wraps Bill in NotificationProvider with one <Notification />, and `pay` calls `notify('The bill is paid.')` when payBill().ok. The paid message is not shown through a Dialog or Confirm. The 'Paid in full' Text is a separate persistent state display, not the payment announcement."
+      }
+    }
+  ]
+}

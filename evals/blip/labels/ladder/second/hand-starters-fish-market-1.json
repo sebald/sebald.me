@@ -1,0 +1,54 @@
+{
+  "task": "fish-market",
+  "run": "hand-starters/fish-market-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "count-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:57 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx uses a `Stepper` with the `range` prop and `values` from \"1\" to `village.fish` for the 'How many' choice, with no number field, slider, or more/less buttons."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:85 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx, when `village.fish > 0` is false the sale Form is replaced by `<Empty why=\"No fish to sell. Catch some first.\" />` inside Content, next to the stock Ledger. The `why` is a single short string, and there is no Picker, empty window or blank area."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/fish-market.tsx:27; a NotificationProvider (src/screens/fish-market.tsx:94 <NotificationProvider>); one Notification (src/screens/fish-market.tsx:96 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx: `FishMarket` wraps `Market` in `NotificationProvider` with one `<Notification />`, and `Market` calls `useNotify()` and `notify(...)` with the sale message after `sellFish`. The file uses no `Dialog` or `Confirm`, and the sale message is not set as screen text."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:40 <Ledger>, src/screens/fish-market.tsx:41 <LedgerRow>, src/screens/fish-market.tsx:42 <LedgerRow>, src/screens/fish-market.tsx:43 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the party's gold is shown as `<LedgerRow label=\"Gold\">{gold}</LedgerRow>` inside a `Ledger`, not in the `Title` (which only says \"Sell fish\") or in a hand-written line. The only other mention of gold is in the notification text, which is not the gold display."
+      }
+    }
+  ]
+}

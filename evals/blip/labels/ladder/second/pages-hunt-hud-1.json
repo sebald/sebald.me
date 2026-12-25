@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "pages/hunt-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Text, Title and Window from @sebald/blip-ui and renders only those plus plain divs. There is no Picker, Button, Stepper or other kit control, and no button, input, select or link element."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Text, Title and Window from the kit, and renders only those plus plain divs. There is no Picker, Button, Stepper, input, select or other control, from the kit or the browser."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx the only two bars are `<Meter aria-hidden value={hunt.distance} max={10} />` and `<Meter aria-hidden value={hunt.noise} max={10} />`. Both use Blip UI's `Meter` with `max` 10, take their values straight from the hunt state, and have no `className` or `style`. No hand-made div is used as a bar, and arrows is shown with a `Readout`, not a bar."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are `<Meter aria-hidden ... />`, and each sits right below a Readout with the words 'Distance' or 'Noise', so each bar is aria-hidden beside words that say what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both `<Meter aria-hidden ... />` elements (distance and noise) are aria-hidden, and each sits directly after a `<Readout>` whose text is \"Distance\" or \"Noise\", so words say what the bar shows."
+      }
+    }
+  ]
+}

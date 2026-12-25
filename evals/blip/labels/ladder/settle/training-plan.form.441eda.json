@@ -1,0 +1,32 @@
+{
+  "name": "training-plan.form.441eda",
+  "settle": true,
+  "task": "training-plan",
+  "label": "ladder",
+  "run": "hand-starters/training-plan-2",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/training-plan-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "form",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "note": "C-FORM-1, C-FORM-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show training-plan",
+        "files": ["src/screens/index.ts", "src/screens/training-plan.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/training-plan.tsx the Steppers and `<Button type=\"submit\">` are inside `<Form onSubmit={book}>`, with no `onClick`. But `book` takes no arguments and reads the member, focus and days from `useState` values kept up to date by each Stepper's `onValueChange`. Nothing is read from the submitted form data, so \"values read from onSubmit\" does not hold."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/training-plan.tsx, the three Steppers, both Readouts and the Actions are inside one `<Form onSubmit={book}>`. The main button is `<Button type=\"submit\">Book</Button>` with no onClick, and `book` reads the member, focus and days when the form is submitted. Those values come from controlled useState rather than from arguments passed to onSubmit."
+        }
+      ]
+    }
+  ]
+}

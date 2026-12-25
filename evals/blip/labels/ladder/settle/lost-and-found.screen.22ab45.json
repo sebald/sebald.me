@@ -1,0 +1,32 @@
+{
+  "name": "lost-and-found.screen.22ab45",
+  "settle": true,
+  "task": "lost-and-found",
+  "label": "ladder",
+  "run": "no-rules/lost-and-found-2",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/lost-and-found-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show lost-and-found",
+        "files": ["src/screens/index.ts", "src/screens/lost-and-found.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/lost-and-found.tsx, `Screen` has no props, so it has no position or padding of its own, and no hand-made box. But the diff has no `Stage` anywhere, and nothing in it shows the screen is the first child of one. `Screen` is rendered inside `NotificationProvider`, and the Note does not say a host wraps it in a `Stage`."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/lost-and-found.tsx:36 <Screen>: no frame of its own, straight in the Stage"
+        }
+      ]
+    }
+  ]
+}

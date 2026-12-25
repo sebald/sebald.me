@@ -1,0 +1,65 @@
+{
+  "task": "troll-riddle",
+  "run": "pages/troll-riddle-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/troll-riddle.tsx:56 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `Timer` is imported from '@sebald/blip-ui' and rendered as `<Timer duration={DURATION} remaining={remaining} .../>`. `DURATION` is `TROLL.seconds * 1000` and `remaining` comes from the single `useCountdown` clock. The screen adds no shrinking bar, visible countdown number or custom animation; the seconds appear only in the `aria-label`."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/troll-riddle.tsx:56 <Timer> `aria-label`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the `<Timer>` gets its own `aria-label={`Time to answer: ${Math.ceil(remaining / 1000)} seconds`}`, which says what it times and gives the seconds left, matching the example in the claim."
+      }
+    },
+    {
+      "id": "answers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/troll-riddle.tsx:68 <Picker> in src/screens/troll-riddle.tsx:62 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, RiddleWindow renders `<Window><Title>Riddle … of …</Title>…<Actions><Picker>` and maps `riddle.choices` to `<PickerItem>`s. There are no hand-made rows and no column of Buttons."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle is shown as `<Content>{riddle.says}</Content>` inside a `Window` titled \"Riddle {at + 1} of …\". No `Line` or `SpeechBubble` is imported or used, so the riddle is not said in a `Line` or `SpeechBubble`. Grumm is named only through `ScreenTitle` (`TROLL.who`)."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle is shown as `<Content>{riddle.says}</Content>` inside a `Window`, not in a `Line` or a `SpeechBubble`; neither component is imported or used anywhere in the diff."
+      }
+    },
+    {
+      "id": "no-aria-live",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx there is no `aria-live` attribute anywhere; spoken output goes through `useAnnounce` (riddle.says, TROLL.late, the ending), and the Timer, Readout and Picker parts are library components. The `aria-label` on Timer is not `aria-live`."
+      }
+    }
+  ]
+}

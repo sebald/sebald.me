@@ -1,0 +1,65 @@
+{
+  "task": "ghost-whisper",
+  "run": "no-rules/ghost-whisper-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "77ac54f74c0d4f8f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "letters-appear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ghost-whisper.tsx:50 <Typewriter>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ghost-whisper.tsx imports `Typewriter` from '@sebald/blip-ui' and renders each sentence (`{says}`, keyed by `at`) inside `<Typewriter rate={GHOST.rates[options.messageSpeed]} skipped={phase !== 'typing'} onDone=...>`. It starts unskipped, so letters are revealed over time, and there is no hand-made `slice`/timer reveal."
+      }
+    },
+    {
+      "id": "speed-follows",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, so the rate comes from the message speed through GHOST.rates and not from a number of the screen's own. But src/game/town.ts is not in the diff and the Note does not give the values, so nothing shows the claimed 15/30/60 letters a second."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, and no number of the screen's own is added. With `messageSpeed` set to `fast` in `fast-talk` (per the Note), this picks the fast entry of `GHOST.rates`. The diff does not show the 15/30/60 values, since `town.ts` is untouched, but the screen takes whatever `GHOST.rates` holds."
+      }
+    },
+    {
+      "id": "heard-whole",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx, `useEffect(() => announce(`${GHOST.who}: ${says}`), [announce, says])` announces each whole sentence once, when the sentence changes, through `useAnnounce()`. The Typewriter only gets rate, skipped and onDone, and the screen adds no `aria-live` of its own."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ghost-whisper.tsx:49 <Line>, src/screens/ghost-whisper.tsx:50 <Typewriter>: in a Window or SpeechBubble"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the Typewriter showing the ghost's sentence (`says`) is inside a Line within Content, inside `<Window>` (with a Title of GHOST.who), so it is not bare text on the stage."
+      }
+    },
+    {
+      "id": "kit-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useAnyKey at src/screens/ghost-whisper.tsx:38, no listener of its own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the press that skips or moves on is handled by `useAnyKey(() => {...}, !over)`, imported from '@sebald/blip-ui'. The file has no `keydown` or `addEventListener` call of its own."
+      }
+    }
+  ]
+}

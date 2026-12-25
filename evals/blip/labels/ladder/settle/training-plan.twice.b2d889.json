@@ -1,0 +1,32 @@
+{
+  "name": "training-plan.twice.b2d889",
+  "settle": true,
+  "task": "training-plan",
+  "label": "ladder",
+  "run": "types-only/training-plan-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/training-plan-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "twice",
+      "text": "That a member is in training already (Pim, in `training`) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show training-plan",
+        "files": ["src/screens/index.ts", "src/screens/training-plan.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/training-plan.tsx the Member Stepper has `error={busy ? 'In training already. Pick another.' : undefined}`, which shows the words in the form only while the member is busy. But `book()` also calls `notify(`${member.name} is in training already.`)` when the result is 'twice', so the state is said in a Notification as well, and the claim's 'not in a Notification' part does not hold."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/training-plan.tsx the Member `Stepper` gets `error={busy ? 'In training already. Pick another.' : undefined}`, where `busy` is `Boolean(training[member.id])`. So the words appear in the form as a field error only while the selected member is in training. A Notification is also sent on submit, but the in-form error does not depend on it."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "cider-stand",
+  "run": "pages/cider-stand-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:51 <Picker> in src/screens/cider-stand.tsx:48 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx the party is rendered as `<Picker columns={[...]}>` with `game.party.map` returning `<PickerItem>` elements. The Picker sits inside `<Window><Title>Who drinks?</Title>…`, and there are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:60 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, the member's MP (`{member.mp}/{member.maxMp}`) and the mug price (`{CIDER.price}g`) are each their own `<PickerItemValue>` inside the `PickerItem`. The name is separate plain text, and there are no custom spans with their own size, opacity or colour and no `Pay · 15g`-style text run into the name."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:60 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, a non-full member gets `refusal = \"Not enough gold: ${short}g short.\"` when `short > 0`, and that is passed as `refusal` and used as the note. The price `PickerItemValue` gets `variant='short'` when `!full && short > 0`. No `disabled` prop is set, and `notify` is only called after a successful `drinkCider`."
+      }
+    },
+    {
+      "id": "full-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx every party member is rendered as a PickerItem; when `full` (mp >= maxMp), the item gets `refusal` set to \"${member.name}’s MP is full. No mug needed.\" (also used as the `note`) plus a 'MP full' detail, so the row is not hidden. `pour` also returns without charging unless `drinkCider(...).ok`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cider-stand.tsx, a full-MP member stays in the list and gets `refusal` and `note` text (\"MP is full. No mug needed.\"), so they are not hidden. But the `PickerItem` never gets a `disabled` prop, which the claim requires. Nothing in the diff shows that a refused row can't fire `onSelect` (and so `drinkCider`), so \"not charged\" is also not shown."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/cider-stand.tsx:25; a NotificationProvider (src/screens/cider-stand.tsx:105 <NotificationProvider>); one Notification (src/screens/cider-stand.tsx:99 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, `CiderStand` wraps `Stand` in one `NotificationProvider`, and `Stand` renders a single `<Notification />`. `pour` calls `notify(...)` from `useNotify()` with the drink message after `drinkCider` succeeds. The diff imports no `Dialog` or `Confirm`, and the screen keeps no text state of its own for the drink."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:45 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx the party's gold is shown with `<Readout value={game.gold} silent className=\"self-center\">Gold</Readout>`, imported from '@sebald/blip-ui'. It is not put in a `Title` or in a line of the screen's own; the gold amounts that do appear in the blurb and notifications are prices and \"left\" messages, not the gold display."
+      }
+    }
+  ]
+}

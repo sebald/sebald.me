@@ -1,0 +1,54 @@
+{
+  "task": "song-requests",
+  "run": "hand-starters/song-requests-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx:24 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, `Screen` has `ScreenTitle` as its first child, then a single `Window` with a `Title`. The `Window` holds a `Picker` whose `PickerItem`s are mapped from `SONGS`. There is no `Button` and no hand-built rows; the only other content is a status `span` and a `Legend`."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx no row marks tonight's song: each PickerItem holds only s.name and two PickerItemValues (s.mood, s.minutes), the same for every song. Tonight's song is shown only in a separate <span role=\"status\"> in Content (\"Tonight: …\"), plus initial={tonight?.id} on the Picker, which only sets the starting position."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx the only mark of tonight's song is a plain `<span role=\"status\">` in `Content` reading `Tonight: <name>`, which is the screen's own span. No `Tag`, `PickerItemValue` or `PickerItemDetail` in a song's row marks it; the `PickerItemValue`s only show mood and minutes."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no accent and no yellow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx no element sets variant=\"accent\" at all (PickerItem, Content, span, Legend have no variant prop), so zero rows are accent, which satisfies 'at most one', and nothing is marked yellow as important/chosen/good."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx:34 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, each PickerItem renders `{s.name}` followed by `<PickerItemValue>{s.mood}</PickerItemValue>` and `<PickerItemValue>{s.minutes}</PickerItemValue>`. Mood and minutes are the row's own parts, with no custom span styling and nothing joined into the name."
+      }
+    }
+  ]
+}

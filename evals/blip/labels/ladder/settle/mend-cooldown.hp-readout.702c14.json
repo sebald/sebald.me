@@ -1,0 +1,32 @@
+{
+  "name": "mend-cooldown.hp-readout.702c14",
+  "settle": true,
+  "task": "mend-cooldown",
+  "label": "ladder",
+  "run": "pages/mend-cooldown-2",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/mend-cooldown-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "hp-readout",
+      "text": "Each member’s HP, a number out of a most (42 of 50), is a `Readout` with a `max` (or a `LedgerRow`); not text with a slash of the screen’s own.",
+      "note": "C-READOUT-2, C-READOUT-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mend-cooldown",
+        "files": ["src/screens/index.ts", "src/screens/mend-cooldown.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/mend-cooldown.tsx the member HP is rendered as `<PickerItemValue>HP {member.hp}/{member.maxHp}</PickerItemValue>`, which is text with the screen's own slash, not a `Readout` with `max` or a `LedgerRow`. The only `Readout` is the rest-seconds countdown, which has no `max`."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/mend-cooldown.tsx:76 <Readout>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "song-requests.chosen-mark.90a8d0",
+  "settle": true,
+  "task": "song-requests",
+  "label": "ladder",
+  "run": "types-only/song-requests-3",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/song-requests-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "chosen-mark",
+      "text": "The mark on tonight’s song is a part of its row (a `Tag`, a `PickerItemValue` or a `PickerItemDetail`) with no `className` or `style` of its own; not a tick or a span of the screen’s own.",
+      "note": "C-PICKER-6, C-TAG-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show song-requests",
+        "files": ["src/screens/index.ts", "src/screens/song-requests.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/song-requests.tsx the mark is the text ' · tonight', rendered inside the row's own `<PickerItemDetail>` when `song.id === town.song`. That PickerItemDetail has no className or style, and the screen adds no tick or span of its own; the only className is on the separate status `<Text>` below the window."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/song-requests.tsx the mark on tonight's song is the plain text ' · tonight' (`{song.id === town.song && ' · tonight'}`) inside a `PickerItemDetail` together with the mood and minutes. It is not a separate `Tag`, `PickerItemValue` or `PickerItemDetail` for the mark; it is a text tick of the screen's own appended to the detail."
+        }
+      ]
+    }
+  ]
+}

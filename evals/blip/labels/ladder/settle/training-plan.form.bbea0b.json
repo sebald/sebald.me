@@ -1,0 +1,32 @@
+{
+  "name": "training-plan.form.bbea0b",
+  "settle": true,
+  "task": "training-plan",
+  "label": "ladder",
+  "run": "no-rules/training-plan-2",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/training-plan-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "form",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "note": "C-FORM-1, C-FORM-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show training-plan",
+        "files": ["src/screens/index.ts", "src/screens/training-plan.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/training-plan.tsx the Steppers and `<Button type=\"submit\">Book</Button>` sit inside one `<Form onSubmit={book}>`, but `book` takes no arguments: it reads `focus` and `days` from `useState`, set by each Stepper's `onValueChange`, so the values are not read from `onSubmit`."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/training-plan.tsx, the Focus and Days `Stepper`s, the Cost and Gold `Readout`s and the `Actions` sit inside `<Form onSubmit={book}>`. The main button is `<Button type=\"submit\">Book</Button>` with no `onClick`, and `book` (the `onSubmit` handler) reads the focus and days and calls `startTraining`. Only the secondary Back button has an `onClick`."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "cider-stand",
+  "run": "hand-starters/cider-stand-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:55 <Picker> in src/screens/cider-stand.tsx:47 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx the party is rendered by `<Picker columns={[...]}>` mapping `game.party` to `<PickerItem>`s, inside a `<Window>` that has `<Title>Who drinks?</Title>`. There are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:64 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, each member's MP is rendered as `<PickerItemValue>{member.mp}/{member.maxMp}</PickerItemValue>` and the mug price as a second `<PickerItemValue>` with `{CIDER.price}g`. Neither is a custom-styled span, and neither is run into the name, which is just `{member.name}`. The reason text goes through `note` and `PickerItemDetail`."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:64 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, `short = Math.max(0, CIDER.price - game.gold)` and non-full rows get `refusal={reason}` with the \"Not enough gold: Xg short.\" text. The price value gets `variant={!full && short ? 'short' : 'default'}`, there is no `disabled` prop, and `pour` sends no notification of its own on a refused row."
+      }
+    },
+    {
+      "id": "full-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, game.party.map renders every member with no filter. For a full member (member.mp >= member.maxMp) the PickerItem gets refusal={reason} and note={reason} reading \"<name>’s MP is full.\", a '–' instead of a price, and a 'MP is full' PickerItemDetail. Per the note, the refusal keeps the row from being charged."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cider-stand.tsx every member is rendered as a `<PickerItem>` with `refusal={reason}` and `note={reason}`. No `disabled` prop is set anywhere, so a full-MP member is never a `disabled` item. Full members do stay in the list with the text \"MP is full.\", but the claim requires `disabled`."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/cider-stand.tsx:27; a NotificationProvider (src/screens/cider-stand.tsx:106 <NotificationProvider>); one Notification (src/screens/cider-stand.tsx:100 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx, `pour` calls `notify(...)` from `useNotify()` after a successful `drinkCider`. `CiderStand` wraps `Stand` in one `NotificationProvider`, and `Stand` renders a single `<Notification />`. No `Dialog` or `Confirm` is imported, and the result of a mug is not put in any screen-owned text."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:44 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx the party's gold is shown with `<Readout value={game.gold} silent className=\"self-center\">Gold</Readout>`, a Blip UI Readout. It is not in a Title or in a line of the screen's own; the only other gold text is the price line and notifications, which are not the party's gold readout."
+      }
+    }
+  ]
+}

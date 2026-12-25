@@ -1,0 +1,32 @@
+{
+  "name": "bank.refused-in-words.a4a3bd",
+  "settle": true,
+  "task": "bank",
+  "label": "ladder",
+  "run": "hand-starters/bank-3",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/bank-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "refused-in-words",
+      "text": "That a deposit is more than the party has (100 with 5 held), or a withdrawal more than the bank holds (100 with 80 held) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bank",
+        "files": ["src/screens/bank.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/bank.tsx the Stepper gets `error={wrong}` with wording, but `wrong = sum <= available || sent ? undefined : short` hides the error after a send. The amount can still exceed what is held (for example, 5 of 5 gold deposited, then 5 is still too much), yet no error shows, so it is not shown for as long as it is so."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/bank.tsx the Amount `Stepper` gets `error={wrong}`, where `wrong` is the text \"You only have ${gold} gold.\" or \"The bank only holds ${bank} gold for you.\" whenever `sum > available` (so 100 with 5 or 80 held), and `undefined` once the amount fits. A refused send only calls `feedback`/`announce` and clears `sent`, so the error shows in the field. `notify` (the `Notification`) is used only for successful sends, and there is no `Dialog`."
+        }
+      ]
+    }
+  ]
+}

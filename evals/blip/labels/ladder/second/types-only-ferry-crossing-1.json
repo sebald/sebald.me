@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "types-only/ferry-crossing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:60"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's x comes from `useClock(!useReducedMotion())` through `ferryAt(clock)`, which rounds to whole pixels, so each frame is redrawn on the clock. The diff has no CSS `transition`, no eased animation and no blur."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const clock = useClock(!useReducedMotion());` turns the clock off under reduced motion. The comment says the ferry then rests at the west bank (x = BANK + ferryAt(clock)), so it stands still."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the component calls `useClock(!useReducedMotion())`, so the clock is switched off for a player who asked for less motion. The ferry's position comes only from that clock, so it stays at the west bank, as the comment above that line says. This assumes `useClock` with a false argument stops ticking, which the diff does not show."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no length in `--px` or `--bui-px`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every square (`Block`, the bank divs) gets its left, top offset, width and height from `px(...)` of integer constants, with the rounded `ferryAt` result for the ferry's x. No raw `px`, `rem` or `em` strings appear. The only non-stage unit is the `50%` baseline for `top`, which is not a length unit in the claim's sense. The diff does not show `px`'s body, so I am taking it to return `--bui-px` multiples from its name and the file's own comment."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "blip validate: src/screens/ferry-crossing.tsx:95 F-COLOUR-1"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-crossing.tsx the bank squares use `background: '#4f7a3a'`, a raw hex colour rather than a `--bui-*` token. The river and ferry use `--bui-*` tokens, but the banks are part of the scene and break the rule."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is five <Block> divs whose style sets only position, left, top, width, height and a single background colour variable. There is no borderRadius, filter/blur, gradient or clipPath anywhere in the new file."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every ferry piece is a `Block` div with only position, size and a flat `background` colour. The diff has no `borderRadius`, `filter`, `blur`, `gradient` or `clip-path` anywhere."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Screen` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-crossing.tsx the FerryCrossing component returns a hand-made `<div role=\"img\">` with its own `position: 'absolute'` and `inset: 0`; neither `Screen` nor `Stage` is imported or used, so the screen is not a `Screen` as the first child of the `Stage`."
+      }
+    }
+  ]
+}

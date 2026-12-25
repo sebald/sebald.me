@@ -1,0 +1,32 @@
+{
+  "name": "bank.refused-in-words.b5c6d5",
+  "settle": true,
+  "task": "bank",
+  "label": "ladder",
+  "run": "hand-starters/bank-2",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/bank-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "refused-in-words",
+      "text": "That a deposit is more than the party has (100 with 5 held), or a withdrawal more than the bank holds (100 with 80 held) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bank",
+        "files": ["src/screens/bank.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/bank.tsx the Amount Stepper gets `error={sent ? undefined : wrong}`, with wrong as the words 'You only carry ${gold} gold.' / 'The bank only holds ${bank} gold.', so it is in the form and not in a Notification or Dialog. But after a successful send `sent` is true, so if the amount is now too large (e.g. deposit 100 of 105, leaving 5 held with 100 still chosen) no error is shown until the player changes something or presses send again, so it is not said while it is so."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/bank.tsx the amount Stepper gets `error={sent ? undefined : wrong}`. `wrong` is only set when `Number(amount) > most`, with the text `You only carry ${gold} gold.` for a deposit and `The bank only holds ${bank} gold.` for a withdrawal. The error is words in the form, absent otherwise, and `Notification` is used only for the success message."
+        }
+      ]
+    }
+  ]
+}

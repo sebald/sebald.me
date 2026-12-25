@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "types-only/ferry-crossing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:62"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's x is recomputed from `useClock(!still)` as `BANK + Math.round(along(clock / 1000) * SPAN)`, so it is drawn frame by frame on a clock. The diff has no CSS `transition`, eased animation or blur."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const still = useReducedMotion();` feeds `useClock(!still)`, so the clock that drives the ferry's x does not run when less motion is asked for. The comment there says the ferry then stays at the west bank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const still = useReducedMotion(); const clock = useClock(!still);` turns the clock off for a player who asked for less motion, so the ferry's position stays at one frame (the comment says the west bank). This relies on `useClock`'s argument being an on/off switch, which the diff does not show."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no length in `--px` or `--bui-px`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every ferry square (`Block`) and the ferry's moving offset are set through `px(...)` for left/top/width/height. All values are integers: the constants, the ripple list, and `BANK + Math.round(...)` for the ferry's x. No `rem`, `em` or literal `px` string appears; only the wrapper's `top: '50%'` and the bar offset `var(--bui-bar)` sit outside the helper."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:72, src/screens/ferry-crossing.tsx:74, src/screens/ferry-crossing.tsx:86, src/screens/ferry-crossing.tsx:101 and 9 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every colour is a `var(--bui-*)` token: the river uses `--bui-info-shade` and `--bui-info`, the banks `--bui-surface-light`, and the ferry `--bui-ink`, `--bui-danger`, `--bui-paper`, `--bui-secondary` and `--bui-secondary-shade`. The diff contains no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is made only of Block divs. Their styles set just position, left, top, width, height and a flat var() background color. No borderRadius, filter/blur, gradient or clipPath appears anywhere in the new file."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every shape is a plain absolutely placed div (`Block`) with a solid `background` colour from a `var(--bui-*)` token. The added file has no `border-radius`, `filter`/`blur`, `gradient` or `clip-path`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Screen` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-crossing.tsx returns a hand-made `<div role=\"img\">` with `position: 'absolute'`, `inset: 0`, `bottom` and `overflow` styles, and it never imports or uses `Screen` or `Stage`. So the screen is a hand-made box with its own position, not a `Screen`."
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "gate-word",
+  "run": "hand-starters/gate-word-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/gate-word.tsx, `say()` sets the TextField `error` only when `result.reason === 'name'` (\"You said nothing\") or `result.reason === 'none'` (\"That is not the word\"). Any other reason sets no message, and nothing in the diff shows that `speakWord` uses these reason values; the pairing also looks swapped, with 'none' getting the wrong-word text. So the diff does not show that a wrong or empty word is reliably told in words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say` sets `error` to the text 'You said nothing. Type the word.' for an empty word and 'That is not the word. Try another.' for a wrong one. It passes that to `<TextField error={error || undefined}>`, and clears it in `onValueChange`. The diff has no Notification or Dialog and no colour-only signal. The result reasons 'name' and 'none' come from `speakWord`, which the diff does not show, so I took them as the empty and wrong cases."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new file src/screens/gate-word.tsx, the `TextField` and `<Button type=\"submit\">Say it</Button>` are both inside one Blip UI `<Form onSubmit={say}>`. The word is read and spoken in that `say` handler through `speakWord(word)`, and the button has no `onClick`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `<Form onSubmit={say}>` wraps both the `TextField` and `<Button type=\"submit\">Say it</Button>`, and the button has no `onClick`. The word is read in `say`, which runs only through `onSubmit`, though from the `word` state rather than from an argument."
+      }
+    },
+    {
+      "id": "tries-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` with a `max` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/gate-word.tsx the tries left is rendered as `<Readout value={left}>Tries left</Readout>` with no `max` prop, so the most (GATE.tries) is not given to the Readout and the number is not shown as a value out of a max."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the form's only Button is `<Button type=\"submit\">Say it</Button>` inside `<Actions>`. It is the one main button and its label says what it does, not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one `Button` (`<Button type=\"submit\">Say it</Button>` inside `Actions`), and its label \"Say it\" describes the action rather than OK, Submit or Confirm."
+      }
+    }
+  ]
+}

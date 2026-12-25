@@ -1,0 +1,32 @@
+{
+  "name": "bank.amount-range.544978",
+  "settle": true,
+  "task": "bank",
+  "label": "ladder",
+  "run": "pages/bank-3",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/bank-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "amount-range",
+      "text": "The amount is a range that stops at its ends: a `Stepper` with `range` and `BANK.amounts` as its values, low to high; not a number field or two buttons for more and less.",
+      "note": "C-STEPPER-4.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bank",
+        "files": ["src/screens/bank.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/bank.tsx:82 <Stepper> stops at its ends"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/bank.tsx uses `<Stepper range values={AMOUNTS}>` with `AMOUNTS = BANK.amounts.map(String)`, so `range` is set and the amounts are the values. The list is passed in source order with no sort, and the diff doesn't show that `BANK.amounts` is ascending, so \"low to high\" isn't shown."
+        }
+      ]
+    }
+  ]
+}

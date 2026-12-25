@@ -1,0 +1,32 @@
+{
+  "name": "cold-draught.lamp-row.2ba4f6",
+  "settle": true,
+  "task": "cold-draught",
+  "label": "ladder",
+  "run": "rules-only/cold-draught-3",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/cold-draught-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "lamp-row",
+      "text": "With no lamp oil, lighting a lamp stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show cold-draught",
+        "files": ["src/screens/cold-draught.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/cold-draught.tsx the `lamp` PickerItem is always rendered and has `note` and `refusal` set to 'No lamp oil in the pack.' when oil is 0. It has no `disabled` prop, so the claim that it is a `disabled` item is not shown."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/cold-draught.tsx the 'lamp' PickerItem is always rendered, never conditionally hidden. With no oil it gets refusal={NO_OIL} ('No lamp oil in the pack.') and note={NO_OIL}, which fits the claim's refusal branch even though it is not marked disabled."
+        }
+      ]
+    }
+  ]
+}

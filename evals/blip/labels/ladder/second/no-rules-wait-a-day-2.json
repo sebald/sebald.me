@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "no-rules/wait-a-day-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx uses `useAnnounce` and calls `announce(...)` to tell the new day's weather and news. There is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx tells the player the new day's weather and news with `useAnnounce` / `announce(...)`, not a `Notification` through `useNotify`. `useNotify` and `Notification` do not appear anywhere in the diff."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`useAnnounce` besides notify: src/screens/wait-a-day.tsx:24"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports `useAnnounce` and calls `announce(...)` with the day, weather, news and OVER text, and never uses `notify`. The same OVER sentence is also rendered as `<Text>{OVER}</Text>`, so the words are spoken by more than one route."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "blip validate: src/screens/wait-a-day.tsx:50 C-PICKER-13"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx the row is `<PickerItem id=\"wait\" disabled={last} onSelect={wait}>` with no `note` and no `refusal` prop. The reason is shown only as separate `<Text>{OVER}</Text>` in Content, not on the PickerItem."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:39 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the component returns `<Screen>` as its root element, with no props such as position or padding, and the contents are blip-ui components (ScreenTitle, Window), not a hand-made box. The root is the screen itself, so it is the first thing rendered under the Stage."
+      }
+    }
+  ]
+}

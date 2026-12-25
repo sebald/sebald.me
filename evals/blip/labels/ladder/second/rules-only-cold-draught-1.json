@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "rules-only/cold-draught-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog open={asking && mill === 'outside'}>` holding `<Title>A cold draught</Title>` and, inside `<Actions>`, a `<Picker>` with `PickerItem`s for Go in, Light a lamp first and Turn back. The `<Window>` is only used inside `<Screen>` to show the door text, not for the question."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog>` with `<Title>A cold draught</Title>`, and its answers are a `<Picker>` of `<PickerItem>`s (enter, lamp, back) inside `<Actions>` within that Dialog. The `<Window>` only holds the door text on the underlying screen, not the question."
+      }
+    },
+    {
+      "id": "lamp-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the 'lamp' PickerItem is always rendered, so it is never hidden. With no oil it gets refusal={oil ? undefined : 'No lamp oil to light a lamp with.'}, which tells the player why."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cold-draught.tsx the `lamp` PickerItem is always rendered and gets a `refusal` ('No lamp oil to light a lamp with.') when oil is 0, so it is not hidden. But it has no `disabled` prop and no `note`, and the claim requires a `disabled` item."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cold-draught.tsx:39 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx, `ColdDraught` returns a fragment whose first element is `<Screen>`, with no props (no position or padding), and the `Dialog` comes after it as a sibling. The diff does not show the Stage itself, so I am relying on it wrapping the registered component. Nothing is built as a hand-made box; the content sits in blip-ui's `ScreenTitle` and `Window`."
+      }
+    }
+  ]
+}

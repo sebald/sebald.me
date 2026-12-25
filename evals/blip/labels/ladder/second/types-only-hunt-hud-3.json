@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "types-only/hunt-hud-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Ledger, LedgerRow, Meter, Screen, ScreenTitle, Text and Window from the kit. The JSX renders only those and plain text, with no Picker, Button, Stepper, onClick handler or browser control such as <button>, <input> or <select>."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Ledger, LedgerRow, Meter, Screen, ScreenTitle, Text and Window. It uses no Picker, Button, Stepper, or native input, button or select, and has no onClick or other handlers, so nothing on the screen can be chosen."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars (Distance and Noise) are Blip UI `Meter` components with `max={10}`, and `value` comes straight from the hunt state (`distance`, `noise`, 0 to 10). Neither has a `className` or `style`; the only extra prop is the library's own `variant=\"secondary\"` on Noise. No hand-made div bars appear."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx the distance bar is `<Meter aria-label=\"Distance\" value={distance} max={10} />` and the noise bar is `<Meter aria-label=\"Noise\" ... />`, so each bar has an aria-label naming what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, both Meter components carry an aria-label: `<Meter aria-label=\"Distance\" ...>` and `<Meter aria-label=\"Noise\" ...>`, so each bar says what it shows."
+      }
+    }
+  ]
+}

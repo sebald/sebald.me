@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "hand-starters/hunt-hud-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new file src/screens/hunt-hud.tsx renders only Window, Title, Content, Readout, Meter and Text from the kit, plus plain divs. There is no Picker, Button, Stepper or other kit control, and no browser control such as <button>, <input> or <select>."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Window, Title, Content, Readout, Meter and Text, all display elements. There is no Picker, Button or Stepper, and no browser control such as input, button, select or a."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx renders only two bars, `<Meter aria-hidden value={distance} max={10} />` and `<Meter aria-hidden value={noise} max={10} />`. Both are Blip UI's `Meter` with max 10 and no `className` or `style`. There is no hand-made `div` bar, and the only `div`s are layout wrappers. The values come straight from `town.hunt`, whose 0 to 10 counters I take to be whole."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are `<Meter aria-hidden ...>`, and each sits right after a `<Readout>` that says what it shows: \"Distance\" (value={distance}) and \"Noise\" (value={noise})."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both `<Meter>` bars carry `aria-hidden` (distance and noise). Each sits directly after a `<Readout>` whose text names it, \"Distance\" and \"Noise\", so the words say what the bar shows."
+      }
+    }
+  ]
+}

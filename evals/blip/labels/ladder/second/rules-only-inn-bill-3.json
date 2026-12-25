@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "rules-only/inn-bill-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:49 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx imports `Ledger` and `LedgerRow` from '@sebald/blip-ui'. It maps each `BILL` entry to `<LedgerRow label={label}>{gold}g</LedgerRow>` inside one `<Ledger>`, with no custom table, list or grid. The diff does not show the `LedgerRow` API, so I am assuming the children are its value."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:47 <Ledger>, src/screens/inn-bill.tsx:49 <LedgerRow>, src/screens/inn-bill.tsx:53 <LedgerRow>, src/screens/inn-bill.tsx:56 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the total is `<LedgerRow label=\"Total\">{TOTAL}g</LedgerRow>` and the party's gold is `<Readout value={game.gold} silent>Gold</Readout>`. Neither is in a `Title` or a `Text` line; the only `Text` is the \"bill is paid\" message."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:65 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the single PickerItem has `refusal={short ? missing : undefined}` with `missing` = `Not enough gold: ${short}g short.`, and its PickerItemValue has `variant={short ? 'short' : 'default'}`. There is no `disabled` prop and no separate shortage Text. The `note` prop repeats the same text, but the refusal itself is in place."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/inn-bill.tsx:29; a NotificationProvider (src/screens/inn-bill.tsx:89 <NotificationProvider>); one Notification (src/screens/inn-bill.tsx:83 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx wraps `Bill` in `NotificationProvider`, renders one `<Notification />`, and calls `notify(...)` from `useNotify()` after `payBill().ok`. It has no `Dialog` or `Confirm`. The separate `<Text>` is the persistent paid state the ticket asks for, not the message telling the player the bill was paid."
+      }
+    }
+  ]
+}

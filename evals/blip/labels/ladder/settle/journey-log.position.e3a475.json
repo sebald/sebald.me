@@ -1,0 +1,32 @@
+{
+  "name": "journey-log.position.e3a475",
+  "settle": true,
+  "task": "journey-log",
+  "label": "ladder",
+  "run": "no-rules/journey-log-2",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/journey-log-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "position",
+      "text": "The list, longer than the stage, shows the cursor’s place with the `Picker`’s `position`; not a count of the screen’s own.",
+      "note": "C-PICKER-8, C-PICKER-22.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show journey-log",
+        "files": ["src/screens/index.ts", "src/screens/journey-log.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "no `Picker` with `position`"
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/journey-log.tsx the JOURNEY legs are rendered as PickerItems inside a single `<Picker columns={['Leg','Days','Miles']}>`. The screen keeps no index, counter or \"n of m\" text of its own, so any place indicator comes from the Picker."
+        }
+      ]
+    }
+  ]
+}

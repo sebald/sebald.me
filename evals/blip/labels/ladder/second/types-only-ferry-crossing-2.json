@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "types-only/ferry-crossing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:51"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's `left` is recomputed on each render from `useClock(!useReducedMotion())`, with the position rounded to whole stage pixels via `Math.round`. The diff has no CSS `transition`, eased animation or blur, so the ferry moves by redrawing on a clock."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's position comes from `const clock = useClock(!useReducedMotion());`, so the clock is turned off when reduced motion is asked for. The comment says the ferry then stays at the west bank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx calls `useClock(!useReducedMotion())`, so the clock is switched off when reduced motion is asked for. Its comment says the ferry then stays at the west bank, and `x` comes only from the clock, so the ferry stands still. The diff does not show what `useClock`'s argument does, so this rests on its name and that comment."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:23, src/screens/ferry-crossing.tsx:71, src/screens/ferry-crossing.tsx:92"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In ferry-crossing.tsx every square's left, top, width and height go through `at(n)` = `calc(var(--px) * n)` with whole-number n (the ferry x is `BANK + Math.round(...)`). The percentage-based tops for the ripples and the ferry are wrapped in `round(down, …, var(--px))`, so they land on whole stage pixels. No px, rem or em lengths appear; the banks' `height: '100%'` fills the stage and is not a px/rem/em value."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:62, src/screens/ferry-crossing.tsx:69, src/screens/ferry-crossing.tsx:81, src/screens/ferry-crossing.tsx:96 and 6 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every colour is a `var(--bui-*)` token: the river uses `--bui-info-shade` and `--bui-info`, the banks `--bui-surface-light`, and the ferry `--bui-ink`, `--bui-secondary-shade`, `--bui-secondary`, `--bui-paper`, `--bui-danger` and `--bui-primary`. The diff has no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is seven plain divs built by `block()`, each with only position, left/top/width/height and a flat `var(--bui-…)` background. No borderRadius, filter/blur, gradient or clipPath appears anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every shape is an absolutely positioned div built by `block()` with a solid `var(--bui-*)` background. The diff contains no `border-radius`, `filter`/`blur`, `gradient` or `clip-path`. The CSS `round(down, ...)` calls only snap positions to the pixel grid."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Screen` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-crossing.tsx returns a hand-made `<div role=\"img\">` with `position: 'absolute'`, `inset: 0`, `overflow: 'hidden'` and a background as its root; no `Screen` or `Stage` component is imported or used, so it is not a `Screen` as the first child of the `Stage`."
+      }
+    }
+  ]
+}

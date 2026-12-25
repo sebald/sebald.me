@@ -1,0 +1,22 @@
+{
+  "name": "stray-dog.screen.3ea616",
+  "round": true,
+  "task": "stray-dog",
+  "label": "ladder",
+  "run": "rules-only/stray-dog-2",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/stray-dog-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show stray-dog",
+        "files": ["src/screens/index.ts", "src/screens/stray-dog.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

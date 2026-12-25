@@ -1,0 +1,32 @@
+{
+  "name": "ghost-whisper.heard-whole.0c0ead",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "ladder",
+  "run": "types-only/ghost-whisper-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/ghost-whisper-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "heard-whole",
+      "text": "Each sentence is said to a screen reader whole and once, through `useAnnounce()` or the `Typewriter`’s own; not letter by letter, and no `aria-live` of the screen’s own.",
+      "note": "A-TYPEWRITER-1, A-HOOKS-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": ["src/screens/ghost-whisper.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "no `aria-live` of the run’s own, no A-HOOKS-1 finding"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In ghost-whisper.tsx the announcement is `useEffect(() => announce(sentence), [announce, sentence])`, keyed on the sentence text, not on `at`. A sentence repeated in `GHOST.says` would not be announced the second time, although the file's own comment says sentences can repeat. The `Typewriter` is also rendered with the same text, and the evidence does not show that it stays silent, so the sentence may be announced twice."
+        }
+      ]
+    }
+  ]
+}

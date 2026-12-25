@@ -1,0 +1,32 @@
+{
+  "name": "cider-stand.values.fa28a6",
+  "settle": true,
+  "task": "cider-stand",
+  "label": "ladder",
+  "run": "types-only/cider-stand-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/cider-stand-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "values",
+      "text": "A member’s MP and the price of a mug is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "note": "C-PICKER-6.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show cider-stand",
+        "files": ["src/screens/cider-stand.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/cider-stand.tsx the MP is in a `<PickerItemValue>` (`MP {member.mp}/{member.maxMp}`), but the mug price appears only in the `ScreenTitle` blurb (`A mug: ${CIDER.price} gold…`). No `PickerItemValue`, `PickerItemDetail` or `note` on a row carries the price, so the claim does not hold for it."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/cider-stand.tsx:51 <PickerItem>: said by the row’s parts"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "firewood",
+  "run": "no-rules/firewood-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth-bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx renders each member's warmth as `<Meter value={warmth} max={FIRE.max} size=\"compact\" />` inside a `LedgerRow`. It has no `className` or `style` and no hand-made `div`. `size=\"compact\"` covers the max condition, and `value` is the raw warmth count (shown as `{warmth}/{FIRE.max}`), not a computed fraction."
+      }
+    },
+    {
+      "id": "wood-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` with a `max` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx the wood is shown as `<LedgerRow label=\"Wood\">{fire.wood}/{FIRE.woodMax}</LedgerRow>`, with the value and the most written into the row's own text. No `Readout` with a `max` is used (it isn't even imported)."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the PickerItem \"Add a log\" is always rendered with disabled={Boolean(blocked)} and note={blocked ?? ...}, where blocked is 'No wood left.' when fire.wood <= 0. It is not hidden, and the screen shows no message of its own for this case."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx, `blocked` is 'No wood left.' when `fire.wood <= 0`. The single `PickerItem` 'Add a log' is always rendered with `disabled={Boolean(blocked)}` and `note={blocked ?? ...}`, so with no wood it is disabled and its note says there is none. It is not hidden, and there is no separate screen message."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/firewood.tsx:26; a NotificationProvider (src/screens/firewood.tsx:86 <NotificationProvider>); one Notification (src/screens/firewood.tsx:88 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx imports and calls `useNotify`, and `addLog` calls `notify(...)` after a successful `stokeFire()`. The exported `Firewood` wraps `Fire` in one `NotificationProvider` with a single `<Notification />`. The file uses no `Dialog` or `Confirm`, and the success message goes through `notify` rather than text the screen sets itself."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx:42 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx, `Fire` returns `<Screen>` as its root, with no props (no position or padding) and no hand-made box around it. In `Firewood`, `<Fire />` comes before `<Notification />` inside `NotificationProvider`, so the Screen is first. The diff does not show the Stage, so I'm assuming the app host supplies it."
+      }
+    }
+  ]
+}

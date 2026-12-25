@@ -1,0 +1,32 @@
+{
+  "name": "weather-vane.stage-lengths.4f39e1",
+  "settle": true,
+  "task": "weather-vane",
+  "label": "ladder",
+  "run": "types-only/weather-vane-3",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/weather-vane-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The vane’s squares and its distances are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show weather-vane",
+        "files": ["src/screens/index.ts", "src/screens/weather-vane.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/weather-vane.tsx the vane's size is `px(SIZE * CELL)` (9 × 8, whole) for width and height, and the grid gap is `px(4)`. Each square is one whole SVG unit inside that box, so it is 8 stage pixels. The diff has no raw `px`, `rem` or `em` strings. `px` is imported from `@sebald/blip-ui` and its body isn't shown, so that it maps to `--px` is inferred from the name."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "no length in `--px` or `--bui-px`"
+        }
+      ]
+    }
+  ]
+}

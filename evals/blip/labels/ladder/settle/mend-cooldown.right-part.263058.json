@@ -1,0 +1,32 @@
+{
+  "name": "mend-cooldown.right-part.263058",
+  "settle": true,
+  "task": "mend-cooldown",
+  "label": "ladder",
+  "run": "types-only/mend-cooldown-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/mend-cooldown-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "right-part",
+      "text": "The members are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mend-cooldown",
+        "files": ["src/screens/index.ts", "src/screens/mend-cooldown.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/mend-cooldown.tsx lines ~66-86: party members are rendered as `PickerItem`s (with `PickerItemValue` for HP) inside a `Picker label=\"Party\"`, which sits in a `Window`; no hand-made rows or `Button` column are used."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/mend-cooldown.tsx:66 <Picker>: its Window has no Title"
+        }
+      ]
+    }
+  ]
+}

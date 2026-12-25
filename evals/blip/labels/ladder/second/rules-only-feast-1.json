@@ -1,0 +1,87 @@
+{
+  "task": "feast",
+  "run": "rules-only/feast-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx:57 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx uses three Blip UI `Stepper` components in the form: Dish with `values={DISHES}`, Portions with `values={PORTIONS}`, and Wine with `values={['Off', 'On']}`. No select, button row or list is used for any of the choices."
+      }
+    },
+    {
+      "id": "portions-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx:65 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx lines ~62-72: the portions control is a `Stepper` with the `range` prop, and its values are PORTIONS built from 1 to `FEAST.portionsMax` (`Array.from({ length: FEAST.portionsMax }, (_, i) => String(i + 1))`). It is not a number field or a pair of more/less buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/feast.tsx the Steppers and the `<Button type=\"submit\">` are inside one `<Form onSubmit={send}>`, but `send` takes no argument and reads dish, portions and wine from `useState` (`name`, `portions`, `wine`), not from the values `onSubmit` passes."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/feast.tsx the Steppers and `<Button type=\"submit\">` are inside one `<Form onSubmit={send}>`, but `send = () => {...}` takes no argument. It reads the order from the `name`, `portions` and `wine` state instead, so the values are not read from `onSubmit`."
+      }
+    },
+    {
+      "id": "form-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx:51 <Window>: a Title, a Form with its Actions, a Legend"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx the Window contains `<Title>Order from Maud</Title>`, a `<Form onSubmit={send}>` with `<Actions>` holding the submit Button inside it, and a `<Legend keys=... touch=... />`. The Form sits within a Content wrapper next to two Readouts, but the claim does not rule that out."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/feast.tsx the Portions Stepper gets error={short > 0 ? 'Order less to pay.' : undefined}, so a field error shows only while cost exceeds gold, and no Notification or Dialog is used for it. But the words only tell the player to order less; they never say the order costs more than the party's gold (10 against 5), so the claim that this is said in words is not met."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx: the Portions `Stepper` gets `error={short > 0 ? 'Order less to pay.' : undefined}`, where `short = cost - game.gold`. The words appear in the form only while the cost exceeds the gold held. The only `notify` call is on a successful hold, and there is no `Dialog`."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx adds a single `<Button type=\"submit\">Hold the feast</Button>` inside `<Actions>`; it is the only Button in the screen, and its word says what it does rather than OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Hold the feast</Button>` inside Actions in the Form; the label describes the action and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/feast.tsx:30; a NotificationProvider (src/screens/feast.tsx:107 <NotificationProvider>); one Notification (src/screens/feast.tsx:101 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx wraps the screen in NotificationProvider (Feast), calls `const notify = useNotify()` in Order, and on a successful holdFeast calls `notify(...)` with the 'feast was held' text, rendering one `<Notification />`. No Dialog or Confirm is imported or used, and no screen-owned state shows the held message."
+      }
+    }
+  ]
+}

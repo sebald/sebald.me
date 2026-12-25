@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "rules-only/march-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/march-hud.tsx uses only Screen, Window, Content, Ledger, LedgerRow, Readout, Meter (aria-hidden) and Text from the kit: no Picker, Button, Stepper or other kit control, and no native input, button or select."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and renders only Screen, Window, Content, Ledger, LedgerRow, Readout, Meter and Text. These are all display components, and there is no Picker, Button, Stepper, or native input, button, select or link."
+      }
+    },
+    {
+      "id": "rations-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx draws the rations with Blip UI's `<Meter aria-hidden value={rations} max={rationsMax} size=\"compact\" />`. It has `size=\"compact\"`, no `className` or `style`, and no hand-made `div` bar. The value is passed straight from `town.march.rations` with no arithmetic that could make it fractional."
+      }
+    },
+    {
+      "id": "rations-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx:38 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations number is rendered by `<Readout value={rations} max={rationsMax}>Rations</Readout>`, so it uses the Readout's `max` prop rather than a hand-written label like \"5 of 12\". The only text with value and max together is the Day row, which is not the rations."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations bar is `<Meter aria-hidden value={rations} max={rationsMax} size=\"compact\" />`. It sits right after `<Readout value={rations} max={rationsMax}>Rations</Readout>`, which gives the number with its label."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter aria-hidden value={rations} max={rationsMax} size=\"compact\" />` is hidden from assistive tech, and the adjacent `<Readout value={rations} max={rationsMax}>Rations</Readout>` gives the label and the number."
+      }
+    }
+  ]
+}

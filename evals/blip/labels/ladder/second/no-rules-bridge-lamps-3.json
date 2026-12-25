@@ -1,0 +1,65 @@
+{
+  "task": "bridge-lamps",
+  "run": "no-rules/bridge-lamps-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "88560c800180cf87",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bridge-lamps.tsx:49 <Picker> in src/screens/bridge-lamps.tsx:39 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx, `LAMPS.map` renders a `PickerItem` for each lamp inside a `<Picker>`, which sits in a `<Window>` with `<Title>Lamps</Title>`. There are no hand-made rows and no `Button` column."
+      }
+    },
+    {
+      "id": "lit-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx each lamp's row shows its state with `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>`, which has no className or style. The diff adds no tick or span of the screen's own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx, the row renders `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>` with no `className` or `style`, so a lit lamp is marked by a library part and no custom tick or span is used."
+      }
+    },
+    {
+      "id": "lit-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bridge-lamps.tsx:53 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx, LAMPS.map renders every lamp, and a lit lamp gets `disabled={isLit}` and `note={isLit ? 'Already lit.' : undefined}`. The lit lamp stays in the list with a note saying why, and is not filtered out."
+      }
+    },
+    {
+      "id": "oil-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bridge-lamps.tsx:43 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx the lamp oil is rendered as `<Readout value={oil} silent>Lamp oil</Readout>`, imported from '@sebald/blip-ui'. It is not placed in a `Title`; the only `Title` reads 'Lamps', and the oil count is not shown as a custom line of text."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/bridge-lamps.tsx:26; a NotificationProvider (src/screens/bridge-lamps.tsx:81 <NotificationProvider>); one Notification (src/screens/bridge-lamps.tsx:83 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx, `useNotify()` is called and `light` calls `notify(...)` after `lightLamp(id).ok`. `BridgeLamps` wraps `Lamps` in one `NotificationProvider` with a single `<Notification />`. No `Dialog` or `Confirm` is used, and the lit message is not rendered as screen-owned text."
+      }
+    }
+  ]
+}

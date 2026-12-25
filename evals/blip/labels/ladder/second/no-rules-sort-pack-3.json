@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "no-rules/sort-pack-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "goes-round",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `PickerSetting`, `Stepper`, `StepperControl` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the sort control is a `Tabs`/`TabList` with one `Tab` per option (Name, Count, Price), which is a row of selectable tabs like a row of buttons. It is not a `Stepper` or `PickerSetting`, and no such component is imported or used."
+      }
+    },
+    {
+      "id": "keys-of-the-kit",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no keydown listener or onKeyDown of the run’s own, no C-HOOKS-5 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack.tsx wraps the list in the kit's `<Tabs value={sort} onValueChange=... keys=\"arrows\">` with a Name/Count/Price `TabList`. The diff adds no new `keydown` listener for sorting; the only listener is the existing `useEffect` window handler, which the diff leaves unchanged."
+      }
+    }
+  ]
+}

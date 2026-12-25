@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "rules-only/sort-pack-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "goes-round",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `PickerSetting`, `Stepper`, `StepperControl` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pack.tsx lines added use `Tabs`/`TabList`/`Tab` (a row of tabs, one per sort) with Name, Count and Price shown at once; there is no `Stepper` or `PickerSetting`, so the sort is not a choice that goes round."
+      }
+    },
+    {
+      "id": "keys-of-the-kit",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no keydown listener or onKeyDown of the run’s own, no C-HOOKS-5 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the window `keydown` useEffect and its `addEventListener` are removed, and no listener is added. The sort is a kit `<Tabs value={sort} onValueChange=... keys=\"arrows\">` with `TabList`/`Tab`, and the Legend lists `['←→', 'sort']`."
+      }
+    }
+  ]
+}

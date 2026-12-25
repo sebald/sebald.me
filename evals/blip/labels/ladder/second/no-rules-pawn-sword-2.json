@@ -1,0 +1,65 @@
+{
+  "task": "pawn-sword",
+  "run": "no-rules/pawn-sword-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks-first",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:60 <Confirm>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx, selecting 'Pawn the sword' only calls setAsking(true). It then renders Confirm, imported from '@sebald/blip-ui', and pawnHeirloom() is called only in Confirm's onConfirm. There is no hand-made question and no plain Dialog."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm has its own wording, not a generic prompt: the title \"Pawn the sword?\" names what is given up, and the body \"You get {HEIRLOOM.offer} gold. Wren will never see his father’s sword again.\" names what is got. The amount comes from Gus's offer constant HEIRLOOM.offer rather than a literal 200; the diff does not show that constant's value."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm title is \"Pawn the sword?\" and the body reads \"You get {HEIRLOOM.offer} gold. Wren will never see his father’s sword again.\" That names the sword and the gold. But the amount comes from `HEIRLOOM.offer`, whose value is not in the diff, so I cannot confirm the question says 200 gold."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pawn-sword.tsx never imports or calls `useNotify` or `NotificationProvider`/`Notification`. After pawning, the screen just shows its own text (`{HEIRLOOM.name} is gone...`) and it uses a `Confirm` for the question."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:40 <Readout>, src/screens/pawn-sword.tsx:57 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the party's gold is rendered as `<Readout value={gold}>Gold</Readout>` (imported from '@sebald/blip-ui'), not as text in a `Title` or a `Text` line of the screen's own."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:28 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/pawn-sword.tsx`, `Screen` is used with no props, but `Stage` is neither imported nor rendered. The component returns a fragment holding `<Screen>` and then the `Confirm`, so the diff does not show `Screen` as the first child of a `Stage`."
+      }
+    }
+  ]
+}
