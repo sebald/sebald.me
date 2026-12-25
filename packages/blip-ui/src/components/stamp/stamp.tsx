@@ -21,17 +21,17 @@ export interface StampProps extends Omit<
    */
   variant?: 'danger' | 'primary';
   /**
-   * Play `stamp` through `useFeedback()` when it comes down: for the one
-   * that lands, not each of a list of results
-   * @default false
-   */
-  sound?: boolean;
-  /**
    * How big: `default` has letters 5 stage pixels tall, for a small face in
    * a list; `large` has heavy ones 7 tall, for a portrait or a scene
    * @default 'default'
    */
   size?: 'default' | 'large';
+  /**
+   * Play `stamp` through `useFeedback()` when it comes down: for the one
+   * that lands, not each of a list of results
+   * @default false
+   */
+  sound?: boolean;
 }
 
 /**
@@ -54,8 +54,8 @@ const LIGHT_ROWS = {
 export const Stamp = ({
   word,
   variant = 'danger',
-  sound = false,
   size = 'default',
+  sound = false,
   className,
   style,
   ...props

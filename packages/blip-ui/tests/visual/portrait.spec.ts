@@ -75,8 +75,12 @@ const boxes = (page: Page) =>
 /** Border and outline: how thick and in what colour */
 const line = (page: Page) =>
   portrait(page).evaluate(root => {
-    const { borderWidth, borderColor, outline } = getComputedStyle(root);
-    return { border: `${borderWidth} ${borderColor}`, outline };
+    const style = getComputedStyle(root);
+    return {
+      border: `${style.borderWidth} ${style.borderColor}`,
+      // Not the shorthand: Chrome's versions order its parts differently
+      outline: `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`,
+    };
   });
 
 const chosen = (colour: string) => ({
