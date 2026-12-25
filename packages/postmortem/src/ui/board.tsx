@@ -254,6 +254,9 @@ const neededFor = (beat: Beat | null) => {
 
 type Ways = NonNullable<GhostLine['how']>;
 
+/** The ghost's words open without it when it is this late */
+const LATEST_MS = 1000;
+
 /** How to do what the ghost says, by keys or by touch */
 const How = ({ keys, touch }: Ways) => (
   <>
@@ -1280,7 +1283,9 @@ const Play = ({
   const [spoken, setSpoken] = useState<string | null>(null);
   useEffect(() => {
     if (saying === null || reduced) return;
-    const timer = setTimeout(() => setSpoken(saying), saysAfter);
+    // The ghost itself opens them (`onGhostThere`); a page in the background
+    // draws nothing, so it never arrives there
+    const timer = setTimeout(() => setSpoken(saying), saysAfter + LATEST_MS);
     return () => {
       clearTimeout(timer);
       setSpoken(null);
@@ -1581,6 +1586,7 @@ const Play = ({
         still={reduced ? ANSWER_AT + (answer?.peak ?? 0) : null}
         onStep={onWave}
         ghost={move}
+        onGhostThere={() => setSpoken(saying)}
         lit={lit}
         hint={shown}
         hidesCursor={away || (ghost !== null && !walked)}

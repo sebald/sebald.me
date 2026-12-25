@@ -617,13 +617,14 @@ test.describe('the ending', () => {
   for (const [what, placed, words] of [
     ['asks', SOLVED, QUESTION],
     ['doubts', JO_OFF_THE_SOFA, WRONG],
+    ['says who it was not', SOLVED, 'Not Jo.'],
   ] as const)
     test(`the ghost ${what} from beside its words, which open once it is there`, async ({
       page,
     }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await openWith(page, saveWith(placedAt(placed)));
-      await page.evaluate(() => {
+      await page.evaluate(words => {
         const seen: string[] = [];
         Object.assign(window, { __early: seen });
         const look = () => {
@@ -633,7 +634,10 @@ test.describe('the ending', () => {
           const bubble = document.querySelector(
             'section[aria-label=Ghost] [data-slot=speech-bubble]',
           );
-          if (bubble?.checkVisibility({ visibilityProperty: true })) {
+          if (
+            bubble?.textContent.includes(words) &&
+            bubble.checkVisibility({ visibilityProperty: true })
+          ) {
             if (!ghost) seen.push('no ghost');
             // The float starts as it arrives, in the step that opens the words
             for (const each of ghost?.getAnimations({ subtree: true }) ?? []) {
@@ -647,8 +651,12 @@ test.describe('the ending', () => {
           requestAnimationFrame(look);
         };
         look();
-      });
+      }, words);
       await choose(page, 'Continue');
+      if (words === 'Not Jo.') {
+        await says(page, QUESTION);
+        await press(page, at(page, 'jo'));
+      }
       await says(page, words);
       expect(
         await page.evaluate(
@@ -673,6 +681,20 @@ test.describe('the ending', () => {
         ghost.x >= plan.x + plan.width || ghost.y >= plan.y + plan.height,
       ).toBe(true);
     });
+
+  test('the ghost’s words open even where it never arrives', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openWith(page, saveWith(placedAt(SOLVED)));
+    // As in a tab in the background, which draws nothing
+    await page.addStyleTag({
+      content:
+        '[data-plan] > [data-slot=ghost] * { animation-play-state: paused !important; }',
+    });
+    await choose(page, 'Continue');
+    await says(page, QUESTION);
+  });
 
   test('a quick player names someone before the ghost is there', async ({
     page,

@@ -27,6 +27,7 @@ describe('the ghost over the board', () => {
       ...rest,
       pose: 'no-front',
       floats: true,
+      arrives: true,
     });
   });
 
@@ -83,6 +84,9 @@ describe('the ghost over the board', () => {
       for (let step = 0; step < arrives; step++)
         assert.equal(floats(step), false, `${move.kind} ${step}`);
       assert.equal(floats(arrives), true, move.kind);
+      const due = SAYS_MS[move.kind] / STEP_MS;
+      assert.ok(!frameAt(move, due - 1).arrives, move.kind);
+      assert.ok(frameAt(move, due).arrives, move.kind);
       assert.ok(!frameAt(move, 99, true).floats);
     }
     assert.ok(!frameAt({ kind: 'point', rest, to }, 0).floats);

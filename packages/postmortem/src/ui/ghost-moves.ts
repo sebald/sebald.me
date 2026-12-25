@@ -38,6 +38,8 @@ export interface GhostFrame extends Spot {
   glides?: number;
   /** It waits beside its words, and floats there: never on its way or while it says no */
   floats?: boolean;
+  /** Its way ends here: its words open once it has come to rest, which a slow device may see later */
+  arrives?: boolean;
 }
 
 const LIGHTS = 3;
@@ -54,7 +56,7 @@ const HOVER = 4;
 /** Until it starts to come in: the lights go down first */
 export const COMES_MS = { doubt: 0, ask: LIGHTS * STEP_MS } as const;
 
-/** Until it is beside its words, which open only then */
+/** Until it is due beside its words, which open only once it is there */
 export const SAYS_MS = {
   doubt: ENTER * STEP_MS,
   ask: (LIGHTS + ENTER) * STEP_MS,
@@ -100,6 +102,7 @@ export const frameAt = (
       if (step < ENTER) return { ...move.rest, pose: hover(step) };
       return {
         ...move.rest,
+        arrives: true,
         pose: GHOST_NO[Math.min(step - ENTER, GHOST_NO.length - 1)]!,
         floats: step >= ENTER + GHOST_NO.length,
       };
@@ -107,6 +110,7 @@ export const frameAt = (
       return {
         ...move.rest,
         pose: hover(step),
+        arrives: step >= LIGHTS + ENTER,
         floats: step >= LIGHTS + ENTER,
       };
     case 'point':
@@ -123,6 +127,7 @@ export const frameAt = (
         ...move.rest,
         pose: hover(step - GHOST_NO_SHORT.length),
         glides: BACK * STEP_MS,
+        arrives: step >= GHOST_NO_SHORT.length + BACK,
         floats: step >= GHOST_NO_SHORT.length + BACK,
       };
     }
