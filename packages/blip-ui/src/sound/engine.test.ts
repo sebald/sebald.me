@@ -165,3 +165,22 @@ test('turned back on, the sound plays what says it worked', async () => {
   assert.deepEqual(engine.getSettings(), { sound: true, music: false });
   assert.equal(started, 1, 'its one note started');
 });
+
+test('an effect ends early when what it returned is called, on its own', async () => {
+  const engine = await load();
+  engine.arm();
+  const end = engine.effect({ notes: [] });
+  end();
+  engine.setSettings({ sound: true, music: false });
+  started = 0;
+  const note = {
+    channel: 'triangle',
+    at: 0,
+    midi: 60,
+    seconds: 0.1,
+    volume: 0.2,
+  } as const;
+  engine.effect({ notes: [note, note] })();
+  engine.effect({ notes: [note] });
+  assert.equal(started, 3, 'the one after it still starts');
+});
