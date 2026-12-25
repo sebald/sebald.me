@@ -68,6 +68,12 @@ export const spriteBackground = (
   };
 };
 
+/**
+ * Layout rounds a length down to a 64th of a CSS pixel: a frame just wide
+ * enough for the next size of its art came out that much too narrow
+ */
+const LAYOUT_STEP = 1 / 64;
+
 /** `--art` for `width` stage pixels of art in `frame`, `size` wide until it is laid out */
 export const useFrameArt = (
   frame: RefObject<HTMLElement | null>,
@@ -77,7 +83,7 @@ export const useFrameArt = (
   const { scale } = usePixels();
   const dpr = useDevicePixelRatio();
   return `${artPixel({
-    space: room ?? size * scale,
+    space: room === null ? size * scale : room + LAYOUT_STEP,
     art: width,
     scale: 1,
     dpr,
