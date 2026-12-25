@@ -2,11 +2,13 @@ import {
   choose,
   current,
   expect,
+  holdClock,
   opponents,
   playDuel,
   press,
   said,
   screen,
+  settle,
   test,
   toFirstChoice,
   toMenu,
@@ -77,6 +79,33 @@ test.describe('a run', () => {
       screen(page).getByRole('button', { name: /^beaten/ }),
     ).toHaveCount(0);
   });
+
+  for (const way of ['pressed again and again', 'held down'])
+    test(`Enter ${way} to skip a line picks no reply`, async ({ page }) => {
+      await toRoster(page);
+      await holdClock(page);
+      await press(page, 'Enter');
+      await expect(screen(page)).toHaveAccessibleName(/duel against/);
+      await settle(page, 500);
+      const offer = screen(page).getByRole('list').getByRole('button');
+      const skip = async () => {
+        // A key that is down already repeats
+        if (way === 'held down') await page.keyboard.down('Enter');
+        else await page.keyboard.press('Enter');
+        await settle(page, 110);
+      };
+      for (let i = 0; i < 80 && (await offer.count()) === 0; i++) await skip();
+      const replies = await offer.allTextContents();
+      expect(replies.length).toBeGreaterThan(1);
+      for (let i = 0; i < 8; i++) await skip();
+      expect(await offer.allTextContents()).toEqual(replies);
+
+      // Let go and pressed anew, it picks
+      await page.keyboard.up('Enter');
+      await settle(page, 500);
+      await press(page, 'Enter');
+      await expect(offer).toHaveCount(0);
+    });
 
   test('the same time plays the same duel', async ({ page }) => {
     const firsts: string[] = [];
