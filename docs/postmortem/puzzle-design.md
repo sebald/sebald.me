@@ -1,6 +1,6 @@
 # How a good incident solves
 
-Read this before generating, editing or reviewing an incident, and before changing the solver, the rating, the hints or the maybes. It says what the solve should feel like, what the research and our own measurements say, and the rules that follow. Where it disagrees with `postmortem-spec.md`, this file is newer.
+Read this before generating, editing or reviewing an incident, and before changing the solver, the hints or the maybes. It says what the solve should feel like, what the research and our own measurements say, and the rules that follow. Where it disagrees with `postmortem-spec.md`, this file is newer.
 
 ## The experience
 
@@ -16,12 +16,12 @@ Trial and error is a fault of the incident, not of the player.
 
 ## What was wrong with the first ten incidents
 
-They had one solution and the step solver solved them “without guessing”, yet they played like guessing. Measured on 2026-12-22 with a simulated player who has only the statements, the X marks and the people already placed (techniques 1 to 6 below). The numbers are the ones the incidents had then; the redrafted ones that replaced them follow the rules below:
+They had one solution and the solver of that time, the step solver (removed since), solved them “without guessing”, yet they played like guessing. Measured on 2026-12-22 with a simulated player who has only the statements, the X marks and the people already placed (techniques 1 to 6 below). The numbers are the ones the incidents had then; the redrafted ones that replaced them follow the rules below:
 
 - That player finishes 1 of the 11 (INC-004). In 6 (INC-002, 003, 006, 008, 009, 010) nobody can ever be placed, in INC-000, 005 and 007 it ends after one person, in INC-001 after three. INC-006 to INC-010 are SEV-2 and SEV-1 and may ask for more than that, but they start with nothing to hold on to.
-- The step solver keeps a perfect list of open cells for every person at once. INC-009 takes it 37 steps before the first placement, 26 of its 50 steps are a “what if”. No one does that in their head.
+- The step solver kept a perfect list of open cells for every person at once. INC-009 took it 37 steps before the first placement, 26 of its 50 steps were a “what if”. No one does that in their head.
 - Many statements leave 20 or more of the cells open (“not in the open space”, “exactly one column right of Ines” with Ines not placed). They give the player nothing to mark.
-- The step solver has no technique for the example above. “Locked pair” needs two people sharing two lines; one person with all cells in one line was missing. So neither the rating nor the hints knew the move the game is about.
+- The step solver had no technique for the example above. “Locked pair” needed two people sharing two lines; one person with all cells in one line was missing. So neither the rating nor the hints knew the move the game is about.
 
 The lesson: **one solution and a solver that gets there are not enough.** The solver has to be limited to what a player can see and mark.
 

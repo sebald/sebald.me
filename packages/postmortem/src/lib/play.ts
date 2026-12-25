@@ -1,5 +1,5 @@
 import type { Position } from './board';
-import type { CastId, Incident } from './incident';
+import type { CastId } from './incident';
 
 const same = (a: Position, b: Position) => a[0] === b[0] && a[1] === b[1];
 
@@ -161,7 +161,3 @@ export const redo = (history: History): History => {
   if (!next) return history;
   return { past: [...history.past, history.present], present: next, future };
 };
-
-/** Who the incident's cast still has to place */
-export const unplaced = (incident: Incident, state: BoardState) =>
-  incident.cast.filter(member => !state.placements.has(member.id));

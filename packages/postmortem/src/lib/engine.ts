@@ -1,24 +1,10 @@
 import type { FurnitureType, Position } from './board';
-import { accuseOn, explainStep, hintOn } from './hints';
-import type { CastId, ClueTier, Incident, Severity } from './incident';
-import type { Because, MarkingStep, MarkingTechnique } from './marking';
+import { accuseOn, hintOn } from './hints';
+import type { CastId, Incident } from './incident';
+import type { Because, MarkingStep } from './marking';
 import type { Action, BoardState } from './play';
-import { rateRecord } from './rating';
 import { clueStatus, refusingAt, samePosition } from './rules';
 import { findSolutions } from './solutions';
-import { solveFrom } from './solver';
-
-/** The step solver's techniques, simplest first */
-export const TECHNIQUES = [
-  'directClue',
-  'blockedCells',
-  'lastCell',
-  'combinedClue',
-  'lockedPair',
-  'whatIf',
-] as const;
-
-export type Technique = (typeof TECHNIQUES)[number];
 
 /** Why the board refuses a placement: a rule conflict, never a wrong deduction */
 export type Refusal =
@@ -28,48 +14,18 @@ export type Refusal =
 export type PlacementCheck = { ok: true } | ({ ok: false } & Refusal);
 
 /**
- * What a step establishes: the actions a hint's third level makes. The step
- * solver also rules cells out for one person; a hint never does, as the
- * board could not show it
+ * What a step establishes: the actions a hint's third level makes. A hint
+ * never rules cells out for one person, as the board could not show it
  */
 export type Deduction = Extract<Action, { kind: 'place' | 'exclude' }>;
 
-interface Deduced {
-  /** The statement it used, an index into `incident.clues`, or null */
-  clue: number | null;
-  /** What lights up on the board when the step has no statement: the cells to look at, or those it places on or rules out */
-  cells: readonly Position[];
-  deduction: Deduction;
-}
-
-/** A step of the step solver, which knows more than the board shows */
-export interface SolverStep extends Deduced {
-  technique: Technique;
-}
-
 /** One deduction as a person would make it, which the player can see on the board: a ready-made hint */
-export interface Step extends Deduced {
-  technique: MarkingTechnique;
+export interface Step {
+  deduction: Deduction;
   /** What the player looks at to see it */
   because: Because;
   /** What has to be found out first, in order: facts about one person each, which the board does not show */
   facts: readonly MarkingStep[];
-}
-
-export interface SolveRecord {
-  steps: readonly SolverStep[];
-  /** False when the techniques ran out before the board was full: it needs guessing */
-  solved: boolean;
-}
-
-export interface Rating {
-  severity: Severity;
-  /** The highest clue tier a step used; the severity caps it */
-  tier: ClueTier;
-  hardest: Technique;
-  steps: number;
-  /** Steps where only one deduction was available */
-  narrow: number;
 }
 
 /**
@@ -137,19 +93,7 @@ export const brokenClues = ({ incident, board }: Play): readonly number[] =>
 export const countSolutions = (incident: Incident, limit = 2): number =>
   findSolutions(incident, limit).length;
 
-/** The step solver, from the board's placements (an empty board: from the start) */
-export const solve = ({ incident, board }: Play): SolveRecord =>
-  solveFrom(incident, board.placements);
-
-/** The severity a solve from the empty board earns: `rate(incident, solve(…))` */
-export const rate = (incident: Incident, record: SolveRecord): Rating =>
-  rateRecord(incident, record);
-
 export const hint = (play: Play): Hint => hintOn(play);
-
-/** The step's reasoning in one sentence, for the hint's second level */
-export const explain = (incident: Incident, step: Step): string =>
-  explainStep(incident, step);
 
 export const accuse = (play: Play & { suspect: CastId }): Verdict =>
   accuseOn(play);
