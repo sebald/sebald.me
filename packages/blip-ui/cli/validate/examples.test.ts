@@ -22,6 +22,7 @@ const KNOWN: Record<string, string[]> = {
   'components/bitmap-text/examples/result.tsx': ['F-LENGTH-3'],
   'components/controls/examples/toolbar.tsx': ['C-CONTROLS-2'],
   'components/icon-button/examples/sound-toggle.tsx': ['C-CONTROLS-2'],
+  'components/key-cap/examples/beside-a-name.tsx': ['C-BUTTON-6'],
   'components/picker/examples/scrolling-list.tsx': [
     'F-LENGTH-3',
     'F-LENGTH-3',

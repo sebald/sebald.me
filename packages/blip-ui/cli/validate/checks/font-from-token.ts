@@ -1,7 +1,8 @@
 import type { Check } from '../check.ts';
 import { classFaults, styleFaults } from '../helpers.ts';
 
-const FAMILY = /^font-(?:sans|serif|mono|\[[^\]]*\]|\(family-name:[^)]*\))$/;
+const FAMILY =
+  /^font-(?:sans|serif|mono|\[(?!\d+\]|number:|weight:)[^\]]*\]|\(family-name:[^)]*\))$/;
 const KIT = 'font-(family-name:--bui-font)';
 
 /** F-TEXT-2: a font of the game's own instead of the kit's (`--bui-font`) */

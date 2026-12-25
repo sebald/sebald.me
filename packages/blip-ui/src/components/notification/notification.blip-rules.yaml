@@ -50,5 +50,5 @@ when-not:
     use: confirm
   - text: Why a pick was refused is the Picker row's own refusal, in its note's place.
     use: picker
-  - text: A number that changes (gold, HP) is a Readout; the Notification says the change.
+  - text: A number that changes (a currency, HP) is a Readout; the Notification says the change.
     use: readout
