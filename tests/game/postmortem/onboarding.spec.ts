@@ -418,15 +418,15 @@ test.describe('Day One, “Ask around”', () => {
       saveWith(
         save => startIncident(save, 'INC-000'),
         save =>
-          keepBoard(
-            save,
-            'INC-000',
-            act(emptyBoard(), {
+          keepBoard(save, 'INC-000', {
+            ...act(emptyBoard(), {
               kind: 'place',
               member: incident.cast.find(({ id }) => id === 'jo')!.id,
               position: [3, 3],
             }),
-          ),
+            ticked: new Set([0]),
+            selfTicked: new Set([0]),
+          }),
         save => advanceBeats(save, beat('sofa')),
       ),
     );
@@ -437,6 +437,10 @@ test.describe('Day One, “Ask around”', () => {
     expect(
       (await storedSave(page)).incidents['INC-000']?.current?.board.placements,
     ).toEqual({});
+    // The statement that ticked itself with them is open again, too
+    const board = async () =>
+      (await storedSave(page)).incidents['INC-000']?.current?.board;
+    await expect.poll(async () => (await board())?.ticked).toEqual([]);
   });
 
   test('tells a screen reader which cell it means', async ({ page }) => {

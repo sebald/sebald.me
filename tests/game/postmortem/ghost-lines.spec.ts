@@ -115,18 +115,16 @@ test.describe('what the ghost says after Day One', () => {
     await onBoard(page, 'INC-001', 'tick');
     await quiet(page);
     await placeJo(page);
-    await says(page, 'Tick it off');
+    await says(page, 'I tick off most statements');
+    const ticked = async () =>
+      (await storedSave(page)).incidents['INC-001']?.current?.board.ticked
+        .length;
+    const before = await ticked();
     await openStatements(page);
     if (await touching(page))
       await press(page, page.getByRole('dialog').getByRole('button').first());
     else await page.keyboard.press('t');
-    await expect
-      .poll(
-        async () =>
-          (await storedSave(page)).incidents['INC-001']?.current?.board.ticked
-            .length,
-      )
-      .toBe(1);
+    await expect.poll(ticked).not.toBe(before);
     await page.keyboard.press('Escape');
     await quiet(page);
   });
@@ -169,7 +167,7 @@ test.describe('what the ghost says after Day One', () => {
   }) => {
     await onBoard(page, 'INC-001', 'tick');
     await placeJo(page);
-    await says(page, 'Tick it off');
+    await says(page, 'I tick off most statements');
     const incident = byId('INC-001');
     const jo = incident.cast.find(({ name }) => name === 'Jo')!;
     const [row, column] = incident.solution.get(jo.id)!;
@@ -194,7 +192,7 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, taken);
     await quiet(page);
     await press(page, castMember(page, 'Bo'));
-    await says(page, 'Tick it off');
+    await says(page, 'I tick off most statements');
   });
 
   test('instead of the first hint that counts, which then costs nothing', async ({

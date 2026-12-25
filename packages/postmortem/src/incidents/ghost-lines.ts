@@ -44,7 +44,13 @@ export interface GhostLine {
   say: string;
   /** How to do it, where keys and touch differ: a line of its own under `say` */
   how?: { keys: string; touch: string };
+  /** Its words where the player leaves the ticking to the game (Options): the same line, so only one of the two is ever said */
+  whenTickedOff?: Required<Pick<GhostLine, 'say' | 'how'>>;
 }
+
+/** The line in the words that fit the player's options */
+export const inWords = (line: GhostLine, ticksOff: boolean): GhostLine =>
+  ticksOff && line.whenTickedOff ? { ...line, ...line.whenTickedOff } : line;
 
 /** `who` is null while nobody is picked, for a line about nobody */
 export const sayTo = (
@@ -75,6 +81,13 @@ export const GHOST_LINES: readonly GhostLine[] = [
     how: {
       keys: 'S opens the statements, T ticks one.',
       touch: 'Tap its box.',
+    },
+    whenTickedOff: {
+      say: 'I tick off most statements once everyone in them has a place. Options can stop me.',
+      how: {
+        keys: 'S opens the statements, T ticks one by hand.',
+        touch: 'To tick by hand, tap a box.',
+      },
     },
   },
   {

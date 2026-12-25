@@ -1267,7 +1267,9 @@ test.describe('the board', () => {
 
     await press(page, cell(page, of, spot));
     await heard(
-      new RegExp(`^${place}, .*${first!.name}\\. ${second!.name} is next\\.$`),
+      new RegExp(
+        `^${place}, .*${first!.name}\\. 1 statement ticked\\. ${second!.name} is next\\.$`,
+      ),
     );
     await press(page, action(page, 'Undo'));
     await heard(`Undone. ${first!.name} is not placed.`);
@@ -1593,19 +1595,20 @@ test.describe('the board', () => {
     await expect(all).toBeVisible();
     // The list takes keys a moment after it shows
     await atRest(page);
+    // Jo's ticked itself as they were placed
     await page.keyboard.press('Enter');
     await expect
       .poll(async () => (await boardIn(page))?.ticked)
-      .toHaveLength(1);
+      .toHaveLength(2);
     await page.keyboard.press('t');
     await expect
       .poll(async () => (await boardIn(page))?.ticked)
-      .toHaveLength(0);
+      .toHaveLength(1);
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('t');
     await expect
       .poll(async () => (await boardIn(page))?.ticked)
-      .toHaveLength(1);
+      .toHaveLength(2);
     await page.keyboard.press('Escape');
     await expect(all).toBeHidden();
   });

@@ -15,20 +15,28 @@ import {
   toggleFullscreen,
   useFullscreen,
   useInputKind,
+  usePixels,
   useSound,
 } from '@sebald/blip-ui';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { HUGS_ROWS } from './dialog-size';
 import { Install, installHintNow } from './install';
+import { SHORT_ROWS } from './stage';
 import {
   setShowNames,
   setTakenDots,
+  setTickOff,
   useShowNames,
   useTakenDots,
+  useTickOff,
 } from './switches';
 
 const SWITCH = ['Off', 'On'];
+
+/** No higher than the stage: the lines scroll, and the title stays in sight */
+const FITS =
+  'flex max-h-full flex-col [&_[data-slot=actions]]:flex [&_[data-slot=actions]]:min-h-0';
 
 export interface OptionsProps {
   onClose: () => void;
@@ -38,7 +46,7 @@ export interface OptionsProps {
   onDrafts?: () => void;
 }
 
-/** Sound, music, names and dots on the board, and fullscreen; motion follows the system's setting */
+/** Sound, music, names, dots and ticks on the board, and fullscreen; motion follows the system's setting */
 export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   const [erasing, setErasing] = useState(false);
   const [install] = useState(installHintNow);
@@ -48,6 +56,11 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   const keys = useInputKind() !== 'touch';
   const names = useShowNames();
   const dots = useTakenDots();
+  const ticks = useTickOff();
+  const { tall, rows } = usePixels();
+  const short = tall && rows < SHORT_ROWS;
+  // On a low phone the lines need the room between them, and the legend's
+  const Apart = short ? Fragment : PickerGroup;
   const flip = (key: keyof SoundSettings) =>
     setSettings({ ...sound, [key]: !sound[key] });
   const switchFor = (
@@ -69,7 +82,7 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   return (
     <Dialog
       open
-      className={HUGS_ROWS}
+      className={`${HUGS_ROWS} ${FITS}`}
       onOpenChange={open => !open && onClose()}
     >
       <Title>Options</Title>
@@ -90,6 +103,16 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
             onStep={() => setShowNames(!names)}
           >
             Names on the board
+          </PickerSetting>
+          <PickerSetting
+            id="ticks"
+            value={ticks ? 'On' : 'Off'}
+            values={SWITCH}
+            note="Most of them, once everyone in them is placed."
+            onSelect={() => setTickOff(!ticks)}
+            onStep={() => setTickOff(!ticks)}
+          >
+            Tick off statements
           </PickerSetting>
           <PickerSetting
             id="dots"
@@ -113,14 +136,14 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
             </PickerSetting>
           )}
           {install && (
-            <PickerGroup>
+            <Apart>
               <PickerItem id="install" onSelect={() => setInstalling(true)}>
                 {install.label}
               </PickerItem>
-            </PickerGroup>
+            </Apart>
           )}
           {onDrafts && (
-            <PickerGroup>
+            <Apart>
               <PickerItem
                 id="drafts"
                 note="For development. They have a save of their own."
@@ -128,10 +151,10 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
               >
                 Draft incidents
               </PickerItem>
-            </PickerGroup>
+            </Apart>
           )}
           {save && (
-            <PickerGroup>
+            <Apart>
               <PickerItem
                 id="erase"
                 disabled={!save.progress}
@@ -144,23 +167,25 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
               >
                 Erase save
               </PickerItem>
-            </PickerGroup>
+            </Apart>
           )}
-          <PickerGroup>
+          <Apart>
             <PickerItem id="close" variant="back" onSelect={onClose}>
               Close
             </PickerItem>
-          </PickerGroup>
+          </Apart>
         </Picker>
       </Actions>
-      <Legend
-        keys={[
-          ['↑↓', 'choose'],
-          ['Enter', 'change'],
-          ['Esc', 'close'],
-        ]}
-        touch="Tap a line"
-      />
+      {!short && (
+        <Legend
+          keys={[
+            ['↑↓', 'choose'],
+            ['Enter', 'change'],
+            ['Esc', 'close'],
+          ]}
+          touch="Tap a line"
+        />
+      )}
       {install && installing && (
         <Install hint={install} onClose={() => setInstalling(false)} />
       )}
