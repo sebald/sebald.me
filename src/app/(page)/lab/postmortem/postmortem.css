@@ -10,3 +10,7 @@
    needs them */
 @source not '../../../../../packages/*/src/**/*.{stories.tsx,test.ts,test.tsx,mdx,yaml,md}';
 @source not '../../../../../packages/*/src/**/examples/**';
+
+/* Kit components the game doesn't use. `kit-styles.test.ts` fails when it
+   starts to use one: then take it off here, or it has no styles */
+@source not '../../../../../packages/blip-ui/src/components/{field,form,line,meter,readout,stamp,stepper,text-field,timer}/**';
