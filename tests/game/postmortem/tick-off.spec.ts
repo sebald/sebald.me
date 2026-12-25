@@ -120,4 +120,23 @@ test.describe('statements tick themselves off', () => {
     await heard(page, new RegExp(`${two.name}\\. `));
     await ticked(page).toEqual([]);
   });
+
+  test('its options keep their title on a low phone, and scroll to the last line', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a low phone');
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openWith(page, saveWith(skipOnboarding));
+    await choose(page, /^Options/);
+    const options = page.getByRole('dialog', { name: 'Options' });
+    await expect(options.getByText('Options', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    const close = options.getByRole('button', { name: 'Close' });
+    await close.scrollIntoViewIfNeeded();
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await expect(options.getByText('Options', { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+  });
 });

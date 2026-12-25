@@ -15,12 +15,14 @@ import {
   toggleFullscreen,
   useFullscreen,
   useInputKind,
+  usePixels,
   useSound,
 } from '@sebald/blip-ui';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { HUGS_ROWS } from './dialog-size';
 import { Install, installHintNow } from './install';
+import { SHORT_ROWS } from './stage';
 import {
   setShowNames,
   setTakenDots,
@@ -31,6 +33,10 @@ import {
 } from './switches';
 
 const SWITCH = ['Off', 'On'];
+
+/** No higher than the stage: the lines scroll, and the title stays in sight */
+const FITS =
+  'flex max-h-full flex-col [&_[data-slot=actions]]:flex [&_[data-slot=actions]]:min-h-0';
 
 export interface OptionsProps {
   onClose: () => void;
@@ -51,6 +57,10 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   const names = useShowNames();
   const dots = useTakenDots();
   const ticks = useTickOff();
+  const { tall, rows } = usePixels();
+  const short = tall && rows < SHORT_ROWS;
+  // On a low phone the lines need the room between them, and the legend's
+  const Apart = short ? Fragment : PickerGroup;
   const flip = (key: keyof SoundSettings) =>
     setSettings({ ...sound, [key]: !sound[key] });
   const switchFor = (
@@ -72,7 +82,7 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   return (
     <Dialog
       open
-      className={HUGS_ROWS}
+      className={`${HUGS_ROWS} ${FITS}`}
       onOpenChange={open => !open && onClose()}
     >
       <Title>Options</Title>
@@ -126,14 +136,14 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
             </PickerSetting>
           )}
           {install && (
-            <PickerGroup>
+            <Apart>
               <PickerItem id="install" onSelect={() => setInstalling(true)}>
                 {install.label}
               </PickerItem>
-            </PickerGroup>
+            </Apart>
           )}
           {onDrafts && (
-            <PickerGroup>
+            <Apart>
               <PickerItem
                 id="drafts"
                 note="For development. They have a save of their own."
@@ -141,10 +151,10 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
               >
                 Draft incidents
               </PickerItem>
-            </PickerGroup>
+            </Apart>
           )}
           {save && (
-            <PickerGroup>
+            <Apart>
               <PickerItem
                 id="erase"
                 disabled={!save.progress}
@@ -157,23 +167,25 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
               >
                 Erase save
               </PickerItem>
-            </PickerGroup>
+            </Apart>
           )}
-          <PickerGroup>
+          <Apart>
             <PickerItem id="close" variant="back" onSelect={onClose}>
               Close
             </PickerItem>
-          </PickerGroup>
+          </Apart>
         </Picker>
       </Actions>
-      <Legend
-        keys={[
-          ['↑↓', 'choose'],
-          ['Enter', 'change'],
-          ['Esc', 'close'],
-        ]}
-        touch="Tap a line"
-      />
+      {!short && (
+        <Legend
+          keys={[
+            ['↑↓', 'choose'],
+            ['Enter', 'change'],
+            ['Esc', 'close'],
+          ]}
+          touch="Tap a line"
+        />
+      )}
       {install && installing && (
         <Install hint={install} onClose={() => setInstalling(false)} />
       )}
