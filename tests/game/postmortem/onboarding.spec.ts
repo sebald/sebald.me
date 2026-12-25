@@ -418,19 +418,15 @@ test.describe('Day One, “Ask around”', () => {
       saveWith(
         save => startIncident(save, 'INC-000'),
         save =>
-          keepBoard(
-            save,
-            'INC-000',
-            {
-              ...act(emptyBoard(), {
-                kind: 'place',
-                member: incident.cast.find(({ id }) => id === 'jo')!.id,
-                position: [3, 3],
-              }),
-              ticked: new Set([0]),
-              selfTicked: new Set([0]),
-            },
-          ),
+          keepBoard(save, 'INC-000', {
+            ...act(emptyBoard(), {
+              kind: 'place',
+              member: incident.cast.find(({ id }) => id === 'jo')!.id,
+              position: [3, 3],
+            }),
+            ticked: new Set([0]),
+            selfTicked: new Set([0]),
+          }),
         save => advanceBeats(save, beat('sofa')),
       ),
     );
