@@ -1,7 +1,7 @@
 /**
- * What moves on the main screen's picture: the rain, the boss pacing in
- * the window, the tired lamp, the red light on the antenna and, on the way
- * to the menu, one stroke of lightning. Told in ticks, 60 a second, on the
+ * What moves on the main screen's picture: the rain, the tired lamp, the
+ * red light on the antenna and, on the way to the menu, one stroke of
+ * lightning. The boss in the window stands still on purpose. Told in ticks, 60 a second, on the
  * picture's own pixels; `ui/title-art.tsx` paints it.
  */
 export type TitleShape = 'wide' | 'tall';
@@ -57,9 +57,6 @@ const LAMP_OUT = [
 const RED_EVERY = 150;
 const RED_ON = 105;
 
-const PACE_TICKS = 9;
-const PACES = [-5, 0, 5] as const;
-
 const RING_TICKS = 12;
 const MOST_RINGS = 14;
 
@@ -104,9 +101,6 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
   });
   let rings: Ring[] = [];
   let tick = 0;
-  let boss = 0;
-  let bossTo = 0;
-  let bossRests = 200;
   let struck: number | null = null;
 
   const fall = (drop: Drop) => {
@@ -121,21 +115,11 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
     drop.lands = landing();
   };
 
-  const pace = () => {
-    if (boss !== bossTo) {
-      if (tick % PACE_TICKS === 0) boss += Math.sign(bossTo - boss);
-    } else if (--bossRests < 0) {
-      bossTo = PACES[Math.floor(random() * PACES.length)]!;
-      bossRests = 140 + random() * 260;
-    }
-  };
-
   return {
     step: () => {
       tick++;
       rings = rings.filter(ring => ++ring.age < RING_TICKS);
       rain.forEach(fall);
-      pace();
       if (struck !== null && ++struck >= FLASH.length) struck = null;
     },
     /** Lightning, from its first and brightest tick */
@@ -150,7 +134,6 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
       return {
         rain: rain as readonly Readonly<Drop>[],
         rings: rings as readonly Readonly<Ring>[],
-        boss,
         flash: struck === null ? 0 : FLASH[struck]!,
         bolt: struck !== null && struck < BOLT_TICKS,
         lampOut:
