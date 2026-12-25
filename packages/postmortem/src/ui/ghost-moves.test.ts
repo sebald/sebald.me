@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { GHOST_NO } from '../assets/manifest';
+import { GHOST_NO, GHOST_NO_SHORT } from '../assets/manifest';
 import {
   COMES_MS,
   FLIGHT_MS,
@@ -26,17 +26,10 @@ describe('the ghost over the board', () => {
     assert.deepEqual(frameAt(doubt, 99), { ...rest, pose: 'no-front' });
   });
 
-  it('lets the lights go down first, then looks both ways', () => {
-    const ask: GhostMove = { kind: 'ask', rest };
+  it('lets the lights go down first, then asks without pointing at anyone', () => {
     assert.ok(COMES_MS.ask > 0);
-    assert.deepEqual(poses(ask, 9, 6), [
-      'left',
-      'left',
-      'left',
-      'right',
-      'right',
-      'right',
-    ]);
+    for (const pose of poses({ kind: 'ask', rest }, 0, 40))
+      assert.match(pose, /^hover/);
   });
 
   it('is beside whoever was named, pointing, as the answer comes', () => {
@@ -63,14 +56,18 @@ describe('the ghost over the board', () => {
 
   it('says no beside them and goes back to wait', () => {
     const deny: GhostMove = { kind: 'deny', rest, to };
-    assert.deepEqual(poses(deny, 0, 8), [...GHOST_NO]);
+    assert.deepEqual(poses(deny, 0, 4), [...GHOST_NO_SHORT]);
     assert.equal(frameAt(deny, 0).x, to.x);
     assert.equal(frameAt(deny, 10).x, rest.x);
   });
 
   it('is back beside its words before they open', () => {
     const back = frameAt({ kind: 'deny', rest, to }, 10).glides!;
-    assert.equal(SAYS_MS.deny, GHOST_NO.length * STEP_MS + back);
+    assert.equal(SAYS_MS.deny, GHOST_NO_SHORT.length * STEP_MS + back);
+  });
+
+  it('tells whoever named the wrong one why in about a second and a half', () => {
+    assert.ok(FLIGHT_MS + SAYS_MS.deny <= 1650);
   });
 
   it('stands still with reduced motion, the head turned for a no', () => {

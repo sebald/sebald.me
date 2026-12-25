@@ -2,6 +2,7 @@ import {
   CELL,
   GHOST,
   GHOST_NO,
+  GHOST_NO_SHORT,
   GHOST_NO_STILL,
   type GhostPose,
 } from '../assets/manifest';
@@ -22,7 +23,7 @@ export const STEP_MS = 125;
 export type GhostMove =
   /** Everyone has a place, but something doesn't fit: it comes, says no and stays */
   | { kind: 'doubt'; rest: Spot }
-  /** Everything fits: it comes, looks both ways and waits for an answer */
+  /** Everything fits: it comes and waits for an answer */
   | { kind: 'ask'; rest: Spot }
   /** Someone was named: it flies there and points, the same for a right and a wrong answer */
   | { kind: 'point'; rest: Spot; to: Beside }
@@ -40,10 +41,9 @@ export interface GhostFrame extends Spot {
 const LIGHTS = 3;
 /** `animate-ghost-comes` and a breath: its words never open on the way */
 const ENTER = 6;
-const LOOK = 3;
 const FLY = 4;
 const POINT = 2;
-const BACK = 4;
+const BACK = 3;
 const HOVER = 4;
 
 /** Until it starts to come in: the lights go down first */
@@ -53,16 +53,16 @@ export const COMES_MS = { doubt: 0, ask: LIGHTS * STEP_MS } as const;
 export const SAYS_MS = {
   doubt: ENTER * STEP_MS,
   ask: (LIGHTS + ENTER) * STEP_MS,
-  deny: (GHOST_NO.length + BACK) * STEP_MS,
+  deny: (GHOST_NO_SHORT.length + BACK) * STEP_MS,
 } as const;
 
 /** From naming someone to the answer */
 export const FLIGHT_MS = (FLY + POINT) * STEP_MS;
 
-/** From its no in the move on, when the people it is about duck: the third step of the turning head */
+/** From its no in the move on, when the people it is about duck: as its head turns */
 export const DUCK_DELAY_MS = {
   doubt: (ENTER + 2) * STEP_MS,
-  deny: 2 * STEP_MS,
+  deny: STEP_MS,
 } as const;
 
 const hover = (step: number): GhostPose =>
@@ -97,14 +97,8 @@ export const frameAt = (
         ...move.rest,
         pose: GHOST_NO[Math.min(step - ENTER, GHOST_NO.length - 1)]!,
       };
-    case 'ask': {
-      const looked = step - LIGHTS - ENTER;
-      if (looked < 0) return { ...move.rest, pose: hover(step) };
-      // Always both ways, so it says nothing about who
-      if (looked < LOOK) return { ...move.rest, pose: 'left' };
-      if (looked < LOOK * 2) return { ...move.rest, pose: 'right' };
-      return { ...move.rest, pose: hover(looked) };
-    }
+    case 'ask':
+      return { ...move.rest, pose: hover(step) };
     case 'point':
       return {
         ...move.to,
@@ -112,12 +106,12 @@ export const frameAt = (
         ...(step < FLY && { pose: hover(step) }),
       };
     case 'deny': {
-      const pose = GHOST_NO[step];
+      const pose = GHOST_NO_SHORT[step];
       // Answered early it is still on its way to them
       if (pose) return { ...move.to, pose, glides: FLY * STEP_MS };
       return {
         ...move.rest,
-        pose: hover(step - GHOST_NO.length),
+        pose: hover(step - GHOST_NO_SHORT.length),
         glides: BACK * STEP_MS,
       };
     }
