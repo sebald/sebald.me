@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import {
   expect,
+  holdClock,
   open,
   opponents,
   playDuel,
@@ -39,6 +40,31 @@ test.describe('on a phone, by touch', () => {
     await screen(page).tap();
     await settle(page, 700);
     await expect(screen(page).locator('p').first()).not.toHaveText(line!);
+  });
+
+  test('a tap to skip a line picks no reply that has just come up', async ({
+    page,
+  }) => {
+    await toRoster(page);
+    await holdClock(page);
+    await press(page, 'Enter');
+    await expect(screen(page)).toHaveAccessibleName(/duel against/);
+    const offer = screen(page).getByRole('list').getByRole('button');
+    for (let i = 0; i < 200 && (await offer.count()) === 0; i++) {
+      if (i % 6 === 0) await page.keyboard.press('Enter');
+      await settle(page, 125);
+    }
+    const count = await offer.count();
+    expect(count).toBeGreaterThan(1);
+    const box = (await offer.first().boundingBox())!;
+    const tapIt = () =>
+      page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await tapIt();
+    await settle(page, 500);
+    await expect(offer).toHaveCount(count);
+    await tapIt();
+    await settle(page, 500);
+    await expect(offer).toHaveCount(0);
   });
 
   test('the corner Back leaves the roster', async ({ page }) => {

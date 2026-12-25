@@ -44,9 +44,9 @@ export const PALETTE = {
   /** What is not read on its own: a legend's dots, a line at rest (3.05:1 on the window) */
   dim: '#5c6488',
 
-  ghost: '#bfe8ea',
-  ghostLight: '#e8fbfb',
-  ghostRim: '#2f5e60',
+  ghost: '#e4f0f6',
+  ghostLight: '#f6fcfc',
+  ghostRim: '#4e5484',
   ghostHole: '#05060a',
 
   paper: '#f6f3e8',

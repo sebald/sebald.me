@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { demoFor } from '../lib/attract';
-import { type Look, MODES } from '../lib/characters';
+import { type Look, MODES, bossIndex } from '../lib/characters';
 import { type DuelState, createDuel } from '../lib/duel';
 import {
   type ScreenName,
@@ -100,16 +100,11 @@ export const Pushback = () => {
     toRoster();
   };
 
-  const endDuel = (index: number, duel: DuelState) => {
+  const recordResult = (index: number, duel: DuelState) => {
     const next = finishDuel(save, index, duel);
     track(duelEnded(duel));
     track(runFinished(save, next));
     setSave(next);
-    setScreen(
-      duel.setup.character.role === 'boss'
-        ? { name: 'result' }
-        : { name: 'roster' },
-    );
   };
 
   const select = (
@@ -191,7 +186,8 @@ export const Pushback = () => {
       if (!run) return select;
       return (
         <DuelScreen
-          key={`${screen.index}-${run.attempts}`}
+          // Not by the run's attempts: they go up while the duel still shows
+          key={`${screen.index}-${screen.seed}`}
           look={run.look}
           initial={createDuel(
             duelSetupFor(run, screen.index, {
@@ -202,7 +198,14 @@ export const Pushback = () => {
               mode: save.mode,
             }),
           )}
-          onEnd={duel => endDuel(screen.index, duel)}
+          onDecided={duel => recordResult(screen.index, duel)}
+          onEnd={() =>
+            setScreen(
+              screen.index === bossIndex(run.run)
+                ? { name: 'result' }
+                : { name: 'roster' },
+            )
+          }
           onBack={toRoster}
         />
       );

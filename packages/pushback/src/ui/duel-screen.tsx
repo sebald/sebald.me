@@ -95,6 +95,7 @@ import type { FrameModel } from './draw';
 import { Frame } from './frame';
 import { Ghost } from './ghost';
 import { Hud } from './hud';
+import { Learned } from './learned';
 import { type Call, RoundCall } from './round-call';
 import { VOICES, type VoiceName } from './sounds';
 import { TALL_BAR, px } from './stage';
@@ -109,6 +110,13 @@ const DEMO_LABEL_Y = 44;
  * under a white flash before the end beat runs on (two of its 8 fps steps)
  */
 const HOLD_MS = 250;
+
+/**
+ * How long the replies are up, and Enter has rested, before one can be
+ * picked: a press meant to skip the line before must not answer for the
+ * player (three of the stage's 8 fps steps)
+ */
+const REST_MS = 375;
 
 /**
  * The window's height in stage pixels, from the stage's bottom: its top
@@ -153,7 +161,10 @@ const styles = {
 export interface DuelScreenProps {
   initial: DuelState;
   look: Look;
-  onEnd: (duel: DuelState) => void;
+  /** The duel has a winner: once, as the deciding blow is struck */
+  onDecided?: (duel: DuelState) => void;
+  /** The card at its end is closed, or the decided duel left */
+  onEnd: () => void;
   onBack: () => void;
   play?: 'player' | 'demo';
   className?: string;
@@ -202,6 +213,7 @@ const prompt = (state: DuelState) =>
 export const DuelScreen = ({
   initial,
   look,
+  onDecided,
   onEnd,
   onBack,
   play = 'player',
@@ -351,7 +363,7 @@ export const DuelScreen = ({
           break;
         }
         case 'wait':
-          if (demo && elapsed >= DEMO_END_MS) onEnd(stateRef.current);
+          if (demo && elapsed >= DEMO_END_MS) onEnd();
           else setCursor({ ...cursor, elapsed });
       }
     },
@@ -376,7 +388,7 @@ export const DuelScreen = ({
     ) {
       advance();
     } else if (step.kind === 'wait') {
-      onEnd(stateRef.current);
+      onEnd();
     }
   }, [step, typingDone, cursor, advance, onEnd, arena]);
 
@@ -397,6 +409,39 @@ export const DuelScreen = ({
     !demo && pause !== 'leave',
     true,
   );
+
+  // Ahead of the menu's own listener (a layout effect of the screen's mount,
+  // long before a menu opens), so a press too early isn't heard at all, not
+  // even as a sound. The arrows work at once
+  const choosing = step?.kind === 'menu' && !paused && !demo;
+  const fresh = choosing && cursor.elapsed < REST_MS;
+  const enteredAt = useRef(-REST_MS);
+  const guardEnter = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const rested = clockRef.current - enteredAt.current >= REST_MS;
+    enteredAt.current = clockRef.current;
+    if (!choosing || (rested && !fresh && !event.repeat)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  });
+  useLayoutEffect(() => {
+    const listener = (event: KeyboardEvent) => guardEnter(event);
+    window.addEventListener('keydown', listener, true);
+    return () => window.removeEventListener('keydown', listener, true);
+  }, []);
+
+  // Told at the deciding blow, not when the card is closed: a duel left or
+  // a page closed before that still counts, and it is told once
+  const told = useRef(false);
+  const tellDecided = useEffectEvent(() => {
+    if (told.current || demo) return;
+    told.current = true;
+    onDecided?.(reduce(state, { type: 'continue' }));
+  });
+  const decided = state.winner !== null;
+  useEffect(() => {
+    if (decided) tellDecided();
+  }, [decided]);
 
   // What the arena plays follows the script: who speaks, who attacks and
   // who is left standing. The bars move when the attack lands
@@ -424,6 +469,7 @@ export const DuelScreen = ({
       arena.gesture(
         step.speaker === 'player' ? 0 : 1,
         closing ? 'boast' : 'talk',
+        step.text,
       );
     }
   });
@@ -725,7 +771,7 @@ export const DuelScreen = ({
     state.setup.encounter,
   );
   const { exchangesWon, exchangesLost, micDrops } = state.stats;
-  const learned = state.collected.length - state.setup.collected.length;
+  const learned = state.collected.slice(state.setup.collected.length);
 
   // The deciding blow: the flash and the held frame as the end beat starts
   const blow = state.phase === 'end' && step?.kind === 'beat' && !demo;
@@ -896,15 +942,15 @@ export const DuelScreen = ({
           >
             {verdict}
           </Heading>
-          <Ledger className="mt-[calc(var(--px)*3)] w-[24em] tall:mt-[calc(var(--px)*6)] tall:w-full">
-            <LedgerRow label="Exchanges won">
-              {`${exchangesWon}/${exchangesWon + exchangesLost}`}
-            </LedgerRow>
-            <LedgerRow label="Mic drops">{micDrops}</LedgerRow>
-            <LedgerRow label="Lines collected">
-              {learned > 0 ? `+${learned}` : 'none'}
-            </LedgerRow>
-          </Ledger>
+          <div className="mt-[calc(var(--px)*3)] flex gap-[calc(var(--px)*10)] tall:mt-[calc(var(--px)*6)] tall:flex-col">
+            <Ledger className="w-[15em] shrink-0 self-start tall:w-full">
+              <LedgerRow label="Exchanges won">
+                {`${exchangesWon}/${exchangesWon + exchangesLost}`}
+              </LedgerRow>
+              <LedgerRow label="Mic drops">{micDrops}</LedgerRow>
+            </Ledger>
+            <Learned pairs={learned.map(pairById)} won={won} />
+          </div>
         </>
       )}
     </>
@@ -986,12 +1032,13 @@ export const DuelScreen = ({
       {/* The window and the ghost perched on its corner, which moves
           up with it when a long menu grows the window: its height, as
           an accordion's, the one size a transform can't stand in for.
-          Only a menu is tapped in it; otherwise a tap goes through to
-          the stage's Continue under it, on the card as anywhere */}
+          Only a menu is tapped in it, once it has been up for a moment;
+          otherwise a tap goes through to the stage's Continue under it,
+          on the card as anywhere */}
       <div
         className={cn(
           'absolute flex flex-col transition-[height] duration-200 ease-bui-out motion-reduce:transition-none',
-          step?.kind !== 'menu' && 'pointer-events-none',
+          (step?.kind !== 'menu' || fresh) && 'pointer-events-none',
         )}
         style={
           tall
@@ -1131,7 +1178,10 @@ export const DuelScreen = ({
               >
                 Sound
               </PickerSetting>
-              <PickerItem id="back" onSelect={() => setPause('leave')}>
+              <PickerItem
+                id="back"
+                onSelect={() => (decided ? onEnd() : setPause('leave'))}
+              >
                 Back to the roster
               </PickerItem>
             </Picker>

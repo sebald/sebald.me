@@ -71,9 +71,9 @@ export const Ghost = ({
       drawCell(ctx, sprite, cell, { x: 0, bottom, facing });
     } else {
       ctx.fillStyle = PALETTE.ghost;
-      ctx.fillRect(cx - 10, bottom - 40, 20, 34);
+      ctx.fillRect(cx - 13, bottom - 40, 26, 34);
       ctx.fillStyle = PALETTE.ghostLight;
-      ctx.fillRect(cx - 9, bottom - 58, 18, 18);
+      ctx.fillRect(cx - 12, bottom - 56, 24, 18);
     }
     ctx.restore();
   }, [backing, sprite, clock, step, facing, enter, still]);

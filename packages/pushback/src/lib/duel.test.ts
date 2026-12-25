@@ -26,6 +26,7 @@ import {
   wordCount,
 } from './duel';
 import {
+  isPairId,
   PAIRS,
   type PairId,
   closersOf,
@@ -497,9 +498,18 @@ describe('the boss barrage', () => {
     assert.ok(s.lastMissPool !== null);
   });
 
-  it('does not collect boss phrases', () => {
-    const s = right(boss());
-    assert.equal(s.collected.length, pmPool.length + devPool.length);
+  it('collects the comeback to a phrase, met or missed, never the phrase', () => {
+    for (const reply of [right, wrong]) {
+      const s = reply(boss({ collected: [] }));
+      assert.deepEqual(s.collected, [s.exchange!.answer]);
+      assert.ok(isPairId(s.collected[0]!));
+    }
+  });
+
+  it('collects no comeback twice', () => {
+    const s = begin({ ...boss().setup, collected: [] });
+    const known = begin({ ...s.setup, collected: [s.exchange!.answer] });
+    assert.deepEqual(right(known).collected, [s.exchange!.answer]);
   });
 });
 
