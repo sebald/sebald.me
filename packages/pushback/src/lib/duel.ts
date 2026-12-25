@@ -365,14 +365,11 @@ const resolve = (state: DuelState, outcome: Outcome): DuelState => {
     lastMissPool = pool;
   }
 
-  // A pair the player defended against is collected, win or lose
+  // The comeback to what the player defended against is collected, met or
+  // missed; the Stakeholder's phrases are his own, their comebacks are not
   let collected = state.collected;
-  if (
-    exchange.by === 'opponent' &&
-    !isBossPairId(exchange.phrase) &&
-    !collected.includes(exchange.phrase)
-  ) {
-    collected = [...collected, exchange.phrase];
+  if (exchange.by === 'opponent' && !collected.includes(exchange.answer)) {
+    collected = [...collected, exchange.answer];
   }
 
   let duelWinner: Side | null = null;
