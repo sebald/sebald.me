@@ -1,15 +1,18 @@
 import {
   choose,
   current,
+  eventsOf,
   expect,
   holdClock,
   opponents,
   playDuel,
   press,
+  recordEvents,
   said,
   screen,
   settle,
   test,
+  toContinue,
   toFirstChoice,
   toMenu,
   toRoster,
@@ -105,6 +108,35 @@ test.describe('a run', () => {
       await settle(page, 500);
       await press(page, 'Enter');
       await expect(offer).toHaveCount(0);
+    });
+
+  for (const way of ['left from the pause', 'cut off by a reload'])
+    test(`a duel won counts once, ${way} on its card`, async ({ page }) => {
+      await recordEvents(page);
+      await toRoster(page);
+      await press(page, 'Enter');
+      const card = screen(page)
+        .getByText('Exchanges won')
+        .filter({ visible: true });
+      await playDuel(page, { until: () => card.isVisible() });
+      await expect(card).toBeVisible();
+      const ends = (await eventsOf(page)).filter(e => e.type === 'duel:end');
+      expect(ends).toHaveLength(1);
+      if (way === 'left from the pause') {
+        await press(page, 'Escape');
+        await choose(page, 'Back to the roster');
+        const after = (await eventsOf(page)).map(e => e.type);
+        expect(after.filter(type => type === 'duel:end')).toHaveLength(1);
+        expect(after).not.toContain('duel:leave');
+      } else {
+        await page.reload();
+        await settle(page, 500);
+        await toContinue(page);
+      }
+      await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
+      await expect(
+        screen(page).getByRole('button', { name: /^beaten/ }),
+      ).toHaveCount(1);
     });
 
   test('the same time plays the same duel', async ({ page }) => {
