@@ -155,6 +155,25 @@
 
   --animate-bui-enter: bui-enter 160ms steps(4, jump-end) both;
 
+  /* A part of a `Loading` picture shows while both of these let it, each for
+     half a round. Two properties, as one element can't have the same twice, and
+     Firefox doesn't follow a visibility inherited from what is animated */
+  @keyframes bui-cue-from {
+    50%,
+    100% {
+      visibility: hidden;
+    }
+  }
+  @keyframes bui-cue-to {
+    50%,
+    100% {
+      fill-opacity: 0;
+    }
+  }
+
+  --animate-bui-cue:
+    bui-cue-from 1s steps(1) infinite, bui-cue-to 1s steps(1) infinite;
+
   @keyframes bui-appear {
     from {
       opacity: 0;

@@ -1,0 +1,100 @@
+'use client';
+
+import { type CSSProperties, useMemo } from 'react';
+
+import { DOTS } from './dots';
+import { loading } from './loading.styles';
+import { type LoadingPicture, cuesOf } from './picture';
+
+/** One picture of a round */
+const PICTURE_MS = 100;
+
+/** A fast load never shows it: that would only be a flash */
+const WAIT_MS = 500;
+
+export interface LoadingProps {
+  /**
+   * What moves, such as `FULL_WEEK` or a game's own. Without one, three dots.
+   * A constant, not made anew at each render
+   */
+  picture?: LoadingPicture;
+  /**
+   * What a screen reader hears
+   * @default 'Loading'
+   */
+  children?: string;
+  className?: string;
+}
+
+/**
+ * The game is not there yet: a moving picture in the middle of what holds it,
+ * as large as that has room for. It comes after half a second, so a fast load
+ * never shows it, and it needs no script, so it moves in the server's page.
+ * It says nothing about how far the loading is.
+ */
+export const Loading = ({
+  picture = DOTS,
+  children = 'Loading',
+  className,
+}: LoadingProps) => {
+  const { width, height, length, start = 0, still } = picture;
+  const cues = useMemo(() => cuesOf(picture), [picture]);
+  /**
+   * When picture `t` has its turn, with `start` as the first one seen after the
+   * wait. Never above zero, or every part would show until its first turn
+   */
+  const turn = (t: number) => {
+    const ahead = t - start + WAIT_MS / PICTURE_MS + length;
+    return `${((ahead % length) - length) * PICTURE_MS}ms`;
+  };
+  return (
+    <div
+      role="status"
+      data-slot="loading"
+      className={loading.root({ className })}
+      style={{ animationDelay: `${WAIT_MS}ms` }}
+    >
+      <span className="sr-only">{children}</span>
+      <svg
+        aria-hidden
+        viewBox={`0 0 ${width} ${height}`}
+        shapeRendering="crispEdges"
+        className={loading.picture()}
+        style={{ '--columns': width, '--rows': height } as CSSProperties}
+      >
+        {cues.map(({ shape, x, y, from, to }) => {
+          const always = to - from === length;
+          return (
+            <g
+              key={`${from} ${x} ${y} ${shape.join()}`}
+              transform={`translate(${x} ${y})`}
+              className={
+                always
+                  ? undefined
+                  : loading.cue({ still: from <= still && still < to })
+              }
+              // Two half rounds that overlap from its first picture to its last:
+              // keyframes for each length of time would be most of the kit's CSS
+              style={
+                always
+                  ? undefined
+                  : {
+                      animationDuration: `${length * PICTURE_MS}ms`,
+                      animationDelay: `${turn(from)}, ${turn(to + length / 2)}`,
+                    }
+              }
+            >
+              {shape.map(([colour, path], i) => (
+                <path
+                  key={i}
+                  d={path}
+                  style={{ fill: `var(--bui-${colour})` }}
+                />
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+};
