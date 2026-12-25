@@ -30,7 +30,8 @@ interface Layers {
   /** The sky and the roofs' edges, in the colour lightning turns them */
   sky: Layer;
   bolt: Layer;
-  boss: Layer;
+  /** The boss's window as lightning shows it: at rest it is on the picture */
+  window: Layer;
   lampOut?: Layer;
   redOut?: Layer;
 }
@@ -41,7 +42,7 @@ const ART = {
     sheet: wideLayers,
     layers: {
       sky: { from: [0, 0], size: [480, 226], to: [0, 0] },
-      boss: { from: [300, 226], size: [23, 23], to: [229, 131] },
+      window: { from: [300, 226], size: [108, 25], to: [186, 129] },
       bolt: { from: [21, 226], size: [35, 191], to: [423, 0] },
       lampOut: { from: [57, 226], size: [175, 188], to: [0, 133] },
       redOut: { from: [233, 226], size: [25, 21], to: [409, 137] },
@@ -54,7 +55,7 @@ const ART = {
     sheet: tallLayers,
     layers: {
       sky: { from: [0, 0], size: [320, 357], to: [0, 0] },
-      boss: { from: [290, 357], size: [23, 23], to: [149, 177] },
+      window: { from: [200, 357], size: [108, 25], to: [106, 175] },
       bolt: { from: [21, 357], size: [39, 237], to: [275, 0] },
     },
     // The picture's own last rows: a taller phone's stage goes on in them
@@ -84,22 +85,23 @@ const createPainter = (
   const { width, height } = TITLE_PICTURES[shape];
   const layers: Layers = ART[shape].layers;
   return (ctx, scene, shift) => {
-    const { rain, rings, boss, flash, bolt, lampOut, redOut } = scene.look();
-    const lay = (layer: Layer | undefined, dx = 0) => {
+    const { rain, rings, flash, bolt, lampOut, redOut } = scene.look();
+    const lay = (layer: Layer | undefined) => {
       if (!layer) return;
       const [w, h] = layer.size;
       const [x, y] = layer.to;
-      ctx.drawImage(sheet, ...layer.from, w, h, x + dx, y, w, h);
+      ctx.drawImage(sheet, ...layer.from, w, h, x, y, w, h);
     };
     ctx.setTransform(1, 0, 0, 1, 0, shift);
     ctx.drawImage(picture, 0, 0);
     if (flash) {
       ctx.globalAlpha = flash * LIT;
       lay(layers.sky);
+      ctx.globalAlpha = flash;
+      lay(layers.window);
       ctx.globalAlpha = 1;
     }
     if (bolt) lay(layers.bolt);
-    lay(layers.boss, boss);
     if (redOut) lay(layers.redOut);
     if (lampOut) lay(layers.lampOut);
     if (shift > 0) {

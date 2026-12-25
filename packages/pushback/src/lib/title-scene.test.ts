@@ -40,13 +40,6 @@ describe('the main screen’s picture', () => {
     }
   });
 
-  it('keeps the boss in the window, a pixel at a time', () => {
-    const at = looks('wide', 6000).map(look => look.boss);
-    assert.ok(at.some(x => x !== 0));
-    assert.ok(at.every(x => Math.abs(x) <= 5));
-    assert.ok(at.every((x, i) => i === 0 || Math.abs(x - at[i - 1]!) <= 1));
-  });
-
   it('strikes once, brightest first, and is calm within 350 ms', () => {
     const flashes = looks('wide', 60, true).map(look => look.flash);
     assert.equal(flashes[0], 1);
