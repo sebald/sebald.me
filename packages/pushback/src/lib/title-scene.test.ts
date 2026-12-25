@@ -56,6 +56,14 @@ describe('the main screen’s picture', () => {
     assert.ok(bolt > 0 && bolt < light);
   });
 
+  it('shows the boss for longer than the light on the sky', () => {
+    const struck = looks('wide', 60, true);
+    const seen = struck.filter(look => look.seen > 0).length;
+    const light = struck.filter(look => look.flash > 0).length;
+    assert.ok(seen >= 36 && seen > light);
+    assert.equal(struck.at(-1)!.seen, 0);
+  });
+
   it('rains from the top of a higher stage too', () => {
     const scene = createTitleScene('tall', 130);
     let highest = 0;
@@ -77,6 +85,7 @@ describe('the main screen’s picture', () => {
     scene.strike();
     scene.calm();
     assert.equal(scene.look().flash, 0);
+    assert.equal(scene.look().seen, 0);
     assert.equal(scene.look().bolt, false);
   });
 });

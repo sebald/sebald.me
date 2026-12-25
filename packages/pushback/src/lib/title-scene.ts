@@ -42,6 +42,16 @@ const FLASH = [
   ...Array<number>(5).fill(0.2),
 ];
 
+/**
+ * What it shows of the boss stays longer than the light on the sky, or the
+ * menu is open before anyone has looked up: two thirds of a second
+ */
+const SEEN = [
+  ...Array<number>(24).fill(1),
+  ...Array<number>(8).fill(0.66),
+  ...Array<number>(8).fill(0.33),
+];
+
 /** The bolt itself is gone before its light is */
 const BOLT_TICKS = 6;
 
@@ -120,7 +130,7 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
       tick++;
       rings = rings.filter(ring => ++ring.age < RING_TICKS);
       rain.forEach(fall);
-      if (struck !== null && ++struck >= FLASH.length) struck = null;
+      if (struck !== null && ++struck >= SEEN.length) struck = null;
     },
     /** Lightning, from its first and brightest tick */
     strike: () => {
@@ -134,7 +144,9 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
       return {
         rain: rain as readonly Readonly<Drop>[],
         rings: rings as readonly Readonly<Ring>[],
-        flash: struck === null ? 0 : FLASH[struck]!,
+        /** How much of the boss the lightning shows */
+        seen: struck === null ? 0 : SEEN[struck]!,
+        flash: struck === null ? 0 : (FLASH[struck] ?? 0),
         bolt: struck !== null && struck < BOLT_TICKS,
         lampOut:
           struck === null &&
