@@ -28,16 +28,18 @@ const sameFrame = (a: GhostFrame, b: GhostFrame) =>
  */
 export const GhostFigure = ({ move }: { move: GhostMove }) => {
   const reduced = useReducedMotion();
-  const [{ playing, frame }, setPlay] = useState(() => ({
+  const [play, setPlay] = useState(() => ({
     playing: move,
     frame: frameAt(move, 0, reduced),
   }));
+  // It sets off with the press, not a render after its bubble has gone
+  const frame = play.playing === move ? play.frame : frameAt(move, 0, reduced);
   const [comesIn] = useState(() =>
     move.kind === 'ask' ? COMES_MS.ask : COMES_MS.doubt,
   );
   useEffect(() => {
     const started = performance.now();
-    const play = () => {
+    const advance = () => {
       const step = Math.floor((performance.now() - started) / STEP_MS);
       const next = frameAt(move, step, reduced);
       // It waits for an answer as long as the player likes, and hovers in two
@@ -48,9 +50,9 @@ export const GhostFigure = ({ move }: { move: GhostMove }) => {
           : { playing: move, frame: next },
       );
     };
-    play();
+    advance();
     if (reduced) return;
-    const timer = setInterval(play, STEP_MS);
+    const timer = setInterval(advance, STEP_MS);
     return () => clearInterval(timer);
   }, [move, reduced]);
   const sprite = artFor(`ghost/${frame.pose}`);
@@ -74,7 +76,7 @@ export const GhostFigure = ({ move }: { move: GhostMove }) => {
     >
       <span
         className="block size-full"
-        style={riseStyle(reduced ? null : ghostRise(playing))}
+        style={riseStyle(reduced ? null : ghostRise(move))}
       >
         {/* Goes on while a quick player already sends it somewhere */}
         <span

@@ -66,8 +66,8 @@ describe('the ghost over the board', () => {
     assert.equal(SAYS_MS.deny, GHOST_NO_SHORT.length * STEP_MS + back);
   });
 
-  it('tells whoever named the wrong one why in about a second and a half', () => {
-    assert.ok(FLIGHT_MS + SAYS_MS.deny <= 1650);
+  it('tells whoever named the wrong one why in under two seconds', () => {
+    assert.ok(FLIGHT_MS + SAYS_MS.deny <= 1750);
   });
 
   it('stands still with reduced motion, the head turned for a no', () => {

@@ -41,9 +41,12 @@ export interface GhostFrame extends Spot {
 const LIGHTS = 3;
 /** `animate-ghost-comes` and a breath: its words never open on the way */
 const ENTER = 6;
-const FLY = 4;
-const POINT = 2;
-const BACK = 3;
+const FLY = 5;
+const POINT = 1;
+/** Its finger is out as it slows down */
+const AIMS_AT = 4;
+/** Any shorter and on a phone it jumps by half its width a frame */
+const BACK = 4;
 const HOVER = 4;
 
 /** Until it starts to come in: the lights go down first */
@@ -103,7 +106,7 @@ export const frameAt = (
       return {
         ...move.to,
         glides: FLY * STEP_MS,
-        ...(step < FLY && { pose: hover(step) }),
+        ...(step < AIMS_AT && { pose: hover(step) }),
       };
     case 'deny': {
       const pose = GHOST_NO_SHORT[step];
