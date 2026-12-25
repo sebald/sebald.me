@@ -29,7 +29,7 @@ const roomName = (incident: Incident, id: string) =>
   incident.board.rooms.find(room => room.id === id)!.name;
 
 /** A row or column name as it reads after "was": "in the back row", "by the left wall" */
-export const linePhrase = (name: string) =>
+const linePhrase = (name: string) =>
   PREPOSITION.test(name) ? name : `in ${name}`;
 
 /**

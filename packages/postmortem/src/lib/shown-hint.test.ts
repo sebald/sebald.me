@@ -253,9 +253,6 @@ describe('showHint, by the reason', () => {
       showHint(dayOne, emptyBoard(), {
         kind: 'step',
         step: {
-          technique: 'lineLock',
-          clue: 0,
-          cells,
           deduction,
           because: {
             kind: 'person',

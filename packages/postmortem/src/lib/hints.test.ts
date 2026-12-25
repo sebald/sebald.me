@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { INCIDENT_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
 import type { Position } from './board';
-import { type Step, accuse, explain, hint, stepAction } from './engine';
+import { type Step, accuse, hint, stepAction } from './engine';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type CastId, parseIncident } from './incident';
 import { type BoardState, act, emptyBoard } from './play';
@@ -81,12 +81,6 @@ describe('hint', () => {
     });
   });
 
-  it('names the statement that led to a placement', () => {
-    const next = hint({ incident, board: emptyBoard() });
-    assert.equal(next.kind, 'step');
-    assert.ok(next.kind === 'step' && next.step.clue !== null);
-  });
-
   it('points at the room of an X on someone’s cell before any step', () => {
     const result = hint({ incident, board: board({}, [[4, 1]]) });
     assert.equal(result.kind, 'wrongNote');
@@ -155,21 +149,6 @@ describe('hint, without anything to note about one person', () => {
   });
 });
 
-describe('explain', () => {
-  it('quotes every statement a step used but the one the nudge shows', () => {
-    for (const one of incidents)
-      for (const { step } of played(one, emptyBoard()).made) {
-        if (step.because.kind !== 'person') continue;
-        const sentence = explain(one, step);
-        for (const clue of step.because.clues)
-          assert.equal(
-            sentence.includes(one.clues[clue]!.text),
-            clue !== step.clue,
-          );
-      }
-  });
-});
-
 const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(file => {
   const result = parseIncident(file);
   assert.ok(result.ok);
@@ -193,15 +172,8 @@ const played = (of: typeof incident, from: BoardState) => {
 
 describe('hint, on an incident solved by marking', () => {
   for (const one of incidents)
-    it(`${one.id}: every step to the end can be seen on the board`, () => {
-      const { made, end } = played(one, emptyBoard());
-      assert.equal(end, 'file');
-      for (const { step } of made) {
-        assert.ok(step.cells.length > 0);
-        const sentence = explain(one, step);
-        assert.doesNotMatch(sentence, /undefined|\s\s| \./);
-        assert.match(sentence, /\.$/);
-      }
+    it(`${one.id}: the steps lead to the full, correct board`, () => {
+      assert.equal(played(one, emptyBoard()).end, 'file');
     });
 
   it('goes on from the player’s own X marks instead of repeating them', () => {
@@ -215,17 +187,6 @@ describe('hint, on an incident solved by marking', () => {
     });
     assert.ok(next.kind === 'step');
     assert.notDeepEqual(next.step, first.step);
-  });
-});
-
-describe('explain, on every floor plan', () => {
-  it('explains every step in whole sentences whatever the floor plan', () => {
-    for (const of of incidents)
-      for (const { step } of played(of, emptyBoard()).made)
-        assert.doesNotMatch(
-          explain(of, step),
-          /undefined|needs? (in|by) |(in|by) (in|by) |,\s*\.|\s\s/,
-        );
   });
 });
 
