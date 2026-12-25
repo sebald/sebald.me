@@ -18,6 +18,7 @@ import {
   pointOf,
   quake,
   reel,
+  rise,
   scare,
   show,
   showHere,
@@ -64,9 +65,7 @@ function* blasted(arena: Arena, f: Fighter): Act {
   yield* jump(f, -15, 4, 8);
   yield* squash(f, 3, 1);
   yield* hold(40);
-  show(f, 'h6');
-  yield* hold(16);
-  yield* home(arena, f);
+  yield* rise(arena, f, 16);
 }
 
 /** The Stakeholder's one real swing: the room goes dark for it */
@@ -183,9 +182,7 @@ const demoted = (over: { yet: boolean }) =>
     land(arena, f);
     yield* squash(f, 3);
     yield* hold(28);
-    show(f, 'h6');
-    yield* hold(18);
-    yield* home(arena, f);
+    yield* rise(arena, f, 18);
   };
 
 /** One snap, and somebody has a new place: at the very bottom */

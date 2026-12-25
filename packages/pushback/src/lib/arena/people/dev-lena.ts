@@ -19,6 +19,7 @@ import {
   pointOf,
   quake,
   reel,
+  rise,
   scare,
   show,
   showHere,
@@ -55,7 +56,7 @@ function* toppled(arena: Arena, f: Fighter): Act {
   yield* hold(4);
   f.sink = 0;
   yield* hold(38);
-  yield* home(arena, f);
+  yield* rise(arena, f, 0, 10);
 }
 
 /** Lena stomps the floor, and it answers: three beats and a last one */
@@ -269,6 +270,7 @@ export const actor: Actor = {
   face: [43, 16],
   nape: [22, 18],
   bust: [30, 16, 29, 17],
+  back: 12,
   heavy: false,
   attack: stomp,
   epic: monolith,

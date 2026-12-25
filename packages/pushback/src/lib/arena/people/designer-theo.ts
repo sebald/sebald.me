@@ -384,6 +384,7 @@ export const actor: Actor = {
   face: [28, 21],
   nape: [36, 20],
   bust: [28, 18, 18, 19],
+  back: 8,
   heavy: false,
   attack: paperPlane,
   epic: paperJet,

@@ -18,7 +18,15 @@ const CODE = [PALE, WHITE, SKY, GOLD, '#e8468f', SKY] as const;
 const WORDS = [18, 8, 26, 12, 6, 22, 10, 30, 14, 8, 20] as const;
 
 export const props: MakeProps = ({ ctx, box, disc }) => ({
-  chair: (x, f, dyed) => sprite(ctx, dyed, drawings.chair, x, FLOOR, f.dir),
+  chair: (x, f, dyed) =>
+    sprite(
+      ctx,
+      dyed,
+      drawings.chair,
+      x,
+      FLOOR,
+      f.chair?.turned ? -f.dir : f.dir,
+    ),
   over: {
     orb(e) {
       const [x, y] = e.at();

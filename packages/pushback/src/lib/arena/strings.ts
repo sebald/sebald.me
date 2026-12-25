@@ -1,6 +1,6 @@
 import type { Act, Arena, Fighter } from './arena';
 import type { DrawingId } from './cast';
-import { hold, home, land, middle, reel, show, showHere } from './steps';
+import { hold, land, middle, reel, rise, showHere } from './steps';
 
 /**
  * Whoever a finishing move has caught hangs on strings: the attacker's own
@@ -43,9 +43,7 @@ const hang = (strings: Strings) =>
       f.y = 0;
     }
     yield* hold(strings.rest);
-    show(f, 'h6');
-    yield* hold(18);
-    yield* home(arena, f);
+    yield* rise(arena, f, 18);
   };
 
 /** Catches the other one: this is the hit, and it freezes for `ticks` */

@@ -19,6 +19,7 @@ import {
   pointOf,
   quake,
   reel,
+  rise,
   scare,
   show,
   showHere,
@@ -91,9 +92,7 @@ function* slammed(arena: Arena, f: Fighter): Act {
   yield* jump(f, -34, 5, 9);
   yield* squash(f, 3, 1);
   yield* hold(62);
-  show(f, 'h6');
-  yield* hold(18);
-  yield* home(arena, f);
+  yield* rise(arena, f, 18);
 }
 
 /** Bo's cannonball, half as wide as it is long */
@@ -270,6 +269,7 @@ export const actor: Actor = {
   face: [46, 17],
   nape: [23, 17],
   bust: [33, 20, 20, 21],
+  back: 12,
   heavy: true,
   attack: shove,
   epic: coffee,

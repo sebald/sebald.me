@@ -67,6 +67,15 @@ function* win(arena: Arena, f: Fighter): Act {
   yield* home(arena, f);
 }
 
+/** Sitting where they fell, for as long as it takes */
+export function* beaten(f: Fighter): Act {
+  f.doing = 'beaten';
+  f.busy = false;
+  show(f, 'k6');
+  yield* breathe(f, [2], 4);
+  for (;;) yield* breathe(f, [0, 1], 30);
+}
+
 /** Down on the floor, and there to stay: the duel is over */
 function* lose(arena: Arena, f: Fighter): Act {
   show(f, 'k4');

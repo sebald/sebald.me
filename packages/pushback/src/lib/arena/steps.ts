@@ -179,6 +179,44 @@ export function* home(arena: Arena, f: Fighter): Act {
   yield* breathe(f, [1], 5);
 }
 
+/**
+ * Up from the floor, `ticks` on the way, and home. After the blow that ends
+ * the duel nobody gets up: they lie `rest` ticks longer, slump, and sit there
+ * beaten (`gestures.ts`)
+ */
+export function* rise(
+  arena: Arena,
+  f: Fighter,
+  ticks: number,
+  rest = ticks,
+): Act {
+  if (!arena.deciding) {
+    show(f, 'h6');
+    yield* hold(ticks);
+    yield* home(arena, f);
+    return;
+  }
+  // Hurried on, the fall is over; what it leads to is worth a look
+  arena.unrush();
+  if (f.chair) {
+    // Beaten in a chair: it has to roll back under them first
+    show(f, 'h6');
+    for (let i = 0; i < 16 || Math.abs(f.x - f.chair.x) > 2; i++) yield;
+  } else yield* hold(rest);
+  // The change comes at the lowest point: `beaten` starts there. Too short
+  // to hurry: nobody would see it
+  arena.steady = true;
+  yield* breathe(f, [1, 2], 4);
+  const { back = 0, between = [] } = f.actor;
+  f.x -= back;
+  for (const id of between) {
+    show(f, id);
+    yield* breathe(f, [1], 8);
+  }
+  arena.steady = false;
+  f.beaten = true;
+}
+
 /** The other one watches with this drawing, until something happens to them */
 export const watch = (arena: Arena, by: Fighter, act: Act) =>
   arena.run(arena.foe(by), act, 'look');

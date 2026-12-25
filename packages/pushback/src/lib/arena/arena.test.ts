@@ -8,7 +8,7 @@ import {
   drawingOf,
   lengthOf,
 } from './arena';
-import { type ArenaId, PORTRAIT, PORTRAITS } from './cast';
+import { ARENA, type ArenaId, PORTRAIT, PORTRAITS } from './cast';
 import { loadActor } from './load';
 import { LIPS } from './mouths';
 
@@ -84,6 +84,110 @@ describe('a strike', () => {
     assert.equal(arena.dark, 0);
     for (let i = 0; i < 300; i++) arena.tick();
     assert.deepEqual(arena.effects, [], 'nothing is left lying about');
+  });
+});
+
+describe('the deciding strike', () => {
+  /** The whole end: the blow, then the verdict; what the loser is seen as */
+  const ending = (cast: Actors, side: 0 | 1, kind: StrikeKind) => {
+    const arena = new Arena(cast);
+    const loser = arena.fighters[side ? 0 : 1];
+    const seen: string[] = [];
+    let hit = false;
+    arena.listen({ onHit: () => (hit = true) });
+    const tick = () => {
+      arena.tick();
+      if (hit && seen.at(-1) !== loser.drawing) seen.push(loser.drawing);
+    };
+    arena.strike(side, kind, false, true);
+    let ticks = 0;
+    let gap = 0;
+    while (arena.busy) {
+      if (loser.chair) gap = Math.abs(loser.chair.x - loser.x);
+      tick();
+      assert.ok(++ticks < 1200, 'it ends');
+    }
+    const down = loser.beaten;
+    const at = loser.x;
+    arena.gesture(loser.side, 'lose');
+    for (let i = 0; i < 400; i++) tick();
+    return { loser, seen, down, at, gap };
+  };
+
+  it('leaves whoever a finishing move knocks down where they fell', () => {
+    for (const cast of CASTS)
+      for (const side of [0, 1] as const) {
+        const { loser, seen, down, at } = ending(cast, side, 'epic');
+        const who = `${loser.actor.id} after ${(side ? cast.right : cast.left).id}`;
+        assert.ok(down, who);
+        assert.equal(loser.drawing, 'k6', who);
+        assert.equal(loser.x, at, who);
+        // Never on their feet again: once seated, seated
+        assert.equal(seen.indexOf('k6'), seen.length - 1, `${who}: ${seen}`);
+        assert.ok(!seen.includes('k1'), `${who}: ${seen}`);
+        // All of them in the picture
+        const { anchor, width } = drawingOf(loser);
+        const back = loser.base + loser.dir * (loser.x - anchor);
+        for (const edge of [back, back + loser.dir * width])
+          assert.ok(edge >= 0 && edge <= ARENA.width, `${who}: ${edge}`);
+      }
+  });
+
+  it('rolls the chair back under whoever is beaten in one', () => {
+    for (const cast of CASTS)
+      for (const side of [0, 1] as const) {
+        const { loser, gap } = ending(cast, side, 'epic');
+        if (loser.actor.seated) assert.ok(gap <= 4, `${gap}`);
+      }
+  });
+
+  it('ends on the floor after an everyday attack too', () => {
+    for (const cast of CASTS)
+      for (const side of [0, 1] as const)
+        assert.equal(ending(cast, side, 'attack').loser.drawing, 'k6');
+  });
+
+  it('takes its time once they are down, however hurried the blow', () => {
+    for (const cast of CASTS)
+      for (const side of [0, 1] as const) {
+        const arena = new Arena(cast);
+        const loser = arena.fighters[side ? 0 : 1];
+        arena.strike(side, 'epic', false, true);
+        arena.rush();
+        let floor = 0;
+        while (arena.busy) {
+          arena.step();
+          if (!loser.beaten && /^(h5|h6|w)/.test(loser.drawing)) floor++;
+        }
+        assert.ok(loser.beaten);
+        assert.ok(floor >= 18, `${loser.actor.id} ${floor}`);
+      }
+  });
+
+  it('shows what comes between, even to somebody who hurries', () => {
+    for (const actor of people.filter(({ between }) => between)) {
+      const arena = new Arena({ left: actor, right: JO_BO.right });
+      const seen = new Map<string, number>();
+      arena.strike(1, 'epic', false, true);
+      while (arena.busy) {
+        arena.rush();
+        arena.step();
+        const { drawing } = arena.fighters[0];
+        seen.set(drawing, (seen.get(drawing) ?? 0) + 1);
+      }
+      for (const id of actor.between!)
+        assert.ok(seen.get(id)! >= 2, `${actor.id} ${id} ${seen.get(id)}`);
+    }
+  });
+
+  it('lets the next strike start from the guard', () => {
+    const arena = new Arena(JO_BO);
+    arena.strike(0, 'epic', false, true);
+    while (arena.busy) arena.tick();
+    arena.strike(0, 'attack', true);
+    assert.equal(arena.fighters[1].beaten, false);
+    while (arena.busy) arena.tick();
+    assert.equal(arena.fighters[1].drawing, 'k1');
   });
 });
 
