@@ -349,6 +349,24 @@ test.describe('Day One, “Ask around”', () => {
     ).toBeAttached();
   });
 
+  test('says when it is the player’s turn, and not where it only explains', async ({
+    page,
+  }) => {
+    await openAt(page, 'beside', { jo: [4, 2] });
+    await expect(ghost(page)).not.toContainText('Your turn');
+    await next(page);
+    await says(page, 'wall');
+    await expect(ghost(page)).not.toContainText('Your turn');
+    await next(page);
+    await says(page, 'second-x');
+    await expect(ghost(page).getByText('Your turn')).toBeVisible();
+    await expect(
+      page.locator('[aria-live]').filter({
+        hasText: `Your turn. ${DAY_ONE_BEATS[beat('second-x')]!.say}`,
+      }),
+    ).toBeAttached();
+  });
+
   test('moves nothing on the screen as it comes and goes', async ({ page }) => {
     await openAt(page, 'sofa');
     await atRest(page);

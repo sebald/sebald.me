@@ -261,6 +261,26 @@ const How = ({ keys, touch }: Ways) => (
   </>
 );
 
+const YOUR_TURN = 'Your turn';
+
+/**
+ * Over the ghost's words when they wait for the player and not for a Next.
+ * `inLine`, before the first of them: on a low phone a line more would lie
+ * over the cell they are about
+ */
+const YourTurn = ({ inLine }: { inLine: boolean }) => (
+  <>
+    <span
+      className={cn(
+        'bg-(--bui-ink) px-[0.6ch] font-semibold text-(--bui-paper)',
+        inLine ? 'mr-[0.4ch]' : 'mb-related block w-fit',
+      )}
+    >
+      {YOUR_TURN}
+    </span>{' '}
+  </>
+);
+
 /** The most the wide column takes, in stage pixels: wider, its lines are hard to follow */
 const COLUMN_MOST = 240;
 
@@ -1254,11 +1274,14 @@ const Play = ({
   }, [people, culprit, revealScene]);
   const how = beat && !mistake ? beat.how : undefined;
   const goal = beat && goalCell(beat);
+  /** No room for a larger bubble: a low phone, or a page zoomed until its stage scrolls */
+  const low = short || scrolls;
   const floating = open && says && (
     <FloatingGhost
       size={incident.board.size}
       stage={stageRef}
       label="Ghost"
+      fit={low ? 'low' : 'large'}
       says={says.say}
       targets={pointedOut
         .slice(0, 1)
@@ -1289,6 +1312,7 @@ const Play = ({
         </>
       }
     >
+      {!explains && <YourTurn inLine={low} />}
       {says.say}
       {how && <How {...how} />}
     </FloatingGhost>
@@ -1397,6 +1421,7 @@ const Play = ({
     play('type', text, GHOST_VOICE);
     const said = [
       reply.current,
+      !explains && `${YOUR_TURN}.`,
       text,
       how && (touch ? how.touch : how.keys),
       litText(incident, lit),
