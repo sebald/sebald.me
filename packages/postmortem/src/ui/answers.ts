@@ -184,8 +184,6 @@ const onMute = (muted: boolean) => (sheet: Sheet) => {
   const left = 26;
   const bottom = 22;
   copy({ x: 0, y: 0, width: left, height: bottom });
-  // The strand of hair that touches the sign
-  copy({ x: left, y: 18, width: 1, height: bottom - 18 });
   copy({ x: 0, y: bottom, width: size.width, height: size.height - bottom });
 };
 
