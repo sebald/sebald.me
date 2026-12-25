@@ -19,6 +19,7 @@ import {
   choose,
   dayOne,
   expect,
+  nameCulprit,
   openWith,
   press,
   saveWith,
@@ -338,5 +339,79 @@ test.describe('the ghost of Day One', () => {
     expect(flights).toEqual([]);
     expect(sizes).toHaveLength(1);
     expect(await motion(page.locator('[data-slot=ghost]'))).toEqual([]);
+  });
+});
+
+test.describe('the ghost at the question', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('floats while it waits, and is held where it is while it flies and says no', async ({
+    page,
+  }) => {
+    await openWith(
+      page,
+      saveWith(save =>
+        keepBoard(
+          startDayOne(save),
+          'INC-000',
+          [...incident.solution].reduce(
+            (board, [member, position]) =>
+              act(board, { kind: 'place', member, position }),
+            emptyBoard(),
+          ),
+        ),
+      ),
+    );
+    // Every change of the float from the first one on, with its height then
+    await page.evaluate(() => {
+      const seen: { state: string; before: string; after: string }[] = [];
+      Object.assign(window, { __floats: seen });
+      let last: { state: string; at: string } | null = null;
+      const look = () => {
+        const ghost = document.querySelector(
+          '[data-plan] > [data-slot=ghost] > * > *',
+        );
+        if (ghost) {
+          const { animationPlayState: state, translate: at } =
+            getComputedStyle(ghost);
+          if (last && last.state !== state)
+            seen.push({ state, before: last.at, after: at });
+          last = { state, at };
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    const floats = () =>
+      page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              __floats: { state: string; before: string; after: string }[];
+            }
+          ).__floats,
+      );
+    const states = async () => (await floats()).map(({ state }) => state);
+    await choose(page, 'Continue');
+    await expect.poll(states).toEqual(['running']);
+    // Off its own height, or there is nothing to jump from
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-plan] > [data-slot=ghost] > * > *')
+          .evaluate(el =>
+            parseFloat(getComputedStyle(el).translate.split(' ')[1] ?? '0'),
+          ),
+      )
+      .not.toBe(0);
+    await nameCulprit(page, 'Jo');
+    await expect.poll(states).toEqual(['running', 'paused', 'running']);
+    const art = await page
+      .locator('[data-plan] > [data-slot=ghost]')
+      .evaluate(el => el.getBoundingClientRect().height / 38);
+    const height = (at: string) => parseFloat(at.split(' ')[1] ?? '0');
+    // At most the float's next step, a third of a pixel, falls between two looks
+    for (const { before, after } of await floats())
+      expect(Math.abs(height(after) - height(before))).toBeLessThan(art * 0.7);
   });
 });

@@ -15,6 +15,7 @@ import { GHOST } from '../assets/manifest';
 import type { Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import { type Floating, type Obstacle, floatSpot } from './float-spot';
+import { FLOATS } from './floats';
 import { Answers, useAnswersEdge } from './ghost';
 import { EVEN, type Flight, flightTo } from './ghost-flight';
 import type { Box } from './room-signs';
@@ -66,9 +67,6 @@ const CLOSE = 20;
 const BESIDE_FACE = ['[data-point="button x"]', 25] as const;
 /** How far the figures on a cell reach over it, of its height */
 const HEAD = 0.5;
-
-/** Inside what glides, so it goes on through a glide and neither moves the other */
-const FLOATS = 'animate-ghost-floats motion-reduce:animate-none';
 
 /** How far the words slide in, in stage pixels, and how long they take */
 const NUDGE = 8;

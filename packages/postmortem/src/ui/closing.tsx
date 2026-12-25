@@ -11,6 +11,7 @@ import {
 import { artFor } from '../assets/art';
 import { CLOSING, CLOSING_CALM, GHOST } from '../assets/manifest';
 import { onArtGrid } from './art-pixel';
+import { FLOATS } from './floats';
 import {
   artPx,
   artUnit,
@@ -19,6 +20,7 @@ import {
   useDevicePixelRatio,
 } from './sprite';
 import { Stage } from './stage';
+import { cn } from './styles.utils';
 
 const TITLE = 'All quiet';
 const GHOST_SAYS = [
@@ -94,14 +96,19 @@ const View = ({ onClose }: { onClose: () => void }) => {
         <div className="flex w-full items-center justify-between">
           <span
             aria-hidden
+            data-slot="ghost"
             className="block shrink-0"
             style={{
               ...artUnit('var(--px)'),
               width: artPx(GHOST.width),
               height: artPx(GHOST.height),
-              ...(ghost && spriteBackground(ghost, GHOST.width)),
             }}
-          />
+          >
+            <span
+              className={cn('block size-full', FLOATS)}
+              style={ghost && spriteBackground(ghost, GHOST.width)}
+            />
+          </span>
           {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- a new screen with one thing to do; the keyboard's focus was on a row that is gone */}
           <Button autoFocus aria-describedby={SAID} onClick={onClose}>
             Close the fridge
