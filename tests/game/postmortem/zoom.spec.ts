@@ -237,3 +237,32 @@ test.describe('zoomed to 125%', () => {
     expect(width).toBeGreaterThan(60);
   });
 });
+
+test.describe('zoomed to 125% on a 1x screen', () => {
+  test.use({ viewport: { width: 1024, height: 640 }, deviceScaleFactor: 1.25 });
+
+  test('six faces fill their tiles', async ({ page }, { project }) => {
+    test.skip(project.name === 'phone', 'a laptop’s zoom');
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    );
+    const frames = screen(page, 'Board')
+      .getByRole('group', { name: 'Cast', exact: true })
+      .locator('[data-slot=sprite]');
+    // The board settles its layout first; an object's picture has air around it
+    await expect
+      .poll(() =>
+        frames.evaluateAll(all =>
+          all
+            .slice(0, 5)
+            .map(
+              frame =>
+                frame.firstElementChild!.getBoundingClientRect().width >=
+                frame.getBoundingClientRect().width - 1,
+            ),
+        ),
+      )
+      .toEqual(Array(5).fill(true));
+  });
+});
