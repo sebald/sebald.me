@@ -77,3 +77,20 @@ export const WholeWindow: Story = {
     <FittedExample tallWhenSmall fill={4} wholeWindow crop={20} scale={scale} />
   ),
 };
+
+/**
+ * Up to the window's edges, with a wide stage of its own smallest size:
+ * `stage.spec.ts` opens it in several
+ */
+export const ToTheEdges: Story = {
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true }, layout: 'fullscreen' },
+  render: () => (
+    <FittedExample
+      fill={10}
+      wholeWindow
+      gutter={0}
+      wide={{ width: 400, height: 214 }}
+    />
+  ),
+};

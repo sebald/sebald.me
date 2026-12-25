@@ -21,7 +21,8 @@ import {
 import type { PixelsValue } from '../../providers/pixels';
 import { watchPixelRatio } from './watch-pixel-ratio';
 
-const STAGE_GUTTER = 24;
+/** The room kept free around the wide stage, in CSS pixels a side */
+export const STAGE_GUTTER = 24;
 
 const UPRIGHT = '(orientation: portrait)';
 
@@ -80,8 +81,10 @@ const smallViewportHeight = () => {
  * low for the tall screens. `fill` lets it grow past 3 to that scale
  * (`grownFor`), and the tall one take the whole width. `wholeWindow` gives
  * the wide stage as many stage pixels as the window holds, at the same
- * scale. Called outside a `Stage`, it needs what that `Stage` is given, or
- * the two measure different stages.
+ * scale. `gutter` is the room kept free around the wide stage, and with 0 all
+ * of it fits, as in fullscreen; `wide` is the wide stage's native size where
+ * the tall one's is another. Called outside a `Stage`, it needs what that
+ * `Stage` is given, or the two measure different stages.
  */
 export const useScale = (
   fixed?: number,
@@ -89,18 +92,22 @@ export const useScale = (
   tallWhenSmall = false,
   fill?: number,
   wholeWindow = false,
+  gutter = STAGE_GUTTER,
+  wideNative: Native = native,
 ): PixelsValue => {
   const { width, height } = native;
+  const { width: wideWidth, height: wideHeight } = wideNative;
   const [state, setState] = useState<PixelsValue>({
     scale: fixed ?? 1,
     ...SETTLED,
-    columns: width,
-    rows: height,
+    columns: wideWidth,
+    rows: wideHeight,
     crisp: false,
     backing: BACKING,
   });
   useLayoutEffect(() => {
     const size = { width, height };
+    const wideSize = { width: wideWidth, height: wideHeight };
     const upright = window.matchMedia(UPRIGHT);
     const sideways = window.matchMedia(SIDEWAYS);
     const touch = window.matchMedia('(pointer: coarse)');
@@ -132,7 +139,7 @@ export const useScale = (
         settle(scale, { ...SETTLED, tall: true, rows, scrolls: true });
       };
       if (fixed) {
-        settle(fixed, { ...SETTLED, rows: height });
+        settle(fixed, { ...SETTLED, columns: wideWidth, rows: wideHeight });
         return;
       }
       if (upright.matches) {
@@ -163,49 +170,42 @@ export const useScale = (
       // page to scroll, so all of it fits, uncropped; a phone on its side
       // can play
       const full = document.fullscreenElement !== null;
-      const gutter = full ? 0 : STAGE_GUTTER * 2;
+      const free = full ? 0 : gutter;
+      // Without the page's scrollbar, which `innerWidth` counts
+      const across = full
+        ? window.innerWidth
+        : document.documentElement.clientWidth;
+      // The gutter has room for a scrollbar; without one the scale has to
+      // leave it, or the page scrolls sideways
+      const room = {
+        width: free === 0 ? across : window.innerWidth - free * 2,
+        height: window.innerHeight - free * 2,
+      };
       const wide = (scale: number, crop: number) =>
         wholeWindow
           ? {
               crop: 0,
-              ...wholeWindowFor(
-                // Without the page's scrollbar, which `innerWidth` counts
-                full ? window.innerWidth : document.documentElement.clientWidth,
-                smallViewportHeight(),
-                scale,
-                size,
-              ),
+              ...wholeWindowFor(across, smallViewportHeight(), scale, wideSize),
             }
-          : { crop, rows: height };
+          : { crop, columns: wideWidth, rows: wideHeight };
       const grown =
         fill === undefined
           ? null
-          : grownFor(
-              window.innerWidth - gutter,
-              window.innerHeight - gutter,
-              fill,
-              dpr,
-              size,
-            );
+          : grownFor(room.width, room.height, fill, dpr, wideSize);
       if (grown !== null) {
         settle(grown, { ...SETTLED, ...wide(grown, 0) });
         return;
       }
-      const fit = full
-        ? {
-            scale: crispScale(
-              scaleFor(window.innerWidth, window.innerHeight, 3, size),
-              dpr,
-            ),
-            crop: 0,
-          }
-        : fitFor(
-            window.innerWidth - STAGE_GUTTER * 2,
-            window.innerHeight - STAGE_GUTTER * 2,
-            3,
-            dpr,
-            size,
-          );
+      const fit =
+        free === 0
+          ? {
+              scale: crispScale(
+                scaleFor(room.width, room.height, 3, wideSize),
+                dpr,
+              ),
+              crop: 0,
+            }
+          : fitFor(room.width, room.height, 3, dpr, wideSize);
       const small = fit.scale < MIN_SCALE;
       if (small && tallWhenSmall && !sideways.matches) {
         settleTall();
@@ -227,7 +227,8 @@ export const useScale = (
     sideways.addEventListener('change', measure);
     document.addEventListener('fullscreenchange', measure);
     // The page's scrollbar comes and goes without a resize of the window
-    const page = wholeWindow ? new ResizeObserver(measure) : null;
+    const page =
+      wholeWindow || gutter === 0 ? new ResizeObserver(measure) : null;
     page?.observe(document.documentElement);
     return () => {
       page?.disconnect();
@@ -237,6 +238,16 @@ export const useScale = (
       sideways.removeEventListener('change', measure);
       unwatch();
     };
-  }, [fixed, width, height, tallWhenSmall, fill, wholeWindow]);
+  }, [
+    fixed,
+    width,
+    height,
+    tallWhenSmall,
+    fill,
+    wholeWindow,
+    gutter,
+    wideWidth,
+    wideHeight,
+  ]);
   return state;
 };
