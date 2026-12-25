@@ -18,6 +18,12 @@ rules:
     text: Say what just happened with useNotify, from a handler; it shows the message and announces it once, so add no useAnnounce, aria-live or Text for the same words.
     web: neutral
     markers: [review]
+  - id: C-NOTIFICATION-7
+    text: Tell with useNotify what the player's action changed for them (gold earned or spent, an item got, a day passed), also when a Readout or a Tag on the screen shows the new state.
+    web: neutral
+    markers: [review]
+    fix: |
+      notify(`Chopped wood for 5g. ${gold} gold now.`);
   - id: C-NOTIFICATION-4
     text: Use a Notification only for news that needs no answer; a question is a Confirm or a Dialog, and a refused pick in a menu says why in its row (C-PICKER-11), a refused press on a board in a refusal (C-NOTIFICATION-6).
     web: aligns
@@ -38,6 +44,8 @@ rules:
     web: aligns
     markers: [review]
 when-not:
+  - text: Why a form can't be sent is a FormError in the form, or a field's FieldError; a Notification is gone with the next key.
+    use: form
   - text: A question, or news that must be answered, is a Confirm.
     use: confirm
   - text: Why a pick was refused is the Picker row's own refusal, in its note's place.

@@ -160,6 +160,9 @@ test.describe('a locked row', () => {
     await show('none');
     await page.mouse.move(at.x, at.y);
     await show('');
+    // Chrome sends a move to the same place when the layout changes under a
+    // mouse at rest; headless it doesn't, so the row would have no hover
+    await page.mouse.move(at.x, at.y);
     await settle(page);
     await expect(locked).not.toHaveAttribute('aria-current');
     expect(await locked.evaluate(row => row.matches(':hover'))).toBe(true);

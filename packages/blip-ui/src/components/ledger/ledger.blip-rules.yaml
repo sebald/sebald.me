@@ -5,7 +5,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-LEDGER-2
-    text: Use no Ledger for data with several columns.
+    text: Use no Ledger for data with several columns (an item's count and its weight), nor write the second value into the label (`Rope ×3`); a list with more than one value a row is a Picker with columns, one only to look at too.
     web: neutral
     markers: [review]
   - id: T-LEDGER-1
