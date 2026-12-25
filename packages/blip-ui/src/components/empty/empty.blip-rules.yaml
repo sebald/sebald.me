@@ -20,15 +20,15 @@ rules:
         <Title>Your pack</Title>
         <Actions>
           <Empty why="Nothing to sell. Your pack is empty.">
-            <Picker>…Back…</Picker>
+            <Picker>…Back to main menu…</Picker>
           </Empty>
         </Actions>
-        <Legend keys={[['Enter', 'back'], ['Esc', 'back']]} touch="Tap Back" />
+        <Legend keys={[['Enter', 'back'], ['Esc', 'back']]} touch="Tap a line" />
       </Window>
       // In a readout, lines only:
       <Content>{items.length === 0 ? <Empty why="Nothing found." /> : <Ledger>…</Ledger>}</Content>
   - id: C-EMPTY-2
-    text: Make the action of an Empty in a menu window a Picker of one or two rows (the way on, then Back as the last), never a Button, so the window stays a menu (C-WINDOW-1) and Back stays a row (C-PICKER-4).
+    text: Make the action of an Empty in a menu window a Picker of one or two rows (the way on, then the way back as the last), never a Button, so the window stays a menu (C-WINDOW-1) and the way back stays a row (C-PICKER-4).
     web: neutral
     markers: [review]
   - id: A-EMPTY-1
@@ -36,5 +36,5 @@ rules:
     web: aligns
     markers: [review]
 when-not:
-  - text: A list with an entry of its own, not only Back, is a Picker.
+  - text: A list with an entry of its own, not only the way back, is a Picker.
     use: picker

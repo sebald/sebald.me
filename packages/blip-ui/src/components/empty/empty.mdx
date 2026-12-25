@@ -18,7 +18,7 @@ cursor is never on nothing, and the player is never left with a blank window.
 
 1. **Why**, the `why` prop, one line in the hint colour: `Nothing to sell. Your pack is empty.` Where the action row or the screen does not show what fills the list, the same sentence says it: `No quests yet. Talk to people in town.`
 2. **Action**, optional, its child, a `Picker` of one or two rows: the way on
-   (`Ask around`) and Back, the cursor on the first
+   (`Ask around`) and the way back, the cursor on the first
 
 `Empty` draws the line itself, so it looks the same on every screen, and
 places nothing. The window's parts place it and the `Picker` as they would
@@ -33,7 +33,7 @@ With an action, an `Empty` goes in `Actions` where the `Picker` would be, and
 the window keeps its `Legend`: it stays a menu, one of the
 [four shapes of a window](?path=/docs/components-window--docs). The action is
 a `Picker` and never a `Button`, which would make the window a question and
-Back no longer a row (`C-PICKER-4`); Back is its last row, so Esc and the
+the way back no longer a row (`C-PICKER-4`); the way back is its last row, so Esc and the
 cursor lead out, and the way on, when there is one, comes before it.
 
 With the line alone (a log, a party card), it goes in the `Content` of a window

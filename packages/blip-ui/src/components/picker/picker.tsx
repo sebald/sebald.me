@@ -215,7 +215,7 @@ const Position = ({
   return (
     <p aria-hidden data-slot="picker-position" className={styles.position()}>
       {/* No cursor yet: the line keeps its height, so the list stays put.
-          On a row it does not count (a filter, a Back), how many there are */}
+          On a row it does not count (a filter, a way back), how many there are */}
       {current === undefined
         ? '\u00a0'
         : `${at < 0 ? '\u2013' : at + 1} of ${ids.length}`}
@@ -259,7 +259,7 @@ export interface PickerProps {
    * Where the cursor is, `3 of 12`, under the list at its end: for a list
    * longer than its window, whose rail shows how far down it is but not
    * which. A short list needs none. In `columns` it counts the rows
-   * with values, not a filter, a Search or Back beside them
+   * with values, not a filter, a Search or the way back beside them
    * @default false
    */
   position?: boolean;
@@ -340,7 +340,7 @@ export const Picker = ({
   ];
   const order = () => rows().map(row => row.dataset.id!);
   // In columns an entry is a row with a value under it, not a row that acts
-  // on the list (a filter, a Search, Back); without columns every row is
+  // on the list (a filter, a Search, the way back); without columns every row is
   const hasValues = (row: HTMLElement) =>
     !hasColumns || row.querySelector('[data-slot=picker-item-value]') !== null;
   const counted = () =>
@@ -434,7 +434,7 @@ export const Picker = ({
   useLayoutEffect(() => {
     const ids = order();
     if (current !== undefined && ids.includes(current)) return;
-    // The first entry, never a row in a pinned group (a Search, Back)
+    // The first entry, never a row in a pinned group (a Search, the way back)
     const enabled = (id: string) => !entries.get(id)?.disabled;
     const entryIds = rows()
       .filter(
@@ -604,7 +604,7 @@ export interface PickerItemProps {
   /**
    * What kind of item: `accent`, the loud one, in the primary colour and
    * blinking (the closer on offer; drawn as any other while `disabled`);
-   * `back`, it leaves (Back, Cancel), and
+   * `back`, it leaves (`Back to` a place, Close, Cancel), and
    * sounds like stepping back, not like confirming
    * @default 'default'
    */
@@ -959,7 +959,7 @@ const useStackPlace = (
 export interface PickerWindowProps {
   /** The item it is about, by id: it hangs from that row, whose cursor holds there */
   item: string;
-  /** Closes it: Escape, a tap beside it, or a Back of its own */
+  /** Closes it: Escape, a tap beside it, or a Cancel of its own */
   onClose: () => void;
   /** Its parts, as a `Window`'s: a `Title` naming the item, `Content` (a `Form`), a `Legend` */
   children: ReactNode;
@@ -976,7 +976,7 @@ const StackKeys = ({ onClose }: { onClose: () => void }) => {
  * while it is open: rename a save, use an item. The menu stays in sight,
  * its cursor held on the row, hollow, and hears no key; the window has
  * the keys and the focus, on its first control. Escape, a tap beside it or its own
- * Back closes it, and the menu has the keys again on the same row, as
+ * Cancel closes it, and the menu has the keys again on the same row, as
  * it was. Put it in the Picker, open while the item is being edited
  */
 export const PickerWindow = ({
@@ -1229,7 +1229,7 @@ export interface PickerGroupProps {
   /**
    * Kept in sight while the rows scroll, at the list's `top` (over the
    * columns' names) or its `bottom`; written first or last among the
-   * list's children. For the rows that act on the list (a Search, Back),
+   * list's children. For the rows that act on the list (a Search, the way back),
    * never for entries. With `position` the list also keeps its size, so
    * a pinned group stays put as the list is narrowed, even to nothing
    */
