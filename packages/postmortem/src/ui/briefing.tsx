@@ -4,18 +4,19 @@ import {
   Actions,
   Confirm,
   Content,
+  fontSizeFor,
   Legend,
   Picker,
   PickerGroup,
   PickerItem,
+  Portrait,
   ScreenTitle,
   Text,
   Title,
   Typewriter,
-  Window,
-  fontSizeFor,
   useKeys,
   usePixels,
+  Window,
 } from '@sebald/blip-ui';
 import { type CSSProperties, useMemo, useState } from 'react';
 
@@ -39,10 +40,10 @@ interface BriefingProps {
   onBack: () => void;
 }
 
-/** A suspect's face, in stage pixels; on a low stage smaller, so the menu stays in view */
+/** A suspect's face without its border, in stage pixels; on a low stage smaller, so the menu stays in view */
 const SUSPECT_TILE = {
   wide: { usual: 28, low: 22 },
-  tall: { usual: 40, low: 32 },
+  tall: { usual: 40, low: 30 },
 } as const;
 
 /** From here on the wide stage has room for the whole menu below the usual sizes */
@@ -143,7 +144,9 @@ const Ticket = ({
                     key={member.id}
                     className="flex flex-col items-center gap-related leading-[1.2]"
                   >
-                    <FaceTile member={member} />
+                    <Portrait className="size-(--tile)">
+                      <FaceTile member={member} />
+                    </Portrait>
                     <div className="min-w-0">
                       {lineStart(member.name)}
                       {isPerson(member.character) && (
