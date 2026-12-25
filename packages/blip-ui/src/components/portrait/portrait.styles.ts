@@ -43,6 +43,10 @@ export const portrait = {
         large: 'size-[calc(var(--px)*48)] text-[length:calc(var(--px)*32)]',
         huge: 'size-[calc(var(--px)*72)] text-[length:calc(var(--px)*48)]',
       } satisfies Record<NonNullable<PortraitProps['size']>, ClassValue>,
+      variant: {
+        primary: '[--portrait-colour:var(--bui-primary)]',
+        secondary: '[--portrait-colour:var(--bui-secondary)]',
+      } satisfies Record<NonNullable<PortraitProps['variant']>, ClassValue>,
       /** The state, told in the frame's line or a texture, never by colour alone */
       state: {
         speaking:
@@ -55,8 +59,19 @@ export const portrait = {
           CHOSEN,
           '[--portrait-colour:var(--bui-primary)] outline-(--portrait-colour)',
         ],
+        // The border under it goes, or the gaps show it as a second line
+        maybe: [
+          CHOSEN,
+          '[--portrait-colour:var(--bui-primary)] border-transparent outline-dashed outline-(--portrait-colour)',
+        ],
       },
       blink: { true: '' },
+      /** In a `Face`: what the pointer is on, and one that can't be picked */
+      press: {
+        on: 'group-hover/face:not-data-chosen:[--portrait-colour:var(--bui-muted)]',
+        off: '*:bui-disabled',
+      },
+      dimmed: { true: '*:brightness-[0.55]' },
     },
     compoundVariants: [
       {
