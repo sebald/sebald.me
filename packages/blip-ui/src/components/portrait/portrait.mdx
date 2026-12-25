@@ -39,7 +39,8 @@ Mira: We need this by Monday.
 The art and its frame sit on the grid in `--px`, whole stage pixels at every
 scale. Where a stage pixel is not a whole number of the screen's, as on a phone,
 the browser rounds the line down, the same on every side. The player's pick has
-two stage pixels, so it is always the thicker one.
+one stage pixel too, or two where one is thinner than 2 CSS pixels, as on a
+phone: a single one would be a hairline there.
 
 ## Sizes
 
@@ -63,20 +64,21 @@ pixels still, in `large`, three times as large in `huge`.
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | (none)     | A dim line                                                                                                                        |
 | `speaking` | A bright line, twice as thick, the window's colour on its outer half                                                              |
-| `chosen`   | A yellow line, twice as thick                                                                                                     |
+| `chosen`   | A yellow line, on a phone twice as thick                                                                                          |
 | `fallen`   | A checkerboard of ink over the art, a pixel to a square; over initials a lighter pattern, one pixel in four, so they stay legible |
 
 A state is never colour alone (WCAG 1.4.1, Xbox
 [103](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103)):
-the line is thicker, or a texture lies over the art. `state` is one string,
-not two booleans, since a fallen character is not speaking. `chosen` is a prop
+the line is thicker, or a texture lies over the art. Where `chosen` is no
+thicker, its yellow is far lighter than the dim line, so it shows without
+colour too. `state` is one string, not two booleans, since a fallen character is not speaking. `chosen` is a prop
 of its own, as it is about the player's pick, not about the character. A state
 is for the eye only: the text beside the portrait says it in words, and the
 control a chosen face stands in says it to a screen reader.
 
-The thicker line grows outwards, so no face moves when one is chosen: leave a
-stage pixel between the frames of two faces, or the chosen one's line lies over
-its neighbour's.
+Where the chosen line is thicker it grows outwards, so no face moves: leave a
+stage pixel between the frames of two faces, or on a phone the chosen one's line
+lies over its neighbour's.
 
 `blink` lets the frame of the `chosen` one switch between two yellows, twice a
 second, for a screen that is about this choice alone, as a role to pick before

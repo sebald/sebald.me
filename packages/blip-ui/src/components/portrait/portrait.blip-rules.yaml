@@ -9,7 +9,7 @@ rules:
     web: contradicts
     markers: [review]
   - id: C-PORTRAIT-3
-    text: Keep a Portrait's frame, one stage pixel, and leave a stage pixel between the frames of two faces, as a chosen one grows by that much.
+    text: Keep a Portrait's frame, one stage pixel, and leave a stage pixel between the frames of two faces, as a chosen one grows by that much on a phone.
     web: neutral
     markers: [review]
   - id: A-PORTRAIT-1

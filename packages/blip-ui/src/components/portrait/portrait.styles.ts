@@ -14,11 +14,18 @@ const FRAME =
   '[--portrait-line:var(--px)] [--portrait-colour:var(--bui-frame-dim)]';
 
 /**
- * Over the border and as far again outside the box, so nothing moves: one
- * line of one colour, twice as thick as the border
+ * What a chosen one's line grows by: nothing, or a whole stage pixel where one
+ * is thinner than 2 CSS pixels, as on a phone, and a single line is a hairline.
+ * The factor makes it a step, never a part of a stage pixel
  */
-const THICK =
-  'outline-solid outline-[length:calc(var(--portrait-line)*2)] outline-offset-[calc(var(--portrait-line)*-1)]';
+export const GROW =
+  '[--portrait-grow:clamp(0px,calc((2px-var(--px))*999),var(--px))]';
+
+/** Over the border and, where it grows, outside the box, so nothing moves */
+const CHOSEN = [
+  GROW,
+  'outline-solid outline-[length:calc(var(--portrait-line)+var(--portrait-grow))] outline-offset-[calc(var(--portrait-line)*-1)]',
+];
 
 /** The art's box is its `size`; the frame lies round it and takes nothing from it */
 export const portrait = {
@@ -45,7 +52,7 @@ export const portrait = {
       } satisfies Record<NonNullable<PortraitProps['state']>, ClassValue>,
       chosen: {
         true: [
-          THICK,
+          CHOSEN,
           '[--portrait-colour:var(--bui-primary)] outline-(--portrait-colour)',
         ],
       },
