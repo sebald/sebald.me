@@ -167,6 +167,14 @@ export {
   Faces,
   type FacesProps,
 } from './components/faces/faces';
+export { FULL_WEEK } from './components/loading/full-week';
+export { Loading, type LoadingProps } from './components/loading/loading';
+export {
+  type LoadingPicture,
+  type PlacedShape,
+  type Shape,
+  boxPath,
+} from './components/loading/picture';
 export { Button, type ButtonProps } from './components/button/button';
 export {
   Ledger,
