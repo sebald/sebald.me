@@ -22,6 +22,8 @@ export interface BoardState {
   marks: ReadonlyMap<CastId, readonly Position[]>;
   /** Indexes into `incident.clues` */
   ticked: ReadonlySet<number>;
+  /** Those of `ticked` that ticked themselves as their people were placed (`tickOff`), not the player */
+  selfTicked: ReadonlySet<number>;
 }
 
 export const emptyBoard = (): BoardState => ({
@@ -29,6 +31,7 @@ export const emptyBoard = (): BoardState => ({
   crossed: [],
   marks: new Map(),
   ticked: new Set(),
+  selfTicked: new Set(),
 });
 
 /**
@@ -85,7 +88,9 @@ export const act = (state: BoardState, action: Action): BoardState => {
     case 'tick': {
       const ticked = new Set(state.ticked);
       if (!ticked.delete(action.clue)) ticked.add(action.clue);
-      return { ...state, ticked };
+      const selfTicked = new Set(state.selfTicked);
+      selfTicked.delete(action.clue);
+      return { ...state, ticked, selfTicked };
     }
     case 'exclude': {
       const { member, cells } = action;
@@ -129,9 +134,15 @@ export const startHistory = (present: BoardState = emptyBoard()): History => ({
   future: [],
 });
 
-export const record = (history: History, action: Action): History => ({
+/** `follow` is what a move brings with it, taken back with it by one Undo */
+export const record = (
+  history: History,
+  action: Action,
+  follow: (before: BoardState, after: BoardState) => BoardState = (_, after) =>
+    after,
+): History => ({
   past: [...history.past, history.present],
-  present: act(history.present, action),
+  present: follow(history.present, act(history.present, action)),
   future: [],
 });
 

@@ -11,6 +11,7 @@ import {
 import { type BoardState, emptyBoard } from './play';
 import { blockingAt, refusingAt } from './rules';
 import { type KeyValueStorage, readJson, writeJson } from './storage';
+import { namedIn } from './tick-off';
 
 export const SAVE_KEY = 'postmortem';
 
@@ -31,6 +32,8 @@ const SavedBoardSchema = z.object({
   crossed: z.array(PositionSchema),
   marks: z.record(CastIdSchema, z.array(PositionSchema)),
   ticked: z.array(count),
+  /** Those that ticked themselves; a board from before has only the player's own */
+  selfTicked: z._default(z.array(count), []),
 });
 
 export type SavedBoard = z.infer<typeof SavedBoardSchema>;
@@ -194,6 +197,7 @@ export const toSaved = (board: BoardState): SavedBoard => ({
     [...board.marks].map(([id, cells]) => [id, [...cells]]),
   ) as SavedBoard['marks'],
   ticked: [...board.ticked],
+  selfTicked: [...board.selfTicked],
 });
 
 /**
@@ -221,6 +225,15 @@ export const fromSaved = (
     )
       placements.set(member, position);
   }
+  const isClue = (clue: number) => clue < incident.clues.length;
+  const ticked = saved.ticked.filter(isClue);
+  const selfTicked = saved.selfTicked.filter(clue => ticked.includes(clue));
+  // Someone the rules no longer allow there takes their ticks along
+  const open = new Set(
+    selfTicked.filter(
+      clue => !namedIn(incident.clues[clue]!).every(id => placements.has(id)),
+    ),
+  );
   return {
     placements,
     crossed: saved.crossed.filter(
@@ -234,6 +247,7 @@ export const fromSaved = (
         ),
       ]),
     ),
-    ticked: new Set(saved.ticked.filter(clue => clue < incident.clues.length)),
+    ticked: new Set(ticked.filter(clue => !open.has(clue))),
+    selfTicked: new Set(selfTicked.filter(clue => !open.has(clue))),
   };
 };

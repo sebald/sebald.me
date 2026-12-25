@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { NAMES } from '../lib/cast';
 import { parseIncident } from '../lib/incident';
-import { GHOST_LINES, sayTo } from './ghost-lines';
+import { GHOST_LINES, inWords, sayTo } from './ghost-lines';
 import { INCIDENT_FILES } from './index';
 
 /** A phone 375 pixels wide; three lines of it, as in Day One */
@@ -37,7 +37,10 @@ describe('the ghost’s lines after Day One', () => {
     const longest = Object.values(NAMES).reduce((a, b) =>
       a.length >= b.length ? a : b,
     );
-    for (const line of GHOST_LINES) {
+    for (const line of GHOST_LINES.flatMap(line => [
+      inWords(line, false),
+      inWords(line, true),
+    ])) {
       const { how } = line;
       const say = sayTo(line, { name: longest, key: 9 });
       assert.ok(say.length < BUBBLE_LENGTH, `${say.length}: ${say}`);
@@ -49,6 +52,15 @@ describe('the ghost’s lines after Day One', () => {
     for (const line of GHOST_LINES)
       for (const who of [{ name: 'Theo', key: 4 }, null])
         assert.doesNotMatch(sayTo(line, who), /[{}]/, line.id);
+  });
+
+  it('ask for a tick only where the game leaves it to the player', () => {
+    const said = (ticksOff: boolean) =>
+      GHOST_LINES.map(line => inWords(line, ticksOff)).find(
+        ({ id }) => id === 'tick',
+      )!.say;
+    assert.match(said(false), /^Finished with a statement\? Tick it off/);
+    assert.match(said(true), /^I tick off most statements/);
   });
 
   it('name who they are about', () => {

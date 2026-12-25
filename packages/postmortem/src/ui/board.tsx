@@ -35,10 +35,10 @@ import {
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
 import type { Beat, BeatMistake, BeatTarget } from '../incidents/day-one';
-import { type GhostLine, sayTo } from '../incidents/ghost-lines';
+import { type GhostLine, inWords, sayTo } from '../incidents/ghost-lines';
 import type { Position } from '../lib/board';
 import { isPerson } from '../lib/cast';
-import { changeText } from '../lib/change-text';
+import { changeText, tickedText } from '../lib/change-text';
 import { typeCheat } from '../lib/cheats';
 import {
   answerBy,
@@ -93,6 +93,7 @@ import {
   showHint,
   shownHintKey,
 } from '../lib/shown-hint';
+import { tickOff } from '../lib/tick-off';
 import { useAim } from './aim';
 import { answerOf } from './answers';
 import { WIDE_GAP } from './art-pixel';
@@ -134,7 +135,7 @@ import { px, useBoardMost, useBoardPixel, useTopRow } from './sprite';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
-import { setShowNames, useShowNames } from './switches';
+import { setShowNames, useShowNames, useTickOff } from './switches';
 import { useTrack } from './tracking';
 import { useAir } from './use-air';
 import { useRefused } from './use-refused';
@@ -217,14 +218,19 @@ const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
  * A saved board has no history, but Day One's ghost says that Undo takes a
  * mistake back: one the player left with can still be undone
  */
-const historyOf = (board: BoardState, mistake: BeatMistake | null): History => {
+const historyOf = (
+  incident: Incident,
+  board: BoardState,
+  mistake: BeatMistake | null,
+): History => {
   const when = mistake?.when;
   if (when?.kind !== 'breaks' && when?.kind !== 'at')
     return startHistory(board);
-  const { member } = when;
+  const before = act(board, { kind: 'pickUp', member: when.member });
   return {
     ...startHistory(board),
-    past: [act(board, { kind: 'pickUp', member })],
+    // Their statements were still open then
+    past: [tickOff(incident, board, before, { on: false, shown: 0 })],
   };
 };
 
@@ -337,7 +343,7 @@ const Play = ({
 
   const [history, setHistory] = useState<History>(() => {
     const at = beats === undefined ? null : beatAt(beats);
-    return historyOf(saved, at && mistakeOn(at, incident, saved));
+    return historyOf(incident, saved, at && mistakeOn(at, incident, saved));
   });
   const board = history.present;
   const [landed, setLanded] = useState<CastId | null>(null);
@@ -377,7 +383,9 @@ const Play = ({
         })
       : null;
   /** What the ghost says after Day One, until the player goes on or closes it */
-  const [line, setLine] = useState<GhostLine | null>(() => lineOn('opened'));
+  const [due, setLine] = useState<GhostLine | null>(() => lineOn('opened'));
+  const ticksOff = useTickOff();
+  const line = due && inWords(due, ticksOff);
   /** Who the line is about, if not whoever is picked */
   const [about, setAbout] = useState<CastId | null>(null);
   const isMoveLine = line?.when.kind === 'undoneNext';
@@ -666,6 +674,11 @@ const Play = ({
   /** Day One shows its statements one by one, and a hint reads them all */
   const statementCount = beat ? beat.statements : incident.clues.length;
   const canHint = statementCount === incident.clues.length;
+  /** Every move of the player's and of a hint's goes through here, so that each ticks alike */
+  const played = (action: Action) =>
+    record(history, action, (before, after) =>
+      tickOff(incident, before, after, { on: ticksOff, shown: statementCount }),
+    );
   const canCross = done === undefined || done >= crossingFrom;
 
   const hint = () => {
@@ -749,7 +762,7 @@ const Play = ({
       position,
     });
     if (result.kind !== 'act') return setGhost(null);
-    const next = record(history, result.action);
+    const next = played(result.action);
     commit(next, result.action);
     // Not one of the player's two in a row, which Undo's line is about
     lastPlaced.current = null;
@@ -764,6 +777,7 @@ const Play = ({
     say(
       [
         `${cellLabel(incident, next.present, position)}.`,
+        tickedText(board, next.present),
         picks && picks !== selected && `${lineStart(nameOf(picks))} is next.`,
       ]
         .filter(Boolean)
@@ -776,7 +790,7 @@ const Play = ({
       : 'Add the X';
 
   const make = (action: Action) => {
-    commit(record(history, action), action);
+    commit(played(action), action);
   };
 
   const memberOf = (id: CastId) =>
@@ -920,7 +934,7 @@ const Play = ({
         return;
       }
       case 'act': {
-        const next = record(history, result.action);
+        const next = played(result.action);
         commit(next, result.action);
         unaim(position);
         if (result.action.kind === 'cross') strip(position);
@@ -948,6 +962,7 @@ const Play = ({
         say(
           [
             `${cellLabel(incident, next.present, position)}.`,
+            tickedText(board, next.present),
             goesOn && `${lineStart(nameOf(goesOn))} is next.`,
           ]
             .filter(Boolean)
@@ -964,7 +979,7 @@ const Play = ({
     make(action);
     unaim(position);
     strip(position);
-    say(changeText(incident, board, record(history, action).present));
+    say(changeText(incident, board, played(action).present));
   };
 
   const select = (member: CastId, by?: 'mouse' | 'number') => {

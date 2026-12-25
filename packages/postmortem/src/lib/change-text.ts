@@ -7,6 +7,16 @@ import { samePosition } from './rules';
 const only = (cells: readonly Position[], others: readonly Position[]) =>
   cells.filter(cell => !others.some(other => samePosition(other, cell)));
 
+/** How many statements a placement ticked off, for a screen reader, or null */
+export const tickedText = (
+  before: BoardState,
+  now: BoardState,
+): string | null => {
+  const count = now.ticked.size - before.ticked.size;
+  if (count <= 0) return null;
+  return `${count} ${count === 1 ? 'statement' : 'statements'} ticked.`;
+};
+
 /**
  * What is different on the board now, for a screen reader: after Undo and
  * Redo, and after a move made by hand. Someone placed or taken off is all

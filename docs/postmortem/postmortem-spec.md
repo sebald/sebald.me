@@ -163,7 +163,7 @@ The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.t
 10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.
 11. **Reveal,** and a word about a missing yoghurt: INC-001 unlocks.
 
-Undo is explained when something goes wrong. Ticking statements off comes in INC-001. A maybe comes in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
+Undo is explained when something goes wrong. Ticking statements off comes in INC-001, in other words where the game does it itself. A maybe comes in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
 
 **INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. A line goes when the player closes it, places someone, asks for a hint or does what it says. Five more come later: what “beside” means, that sitting there counts too, the first time someone whose statement says it is picked, by the player or the game, with that statement lit; on opening the first SEV-2 or SEV-1, unless the player has already made a maybe; instead of the first hint that would be counted, so that press costs nothing; and how to move someone, after an Undo of the next person’s placement right after another, which usually was meant to move the first; and that the numbers are keys, the fourth time in one incident the mouse picks someone by their face and no number was pressed there. All are in `src/incidents/ghost-lines.ts`. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
 
@@ -473,7 +473,8 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 ### Statements (clues)
 
 - Clues are shown as witness statements. They keep one order, the incident’s own, whoever is selected: a list that moves is annoying to read. The statements that name the selected person get a lighter ground where they are, and the name in them is bold with a line under it; a name that is only looked at has the line alone.
-- A box in front of each statement ticks it off as used. Ticked and open differ by shape (a tick in the box, a thin line through the text), not by colour alone. A ticked text is also quieter, beside the board and in the full list, but still easy to read, since players go back to it. The dotted lines under its names stay. On a phone the area to press is at least 44 by 44 CSS pixels, and no two overlap.
+- A box in front of each statement ticks it off as used. Ticked and open differ by shape (a tick in the box, a thin line through the text), not by colour alone. A ticked text is also quieter, beside the board and in the full list, but still easy to read, since players go back to it. The game ticks one by itself once everyone it names has a place (see below). The dotted lines under its names stay. On a phone the area to press is at least 44 by 44 CSS pixels, and no two overlap.
+- Placing someone ticks off the statements about them, however they were placed: by mouse, tap, keys or a hint’s step. One that names two people waits for both. One that says something about everyone else (alone, alone with someone, room count) stays the player’s to tick, since it still rules others out. It never depends on whether the place is right. Taking someone off the board opens again what ticked itself; what the player ticked stays, and what they unticked stays open until that person is placed anew. Moving someone changes nothing. Options turn this off (“Tick off statements”, on by default), which counts from then on and changes no board.
 - Looking at a statement marks the people it names, in the cast row and on the board, and puts a soft light on the room or furniture it names. With a mouse that is pointing at it (a click anywhere on it ticks); on a phone it is a tap on its text, and a second tap ends it; with the keyboard it is focus.
 - A name in a statement does what its input needs. A mouse click on it ticks the statement, like a click anywhere else on it, since pointing at the line already shows its people. A tap on it shows that one person and ticks nothing. A screen reader reads where the person is (“Uwe: the top row, in the third column”), and pressing the name there says it again and shows them, also without ticking.
 - Statements carry no faces: the names are underlined, and a comma or full stop never leaves its name.
@@ -483,7 +484,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 
 ### Undo and reset
 
-- Undo and redo are unlimited for placements, X marks and maybes.
+- Undo and redo are unlimited for placements, X marks, maybes and ticks. A placement and the statements it ticks off are one step.
 - Reset clears the board after a confirmation; hints used stay counted.
 
 ### Controls
@@ -592,7 +593,7 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 | Postmortem result | Reveal scene, the culprit’s photo, summary card, share                                                                                                                                                                        | `Ledger`                                                |
 | All quiet         | The open fridge at night, the ghost’s two lines and the call at the bottom, “Press Enter to close the fridge”, once every incident is resolved                                                                                | `Heading`, `SpeechBubble`, `Text`                       |
 | More              | A menu over the board: Names on the board and Sound as switches, How to play, Options, Restart incident, Skip Day One (there only), Leave                                                                                     | `ActionBarMenu`                                         |
-| Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting), how to install the game; from the title also Erase save                                                                            | Options pattern, `Setting`                              |
+| Options           | Sound, music, names, dots and ticks on the board, fullscreen (motion follows the system setting), how to install the game; from the title also Erase save                                                                     | Options pattern, `Setting`                              |
 | How to play       | Three pages, also reachable from More: Rules; Furniture (what can be sat on, what fills its cell); Doors (windows too)                                                                                                        | `TabsDialog`                                            |
 
 ### Board layout
@@ -879,7 +880,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - One versioned object in `localStorage` under `postmortem`, built like Pushback’s save: pure functions that take the storage as an argument, so tests pass a fake and the server gets an empty save. The drafts, which only the dev server and previews list (Options, “Draft incidents”, none of them locked), have an object of their own, `postmortem:drafts`; they send no events. Their numbers go on after the shipped ones, and without any draft Options has no such line.
 - Per incident: status (open or resolved), the board in progress (placements, notes, ticked statements), hints used, wrong guesses, full boards that did not fit, time played and best time.
 - Game-wide: onboarding done or skipped, and the options that belong to the game (sound settings stay under their own key, as in Pushback).
-- **Erase save**, in Options on the title only: after a confirmation, whose first line is Cancel, all progress goes and the game is as on a first visit. The options (sound, music, names, dots) have their own keys and stay.
+- **Erase save**, in Options on the title only: after a confirmation, whose first line is Cancel, all progress goes and the game is as on a first visit. The options (sound, music, names, dots, ticks) have their own keys and stay.
 - Every new save version ships a migration function with a test (Pushback simply drops old versions; Postmortem must not, since progress grows). When incidents get new numbers or boards, only Day One’s progress is carried over: a run or a best time belongs to the board it was played on. An unreadable save becomes a fresh one and never stops the game. No accounts, no server.
 
 ### Progression
@@ -903,7 +904,7 @@ The game reports moments worth counting as typed events (`postmortem:event`), an
 
 - The whole game is playable by keyboard alone and by touch alone, with the same actions.
 - The stage is a named region (“Postmortem, Board”) with one live region for announcements, as in Pushback.
-- The board is a grid for screen readers. Each cell reads as its row and column names (the ones statements use), room, furniture and content, and hint highlights are announced in the live region: “Row 2, column 4, kitchen, chair, Jo”, or “X” where the player ruled a cell out, and “row taken” or “column taken” where the floor is dark. A placement also says who is next, Undo and Redo what they changed: “Undone. Nadia is not placed.”
+- The board is a grid for screen readers. Each cell reads as its row and column names (the ones statements use), room, furniture and content, and hint highlights are announced in the live region: “Row 2, column 4, kitchen, chair, Jo”, or “X” where the player ruled a cell out, and “row taken” or “column taken” where the floor is dark. A placement also says how many statements it ticked and who is next, Undo and Redo what they changed: “Undone. Nadia is not placed.”
 - Statements are a list; ticking one, the ghost’s question and every answer are announced.
 - Nothing relies on colour alone: X marks and portrait dots have shapes, rooms have floor patterns and names.
 - Focus and reduced motion come from Blip UI’s foundations.

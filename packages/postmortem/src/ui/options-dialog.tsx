@@ -24,8 +24,10 @@ import { Install, installHintNow } from './install';
 import {
   setShowNames,
   setTakenDots,
+  setTickOff,
   useShowNames,
   useTakenDots,
+  useTickOff,
 } from './switches';
 
 const SWITCH = ['Off', 'On'];
@@ -38,7 +40,7 @@ export interface OptionsProps {
   onDrafts?: () => void;
 }
 
-/** Sound, music, names and dots on the board, and fullscreen; motion follows the system's setting */
+/** Sound, music, names, dots and ticks on the board, and fullscreen; motion follows the system's setting */
 export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   const [erasing, setErasing] = useState(false);
   const [install] = useState(installHintNow);
@@ -48,6 +50,7 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   const keys = useInputKind() !== 'touch';
   const names = useShowNames();
   const dots = useTakenDots();
+  const ticks = useTickOff();
   const flip = (key: keyof SoundSettings) =>
     setSettings({ ...sound, [key]: !sound[key] });
   const switchFor = (
@@ -90,6 +93,16 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
             onStep={() => setShowNames(!names)}
           >
             Names on the board
+          </PickerSetting>
+          <PickerSetting
+            id="ticks"
+            value={ticks ? 'On' : 'Off'}
+            values={SWITCH}
+            note="Most of them, once everyone in them is placed."
+            onSelect={() => setTickOff(!ticks)}
+            onStep={() => setTickOff(!ticks)}
+          >
+            Tick off statements
           </PickerSetting>
           <PickerSetting
             id="dots"

@@ -62,6 +62,22 @@ describe('the save', () => {
     assert.deepEqual(current?.missed, []);
   });
 
+  it('reads the ticks of a board from before they came by themselves as the player’s own', () => {
+    const run = { timeMs: 9, hints: 1, rejected: 2 };
+    const board = {
+      placements: { jo: [4, 2] },
+      crossed: [],
+      marks: {},
+      ticked: [0],
+    };
+    const old = {
+      ...emptySave(),
+      incidents: { 'INC-000': { current: { ...run, board }, best: null } },
+    };
+    const saved = parseSave(JSON.stringify(old)).incidents['INC-000']!.current!;
+    assert.deepEqual(saved.board, { ...board, selfTicked: [] });
+  });
+
   it('starts fresh from nothing, broken JSON or a save it cannot read', () => {
     assert.deepEqual(parseSave(null), emptySave());
     assert.deepEqual(parseSave('{'), emptySave());
@@ -155,6 +171,24 @@ describe('the save', () => {
     assert.deepEqual([...kept.ticked], [1]);
   });
 
+  it('keeps which ticks came by themselves, and opens those of someone it drops', () => {
+    const it = incident();
+    const saved = {
+      ...toSaved(emptyBoard()),
+      ticked: [0, 1, 2],
+      selfTicked: [0, 1, 7],
+    };
+    const [first, second] = [0, 1].map(clue => it.clues[clue]!.subject);
+    assert.notEqual(first, second);
+    const position = [...it.solution].find(([id]) => id === first)![1];
+    const kept = fromSaved(it, {
+      ...saved,
+      placements: { [first!]: position, [second!]: [9, 9] } as never,
+    });
+    assert.deepEqual([...kept.ticked], [0, 2]);
+    assert.deepEqual([...kept.selfTicked], [0]);
+  });
+
   it('drops what the board no longer allows and keeps the rest', () => {
     const it = incident();
     const kept = fromSaved(it, {
@@ -179,6 +213,7 @@ describe('the save', () => {
         ],
       } as never,
       ticked: [],
+      selfTicked: [],
     });
     assert.deepEqual(Object.fromEntries(kept.placements), {
       it: [2, 3],

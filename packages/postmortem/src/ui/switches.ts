@@ -56,3 +56,9 @@ export const [useTakenDots, setTakenDots] = createSwitch(
   'postmortem:dots',
   () => window.matchMedia('(prefers-contrast: more)').matches,
 );
+
+/** Whether statements tick themselves off once everyone in them has a place */
+export const [useTickOff, setTickOff] = createSwitch(
+  'postmortem:ticks',
+  () => true,
+);
