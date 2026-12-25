@@ -158,6 +158,30 @@ test.describe('a run', () => {
       ).toHaveCount(1);
     });
 
+  test('leaving fullscreen pauses a duel', async ({ page }) => {
+    await toRoster(page);
+    await page.keyboard.press('Enter');
+    await expect(screen(page)).toHaveAccessibleName(/duel against/);
+    const pause = screen(page).getByRole('list', { name: 'Pause' });
+    await page.keyboard.press('Escape');
+    await choose(page, 'Fullscreen Off');
+    await expect(
+      pause.getByRole('button', { name: 'Fullscreen On' }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(pause).toBeHidden();
+
+    // As the browser does on Escape, without a key for the page
+    await page.evaluate(() => document.exitFullscreen());
+    await expect(pause).toBeVisible();
+    await expect(current(page)).toHaveText('Resume');
+
+    await choose(page, 'Fullscreen Off');
+    await choose(page, 'Fullscreen On');
+    await page.keyboard.press('Escape');
+    await expect(pause).toBeHidden();
+  });
+
   test('the same time plays the same duel', async ({ page }) => {
     const firsts: string[] = [];
     for (let round = 0; round < 2; round++) {

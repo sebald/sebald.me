@@ -22,6 +22,7 @@ import {
   useAnnounce,
   useAnyKey,
   useFeedback,
+  useFullscreen,
   useKeys,
   useScale,
   useSound,
@@ -409,6 +410,20 @@ export const DuelScreen = ({
     !demo && pause !== 'leave',
     true,
   );
+
+  // Escape out of fullscreen is the browser's: the game never gets that
+  // press, and the timer would run on behind the change of size
+  const full = useFullscreen();
+  const wasFull = useRef(full);
+  const onFullscreenLeft = useEffectEvent(() => {
+    if (demo || paused || state.winner !== null) return;
+    track(duelPaused(stateRef.current));
+    setPause('menu');
+  });
+  useEffect(() => {
+    if (wasFull.current && !full) onFullscreenLeft();
+    wasFull.current = full;
+  }, [full]);
 
   // Ahead of the menu's own listener (a layout effect of the screen's mount,
   // long before a menu opens), so a press too early isn't heard at all, not
