@@ -1,6 +1,6 @@
 import type { Check } from '../check.ts';
 import type { Context, Element, Node } from '../context.ts';
-import { at } from '../helpers.ts';
+import { at, classTokens } from '../helpers.ts';
 
 /** What draws a picture: a tile of the game's own art holds one */
 const ART = new Set(['img', 'picture', 'svg', 'canvas', 'video']);
@@ -59,19 +59,25 @@ const partFor = (context: Context, el: Element, words: boolean) => {
 /**
  * C-BUTTON-6: a `<button>` with words or one of Blip's icons on it (or an
  * `<input type="button">`). One with art of the game's own is a tile, and one
- * with nothing on it a surface to tap: Blip has neither
+ * with nothing on it, or as large as the screen (`inset-0`), a surface to
+ * tap: Blip has neither
  */
 export default {
   name: 'no-own-button',
-  run: context =>
-    context.elements
+  run: context => {
+    const surfaces = new Set(
+      classTokens(context)
+        .filter(({ token }) => token === 'inset-0')
+        .map(({ string }) => string.element),
+    );
+    return context.elements
       .filter(el => {
         if (el.blip) return false;
         if (el.name === 'input')
           return ['button', 'submit', 'reset'].includes(
             String(context.value(el, 'type')).toLowerCase(),
           );
-        if (el.name !== 'button') return false;
+        if (el.name !== 'button' || surfaces.has(el)) return false;
         const inner = context.descendants(el);
         if (inner.some(isArt)) return false;
         return (
@@ -83,5 +89,6 @@ export default {
           el,
           `${el.name === 'input' ? 'An' : 'A'} <${el.name}> of its own, without Blip’s look, cursor and sounds: use ${partFor(context, el, el.name === 'input' || says(el.node))}.`,
         ),
-      ),
+      );
+  },
 } satisfies Check;

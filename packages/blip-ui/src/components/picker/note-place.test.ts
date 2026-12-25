@@ -141,3 +141,30 @@ test('upright, the gap to the window before the margin at the stage’s bottom e
   );
   assert.equal(at.top, 440 + NOTE.margin);
 });
+
+/**
+ * A dialog's menu on a 360 by 640 phone: the dialog ends at the bar of
+ * controls (522), the stage under it (569)
+ */
+const inDialog: Partial<NoteRoom> = {
+  tall: true,
+  stage: { width: 320, height: 522 },
+  floor: 569,
+  height: 62,
+  frame: box(21, 36, 278, 451),
+  list: box(34, 76, 235, 398),
+  row: box(34, 214, 235, 44),
+};
+
+test('upright in a dialog, over the bar of controls before over a line of the list', () => {
+  assert.deepEqual(notePlace(room(inDialog)), {
+    left: 21,
+    top: 491,
+    width: 278,
+  });
+});
+
+test('upright in a dialog down to the bar, as low as the stage lets it', () => {
+  const at = notePlace(room({ ...inDialog, frame: box(21, 6, 278, 510) }));
+  assert.equal(at.top, 569 - NOTE.margin - 62);
+});

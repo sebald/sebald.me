@@ -125,9 +125,8 @@ const useNotePlace = (
     const picker = row?.closest<HTMLElement>('[data-slot=picker]');
     const list = picker?.querySelector('ul');
     // Over the stage, or over a dialog's scrim when the menu is in one
-    const root =
-      row?.closest<HTMLElement>('[data-slot=dialog]') ??
-      row?.closest<HTMLElement>('[data-stage]');
+    const stage = row?.closest<HTMLElement>('[data-stage]');
+    const root = row?.closest<HTMLElement>('[data-slot=dialog]') ?? stage;
     if (!row || !picker || !list || !root) {
       setPlace(null);
       return;
@@ -153,6 +152,9 @@ const useNotePlace = (
             width: toStage(origin.width),
             height: toStage(origin.height),
           },
+          floor: stage
+            ? toStage(stage.getBoundingClientRect().bottom - origin.top)
+            : undefined,
           tall,
           height: note ? toStage(note.getBoundingClientRect().height) : 0,
           row: boxOf(row.getBoundingClientRect()),

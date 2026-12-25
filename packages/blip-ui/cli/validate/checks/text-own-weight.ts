@@ -1,9 +1,13 @@
 import type { Check } from '../check.ts';
 import { at, classFaults, styleFaults } from '../helpers.ts';
 
-/** A weight class: `font-bold`, `font-[600]`, `font-[weight:700]`, `font-(--my-weight)` */
+/**
+ * A weight class: `font-bold`, `font-[600]`, `font-[weight:700]`,
+ * `font-(--my-weight)`. Not `font-normal`: it only takes a weight off, a
+ * browser's own from an `<h2>` say
+ */
 const WEIGHT =
-  /^font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\[(?:\d+|(?:number|weight):[^\]]*)\]|\((?:(?:number|weight):)?--[^)]*\))$/;
+  /^font-(?:thin|extralight|light|medium|semibold|bold|extrabold|black|\[(?:\d+|(?:number|weight):[^\]]*)\]|\((?:(?:number|weight):)?--[^)]*\))$/;
 
 /** What the browser draws bold or slanted by itself */
 const BOLD = new Set(['b', 'strong']);
@@ -25,7 +29,8 @@ export default {
     ...styleFaults(
       context,
       (key, value) =>
-        (key === 'fontWeight' && value !== 'inherit') ||
+        (key === 'fontWeight' &&
+          !['inherit', 'normal', '400'].includes(String(value))) ||
         (key === 'fontStyle' && /^(?:italic|oblique)/.test(String(value))),
       (key, value) =>
         `${key}: ${JSON.stringify(value)} sets ${key === 'fontStyle' ? 'a slant' : 'a weight'} of its own: ${INSTEAD}`,
