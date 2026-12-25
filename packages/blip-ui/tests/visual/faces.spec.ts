@@ -93,6 +93,32 @@ test('no name is bold or wider than its face', async ({ page }) => {
   }
 });
 
+// Whether letters are rounded to whole pixels depends on the face's width
+test('no name or line is wider than a face of any width', async ({ page }) => {
+  await page.goto(story('overview'));
+  await expect(face(page, 'Mira, chosen')).toBeVisible();
+  const off = await page.locator('[data-slot=face]').evaluateAll(all => {
+    const wider: string[] = [];
+    for (let width = 36; width <= 80; width++)
+      for (const one of all) {
+        const portrait = one.querySelector<HTMLElement>(
+          '[data-slot=portrait]',
+        )!;
+        portrait.style.width = `${width}px`;
+        const room = portrait.getBoundingClientRect().width;
+        for (const text of one.querySelectorAll(
+          '[data-slot=face-name] > span, [data-slot=face-info] > span',
+        )) {
+          const own = text.getBoundingClientRect().width;
+          if (own > room + 0.05)
+            wider.push(`${text.textContent} on ${room}: ${own}`);
+        }
+      }
+    return wider;
+  });
+  expect(off).toEqual([]);
+});
+
 test('the names of a row have one size, so what is under them lines up', async ({
   page,
 }) => {
