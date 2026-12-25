@@ -89,7 +89,6 @@ export const CastRow = ({
   // Every pixel of height is the statement's there
   const short = tall && rows < SHORT_ROWS;
   const name = cn(
-    WHOLE_LETTERS,
     nameless && 'invisible',
     // Just clear of a picked one's border, which grows by a stage pixel
     short && 'leading-[0.85] tall:pt-[calc(var(--px)+1px)]',
@@ -197,16 +196,6 @@ export const CastRow = ({
     </div>
   );
 };
-
-/**
- * Chrome on Linux draws each letter, 0.6 of its size wide, on the nearest
- * whole pixel: seven of 6.7 came out as 49, on a face of 48. So a letter stays
- * under the half above the whole pixels it has room for
- */
-const WHOLE_LETTERS = [
-  '[--whole:calc((round(down,100cqi/var(--longest,var(--letters)),1px)+0.45px)/0.6)]',
-  '*:[--most:min(0.85em,var(--whole))] tall:*:[--most:min(0.75em,var(--whole))]',
-].join(' ');
 
 /** The game's marks hang in the face's upper corner, not at its lower edge */
 const WHOLE_FACE = 'relative size-full';
