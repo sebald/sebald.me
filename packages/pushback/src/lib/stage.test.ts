@@ -15,7 +15,9 @@ import {
   barsLabel,
   bob,
   PACE,
+  counterText,
   holdFor,
+  phraseText,
   BREATH,
   breathFrame,
   poseOffset,
@@ -183,6 +185,14 @@ describe('scriptFor', () => {
       steps.map(step => step.kind),
       ['line', 'reveal', 'beat'],
     );
+    const phrase = phraseText(s.exchange!.phrase);
+    const text = counterText(s.exchange!.answer);
+    assert.deepEqual(steps[1], {
+      kind: 'reveal',
+      phrase,
+      text,
+      ms: holdFor(`${phrase} ${text}`),
+    });
     assert.deepEqual(posesFor(s, steps[2]), {
       player: 'flinch',
       opponent: 'taunt',
