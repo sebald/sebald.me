@@ -198,10 +198,13 @@ describe('the kit’s focus', () => {
   });
 
   it('is never an outline outside the box', () => {
-    const grows = classes.filter(c =>
-      /^(?:outline-(?:offset-)?\d|outline-solid|-?outline-offset)/.test(
-        c.utility,
-      ),
+    const grows = classes.filter(
+      c =>
+        // Its frame, not a focus: a portrait takes none
+        !c.file.endsWith('portrait.styles.ts') &&
+        /^(?:outline-(?:offset-)?\d|outline-solid|-?outline-offset)/.test(
+          c.utility,
+        ),
     );
     assert.deepEqual(
       grows.map(c => `${c.file}: ${c.token}`),

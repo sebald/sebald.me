@@ -8,8 +8,8 @@ import * as PortraitStories from './portrait.stories';
 # Portrait
 
 A framed face on the stage's pixel grid, for a conversation or the party.
-It takes the game's art as a child and adds a frame and an optional state,
-`speaking` or `fallen`. It is built on Base UI's Avatar, so initials show
+It takes the game's art as a child and adds a frame, always there so the face stands apart from what is behind it,
+and a state: `speaking`, `fallen` or `chosen`. It is built on Base UI's Avatar, so initials show
 while a picture loads or when there is none.
 
 <Canvas of={PortraitStories.Default} />
@@ -28,40 +28,62 @@ Mira: We need this by Monday.
    (`svg`, `canvas`) is a direct child; a picture file goes through
    `PortraitImage`, which draws it with hard edges and hands over to the fallback
    while it loads or if it fails
-2. **Frame**, a one pixel line with a pixel of ink inside it, drawn over the
-   art's edge so a picture never covers it
+2. **Frame**, a quiet line one stage pixel thick round the art, which keeps its
+   whole size. Never taken away: it is what sets a dark face apart from a dark
+   room. Behind the art the lighter surface, so dark hair keeps its edge
 3. **Fallback**, `PortraitFallback`: the character's initials in the stage's
-   font, two letters at most, sized in stage pixels like the art it stands for (10, 16 and 32 for the three sizes, so they fill the frame
+   font, two letters at most, sized in stage pixels like the art it stands for (10 to 48, by the size, so they fill the frame
    and fit at every scale), shown while a `PortraitImage` loads or when
    there is none
 
-The frame and the art sit on the grid in `--px`, whole stage pixels at every scale.
+The art and its frame sit on the grid in `--px`, whole stage pixels at every
+scale. Where a stage pixel is not a whole number of the screen's, as on a phone,
+the browser rounds the line down, the same on every side. The player's pick has
+one stage pixel too, or two where one is thinner than 2 CSS pixels, as on a
+phone: a single one would be a hairline there.
 
 ## Sizes
 
-| Size     | Art     | With its frame |
-| -------- | ------- | -------------- |
-| `small`  | 16 × 16 | 20 × 20        |
-| `medium` | 24 × 24 | 28 × 28        |
-| `large`  | 48 × 48 | 52 × 52        |
+| Size      | Art, in stage pixels |
+| --------- | -------------------- |
+| `small`   | 16 × 16              |
+| `compact` | 20 × 20              |
+| `medium`  | 24 × 24              |
+| `large`   | 48 × 48              |
+| `huge`    | 72 × 72              |
+
+The frame comes on top, one stage pixel on each side.
 
 `medium` is the default; the initials grow with the size. A game that draws
 its faces 24 pixels square shows them 1:1 in `medium` and doubled, whole
-pixels still, in `large`.
+pixels still, in `large`, three times as large in `huge`.
 
 ## State
 
 | State      | The frame and the art                                                                                                             |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | (none)     | A dim line                                                                                                                        |
-| `speaking` | A line twice as thick and bright (a second line inside)                                                                           |
+| `speaking` | A bright line, twice as thick, the window's colour on its outer half                                                              |
+| `chosen`   | A yellow line, on a phone twice as thick                                                                                          |
 | `fallen`   | A checkerboard of ink over the art, a pixel to a square; over initials a lighter pattern, one pixel in four, so they stay legible |
 
 A state is never colour alone (WCAG 1.4.1, Xbox
 [103](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103)):
-a thicker line appears where there was none, or a texture over the art. It is
-one string, not two booleans, since a fallen character is not speaking. It
-does not move. It is for the eye only; the text beside the portrait says it in words.
+the line is thicker, or a texture lies over the art. Where `chosen` is no
+thicker, its yellow is far lighter than the dim line, so it shows without
+colour too. `state` is one string, not two booleans, since a fallen character is not speaking. `chosen` is a prop
+of its own, as it is about the player's pick, not about the character. A state
+is for the eye only: the text beside the portrait says it in words, and the
+control a chosen face stands in says it to a screen reader.
+
+Where the chosen line is thicker it grows outwards, so no face moves: leave a
+stage pixel between the frames of two faces, or on a phone the chosen one's line
+lies over its neighbour's.
+
+`blink` lets the frame of the `chosen` one switch between two yellows, twice a
+second, for a screen that is about this choice alone, as a role to pick before
+a game. Leave it off where the choice stays on screen while the player does
+something else. Under reduced motion the frame stays lit.
 
 <Canvas of={PortraitStories.Overview} />
 
