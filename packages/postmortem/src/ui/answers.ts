@@ -164,17 +164,56 @@ const padlock =
     g.fillRect(lock.x + 4, lock.y + 5, 1, 2);
   };
 
-/** Sam's updates, `done` of the bar's 15 art pixels */
+/** Sam's updates, `done` of the bar's 6 art pixels */
 const updated = (done: number) => (sheet: Sheet) => {
   whole(sheet);
   const { g } = sheet;
-  const bar = { x: 12, y: 39, width: 15 };
-  g.fillStyle = '#ffffff';
-  g.fillRect(bar.x, bar.y, bar.width, 3);
-  g.fillStyle = '#7bd88a';
+  const bar = { x: 17, y: 45, width: 6 };
+  g.fillStyle = '#1e2a42';
+  g.fillRect(bar.x, bar.y, bar.width, 1);
+  g.fillStyle = '#f5f1e9';
+  g.fillRect(bar.x, bar.y + 1, bar.width, 1);
+  g.fillStyle = '#308735';
   g.fillRect(bar.x, bar.y, done, 1);
-  g.fillStyle = '#3fae5a';
-  g.fillRect(bar.x, bar.y + 1, done, 2);
+  g.fillStyle = '#afe39e';
+  g.fillRect(bar.x, bar.y + 1, done, 1);
+};
+
+/** What Piet has packed: its colour, and where and how far it sticks out */
+const PACKED = [
+  ['#ff7fb0', 12, 5, 4],
+  ['#f7d154', 16, 4, 2],
+  ['#5fb4f0', 20, 4, 4],
+  ['#ff7fb0', 24, 4, 3],
+] as const;
+
+/**
+ * Piet's suitcase, its lid `open` art pixels with his hands on it; a sleeve
+ * hangs out of it once it has been open
+ */
+const suitcase = (open: number, sleeve: boolean) => (sheet: Sheet) => {
+  whole(sheet);
+  const { g, copy } = sheet;
+  const lid = { x: 11, y: 43, width: 18, height: 6 };
+  const front = lid.y + lid.height;
+  if (open > 0) {
+    copy(lid, { y: lid.y - open });
+    // His forearms follow half the way
+    for (const x of [lid.x - 5, lid.x + lid.width])
+      copy({ ...lid, x, width: 5 }, { y: lid.y - Math.ceil(open / 2) });
+    g.fillStyle = '#1e352f';
+    g.fillRect(lid.x, front - open, lid.width, open);
+    for (const [colour, x, width, most] of PACKED) {
+      const height = Math.min(open - 1, most);
+      g.fillStyle = colour;
+      g.fillRect(x, front - height, width, height);
+    }
+  }
+  if (!sleeve) return;
+  g.fillStyle = '#ff7fb0';
+  g.fillRect(13, front, 3, 2);
+  g.fillStyle = '#fff3e4';
+  g.fillRect(13, front + 2, 3, 1);
 };
 
 /** Nadia, with or without the mute sign beside her hair */
@@ -507,7 +546,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
   // Nearly done, and then the next update
   'dev-sam': {
     at: step => ({
-      paint: updated(held([5, 8, 11, 14, 15, 15, 1, 2], step)),
+      paint: updated(held([2, 3, 4, 5, 6, 6, 1, 2], step)),
       up: held([0, 0, 0, 0, 2, 0], step),
     }),
     sound: {
@@ -592,24 +631,23 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 3,
   },
+  // It springs open, he presses it shut, it springs open again
   'pm-piet': {
-    at: step => ({ paint: whole, x: step < 4 ? (step % 2 ? 1 : -1) : 0 }),
-    // His phone, buzzing
-    around: (g, step) => {
-      if (step >= 4) return;
-      g.fillStyle = '#bfeaff';
-      for (const side of [-1, 1])
-        for (let i = 0; i <= step % 2; i++)
-          g.fillRect(side * (12 + i * 3) - 0.5, -21 - i, 1, 5 + i * 2);
-    },
+    at: step => ({
+      paint: suitcase(held([2, 5, 5, 2, 5, 3, 0], step), step >= 1),
+      up: held([0, 2, 0, 0, 1, 0], step),
+    }),
     sound: {
       notes: [
-        triangle(0, 45, 0.075, 0.35),
-        triangle(0.25, 45, 0.075, 0.35),
-        pulse(0.5, 88, 0.05, 0.13),
+        noise(0, 0.03, 0.12, 1, true),
+        pulse(0.063, 67, 0.15, 0.13, 0.25, { slideTo: 81 }),
+        triangle(0.375, 48, 0.075, 0.35),
+        pulse(0.5, 71, 0.125, 0.13, 0.25, { slideTo: 84 }),
+        triangle(0.75, 41, 0.1, 0.35),
+        noise(0.75, 0.04, 0.12, 0.6, true),
       ],
     },
-    peak: 1,
+    peak: 2,
   },
 };
 

@@ -1,10 +1,53 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import type { Rect } from '../assets/art';
+import { ATLAS_BOXES } from '../assets/atlas';
 import { ANSWERS, answerOf } from './answers';
 import { INCIDENTS } from './incidents';
 import { ANSWER_AT, WAVE_STEPS } from './late-wave';
+
+const sharp = createRequire(
+  createRequire(import.meta.url).resolve('next/package.json'),
+)('sharp') as (path: string) => {
+  extract: (box: {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  }) => {
+    ensureAlpha: () => { raw: () => { toBuffer: () => Promise<Buffer> } };
+  };
+};
+
+/** The pictures the answers were drawn for, by their pixels */
+const DRAWN_FOR: Record<string, string> = {
+  'agile-coach': '7c76ba35fcc2',
+  'birthday-cake': 'efb8b2ec731a',
+  'coffee-pot': '0d7eaf4613ec',
+  'designer-kim': '9d58fc56911d',
+  'dev-sam': 'e4e449ea2f06',
+  'label-maker': '7fac7b3a438c',
+  'main-branch': '2e2c0ce27282',
+  'pm-nadia': 'd1914a40719b',
+  'pm-piet': '97dfd07a941b',
+  'rubber-duck': '27d14cefd59c',
+  boss: 'e5f88b2037c3',
+  clock: '0b4c809ab784',
+  inbox: '9b1d6886dbc0',
+  intern: '716f1104e628',
+  it: 'fdfb6a8f7774',
+  laptop: '8c364b0eaeb7',
+  marker: '2de3fdd3afc5',
+  parcel: 'ed83224ec638',
+  production: '8a739fc68bce',
+  remote: '3a7cfd1aaf96',
+  roadmap: '140cdd4659ec',
+  yoghurt: 'a246b5b15b0d',
+};
 
 /** A canvas that only takes note of what is copied where from */
 const recorded = () => {
@@ -38,5 +81,31 @@ describe('what the target does once its culprit is named', () => {
             `${target}, step ${step}: ${x} ${y}`,
           );
       }
+  });
+
+  // Screens, lids and letters are moved by where they are in the picture
+  it('was looked at with the picture its target has now', async () => {
+    const now: Record<string, string> = {};
+    for (const [sheet, boxes] of Object.entries(ATLAS_BOXES))
+      for (const [name, { x, y, width, height }] of Object.entries(boxes)) {
+        const [kind, target = ''] = name.split('/');
+        if (!(kind === 'target' || kind === 'object') || !(target in ANSWERS))
+          continue;
+        const path = new URL(`../assets/atlas/${sheet}.webp`, import.meta.url);
+        const pixels = await sharp(fileURLToPath(path))
+          .extract({ left: x, top: y, width, height })
+          .ensureAlpha()
+          .raw()
+          .toBuffer();
+        now[target] = createHash('sha256')
+          .update(pixels)
+          .digest('hex')
+          .slice(0, 12);
+      }
+    assert.deepEqual(
+      now,
+      DRAWN_FOR,
+      'A target has a new picture: check in answers.ts that its answer still moves the right pixels, look at it in the game, then note the picture here',
+    );
   });
 });
