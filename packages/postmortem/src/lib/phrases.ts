@@ -1,5 +1,6 @@
 import { FURNITURE, type FurnitureType } from './board';
 import type { CastId, Clue, Incident } from './incident';
+import { namesSubject } from './named';
 
 /** The spec: one sentence, under 70 characters */
 export const STATEMENT_LENGTH = 70;
@@ -116,9 +117,6 @@ export const phrasesOf = (incident: Incident, clue: Clue): string[] => {
       return [`was alone with ${nameOf(incident, clue.other)}`];
   }
 };
-
-/** Whether the statement is about someone, or about a room (a room count) */
-const namesSubject = (clue: Clue) => clue.type !== 'roomCount';
 
 export const draftStatement = (incident: Incident, clue: Clue): string => {
   const [phrase] = phrasesOf(incident, clue);

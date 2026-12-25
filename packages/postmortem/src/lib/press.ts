@@ -1,6 +1,7 @@
 import { FURNITURE, type FurnitureType, type Position } from './board';
 import { type Refusal, checkPlacement } from './engine';
-import type { CastId, CastMember, Clue, Incident, Severity } from './incident';
+import type { CastId, Clue, Incident, Severity } from './incident';
+import { namedIn } from './named';
 import type { Action, BoardState } from './play';
 import { blockingAt, furnitureAt, refusingAt, samePosition } from './rules';
 
@@ -312,19 +313,6 @@ export const clueCells = (
   }
 };
 
-/**
- * The people a statement names: its subject, and whoever it relates them to.
- * One that counts a room (“None of the cast was in the kitchen”) has a
- * subject too, but its text names nobody
- */
-export const namedIn = (incident: Incident, clue: Clue): CastMember[] =>
-  (clue.type === 'roomCount'
-    ? []
-    : [clue.subject, 'other' in clue ? clue.other : null]
-  )
-    .map(id => incident.cast.find(member => member.id === id))
-    .filter((member): member is CastMember => member !== undefined);
-
 export interface Statement {
   clue: Clue;
   index: number;
@@ -340,5 +328,5 @@ export const statementsFor = (
   incident.clues.map((clue, index) => ({
     clue,
     index,
-    about: namedIn(incident, clue).some(({ id }) => id === selected),
+    about: selected !== null && namedIn(clue).includes(selected),
   }));

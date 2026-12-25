@@ -64,6 +64,7 @@ import {
 } from '../lib/guide';
 import { emptiedIn, pictureText } from '../lib/hint-text';
 import type { CastId, Incident } from '../lib/incident';
+import { namedIn } from '../lib/named';
 import {
   type Action,
   type BoardState,
@@ -81,7 +82,6 @@ import {
   crossCell,
   hasMaybes,
   litText,
-  namedIn,
   nextUnplaced,
   type PressRefusal,
   pressCell,
@@ -93,7 +93,7 @@ import {
   showHint,
   shownHintKey,
 } from '../lib/shown-hint';
-import { tickOff } from '../lib/tick-off';
+import { reopened, tickOff } from '../lib/tick-off';
 import { useAim } from './aim';
 import { answerOf } from './answers';
 import { WIDE_GAP } from './art-pixel';
@@ -116,7 +116,13 @@ import {
 } from './ending';
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { Choice, GhostSays } from './ghost';
-import { besideClue, type LineMoment, lineFor } from './ghost-line';
+import {
+  besideClue,
+  type LineMoment,
+  type Listener,
+  lineFor,
+  toldClue,
+} from './ghost-line';
 import { FLIGHT_MS, type GhostMove, SAYS_MS, STEP_MS } from './ghost-moves';
 import { spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
@@ -226,11 +232,12 @@ const historyOf = (
   const when = mistake?.when;
   if (when?.kind !== 'breaks' && when?.kind !== 'at')
     return startHistory(board);
-  const before = act(board, { kind: 'pickUp', member: when.member });
   return {
     ...startHistory(board),
     // Their statements were still open then
-    past: [tickOff(incident, board, before, { on: false, shown: 0 })],
+    past: [
+      reopened(incident, act(board, { kind: 'pickUp', member: when.member })),
+    ],
   };
 };
 
@@ -372,7 +379,14 @@ const Play = ({
   const [ghost, setGhost] = useState<OpenHint | null>(null);
   /** Faces picked with the mouse in this incident, or null once a number key was pressed */
   const faceClicks = useRef<number | null>(0);
-  const lineOn = (moment: LineMoment, picked = selected, clicks = 0) =>
+  const lineOn = (
+    moment: LineMoment,
+    {
+      picked = selected,
+      clicks = 0,
+      told = null,
+    }: Partial<Pick<Listener, 'picked' | 'clicks' | 'told'>> = {},
+  ) =>
     beats === undefined
       ? lineFor(moment, {
           incident,
@@ -380,6 +394,7 @@ const Play = ({
           said: heardLines,
           hasMadeMaybe,
           clicks,
+          told,
         })
       : null;
   /** What the ghost says after Day One, until the player goes on or closes it */
@@ -388,13 +403,18 @@ const Play = ({
   const line = due && inWords(due, ticksOff);
   /** Who the line is about, if not whoever is picked */
   const [about, setAbout] = useState<CastId | null>(null);
+  /** The statement it is about, where it speaks of ticks */
+  const [aboutClue, setAboutClue] = useState<number | null>(null);
   const isMoveLine = line?.when.kind === 'undoneNext';
   const isBesideLine = line?.when.kind === 'pickedBeside';
   const isKeysLine = line?.when.kind === 'clickedFaces';
   /** A line about whoever is picked comes and goes with them, but never takes another's place */
   const meet = (member: CastId, clicks = 0) => {
     if (line !== null && !isBesideLine) return;
-    const met = lineOn(clicks > 0 ? 'clicked' : 'picked', member, clicks);
+    const met = lineOn(clicks > 0 ? 'clicked' : 'picked', {
+      picked: member,
+      clicks,
+    });
     setLine(met);
     if (met?.when.kind === 'clickedFaces') setAbout(member);
   };
@@ -659,8 +679,16 @@ const Play = ({
     setHistory(next);
     setGhost(null);
     if (action?.kind === 'place') {
-      setLine(lineOn('placed'));
+      const clue = toldClue(
+        incident,
+        action.member,
+        board,
+        next.present,
+        ticksOff,
+      );
+      setLine(lineOn('placed', { told: clue }));
       setAbout(action.member);
+      setAboutClue(clue);
     } else lastPlaced.current = null;
     if (action?.kind === 'tick' && isTickLine) setLine(null);
     setFresh([]);
@@ -951,7 +979,7 @@ const Play = ({
         }
         const { member } = result.action;
         const goesOn = picks === member ? null : picks;
-        const met = lineOn('picked', goesOn);
+        const met = lineOn('picked', { picked: goesOn });
         if (met) setLine(met);
         const last = lastPlaced.current;
         lastPlaced.current = {
@@ -1026,9 +1054,9 @@ const Play = ({
     const next = undo(history);
     sound.effect(SOUNDS.pickUp);
     commit(next);
-    const told = meant && lineOn('undoneNext');
-    if (told || isMoveLine) {
-      setLine(told);
+    const met = meant && lineOn('undoneNext');
+    if (met || isMoveLine) {
+      setLine(met);
       setAbout(meant);
     }
     say(`Undone. ${changeText(incident, board, next.present)}`);
@@ -1375,7 +1403,6 @@ const Play = ({
       {how && <How {...how} />}
     </FloatingGhost>
   );
-  const toldClue = incident.clues.findIndex(({ subject }) => subject === about);
   const lineName = isMoveLine || isKeysLine ? about : selected;
   const lineSays =
     line &&
@@ -1389,9 +1416,11 @@ const Play = ({
         // On a phone it would stand on the other statements or the faces: the lit one says enough
         return tall || beside === null ? [] : [pointAt.clue(beside)];
       case 'placedSomeone':
-        if (toldClue < 0) return [];
+        // It may be open again by now, after an Undo
+        if (aboutClue === null || (ticksOff && !board.ticked.has(aboutClue)))
+          return [];
         // On a phone theirs may be out of sight by now: the boxes are in one column
-        return tall ? [pointAt.boxes] : [pointAt.clue(toldClue)];
+        return tall ? [pointAt.boxes] : [pointAt.clue(aboutClue)];
       case 'clickedFaces':
         return about === null ? [] : [pointAt.cast(about)];
       case 'undoneNext':
@@ -1857,9 +1886,7 @@ const Play = ({
             : {
                 clue,
                 from: 'statement',
-                members: namedIn(incident, incident.clues[clue]!).map(
-                  ({ id }) => id,
-                ),
+                members: namedIn(incident.clues[clue]!),
               },
         )
       }

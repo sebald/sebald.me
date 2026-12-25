@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { CastId, Incident } from '../lib/incident';
-import { type LineMoment, type Listener, lineFor } from './ghost-line';
+import { emptyBoard } from '../lib/play';
+import {
+  type LineMoment,
+  type Listener,
+  lineFor,
+  toldClue,
+} from './ghost-line';
 
 const on = (
   id: Listener['incident']['id'],
@@ -14,6 +20,7 @@ const on = (
   said: [],
   hasMadeMaybe: false,
   clicks: 0,
+  told: 0,
   ...rest,
 });
 const idOf = (moment: LineMoment, listener: Listener) =>
@@ -27,6 +34,10 @@ describe('lineFor', () => {
     assert.equal(idOf('placed', on('INC-004', 'SEV-3')), 'tick');
     assert.equal(idOf('countedHint', on('INC-002', 'SEV-4')), 'hints-count');
     assert.equal(idOf('undoneNext', on('INC-002', 'SEV-4')), 'move-first');
+  });
+
+  it('waits with what it says of ticks for a statement to say it of', () => {
+    assert.equal(idOf('placed', on('INC-004', 'SEV-3', { told: null })), null);
   });
 
   it('has none for other incidents that open', () => {
@@ -72,5 +83,38 @@ describe('lineFor', () => {
   it('explains no maybe to a player who has made one', () => {
     const listener = on('INC-007', 'SEV-2', { hasMadeMaybe: true });
     assert.equal(idOf('opened', listener), null);
+  });
+});
+
+describe('the statement the ghost points at when it speaks of ticks', () => {
+  const [jo, bo] = ['jo', 'bo'] as CastId[] as [CastId, CastId];
+  const clues = [
+    { type: 'roomCount', subject: jo, room: 'K', count: 0, text: '' },
+    { type: 'alone', subject: jo, room: null, text: '' },
+    { type: 'byWindow', subject: jo, text: '' },
+    { type: 'besidePerson', subject: bo, other: jo, text: '' },
+  ] as unknown as Incident['clues'];
+  const ticked = (...clue: number[]) => ({
+    ...emptyBoard(),
+    ticked: new Set(clue),
+    selfTicked: new Set(clue),
+  });
+  const told = (after: ReturnType<typeof ticked>, ticksOff = true) =>
+    toldClue({ clues }, jo, ticked(), after, ticksOff);
+
+  it('is one that has just ticked itself, their own before another’s', () => {
+    assert.equal(told(ticked(2)), 2);
+    assert.equal(told(ticked(3)), 3);
+    assert.equal(told(ticked(2, 3)), 2);
+    assert.equal(toldClue({ clues }, jo, ticked(2), ticked(2, 3), true), 3);
+  });
+
+  it('is none where nothing has', () => {
+    assert.equal(told(ticked()), null);
+    assert.equal(toldClue({ clues }, jo, ticked(2), ticked(2), true), null);
+  });
+
+  it('is their own where the player ticks, but not “None of the cast was in …”, which does not name them', () => {
+    assert.equal(told(ticked(), false), 1);
   });
 });
