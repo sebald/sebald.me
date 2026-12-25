@@ -149,16 +149,20 @@ for (const [scale, layout, width] of [
     expect(await outline('Mira, chosen')).toBe(`${width}px solid`);
     expect(await outline('Mira, maybe')).toBe(`${width}px dashed`);
 
-    // From the frame's edge to outside the chosen line, with no gap to round
-    const pointed = await page
+    // It reaches under the frame, so no rounding leaves a gap between them
+    const under = await page
       .locator('[data-slot=face]', { has: face(page, 'Mira, both') })
-      .locator('[data-slot=face-pointed]')
       .evaluate(one => {
-        const { outlineOffset, outlineWidth } = getComputedStyle(one);
-        return [parseFloat(outlineOffset), parseFloat(outlineWidth)] as const;
+        const line = one.querySelector('[data-slot=face-pointed]')!;
+        const frame = one.querySelector('[data-slot=portrait]')!;
+        const outer = line.getBoundingClientRect().x;
+        return (
+          outer +
+          parseFloat(getComputedStyle(line).borderLeftWidth) -
+          frame.getBoundingClientRect().x
+        );
       });
-    expect(pointed[0]).toBe(0);
-    expect(pointed[1]).toBeGreaterThanOrEqual(Math.floor(width - scale + 1));
+    expect(under).toBeGreaterThan(0);
   });
 
 for (const id of ['overview', 'role-choice', 'team-row'])

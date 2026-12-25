@@ -15,7 +15,8 @@ export const faces = {
   }),
   face: cva({
     base: [
-      'group/face relative grid w-max grid-cols-[auto] justify-items-center text-(--bui-text)',
+      // From the top, or a face as tall as its row spreads its lines and no names line up
+      'group/face relative grid w-max grid-cols-[auto] content-start justify-items-center text-(--bui-text)',
       '*:data-[slot=portrait]:col-start-1 *:data-[slot=portrait]:row-start-1',
       '*:data-[slot=face-mark]:col-start-1 *:data-[slot=face-mark]:row-start-1',
     ],
@@ -33,23 +34,23 @@ export const faces = {
     ],
   }),
   /**
-   * Outside the frame, and outside a chosen one's where that grows. It starts
-   * at the frame's edge and lies under the chosen line: set beside it, the two
-   * round apart and the ground shows between them. Not for a dashed one, whose
-   * gaps would show it
+   * Outside the frame, and outside a chosen one's where that grows. It reaches
+   * a stage pixel under the frame: set beside it, the two round apart and the
+   * ground shows between them. Not for a dashed one, whose gaps would show it
    */
   pointed: cva({
     base: [
       GROW,
-      // Half a stage pixel, so it fits beside a chosen neighbour; a browser draws it in whole device pixels
+      // Half a stage pixel, so it fits beside a chosen neighbour; a browser draws a border in whole device pixels
       '[--line:max(1px,calc(var(--px)*0.5))]',
-      'pointer-events-none col-start-1 row-start-1 self-stretch justify-self-stretch outline-(--bui-text-selected) outline-solid',
+      'pointer-events-none col-start-1 row-start-1 self-stretch justify-self-stretch border-(--bui-text-selected)',
     ],
     variants: {
       chosen: {
-        true: 'outline-[length:calc(var(--portrait-grow)+var(--line))]',
-        maybe: 'outline-(length:--line) outline-offset-(--portrait-grow)',
-        false: 'outline-(length:--line)',
+        true: '-m-[calc(var(--portrait-grow)+var(--line))] border-[length:calc(var(--portrait-grow)+var(--line)+var(--px))]',
+        maybe:
+          '-m-[calc(var(--portrait-grow)+var(--line))] border-(length:--line)',
+        false: '-m-(--line) border-[length:calc(var(--line)+var(--px))]',
       },
     },
   }),
