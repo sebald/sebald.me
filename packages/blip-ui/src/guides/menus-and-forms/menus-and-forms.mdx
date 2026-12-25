@@ -67,16 +67,17 @@ under the game's name.
 
 ## Which control for which job
 
-| The player wants to                          | Use                                                                                        | Where                   |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------- |
-| Do something or go somewhere                 | `PickerItem`                                                                               | a menu                  |
-| Change a setting on the spot                 | `PickerSetting`                                                                            | a menu                  |
-| Choose one of several values, On and Off too | `Stepper` (`values={['Off', 'On']}`)                                                       | a form                  |
-| Type a name or a line                        | `TextField`                                                                                | a form                  |
-| Set a value with a control of your own       | `Field` around it, with a `FieldLabel`                                                     | a form                  |
-| Send or leave a form                         | `Button type="submit"`, a secondary `Button`                                               | a form's `Actions`      |
-| Read a number (gold, HP 42/50)               | `Readout`; rows of numbers a `Ledger`                                                      | anywhere, not a control |
-| Leave a screen                               | Back as above, and Esc; for touch also `Controls slot="leave"` (never an icon in a window) | every screen            |
+| The player wants to                          | Use                                                                                        | Where                     |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------- |
+| Do something or go somewhere                 | `PickerItem`                                                                               | a menu                    |
+| Change a setting on the spot                 | `PickerSetting`                                                                            | a menu                    |
+| Choose one of several values, On and Off too | `Stepper` (`values={['Off', 'On']}`)                                                       | a form                    |
+| Type a name or a line                        | `TextField`                                                                                | a form                    |
+| Set a value with a control of your own       | `Field` around it, with a `FieldLabel`                                                     | a form                    |
+| Send or leave a form                         | `Button type="submit"`, a secondary `Button`                                               | a form's `Actions`        |
+| Read a number (gold, HP 42/50)               | `Readout`; rows of numbers a `Ledger`                                                      | anywhere, not a control   |
+| Act while playing, by a key (Ring, Undo)     | `ActionBarButton` in an `ActionBar`                                                        | under or beside the scene |
+| Leave a screen                               | Back as above, and Esc; for touch also `Controls slot="leave"` (never an icon in a window) | every screen              |
 
 There is no switch: a setting that is on or off is a `Stepper` of
 `['Off', 'On']` in a form, a `PickerSetting` in a menu. The `Stepper` and

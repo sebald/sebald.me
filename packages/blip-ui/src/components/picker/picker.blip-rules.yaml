@@ -148,6 +148,15 @@ rules:
         Rope
         <PickerItemValue variant="short">45g</PickerItemValue>
       </PickerItem>
+  - id: C-PICKER-27
+    text: When a row can't be picked for two reasons, say the one no gold would change (another is hired already, sold out), not the price.
+    web: neutral
+    markers: [review]
+    fix: |
+      <PickerItem id="warhorse" disabled note="Give the Pony back first." onSelect={hire}>
+        Warhorse
+        <PickerItemValue variant="short">150g</PickerItemValue>
+      </PickerItem>
   - id: C-PICKER-19
     text: Give the price of an item that takes a `refusal` a PickerItemValue with variant="short".
     web: neutral

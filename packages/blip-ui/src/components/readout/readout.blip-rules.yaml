@@ -1,12 +1,12 @@
 page: readout
 rules:
   - id: C-READOUT-1
-    text: Show a single labelled number, gold or a count, with Readout, not a one-row Ledger, a Heading or a bare span.
+    text: Show a single labelled number, gold, a count or a total, with Readout, not a one-row Ledger, a Heading, a ScreenTitle's blurb or a bare span.
     web: neutral
     markers: [review]
     source: evals/blip/results/2026-11-20-day-zero/invented.md
   - id: C-READOUT-2
-    text: Give a number out of a maximum, HP 42/50, a max on its Readout, not a value and a max written into the label.
+    text: Give a number out of a maximum, HP 42/50, a max on its Readout, not a value and a max written into the label, a text or a LedgerRow.
     web: neutral
     markers: [review]
     source: evals/blip/results/2026-11-20-day-zero/invented.md
@@ -28,3 +28,5 @@ when-not:
     use: meter
   - text: Several labelled numbers in rows are a Ledger.
     use: ledger
+  - text: A number of one row of a menu (a hero's HP, a price) is a PickerItemValue in that row, `HP 42/50` too.
+    use: picker
