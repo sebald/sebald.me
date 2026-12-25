@@ -1,4 +1,21 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
+
+/**
+ * How far a framed bar's buttons reach past the inside of its frame. Not
+ * `scrollWidth`: the frame is drawn over the border, which counts as overflow
+ */
+const over = (bar: Locator) =>
+  bar.evaluate(one => {
+    const inside =
+      one.getBoundingClientRect().left + one.clientLeft + one.clientWidth;
+    return Math.floor(
+      Math.max(
+        ...[...one.querySelectorAll('button')].map(
+          tool => tool.getBoundingClientRect().right,
+        ),
+      ) - inside,
+    );
+  });
 
 /**
  * The action bar as a screen reader and a player get it, run against its
@@ -327,9 +344,7 @@ test.describe('a framed bar with its main step', () => {
       expect(await lefts(page)).toEqual(before);
       expect(await named.boundingBox()).toEqual(box);
       const bar = page.locator('[data-slot=action-bar]');
-      expect(
-        await bar.evaluate(one => one.scrollWidth - one.clientWidth),
-      ).toBeLessThanOrEqual(0);
+      expect(await over(bar)).toBeLessThanOrEqual(0);
       for (const one of await bar.getByRole('button').all()) {
         const box = (await one.boundingBox())!;
         expect(box.width).toBeGreaterThanOrEqual(43.9);
@@ -395,13 +410,13 @@ test.describe('where a framed bar puts its parts', () => {
   }) => {
     await page.goto(`${step}&globals=scale:3`);
     await button(page, 'Hint').waitFor();
-    const over = await page.locator('[data-slot=action-bar]').evaluate(bar => {
+    const bar = page.locator('[data-slot=action-bar]');
+    await bar.evaluate(bar => {
       const hint = bar.querySelectorAll('[data-slot=action-bar-group]')[1]!;
       for (let at = 0; at < 2; at++)
         hint.append(hint.lastElementChild!.cloneNode(true));
-      return bar.scrollWidth - bar.clientWidth;
     });
-    expect(over).toBeLessThanOrEqual(0);
+    expect(await over(bar)).toBeLessThanOrEqual(0);
   });
 });
 
@@ -426,14 +441,13 @@ test.describe('a framed bar with no main step', () => {
         'Escape',
       );
       const bar = page.locator('[data-slot=action-bar]');
-      const { tops, over } = await bar.evaluate(one => ({
-        tops: [...one.querySelectorAll('button')].map(tool =>
+      const tops = await bar.evaluate(one =>
+        [...one.querySelectorAll('button')].map(tool =>
           Math.round(tool.getBoundingClientRect().top),
         ),
-        over: one.scrollWidth - one.clientWidth,
-      }));
+      );
       expect(new Set(tops).size).toBe(1);
-      expect(over).toBeLessThanOrEqual(0);
+      expect(await over(bar)).toBeLessThanOrEqual(0);
     });
 
   test('keeps its tools on one line however narrow, the keys giving way', async ({
@@ -665,3 +679,93 @@ test.describe('the focus mark on what is disabled is as bright as on the rest', 
     await expect.poll(() => mark(page)).toEqual({ opacity: 1, grey: false });
   });
 });
+
+for (const [name, scale, viewport] of [
+  ['a wide stage', 3, { width: 1008, height: 700 }],
+  ['the smallest wide stage', 2.25, { width: 768, height: 520 }],
+] as const)
+  test(`the first tool's cursor is as far from the frame's line as from its icon, on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(
+      `/iframe.html?id=components-actionbar--main-step&viewMode=story&globals=scale:${scale}`,
+    );
+    await button(page, 'Undo').focus();
+    const { toLine, toIcon } = await button(page, 'Undo').evaluate(tool => {
+      const bar = tool.closest('[data-slot=action-bar]')!;
+      const cursor = tool
+        .querySelector('[data-slot=cursor]')!
+        .getBoundingClientRect();
+      // The line's inner edge is where the ring inside it starts
+      const inner = bar
+        .querySelectorAll('[data-slot=frame-ring]')[1]!
+        .getBoundingClientRect();
+      const icon = tool.querySelector('svg')!.getBoundingClientRect();
+      return {
+        toLine: cursor.left - inner.left,
+        toIcon: icon.left - cursor.right,
+      };
+    });
+    expect(toIcon).toBeGreaterThan(0);
+    expect(toLine).toBeGreaterThanOrEqual(toIcon - 0.5);
+  });
+
+test('held upright its frame adds one pixel to its tools, for a game that takes its padding away', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 423, height: 667 });
+  await page.goto(
+    `/iframe.html?id=components-actionbar--tools-alone&viewMode=story&globals=scale:${375 / 320};layout:tall`,
+  );
+  await button(page, 'More').waitFor();
+  const { added, pixel } = await page
+    .locator('[data-slot=action-bar]')
+    .evaluate(bar => {
+      (bar as HTMLElement).style.paddingBlock = '0';
+      const tool = bar.querySelector('button')!.getBoundingClientRect();
+      const line = bar.querySelector('[data-slot=frame-ring]')!;
+      return {
+        added: bar.getBoundingClientRect().height - tool.height,
+        pixel:
+          bar
+            .querySelectorAll('[data-slot=frame-ring]')[1]!
+            .getBoundingClientRect().top - line.getBoundingClientRect().top,
+      };
+    });
+  expect(pixel).toBeGreaterThan(0);
+  expect(Math.abs(added - pixel)).toBeLessThan(0.5);
+});
+
+for (const [name, globals, viewport] of [
+  ['a wide stage', 'scale:3', { width: 1008, height: 700 }],
+  ['a phone', `scale:${375 / 320};layout:tall`, { width: 423, height: 667 }],
+] as const)
+  test(`its fill lies over the frame's rings, and leaves them to be seen, on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(
+      `/iframe.html?id=components-actionbar--tools-alone&viewMode=story&globals=${globals}`,
+    );
+    await button(page, 'More').waitFor();
+    const layers = await page
+      .locator('[data-slot=action-bar]')
+      .evaluate(bar => {
+        const box = bar.getBoundingClientRect();
+        const rings = [...bar.querySelectorAll('[data-slot=frame-ring]')];
+        const pixel =
+          rings[1]!.getBoundingClientRect().top -
+          rings[0]!.getBoundingClientRect().top;
+        // Down from the top edge, half a pixel into each layer
+        return [0.5, 1.5, 2.5].map(at => {
+          const seen = document
+            .elementsFromPoint(box.left + box.width / 2, box.top + at * pixel)
+            .find(one => one.matches('[data-slot^=frame-]'))!;
+          return seen.matches('[data-slot=frame-ground]')
+            ? 'fill'
+            : rings.indexOf(seen);
+        });
+      });
+    expect(layers).toEqual([0, 1, 'fill']);
+  });

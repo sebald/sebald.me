@@ -155,6 +155,26 @@ export {
   type PortraitImageProps,
   type PortraitProps,
 } from './components/portrait/portrait';
+export {
+  Face,
+  FaceInfo,
+  type FaceInfoProps,
+  FaceMark,
+  type FaceMarkProps,
+  FaceName,
+  type FaceNameProps,
+  type FaceProps,
+  Faces,
+  type FacesProps,
+} from './components/faces/faces';
+export { FULL_WEEK } from './components/loading/full-week';
+export { Loading, type LoadingProps } from './components/loading/loading';
+export {
+  type LoadingPicture,
+  type PlacedShape,
+  type Shape,
+  boxPath,
+} from './components/loading/picture';
 export { Button, type ButtonProps } from './components/button/button';
 export {
   Ledger,
@@ -176,6 +196,10 @@ export {
 export { Readout, type ReadoutProps } from './components/readout/readout';
 export { Timer, TIMER_SIZE, type TimerProps } from './components/timer/timer';
 export { Controls, type ControlsProps } from './components/controls/controls';
+export {
+  ControlsButton,
+  type ControlsButtonProps,
+} from './components/controls/controls-button';
 export {
   IconButton,
   type IconButtonProps,
@@ -247,6 +271,7 @@ export {
   type TabsProps,
 } from './components/tabs/tabs';
 export { Tag, type TagProps } from './components/tag/tag';
+export { KeyCap, type KeyCapProps } from './components/key-cap/key-cap';
 export {
   Grid,
   GridCell,
@@ -276,7 +301,12 @@ export {
   MenuSwitch,
   type MenuSwitchProps,
 } from './components/menu/menu';
-export { Form, type FormProps } from './components/form/form';
+export {
+  Form,
+  FormError,
+  type FormErrorProps,
+  type FormProps,
+} from './components/form/form';
 export {
   FormPage,
   FormPages,

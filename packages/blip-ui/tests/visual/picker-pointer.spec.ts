@@ -131,3 +131,53 @@ test.describe('a list that scrolls under a resting mouse', () => {
     expect(under).toBe('true');
   });
 });
+
+test.describe('a locked row', () => {
+  const rows = (page: Page) => ({
+    locked: page.getByRole('button', { name: 'Founder' }),
+    other: page.getByRole('button', { name: 'Designer' }),
+  });
+  const colour = (row: Locator) =>
+    row.evaluate(element => getComputedStyle(element).color);
+  const overLocked = async (page: Page) => {
+    await go(page, 'compositions-together--menu');
+    const at = await middle(rows(page).locked);
+    await page.mouse.move(at.x, at.y);
+    return rows(page);
+  };
+
+  test('stays quiet under a mouse at rest as the list opens', async ({
+    page,
+  }) => {
+    await go(page, 'compositions-together--menu');
+    const { locked, other } = rows(page);
+    const at = await middle(locked);
+    // The list gone, the mouse put where the row will be, the list back
+    const show = (display: string) =>
+      page
+        .locator('[data-slot=picker]')
+        .evaluate((list, to) => (list.style.display = to), display);
+    await show('none');
+    await page.mouse.move(at.x, at.y);
+    await show('');
+    // Chrome sends a move to the same place when the layout changes under a
+    // mouse at rest; headless it doesn't, so the row would have no hover
+    await page.mouse.move(at.x, at.y);
+    await settle(page);
+    await expect(locked).not.toHaveAttribute('aria-current');
+    expect(await locked.evaluate(row => row.matches(':hover'))).toBe(true);
+    expect(await colour(locked)).toBe(await colour(other));
+  });
+
+  test('stays quiet with the cursor on it, which marks it alone', async ({
+    page,
+  }) => {
+    const { locked, other } = await overLocked(page);
+    await expect(locked).toHaveAttribute('aria-current', 'true');
+    await expect(locked.locator('[data-slot=cursor]')).toHaveCSS(
+      'opacity',
+      '1',
+    );
+    expect(await colour(locked)).toBe(await colour(other));
+  });
+});

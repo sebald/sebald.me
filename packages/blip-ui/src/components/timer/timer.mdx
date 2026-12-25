@@ -51,6 +51,11 @@ one of `Controls`' (they hold the top corners of the wide stage), or beside
 a window; `TIMER_SIZE` is its box in stage pixels. A timer that keeps blinking and ticking through
 a pause tells the player time is still running.
 
+It is for time running out: it is red, blinks and ticks as the end comes. A
+wait for something good, a healer who can be asked again in 12 seconds, is a
+`Readout` with the seconds left (`Ready in 12`), `silent` as it changes every
+second. Say it with `useAnnounce` when the wait is over.
+
 <Rules for="timer" />
 
 <Canvas of={TimerStories.Running} />

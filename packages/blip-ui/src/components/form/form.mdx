@@ -31,7 +31,7 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
       <Actions>
         <Button type="submit">Save</Button>
         <Button variant="secondary" onClick={back}>
-          Back
+          Cancel
         </Button>
       </Actions>
     </Form>
@@ -61,6 +61,8 @@ row.
 2. **The form** lays them out as the window's `Content` does, 4 stage
    pixels apart, the labels in the window's label column (above their fields on a tall stage), so it goes
    inside the `Content` and looks as its rows
+3. **`FormError`**, above the `Actions`: why the form can't be sent when no
+   single field is wrong, a sentence in red with a bar at its side
 
 <Canvas of={FormStories.Overview} />
 
@@ -99,15 +101,35 @@ row.
   a window of its own. A `Picker`
   inside a `Form` is refused while building, with a message in the console
 - **Give the primary button `type="submit"`**, so Enter in a field and the
-  button do the same thing, and read the values from `onSubmit`'s
-  `FormData` by the fields' `name`s
-- **Back is a button**, as the rows are controls, not a list a cursor
-  walks (`Button`, Back, shows it beside a menu's, and its one exception)
+  button do the same thing, and send from the form's `onSubmit`. Its
+  `FormData` has the values by the fields' `name`s. A screen that shows
+  something of them before they are sent (what an order costs, that an
+  amount is too much) keeps them in state and sends those
+- **The way back is a button**, as the rows are controls, not a list a cursor
+  walks (`Button`, The way back, shows it beside a menu's, and its one exception)
 - **Say the keys in the window's legend**, `↑↓ row` and what Enter does;
   a form doesn't write it for you, as a window's other keys are the
   screen's
 
 <Canvas of={FormStories.NamingAHero} />
+
+## An error of the whole form
+
+What is wrong with one field is its `FieldError`. What no single field can
+put right, an order that costs more gold than the player has, is a
+`FormError`, written right above the `Actions`: the player has just pressed
+the button there, and on a phone it is by the thumb.
+
+- **Leave the button pressable.** A press that can't go through shows the
+  error, as a menu row out of reach says its `refusal`. A disabled button
+  can't be asked why
+- **It stays until it is put right.** Render it while it is true, so it goes
+  as the values change. A `Notification` is gone with the next key, before the
+  player has reached the field to change
+- **One at a time**, the one to put right first, and short: it wraps in the
+  width the rows make, so the window doesn't jump wider
+
+<Canvas of={FormStories.OrderingAFeast} />
 
 <Rules for="form" />
 
@@ -117,6 +139,9 @@ row.
   submit button and Enter send it as on any page
 - The arrows are an addition: every control stays a Tab stop in reading
   order and nothing traps the focus (WCAG 2.1.1, 2.1.2, 2.4.3)
+- A `FormError` is said through the stage's live region (`useAnnounce`) as it
+  appears, as its words change and each time the form is sent with it there,
+  so a second press is not met with silence. The focus stays on the button
 - A field keeps Left and Right for its caret and its typing; only the
   arrows a single line of text has no use for, Up and Down, move between
   rows

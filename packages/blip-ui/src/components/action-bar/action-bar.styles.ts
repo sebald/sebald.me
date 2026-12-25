@@ -35,7 +35,7 @@ export const actionBar = {
       variant: {
         plain: '',
         framed:
-          '@container w-full border-(length:--bui-px) border-(--bui-surface-light) bg-(--bui-surface)',
+          '@container relative isolate w-full border-[length:calc(var(--bui-px)*2)] border-transparent',
       } satisfies Record<NonNullable<ActionBarProps['variant']>, ClassValue>,
     },
     compoundVariants: [
@@ -48,18 +48,20 @@ export const actionBar = {
       {
         layout: 'bar',
         variant: 'framed',
-        className: 'flex-wrap gap-y-related border-x-0 border-b-0 py-related',
+        className:
+          'flex-wrap gap-y-related border-x-0 border-t-(length:--bui-px) border-b-0 py-related',
       },
-      // The first cursor is as far from the frame as from its icon
+      // The first cursor is as far from the frame's line as from its icon. The
+      // pixel inside the line is the room above, below and right of the tools
       {
         layout: 'row',
         variant: 'framed',
         className: [
           // More than fits goes onto a second line, not past the edge
-          'flex-wrap items-center gap-y-related py-joined pr-joined pl-[calc(--theme(--spacing-cursor)*3)]',
+          'flex-wrap items-center gap-y-related pl-cursor-column',
           // With no main step the last group takes the row's end, so the
           // panel is filled from both sides
-          'not-has-[>[data-slot=action-bar-primary]]:*:last:ml-auto not-has-[>[data-slot=action-bar-primary]]:*:last:before:hidden not-has-[>[data-slot=action-bar-primary]]:pr-window',
+          'not-has-[>[data-slot=action-bar-primary]]:*:last:ml-auto not-has-[>[data-slot=action-bar-primary]]:*:last:before:hidden not-has-[>[data-slot=action-bar-primary]]:pr-[calc(--theme(--spacing-window)-var(--bui-px))]',
         ],
       },
     ],

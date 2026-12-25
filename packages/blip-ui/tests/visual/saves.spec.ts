@@ -120,7 +120,7 @@ test.describe('the saves pattern', () => {
     await page.goto(story());
     await page.locator('[data-slot=picker]').waitFor();
     await page.keyboard.press('ArrowUp');
-    expect(await current(page)).toBe('Back');
+    expect(await current(page)).toBe('Back to camp');
     await page.keyboard.press('Enter');
     expect(await left(page)).toBe(1);
     await page.keyboard.press('Escape');

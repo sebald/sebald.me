@@ -6,6 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
   type RefObject,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,25 +16,68 @@ import { KeyLayerContext, useKeyLayer } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels, useStage } from '../../providers/pixels';
 import { useSwallowedPress } from '../dialog/use-swallowed-press';
+import { QuietFrame } from '../window/rings';
 import { menu } from './menu.styles';
 
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 
+/** Whether the last input was a key, also one the game itself opens a menu on */
+const useLastWasKey = () => {
+  const [key, setKey] = useState(false);
+  useEffect(() => {
+    const onKey = () => setKey(true);
+    const onPointer = () => setKey(false);
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onPointer, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onPointer, true);
+    };
+  }, []);
+  return key;
+};
+
+/** In milliseconds: how long Windows waits for a double click by default */
+const DOUBLE_TAP = 500;
+
 /**
- * A key of the game's opens the menu with the focus nowhere. Its button takes
- * it then, before the menu does: a dialog a row opens gives the focus back to
- * what had it before the menu, as the row is gone by then. A sibling before
- * the menu, as effects run in that order.
+ * Where the focus was before the menu took it, and where it goes back to. A
+ * key of the game's opens the menu with the focus nowhere: its button takes
+ * it then, before the menu does. Closing, it goes back at once: Base UI waits
+ * for the panel to have gone, and until then it would be nowhere. A sibling
+ * before the menu, as effects run in that order, and not a cleanup, after
+ * which React puts the focus back on the row.
  */
 const FocusFrom = ({
+  open,
   button,
+  byKey,
 }: {
+  open: boolean;
   button: RefObject<HTMLButtonElement | null>;
+  /** Whether a key closed it: the focus is shown then, as Base UI does */
+  byKey: RefObject<boolean>;
 }) => {
+  const from = useRef<Element | null>(null);
   useLayoutEffect(() => {
-    if (document.activeElement === document.body)
-      button.current?.focus({ preventScroll: true });
-  }, [button]);
+    if (open) {
+      if (document.activeElement === document.body)
+        button.current?.focus({ preventScroll: true });
+      from.current = document.activeElement;
+      return;
+    }
+    const before = from.current;
+    from.current = null;
+    const now = document.activeElement;
+    if (!before || (now !== document.body && !now?.closest('[data-slot=menu]')))
+      return;
+    const back = before.isConnected ? before : button.current;
+    if (back instanceof HTMLElement)
+      back.focus({
+        preventScroll: true,
+        ...(byKey.current && { focusVisible: true }),
+      });
+  }, [open, button, byKey]);
   return null;
 };
 
@@ -62,10 +106,34 @@ export const Menu = ({
   const play = useFeedback();
   const [inner, setInner] = useState(false);
   const shown = open ?? inner;
+  const lastWasKey = useLastWasKey();
+  // Kept from when it opened: a key pressed on its way doesn't cut it short
+  const [opened, setOpened] = useState({ shown: false, atOnce: false });
+  if (opened.shown !== shown)
+    setOpened({ shown, atOnce: shown ? lastWasKey : opened.atOnce });
+  const { atOnce } = opened;
   const layer = useKeyLayer(shown);
   const stage = useStage();
   const { tall } = usePixels();
   const button: RefObject<HTMLButtonElement | null> = useRef(null);
+  const byKey = useRef(false);
+  // When a press on the button opened it, and not a key
+  const pressedAt = useRef<number | null>(null);
+  // Held upright the sheet lies over its button, Leave where More was: the
+  // second tap of a double tap would choose it
+  const isSecondTap = ({ detail, timeStamp, clientX, clientY }: MouseEvent) => {
+    const box = button.current?.getBoundingClientRect();
+    return (
+      detail > 0 &&
+      pressedAt.current !== null &&
+      timeStamp - pressedAt.current < DOUBLE_TAP &&
+      box !== undefined &&
+      clientX >= box.left &&
+      clientX <= box.right &&
+      clientY >= box.top &&
+      clientY <= box.bottom
+    );
+  };
   // Not Base UI's own `modal`: its backdrop is fixed, and a stage that is
   // moved by a `translate` would hold it, leaving the page round it open
   useSwallowedPress(shown);
@@ -79,11 +147,10 @@ export const Menu = ({
     const from = button.current;
     const bar = from?.closest(clearOf);
     if (!from || !bar) return 0;
-    const px = parseFloat(getComputedStyle(bar).borderTopWidth) || 0;
+    // As far from a framed bar as its frame is wide
+    const frame = parseFloat(getComputedStyle(bar).borderTopWidth) || 0;
     return (
-      from.getBoundingClientRect().top -
-      bar.getBoundingClientRect().top +
-      px * 2
+      from.getBoundingClientRect().top - bar.getBoundingClientRect().top + frame
     );
   };
   return (
@@ -102,15 +169,22 @@ export const Menu = ({
         }
         if (!next && (reason === 'escape-key' || reason === 'outside-press'))
           play('back');
+        const { event } = details;
+        byKey.current =
+          event instanceof KeyboardEvent ||
+          (event instanceof MouseEvent &&
+            event.type === 'click' &&
+            event.detail === 0);
+        pressedAt.current = next && !byKey.current ? event.timeStamp : null;
         setInner(next);
         onOpenChange?.(next);
       }}
     >
       <BaseMenu.Trigger ref={button} render={trigger} />
-      {shown && <FocusFrom button={button} />}
+      <FocusFrom open={shown} button={button} byKey={byKey} />
       {stage !== null && (
         <BaseMenu.Portal container={stage}>
-          <BaseMenu.Backdrop className={menu.scrim()} />
+          <BaseMenu.Backdrop className={menu.scrim({ atOnce })} />
           <BaseMenu.Positioner
             side="top"
             align="start"
@@ -129,16 +203,22 @@ export const Menu = ({
           >
             <BaseMenu.Popup
               data-slot="menu"
-              className={menu.root({ sheet: tall })}
+              className={menu.root({ sheet: tall, atOnce })}
               style={{
                 ['--stage-height' as string]:
                   stage?.clientHeight ?? window.innerHeight,
+              }}
+              onClickCapture={event => {
+                if (isSecondTap(event.nativeEvent)) event.stopPropagation();
               }}
               onKeyDown={event => {
                 if (ARROWS.has(event.key)) play('move');
               }}
             >
-              <KeyLayerContext value={layer}>{children}</KeyLayerContext>
+              <QuietFrame edge={tall ? 'top' : 'all'} />
+              <div className={menu.rows()}>
+                <KeyLayerContext value={layer}>{children}</KeyLayerContext>
+              </div>
             </BaseMenu.Popup>
           </BaseMenu.Positioner>
         </BaseMenu.Portal>

@@ -15,6 +15,7 @@ import { ControlsLayout } from '../controls/controls';
 import { Menu } from '../menu/menu';
 import { type IconName } from '../pixel-icon/icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
+import { QuietFrame } from '../window/rings';
 import { actionBar } from './action-bar.styles';
 
 type Layout = 'bar' | 'row';
@@ -73,6 +74,7 @@ export const ActionBar = ({
           aria-label={label}
           className={actionBar.root({ layout, variant, className })}
         >
+          {framed && <QuietFrame edge={tall ? 'top' : 'all'} />}
           {children}
         </div>
       </ControlsLayout>

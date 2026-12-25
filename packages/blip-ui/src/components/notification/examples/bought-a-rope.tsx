@@ -1,6 +1,8 @@
 import { useKeys } from '../../../hooks/use-keys';
+import { usePixels } from '../../../providers/pixels';
 import { Controls } from '../../controls/controls';
-import { IconButton } from '../../icon-button/icon-button';
+import { ControlsButton } from '../../controls/controls-button';
+import { IconToggle } from '../../icon-button/icon-button';
 import { Actions, Title } from '../../parts/parts';
 import { Picker, PickerGroup, PickerItem } from '../../picker/picker';
 import { Screen } from '../../screen/screen';
@@ -17,6 +19,7 @@ const WARES = [
 
 function Wares() {
   const notify = useNotify();
+  const { tall } = usePixels();
   useKeys({ Escape: noop });
   return (
     <>
@@ -35,11 +38,13 @@ function Wares() {
                   {name}
                 </PickerItem>
               ))}
-              <PickerGroup>
-                <PickerItem id="back" variant="back" onSelect={noop}>
-                  Back
-                </PickerItem>
-              </PickerGroup>
+              {!tall && (
+                <PickerGroup>
+                  <PickerItem id="back" variant="back" onSelect={noop}>
+                    Back to village
+                  </PickerItem>
+                </PickerGroup>
+              )}
             </Picker>
           </Actions>
           <Legend
@@ -54,11 +59,14 @@ function Wares() {
       </Screen>
       <Notification />
       <Controls show="always">
-        <IconButton
-          slot="leave"
-          icon="back"
-          label="Back"
-          aria-label="Back (Esc)"
+        <ControlsButton onClick={noop}>Back to village</ControlsButton>
+        <IconToggle
+          pressed
+          icon="soundOff"
+          pressedIcon="soundOn"
+          label="Sound"
+          aria-label="Sound (M)"
+          onPressedChange={noop}
         />
       </Controls>
     </>

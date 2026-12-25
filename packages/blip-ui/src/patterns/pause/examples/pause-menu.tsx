@@ -163,11 +163,11 @@ export function PauseMenu({
                   variant="back"
                   onSelect={() => setKeys(false)}
                 >
-                  Back
+                  Close
                 </PickerItem>
               </Picker>
             </Actions>
-            <Legend keys={[['Esc', 'back']]} touch="Tap Back" />
+            <Legend keys={[['Esc', 'back']]} touch="Tap Close" />
           </Dialog>
         )}
         {asking && (

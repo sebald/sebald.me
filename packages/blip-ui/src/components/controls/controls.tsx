@@ -12,8 +12,8 @@ export const ControlsLayout = createContext<Layout>('corner');
 
 export interface ControlsProps {
   /**
-   * Its buttons (`IconButton`, `IconToggle`), each with the `slot` it
-   * fills: `leave` (Back, Pause) or `system` (the sound, fullscreen)
+   * Its buttons (`IconButton`, `IconToggle`, a way back as a `ControlsButton`), each with the `slot` it
+   * fills: `leave` (the way back, Pause) or `system` (the sound, fullscreen)
    */
   children: ReactNode;
   /**
@@ -29,7 +29,7 @@ export interface ControlsProps {
 
 /**
  * The touch versions of a game's keys. Each button says what it is by
- * its `slot`, and Controls places it: what leaves (`leave`: Back, Pause)
+ * its `slot`, and Controls places it: what leaves (`leave`: the way back, Pause)
  * at the start, the game's switches (`system`: the sound, fullscreen) at
  * the end. On the tall stage a bar along the bottom, `--bui-bar` tall and
  * sized for a thumb; on a wide stage, for touch, small pixel buttons in

@@ -6,7 +6,7 @@ rules:
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: C-FORM-2
-    text: Give the form's main button type="submit" and read the values from onSubmit's FormData by each field's name.
+    text: Give the form's main button type="submit" and send from the Form's onSubmit, never from the button's onClick. Read the values from its FormData by each field's name, or from state when the screen needs them before they are sent (a price, an error).
     web: aligns
     markers: [review]
   - id: C-FORM-3
@@ -19,6 +19,22 @@ rules:
     web: neutral
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/107
+  - id: C-FORM-5
+    text: Say why the form can't be sent in a FormError right above its Actions when no single field is wrong (not enough gold for the whole order), rendered only while it is true; not in a Text, a Notification or a field that isn't wrong. Add no useAnnounce, it is said already.
+    web: aligns
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html
+    fix: |
+      {refused && cost > gold && (
+        <FormError>Not enough gold. Invite fewer guests.</FormError>
+      )}
+      <Actions>
+        <Button type="submit">Order</Button>
+      </Actions>
+  - id: C-FORM-6
+    text: Leave the form's main button pressable when the values can't be sent, and say why on the press, in a FieldError or a FormError.
+    web: neutral
+    markers: [review]
 when-not:
   - text: A list of actions or places to go is a Picker in a menu window, not a Form.
     use: picker
