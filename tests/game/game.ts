@@ -199,8 +199,17 @@ export const screen = (page: Page): Locator =>
 /** Open the game and wait for its title */
 export const open = async (page: Page) => {
   await page.goto('/lab/pushback');
+  // With the clock held (`holdClock`) the game loads only while time runs,
+  // and on a busy machine late
+  await expect(async () => {
+    await settle(page, 100);
+    await expect(screen(page)).toHaveAccessibleName('Pushback, title', {
+      timeout: 100,
+    });
+  }).toPass({ timeout: 10_000 });
+  // Its time from then on: a title that came in the very moment of the first
+  // press leaves it alone, as one that began before it listened
   await settle(page, 500);
-  await expect(screen(page)).toHaveAccessibleName('Pushback, title');
 };
 
 /**
