@@ -471,6 +471,7 @@ export const DuelScreen = ({
         step.by === 'player' ? 0 : 1,
         step.epic ? 'epic' : 'attack',
         step.short,
+        state.winner !== null,
       );
     } else if (state.phase === 'end') {
       if (cursor.index > 0) return;

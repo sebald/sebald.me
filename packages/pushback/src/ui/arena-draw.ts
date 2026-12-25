@@ -225,7 +225,10 @@ export const createArenaPainter = ({
       ctx.fillRect(Math.round(x - w * q), FLOOR - y, Math.round(w * q * 2), 1);
   };
 
-  const chairAt = (f: Fighter) => f.base + f.dir * ((f.chair?.x ?? 0) + 4);
+  // Its post is not in the middle of its picture: turned round it stands
+  // elsewhere, and has to be where the one they sit in is
+  const chairAt = ({ base, dir, chair }: Fighter) =>
+    base + dir * ((chair?.x ?? 0) + (chair?.turned ? -2 : 4));
 
   const shadow = (f: Fighter) => {
     if (f.hidden || f.below || f.y > 110 || f.x < -200) return;

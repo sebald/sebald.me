@@ -16,6 +16,7 @@ import {
   light,
   pointOf,
   reel,
+  rise,
   scare,
   show,
   showHere,
@@ -105,6 +106,11 @@ const rebranded = (over: { yet: boolean }) =>
     land(arena, f);
     yield* squash(f, 3, 1);
     yield* hold(34);
+    // Beaten, they keep the colours
+    if (arena.deciding) {
+      yield* rise(arena, f, 16);
+      return;
+    }
     show(f, 'h6');
     yield* hold(16);
     // Looks down at the new clothes, from both sides
@@ -258,6 +264,7 @@ export const actor: Actor = {
   face: [36, 10],
   nape: [20, 23],
   bust: [32, 11, 13, 12],
+  back: 6,
   heavy: false,
   attack: fan,
   epic: rebrand,

@@ -1,7 +1,7 @@
 import type { Actor, DrawingId } from './cast';
 import { rollChair } from './chair';
 import type { Effect, EffectInit } from './effects';
-import { type GestureId, GESTURES, idle } from './gestures';
+import { type GestureId, GESTURES, beaten, idle } from './gestures';
 import type { Mouth } from './mouths';
 import { reel } from './steps';
 
@@ -30,7 +30,7 @@ export interface Fighter {
   /** Bo's cannonball, in quarter turns */
   turns: number;
   /** The chair of whoever sat in it a moment ago, rolling on its own */
-  chair: { x: number; ticks: number } | null;
+  chair: { x: number; ticks: number; turned: boolean } | null;
   /** In completely wrong colours */
   dyed: boolean;
   /** Inside something: not drawn, casts no shadow */
@@ -39,6 +39,8 @@ export interface Fighter {
   below: boolean;
   /** A note sticks to the face */
   stuck: boolean;
+  /** Knocked down by the blow that ended the duel, and not getting up */
+  beaten: boolean;
   act: Act | null;
   busy: boolean;
   doing: string;
@@ -65,6 +67,7 @@ const fighter = (actor: Actor, side: 0 | 1): Fighter => ({
   hidden: false,
   below: false,
   stuck: false,
+  beaten: false,
   act: null,
   busy: false,
   doing: 'idle',
@@ -124,6 +127,10 @@ export class Arena {
   /** The room's light: 0 as it is, 3 the darkest */
   dark = 0;
   spot: Fighter | null = null;
+  /** The strike now is the duel's last */
+  deciding = false;
+  /** Nothing hurries it, for a moment */
+  steady = false;
   private title: { text: string; ticks: number } | null = null;
   private strikeNow: Strike | null = null;
   private rushed = false;
@@ -182,7 +189,7 @@ export class Arena {
     f.y = 0;
     this.run(f, reaction(this, f), 'hit');
     f.act?.next();
-    rollChair(f);
+    rollChair(f, this.deciding);
     if (ticks) this.freeze(ticks, f);
     if (this.strikeNow && this.strikeNow.hitAt === null)
       this.strikeNow.hitAt = this.strikeNow.ticks;
@@ -192,6 +199,8 @@ export class Arena {
   /** `line` is what is said, for the gestures that talk */
   gesture(side: 0 | 1, id: GestureId, line = '') {
     const f = this.fighters[side];
+    // Down already, by the blow itself
+    if (f.beaten && id === 'lose') return;
     f.talking = id === 'talk' || id === 'boast';
     f.mouth = null;
     this.run(f, GESTURES[id](this, f, line), id);
@@ -205,9 +214,11 @@ export class Arena {
   /**
    * One side attacks. A short one hurries to the hit and home; the full
    * one takes its time (a finishing move, or the blow that ends a duel).
+   * After the `deciding` one whoever fell stays down.
    */
-  strike(side: 0 | 1, kind: StrikeKind, short: boolean) {
+  strike(side: 0 | 1, kind: StrikeKind, short: boolean, deciding = false) {
     this.reset();
+    this.deciding = deciding;
     const { toHit, length } = lengthOf(this.actors, side, kind);
     this.strikeNow = { short, toHit, length, hitAt: null, ticks: 0 };
     this.start(side, kind);
@@ -224,6 +235,10 @@ export class Arena {
     this.rushed = true;
   }
 
+  unrush() {
+    this.rushed = false;
+  }
+
   /** Everybody at their place, nothing in the air */
   reset() {
     for (const f of this.fighters) Object.assign(f, fighter(f.actor, f.side));
@@ -233,6 +248,8 @@ export class Arena {
     this.front = null;
     this.dark = 0;
     this.spot = null;
+    this.deciding = false;
+    this.steady = false;
     this.strikeNow = null;
     this.rushed = false;
     this.rate = 0;
@@ -251,7 +268,7 @@ export class Arena {
 
   private pace(): number {
     const s = this.strikeNow;
-    if (!s || !this.busy) return 1;
+    if (!s || !this.busy || this.steady) return 1;
     if (this.rushed) return RUSH;
     if (!s.short) return 1;
     const by = (ticks: number, target: number) =>
@@ -296,10 +313,10 @@ export class Arena {
 
   private advance(f: Fighter) {
     if (!f.act || f.act.next().done) {
-      f.act = idle(this, f);
+      f.act = f.beaten ? beaten(f) : idle(this, f);
       f.act.next();
     }
-    rollChair(f);
+    rollChair(f, this.deciding);
   }
 }
 

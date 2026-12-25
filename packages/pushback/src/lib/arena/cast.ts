@@ -50,7 +50,9 @@ export interface Drawing {
 type SharedId = `${'k' | 'a' | 'h' | 'e'}${1 | 2 | 3 | 4 | 5 | 6}` | 'blink';
 /** The Stakeholder's drive: his `a` is an older attack, `a6` still his smugness */
 type DriveId = `d${1 | 2 | 3 | 4 | 5 | 6}`;
-export type DrawingId = SharedId | DriveId;
+/** Piet on the way into his own paper: to the waist, to the neck */
+type WrapId = `w${1 | 2}`;
+export type DrawingId = SharedId | DriveId | WrapId;
 
 export type ArenaId = SheetId;
 
@@ -59,7 +61,8 @@ export type Move = (arena: Arena, f: Fighter) => Act;
 /** Everything about one person in the arena: a file each in `people/` */
 export interface Actor {
   id: ArenaId;
-  drawings: Record<SharedId, Drawing> & Partial<Record<DriveId, Drawing>>;
+  drawings: Record<SharedId, Drawing> &
+    Partial<Record<DriveId | WrapId, Drawing>>;
   /** The face in `h1`, where a thrown note lands and sticks */
   face: readonly [number, number];
   /** The back of the head in `k1`, for what comes from above or behind */
@@ -70,6 +73,13 @@ export interface Actor {
   seated?: boolean;
   /** The drawing for being pleased with themselves, when it is not `k3` */
   smug?: DrawingId;
+  /**
+   * Beaten (`k6`) the body sits further forward than on the floor (`h5`):
+   * how far back it is put on the change, so the head stays where it was
+   */
+  back?: number;
+  /** What is seen between the two, a moment each */
+  between?: readonly DrawingId[];
   /** Hops low and lands hard */
   heavy: boolean;
   /** The everyday attack */

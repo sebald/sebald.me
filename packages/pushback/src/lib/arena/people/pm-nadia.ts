@@ -297,6 +297,7 @@ export const actor: Actor = {
   face: [35, 17],
   nape: [11, 16],
   bust: [25, 18, 23, 17],
+  back: 8,
   heavy: false,
   attack: invite,
   epic: allHands,

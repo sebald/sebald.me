@@ -21,6 +21,7 @@ import {
   pointOf,
   quake,
   scare,
+  rise,
   show,
   showHere,
   squash,
@@ -42,9 +43,7 @@ function* swept(arena: Arena, f: Fighter): Act {
   yield* jump(f, 23, 3, 7);
   yield* squash(f, 3, 1);
   yield* hold(24);
-  show(f, 'h6');
-  yield* hold(10);
-  yield* home(arena, f);
+  yield* rise(arena, f, 10);
 }
 
 /** Piet bowls out his plan and pulls it away */
@@ -267,6 +266,7 @@ export const actor: Actor = {
   face: [33, 14],
   nape: [43, 16],
   bust: [22, 17, 22, 18],
+  between: ['w1', 'w2'],
   heavy: true,
   attack: rug,
   epic: milestone,

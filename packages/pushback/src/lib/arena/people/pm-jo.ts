@@ -20,6 +20,7 @@ import {
   pointOf,
   scare,
   reel,
+  rise,
   show,
   showHere,
 } from '../steps';
@@ -135,9 +136,7 @@ const swamped = (surge: Surge) =>
     }
     small.life = 0;
     yield* hold(48);
-    show(f, 'h6');
-    yield* hold(18);
-    yield* home(arena, f);
+    yield* rise(arena, f, 18);
   };
 
 /** Where Jo stands on the wave: this far behind its front, this high */
@@ -303,6 +302,7 @@ export const actor: Actor = {
   face: [44, 18],
   nape: [36, 14],
   bust: [37, 16, 18, 18],
+  back: 16,
   heavy: false,
   attack: pitch,
   epic: backlog,

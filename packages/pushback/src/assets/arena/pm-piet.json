@@ -403,5 +403,35 @@
     "down": 0,
     "centre": 0,
     "drop": 0
+  },
+  "w1": {
+    "x": 0,
+    "y": 793,
+    "width": 104,
+    "height": 95,
+    "anchor": 9,
+    "hip": 58,
+    "chest": 38,
+    "turn": 48,
+    "front": 60,
+    "foot": [96, 10],
+    "down": 2,
+    "centre": 40,
+    "drop": 0
+  },
+  "w2": {
+    "x": 105,
+    "y": 793,
+    "width": 104,
+    "height": 95,
+    "anchor": 9,
+    "hip": 58,
+    "chest": 38,
+    "turn": 48,
+    "front": 60,
+    "foot": [96, 10],
+    "down": 2,
+    "centre": 40,
+    "drop": 0
   }
 }
