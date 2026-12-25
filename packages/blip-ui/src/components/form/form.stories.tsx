@@ -7,7 +7,8 @@ import { Actions, Content } from '../parts/parts';
 import { TextField } from '../text-field/text-field';
 import { Legend, Window } from '../window/window';
 import { HeroSheet } from './examples/hero-sheet';
-import { Form } from './form';
+import { OrderingAFeast as OrderingAFeastExample } from './examples/ordering-a-feast';
+import { Form, FormError } from './form';
 
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
@@ -98,6 +99,9 @@ export const Overview: Story = {
           <TextField name="seed" defaultValue="1987" disabled>
             Seed
           </TextField>
+          <FormError>
+            Not enough gold to found a team. Sell something first.
+          </FormError>
           <Actions>
             <Button type="submit">Save</Button>
             <Button variant="secondary">Back</Button>
@@ -113,4 +117,9 @@ export const Overview: Story = {
 export const NamingAHero: Story = {
   parameters: { controls: { disable: true } },
   render: () => <HeroSheet />,
+};
+
+export const OrderingAFeast: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => <OrderingAFeastExample />,
 };
