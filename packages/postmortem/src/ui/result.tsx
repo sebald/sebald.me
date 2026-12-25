@@ -34,11 +34,10 @@ import { DAY_ONE, hintsCount, missesCount } from '../lib/progress';
 import type { Run } from '../lib/save';
 import { shareText } from '../lib/share';
 import { formatTime } from '../lib/verdict';
-import { GhostFace } from './cast';
 import { Controls } from './controls';
 import { CulpritPhoto, type PhotoSize } from './culprit-photo';
 import { SKIP_AFTER_MS } from './ending';
-import { Tailless } from './ghost';
+import { Goodbye } from './goodbye';
 import { SEVERITY_LABELS } from './incidents';
 import { PHOTO } from './photo';
 import type { RevealPace } from './reveal-parts';
@@ -239,12 +238,6 @@ const Card = ({
                   </LedgerRow>
                 )}
               </Ledger>
-              {incident.id === DAY_ONE && (
-                <Tailless>
-                  <GhostFace size="small" />
-                  {DAY_ONE_GOODBYE}
-                </Tailless>
-              )}
             </div>
           </Content>
           <Actions>
@@ -288,6 +281,9 @@ const Card = ({
               ]}
               touch="Tap a line"
             />
+          )}
+          {incident.id === DAY_ONE && (
+            <Goodbye says={DAY_ONE_GOODBYE} size={incident.board.size} />
           )}
         </Window>
       </Page>

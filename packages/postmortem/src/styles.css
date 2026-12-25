@@ -248,6 +248,28 @@ html:has([data-opening]) {
     }
   }
 
+  /* In from the side, and only then its words */
+  @keyframes goodbye-comes {
+    from {
+      opacity: 0;
+      translate: calc(var(--art) * 24) 0;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes goodbye-words {
+    from {
+      opacity: 0;
+      translate: calc(var(--px) * 8) 0;
+    }
+  }
+
+  --animate-goodbye-comes: goodbye-comes 500ms cubic-bezier(0.23, 1, 0.32, 1)
+    both;
+  --animate-goodbye-words: goodbye-words 180ms 350ms
+    cubic-bezier(0.23, 1, 0.32, 1) both;
   --animate-ghost-floats: ghost-floats 2400ms step-end infinite;
   --animate-photo-lands: photo-lands 500ms step-end both;
   --animate-first-letter: first-letter 160ms step-end both;
