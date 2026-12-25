@@ -6,7 +6,7 @@ rules:
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: C-FORM-2
-    text: Give the form's main button type="submit" and read the values from onSubmit's FormData by each field's name.
+    text: Give the form's main button type="submit" and send from the Form's onSubmit, never from the button's onClick. Read the values from its FormData by each field's name, or from state when the screen needs them before they are sent (a price, an error).
     web: aligns
     markers: [review]
   - id: C-FORM-3

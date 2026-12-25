@@ -99,8 +99,10 @@ row.
   a window of its own. A `Picker`
   inside a `Form` is refused while building, with a message in the console
 - **Give the primary button `type="submit"`**, so Enter in a field and the
-  button do the same thing, and read the values from `onSubmit`'s
-  `FormData` by the fields' `name`s
+  button do the same thing, and send from the form's `onSubmit`. Its
+  `FormData` has the values by the fields' `name`s. A screen that shows
+  something of them before they are sent (what an order costs, that an
+  amount is too much) keeps them in state and sends those
 - **Back is a button**, as the rows are controls, not a list a cursor
   walks (`Button`, Back, shows it beside a menu's, and its one exception)
 - **Say the keys in the window's legend**, `↑↓ row` and what Enter does;
