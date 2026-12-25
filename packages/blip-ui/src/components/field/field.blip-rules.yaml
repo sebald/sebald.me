@@ -15,6 +15,8 @@ rules:
     web: contradicts
     markers: [review]
 when-not:
+  - text: An error that no single field can put right (not enough gold for the whole order) is a FormError above the form's Actions, not a FieldError.
+    use: form
   - text: A number the player only reads is a Readout, not a Field.
     use: readout
   - text: A choice among actions or places is a Picker in a menu window, not a Field.
