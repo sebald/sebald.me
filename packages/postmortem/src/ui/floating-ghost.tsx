@@ -103,6 +103,11 @@ interface FloatingGhostProps {
   controls: ReactNode;
   label: string;
   /**
+   * Its words a step larger than the kit's, or on a low phone its buttons
+   * nearer to them, so that a longer text covers no more of the board
+   */
+  fit?: 'large' | 'low';
+  /**
    * With a hint: the board is dark but for the cells it needs, so the bubble
    * stays with the ghost and may lie over the rest
    */
@@ -132,6 +137,7 @@ export const FloatingGhost = ({
   children,
   controls,
   label,
+  fit,
   overBoard = false,
   together = false,
   lit = [],
@@ -384,7 +390,13 @@ export const FloatingGhost = ({
           align="start"
           offset={side === null ? -20 : (at?.bubble.tail ?? 0) / scale - 2}
           // The kit always draws a tail: beside the ghost it lies outside the box
-          className={cn(edge, side === null && '[clip-path:inset(0)]')}
+          className={cn(
+            edge,
+            fit === 'large' && 'text-[0.95em] leading-snug',
+            // From the room over a button's word, which is a thumb high
+            fit === 'low' && '[&_[data-slot=actions]]:-mt-[0.7em]',
+            side === null && '[clip-path:inset(0)]',
+          )}
         >
           {children}
           <Answers>{controls}</Answers>
