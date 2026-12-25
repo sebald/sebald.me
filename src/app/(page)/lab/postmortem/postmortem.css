@@ -4,3 +4,9 @@
 @import '../../../../css/installed-app.css';
 @import '@sebald/blip-ui/styles.css';
 @import '@sebald/postmortem/styles.css';
+
+/* The kit's and the games' stories, docs and tests name classes that no
+   player's screen has. Left out here, not in the kit's sheet: Storybook
+   needs them */
+@source not '../../../../../packages/*/src/**/*.{stories.tsx,test.ts,test.tsx,mdx,yaml,md}';
+@source not '../../../../../packages/*/src/**/examples/**';
