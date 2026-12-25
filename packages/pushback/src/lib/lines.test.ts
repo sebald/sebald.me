@@ -11,7 +11,10 @@ import {
   PAIRS,
   POOL_SIZE,
   ROLES,
+  FUMBLES,
   allLines,
+  fumbleInTurn,
+  fumbleText,
   inTurn,
   closersOf,
   isCloserId,
@@ -112,6 +115,20 @@ describe('lines', () => {
         assert.ok(!seen.has(word), `${seen.get(word)} / ${counter}`);
         seen.set(word, counter);
       }
+    }
+  });
+
+  it('says each fumble of a role once before one comes again', () => {
+    for (const role of ROLES) {
+      const size = FUMBLES[role].length;
+      assert.ok(size >= 6, role);
+      const round = Array.from({ length: size }, (_, turn) =>
+        fumbleInTurn(role, turn),
+      );
+      assert.deepEqual(round.map(fumbleText), FUMBLES[role]);
+      assert.equal(new Set(FUMBLES[role]).size, size);
+      assert.equal(fumbleInTurn(role, size), round[0]);
+      assert.ok(round.every(id => !isPairId(id)));
     }
   });
 

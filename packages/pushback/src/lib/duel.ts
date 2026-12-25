@@ -14,7 +14,6 @@ import {
   aiCloser,
   aiDropsMic,
   aiPick,
-  aiWrongCounter,
   answerTo,
   buildMenu,
   drawHand,
@@ -29,9 +28,11 @@ import {
 import {
   BOSS_PAIRS,
   type BossPairId,
+  type FumbleId,
   type PairId,
   type Role,
   closersOf,
+  fumbleInTurn,
   isBossPairId,
   pairById,
   poolOfPhrase,
@@ -55,6 +56,11 @@ export interface DuelSetup {
    * the barks are picked in turn by it (`inTurn`)
    */
   encounter?: number;
+  /**
+   * Where the opponent's fumbles go on from, so a rematch doesn't start
+   * with the ones just heard
+   */
+  fumbleTurn?: number;
   silence: boolean;
   tutorial?: boolean;
   /** Buddy mode is on: presentation only, but no flawless star */
@@ -72,7 +78,7 @@ export interface Exchange {
 
 export interface Outcome {
   winner: Side;
-  picked: PairId | 'fallback' | null;
+  picked: PairId | FumbleId | 'fallback' | null;
   fast: boolean;
   worth: number;
   offline: boolean;
@@ -107,6 +113,7 @@ export interface DuelState {
   bossQueue: BossPairId[];
   turn: number;
   exchanges: number;
+  fumbles: number;
   winner: Side | null;
   lastMissPool: Role | null;
   stats: DuelStats;
@@ -156,6 +163,7 @@ export const createDuel = (setup: DuelSetup): DuelState => {
     bossQueue,
     turn: 0,
     exchanges: 0,
+    fumbles: 0,
     winner: null,
     lastMissPool: null,
     stats: emptyStats(),
@@ -451,7 +459,7 @@ const playerThrows = (state: DuelState, phrase: PairId): DuelState => {
       rng: rng.state,
     };
   }
-  const { slot, repertoire, deck } = state.setup;
+  const { slot, repertoire, character, fumbleTurn = 0 } = state.setup;
   const answered = aiAnswers(
     phrase,
     repertoire,
@@ -460,7 +468,9 @@ const playerThrows = (state: DuelState, phrase: PairId): DuelState => {
     state.rules.fatigue * state.exchanges,
     slot.sure,
   );
-  const picked = answered ? phrase : aiWrongCounter(phrase, rng, deck);
+  const picked = answered
+    ? phrase
+    : fumbleInTurn(character.role as Role, fumbleTurn + state.fumbles);
   return {
     ...resolve(thrown, {
       winner: answered ? 'opponent' : 'player',
@@ -469,6 +479,7 @@ const playerThrows = (state: DuelState, phrase: PairId): DuelState => {
       worth: worthOf(state.rules, exchange),
       offline: false,
     }),
+    fumbles: state.fumbles + (answered ? 0 : 1),
     rng: rng.state,
   };
 };

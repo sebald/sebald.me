@@ -10,7 +10,6 @@ import {
   isBossPairId,
   isCloserId,
   pairById,
-  poolOf,
 } from './lines';
 import type { Rng } from './random';
 
@@ -62,17 +61,6 @@ export const aiAnswers = (
 ): boolean => {
   const known = repertoire === 'all' || repertoire.includes(phrase);
   return rng.chance((known ? sure : accuracy) - fatigue);
-};
-
-export const aiWrongCounter = (
-  phrase: PairId,
-  rng: Rng,
-  deck: readonly PairId[],
-): PairId => {
-  const role = pairById(phrase).role;
-  const inDeck = deckPool(deck, role).filter(id => id !== phrase);
-  const pool = inDeck.length > 0 ? inDeck : poolOf(role).map(p => p.id);
-  return rng.pick(pool.filter(id => id !== phrase))!;
 };
 
 /**

@@ -1,6 +1,6 @@
 import ROOM_FACTORS from '../assets/scenes/rooms.json';
 import type { SceneId } from './characters';
-import { type DuelState, type Side, toLose, toWin } from './duel';
+import { type DuelState, type Outcome, type Side, toLose, toWin } from './duel';
 import {
   BOSS_LOSE_BARKS,
   BOSS_WIN_BARKS,
@@ -13,6 +13,8 @@ import {
   inTurn,
   isBossPairId,
   pairById,
+  fumbleText,
+  isFumbleId,
 } from './lines';
 import { FRAME_MS, type Pose } from './sprites';
 
@@ -302,12 +304,14 @@ export type Step =
   | { kind: 'menu' }
   | { kind: 'wait' };
 
-export const counterText = (picked: PairId | 'fallback' | null): string =>
+export const counterText = (picked: Outcome['picked']): string =>
   picked === null
     ? ''
     : picked === 'fallback'
       ? FALLBACK
-      : pairById(picked).counter;
+      : isFumbleId(picked)
+        ? fumbleText(picked)
+        : pairById(picked).counter;
 
 export const phraseText = (id: PairId | BossPairId): string =>
   isBossPairId(id) ? bossPairById(id).phrase : pairById(id).phrase;
