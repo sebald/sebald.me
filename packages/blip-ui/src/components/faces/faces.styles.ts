@@ -1,7 +1,11 @@
 import { cva } from '../../utils/styles';
 
-/** The name's and the line's own room is the face's width, whatever they say */
-const FITTED = '@container w-full justify-self-stretch text-center';
+/**
+ * The name's and the line's own room is the face's width, whatever they say.
+ * A flex box, so its height is its small text's, not the stage's
+ */
+const FITTED =
+  '@container flex w-full justify-center justify-self-stretch text-center';
 
 export const faces = {
   root: cva({
@@ -44,15 +48,15 @@ export const faces = {
   mark: cva({
     base: 'pointer-events-none z-1 self-end justify-self-center',
   }),
-  name: cva({ base: [FITTED, 'pt-related leading-[1.1]'] }),
+  name: cva({ base: [FITTED, 'pt-related leading-[1.1] tall:pt-joined'] }),
   /**
    * As large as fits, at most the readouts' size. The stage's letters are
    * 0.6 of their size wide; a little more, as Chrome on Linux rounds each up
    */
   word: cva({
-    base: 'text-[length:min(0.85em,calc(100cqi/(var(--letters)*0.615)))] whitespace-nowrap group-has-focus-visible/face:bui-focus-line',
+    base: 'text-[length:min(var(--most),calc(100cqi/(var(--letters)*0.615)))] [--most:0.85em] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
   }),
-  info: cva({ base: [FITTED, 'pt-joined text-(--bui-muted)'] }),
+  info: cva({ base: [FITTED, 'pt-joined text-(--bui-muted) tall:pt-0'] }),
   detail: cva({
     base: 'inline-flex items-center gap-[0.5ch] text-[length:min(0.65em,calc(100cqi/(var(--letters)*0.615)))] leading-none whitespace-nowrap',
   }),

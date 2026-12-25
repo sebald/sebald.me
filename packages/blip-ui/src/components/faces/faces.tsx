@@ -286,7 +286,10 @@ export const FaceMark = ({ className, children }: FaceMarkProps) => (
 );
 
 export interface FaceNameProps {
-  /** The name on the picture; it gets smaller rather than wider than the face */
+  /**
+   * The name on the picture; it gets smaller rather than wider than the face.
+   * A line break (`Cross\nout`) lets two words stand over each other
+   */
   children: string;
   className?: string;
 }
@@ -297,7 +300,11 @@ export const FaceName = ({ className, children }: FaceNameProps) => (
     aria-hidden
     data-slot="face-name"
     className={faces.name({ className })}
-    style={{ '--letters': children.length } as CSSProperties}
+    style={
+      {
+        '--letters': Math.max(...children.split('\n').map(line => line.length)),
+      } as CSSProperties
+    }
   >
     <span className={faces.word()}>{children}</span>
   </span>
