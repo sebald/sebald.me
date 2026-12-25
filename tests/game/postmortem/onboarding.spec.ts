@@ -156,10 +156,110 @@ test.describe('Day One, “Ask around”', () => {
     await nameCulprit(page, nameOf('it'));
     const result = screen(page, 'Result');
     await expect(result).toBeVisible();
-    await expect(result).toContainText('someone’s yoghurt is gone');
+    await expect(ghost(page)).toHaveCount(0);
+    await expect(
+      result.getByRole('region', { name: 'Ghost', exact: true }),
+    ).toContainText('someone’s yoghurt is gone');
     expect((await storedSave(page)).onboarding.beats).toBe(
       DAY_ONE_BEATS.length,
     );
+  });
+
+  test('floats at the result with its goodbye, over nothing the player needs', async ({
+    page,
+  }, { project }) => {
+    const sizes =
+      project.name === 'phone'
+        ? [
+            { width: 390, height: 844 },
+            { width: 375, height: 553 },
+            { width: 320, height: 568 },
+          ]
+        : [
+            { width: 1280, height: 800 },
+            { width: 1024, height: 700 },
+          ];
+    await openAt(page, 'alone', {
+      jo: [4, 2],
+      it: [1, 3],
+      laptop: [2, 4],
+    });
+    await placeOn(page, 'intern', [3, 1]);
+    await nameCulprit(page, nameOf('it'));
+    const result = screen(page, 'Result');
+    const goodbye = result.getByRole('region', { name: 'Ghost', exact: true });
+    await expect(goodbye).toContainText('Not bad for a first day.');
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      await expect
+        .poll(() =>
+          goodbye.evaluate(region => {
+            const boxes = [...region.children].map(part =>
+              part.getBoundingClientRect(),
+            );
+            const card = region.closest('[data-slot=window]')!;
+            const needed = [
+              ...card.querySelectorAll('p, dl > *, button'),
+              ...document.querySelectorAll('[data-slot=controls] button'),
+            ].filter(part => !region.contains(part));
+            const hit = needed.filter(part => {
+              const words = document.createRange();
+              words.selectNodeContents(part);
+              const box = words.getBoundingClientRect();
+              return boxes.some(
+                own =>
+                  own.left < box.right &&
+                  own.right > box.left &&
+                  own.top < box.bottom &&
+                  own.bottom > box.top,
+              );
+            });
+            const isOut = boxes.some(
+              ({ left, top, right, bottom }) =>
+                left < 0 ||
+                top < 0 ||
+                right > window.innerWidth ||
+                bottom > window.innerHeight,
+            );
+            return {
+              seen: needed.length > 4,
+              hit: hit.map(part => part.textContent),
+              isOut,
+            };
+          }),
+        )
+        .toEqual({ seen: true, hit: [], isOut: false });
+    }
+  });
+
+  test('comes to the result after the card, and leaves the focus where it was', async ({
+    page,
+  }, { project }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openAt(page, 'alone', {
+      jo: [4, 2],
+      it: [1, 3],
+      laptop: [2, 4],
+    });
+    await placeOn(page, 'intern', [3, 1]);
+    await expect(ghost(page)).toContainText('Everything fits!');
+    await nameCulprit(page, nameOf('it'));
+    const result = screen(page, 'Result');
+    const goodbye = result.getByRole('region', { name: 'Ghost', exact: true });
+    const skip = () =>
+      project.name === 'phone'
+        ? page.touchscreen.tap(200, 300)
+        : page.keyboard.press('Enter');
+    await expect(async () => {
+      if (!(await goodbye.count())) await skip();
+      await expect(goodbye).toBeAttached({ timeout: 400 });
+    }).toPass();
+    await expect(goodbye).toBeEmpty();
+    const focus = await page.evaluateHandle(() => document.activeElement);
+    await expect(goodbye).toContainText('Not bad for a first day.');
+    expect(
+      await focus.evaluate(before => before === document.activeElement),
+    ).toBe(true);
   });
 
   test('comes back to its last line when the player undoes at the question', async ({

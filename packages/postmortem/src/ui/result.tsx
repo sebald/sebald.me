@@ -37,7 +37,7 @@ import { formatTime } from '../lib/verdict';
 import { Controls } from './controls';
 import { CulpritPhoto, type PhotoSize } from './culprit-photo';
 import { SKIP_AFTER_MS } from './ending';
-import { Goodbye } from './goodbye';
+import { Goodbye, RESULT_WIDTH } from './goodbye';
 import { SEVERITY_LABELS } from './incidents';
 import { PHOTO } from './photo';
 import type { RevealPace } from './reveal-parts';
@@ -184,10 +184,11 @@ const Card = ({
           {outcomeText(incident, run)}
         </ScreenTitle>
         <Window
-          className="not-tall:max-w-[calc(var(--px)*304)] not-tall:[&>[data-slot=window-body]]:min-h-(--photo-room) not-tall:[&>[data-slot=window-body]]:pl-(--photo-beside)"
+          className="not-tall:max-w-(--card-most) not-tall:[&>[data-slot=window-body]]:min-h-(--photo-room) not-tall:[&>[data-slot=window-body]]:pl-(--photo-beside)"
           // As high as its photo at least, and what else is in it stands beside it
           style={
             {
+              '--card-most': px(RESULT_WIDTH),
               '--photo-room': `calc(${px(PHOTO_HEIGHT)} + 2 * var(--spacing-window))`,
               '--photo-beside': `calc(${px(PHOTO.large.width)} + var(--spacing-window) + var(--spacing-section))`,
             } as CSSProperties
