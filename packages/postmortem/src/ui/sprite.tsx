@@ -13,7 +13,7 @@ import {
 
 import type { Sprite } from '../assets/art';
 import { CELL, MIN_DENSITY, PORTRAIT, TALL_CELL } from '../assets/manifest';
-import { faceRoom } from './air';
+import { faceRoom, isTight } from './air';
 import {
   artPixel,
   boardPixel,
@@ -119,28 +119,35 @@ export const SpriteImage = ({
  * `--tile` for the cast's faces on the wide stage: as large as the column
  * allows (`faceRoom`), and no wider than the face, whose art grows in whole
  * device pixels, or it stood in the tile with a gap under the shoulders.
- * None on the tall one, where a face's size comes from the phone's width
+ * None on the tall one, where a face's size comes from the phone's width.
+ * `crop` is what the tile may cut of a person (`SpriteImage`)
  */
 export const useFaceTile = (
   row: RefObject<HTMLElement | null>,
   faces: number,
-): CSSProperties | undefined => {
+): { style?: CSSProperties; crop: number } => {
   const { tall, scale } = usePixels();
   const dpr = useDevicePixelRatio();
   const width = useWidth(row);
-  if (tall) return undefined;
-  const space = faceRoom({ width: (width ?? Infinity) / scale, faces });
+  if (tall) return { crop: FILL_CROP };
+  const room = faceRoom({ width: (width ?? Infinity) / scale, faces, scale });
+  const crop = isTight(room) ? TIGHT_CROP : FILL_CROP;
+  // On a whole device pixel, or the borders of two faces come out uneven
+  const space = Math.floor(room * scale * dpr + 1e-6) / dpr;
   const art = artPixel({
     space,
     art: PORTRAIT.width,
-    scale,
+    scale: 1,
     dpr,
     density: MIN_DENSITY,
-    crop: FILL_CROP,
+    crop,
   });
   return {
-    '--tile': `${Math.min(space * scale, art * PORTRAIT.width)}px`,
-  } as CSSProperties;
+    style: {
+      '--tile': `${Math.min(space, art * PORTRAIT.width)}px`,
+    } as CSSProperties,
+    crop,
+  };
 };
 
 /** `ref`'s width in CSS pixels as laid out, or null before it is */
@@ -166,6 +173,10 @@ const FACE_CROP = 1 / 16;
 // No portrait draws on its outer 4 of 48 art pixels but shoulders, a hand and
 // a hood's edge. An object fills its art and may only lose what a face does
 export const FILL_CROP = 1 / 6;
+
+// Beside a full cast the heads keep their size and lose more of their edge:
+// hair, hats and shoulders, on none of the 15 portraits a face
+const TIGHT_CROP = 1 / 4;
 
 /** The room for the art in Blip UI's `Portrait` sizes, inside its padding, in stage pixels */
 export const PORTRAIT_SIZES = {

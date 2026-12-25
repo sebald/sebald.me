@@ -72,9 +72,12 @@ export const Face = ({
 export const FaceTile = ({
   member,
   initials: shown,
+  crop = FILL_CROP,
 }: {
   member: CastMember;
   initials?: string;
+  /** How much of a person the tile may cut (`useFaceTile`) */
+  crop?: number;
 }) => {
   const art = faceArt(member);
   return (
@@ -87,7 +90,7 @@ export const FaceTile = ({
           sprite={art.sprite}
           width={art.width}
           size={PORTRAIT.width}
-          crop={isPerson(member.character) ? FILL_CROP : undefined}
+          crop={isPerson(member.character) ? crop : undefined}
         />
       ) : (
         <span
