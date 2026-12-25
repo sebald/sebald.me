@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { LINE, useKeyScope, useKeydown } from '../../hooks/key-layer';
+import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
 import { building } from '../../utils/dev';
 import { useMergedRef } from '../../utils/refs';
@@ -155,5 +156,47 @@ export const Form = ({
     >
       {children}
     </form>
+  );
+};
+
+export interface FormErrorProps {
+  /** A sentence: what is wrong and what to do about it */
+  children: ReactNode;
+  className?: string;
+}
+
+/**
+ * Why the form can't be sent, when no single field is wrong: too little
+ * gold for the whole order. It stands in the form where it is written,
+ * right above the `Actions`, for as long as it is rendered, and is said to
+ * a screen reader as it appears, as its words change and each time the
+ * form is sent with it there. What is wrong with one field is that
+ * field's `FieldError`.
+ */
+export const FormError = ({ children, className }: FormErrorProps) => {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const said = useRef('');
+  const announce = useAnnounce();
+
+  useEffect(() => {
+    const words = ref.current?.textContent ?? '';
+    if (words === said.current) return;
+    said.current = words;
+    announce(words);
+  });
+
+  useEffect(() => {
+    const form = ref.current?.closest('form');
+    if (!form) return;
+    // Heard before React's `onSubmit`, so what a sent form says replaces it
+    const again = () => announce(said.current);
+    form.addEventListener('submit', again);
+    return () => form.removeEventListener('submit', again);
+  }, [announce]);
+
+  return (
+    <p ref={ref} data-slot="form-error" className={styles.error({ className })}>
+      {children}
+    </p>
   );
 };

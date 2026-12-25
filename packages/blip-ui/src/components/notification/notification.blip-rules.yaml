@@ -38,6 +38,8 @@ rules:
     web: aligns
     markers: [review]
 when-not:
+  - text: Why a form can't be sent is a FormError in the form, or a field's FieldError; a Notification is gone with the next key.
+    use: form
   - text: A question, or news that must be answered, is a Confirm.
     use: confirm
   - text: Why a pick was refused is the Picker row's own refusal, in its note's place.

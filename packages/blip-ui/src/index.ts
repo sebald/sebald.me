@@ -277,7 +277,12 @@ export {
   MenuSwitch,
   type MenuSwitchProps,
 } from './components/menu/menu';
-export { Form, type FormProps } from './components/form/form';
+export {
+  Form,
+  FormError,
+  type FormErrorProps,
+  type FormProps,
+} from './components/form/form';
 export {
   FormPage,
   FormPages,
