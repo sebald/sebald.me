@@ -95,3 +95,41 @@ test('a menu that opens on a row with a note shows it', async ({ page }) => {
       .filter({ hasText: 'Ghosts help you' }),
   ).toBeVisible();
 });
+
+test.describe('in a dialog on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test('the note goes over the bar of controls, not over the way out', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 480 });
+    await page.goto(
+      '/iframe.html?id=components-dialog--small-note&viewMode=story',
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole('button', { name: 'Ticks' }).tap();
+    await expect(
+      page.locator('p:visible', { hasText: 'A few words' }),
+    ).toBeVisible();
+    const boxes = () =>
+      page.evaluate(() => {
+        const box = (el: Element) => el.getBoundingClientRect();
+        const note = [...document.querySelectorAll('p')]
+          .find(p => p.textContent?.startsWith('A few words'))!
+          .closest('[data-slot=window]')!;
+        const close = [
+          ...document.querySelectorAll('[data-slot=dialog] button'),
+        ].find(el => el.textContent === 'Close')!;
+        const dialog = document.querySelector('[data-slot=dialog]')!;
+        const stage = document.querySelector('[data-stage]')!;
+        return {
+          clearOfClose: box(note).top >= box(close).bottom,
+          overTheBar: box(note).bottom > box(dialog).bottom,
+          onStage: box(note).bottom <= box(stage).bottom,
+        };
+      });
+    await expect
+      .poll(boxes)
+      .toEqual({ clearOfClose: true, overTheBar: true, onStage: true });
+  });
+});

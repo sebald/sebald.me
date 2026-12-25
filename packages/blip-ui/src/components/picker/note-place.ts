@@ -19,6 +19,11 @@ export const NOTE = { width: 72, margin: 4 } as const;
 
 export interface NoteRoom {
   stage: { width: number; height: number };
+  /**
+   * The stage's bottom edge, where that is not `stage.height`: a dialog ends
+   * at the bar of controls, which its scrim has out of play
+   */
+  floor?: number;
   tall: boolean;
   /** The note's own height, once it is there to measure */
   height: number;
@@ -38,6 +43,7 @@ const overlap = (a: Box, b: Box) =>
 
 export const notePlace = ({
   stage,
+  floor = stage.height,
   tall,
   height,
   row,
@@ -54,15 +60,16 @@ export const notePlace = ({
 
   // Held upright the list is as wide as the stage: the box goes under it, as
   // wide as it, or under what stands there; without room along the stage's
-  // bottom edge, or over the row where the row is there
+  // bottom edge, or over the row where the row is there. The bar under a
+  // dialog is room too: it is dimmed, the list's last line is the way out
   if (tall) {
     const { left } = frame;
     const wide = frame.right - left;
-    const lowest = stage.height - margin - height;
+    const lowest = floor - margin - height;
     const under = [frame, ...taken]
       .map(box => ({ left, top: box.bottom + margin }))
       // The gap to the window goes before the stage's margin
-      .filter(({ top }) => top > frame.bottom && top + height <= stage.height)
+      .filter(({ top }) => top > frame.bottom && top + height <= floor)
       .sort((a, b) => a.top - b.top);
     const [first] = under;
     const top =
