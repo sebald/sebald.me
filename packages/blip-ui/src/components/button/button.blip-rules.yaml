@@ -63,3 +63,5 @@ rules:
 when-not:
   - text: A list of choices or places to go is a Picker in a menu window, not a column of buttons.
     use: picker
+  - text: What the player does while playing, with a key of its own (Ring, Undo, Hint), is an ActionBarButton in an ActionBar, one alone too.
+    use: action-bar
