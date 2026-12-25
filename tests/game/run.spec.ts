@@ -1,3 +1,5 @@
+import { PAIRS } from '@sebald/pushback/lib/lines';
+
 import {
   choose,
   current,
@@ -69,6 +71,23 @@ test.describe('a run', () => {
     ).toBeVisible();
     // The next colleague is open now, and the keys are on them
     await expect(current(page)).toHaveText(/Tier 2/);
+  });
+
+  test('the card at the end shows the lines learned with their comebacks', async ({
+    page,
+  }) => {
+    await toRoster(page);
+    await press(page, 'Enter');
+    const learned = screen(page).getByRole('region', {
+      name: 'For the rematch',
+    });
+    await playDuel(page, { wrong: true, until: () => learned.isVisible() });
+    const pairs = learned.getByRole('listitem');
+    await expect(pairs).toHaveCount(2);
+    for (const text of await pairs.allInnerTexts()) {
+      const pair = PAIRS.find(({ phrase }) => text.includes(phrase))!;
+      expect(text).toContain(pair.counter);
+    }
   });
 
   test('a duel lost: the colleague is still to beat', async ({ page }) => {

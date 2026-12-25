@@ -516,6 +516,18 @@ export const BOSS_WIN_BARKS: Record<Role, readonly string[]> = {
   designer: ['Has design seen this?', 'Did design approve this?'],
 };
 
+/** What a duel taught, on its card */
+export const LEARNED = {
+  won: {
+    heading: 'New up your sleeve',
+    nothing: 'Nothing new. You knew them all.',
+  },
+  lost: {
+    heading: 'For the rematch',
+    nothing: "Nothing new. You'd heard them all before.",
+  },
+} as const;
+
 export const VERDICTS = {
   win: ['Point taken.', 'Motion carried.', 'Fair point.', 'Ship it.'],
   flawless: ['No notes.', 'Not a scratch.', 'Clean sweep.'],
@@ -540,5 +552,6 @@ export const allLines = (): string[] => [
   ...BUDDY_BARKS,
   BUDDY_MISS_BARK,
   ...Object.values(VERDICTS).flat(),
+  ...Object.values(LEARNED).flatMap(words => Object.values(words)),
   ...Object.values(RUN_VERDICTS).flat(),
 ];

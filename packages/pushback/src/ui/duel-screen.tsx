@@ -95,6 +95,7 @@ import type { FrameModel } from './draw';
 import { Frame } from './frame';
 import { Ghost } from './ghost';
 import { Hud } from './hud';
+import { Learned } from './learned';
 import { type Call, RoundCall } from './round-call';
 import { VOICES, type VoiceName } from './sounds';
 import { TALL_BAR, px } from './stage';
@@ -770,7 +771,7 @@ export const DuelScreen = ({
     state.setup.encounter,
   );
   const { exchangesWon, exchangesLost, micDrops } = state.stats;
-  const learned = state.collected.length - state.setup.collected.length;
+  const learned = state.collected.slice(state.setup.collected.length);
 
   // The deciding blow: the flash and the held frame as the end beat starts
   const blow = state.phase === 'end' && step?.kind === 'beat' && !demo;
@@ -941,15 +942,15 @@ export const DuelScreen = ({
           >
             {verdict}
           </Heading>
-          <Ledger className="mt-[calc(var(--px)*3)] w-[24em] tall:mt-[calc(var(--px)*6)] tall:w-full">
-            <LedgerRow label="Exchanges won">
-              {`${exchangesWon}/${exchangesWon + exchangesLost}`}
-            </LedgerRow>
-            <LedgerRow label="Mic drops">{micDrops}</LedgerRow>
-            <LedgerRow label="Lines collected">
-              {learned > 0 ? `+${learned}` : 'none'}
-            </LedgerRow>
-          </Ledger>
+          <div className="mt-[calc(var(--px)*3)] flex gap-[calc(var(--px)*10)] tall:mt-[calc(var(--px)*6)] tall:flex-col">
+            <Ledger className="w-[15em] shrink-0 self-start tall:w-full">
+              <LedgerRow label="Exchanges won">
+                {`${exchangesWon}/${exchangesWon + exchangesLost}`}
+              </LedgerRow>
+              <LedgerRow label="Mic drops">{micDrops}</LedgerRow>
+            </Ledger>
+            <Learned pairs={learned.map(pairById)} won={won} />
+          </div>
         </>
       )}
     </>
