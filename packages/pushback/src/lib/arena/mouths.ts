@@ -344,28 +344,6 @@ export const LIPS: Record<ArenaId, Lips> = {
   },
 };
 
-/** Syllables: which mouth, and for how many ticks */
-export const SYLLABLES = [
-  ['open', 6],
-  ['half', 3],
-  ['shut', 4],
-  ['half', 3],
-  ['open', 5],
-  ['shut', 4],
-  ['open', 7],
-  ['half', 4],
-  ['shut', 5],
-  ['half', 5],
-  ['shut', 3],
-] as const satisfies readonly (readonly [Mouth, number])[];
-
-const LENGTH = SYLLABLES.reduce((sum, [, ticks]) => sum + ticks, 0);
-
-export const mouthAt = (tick: number): Mouth => {
-  let left = tick % LENGTH;
-  return SYLLABLES.find(([, ticks]) => (left -= ticks) < 0)![0];
-};
-
 export const mouthOf = (
   who: ArenaId,
   drawing: DrawingId,

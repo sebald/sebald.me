@@ -1,7 +1,8 @@
 import type { Act, Arena, Fighter } from './arena';
 import type { DrawingId } from './cast';
 import { BREATH } from './guard';
-import { LIPS, mouthAt } from './mouths';
+import { LIPS } from './mouths';
+import { LEAD, speechFor } from './speech';
 import { breathe, hold, home, jump, land, show } from './steps';
 
 /** Breathing and, now and then, a blink: what a fighter does between things */
@@ -21,32 +22,22 @@ export function* idle(arena: Arena, f: Fighter): Act {
   }
 }
 
-/** Up and down in the rhythm of speech: ticks up, ticks down */
-const SPEECH = [
-  [7, 5],
-  [10, 4],
-  [6, 5],
-  [14, 6],
-  [7, 5],
-  [12, 4],
-] as const;
-
-/** For as long as the line types (`Arena.hush`) */
-function* speak(f: Fighter, drawing: DrawingId): Act {
-  yield* breathe(f, [2], 3);
+/**
+ * For as long as the line types (`Arena.hush`), the body up while the
+ * mouth is open and a row down while it is shut. A line so short that it
+ * is typed at once still gets its first opening.
+ */
+function* speak(f: Fighter, drawing: DrawingId, line: string): Act {
+  yield* breathe(f, [2], LEAD);
   show(f, drawing);
-  f.talking = true;
-  let tick = 0;
-  for (let i = 0; f.talking; i++) {
-    const beat = SPEECH[i % SPEECH.length]!;
-    for (const sink of [0, 1] as const) {
-      f.sink = sink;
-      for (let j = 0; j < beat[sink] && f.talking; j++) {
-        f.mouth = mouthAt(tick++);
-        yield;
-      }
-    }
+  const beats = speechFor(line);
+  for (const [i, [mouth, ticks]] of beats.entries()) {
+    f.mouth = mouth;
+    f.sink = mouth === 'shut' ? 1 : 0;
+    for (let j = 0; j < ticks && (f.talking || i === 0); j++) yield;
   }
+  f.mouth = 'shut';
+  while (f.talking) yield;
   f.mouth = null;
   show(f, 'k1');
   yield* breathe(f, [1], 3);
@@ -93,10 +84,13 @@ function* lose(arena: Arena, f: Fighter): Act {
 
 export type GestureId = 'talk' | 'boast' | 'win' | 'lose';
 
-export const GESTURES: Record<GestureId, (arena: Arena, f: Fighter) => Act> = {
-  talk: (_, f) => speak(f, 'k2'),
+export const GESTURES: Record<
+  GestureId,
+  (arena: Arena, f: Fighter, line: string) => Act
+> = {
+  talk: (_, f, line) => speak(f, 'k2', line),
   // A finishing line is said looking pleased, if the mouth shows
-  boast: (_, f) => speak(f, LIPS[f.actor.id].k3 ? 'k3' : 'k2'),
+  boast: (_, f, line) => speak(f, LIPS[f.actor.id].k3 ? 'k3' : 'k2', line),
   win,
   lose,
 };

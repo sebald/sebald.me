@@ -424,6 +424,7 @@ export const DuelScreen = ({
       arena.gesture(
         step.speaker === 'player' ? 0 : 1,
         closing ? 'boast' : 'talk',
+        step.text,
       );
     }
   });

@@ -151,9 +151,13 @@ describe('a gesture', () => {
   it('opens and closes the mouth while talking, and only then', () => {
     const arena = new Arena(JO_BO);
     const talker = arena.fighters[1];
-    arena.gesture(1, 'talk');
+    arena.gesture(
+      1,
+      'talk',
+      'I had a long look at it, and it is not on the roadmap. Not this year, and not the next one.',
+    );
     const seen = new Set<string | null>();
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 220; i++) {
       arena.tick();
       if (talker.drawing === 'k2') seen.add(talker.mouth);
       assert.equal(arena.fighters[0].mouth, null);

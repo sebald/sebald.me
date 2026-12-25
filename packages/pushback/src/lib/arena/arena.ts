@@ -189,11 +189,12 @@ export class Arena {
     this.events.onHit?.();
   }
 
-  gesture(side: 0 | 1, id: GestureId) {
+  /** `line` is what is said, for the gestures that talk */
+  gesture(side: 0 | 1, id: GestureId, line = '') {
     const f = this.fighters[side];
-    f.talking = false;
+    f.talking = id === 'talk' || id === 'boast';
     f.mouth = null;
-    this.run(f, GESTURES[id](this, f), id);
+    this.run(f, GESTURES[id](this, f, line), id);
   }
 
   /** Whoever talks closes their mouth and goes back to their guard */
