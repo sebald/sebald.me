@@ -11,7 +11,7 @@ import {
 import { type BoardState, emptyBoard } from './play';
 import { blockingAt, refusingAt } from './rules';
 import { type KeyValueStorage, readJson, writeJson } from './storage';
-import { namedIn } from './tick-off';
+import { reopened } from './tick-off';
 
 export const SAVE_KEY = 'postmortem';
 
@@ -229,12 +229,7 @@ export const fromSaved = (
   const ticked = saved.ticked.filter(isClue);
   const selfTicked = saved.selfTicked.filter(clue => ticked.includes(clue));
   // Someone the rules no longer allow there takes their ticks along
-  const open = new Set(
-    selfTicked.filter(
-      clue => !namedIn(incident.clues[clue]!).every(id => placements.has(id)),
-    ),
-  );
-  return {
+  return reopened(incident, {
     placements,
     crossed: saved.crossed.filter(
       cell => onBoard(cell) && !blockingAt(incident.board, cell),
@@ -247,7 +242,7 @@ export const fromSaved = (
         ),
       ]),
     ),
-    ticked: new Set(ticked.filter(clue => !open.has(clue))),
-    selfTicked: new Set(selfTicked.filter(clue => !open.has(clue))),
-  };
+    ticked: new Set(ticked),
+    selfTicked: new Set(selfTicked),
+  });
 };

@@ -1,9 +1,6 @@
-import type { CastId, Clue, ClueType, Incident } from './incident';
+import type { CastId, ClueType, Incident } from './incident';
+import { namedIn } from './named';
 import type { BoardState } from './play';
-
-/** Whoever a statement is about, one person or two */
-export const namedIn = (clue: Clue): readonly CastId[] =>
-  'other' in clue ? [clue.subject, clue.other] : [clue.subject];
 
 /**
  * These speak of everyone else, too: with their own people placed, they
@@ -22,6 +19,25 @@ interface TickOffOptions {
   shown: number;
 }
 
+/** The board with what ticked itself open again, where someone it names is no longer placed */
+export const reopened = (
+  { clues }: Pick<Incident, 'clues'>,
+  board: BoardState,
+): BoardState => {
+  const open = new Set(
+    [...board.selfTicked].filter(
+      index => !namedIn(clues[index]!).every(id => board.placements.has(id)),
+    ),
+  );
+  return {
+    ...board,
+    ticked: new Set([...board.ticked].filter(index => !open.has(index))),
+    selfTicked: new Set(
+      [...board.selfTicked].filter(index => !open.has(index)),
+    ),
+  };
+};
+
 /**
  * The board after a move, with the statements ticked that nobody needs any
  * more: when someone gets a place, those whose people all have one, and open
@@ -30,7 +46,7 @@ interface TickOffOptions {
  * stays as it is, and moving someone changes nothing
  */
 export const tickOff = (
-  { clues }: Pick<Incident, 'clues'>,
+  incident: Pick<Incident, 'clues'>,
   before: BoardState,
   after: BoardState,
   { on, shown }: TickOffOptions,
@@ -38,16 +54,13 @@ export const tickOff = (
   const came = (id: CastId) =>
     after.placements.has(id) && !before.placements.has(id);
   const isPlaced = (id: CastId) => after.placements.has(id);
-  const ticked = new Set(after.ticked);
-  const selfTicked = new Set(after.selfTicked);
-  for (const [index, clue] of clues.entries()) {
+  const board = reopened(incident, after);
+  if (!on) return board;
+  const ticked = new Set(board.ticked);
+  const selfTicked = new Set(board.selfTicked);
+  for (const [index, clue] of incident.clues.entries()) {
     const named = namedIn(clue);
-    if (selfTicked.has(index) && !named.every(isPlaced)) {
-      selfTicked.delete(index);
-      ticked.delete(index);
-    }
     if (
-      on &&
       index < shown &&
       !ticked.has(index) &&
       !ABOUT_THE_OTHERS.includes(clue.type) &&
@@ -58,5 +71,5 @@ export const tickOff = (
       ticked.add(index);
     }
   }
-  return { ...after, ticked, selfTicked };
+  return { ...board, ticked, selfTicked };
 };

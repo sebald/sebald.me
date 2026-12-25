@@ -12,9 +12,10 @@ import {
   applyMarks,
   cellsFor,
 } from './marking';
+import { namedIn } from './named';
 import { draftStatement } from './phrases';
 import type { Action, BoardState } from './play';
-import { clueCells, namedIn } from './press';
+import { clueCells } from './press';
 import {
   allCells,
   clueStatus,
@@ -529,8 +530,7 @@ const amissIn = (
   { placements }: BoardState,
   clue: Clue,
 ): Position[] => {
-  const named = namedIn(incident, clue);
-  const at = named.flatMap(({ id }) => {
+  const at = namedIn(clue).flatMap(id => {
     const cell = placements.get(id);
     return cell ? [cell] : [];
   });

@@ -30,6 +30,7 @@ import {
   sheetOf,
   solveByMarking,
 } from './marking';
+import { isTheirOwn } from './named';
 import { STATEMENT_LENGTH, draftStatement } from './phrases';
 import {
   HARDEST,
@@ -46,7 +47,7 @@ import {
   playability,
 } from './playable';
 import { allCells, clueStatus, refusingAt, roomAt } from './rules';
-import { givesCulpritAway, namesSubject, soundness } from './validate';
+import { givesCulpritAway, soundness } from './validate';
 
 export type Generated =
   | { ok: true; file: IncidentFile }
@@ -336,8 +337,7 @@ const pickClues = (
       sheetOf(withClues(incident, [clue])).direct.get(clue.subject)!.cells
         .length > 1,
   );
-  const about = (id: CastId) =>
-    leads.filter(clue => clue.subject === id && namesSubject(clue, id));
+  const about = (id: CastId) => leads.filter(clue => isTheirOwn(clue, id));
   if (cast.some(({ id }) => about(id).length === 0)) return null;
   const footholds = needsFoothold(incident.severity)
     ? cast.flatMap(({ id }) =>
@@ -388,7 +388,7 @@ const statementsOf = (clues: readonly Clue[], id: CastId) =>
   clues.filter(clue => clue.subject === id).length;
 
 const named = (clues: readonly Clue[], id: CastId) =>
-  clues.some(clue => namesSubject(clue, id));
+  clues.some(clue => isTheirOwn(clue, id));
 
 const faultsOf = (incident: Incident) => {
   const faults = soundness(incident);
