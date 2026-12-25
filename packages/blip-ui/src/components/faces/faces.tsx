@@ -9,8 +9,11 @@ import {
   createContext,
   isValidElement,
   use,
+  useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 
 import { useKeydown, useKeyScope } from '../../hooks/key-layer';
@@ -27,6 +30,27 @@ interface Choice {
 }
 
 const ChoiceContext = createContext<Choice | null>(null);
+
+/** Tells the row how long a name is; what it returns takes that back */
+const NameContext = createContext<((letters: number) => () => void) | null>(
+  null,
+);
+
+/** The longest name of the row, which gives them all their size */
+const useLongest = () => {
+  const [names, setNames] = useState<readonly { letters: number }[]>([]);
+  const report = useCallback((letters: number) => {
+    const name = { letters };
+    setNames(all => [...all, name]);
+    return () => setNames(all => all.filter(one => one !== name));
+  }, []);
+  const style = names.length
+    ? ({
+        '--longest': Math.max(...names.map(name => name.letters)),
+      } as CSSProperties)
+    : undefined;
+  return { report, style };
+};
 
 export interface FacesProps {
   /** What the group is, for assistive technology ("Cast", "Your role") */
@@ -78,6 +102,7 @@ const FaceGrid = ({
   const play = useFeedback();
   const ref = useRef<HTMLDivElement>(null);
   const { holds } = useKeyScope('menu', ref);
+  const { report, style } = useLongest();
 
   const press = (pressed: string) => {
     if (pressed === value) {
@@ -122,10 +147,32 @@ const FaceGrid = ({
       role="group"
       data-slot="faces"
       className={faces.root({ className })}
-      style={{ gridTemplateColumns: `repeat(${columns}, auto)` }}
+      style={{ gridTemplateColumns: `repeat(${columns}, auto)`, ...style }}
       {...props}
     >
-      <ChoiceContext value={{ value, press }}>{children}</ChoiceContext>
+      <ChoiceContext value={{ value, press }}>
+        <NameContext value={report}>{children}</NameContext>
+      </ChoiceContext>
+    </div>
+  );
+};
+
+const FaceRow = ({
+  className,
+  children,
+  ...props
+}: Pick<FacesProps, 'aria-label' | 'children' | 'className'>) => {
+  const { report, style } = useLongest();
+  return (
+    <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset is for form fields, and these are characters
+      role="group"
+      data-slot="faces"
+      className={faces.root({ row: true, className })}
+      style={style}
+      {...props}
+    >
+      <NameContext value={report}>{children}</NameContext>
     </div>
   );
 };
@@ -142,18 +189,9 @@ export const Faces = ({ columns, ...props }: FacesProps) => {
     value: _value,
     onValueChange: _onValueChange,
     onConfirm: _onConfirm,
-    className,
     ...rest
   } = props;
-  return (
-    <div
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset is for form fields, and these are characters
-      role="group"
-      data-slot="faces"
-      className={faces.root({ row: true, className })}
-      {...rest}
-    />
-  );
+  return <FaceRow {...rest} />;
 };
 
 export interface FaceProps extends Omit<
@@ -265,7 +303,7 @@ export const Face = ({
         <span
           aria-hidden
           data-slot="face-pointed"
-          className={faces.pointed({ chosen: Boolean(chosen) })}
+          className={faces.pointed({ chosen })}
         />
       )}
     </div>
@@ -287,7 +325,8 @@ export const FaceMark = ({ className, children }: FaceMarkProps) => (
 
 export interface FaceNameProps {
   /**
-   * The name on the picture; it gets smaller rather than wider than the face.
+   * The name on the picture; it gets smaller rather than wider than the face,
+   * and the other names of the row with it.
    * A line break (`Cross\nout`) lets two words stand over each other
    */
   children: string;
@@ -295,20 +334,21 @@ export interface FaceNameProps {
 }
 
 /** The name under the face, never bold: the frame alone says who is chosen */
-export const FaceName = ({ className, children }: FaceNameProps) => (
-  <span
-    aria-hidden
-    data-slot="face-name"
-    className={faces.name({ className })}
-    style={
-      {
-        '--letters': Math.max(...children.split('\n').map(line => line.length)),
-      } as CSSProperties
-    }
-  >
-    <span className={faces.word()}>{children}</span>
-  </span>
-);
+export const FaceName = ({ className, children }: FaceNameProps) => {
+  const letters = Math.max(...children.split('\n').map(line => line.length));
+  const report = use(NameContext);
+  useLayoutEffect(() => report?.(letters), [report, letters]);
+  return (
+    <span
+      aria-hidden
+      data-slot="face-name"
+      className={faces.name({ className })}
+      style={{ '--letters': letters } as CSSProperties}
+    >
+      <span className={faces.word()}>{children}</span>
+    </span>
+  );
+};
 
 /** A key's box is about three letters wide, and there is none under a finger */
 const KEY_LETTERS = 3;
