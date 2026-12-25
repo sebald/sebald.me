@@ -89,6 +89,8 @@ describe('the save', () => {
       parseSave(JSON.stringify({ version: SAVE_VERSION + 1 })),
       emptySave(),
     );
+    for (const odd of ['null', '3', '"postmortem"', '[]', '{}'])
+      assert.deepEqual(parseSave(odd), emptySave(), odd);
   });
 
   it('reads a save written before it knew the incident played last', () => {
