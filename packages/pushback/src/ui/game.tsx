@@ -2,13 +2,37 @@
 
 import { Announcer, SoundProvider, Text } from '@sebald/blip-ui';
 import dynamic from 'next/dynamic';
-import { useRef } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 
 import type { PushbackEvent } from '../lib/events';
 import { PALETTE } from './palette';
 import { Stage } from './stage';
 import { TrackingProvider } from './tracking';
 import { SILENCED, SOUND_KEY } from './use-sound';
+
+const never = () => () => {};
+
+/**
+ * The stage measures the window only in the browser. In the server's page
+ * `data-opening` lets the page's CSS give it that size (`pushback.css`), so
+ * it doesn't start small and jump
+ */
+const Loading = () => {
+  const opening = useSyncExternalStore(
+    never,
+    () => false,
+    () => true,
+  );
+  return (
+    <div data-opening={opening || undefined}>
+      <Stage>
+        <Stage.Center>
+          <Text>Loading…</Text>
+        </Stage.Center>
+      </Stage>
+    </div>
+  );
+};
 
 // The game reads `localStorage` and `matchMedia` on mount and later draws
 // into a canvas, none of which exists on the server, so it is client-only.
@@ -17,13 +41,7 @@ const Pushback = dynamic(
   () => import('./pushback').then(module => module.Pushback),
   {
     ssr: false,
-    loading: () => (
-      <Stage>
-        <Stage.Center>
-          <Text>Loading…</Text>
-        </Stage.Center>
-      </Stage>
-    ),
+    loading: Loading,
   },
 );
 
