@@ -1,6 +1,12 @@
 'use client';
 
-import { Stage as BlipStage, Button, Text } from '@sebald/blip-ui';
+import {
+  Loading as BlipLoading,
+  Stage as BlipStage,
+  Button,
+  FULL_WEEK,
+  Text,
+} from '@sebald/blip-ui';
 import { type CSSProperties, useSyncExternalStore } from 'react';
 
 import { OPENING_ART } from '../assets/opening';
@@ -76,9 +82,7 @@ export const Loading = () => {
           className="absolute inset-0"
           style={WALL}
         />
-        <BlipStage.Center>
-          <Text>Loading…</Text>
-        </BlipStage.Center>
+        <BlipLoading picture={FULL_WEEK} />
       </Stage>
       {opening && (
         // oxlint-disable-next-line react/no-danger -- runs as the page is read, before React; nothing in it comes from outside
@@ -93,16 +97,14 @@ export const LoadingScreens = () => {
   const failed = useScreensFailed();
   return (
     <Stage name="Loading" wholeWindow>
-      <BlipStage.Center>
-        {failed ? (
-          <>
-            <Text>The game could not be loaded.</Text>
-            <Button onClick={loadScreens}>Try again</Button>
-          </>
-        ) : (
-          <Text>Loading…</Text>
-        )}
-      </BlipStage.Center>
+      {failed ? (
+        <BlipStage.Center>
+          <Text>The game could not be loaded.</Text>
+          <Button onClick={loadScreens}>Try again</Button>
+        </BlipStage.Center>
+      ) : (
+        <BlipLoading picture={FULL_WEEK} />
+      )}
     </Stage>
   );
 };
