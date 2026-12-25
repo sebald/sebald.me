@@ -117,7 +117,7 @@
         ],
         "default": "system",
         "required": false,
-        "description": "What it is, for `Controls` to place it: `leave` (Back, Pause) goes to the start, `system` (the sound, fullscreen) to the end"
+        "description": "What it is, for `Controls` to place it: `leave` (Pause) goes to the start, `system` (the sound, fullscreen) to the end"
       },
       {
         "name": "aria-label",

@@ -1,0 +1,88 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as LoadingStories from './loading.stories';
+
+<Meta of={LoadingStories} />
+
+# Loading
+
+A moving picture while the game itself is still on its way. It fills what holds
+it, the `Stage`, and stands in the middle, as large as there is room for.
+
+<Canvas of={LoadingStories.Default} />
+<Controls of={LoadingStories.Default} />
+
+## Anatomy
+
+1. **Picture**, drawn in the kit's colours and in whole pixels: three dots, or
+   the `picture` a game gives it
+2. **Words**, for a screen reader only: `Loading`, or its `children`
+
+## Usage
+
+It goes straight into the `Stage`, where the game's first screen will be:
+
+```tsx
+const Game = dynamic(() => import('./my-game'), {
+  loading: () => (
+    <Stage label="Loading">
+      <Loading picture={FULL_WEEK} />
+    </Stage>
+  ),
+});
+```
+
+- It shows after half a second. Most loads are over by then, and a picture that
+  comes and goes at once is a flash
+- It needs no script, so it moves in the server's page before any of the game's
+  code is there
+- It says nothing about how far the loading is, because nobody knows. A picture
+  that fills up has to empty again, or it is taken for progress
+
+For a list with nothing in it there is `Empty`. When loading failed, take the
+`Loading` away and say so in a `Text`, with a `Button` to try again.
+
+## A picture
+
+`FULL_WEEK` is the kit's one picture, for a game set in an office: meetings
+fall into a week until the last one has to be squeezed in. A game takes it on
+purpose, or draws its own.
+
+<Canvas of={LoadingStories.FullWeek} />
+
+A `LoadingPicture` says for each tenth of a second which shapes stand where. A
+shape is a list of paths, each in one of the kit's colours (`info` is
+`--bui-info`); `boxPath` makes the path of a rectangle:
+
+```tsx
+const LAMP: Shape = [['info', boxPath(0, 0, 4, 4)]];
+
+const BLINK: LoadingPicture = {
+  width: 60,
+  height: 40,
+  length: 20,
+  still: 0,
+  at: t => (t < 10 ? [{ shape: LAMP, x: 28, y: 18 }] : []),
+};
+```
+
+- **`width` and `height` set how large it is.** The picture takes up to 78% of
+  the width and half of the height (two thirds on the tall stage), in whole CSS
+  pixels. Room left empty round
+  the drawing makes it smaller
+- **`length`** is a round in tenths of a second, four to five seconds at most
+- **`start`** is where the first round begins. Many see it for two seconds or
+  less, so a joke that comes late starts shortly before it
+- **`still`** is the picture under reduced motion, the best one of them
+- What stays where it is costs nothing more, however long. What trembles is
+  written again for each tenth of a second
+
+<Rules for="loading" />
+
+## Accessibility
+
+- A `role="status"` with the words in it; the picture is `aria-hidden`
+- Under reduced motion one picture stands still
+- Nothing in it flashes more than three times a second, and a picture of your
+  own must not either (WCAG 2.3.1)

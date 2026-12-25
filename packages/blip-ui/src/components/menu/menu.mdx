@@ -18,7 +18,7 @@ groups.
 
 ## Anatomy
 
-1. **Panel**: a sheet along the stage's bottom edge held upright, a small panel above the bar on the wide stage, the stage dimmed behind it
+1. **Panel**: a sheet along the stage's bottom edge held upright, a small panel above the bar on the wide stage, the stage dimmed behind it, both in the frame of a framed `ActionBar`
 2. **Cursor**, the menus' own, before the row the keys or the pointer are on
 3. **Label**, what the row does or switches
 4. **Value**, a switch's: On or Off, at the row's end
@@ -53,11 +53,16 @@ A menu that is the screen itself (a title screen's, a pause's) is a
 
 ## Motion
 
-It fades in and lifts by four stage pixels into its place, and goes the same
-way, faster. The keys, a press and the focus don't wait for it, and Escape or
-its button on the way turn it round. A row that was chosen takes the menu
-away at once, as what it leads to is there at once. With reduced motion it
-is there, and gone, at once.
+Opened by a press it fades in and lifts by four stage pixels into its place, in
+200 ms. Opened by a key it is there at once: whoever plays by keys is already on
+its rows. It always goes the way it came, in 150 ms, by a key, a press or a row
+that was chosen.
+
+Nothing waits for it. What a row leads to is there, with the focus, while the
+menu goes, a press goes through it, and its button on the way turns it round. A
+`Dialog` a row opens lies over the menu as it goes, and the stage is dimmed once,
+never darker between the two. A row that leaves the screen takes the menu with it. With
+reduced motion it is there, and gone, at once.
 
 ## Input
 

@@ -24,6 +24,7 @@ import meterLabel from './meter-label.ts';
 import meterMax from './meter-max.ts';
 import meterWholeValue from './meter-whole-value.ts';
 import motionReduceGuard from './motion-reduce-guard.ts';
+import namesThePlace from './names-the-place.ts';
 import noOwnAriaLive from './no-own-aria-live.ts';
 import noOwnArrowKeys from './no-own-arrow-keys.ts';
 import noOwnKeyListener from './no-own-key-listener.ts';
@@ -48,6 +49,8 @@ import transitionDuration from './transition-duration.ts';
 import transitionProperties from './transition-properties.ts';
 import unknownProp from './unknown-prop.ts';
 import valueOutsideValues from './value-outside-values.ts';
+import wayBackInWords from './way-back-in-words.ts';
+import wayBackPlain from './way-back-plain.ts';
 import wholeStagePixels from './whole-stage-pixels.ts';
 import windowLegend from './window-legend.ts';
 import windowMenuOrForm from './window-menu-or-form.ts';
@@ -79,6 +82,7 @@ export const CHECKS: readonly Check[] = [
   meterMax,
   meterWholeValue,
   motionReduceGuard,
+  namesThePlace,
   noOwnAriaLive,
   noOwnArrowKeys,
   noOwnKeyListener,
@@ -105,6 +109,8 @@ export const CHECKS: readonly Check[] = [
   valueOutsideValues,
   wholeStagePixels,
   windowLegend,
+  wayBackInWords,
+  wayBackPlain,
   windowMenuOrForm,
   windowNested,
 ];

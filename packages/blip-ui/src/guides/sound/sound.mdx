@@ -50,7 +50,7 @@ Each part owns its sound, kept next to it in its folder
 | --------------- | ------------------------------------------------------------ | ------------------------------------ |
 | `move`          | the cursor in a `Picker`, `Form`, `Tabs`, `Grid`, `Stepper`  | a thin tick                          |
 | `confirm`       | a pick, a field sent                                         | two notes up                         |
-| `back`          | Esc, Back, a dialog dismissed                                | two notes down                       |
+| `back`          | Esc, the way back, a dialog dismissed                        | two notes down                       |
 | `bump`          | something that can't be picked, a stepper at its end         | a low buzz sliding down              |
 | `tick`, `ping`  | a `Timer` with `sound`: its seconds, its warning             | a metal click; a high ring           |
 | `type`          | a `Typewriter` with `sound`, a `TextField` as it is typed in | the speaker's voice, a blip a letter |
@@ -121,7 +121,7 @@ music(OFFICE_LOOP, { quiet: true });
 
 | From `useSound()`         | Does                                                                                            |
 | ------------------------- | ----------------------------------------------------------------------------------------------- |
-| `effect(sound)`           | plays an `Effect`; its `duck` dips the music under it                                           |
+| `effect(sound)`           | plays an `Effect`; its `duck` dips the music under it; call what it returns to end it early     |
 | `music(piece, { quiet })` | plays a piece from its start, crossfading; `null` stops; `quiet` halves it under something said |
 | `cut()`                   | stops the music at once, for a sound that must stand alone                                      |
 | `layers(n)`               | brings in the piece's tracks up to layer `n`, as a fight heats up                               |

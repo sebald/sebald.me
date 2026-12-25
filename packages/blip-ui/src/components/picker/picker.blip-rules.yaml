@@ -34,7 +34,7 @@ rules:
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html
   - id: C-PICKER-4
-    text: Make a menu's Back its last PickerItem, variant="back"; never a Button beside the Picker.
+    text: Make a menu's way back its last PickerItem, variant="back"; never a Button beside the Picker.
     web: contradicts
     severity: warning
     check: menu-back-item
@@ -42,16 +42,16 @@ rules:
       <Picker>
         <PickerItem id="sound" onSelect={openSound}>Sound</PickerItem>
         <PickerGroup>
-          <PickerItem id="back" variant="back" onSelect={back}>Back</PickerItem>
+          <PickerItem id="back" variant="back" onSelect={back}>Back to main menu</PickerItem>
         </PickerGroup>
       </Picker>
   - id: C-PICKER-5
-    text: Give Escape the handler of the menu's Back item (useKeys on the screen).
+    text: Give Escape the handler of the menu's way back (useKeys on the screen).
     web: neutral
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: C-PICKER-16
-    text: Name Escape's back in the Legend of a menu that has a Back item.
+    text: Name Escape's back in the Legend of a menu that has a way back.
     web: neutral
     markers: [review]
   - id: C-PICKER-6
@@ -111,12 +111,12 @@ rules:
     web: neutral
     markers: [review]
   - id: C-PICKER-9
-    text: Put the rows that act on a long list (a Search, Back) in a PickerGroup with `pinned` (`top` or `bottom`, written last).
+    text: Put the rows that act on a long list (a Search, the way back) in a PickerGroup with `pinned` (`top` or `bottom`, written last).
     web: neutral
     markers: [review]
     fix: |
       <PickerGroup pinned="bottom">
-        <PickerItem id="back" variant="back" onSelect={back}>Back</PickerItem>
+        <PickerItem id="back" variant="back" onSelect={back}>Back to main menu</PickerItem>
       </PickerGroup>
   - id: C-PICKER-23
     text: Pin only the rows that act on the list, never a group of entries.

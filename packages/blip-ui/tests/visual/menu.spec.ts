@@ -199,17 +199,79 @@ test.describe('in motion', () => {
     await expect(page.getByRole('menuitem', { name: 'Leave' })).toBeFocused();
   });
 
-  test('a chosen row takes it away at once', async ({ page }) => {
+  const scrim = (page: Page) =>
+    page.locator('[role=presentation].bg-\\(--bui-scrim\\)');
+
+  test('a chosen row lets it go over what it leads to, which is there already', async ({
+    page,
+  }) => {
     await page.goto(
       '/iframe.html?id=components-menu--more-menu&viewMode=story&globals=scale:3',
     );
     await button(page, 'More').waitFor();
-    await slowly(page);
     await button(page, 'More').click();
+    await expect(menu(page)).toHaveCSS('opacity', '1');
+    await slowly(page);
     await page.getByRole('menuitem', { name: 'Leave' }).click();
     await expect(page.getByRole('alertdialog')).toBeFocused();
-    await expect(menu(page)).toBeHidden();
+    await expect(menu(page)).toHaveAttribute('data-ending-style');
+    // The stage is dimmed once, by the menu's
+    const dialog = page.locator('[data-slot=dialog]');
+    await expect(scrim(page)).toHaveCSS('opacity', '1');
+    await expect(dialog).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    // The question lies over the menu, not under it
+    expect(
+      await page.getByRole('alertdialog').evaluate(element => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return element.contains(
+          document.elementFromPoint(x + width / 2, y + height / 2),
+        );
+      }),
+    ).toBe(true);
+    // No press is lost on it
+    expect(
+      await menu(page).evaluate(element => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return element.contains(
+          document.elementFromPoint(x + width / 2, y + height - 5),
+        );
+      }),
+    ).toBe(false);
+    await menu(page).evaluate(element =>
+      element.getAnimations().forEach(animation => animation.finish()),
+    );
+    await expect(menu(page)).toHaveCount(0);
+    await expect(dialog).toHaveCSS('background-color', 'rgba(7, 8, 13, 0.8)');
   });
+
+  test('once gone it leaves the focus with the dialog', async ({ page }) => {
+    await page.goto(
+      '/iframe.html?id=components-menu--more-menu&viewMode=story&globals=scale:3',
+    );
+    await button(page, 'More').click();
+    await page.getByRole('menuitem', { name: 'Leave' }).click();
+    await expect(menu(page)).toHaveCount(0);
+    await expect(page.getByRole('alertdialog')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(button(page, 'More')).toBeFocused();
+  });
+
+  for (const key of ['Enter', 'o'])
+    test(`opened by ${key} it is there at once, and still has a way out`, async ({
+      page,
+    }) => {
+      await page.goto(
+        '/iframe.html?id=components-menu--more-menu&viewMode=story&globals=scale:3',
+      );
+      await button(page, 'More').focus();
+      await slowly(page);
+      await page.keyboard.press(key);
+      await expect(menu(page)).toHaveCSS('opacity', '1', { timeout: 1000 });
+      await expect(scrim(page)).toHaveCSS('opacity', '1', { timeout: 1000 });
+      await page.keyboard.press('Escape');
+      await expect(menu(page)).toHaveAttribute('data-ending-style');
+      await expect(button(page, 'More')).toBeFocused();
+    });
 
   test('opened by a key it scrolls nothing', async ({ page }) => {
     await openTall(page);

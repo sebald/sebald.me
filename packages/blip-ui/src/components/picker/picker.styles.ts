@@ -109,6 +109,11 @@ export const picker = {
         true: 'text-(--bui-text-selected)',
         false: 'text-(--bui-text-bright) hover:text-(--bui-text-selected)',
       },
+      // A row that lights up reads as one to choose: the cursor beside it
+      // says where the player is. After `selected`, whose colours it takes back
+      disabled: {
+        true: 'text-(--bui-text-bright) hover:text-(--bui-text-bright)',
+      },
       /**
        * Whether a setting's arrows show: on the cursor's row, where Left
        * and Right work, and on every row under a finger (the picker's own

@@ -90,7 +90,7 @@ export interface BrowseWaresProps {
  * Owned, the position under the list, scrolling in its window. Its tabs
  * narrow it (All or Sale), switched by Left and Right; Search, over the
  * columns' names, opens a window hung from its row, whose name is typed
- * and taken back with Enter. Back is last, under the list. Put it on a
+ * and taken back with Enter. The way back is last, under the list. Put it on a
  * `Stage`
  */
 export function BrowseWares({
@@ -186,7 +186,7 @@ export function BrowseWares({
               })}
               <PickerGroup pinned="bottom">
                 <PickerItem id="back" variant="back" onSelect={onLeave}>
-                  Back
+                  Back to village
                 </PickerItem>
               </PickerGroup>
               {asking && (
@@ -225,7 +225,7 @@ export function BrowseWares({
                           variant="secondary"
                           onClick={() => setAsking(false)}
                         >
-                          Back
+                          Cancel
                         </Button>
                       </Actions>
                     </Form>

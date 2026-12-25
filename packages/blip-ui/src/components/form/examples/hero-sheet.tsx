@@ -44,7 +44,7 @@ export function HeroSheet() {
           <Actions>
             <Button type="submit">Save</Button>
             <Button variant="secondary" onClick={() => setSaved('')}>
-              Back
+              Cancel
             </Button>
           </Actions>
         </Form>

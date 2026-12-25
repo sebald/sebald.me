@@ -10,7 +10,7 @@ import * as ActionBarStories from './action-bar.stories';
 A game's own row of actions, the ones that belong to its screen and not to
 every screen: Undo, Redo, Notes, Hint. `ActionBarButton` does something,
 `ActionBarToggle` is on or off. [Controls](?path=/docs/components-controls--docs)
-keeps what every screen has, Back or Pause and the game's switches; an
+keeps what every screen has, the way back or Pause and the game's switches; an
 action bar sits with the screen's content, under the board or beside it,
 where the game puts it.
 
@@ -24,7 +24,11 @@ where the game puts it.
 3. **Key**, the key the game binds to it, in brackets after the label and quieter, on the wide stage for a keyboard only: "Undo (U)"
 4. **Lamp**, a toggle's state: hollow while off, filled while on; before the label on the wide stage, right of the icon held upright
 
-A framed bar has three more parts:
+A framed bar has the window's cut corners, but one line, a shade above its
+plain fill: it is on show all the time, and an open window has to stand out
+from it. Held upright it runs from edge to edge, so only the line along its top
+is left.
+It has three more parts:
 
 5. **Group**, `ActionBarGroup`: tools that belong together, a thin line between one group and the next on the wide stage
 6. **Menu**, `ActionBarMenu`: a button, three dots and "More", that opens a [Menu](?path=/docs/components-menu--docs) of what the bar has no room for

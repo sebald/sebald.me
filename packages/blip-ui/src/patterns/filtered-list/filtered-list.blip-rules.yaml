@@ -5,7 +5,7 @@ rules:
     web: neutral
     markers: [review]
   - id: P-FILTERED-LIST-2
-    text: "Type a search's name in a PickerWindow hung from a Search row pinned to the list's top, taken back by its Search button or Enter, emptied in one press by a Clear shown while a search is set, and dropped by Back, Escape or a tap beside it; never a text field in the menu window, and never a list narrowed as the player types."
+    text: "Type a search's name in a PickerWindow hung from a Search row pinned to the list's top, taken back by its Search button or Enter, emptied in one press by a Clear shown while a search is set, and dropped by Cancel, Escape or a tap beside it; never a text field in the menu window, and never a list narrowed as the player types."
     web: contradicts
     markers: [review]
   - id: P-FILTERED-LIST-3
@@ -17,7 +17,7 @@ rules:
     web: neutral
     markers: [review]
   - id: P-FILTERED-LIST-5
-    text: "Never resize a window under the cursor: narrowed, the list keeps its window's size, Search and Back their place and the values their columns, which `position` and pinned groups do; no height, width or empty-row padding of your own."
+    text: "Never resize a window under the cursor: narrowed, the list keeps its window's size, Search and the way back their place and the values their columns, which `position` and pinned groups do; no height, width or empty-row padding of your own."
     web: contradicts
     markers: [review]
 when-not:

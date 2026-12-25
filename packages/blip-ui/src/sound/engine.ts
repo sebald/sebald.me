@@ -369,10 +369,15 @@ const dip = (depth: number, ms: number) => {
 
 const soundOn = () => graph !== null && armed > 0 && getSettings().sound;
 
-export const effect = (sound: Effect) => {
-  if (!soundOn()) return;
-  playEffect(sound, graph!.effects, graph!.ctx.currentTime + 0.01);
+/** Plays it; what comes back ends it early, with a fade too short to hear but no click */
+export const effect = (sound: Effect): (() => void) => {
+  if (!soundOn()) return () => {};
+  const { ctx, effects } = graph!;
+  const out = gainOf(ctx, 1);
+  out.connect(effects);
+  playEffect(sound, out, ctx.currentTime + 0.01);
   if (sound.duck) dip(sound.duck.depth, sound.duck.ms);
+  return () => out.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
 };
 
 /** A voice's blip for the last letter of what was typed */

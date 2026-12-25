@@ -14,7 +14,30 @@ import {
 
 import { moved } from '../utils/pointer';
 
-const stack: symbol[] = [];
+interface Open {
+  layer: symbol;
+  /** The event it closed in, once it has */
+  closedBy?: Event;
+}
+
+const stack: Open[] = [];
+
+/**
+ * Whether a layer that has closed lets this key past: a new press, not the
+ * one that closed it. A browser may deliver a press before a timer that was
+ * due earlier, so on a busy page the timer alone would lose it. Only for
+ * keys: a tap's `click` follows its `pointerup` as an event of its own, and
+ * is the same tap
+ */
+const letsPast = ({ closedBy }: Open) => {
+  const now = window.event;
+  return (
+    closedBy !== undefined &&
+    now !== closedBy &&
+    now?.type === 'keydown' &&
+    !(now as KeyboardEvent).repeat
+  );
+};
 
 /** The layer a part is in; `null` is the screen under every dialog */
 export const KeyLayerContext = createContext<symbol | null>(null);
@@ -27,7 +50,10 @@ export const ReachContext = createContext(true);
  */
 export const useOnTop = () => {
   const layer = useContext(KeyLayerContext);
-  return useCallback(() => (stack.at(-1) ?? null) === layer, [layer]);
+  return useCallback(
+    () => (stack.findLast(open => !letsPast(open))?.layer ?? null) === layer,
+    [layer],
+  );
 };
 
 /**
@@ -38,12 +64,14 @@ export const useKeyLayer = (open: boolean) => {
   const [layer] = useState(() => Symbol('layer'));
   useLayoutEffect(() => {
     if (!open) return;
-    stack.push(layer);
+    const entry: Open = { layer };
+    stack.push(entry);
     return () => {
+      entry.closedBy = window.event;
       // A task later: the key that closed the layer is still on its
       // way to the screen's other listeners, which must not hear it too
       setTimeout(() => {
-        const at = stack.indexOf(layer);
+        const at = stack.indexOf(entry);
         if (at !== -1) stack.splice(at, 1);
       });
     };
@@ -215,7 +243,7 @@ export const focusTakes = (event: KeyboardEvent) => {
   if (
     (event.key === 'Enter' || event.key === ' ') &&
     target.closest(
-      '[role=switch],[data-slot=stepper],[role=gridcell],[role=tab][aria-selected=false],[data-slot=icon-button]',
+      '[role=switch],[data-slot=stepper],[role=gridcell],[role=tab][aria-selected=false],[data-slot=icon-button],[data-slot=controls-button]',
     )
   )
     return true;

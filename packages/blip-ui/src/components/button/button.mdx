@@ -115,23 +115,30 @@ secondary in its Actions, so the secondary beside the primary is for screens
 that have only buttons.
 
 One exception: a screen that applies each change as it is made (an options
-screen, with no Save) has leaving as the one action it is for, so Back is
+screen, with no Save) has leaving as the one action it is for, so the way back is
 the main `Button` and Defaults the secondary.
 
 <Canvas of={ButtonStories.Pair} />
 
-### Back
+### The way back
 
-Back is one thing in a game and two in the kit, by the window it is in.
+The way back is one thing in a game and two in the kit, by the window it is in.
 In a menu it is the list's last item, so the cursor reaches it like any
 other and it sounds like stepping back (`Picker`). In a form the rows are
 controls, so it is the quieter button beside the main one (except on a
-screen with no Save, above). Esc is Back in
-both, as B was on a pad: the screen gives Escape the handler Back has
+screen with no Save, above). Esc is the way back in
+both, as B was on a pad: the screen gives Escape the handler the way back has
 (`useKeys`), and a `Dialog` closes on it by itself. In a text field Esc
 first lets go of the field; the next one goes back.
 
+Its words say where to, "Back to main menu", never just "Back"; in a window
+over a screen they are Close, or Cancel where leaving drops what was entered.
+The words are enough: no accent, no icon, no line above it.
+
 <Canvas of={ButtonStories.Back} />
+
+- <Rule id="C-MENUS-AND-FORMS-4" />
+- <Rule id="C-MENUS-AND-FORMS-5" />
 
 <Rules for="button" />
 

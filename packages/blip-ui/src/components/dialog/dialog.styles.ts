@@ -4,7 +4,11 @@ import type { DialogProps } from './dialog';
 export const dialog = {
   /** The stage dimmed down to the bar of controls, and over the controls (`--bui-layer-dialog` to their `--bui-layer-controls`), which a tap only closes it from; the window in the middle */
   root: cva({
-    base: 'absolute inset-x-0 top-0 bottom-(--bui-bar) z-(--bui-layer-dialog) flex items-center justify-center bg-(--bui-scrim) p-edge',
+    base: [
+      'absolute inset-x-0 top-0 bottom-(--bui-bar) z-(--bui-layer-dialog) flex items-center justify-center bg-(--bui-scrim) p-edge',
+      // Opened from a menu, which is seen going under the window: until it has, its scrim is the one
+      'in-[:has([data-slot=menu][data-closed])]:bg-transparent',
+    ],
   }),
   popup: cva({
     base: 'outline-none *:data-[slot=window]:w-full [&>[data-slot=window]>[data-slot=window-body]>[data-slot=actions]]:justify-center [&>[data-slot=window]>[data-slot=window-body]>[data-slot=actions]]:pl-0',
