@@ -231,6 +231,70 @@ html:has([data-opening]) {
     }
   }
 
+  /* Never quite still: a pixel up, a pixel down, in thirds, which are longer
+     the nearer they are to either end. It starts where the ghost was placed,
+     and what is measured there stays within a pixel of the picture */
+  @keyframes ghost-floats {
+    0%,
+    47.33%,
+    97.33%,
+    100% {
+      translate: 0 0;
+    }
+    2.67%,
+    41.67% {
+      translate: 0 calc(var(--art) / -3);
+    }
+    8.33%,
+    34.33% {
+      translate: 0 calc(var(--art) * -2 / 3);
+    }
+    15.67% {
+      translate: 0 calc(var(--art) * -1);
+    }
+    52.67%,
+    91.67% {
+      translate: 0 calc(var(--art) / 3);
+    }
+    58.33%,
+    84.33% {
+      translate: 0 calc(var(--art) * 2 / 3);
+    }
+    65.67% {
+      translate: 0 var(--art);
+    }
+  }
+
+  /*
+   * In from the side, its words as it arrives. The fade is apart: an easing
+   * runs anew between any two keyframes, and a stop for the fade alone had
+   * the ghost shoot in
+   */
+  @keyframes goodbye-comes {
+    from {
+      translate: calc(var(--art) * 24) 0;
+    }
+  }
+
+  @keyframes goodbye-fades {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes goodbye-words {
+    from {
+      opacity: 0;
+      translate: calc(var(--px) * 8) 0;
+    }
+  }
+
+  --animate-goodbye-comes:
+    goodbye-comes 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
+    goodbye-fades 240ms linear both;
+  --animate-goodbye-words: goodbye-words 180ms 450ms
+    cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-ghost-floats: ghost-floats 2400ms step-end infinite;
   --animate-photo-lands: photo-lands 500ms step-end both;
   --animate-first-letter: first-letter 160ms step-end both;
   --animate-figure-duck: figure-duck 375ms steps(1);

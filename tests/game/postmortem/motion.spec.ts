@@ -270,6 +270,45 @@ test.describe('the ghost of Day One', () => {
   test.describe('with motion', () => {
     test.use({ reducedMotion: 'no-preference' });
 
+    test('floats a pixel up and down in thirds, its bubble still, on through a glide', async ({
+      page,
+    }) => {
+      const { says, next } = await openedAt(page, 'missing');
+      const floating = page.locator('[data-slot=ghost] > *');
+      await expect
+        .poll(() => floating.evaluate(el => el.getAnimations().length))
+        .toBe(1);
+      const spots = await floating.evaluate(el => {
+        const [float] = el.getAnimations();
+        const bubble = document.querySelector('section[data-ghost]')!;
+        const art = parseFloat(getComputedStyle(el).getPropertyValue('--art'));
+        float!.pause();
+        const seen = [0, 100, 300, 600, 1200, 1300, 1500, 1800].map(time => {
+          float!.currentTime = time;
+          return [el, bubble].map(each => each.getBoundingClientRect().top);
+        });
+        float!.play();
+        Object.assign(el, { sameGhost: true });
+        return seen.map(([ghost, words]) => [
+          Math.round(((ghost! - seen[0]![0]!) / art) * 3),
+          words! - seen[0]![1]!,
+        ]);
+      });
+      expect(spots).toEqual([
+        [0, 0],
+        [-1, 0],
+        [-2, 0],
+        [-3, 0],
+        [0, 0],
+        [1, 0],
+        [2, 0],
+        [3, 0],
+      ]);
+      await next();
+      await says('goal');
+      expect(await floating.evaluate(el => 'sameGhost' in el)).toBe(true);
+    });
+
     // On a phone the board only settles after the line has changed, and then
     // the ghost has to glide all the same
     for (const [from, to] of [
@@ -298,5 +337,6 @@ test.describe('the ghost of Day One', () => {
     const { sizes, flights } = await seen();
     expect(flights).toEqual([]);
     expect(sizes).toHaveLength(1);
+    expect(await motion(page.locator('[data-slot=ghost]'))).toEqual([]);
   });
 });
