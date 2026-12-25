@@ -634,10 +634,14 @@ test.describe('the ending', () => {
             'section[aria-label=Ghost] [data-slot=speech-bubble]',
           );
           if (bubble?.checkVisibility({ visibilityProperty: true })) {
-            const moving = ghost
-              ?.getAnimations({ subtree: true })
-              .some(({ playState }) => playState === 'running');
-            if (moving !== false) seen.push(`${moving}`);
+            if (!ghost) seen.push('no ghost');
+            // The float starts as it arrives, in the step that opens the words
+            for (const each of ghost?.getAnimations({ subtree: true }) ?? []) {
+              const name =
+                each instanceof CSSAnimation ? each.animationName : 'glide';
+              if (each.playState === 'running' && name !== 'ghost-floats')
+                seen.push(name);
+            }
             return;
           }
           requestAnimationFrame(look);
