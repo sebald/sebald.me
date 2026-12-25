@@ -1,11 +1,6 @@
 'use client';
 
 import {
-  ActionBar,
-  ActionBarButton,
-  ActionBarGroup,
-  ActionBarMenu,
-  Legend,
   Notification,
   NotificationProvider,
   type GridPosition,
@@ -17,9 +12,6 @@ import {
   useSound,
   usePixels,
   useReducedMotion,
-  MenuDivider,
-  MenuItem,
-  MenuSwitch,
 } from '@sebald/blip-ui';
 import type { Effect } from '@sebald/blip-ui/sound';
 import {
@@ -44,7 +36,6 @@ import {
   answerBy,
   checkBoard,
   deniedText,
-  goalText,
   namedText,
   questionText,
   wrongText,
@@ -96,8 +87,11 @@ import {
 import { reopened, tickOff } from '../lib/tick-off';
 import { useAim } from './aim';
 import { answerOf } from './answers';
-import { WIDE_GAP } from './art-pixel';
 import { useBareCell } from './bare-cell';
+import { BoardActions } from './board-actions';
+import { BoardGoal, BoardTitle } from './board-heading';
+import { BoardLayout } from './board-layout';
+import { BoardLegend } from './board-legend';
 import { cardName, lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
@@ -125,7 +119,6 @@ import {
 } from './ghost-line';
 import { FLIGHT_MS, type GhostMove, SAYS_MS, STEP_MS } from './ghost-moves';
 import { spotBeside, spotOff } from './ghost-spot';
-import { SEVERITY_LABELS } from './incidents';
 import {
   ANSWER_AT,
   idleCandidates,
@@ -137,7 +130,7 @@ import { type Asked, MoreWindow } from './more';
 import { preloadReveal } from './reveal-art';
 import type { RevealPace } from './reveal-parts';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf, rollTick } from './sounds';
-import { px, useBoardMost, useBoardPixel, useTopRow } from './sprite';
+import { px, useBoardPixel } from './sprite';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
@@ -203,12 +196,6 @@ interface Looking {
   /** The statement looked at, whose place is lit too */
   clue?: number;
 }
-
-/** One line on a phone 360 wide: a longer name (“Permanent marker”) leaves no room for “Tap to” */
-const LONG_NAME = 11;
-
-const unsureLine = (name: string) =>
-  `${name.length < LONG_NAME ? `Tap to place ${name}` : `Place ${name}`}. Not sure? Tap the ?`;
 
 /** The cells a hint's step writes on */
 const notesOf = (action: Action): readonly Position[] =>
@@ -297,17 +284,6 @@ const YourTurn = ({ inLine }: { inLine: boolean }) => (
     </span>{' '}
   </>
 );
-
-/** The most the wide column takes, in stage pixels: wider, its lines are hard to follow */
-const COLUMN_MOST = 240;
-
-/** Between the wide column's parts: `section` with room, down to `related` (`useAir`) */
-const COLUMN_GAP =
-  'gap-[calc(--theme(--spacing-related)_+_(--theme(--spacing-section)_-_--theme(--spacing-related))_*_var(--air,1))]';
-
-/** The actions apart from the keys under them: `regular`, down to `related` */
-const FOOT_GAP =
-  'gap-[calc(--theme(--spacing-related)_+_(--theme(--spacing-regular)_-_--theme(--spacing-related))_*_var(--air,1))]';
 
 /** The board inside its stage, where `useNotify` and `useAnnounce` reach */
 const Play = ({
@@ -1689,110 +1665,29 @@ const Play = ({
     />
   );
 
-  const audible = sound.settings.sound || sound.settings.music;
   const actions = (
-    <ActionBar
-      variant="framed"
-      aria-label="Actions"
-      // The room goes to the statements there
-      className={short ? 'py-0' : undefined}
-    >
-      <ActionBarGroup>
-        <ActionBarButton
-          icon="undo"
-          label="Undo"
-          keys="U"
-          aria-keyshortcuts="U Control+Z Meta+Z"
-          data-point={pointAt.button('undo')}
-          disabled={history.past.length === 0}
-          onClick={back}
-        />
-        <ActionBarButton
-          icon="redo"
-          label="Redo"
-          keys="R"
-          aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
-          disabled={history.future.length === 0}
-          onClick={forward}
-        />
-      </ActionBarGroup>
-      <ActionBarGroup>
-        <ActionBarButton
-          icon="hint"
-          label="Hint"
-          keys="H"
-          data-point={pointAt.button('hint')}
-          disabled={ending !== null || !canHint}
-          onClick={hint}
-        />
-      </ActionBarGroup>
-      {tall && (
-        <ActionBarGroup>
-          <ActionBarButton
-            icon="list"
-            label="Statements"
-            // How many there are, beside the icon: a phone never shows them
-            // all, and a line that says so takes the room of a statement
-            data-count={statementCount}
-            aria-label={`Statements, ${statementCount} in all`}
-            className="after:absolute after:top-[calc(50%-1.25rem)] after:left-[calc(50%+0.9rem)] after:text-[0.8em] after:leading-5 after:content-[attr(data-count)]"
-            aria-keyshortcuts="S"
-            disabled={statementCount === 0}
-            onClick={() => setOverlay('statements')}
-          />
-        </ActionBarGroup>
-      )}
-      <ActionBarGroup>
-        <ActionBarMenu
-          label="More"
-          keys="Esc"
-          aria-keyshortcuts="Escape"
-          open={overlay === 'more'}
-          onOpenChange={next => {
-            if (next) more();
-            // A window it leads to has already taken its place
-            else setOverlay(now => (now === 'more' ? null : now));
-          }}
-        >
-          <MenuSwitch checked={allNames} onCheckedChange={setShowNames}>
-            Names on the board
-          </MenuSwitch>
-          <MenuSwitch checked={audible} onCheckedChange={sound.toggle}>
-            Sound
-          </MenuSwitch>
-          <MenuDivider />
-          <MenuItem onClick={() => ask('rules')}>How to play</MenuItem>
-          <MenuItem onClick={() => ask('options')}>Options</MenuItem>
-          <MenuItem onClick={() => ask('restart')}>Restart incident</MenuItem>
-          {onSkip && (
-            <MenuItem onClick={() => ask('skip')}>Skip Day One</MenuItem>
-          )}
-          <MenuDivider />
-          <MenuItem onClick={onLeave}>Leave</MenuItem>
-        </ActionBarMenu>
-      </ActionBarGroup>
-    </ActionBar>
+    <BoardActions
+      short={short}
+      canUndo={history.past.length > 0}
+      canRedo={history.future.length > 0}
+      canHint={ending === null && canHint}
+      statementCount={statementCount}
+      open={overlay === 'more'}
+      onOpenChange={next => {
+        if (next) more();
+        // A window it leads to has already taken its place
+        else setOverlay(now => (now === 'more' ? null : now));
+      }}
+      onUndo={back}
+      onRedo={forward}
+      onHint={hint}
+      onStatements={() => setOverlay('statements')}
+      onAsk={ask}
+      onLeave={onLeave}
+      canSkip={onSkip !== undefined}
+    />
   );
 
-  const heading = (
-    <h2
-      {...titleHold}
-      className={cn(
-        'm-0 text-[1em] font-normal text-(--bui-heading) tall:text-center tall:text-balance',
-        titleHold.className,
-        short && 'sr-only',
-      )}
-    >
-      <span className="whitespace-nowrap">{incident.id}</span>{' '}
-      <span className="text-(--bui-text-bright)">{incident.title}</span>{' '}
-      <span className="whitespace-nowrap text-(--bui-muted)">
-        {SEVERITY_LABELS[incident.severity]}
-      </span>
-    </h2>
-  );
-
-  const topHeight = useTopRow();
-  const most = useBoardMost(incident.board.size);
   const resting = talking && !open && (
     <RestingGhost
       size={incident.board.size}
@@ -1802,67 +1697,15 @@ const Play = ({
     />
   );
 
-  const goalLine = (
-    <p
-      data-goal
-      className={cn(
-        'm-0 text-[1.15em] text-(--bui-primary) tall:text-center tall:text-[0.9em] tall:text-balance',
-        // Each pixel here is one a statement lacks
-        short && 'leading-none tall:text-[0.84em]',
-      )}
-    >
-      {goalText(incident)}
-    </p>
-  );
-
-  const enter = crossing ? 'cross out' : maybe ? 'maybe' : 'place';
-  const isFull = check !== 'open';
-  const forX: [string, string][] =
-    canCross && !crossing ? [['cross out', '(X)']] : [];
   const legend = (
-    <Legend
-      // The name first, then its key, as on the buttons above it
-      keys={
-        ending !== null
-          ? [
-              ['move', '(arrows)'],
-              ['name them', '(Enter)'],
-              ['person', '(1–9)'],
-            ]
-          : tall
-            ? [['move', '(arrows)'], [enter, '(Enter)'], ...forX]
-            : [
-                ['move', '(arrows)'],
-                [enter, '(Enter)'],
-                ...forX,
-                // No room for both; Options shows the names too
-                canMaybe
-                  ? [maybe ? 'place' : 'maybe', '(N)']
-                  : ['names', '(L)'],
-              ]
-      }
-      className={cn(
-        'text-right tall:whitespace-nowrap',
-        // One line: an entry that does not fit is left out whole
-        'not-tall:max-h-lh not-tall:overflow-hidden not-tall:*:inline-block not-tall:*:whitespace-pre',
-      )}
-      touch={
-        ending
-          ? 'Tap who it was'
-          : crossing
-            ? 'Tap for an X'
-            : selected === null
-              ? isFull
-                ? 'Tap someone to move them'
-                : canCross
-                  ? 'Hold for an X'
-                  : ''
-              : maybe
-                ? `Tap where ${shortName(nameOf(selected))} might be`
-                : canMaybe && waiting
-                  ? unsureLine(shortName(nameOf(selected)))
-                  : `Tap to place ${shortName(nameOf(selected))}${canCross ? ', hold for an X' : ''}`
-      }
+    <BoardLegend
+      tool={crossing ? 'cross out' : maybe ? 'maybe' : 'place'}
+      picked={selected === null ? null : shortName(nameOf(selected))}
+      canDoubt={canMaybe && waiting}
+      canMaybe={canMaybe}
+      canCross={canCross}
+      isFull={check !== 'open'}
+      isEnding={ending !== null}
     />
   );
 
@@ -1928,101 +1771,34 @@ const Play = ({
           )}
         </div>
       )}
-      <div
-        className={cn('absolute inset-0', !tall && 'm-auto box-content p-edge')}
-        style={
-          // Only as large as what is in it, or in a very large window the
-          // ghost goes to a corner far from the board
-          tall
-            ? undefined
-            : {
-                maxWidth: `calc(${most.width} + ${px(WIDE_GAP + COLUMN_MOST)})`,
-                maxHeight: `calc(${px(topHeight)} + ${most.height})`,
-              }
+      <BoardLayout
+        size={size}
+        short={short}
+        isOver={named !== null}
+        stageRef={stageRef}
+        columnRef={columnRef}
+        wordsRef={hintRef}
+        title={
+          <BoardTitle incident={incident} short={short} hold={titleHold} />
         }
+        goal={<BoardGoal incident={incident} short={short} />}
+        resting={resting}
+        plan={
+          <>
+            {plan}
+            {notice}
+          </>
+        }
+        cast={cast}
+        ghostSays={ghostSays}
+        statements={lines}
+        actions={actions}
+        legend={legend}
       >
-        {tall ? (
-          <div
-            ref={stageRef}
-            className={cn(
-              'absolute inset-0 flex flex-col items-center px-window',
-              short ? 'gap-related pt-joined' : 'gap-regular pt-window',
-            )}
-          >
-            <div className="w-full">
-              {heading}
-              {goalLine}
-            </div>
-            <div className="relative">
-              {plan}
-              {notice}
-            </div>
-            {cast}
-            {short && ghostSays ? (
-              // From the bar up, over the faces if it is long: the bar stays put
-              <div className="relative min-h-0 w-full flex-1">
-                <div
-                  ref={hintRef}
-                  className="absolute inset-x-0 bottom-0 z-20 min-h-full"
-                >
-                  {ghostSays}
-                </div>
-              </div>
-            ) : (
-              ghostSays
-            )}
-            {!(short && ghostSays) && lines}
-            <div className="w-full" inert={named !== null}>
-              {!short && legend}
-              <div className="-mx-window">{actions}</div>
-            </div>
-          </div>
-        ) : (
-          <div
-            ref={stageRef}
-            className="absolute inset-0 grid justify-center gap-x-section p-edge"
-            style={{
-              // Not `auto`, which shrinks below the board where the two don't fit at their most: it then ran under the faces
-              gridTemplate: `${px(topHeight)} minmax(0, 1fr) / max-content minmax(0, ${px(COLUMN_MOST)})`,
-            }}
-          >
-            {/* As wide as the board and the column under it, whatever its words: they don't count for the board's own column */}
-            <div className="col-span-2 flex w-0 min-w-full items-baseline justify-between gap-section whitespace-nowrap">
-              {heading}
-              <div className="relative">
-                {resting}
-                {goalLine}
-              </div>
-            </div>
-            <div className="relative self-start">
-              {plan}
-              {notice}
-            </div>
-            <div
-              ref={columnRef}
-              className={cn('flex min-h-0 min-w-0 flex-col', COLUMN_GAP)}
-            >
-              {cast}
-              {ghostSays && (
-                // Room for the bubble's tail under the names
-                <div className="pt-regular">{ghostSays}</div>
-              )}
-              {lines}
-              <div
-                className={cn('flex flex-col', FOOT_GAP)}
-                inert={named !== null}
-              >
-                {actions}
-                <div className="pt-related">{legend}</div>
-              </div>
-            </div>
-          </div>
-        )}
-        {/* After the stage, never in it: they measure it as they mount, and its ref is set only once its children are */}
         {floating}
         {hintBubble}
         {lineBubble}
-      </div>
+      </BoardLayout>
       {tall && resting}
       {overlay === 'statements' && (
         <StatementsDialog
