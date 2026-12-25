@@ -56,7 +56,8 @@ export const faces = {
   word: cva({
     base: 'text-[length:min(var(--most),calc(100cqi/(var(--letters)*0.615)))] [--most:0.85em] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
   }),
-  info: cva({ base: [FITTED, 'pt-joined text-(--bui-muted) tall:pt-0'] }),
+  /** Far enough below the name that its focus line doesn't run through a key */
+  info: cva({ base: [FITTED, 'pt-related text-(--bui-muted) tall:touch:pt-0'] }),
   detail: cva({
     base: 'inline-flex items-center gap-[0.5ch] text-[length:min(0.65em,calc(100cqi/(var(--letters)*0.615)))] leading-none whitespace-nowrap',
   }),
