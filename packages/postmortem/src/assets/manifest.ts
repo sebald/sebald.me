@@ -125,7 +125,7 @@ export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {
   'pm-nadia': '#8a4a9e',
   'dev-sam': '#2f6fd6',
   'dev-lena': '#2f6650',
-  'dev-bo': '#949798',
+  'dev-bo': '#a84c1a',
   'designer-ines': '#e87f9a',
   'designer-theo': '#8a2a3c',
   'designer-kim': '#e9e7ee',
