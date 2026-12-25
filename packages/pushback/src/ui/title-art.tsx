@@ -85,7 +85,7 @@ const createPainter = (
   const { width, height } = TITLE_PICTURES[shape];
   const layers: Layers = ART[shape].layers;
   return (ctx, scene, shift) => {
-    const { rain, rings, flash, bolt, lampOut, redOut } = scene.look();
+    const { rain, rings, seen, flash, bolt, lampOut, redOut } = scene.look();
     const lay = (layer: Layer | undefined) => {
       if (!layer) return;
       const [w, h] = layer.size;
@@ -97,7 +97,10 @@ const createPainter = (
     if (flash) {
       ctx.globalAlpha = flash * LIT;
       lay(layers.sky);
-      ctx.globalAlpha = flash;
+      ctx.globalAlpha = 1;
+    }
+    if (seen) {
+      ctx.globalAlpha = seen;
       lay(layers.window);
       ctx.globalAlpha = 1;
     }
@@ -135,7 +138,10 @@ interface TitleArtProps {
    * @default 0
    */
   shift?: number;
-  /** Lightning strikes when this turns true, and is gone when it turns false */
+  /**
+   * Lightning strikes when this turns true. It ends by itself: the menu is
+   * open before its light has shown who stands in the window
+   */
   struck: boolean;
 }
 
@@ -168,9 +174,9 @@ export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
   }, [shape]);
 
   useLayoutEffect(() => {
-    if (struck) scene.strike();
-    else scene.calm();
-  }, [scene, struck]);
+    if (still) scene.calm();
+    else if (struck) scene.strike();
+  }, [scene, struck, still]);
 
   useLayoutEffect(() => {
     const shown = canvasRef.current?.getContext('2d');
