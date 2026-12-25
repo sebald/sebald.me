@@ -16,7 +16,7 @@ import type { Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import { type Floating, type Obstacle, floatSpot } from './float-spot';
 import { Answers, useAnswersEdge } from './ghost';
-import { type Flight, flightTo } from './ghost-flight';
+import { EVEN, type Flight, flightTo } from './ghost-flight';
 import type { Box } from './room-signs';
 import { artPx, artUnit, spriteBackground, useGhostPixel } from './sprite';
 import { cn } from './styles.utils';
@@ -66,9 +66,6 @@ const CLOSE = 20;
 const BESIDE_FACE = ['[data-point="button x"]', 25] as const;
 /** How far the figures on a cell reach over it, of its height */
 const HEAD = 0.5;
-
-/** The kit's `ease-bui-in-out` does most of the way in a few frames, over which the ghost jumped by its own width */
-const EVEN = 'cubic-bezier(0.45, 0, 0.25, 1)';
 
 /** Inside what glides, so it goes on through a glide and neither moves the other */
 const FLOATS = 'animate-ghost-floats motion-reduce:animate-none';

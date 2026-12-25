@@ -28,27 +28,6 @@ const covered = (box: Box, people: readonly Position[]) =>
 const outside = (box: Box, size: number) =>
   box.width * box.height - area(box, { x: 0, y: 0, ...buildingSize(size) });
 
-/**
- * Where the ghost waits: near the middle of the back wall, moved to where
- * it covers as little of the people as it can. From where everyone stands
- * and nothing else, so it can hint at nobody
- */
-export const restingSpot = (
-  size: number,
-  people: readonly Position[],
-): Spot => {
-  const { width, height } = buildingSize(size);
-  const middle = (width - GHOST.width) / 2;
-  let best: Spot & { cost: number } = { x: middle, y: 0, cost: Infinity };
-  for (let y = 0; y <= height - GHOST.height; y += STEP)
-    for (let x = 0; x <= width - GHOST.width; x += STEP) {
-      const cost =
-        covered(boxAt({ x, y }), people) * 100 + Math.hypot(x - middle, y);
-      if (cost < best.cost) best = { x, y, cost };
-    }
-  return { x: best.x, y: best.y };
-};
-
 /** An object is this much lower than a figure's box */
 const OBJECT_TOP = 8;
 

@@ -270,13 +270,13 @@ html:has([data-opening]) {
    * runs anew between any two keyframes, and a stop for the fade alone had
    * the ghost shoot in
    */
-  @keyframes goodbye-comes {
+  @keyframes ghost-comes {
     from {
       translate: calc(var(--art) * 24) 0;
     }
   }
 
-  @keyframes goodbye-fades {
+  @keyframes ghost-fades {
     from {
       opacity: 0;
     }
@@ -289,11 +289,19 @@ html:has([data-opening]) {
     }
   }
 
-  --animate-goodbye-comes:
-    goodbye-comes 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
-    goodbye-fades 240ms linear both;
+  @keyframes ghost-says {
+    from {
+      opacity: 0;
+      translate: calc(var(--px) * -8) 0;
+    }
+  }
+
+  --animate-ghost-comes:
+    ghost-comes 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
+    ghost-fades 240ms linear both;
   --animate-goodbye-words: goodbye-words 180ms 450ms
     cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-ghost-says: ghost-says 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
   --animate-ghost-floats: ghost-floats 2400ms step-end infinite;
   --animate-photo-lands: photo-lands 500ms step-end both;
   --animate-first-letter: first-letter 160ms step-end both;

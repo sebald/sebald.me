@@ -1,45 +1,45 @@
 'use client';
 
 import { useReducedMotion } from '@sebald/blip-ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
+import { EVEN } from './ghost-flight';
 import {
+  COMES_MS,
   frameAt,
   type GhostFrame,
   type GhostMove,
   ghostRise,
   STEP_MS,
 } from './ghost-moves';
-import type { Spot } from './ghost-spot';
 import { riseStyle } from './rise';
 import { artPx, spriteBackground } from './sprite';
 
-const sameFrame = (a: GhostFrame | null, b: GhostFrame | null) =>
-  a === b || (a?.pose === b?.pose && a?.x === b?.x && a?.y === b?.y);
+const sameFrame = (a: GhostFrame, b: GhostFrame) =>
+  a === b ||
+  (a.pose === b.pose && a.x === b.x && a.y === b.y && a.glides === b.glides);
 
 /**
- * The ghost over the building, acting out `move`: a new one starts from
- * where the last left it. Decoration: what it says is written elsewhere,
- * and a press goes through it to whoever it floats over
+ * The ghost at the building, acting out `move`: beside its words, or over
+ * whoever was named. Decoration: what it says is written elsewhere, and a
+ * press goes through it to whoever it floats over
  */
 export const GhostFigure = ({ move }: { move: GhostMove }) => {
   const reduced = useReducedMotion();
-  const [{ playing, frame }, setPlay] = useState<{
-    playing: GhostMove;
-    frame: GhostFrame | null;
-  }>(() => ({ playing: move, frame: frameAt(move, 0, null, reduced) }));
-  const latest = useRef<Spot | null>(null);
-  useEffect(() => {
-    latest.current = frame;
-  });
+  const [{ playing, frame }, setPlay] = useState(() => ({
+    playing: move,
+    frame: frameAt(move, 0, reduced),
+  }));
+  const [comesIn] = useState(() =>
+    move.kind === 'ask' ? COMES_MS.ask : COMES_MS.doubt,
+  );
   useEffect(() => {
     const started = performance.now();
-    const start = latest.current;
     const play = () => {
       const step = Math.floor((performance.now() - started) / STEP_MS);
-      const next = frameAt(move, step, start, reduced);
+      const next = frameAt(move, step, reduced);
       // It waits for an answer as long as the player likes, and hovers in two
       // pictures of half a second: most steps change nothing
       setPlay(shown =>
@@ -53,7 +53,7 @@ export const GhostFigure = ({ move }: { move: GhostMove }) => {
     const timer = setInterval(play, STEP_MS);
     return () => clearInterval(timer);
   }, [move, reduced]);
-  const sprite = frame && artFor(`ghost/${frame.pose}`);
+  const sprite = artFor(`ghost/${frame.pose}`);
   if (!sprite) return null;
   return (
     <span
@@ -61,15 +61,30 @@ export const GhostFigure = ({ move }: { move: GhostMove }) => {
       data-slot="ghost"
       // A layer of its own: in the board's, each of its steps drew the light
       // and the outlines of every figure again
-      className="pointer-events-none absolute z-20 will-change-transform"
+      className="pointer-events-none absolute top-0 left-0 z-20 will-change-[translate]"
       style={{
-        left: artPx(frame.x),
-        top: artPx(frame.y),
+        translate: `${artPx(frame.x)} ${artPx(frame.y)}`,
+        transition:
+          frame.glides && !reduced
+            ? `translate ${frame.glides}ms ${EVEN}`
+            : undefined,
         width: artPx(GHOST.width),
         height: artPx(GHOST.height),
-        ...spriteBackground(sprite, GHOST.width),
-        ...riseStyle(reduced ? null : ghostRise(playing)),
       }}
-    />
+    >
+      <span
+        className="block size-full"
+        style={riseStyle(reduced ? null : ghostRise(playing))}
+      >
+        {/* Goes on while a quick player already sends it somewhere */}
+        <span
+          className="block size-full animate-ghost-comes motion-reduce:animate-none"
+          style={{
+            ...spriteBackground(sprite, GHOST.width),
+            animationDelay: `${comesIn}ms`,
+          }}
+        />
+      </span>
+    </span>
   );
 };

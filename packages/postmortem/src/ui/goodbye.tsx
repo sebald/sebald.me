@@ -92,7 +92,7 @@ export const Goodbye = ({ says, size }: { says: string; size: number }) => {
             <span
               aria-hidden
               data-slot="ghost"
-              className="block shrink-0 animate-goodbye-comes not-tall:-mb-[calc(var(--px)*10)] motion-reduce:animate-none"
+              className="block shrink-0 animate-ghost-comes not-tall:-mb-[calc(var(--px)*10)] motion-reduce:animate-none"
               style={{
                 width: artPx(GHOST.width),
                 height: artPx(GHOST.height),
