@@ -1,0 +1,129 @@
+import { type Page, expect, test } from '@playwright/test';
+
+import { FULL_WEEK } from '../../src/components/loading/full-week';
+import { escapes, story } from './layout';
+
+const WEEK = 'components-loading--full-week';
+const loading = (page: Page) => page.locator('[data-slot=loading]');
+
+/** Holds the round `ms` after the first paint, and says which cues show */
+const showing = (page: Page, ms: number) =>
+  loading(page).evaluate((root, now) => {
+    for (const animation of root.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = now;
+    }
+    return [...root.querySelectorAll('g')]
+      .filter(cue => {
+        const { visibility, fillOpacity } = getComputedStyle(cue);
+        return visibility === 'visible' && fillOpacity === '1';
+      })
+      .map(cue => cue.outerHTML.replace(/ style="animation[^"]*"/, ''))
+      .join('');
+  }, ms);
+
+test('waits half a second, so a fast load never shows it', async ({ page }) => {
+  await page.goto(story(WEEK, 3, 'wide'));
+  await loading(page).waitFor();
+  await showing(page, 480);
+  await expect(loading(page)).toHaveCSS('opacity', '0');
+  await showing(page, 520);
+  await expect(loading(page)).toHaveCSS('opacity', '1');
+});
+
+test.describe('moving', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('begins just before the squeeze, then tells it all, again and again', async ({
+    page,
+  }) => {
+    await page.goto(story(WEEK, 3, 'wide'));
+    await loading(page).waitFor();
+    const red = 'var(--bui-danger)';
+    // Picture 22 is the first: the red one comes, and is in at 32
+    expect(await showing(page, 550)).toContain(red);
+    const squeezed = await showing(page, 1550);
+    // Then the round's own beginning, with no red one in it
+    const first = await showing(page, 2950);
+    expect(first).not.toContain(red);
+    expect(await showing(page, 1550 + 4600)).toBe(squeezed);
+    expect(await showing(page, 2950 + 4600)).toBe(first);
+  });
+});
+
+test('shows what the picture draws, picture for picture', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(story(WEEK, 3, 'wide'));
+  await loading(page).waitFor();
+  const { start = 0, length, at } = FULL_WEEK;
+  for (let t = 0; t < length; t++) {
+    const shown = await showing(
+      page,
+      ((t - start + length) % length) * 100 + 550,
+    );
+    const places = [...shown.matchAll(/translate\((\S+) (\S+)\)/g)].map(
+      ([, x, y]) => `${x} ${y}`,
+    );
+    expect(places.sort(), `picture ${t}`).toEqual(
+      at(t)
+        .map(({ x, y }) => `${x} ${y}`)
+        .sort(),
+    );
+  }
+});
+
+test('stands still at its best picture under reduced motion', async ({
+  page,
+}) => {
+  await page.goto(story(WEEK, 3, 'wide'));
+  await loading(page).waitFor();
+  const still = await showing(page, 600);
+  expect(still).toContain('var(--bui-danger)');
+  expect(await showing(page, 2950)).toBe(still);
+  expect(
+    await loading(page).evaluate(
+      root =>
+        root
+          .getAnimations({ subtree: true })
+          .filter(one =>
+            (one as CSSAnimation).animationName.startsWith('bui-cue'),
+          ).length,
+    ),
+  ).toBe(0);
+});
+
+test('is heard as loading, without its picture', async ({ page }) => {
+  await page.goto(story(WEEK, 3, 'wide'));
+  await expect(page.getByRole('status')).toHaveText('Loading');
+  await expect(page.getByRole('status')).toMatchAriaSnapshot(
+    '- status: Loading',
+  );
+});
+
+for (const [scale, layout, width, height, share] of [
+  [3, 'wide', 1000, 700, 0.2],
+  [2, 'wide', 700, 500, 0.2],
+  [1, 'wide', 400, 300, 0.2],
+  [1.256, 'tall', 402, 714, 0.55],
+  [1.125, 'tall', 360, 640, 0.55],
+  [1, 'tall', 320, 568, 0.4],
+] as const)
+  test(`is large and drawn in whole pixels at ${scale}x ${layout}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(story(WEEK, scale, layout));
+    const picture = loading(page).locator('svg');
+    await picture.waitFor();
+    const [own, room] = await Promise.all([
+      picture.boundingBox(),
+      loading(page).boundingBox(),
+    ]);
+    const pixel = own!.width / 93;
+    expect(pixel).toBeCloseTo(Math.round(pixel), 5);
+    // The calendar is 77 of its 93 columns
+    expect((pixel * 77) / room!.width).toBeGreaterThan(share);
+    expect(own!.width).toBeLessThanOrEqual(room!.width);
+    expect(own!.height).toBeLessThanOrEqual(room!.height);
+    expect(await escapes(page)).toEqual([]);
+  });

@@ -1,0 +1,22 @@
+page: loading
+rules:
+  - id: C-LOADING-1
+    text: Put a Loading straight into the Stage, alone, where the game's first screen will be; never in a Window and never beside a control.
+    web: neutral
+    markers: [review]
+  - id: C-LOADING-2
+    text: Give a Loading a picture that empties as often as it fills, so nobody takes it for progress.
+    web: neutral
+    markers: [review]
+  - id: C-LOADING-3
+    text: Start a picture's first round (`start`) at most a second before its best part; it is often gone after two.
+    web: neutral
+    markers: [review]
+  - id: A-LOADING-1
+    text: Keep a picture of your own under three flashes a second, and give it a `still` that says as much without moving.
+    web: aligns
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
+when-not:
+  - text: A list that has no rows, not one that is still coming, is an Empty.
+    use: empty
