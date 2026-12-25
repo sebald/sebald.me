@@ -1,9 +1,11 @@
 'use client';
 
 import {
-  Button,
   Heading,
   SpeechBubble,
+  Text,
+  useFeedback,
+  useInputKind,
   useKeys,
   usePixels,
 } from '@sebald/blip-ui';
@@ -33,10 +35,46 @@ const SAID = 'closing-said';
 /** Between the words and the picture's bottom edge on the wide stage, in the picture's pixels */
 const FLOOR = 24;
 
+/**
+ * The way out, built like the title's call. But only its own keys and a
+ * press on it, not any: whoever still presses on from the ending would never
+ * see the screen. A held key's repeats belong to the press that opened it
+ */
+const Call = ({ onClose }: { onClose: () => void }) => {
+  const touch = useInputKind() === 'touch';
+  const play = useFeedback();
+  const close = () => {
+    play('confirm');
+    onClose();
+  };
+  const byKey = (event: KeyboardEvent) => {
+    if (!event.repeat) close();
+  };
+  // Enter and Space also where a press on the picture took the focus away
+  useKeys({ Escape: onClose, Enter: byKey, ' ': byKey });
+  return (
+    <button
+      type="button"
+      // oxlint-disable-next-line jsx-a11y/no-autofocus -- a new screen with one thing to do; the keyboard's focus was on a row that is gone
+      autoFocus
+      aria-describedby={SAID}
+      onKeyDown={event => {
+        if (event.repeat) event.preventDefault();
+      }}
+      onClick={close}
+      className="absolute inset-x-0 bottom-[calc(var(--px)*4)] mx-auto flex min-h-11 w-max cursor-pointer items-center px-4 outline-none tall:bottom-0 tall:h-(--bui-bar) tall:w-full tall:justify-center tall:border-t tall:border-(--bui-frame-dim) tall:bg-(--bui-ground)"
+    >
+      {/* On the wide picture its first word lies over the fridge's light: dimmer it would be hard to read */}
+      <Text variant="call" size="large" className="[--blink-low:0.85]">
+        {touch ? 'Tap to close the fridge' : 'Press Enter to close the fridge'}
+      </Text>
+    </button>
+  );
+};
+
 const View = ({ onClose }: { onClose: () => void }) => {
   const { tall, columns, rows, scale } = usePixels();
   const dpr = useDevicePixelRatio();
-  useKeys({ Escape: onClose });
   // As in `CaseWall`: not measured yet, and a phone would load the wide one too
   if (!tall && scale <= 1) return null;
 
@@ -93,28 +131,23 @@ const View = ({ onClose }: { onClose: () => void }) => {
             ))}
           </span>
         </SpeechBubble>
-        <div className="flex w-full items-center justify-between">
+        <span
+          aria-hidden
+          data-slot="ghost"
+          className="block shrink-0 self-start"
+          style={{
+            ...artUnit('var(--px)'),
+            width: artPx(GHOST.width),
+            height: artPx(GHOST.height),
+          }}
+        >
           <span
-            aria-hidden
-            data-slot="ghost"
-            className="block shrink-0"
-            style={{
-              ...artUnit('var(--px)'),
-              width: artPx(GHOST.width),
-              height: artPx(GHOST.height),
-            }}
-          >
-            <span
-              className={cn('block size-full', FLOATS)}
-              style={ghost && spriteBackground(ghost, GHOST.width)}
-            />
-          </span>
-          {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- a new screen with one thing to do; the keyboard's focus was on a row that is gone */}
-          <Button autoFocus aria-describedby={SAID} onClick={onClose}>
-            Close the fridge
-          </Button>
-        </div>
+            className={cn('block size-full', FLOATS)}
+            style={ghost && spriteBackground(ghost, GHOST.width)}
+          />
+        </span>
       </div>
+      <Call onClose={onClose} />
     </>
   );
 };
