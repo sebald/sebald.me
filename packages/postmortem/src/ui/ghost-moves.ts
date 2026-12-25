@@ -2,6 +2,7 @@ import {
   CELL,
   GHOST,
   GHOST_NO,
+  GHOST_NO_SHORT,
   GHOST_NO_STILL,
   type GhostPose,
 } from '../assets/manifest';
@@ -22,7 +23,7 @@ export const STEP_MS = 125;
 export type GhostMove =
   /** Everyone has a place, but something doesn't fit: it comes, says no and stays */
   | { kind: 'doubt'; rest: Spot }
-  /** Everything fits: it comes, looks both ways and waits for an answer */
+  /** Everything fits: it comes and waits for an answer */
   | { kind: 'ask'; rest: Spot }
   /** Someone was named: it flies there and points, the same for a right and a wrong answer */
   | { kind: 'point'; rest: Spot; to: Beside }
@@ -33,35 +34,42 @@ export type GhostMove =
 
 export interface GhostFrame extends Spot {
   pose: GhostPose;
+  /** How long it glides there from where it is, or it is there at once */
+  glides?: number;
 }
 
 const LIGHTS = 3;
-const ENTER = 4;
-const LOOK = 3;
-const FLY = 4;
-const POINT = 2;
-const BACK = 3;
+/** `animate-ghost-comes` and a breath: its words never open on the way */
+const ENTER = 6;
+const FLY = 5;
+const POINT = 1;
+/** Its finger is out as it slows down */
+const AIMS_AT = 4;
+/** Any shorter and on a phone it jumps by half its width a frame */
+const BACK = 4;
 const HOVER = 4;
+
+/** Until it starts to come in: the lights go down first */
+export const COMES_MS = { doubt: 0, ask: LIGHTS * STEP_MS } as const;
+
+/** Until it is beside its words, which open only then */
+export const SAYS_MS = {
+  doubt: ENTER * STEP_MS,
+  ask: (LIGHTS + ENTER) * STEP_MS,
+  deny: (GHOST_NO_SHORT.length + BACK) * STEP_MS,
+} as const;
 
 /** From naming someone to the answer */
 export const FLIGHT_MS = (FLY + POINT) * STEP_MS;
 
-/** From its no in the move on, when the people it is about duck: the third step of the turning head */
+/** From its no in the move on, when the people it is about duck: as its head turns */
 export const DUCK_DELAY_MS = {
   doubt: (ENTER + 2) * STEP_MS,
-  deny: 2 * STEP_MS,
+  deny: STEP_MS,
 } as const;
 
 const hover = (step: number): GhostPose =>
   Math.floor(step / HOVER) % 2 ? 'hover-2' : 'hover-1';
-
-const between = (from: Spot, to: Spot, step: number, steps: number): Spot => ({
-  x: Math.round(from.x + ((to.x - from.x) * (step + 1)) / steps),
-  y: Math.round(from.y + ((to.y - from.y) * (step + 1)) / steps),
-});
-
-/** Over the building, out of sight */
-const above = ({ x }: Spot): Spot => ({ x, y: -GHOST.height * 2 });
 
 const still = (move: GhostMove): GhostFrame => {
   switch (move.kind) {
@@ -78,69 +86,51 @@ const still = (move: GhostMove): GhostFrame => {
   }
 };
 
-/**
- * The ghost at `step` of a move, or null while it is not there yet. `from`
- * is where the last move left it
- */
+/** The ghost at `step` of a move */
 export const frameAt = (
   move: GhostMove,
   step: number,
-  from: Spot | null,
   reduced = false,
-): GhostFrame | null => {
+): GhostFrame => {
   if (reduced) return still(move);
   switch (move.kind) {
     case 'doubt':
-      if (step < ENTER)
-        return {
-          ...between(above(move.rest), move.rest, step, ENTER),
-          pose: hover(step),
-        };
+      if (step < ENTER) return { ...move.rest, pose: hover(step) };
       return {
         ...move.rest,
         pose: GHOST_NO[Math.min(step - ENTER, GHOST_NO.length - 1)]!,
       };
-    case 'ask': {
-      const there = step - LIGHTS;
-      if (there < 0) return null;
-      if (there < ENTER)
-        return {
-          ...between(above(move.rest), move.rest, there, ENTER),
-          pose: hover(there),
-        };
-      const looked = there - ENTER;
-      // Always both ways, so it says nothing about who
-      if (looked < LOOK) return { ...move.rest, pose: 'left' };
-      if (looked < LOOK * 2) return { ...move.rest, pose: 'right' };
-      return { ...move.rest, pose: hover(looked) };
-    }
+    case 'ask':
+      return { ...move.rest, pose: hover(step) };
     case 'point':
-      if (step < FLY)
-        return {
-          ...between(from ?? move.rest, move.to, step, FLY),
-          pose: hover(step),
-        };
-      return move.to;
+      return {
+        ...move.to,
+        glides: FLY * STEP_MS,
+        ...(step < AIMS_AT && { pose: hover(step) }),
+      };
     case 'deny': {
-      const pose = GHOST_NO[step];
-      if (pose) return { ...move.to, pose };
-      const back = step - GHOST_NO.length;
-      if (back < BACK)
-        return {
-          ...between(move.to, move.rest, back, BACK),
-          pose: hover(back),
-        };
-      return { ...move.rest, pose: hover(back) };
+      const pose = GHOST_NO_SHORT[step];
+      // Answered early it is still on its way to them
+      if (pose) return { ...move.to, pose, glides: FLY * STEP_MS };
+      return {
+        ...move.rest,
+        pose: hover(step - GHOST_NO_SHORT.length),
+        glides: BACK * STEP_MS,
+      };
     }
     case 'found': {
       const { to, off } = move;
-      if (step >= ANSWER_AT) return { ...off, pose: hover(step) };
       if (step >= CLEAR_AT)
         return {
-          ...between(to, off, step - CLEAR_AT, ANSWER_AT - CLEAR_AT),
-          pose: 'talk',
+          ...off,
+          pose: step < ANSWER_AT ? 'talk' : hover(step),
+          glides: (ANSWER_AT - CLEAR_AT) * STEP_MS,
         };
-      return lightsAt(step) === 'all' ? { ...to, pose: 'talk' } : to;
+      return {
+        ...to,
+        glides: FLY * STEP_MS,
+        ...(lightsAt(step) === 'all' && { pose: 'talk' }),
+      };
     }
   }
 };
