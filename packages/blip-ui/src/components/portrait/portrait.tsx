@@ -1,8 +1,9 @@
 'use client';
 
 import { Avatar } from '@base-ui/react/avatar';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, use } from 'react';
 
+import { FaceLookContext } from '../faces/face-look';
 import { portrait } from './portrait.styles';
 
 export interface PortraitProps extends Omit<
@@ -15,6 +16,11 @@ export interface PortraitProps extends Omit<
    */
   size?: 'small' | 'compact' | 'medium' | 'large' | 'huge';
   /**
+   * Whose side the character is on, as a `Line`'s: the frame in the player's
+   * colour or the other's. For the eye: the name beside it says who it is
+   */
+  variant?: 'primary' | 'secondary';
+  /**
    * What the character is doing: `speaking` has a thicker, brighter frame,
    * `fallen` a checkerboard over the art. Both are for the eye: say the
    * state in words beside the portrait
@@ -23,7 +29,8 @@ export interface PortraitProps extends Omit<
   /**
    * It is the one picked of several: the frame is yellow and twice as thick,
    * outwards, over what is right beside it. For the eye: the control it
-   * stands in says it to a screen reader (`aria-pressed`)
+   * stands in says it to a screen reader (`aria-pressed`). In a `Face` that
+   * one says it
    * @default false
    */
   chosen?: boolean;
@@ -45,26 +52,40 @@ export interface PortraitProps extends Omit<
  */
 export const Portrait = ({
   size,
+  variant,
   state,
   chosen = false,
   blink = false,
   className,
   children,
   ...props
-}: PortraitProps) => (
-  <Avatar.Root
-    data-slot="portrait"
-    data-state={state}
-    data-chosen={chosen || undefined}
-    className={portrait.root({ size, state, chosen, blink, className })}
-    {...(props['aria-label'] || props['aria-labelledby']
-      ? { role: 'img' }
-      : { 'aria-hidden': true })}
-    {...props}
-  >
-    {children}
-  </Avatar.Root>
-);
+}: PortraitProps) => {
+  const face = use(FaceLookContext);
+  const picked = face?.chosen || chosen;
+  return (
+    <Avatar.Root
+      data-slot="portrait"
+      data-state={state}
+      data-chosen={Boolean(picked) || undefined}
+      className={portrait.root({
+        size,
+        variant,
+        state,
+        chosen: picked,
+        blink: face?.blink || blink,
+        press: face ? (face.disabled ? 'off' : 'on') : undefined,
+        dimmed: face?.dimmed && !face.disabled,
+        className,
+      })}
+      {...(props['aria-label'] || props['aria-labelledby']
+        ? { role: 'img' }
+        : { 'aria-hidden': true })}
+      {...props}
+    >
+      {children}
+    </Avatar.Root>
+  );
+};
 
 export interface PortraitImageProps extends Omit<
   ComponentProps<typeof Avatar.Image>,

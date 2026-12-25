@@ -1,0 +1,111 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as FacesStories from './faces.stories';
+
+<Meta of={FacesStories} />
+
+# Faces
+
+Characters to press, side by side: a role to pick, or a team beside a board. Each `Face` is a
+[Portrait](?path=/docs/components-portrait--docs) with its name and a quiet
+line under it. The frame alone says who is chosen: no ground behind the face and no
+bold name.
+
+<Canvas of={FacesStories.Default} />
+<Controls of={FacesStories.Default} />
+
+```tsx
+<Faces aria-label="Team">
+  <Face aria-label="Jo, placed" chosen={picked === 'jo'} done onClick={pick}>
+    <Portrait>…</Portrait>
+    <FaceName>Jo</FaceName>
+    <FaceInfo>
+      <KeyCap>1</KeyCap>
+    </FaceInfo>
+  </Face>
+</Faces>
+```
+
+## Which part for which face
+
+| A face that                            | Is                                               |
+| -------------------------------------- | ------------------------------------------------ |
+| speaks                                 | `Portrait` in a `Line` or a `SpeechBubble`       |
+| shows who is in this case              | `Portrait`, the name in words under it           |
+| is you, on the result                  | `Portrait`, `large` or `huge`                    |
+| shows whose side is whose in a duel    | `Portrait` in the side's colour, `variant`       |
+| is a character to choose before a game | `Face` in `Faces` with `columns`, `blink`        |
+| is picked over and over beside a board | `Face` in `Faces`, a row                         |
+| stands before a name in a list         | `Portrait`, `small`, hidden, in the `PickerItem` |
+
+Only two of them are pressed by themselves, so only two are a `Face`. In a
+list the row is the control and the face its picture.
+
+## Anatomy
+
+1. **Portrait**, first. The `Face` hands it its state, so give it only a
+   `size` and the art
+2. **FaceMark**, over the face at its lower edge: a `Stamp`, or a pin of the game's
+3. **FaceName**. It gets smaller rather than wider than its face, so names of
+   any length keep the row even
+4. **FaceInfo**, the quiet line: a `KeyCap`, a word, or both
+
+The whole column is the button, laid over the picture. The parts are for the
+eye; `aria-label` says all of it.
+
+## States
+
+| State      | Looks like                                                | Means                                   |
+| ---------- | --------------------------------------------------------- | --------------------------------------- |
+| (none)     | A dim line, brighter under the pointer                    | Can be picked                           |
+| `chosen`   | A yellow line, twice as thick                             | The one picked                          |
+| `"maybe"`  | The same line, dashed                                     | Picked, but not for good                |
+| `pointed`  | A thin white line outside the frame, `chosen` or not      | Something else on the screen names them |
+| `done`     | The art darker, the name quiet                            | Dealt with, still to be pressed         |
+| `disabled` | The art as anything that is off, the name quiet, no hover | Not now                                 |
+
+`blink` is for a `chosen` face on a screen about this choice alone. `dimmed`
+sets the darkness apart from `done`, for a moment when everybody counts again.
+
+<Canvas of={FacesStories.Overview} />
+
+## A row
+
+A row takes no key. Beside a board the arrows are the board's, so the game
+binds each face's own (`useKeys`) and prints it with a `KeyCap`. Every face is
+a stop for Tab. Something to pick that is no character, as an eraser, is a
+`Face` of its own beside the group, not in it.
+
+<Canvas of={FacesStories.TeamRow} />
+
+## A grid to choose from
+
+With `columns` the arrows and W, A, S and D move the choice at once, round at the
+ends and past a `disabled` face, without a click first. Enter, Space or a press on the chosen face
+confirms. `value` is the choice; the faces take no `chosen` of their own.
+
+<Canvas of={FacesStories.RoleChoice} />
+
+Under a finger the first tap chooses and a second one confirms, which nobody
+finds alone: put a `Button` for it under the grid.
+
+## Usage
+
+- **Do** leave a stage pixel or more between two faces: a chosen one's frame
+  grows by one, outwards
+- **Do** say the state in the `aria-label`, in words: "Jo, placed"
+- **Don't** put a name in bold or a ground behind a face to show the choice
+- **Don't** use `blink` where the choice stays on the screen while the player
+  does something else
+
+<Rules for="faces" />
+
+## Accessibility
+
+- `Faces` is a group with a name; each `Face` is a toggle button
+  (`aria-pressed`). A `maybe` is pressed too: say "maybe" in the label
+- A `disabled` face keeps the focus and says it is unavailable (`aria-disabled`)
+- Focus: the kit's line under the name, or its frame inside a face without one
+- On a phone make a face, its name included, at least 44 CSS pixels wide and
+  high, a thumb's size: a `size-*` class on the `Portrait` sets the art's box

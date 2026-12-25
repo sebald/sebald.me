@@ -155,6 +155,18 @@ export {
   type PortraitImageProps,
   type PortraitProps,
 } from './components/portrait/portrait';
+export {
+  Face,
+  FaceInfo,
+  type FaceInfoProps,
+  FaceMark,
+  type FaceMarkProps,
+  FaceName,
+  type FaceNameProps,
+  type FaceProps,
+  Faces,
+  type FacesProps,
+} from './components/faces/faces';
 export { Button, type ButtonProps } from './components/button/button';
 export {
   Ledger,

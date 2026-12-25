@@ -56,6 +56,8 @@ const ALLOWED: Record<string, string> = {
   // A border, which a browser draws in whole device pixels, as thin as the letter in it
   'key-cap/key-cap.styles.ts [--cap:max(1px,calc(var(--px)*0.5))]':
     'on the text',
+  // The same, a border too: beside a chosen face there is room for no more
+  'faces/faces.styles.ts [--line:max(1px,calc(var(--px)*0.5))]': 'on the text',
   // Art on the grid: neighbouring window tabs share their ink column
   'tabs/tabs.styles.ts -ml-(--px)': 'art',
 };
