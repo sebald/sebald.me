@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import {
@@ -9,14 +9,24 @@ import {
   type Marker,
   type MarkerHeight,
   MIN_DENSITY,
+  PORTRAIT,
 } from '../assets/manifest';
 import { isPerson } from '../lib/cast';
 import type { CastId, CastMember } from '../lib/incident';
 import { TILE_BOX } from './cast';
 import { CROSS } from './cross';
+import { ENAMEL, ENAMEL_BLUE } from './enamel';
+import { FACE_SIGNS } from './face-signs';
 import { markSlots, type Preview, TILE } from './mark-layout';
 import { NO_SIGN } from './no-sign';
-import { artPx, spriteBackground } from './sprite';
+import {
+  artPx,
+  artUnit,
+  FILL_CROP,
+  spriteBackground,
+  useFrameArt,
+  useOnDevicePixels,
+} from './sprite';
 import { cn } from './styles.utils';
 
 export const INK = '#12141f';
@@ -101,43 +111,67 @@ const MAYBE_ROWS = [
   '  ###  ',
 ] as const;
 const MAYBE = drawn(MAYBE_ROWS, { '#': INK, o: PAPER });
-/** The muted text's blue at full strength: it lies on hair and hats */
-const MAYBE_OFF = drawn(MAYBE_ROWS, { '#': INK, o: '#a9b0dc' });
 
-const PIN_ROWS = [
-  '  #####  ',
-  ' #ooooo# ',
-  '#ooooooo#',
-  '#oo###oo#',
-  '#oo###oo#',
-  '#oo###oo#',
-  '#ooooooo#',
-  ' #ooooo# ',
-  '  #ooo#  ',
-  '   #o#   ',
-  '    #    ',
-] as const;
-const PIN = drawn(PIN_ROWS, { '#': INK, o: PAPER });
+const PIN = drawn(FACE_SIGNS.pin, ENAMEL);
+const MAYBE_ON = drawn(FACE_SIGNS.maybe, ENAMEL);
+const MAYBE_OFF = drawn(FACE_SIGNS.maybe, ENAMEL_BLUE);
+
+/**
+ * A sign in a face's upper corner, its pixels no larger than the face's own
+ * (`useFrameArt`), or it looks coarse beside the X
+ */
+const FaceSign = ({
+  slot,
+  rows,
+  picture,
+}: {
+  slot: string;
+  rows: readonly string[];
+  /** `rows` as `drawn` */
+  picture: CSSProperties;
+}) => {
+  const frame = useRef<HTMLSpanElement>(null);
+  const art = useFrameArt(frame, {
+    size: PORTRAIT.width,
+    width: PORTRAIT.width,
+    // Where the tile cuts more of a face, a sign as large as it covers an eye
+    crop: FILL_CROP,
+  });
+  const sign = useRef<HTMLSpanElement>(null);
+  useOnDevicePixels(sign);
+  return (
+    <span
+      ref={frame}
+      // The picture inside the border, or its pixels came out a step larger
+      className="absolute inset-0 m-auto size-(--tile)"
+      style={artUnit(art)}
+    >
+      <span
+        ref={sign}
+        data-slot={slot}
+        className="absolute"
+        style={{
+          top: artPx(2 * LINE),
+          right: artPx(LINE),
+          ...sizeOf(rows),
+          ...picture,
+        }}
+      />
+    </span>
+  );
+};
 
 /** On the face of someone who stands on the board. The maybe's corner: nobody placed can be one */
 export const PlacedPin = () => (
-  <span
-    aria-hidden
-    data-slot="placed-pin"
-    className="absolute top-[5%] right-[5%] h-[44%]"
-    style={{ aspectRatio: PIN_ROWS[0].length / PIN_ROWS.length, ...PIN }}
-  />
+  <FaceSign slot="placed-pin" rows={FACE_SIGNS.pin} picture={PIN} />
 );
 
 /** On the picked face: press again for a maybe, bright once it is one */
 export const MaybeSign = ({ on }: { on: boolean }) => (
-  <span
-    aria-hidden
-    className="absolute top-[5%] right-[5%] h-[42%]"
-    style={{
-      aspectRatio: MAYBE_ROWS[0].length / MAYBE_ROWS.length,
-      ...(on ? MAYBE : MAYBE_OFF),
-    }}
+  <FaceSign
+    slot="maybe-sign"
+    rows={FACE_SIGNS.maybe}
+    picture={on ? MAYBE_ON : MAYBE_OFF}
   />
 );
 

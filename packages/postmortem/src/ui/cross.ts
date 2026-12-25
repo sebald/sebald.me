@@ -1,17 +1,12 @@
+import { ENAMEL } from './enamel';
+
 /**
  * The X of the player's notes, one letter per art pixel: cream enamel, lit
  * from the upper left like the furniture, with a small shadow. The outline
  * is closed at every step, or the X gets lost on the light kitchen floor
  */
 export const CROSS = {
-  colours: {
-    o: '#33231f',
-    w: '#ffffff',
-    c: '#f8f1e0',
-    m: '#e2d3b8',
-    s: '#d3c0a4',
-    '~': '#261c425f',
-  },
+  colours: ENAMEL,
   /** 20 by 20 without its shadow */
   alone: [
     'ooooo          ooooo ',

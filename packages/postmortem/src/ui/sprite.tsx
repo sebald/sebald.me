@@ -68,6 +68,24 @@ export const spriteBackground = (
   };
 };
 
+/** `--art` for `width` stage pixels of art in `frame`, `size` wide until it is laid out */
+export const useFrameArt = (
+  frame: RefObject<HTMLElement | null>,
+  { size, width, crop }: { size: number; width: number; crop: number },
+): string => {
+  const room = useWidth(frame);
+  const { scale } = usePixels();
+  const dpr = useDevicePixelRatio();
+  return `${artPixel({
+    space: room ?? size * scale,
+    art: width,
+    scale: 1,
+    dpr,
+    density: MIN_DENSITY,
+    crop,
+  })}px`;
+};
+
 /**
  * A portrait's art in a frame `size` stage pixels square, or as large as
  * the frame turns out (the tall stage draws Blip UI's frames larger),
@@ -81,17 +99,7 @@ export const SpriteImage = ({
   crop = FACE_CROP,
 }: SpriteImageProps) => {
   const frame = useRef<HTMLSpanElement>(null);
-  const room = useWidth(frame);
-  const { scale } = usePixels();
-  const dpr = useDevicePixelRatio();
-  const art = `${artPixel({
-    space: room ?? size * scale,
-    art: width,
-    scale: 1,
-    dpr,
-    density: MIN_DENSITY,
-    crop,
-  })}px`;
+  const art = useFrameArt(frame, { size, width, crop });
   const box = useRef<HTMLSpanElement>(null);
   useOnDevicePixels(box);
   return (
