@@ -643,7 +643,7 @@ The art looks like a polished 16-bit game: clean sprites with real shading, not 
 | --------- | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
 | Jo        | teal and cream stripes          | big round curls, orange lanyard                         | chops the air while talking                               |
 | Piet      | lime jumper                     | blond mop hanging forward over a phone                  | bent over the phone                                       |
-| Nadia     | purple blazer                   | silver bob, headset with a mic boom                     | hand on the hip, clipboard                                |
+| Nadia     | purple blazer                   | silver bob with a full fringe, gold earring             | hand on the hip, phone held up                            |
 | Sam       | cobalt blue hoodie              | big headphones on the head                              | both hands in the pouch                                   |
 | Lena      | bottle-green shirt              | red ponytail swinging out to one side                   | arms crossed                                              |
 | Bo        | rust jacket over a green check  | very wide, high grey wave of hair, pointed grey beard   | a mug in one hand                                         |
