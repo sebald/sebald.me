@@ -1864,7 +1864,8 @@ const Play = ({
             ref={stageRef}
             className="absolute inset-0 grid justify-center gap-x-section p-edge"
             style={{
-              gridTemplate: `${px(topHeight)} minmax(0, 1fr) / auto minmax(0, ${px(COLUMN_MOST)})`,
+              // Not `auto`, which shrinks below the board where the two don't fit at their most: it then ran under the faces
+              gridTemplate: `${px(topHeight)} minmax(0, 1fr) / max-content minmax(0, ${px(COLUMN_MOST)})`,
             }}
           >
             {/* As wide as the board and the column under it, whatever its words: they don't count for the board's own column */}
