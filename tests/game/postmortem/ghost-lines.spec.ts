@@ -192,7 +192,7 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, taken);
     await quiet(page);
     await press(page, castMember(page, 'Bo'));
-    await says(page, 'Tick it off');
+    await says(page, 'I tick off most statements');
   });
 
   test('instead of the first hint that counts, which then costs nothing', async ({
