@@ -24,6 +24,13 @@ import type { ButtonProps } from './button';
  * its focus cue). At least 44 CSS pixels wide as well as tall, the word at
  * the left edge, so the cursor stays 3 pixels from it.
  *
+ * On a speech bubble's paper (`ground: 'paper'`, told by the bubble) the
+ * window's colours would vanish: white is 1.1:1 there, the yellow cursor
+ * 1.5:1. The word and its cursor are ink, and the word is underlined, since
+ * what is said around it is ink too: a solid line and heavier letters for
+ * the main one, dots and greyer letters for the one beside it. Hover and
+ * focus make the line solid and thick.
+ *
  * The pixel is `--bui-px`, the stage's never finer than `--bui-min-px`:
  * on a phone's tall stage a stage pixel is barely more than one CSS
  * pixel, and the ink, the steps and the bevel would thin to nothing.
@@ -33,7 +40,7 @@ export const button = {
     base: [
       '[--b-px:var(--bui-px)]',
       'group relative cursor-pointer border-0 bg-transparent p-0 align-middle outline-none',
-      'disabled:cursor-default disabled:bui-disabled',
+      'disabled:cursor-default disabled:bui-disabled aria-disabled:cursor-default',
       '[--b-rest:inset_0_var(--b-px)_0_var(--b-light),inset_0_calc(var(--b-px)*-1)_0_var(--b-shade)]',
       '[--b-face-down:color-mix(in_srgb,var(--b-face),var(--b-shade)_55%)] [--b-down:inset_0_var(--b-px)_0_var(--b-shade)]',
     ],
@@ -84,8 +91,50 @@ export const button = {
           'enabled:hover:text-(--b-lit) focus-visible:text-(--b-lit)',
         ],
       } satisfies Record<NonNullable<ButtonProps['look']>, ClassValue>,
+      ground: { paper: '' },
     },
+    compoundVariants: [
+      {
+        look: 'word',
+        ground: 'paper',
+        variant: 'primary',
+        className:
+          '[--b-word:var(--bui-paper-foreground)] [--b-lit:var(--bui-paper-foreground)]',
+      },
+      {
+        look: 'word',
+        ground: 'paper',
+        variant: 'secondary',
+        className:
+          '[--b-word:color-mix(in_srgb,var(--bui-paper-foreground),var(--bui-paper)_30%)] [--b-lit:var(--bui-paper-foreground)]',
+      },
+      {
+        look: 'word',
+        ground: 'paper',
+        variant: 'destructive',
+        className:
+          '[--b-word:var(--bui-danger-shade)] [--b-lit:var(--bui-danger-shade)]',
+      },
+    ],
     defaultVariants: { variant: 'primary', size: 'default', look: 'key' },
+  }),
+  word: cva({
+    variants: {
+      variant: { primary: '', secondary: '', destructive: '' },
+      ground: {
+        paper: [
+          'underline decoration-[length:max(1px,var(--px)/2)] underline-offset-[0.3em]',
+          'group-enabled:group-hover:decoration-solid group-enabled:group-hover:decoration-[length:var(--b-px)]',
+          'group-focus-visible:decoration-solid group-focus-visible:decoration-[length:var(--b-px)]',
+        ],
+      },
+    },
+    compoundVariants: [
+      { ground: 'paper', variant: 'primary', className: 'font-semibold' },
+      { ground: 'paper', variant: 'secondary', className: 'decoration-dotted' },
+      { ground: 'paper', variant: 'destructive', className: 'font-semibold' },
+    ],
+    defaultVariants: { variant: 'primary' },
   }),
   cursor: cva({
     base: [
@@ -98,6 +147,7 @@ export const button = {
         key: 'right-[calc(100%+--theme(--spacing-cursor)-var(--b-px))]',
         word: 'right-[calc(100%+--theme(--spacing-cursor))]',
       },
+      ground: { paper: 'text-(--bui-paper-foreground)' },
     },
     defaultVariants: { look: 'key' },
   }),
@@ -107,8 +157,8 @@ export const button = {
       'min-h-(--b-height) px-(--b-inline)',
       'flex items-center justify-center',
       'bg-(--b-face) text-(--b-text) shadow-(--b-rest)',
-      'group-enabled:group-hover:brightness-110 group-enabled:group-active:brightness-100',
-      'group-enabled:group-active:bg-(--b-face-down) group-enabled:group-active:shadow-(--b-down)',
+      'group-enabled:not-group-aria-disabled:group-hover:brightness-110 group-enabled:not-group-aria-disabled:group-active:brightness-100',
+      'group-enabled:not-group-aria-disabled:group-active:bg-(--b-face-down) group-enabled:not-group-aria-disabled:group-active:shadow-(--b-down)',
       'font-semibold tracking-[0.12em] uppercase',
     ],
   }),

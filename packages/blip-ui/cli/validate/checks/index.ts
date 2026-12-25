@@ -6,6 +6,7 @@ import colourNamedVariant from './colour-named-variant.ts';
 import controlsButtonLabel from './controls-button-label.ts';
 import controlsInStage from './controls-in-stage.ts';
 import cursorRoles from './cursor-roles.ts';
+import dialogTabs from './dialog-tabs.ts';
 import dialogTitle from './dialog-title.ts';
 import disabledItemNote from './disabled-item-note.ts';
 import disabledNotOpacity from './disabled-not-opacity.ts';
@@ -64,6 +65,7 @@ export const CHECKS: readonly Check[] = [
   controlsButtonLabel,
   controlsInStage,
   cursorRoles,
+  dialogTabs,
   dialogTitle,
   disabledItemNote,
   disabledNotOpacity,

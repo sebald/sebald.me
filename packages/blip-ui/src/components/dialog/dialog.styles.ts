@@ -16,4 +16,24 @@ export const dialog = {
     },
     defaultVariants: { size: 'default' },
   }),
+  /**
+   * Tabs bring their window, so they take the dialog's width as its own
+   * window does, and never more than its height: a page's `Content` gives
+   * up the room and scrolls, its other parts keep theirs
+   */
+  tabs: cva({
+    base: [
+      'flex max-h-full flex-col *:data-[slot=tabs]:w-full',
+      '[&_[data-slot=scroll-content]~[data-slot=actions]]:shrink-0',
+    ],
+  }),
+};
+
+export const scrollContent = {
+  // It takes the room a short page leaves, so what follows it stands at the
+  // window's foot, in one place as the tabs turn
+  root: cva({ base: 'flex min-h-0 grow' }),
+  view: cva({
+    base: 'min-w-0 flex-1 overflow-y-auto outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+  }),
 };

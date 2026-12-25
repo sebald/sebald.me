@@ -12,6 +12,10 @@ rules:
     text: Make a line that says less size="small", never a size of your own.
     web: contradicts
     markers: [review]
+  - id: C-TEXT-5
+    text: Make a title screen's call size="large", the size of its menu's Window (C-WINDOW-14), and no other text; never inside a large Window, which would size it twice.
+    web: neutral
+    markers: [review]
   - id: C-TEXT-4
     text: Leave the colour of text to its role (Heading, Text, a variant); add no text colour class of your own.
     web: contradicts

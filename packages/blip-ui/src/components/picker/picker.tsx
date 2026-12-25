@@ -32,6 +32,7 @@ import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels } from '../../providers/pixels';
 import { building } from '../../utils/dev';
+import { moved } from '../../utils/pointer';
 import { useMergedRef } from '../../utils/refs';
 import { FOCUSABLE } from '../../utils/stops';
 import { cn } from '../../utils/styles';
@@ -203,6 +204,7 @@ interface PickerContextValue {
   ids: readonly string[];
   places: readonly string[];
   takeKeyMove: (id: string) => boolean;
+  wheeled: RefObject<boolean>;
   held: string | undefined;
   setHeld: (id: string | undefined) => void;
   opened: string | undefined;
@@ -321,6 +323,8 @@ export const Picker = ({
     movedByKeys.current = null;
     return moved;
   };
+  // The list last went by the wheel, not by the keys
+  const wheeled = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const rootRefs = useMergedRef(rootRef, outer);
   // The window about a row closed: the focus back on that row, as the
@@ -474,6 +478,7 @@ export const Picker = ({
   };
 
   useKeydown(event => {
+    wheeled.current = false;
     if (!hasKeys()) return;
     const move = (step: number) => {
       const ids = order();
@@ -530,6 +535,9 @@ export const Picker = ({
         aria-label={label}
         aria-labelledby={label === undefined ? titleId : undefined}
         aria-describedby={described}
+        onWheel={() => {
+          wheeled.current = true;
+        }}
       >
         {hasColumns && (
           // For the eye: each value says its column's name itself, and
@@ -573,6 +581,7 @@ export const Picker = ({
         ids,
         places: countedIds,
         takeKeyMove,
+        wheeled,
         held,
         setHeld,
         opened,
@@ -804,7 +813,16 @@ const Row = ({
           variant: look,
           className: columns && styles.itemColumned(),
         })}
-        onPointerEnter={() => picker.setCurrent(id)}
+        // A row that comes under a resting mouse, as a list opens or the
+        // keys scroll it, is not pointed at. One a finger lands on is, and
+        // one the wheel brings there: the cursor is never left out of sight
+        onPointerEnter={event => {
+          if (event.pointerType === 'touch' || picker.wheeled.current)
+            picker.setCurrent(id);
+        }}
+        onPointerMove={event => {
+          if (moved(event.nativeEvent)) picker.setCurrent(id);
+        }}
         // Tab (or any keyboard focus) puts the cursor here, so there is one
         // cursor, not the keys' and another where the focus is
         onFocus={event => {

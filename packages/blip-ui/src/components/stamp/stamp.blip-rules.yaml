@@ -5,12 +5,16 @@ rules:
     web: neutral
     markers: [review]
   - id: C-STAMP-2
-    text: Use only the letters A C D E F H I L N O P R S T U V W and the space in a Stamp's word.
+    text: Use only the letters A to Z and the space in a Stamp's word.
     web: neutral
     severity: warning
     check: stamp-letters
     fix: |
       <Stamp word="SHIPPED" />
+  - id: C-STAMP-3
+    text: Use size large on a portrait, a card or a scene and the default size on a small face in a list, and give stampSize the same size to place it.
+    web: neutral
+    markers: [review]
   - id: T-STAMP-1
     text: Keep the words short.
     web: neutral

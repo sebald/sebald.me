@@ -39,6 +39,7 @@ export {
   crisp,
   crispScale,
   fitFor,
+  grownFor,
   fontSizeFor,
   scaleFor,
   tallFor,
@@ -48,9 +49,40 @@ export { Announcer, useAnnounce } from './providers/announcer';
 export {
   type Feedback,
   type FeedbackEvent,
-  FeedbackProvider,
   useFeedback,
 } from './providers/feedback';
+export {
+  type Sound,
+  type SoundOverrides,
+  SoundProvider,
+  type SoundProviderProps,
+  useSound,
+} from './providers/sound';
+export {
+  type ChipNote,
+  type Duck,
+  type Effect,
+  LILT,
+  type Voice,
+} from './sound/effect';
+export { type MusicOptions } from './sound/engine';
+export {
+  type BarChord,
+  CHIP,
+  PATTERNS,
+  type Pattern,
+  type Piece,
+  STEPS_PER_BAR,
+  type Track,
+  chordOf,
+  compile,
+  fitsChip,
+  hz,
+  lineSteps,
+  midiOf,
+  parseLine,
+} from './sound/notes';
+export { type SoundSettings } from './sound/settings';
 export {
   DEFAULT_PIXELS,
   Pixels,
@@ -137,6 +169,8 @@ export {
   type NotificationProps,
   NotificationProvider,
   type NotificationProviderProps,
+  type NotifyOptions,
+  useNotificationShown,
   useNotify,
 } from './components/notification/notification';
 export { Readout, type ReadoutProps } from './components/readout/readout';
@@ -157,7 +191,12 @@ export { Screen, type ScreenProps } from './components/screen/screen';
 export { Stage, type StageProps, TALL_BAR } from './components/stage/stage';
 export { useScale } from './components/stage/use-scale';
 export { Confirm, type ConfirmProps } from './components/confirm/confirm';
-export { Dialog, type DialogProps } from './components/dialog/dialog';
+export {
+  Dialog,
+  type DialogProps,
+  TabsDialog,
+  type TabsDialogProps,
+} from './components/dialog/dialog';
 export {
   Actions,
   Content,
@@ -208,6 +247,7 @@ export {
   type TabsProps,
 } from './components/tabs/tabs';
 export { Tag, type TagProps } from './components/tag/tag';
+export { KeyCap, type KeyCapProps } from './components/key-cap/key-cap';
 export {
   Grid,
   GridCell,
@@ -219,10 +259,24 @@ export {
   ActionBar,
   ActionBarButton,
   type ActionBarButtonProps,
+  ActionBarGroup,
+  type ActionBarGroupProps,
+  ActionBarMenu,
+  type ActionBarMenuProps,
+  ActionBarPrimary,
+  type ActionBarPrimaryProps,
   type ActionBarProps,
   ActionBarToggle,
   type ActionBarToggleProps,
 } from './components/action-bar/action-bar';
+export {
+  MenuDivider,
+  type MenuDividerProps,
+  MenuItem,
+  type MenuItemProps,
+  MenuSwitch,
+  type MenuSwitchProps,
+} from './components/menu/menu';
 export { Form, type FormProps } from './components/form/form';
 export {
   FormPage,
@@ -259,5 +313,10 @@ export {
   Window,
   type WindowProps,
 } from './components/window/window';
+export {
+  openWindow,
+  type OpenWindowOptions,
+  type WindowOpening,
+} from './components/window/open-window';
 
 export { cn, cva, type VariantProps } from './utils/styles';

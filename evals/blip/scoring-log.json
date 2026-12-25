@@ -305,5 +305,20 @@
     "runsChanged": [],
     "scoring": "c012248f9bc4",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-25",
+    "why": "Merge of main into blip-harness after ladder was decided (Blip UI's sound, framed ActionBar, TabsDialog, KeyCap, refusal labels and validate's dialog-tabs check). The pilot re-score prints the same as before the merge: no run changes, and the same 13 statements still wait for a judge run",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 79.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 79.1
+    },
+    "runsChanged": [],
+    "scoring": "bfa400b241c6",
+    "validator": "965a9bd6a7a0"
   }
 ]

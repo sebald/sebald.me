@@ -64,6 +64,47 @@ a `Form` is refused while building. The title names the list, always: a
 
 <Canvas of={WindowStories.AMenu} />
 
+### Size
+
+`size="large"` is for one place, a title screen's menu: the only window on
+an empty stage, read from further away and picked from once. Its rows and
+its legend grow together (1.35em, 1.1em held upright, where the text is
+large already). The frame, the padding and the cursor stay, as they
+are drawn in stage pixels, and so does a row's note. The call before it
+(`Press Enter to play`) is `Text variant="call" size="large"`, so the two
+are one size. Every other window, in the game or over the title (options, a
+`Dialog`), keeps the default: more fits, and a menu that is larger than the
+rest says it matters more.
+
+The game's own name is the title over such a menu, so the window has no
+`Title` and the `Picker` takes a `label`.
+
+<Canvas of={WindowStories.Overview} />
+<Canvas of={WindowStories.ATitleMenu} />
+
+### Opening
+
+A window is there at once. The one that opens is the first menu after a
+title screen's call to play: `openWindow(panel, { delay })` parts the top and
+the bottom of its frame from the middle, in 250 ms on `ease-bui-out`, and
+uncovers what stands there already. Nothing is scaled, so no letter and no
+art shimmers.
+
+Call it in a layout effect, with the window's own element
+(`data-slot="window"`). `delay` holds it back while the call answers the
+press (150 ms in both games).
+
+- **It never makes the player wait.** The menu has the focus and takes keys
+  from the first moment. The first press does what it does, and `finish()`
+  ends everything still moving
+- **Only on the way in.** Coming back to the title, the menu is there at once,
+  and so it is with reduced motion, which `openWindow` sees to itself
+- **What it replaces stays gone.** A call that blinks out keeps its last frame
+  (`fill: 'forwards'`) until `ended` settles and it is taken away. Let go of
+  earlier, it comes back for a moment
+
+<Canvas of={WindowStories.Opening} />
+
 ### What goes in a window
 
 Text, readouts, a `Ledger`, a `Picker` or a `Form`, a `Legend`, and a
