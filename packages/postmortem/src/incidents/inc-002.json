@@ -3,7 +3,7 @@
   "title": "Who Broke Prod?",
   "severity": "SEV-4",
   "intro": "Production went down at 16:57 on a Friday. The last deploy went out at 16:55.",
-  "reveal": "It was a one-word copy change. On a Friday. So what?",
+  "reveal": "The plan said Friday. The plan is from March.",
   "revealScene": "floor",
   "board": {
     "rooms": ["SSOOOO", "SSOOOO", "SSOOOO", "MMMOOK", "MMMPKK", "MMMPKK"],
