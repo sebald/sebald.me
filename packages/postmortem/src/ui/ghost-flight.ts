@@ -1,6 +1,9 @@
 import type { GhostPose } from '../assets/manifest';
 import type { Spot } from './ghost-spot';
 
+/** The kit's `ease-bui-in-out` does most of the way in a few frames, over which the ghost jumped by its own width */
+export const EVEN = 'cubic-bezier(0.45, 0, 0.25, 1)';
+
 export interface Flight {
   ms: number;
   /** What it shows on the way: its finger only once it is there */
