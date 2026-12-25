@@ -224,7 +224,7 @@ scrolls the names stay at its top, the rows passing under them. A list
 to narrow by a filter or a search is the pattern
 [Filtered list](?path=/docs/patterns-filtered-list--docs). One value a row
 needs no columns: it sits at the row's end, and the window's title names the
-list (`Wares`). A figure about the whole list, such as the gold the player
+list (`Wares`). A figure about the whole list, such as the currency the player
 has, is a `Readout`, not part of the title. A `PickerSetting` is not such a
 value: a list offers its settings a label column (not one in columns, where
 the value stays at the row's end), and the rows around them keep the whole
@@ -252,7 +252,7 @@ beside a form's).
 What is off differs from what is out of reach. `disabled` dims what is not
 on offer (locked, sold out), and it stays as dim under the mouse and the
 cursor: only the cursor's mark says where the player is, and the note why.
-What the player could have with more gold
+What the player could have but can't afford yet
 reads as any row, its price `short` (red), with a `refusal`: picked, it
 bumps and the note says why in red, where the eye already is, until the
 cursor moves. No window to close, no extra press, as shops in games refuse a
@@ -276,13 +276,20 @@ pointer hands the keys over by, not the Window around it.
 
 The note is rendered into the closest `[data-stage]` (what `Pixels`
 sets), so no window can cut it off. It goes beside the list's window, 4
-stage pixels from it, not over it (it would cover a row's value), on the
-right or on the left where the right has no room. The stage's width is
-measured. A window that leaves under 80 stage pixels on both sides (the
-note's 72, the gap and the stage's margin) has it beside the list inside the
-window, or at the stage's right edge over the window: keep a window with
-notes narrow enough, or leave room at its rows' ends. On the tall
-layout it goes under the window, as wide as it.
+stage pixels from it, at the row's height: on the right, or on the left.
+Where neither side has room, or something stands there, it takes the next
+place that covers no words and no other window:
+
+1. beside the list, inside its window
+2. between the labels and the values
+3. at the stage's right edge
+4. under the window, or under the list without one
+
+Only where all of them are taken it covers something, so leave a list as
+wide as the stage 80 stage pixels free between its labels and its values (the
+note's 72 and a gap on both sides), or room under it. On the tall layout it goes
+under the window, or under the list without one, as wide as it; under the
+next window too, where one stands there.
 
 ## A window about one item
 
