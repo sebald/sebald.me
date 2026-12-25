@@ -13,17 +13,21 @@ import {
   Title,
   Typewriter,
   Window,
+  fontSizeFor,
   useKeys,
+  usePixels,
 } from '@sebald/blip-ui';
-import { useMemo, useState } from 'react';
+import { type CSSProperties, useMemo, useState } from 'react';
 
 import { isPerson, JOBS } from '../lib/cast';
+import { goalText } from '../lib/ending';
 import type { Incident } from '../lib/incident';
-import { Face, lineStart } from './cast';
+import { Face, FaceTile, lineStart } from './cast';
 import { Controls } from './controls';
 import { HUGS_ROWS } from './dialog-size';
 import { SEVERITY_LABELS } from './incidents';
 import { Page, Stage } from './stage';
+import { cn } from './styles.utils';
 
 interface BriefingProps {
   incident: Incident;
@@ -35,8 +39,32 @@ interface BriefingProps {
   onBack: () => void;
 }
 
-/** The incident's ticket: what happened, who was there, what went missing */
-export const Briefing = ({
+/** A suspect's face, in stage pixels; on a low stage smaller, so the menu stays in view */
+const SUSPECT_TILE = {
+  wide: { usual: 28, low: 22 },
+  tall: { usual: 40, low: 32 },
+} as const;
+
+/** From here on the wide stage has room for the whole menu below the usual sizes */
+const WIDE_ROWS = 250;
+
+/** With fewer the keys under the menu go too (960 by 540 has 216) */
+const KEYS_ROWS = 230;
+
+/** The same as `WIDE_ROWS` for a phone, in ems as text has a smallest size: 360 by 640 has the room, 320 by 568 does not */
+const PHONE_EMS = 36;
+
+/** Narrower than this (390 px) five jobs in a row touch: Designer beside Designer */
+const JOBS_EMS = 22.5;
+
+/** The incident's ticket, in the order it is needed: what happened, what to find out, who it could be */
+export const Briefing = (props: BriefingProps) => (
+  <Stage name="Briefing" wholeWindow>
+    <Ticket {...props} />
+  </Stage>
+);
+
+const Ticket = ({
   incident,
   playing,
   resolved,
@@ -44,6 +72,12 @@ export const Briefing = ({
   onContinue,
   onBack,
 }: BriefingProps) => {
+  const { tall, rows, columns, scale } = usePixels();
+  const font = fontSizeFor(scale, tall);
+  const low = tall ? (rows * scale) / font < PHONE_EMS : rows < WIDE_ROWS;
+  const tiny = tall && low;
+  const keys = tall ? !low : rows >= KEYS_ROWS;
+  const jobs = !tall || (columns * scale) / font >= JOBS_EMS;
   const [asking, setAsking] = useState(false);
   useKeys(
     useMemo(() => ({ Escape: onBack }), [onBack]),
@@ -51,48 +85,80 @@ export const Briefing = ({
   );
   const target = incident.cast.find(member => member.id === incident.target);
 
+  const tile = SUSPECT_TILE[tall ? 'tall' : 'wide'][low ? 'low' : 'usual'];
+  const intro = (
+    <p className="m-0">
+      <Typewriter aria-hidden sound>
+        {incident.intro}
+      </Typewriter>
+      <span className="sr-only">{incident.intro}</span>
+    </p>
+  );
+
   return (
-    <Stage name="Briefing" wholeWindow>
+    <>
       <Page>
         <ScreenTitle
           blurb={`${incident.id}, ${SEVERITY_LABELS[incident.severity]}`}
         >
           {incident.title}
         </ScreenTitle>
-        <Window className="not-tall:max-w-[calc(var(--px)*304)]">
-          <Title>Briefing</Title>
-          <Content>
-            <p className="m-0">
-              <Typewriter aria-hidden sound>
-                {incident.intro}
-              </Typewriter>
-              <span className="sr-only">{incident.intro}</span>
-            </p>
-            <ul
-              aria-label="Suspects"
-              className="m-0 flex list-none flex-wrap gap-x-section gap-y-related p-0 tall:flex-nowrap tall:justify-between tall:gap-x-related"
-            >
-              {incident.suspects.map(member => (
-                <li
-                  key={member.id}
-                  className="flex items-center gap-related tall:flex-col tall:text-center tall:text-[0.85em]"
-                >
-                  <Face member={member} size="medium" />
-                  <div>
-                    {lineStart(member.name)}
-                    {isPerson(member.character) && (
-                      <Text size="small">{JOBS[member.character]}</Text>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-            {target && (
-              <p className="m-0 flex items-center gap-related">
-                <Face member={target} size="medium" />
-                <span>Target: {target.name}</span>
-              </p>
+        <Window className="not-tall:w-[calc(var(--px)*272)]">
+          <Title className="sr-only">Briefing</Title>
+          {/* The hidden title above leaves its gap */}
+          <Content
+            className={cn(
+              'mt-0! flex flex-col',
+              low ? 'gap-regular' : 'gap-section',
             )}
+          >
+            {tall && intro}
+            <div
+              className={cn(
+                'flex items-center',
+                tiny ? 'gap-regular' : 'gap-section',
+              )}
+            >
+              {target && (
+                <Face member={target} size={tiny ? 'medium' : 'large'} />
+              )}
+              <div className="flex min-w-0 flex-1 flex-col gap-regular">
+                {!tall && intro}
+                <p className="m-0 font-semibold text-balance text-(--bui-text-bright)">
+                  {goalText(incident)}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col gap-related">
+              <Text size="small">Suspects</Text>
+              <ul
+                aria-label="Suspects"
+                className="m-0 grid list-none auto-cols-fr grid-flow-col gap-related p-0 text-center tall:text-[0.85em]"
+                style={
+                  { '--tile': `calc(var(--px) * ${tile})` } as CSSProperties
+                }
+              >
+                {incident.suspects.map(member => (
+                  <li
+                    key={member.id}
+                    className="flex flex-col items-center gap-related leading-[1.2]"
+                  >
+                    <FaceTile member={member} />
+                    <div className="min-w-0">
+                      {lineStart(member.name)}
+                      {isPerson(member.character) && (
+                        <Text
+                          size="small"
+                          className={jobs ? undefined : 'sr-only'}
+                        >
+                          {JOBS[member.character]}
+                        </Text>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </Content>
           <Actions>
             <Picker active={!asking}>
@@ -114,24 +180,29 @@ export const Briefing = ({
                   {resolved ? 'Play again' : 'Start'}
                 </PickerItem>
               )}
-              <PickerGroup>
-                <PickerItem id="back" variant="back" onSelect={onBack}>
-                  Back
-                </PickerItem>
-              </PickerGroup>
+              {/* Upright the bar of controls has it */}
+              {!tall && (
+                <PickerGroup>
+                  <PickerItem id="back" variant="back" onSelect={onBack}>
+                    Back to incidents
+                  </PickerItem>
+                </PickerGroup>
+              )}
             </Picker>
           </Actions>
-          <Legend
-            keys={[
-              ['↑↓', 'choose'],
-              ['Enter', 'confirm'],
-              ['Esc', 'back'],
-            ]}
-            touch="Tap a line"
-          />
+          {keys && (
+            <Legend
+              keys={[
+                ['↑↓', 'choose'],
+                ['Enter', 'confirm'],
+                ['Esc', 'incidents'],
+              ]}
+              touch="Tap a line"
+            />
+          )}
         </Window>
       </Page>
-      <Controls escape={{ kind: 'back', onPress: onBack }} />
+      <Controls back={{ to: 'incidents', onPress: onBack }} />
       {asking && (
         <Confirm
           className={HUGS_ROWS}
@@ -147,6 +218,6 @@ export const Briefing = ({
           A fresh board replaces the one in progress, with its time and hints.
         </Confirm>
       )}
-    </Stage>
+    </>
   );
 };

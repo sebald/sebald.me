@@ -50,7 +50,7 @@ test('a first visit, played through to a resolved incident', async ({
     options(page).getByRole('button', { name: /^Names on the board/ }),
   ).toContainText('On');
   await evidence(page, '02-options');
-  await choose(page, 'Back');
+  await choose(page, 'Close');
   await expect(options(page)).toBeHidden();
 
   await choose(page, 'Start');
@@ -114,7 +114,7 @@ test('a first visit, played through to a resolved incident', async ({
   await expect(
     options(page).getByRole('button', { name: /^Names on the board/ }),
   ).toContainText('On');
-  await choose(page, 'Back');
+  await choose(page, 'Close');
   await choose(page, 'Incidents');
   await expect(
     screen(page, 'Incidents').getByRole('button', {

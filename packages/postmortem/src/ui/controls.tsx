@@ -2,7 +2,7 @@
 
 import {
   Controls as BlipControls,
-  IconButton,
+  ControlsButton,
   IconToggle,
   canFullscreen,
   toggleFullscreen,
@@ -11,25 +11,18 @@ import {
   useSound,
 } from '@sebald/blip-ui';
 
-const ESCAPE_LABELS = { back: 'Back', pause: 'Pause' } as const;
-
-export interface Escape {
-  kind: keyof typeof ESCAPE_LABELS;
-  onPress: () => void;
-}
-
 interface ControlsProps {
-  /** What Esc does on this screen, as a button for a finger */
-  escape?: Escape;
+  /** Where Esc leads from this screen. The wide stage has it as the last line of the menu */
+  back?: { to: 'incidents' | 'main menu'; onPress: () => void };
   /** Over a picture: the tall stage's bar without its ground and line */
   bare?: boolean;
 }
 
 /**
- * The stage's own buttons: Back or Pause, fullscreen on the tall stage,
+ * The stage's own buttons: on the tall stage the way back and fullscreen,
  * and the sound, at most three to a slot (spec, Board layout)
  */
-export const Controls = ({ escape, bare = false }: ControlsProps) => {
+export const Controls = ({ back, bare = false }: ControlsProps) => {
   const { tall } = usePixels();
   const full = useFullscreen();
   const { settings, toggle } = useSound();
@@ -42,14 +35,10 @@ export const Controls = ({ escape, bare = false }: ControlsProps) => {
           : undefined
       }
     >
-      {escape && (
-        <IconButton
-          slot="leave"
-          icon={escape.kind}
-          label={ESCAPE_LABELS[escape.kind]}
-          aria-label={`${ESCAPE_LABELS[escape.kind]} (Esc)`}
-          onClick={escape.onPress}
-        />
+      {back && (
+        <ControlsButton onClick={back.onPress}>
+          Back to {back.to}
+        </ControlsButton>
       )}
       {tall && canFullscreen() && (
         <IconToggle

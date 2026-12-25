@@ -44,12 +44,15 @@ const TEXT =
   /^Postmortem INC-000 Day One, onboarding, resolved in \d+:\d\d\nsebald\.me\/lab\/postmortem$/;
 
 test.describe('the result', () => {
-  test('shows every line of its menu without scrolling', async ({ page }) => {
+  test('shows every line of its menu without scrolling', async ({ page }, {
+    project,
+  }) => {
     await toResult(page);
     const lines = screen(page, 'Result')
       .getByRole('list', { name: 'Postmortem' })
       .getByRole('button');
-    await expect(lines).toHaveCount(3);
+    // On a phone the way back stands in the bar
+    await expect(lines).toHaveCount(project.name === 'phone' ? 2 : 3);
     // Not 1: on a phone's fractional scale a line all in view measures 0.9999994
     for (const line of await lines.all())
       await expect(line).toBeInViewport({ ratio: 0.999 });
