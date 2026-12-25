@@ -160,7 +160,10 @@ const styles = {
 export interface DuelScreenProps {
   initial: DuelState;
   look: Look;
-  onEnd: (duel: DuelState) => void;
+  /** The duel has a winner: once, as the deciding blow is struck */
+  onDecided?: (duel: DuelState) => void;
+  /** The card at its end is closed, or the decided duel left */
+  onEnd: () => void;
   onBack: () => void;
   play?: 'player' | 'demo';
   className?: string;
@@ -209,6 +212,7 @@ const prompt = (state: DuelState) =>
 export const DuelScreen = ({
   initial,
   look,
+  onDecided,
   onEnd,
   onBack,
   play = 'player',
@@ -358,7 +362,7 @@ export const DuelScreen = ({
           break;
         }
         case 'wait':
-          if (demo && elapsed >= DEMO_END_MS) onEnd(stateRef.current);
+          if (demo && elapsed >= DEMO_END_MS) onEnd();
           else setCursor({ ...cursor, elapsed });
       }
     },
@@ -383,7 +387,7 @@ export const DuelScreen = ({
     ) {
       advance();
     } else if (step.kind === 'wait') {
-      onEnd(stateRef.current);
+      onEnd();
     }
   }, [step, typingDone, cursor, advance, onEnd, arena]);
 
@@ -424,6 +428,19 @@ export const DuelScreen = ({
     window.addEventListener('keydown', listener, true);
     return () => window.removeEventListener('keydown', listener, true);
   }, []);
+
+  // Told at the deciding blow, not when the card is closed: a duel left or
+  // a page closed before that still counts, and it is told once
+  const told = useRef(false);
+  const tellDecided = useEffectEvent(() => {
+    if (told.current || demo) return;
+    told.current = true;
+    onDecided?.(reduce(state, { type: 'continue' }));
+  });
+  const decided = state.winner !== null;
+  useEffect(() => {
+    if (decided) tellDecided();
+  }, [decided]);
 
   // What the arena plays follows the script: who speaks, who attacks and
   // who is left standing. The bars move when the attack lands
@@ -1160,7 +1177,10 @@ export const DuelScreen = ({
               >
                 Sound
               </PickerSetting>
-              <PickerItem id="back" onSelect={() => setPause('leave')}>
+              <PickerItem
+                id="back"
+                onSelect={() => (decided ? onEnd() : setPause('leave'))}
+              >
                 Back to the roster
               </PickerItem>
             </Picker>
