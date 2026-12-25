@@ -215,7 +215,7 @@ export const focusTakes = (event: KeyboardEvent) => {
   if (
     (event.key === 'Enter' || event.key === ' ') &&
     target.closest(
-      '[role=switch],[data-slot=stepper],[role=gridcell],[role=tab][aria-selected=false],[data-slot=icon-button]',
+      '[role=switch],[data-slot=stepper],[role=gridcell],[role=tab][aria-selected=false],[data-slot=icon-button],[data-slot=controls-button]',
     )
   )
     return true;

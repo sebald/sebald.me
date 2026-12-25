@@ -16,6 +16,14 @@ export const controls = {
           // twice as far from the one before as from its own content (3,
           // not 2: a label's letters fall a little differently per system)
           '[&>*+*]:ml-cursor',
+          // Beside a way back in words the bar can run out of room: then the
+          // word beside an icon goes, whole. Its box shrinks first, and what
+          // no longer fits after its empty first item wraps out of sight
+          'has-[>[data-slot=controls-button]]:[&>:has([data-slot=icon-button-label])]:min-w-16 has-[>[data-slot=controls-button]]:[&>:has([data-slot=icon-button-label])]:shrink-[999]',
+          'has-[>[data-slot=controls-button]]:[&_svg]:shrink-0',
+          'has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:flex has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:h-[1lh] has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:min-w-0 has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:shrink-[999]',
+          'has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:flex-wrap has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:justify-end has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:overflow-hidden',
+          "has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:before:h-[1lh] has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:before:w-0 has-[>[data-slot=controls-button]]:**:data-[slot=icon-button-label]:before:content-['']",
         ],
         corner: [
           'pointer-events-none absolute inset-x-[calc(var(--px)*5)] top-[calc(var(--px)*5)] z-(--bui-layer-controls)',

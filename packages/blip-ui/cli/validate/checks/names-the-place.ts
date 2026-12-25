@@ -15,7 +15,7 @@ const wordsOf = (context: Context, el: Element) => [
 export default {
   name: 'names-the-place',
   run: context =>
-    blip(context, 'PickerItem', 'Button', 'IconButton')
+    blip(context, 'PickerItem', 'Button', 'IconButton', 'ControlsButton')
       .filter(el =>
         wordsOf(context, el).some(
           word => typeof word === 'string' && BACK.test(word.trim()),

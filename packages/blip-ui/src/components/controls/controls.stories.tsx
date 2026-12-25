@@ -1,12 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { onAStage } from '../../../.storybook/stage';
 import { Pixels } from '../../providers/pixels';
 import { IconButton, IconToggle } from '../icon-button/icon-button';
 import { Controls } from './controls';
+import { WayBack as WayBackExample } from './examples/way-back';
 
 const Groups = () => (
   <>
-    <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" />
+    <IconButton
+      slot="leave"
+      icon="pause"
+      label="Pause"
+      aria-label="Pause (Esc)"
+    />
 
     <IconToggle
       pressed={false}
@@ -97,5 +104,22 @@ export const Overview: Story = {
         </Controls>
       </Pixels>
     </div>
+  ),
+};
+
+/** On a phone the way back is in the bar, on a wide stage in the window */
+export const WayBack: Story = {
+  name: 'The way back',
+  // A whole stage at 1x has no room for its words, which a game never shows
+  tags: ['no-vrt-1x'],
+  parameters: { controls: { disable: true } },
+  decorators: onAStage,
+  render: () => (
+    <WayBackExample
+      onBack={() => {
+        const root = document.documentElement;
+        root.dataset.left = String(Number(root.dataset.left ?? 0) + 1);
+      }}
+    />
   ),
 };

@@ -1,15 +1,15 @@
 import { IconButton, IconToggle } from '../../icon-button/icon-button';
 import { Controls, type ControlsProps } from '../controls';
 
-/** The usual two groups: the way back at the start, fullscreen and the sound at the end */
+/** The usual two groups: Pause at the start, fullscreen and the sound at the end */
 export function Toolbar(props: Partial<ControlsProps>) {
   return (
     <Controls {...props}>
       <IconButton
         slot="leave"
-        icon="back"
-        label="Back to village"
-        aria-label="Back to village (Esc)"
+        icon="pause"
+        label="Pause"
+        aria-label="Pause (Esc)"
       />
 
       <IconToggle
