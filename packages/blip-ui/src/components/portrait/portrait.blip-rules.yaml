@@ -5,7 +5,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-PORTRAIT-2
-    text: Show speaking and fallen with the state prop the player's pick with chosen and a duel's sides with variant, never a filter, opacity, frame or colour of your own, nor a bold name.
+    text: Show speaking and fallen with the state prop, the player's pick with chosen, and a duel's sides with variant, never a filter, opacity, frame or colour of your own, nor a bold name.
     web: contradicts
     markers: [review]
   - id: C-PORTRAIT-3
