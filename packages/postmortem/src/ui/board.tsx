@@ -116,8 +116,8 @@ import {
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { Choice, GhostSays } from './ghost';
 import { besideClue, type LineMoment, lineFor } from './ghost-line';
-import { FLIGHT_MS, type GhostMove, STEP_MS } from './ghost-moves';
-import { restingSpot, spotBeside, spotOff } from './ghost-spot';
+import { FLIGHT_MS, type GhostMove, SAYS_MS, STEP_MS } from './ghost-moves';
+import { spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
 import {
   ANSWER_AT,
@@ -130,7 +130,7 @@ import { type Asked, MoreWindow } from './more';
 import { preloadReveal } from './reveal-art';
 import type { RevealPace } from './reveal-parts';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf, rollTick } from './sounds';
-import { px, useBoardMost, useTopRow } from './sprite';
+import { px, useBoardMost, useBoardPixel, useTopRow } from './sprite';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
@@ -138,6 +138,7 @@ import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
 import { useAir } from './use-air';
 import { useRefused } from './use-refused';
+import { useSeat } from './use-seat';
 import { WavingPlan } from './waving-plan';
 
 interface OpenHint {
@@ -1231,10 +1232,12 @@ const Play = ({
         : null;
   const picked = ending === null ? selected : (named ?? flight);
   const { size } = incident.board;
+  const boardArt = useBoardPixel(size);
+  const seatRef = useRef<HTMLSpanElement>(null);
+  const rest = useSeat(stageRef, seatRef, boardArt, doubted || ending !== null);
   const move = useMemo((): GhostMove | null => {
-    if (!doubted && ending === null) return null;
+    if (!rest || (!doubted && ending === null)) return null;
     const people = [...placements.values()];
-    const rest = restingSpot(size, people);
     const beside = (member: CastId) =>
       spotBeside(size, placements.get(member)!, people);
     if (doubted) return { kind: 'doubt', rest };
@@ -1253,7 +1256,42 @@ const Play = ({
     if (lastDenied !== undefined)
       return { kind: 'deny', rest, to: beside(lastDenied) };
     return { kind: 'ask', rest };
-  }, [size, placements, doubted, ending, named, flight, lastDenied, target]);
+  }, [
+    size,
+    rest,
+    placements,
+    doubted,
+    ending,
+    named,
+    flight,
+    lastDenied,
+    target,
+  ]);
+  /** What the ghost says once it is beside its words; over the board only who it was */
+  const [saying, saysAfter]: [string | null, number] = doubted
+    ? ['doubt', SAYS_MS.doubt]
+    : ending === null || flight !== null
+      ? [null, 0]
+      : named !== null
+        ? [waved ? 'found' : null, 0]
+        : lastDenied !== undefined
+          ? [`deny ${lastDenied}`, SAYS_MS.deny]
+          : ['ask', SAYS_MS.ask];
+  const [spoken, setSpoken] = useState<string | null>(null);
+  useEffect(() => {
+    if (saying === null || reduced) return;
+    const timer = setTimeout(() => setSpoken(saying), saysAfter);
+    return () => {
+      clearTimeout(timer);
+      setSpoken(null);
+    };
+  }, [saying, saysAfter, reduced]);
+  const words = {
+    art: boardArt,
+    seat: seatRef,
+    isOpen: saying !== null && (reduced || spoken === saying),
+    isAway: named !== null,
+  };
   const ducking = doubted
     ? duckOnDoubt(incident)
     : ending === 'asking' && flight === null && lastDenied !== undefined
@@ -1447,6 +1485,7 @@ const Play = ({
   }, [lineShown]);
   const ghostSays = doubted ? (
     <GhostSays
+      {...words}
       text={wrongText(incident)}
       choices={[
         {
@@ -1469,7 +1508,9 @@ const Play = ({
       ]}
     />
   ) : (
-    ending !== null && <GhostSays text={answered ?? questionText(incident)} />
+    ending !== null && (
+      <GhostSays {...words} text={answered ?? questionText(incident)} />
+    )
   );
 
   const hintRef = useRef<HTMLDivElement>(null);

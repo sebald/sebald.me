@@ -614,6 +614,89 @@ test.describe('the ending', () => {
     await expect(goOn).toBeHidden();
   });
 
+  for (const [what, placed, words] of [
+    ['asks', SOLVED, QUESTION],
+    ['doubts', JO_OFF_THE_SOFA, WRONG],
+  ] as const)
+    test(`the ghost ${what} from beside its words, which open once it is there`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await openWith(page, saveWith(placedAt(placed)));
+      await page.evaluate(() => {
+        const seen: string[] = [];
+        Object.assign(window, { __early: seen });
+        const look = () => {
+          const ghost = document.querySelector(
+            '[data-plan] > [data-slot=ghost]',
+          );
+          const bubble = document.querySelector(
+            'section[aria-label=Ghost] [data-slot=speech-bubble]',
+          );
+          if (bubble?.checkVisibility({ visibilityProperty: true })) {
+            const moving = ghost
+              ?.getAnimations({ subtree: true })
+              .some(({ playState }) => playState === 'running');
+            if (moving !== false) seen.push(`${moving}`);
+            return;
+          }
+          requestAnimationFrame(look);
+        };
+        look();
+      });
+      await choose(page, 'Continue');
+      await says(page, words);
+      expect(
+        await page.evaluate(
+          () => (window as unknown as { __early: string[] }).__early,
+        ),
+      ).toEqual([]);
+      const ghost = (await page
+        .locator('[data-plan] > [data-slot=ghost]')
+        .boundingBox())!;
+      const bubble = (await board(page)
+        .getByRole('region', { name: 'Ghost' })
+        .locator('[data-slot=speech-bubble]')
+        .boundingBox())!;
+      const gap = bubble.x - (ghost.x + ghost.width);
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeLessThan(30);
+      const middle = ghost.y + ghost.height / 2;
+      expect(middle).toBeGreaterThan(bubble.y);
+      expect(middle).toBeLessThan(bubble.y + bubble.height);
+      const plan = (await page.locator('[data-plan]').boundingBox())!;
+      expect(
+        ghost.x >= plan.x + plan.width || ghost.y >= plan.y + plan.height,
+      ).toBe(true);
+    });
+
+  test('a quick player names someone before the ghost is there', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await heard(page, QUESTION);
+    const words = board(page).getByRole('region', { name: 'Ghost' });
+    await press(page, at(page, 'jo'));
+    await expect(words.getByText(QUESTION)).toBeHidden();
+    await heard(page, 'Not Jo.');
+    await says(page, 'Not Jo.');
+  });
+
+  test('a quick player answers the doubt before it is written', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'by its keys');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(page, saveWith(placedAt(JO_OFF_THE_SOFA)));
+    await heard(page, WRONG);
+    await page.keyboard.press('Escape');
+    await expect(
+      board(page).getByRole('region', { name: 'Ghost' }),
+    ).toHaveCount(0);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  });
+
   test('the wave is only for the first two cases a player solves', async ({
     page,
   }) => {

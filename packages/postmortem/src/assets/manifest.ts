@@ -188,6 +188,14 @@ export const GHOST_NO = [
   'no-front',
 ] as const satisfies readonly GhostPose[];
 
+/** Its no to a wrong name: shorter, since the player waits for the words after it */
+export const GHOST_NO_SHORT = [
+  'no-left',
+  'no-left',
+  'no-right',
+  'no-right',
+] as const satisfies readonly GhostPose[];
+
 export const GHOST_NO_STILL = 'no-left' satisfies GhostPose;
 
 /** The ghost that floats over the board: the whole figure, about 28 high, its head's outline in the same place in every pose */

@@ -7,8 +7,18 @@ import {
   useInputKind,
   usePixels,
 } from '@sebald/blip-ui';
-import type { CSSProperties, ReactNode } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
+import { GHOST } from '../assets/manifest';
+import { artPx, artUnit } from './sprite';
+import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
 
 /**
@@ -86,26 +96,96 @@ export const Answers = ({ children }: { children: ReactNode }) => (
 export const useAnswersEdge = () =>
   useInputKind() === 'touch' ? undefined : 'pl-cursor-column';
 
+/** The bubble's tail from its upper edge, in stage pixels: the kit's least */
+const TAIL_LEAST = 6;
+
+/** The ghost's mouth, of its height */
+const MOUTH = 0.35;
+
 interface GhostSaysProps {
   text: string;
   choices?: readonly ChoiceProps[];
+  /** `--art` of the board, whose ghost it is */
+  art: string;
+  /** Where the ghost waits: beside the words, which leave it that room */
+  seat: RefObject<HTMLSpanElement | null>;
+  /** Its room is kept until then */
+  isOpen: boolean;
+  /** The ghost is with someone on the board: nothing to point at */
+  isAway: boolean;
 }
 
-/** What the ghost says about a board on which everyone has a place, while it floats over it (`GhostFigure`) */
-export const GhostSays = ({ text, choices }: GhostSaysProps) => {
+/** What the ghost says about a board on which everyone has a place, beside the ghost (`GhostFigure`) */
+export const GhostSays = ({
+  text,
+  choices,
+  art,
+  seat,
+  isOpen,
+  isAway,
+}: GhostSaysProps) => {
   const edge = useAnswersEdge();
+  const { scale, tall, rows } = usePixels();
+  const box = useRef<HTMLDivElement>(null);
+  const [tail, setTail] = useState(TAIL_LEAST);
+  useLayoutEffect(() => {
+    const bubble = box.current;
+    const room = seat.current;
+    if (!bubble || !room) return;
+    const measure = () => {
+      const { top, height } = room.getBoundingClientRect();
+      const mouth = top + height * MOUTH - bubble.getBoundingClientRect().top;
+      setTail(Math.max(TAIL_LEAST, Math.round(mouth / scale)));
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(bubble);
+    watch.observe(room);
+    measure();
+    return () => watch.disconnect();
+  }, [seat, scale]);
+  const Bubble = isAway ? Tailless : SpeechBubble;
   return (
-    <section aria-label="Ghost" className="w-full">
-      <Tailless className={choices && edge}>
-        {text}
-        {choices && (
-          <Answers>
-            {choices.map(choice => (
-              <Choice key={choice.label} {...choice} />
-            ))}
-          </Answers>
+    <section
+      aria-label="Ghost"
+      className="flex w-full items-center gap-[calc(var(--px)*6)]"
+    >
+      <span
+        ref={seat}
+        aria-hidden
+        className={cn(
+          'shrink-0',
+          // It is higher than two lines, for which a low phone has just the room under the names
+          tall && rows < SHORT_ROWS && '-mb-3',
         )}
-      </Tailless>
+        style={{
+          ...artUnit(art),
+          width: artPx(GHOST.width),
+          height: artPx(GHOST.height),
+        }}
+      />
+      <div
+        ref={box}
+        className={cn(
+          'min-w-0',
+          isOpen
+            ? 'animate-ghost-says motion-reduce:animate-none'
+            : 'invisible',
+        )}
+      >
+        <Bubble
+          {...(!isAway && { side: 'left', align: 'start', offset: tail })}
+          className={cn('w-fit', choices && edge)}
+        >
+          {text}
+          {choices && (
+            <Answers>
+              {choices.map(choice => (
+                <Choice key={choice.label} {...choice} />
+              ))}
+            </Answers>
+          )}
+        </Bubble>
+      </div>
     </section>
   );
 };

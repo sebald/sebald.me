@@ -38,8 +38,8 @@ export const SKIP_AFTER_MS = 300;
 /** After a wrong name the music stays away for as long as the no sounds */
 export const MUSIC_BACK_MS = 700;
 
-/** Someone's light goes out in the last three of the eight steps of the ghost's no */
-export const LIGHT_OUT_DELAY_MS = 5 * STEP_MS;
+/** Someone's light goes out once they have ducked, as the ghost leaves them */
+export const LIGHT_OUT_DELAY_MS = 4 * STEP_MS;
 
 /** Who ducks as the ghost says no, and how long after its move began */
 export interface Ducking {
