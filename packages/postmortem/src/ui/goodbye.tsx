@@ -1,11 +1,10 @@
 'use client';
 
-import { usePixels, useReducedMotion } from '@sebald/blip-ui';
+import { SpeechBubble, usePixels, useReducedMotion } from '@sebald/blip-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
-import { Tailless } from './ghost';
 import { artPx, artUnit, px, spriteBackground, useGhostPixel } from './sprite';
 import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
@@ -15,6 +14,12 @@ const COMES_MS = 1000;
 
 /** The result's window at its widest, in stage pixels */
 export const RESULT_WIDTH = 304;
+
+/**
+ * The tail from the bubble's lower edge, in stage pixels: at the ghost's
+ * face, which is lower than the bubble beside a wide window
+ */
+const TAIL = { head: 10, middle: 34 } as const;
 
 /** Between the window and the ghost beside or under it, in stage pixels */
 const APART = 2;
@@ -56,9 +61,9 @@ export const Goodbye = ({ says, size }: { says: string; size: number }) => {
       // There before its words, or they would not be read
       aria-live="polite"
       className={cn(
-        'pointer-events-none absolute right-0 z-30 flex w-full items-end justify-end gap-[calc(var(--px)*3)]',
+        'pointer-events-none absolute right-0 z-30 flex w-full items-end justify-end gap-[calc(var(--px)*6)]',
         // On a phone a little wider than the window, for one line less
-        'tall:-right-4.5 tall:w-[calc(100%+2.25rem)] tall:gap-0.5',
+        'tall:-right-6 tall:w-[calc(100%+2.9375rem)] tall:gap-[calc(var(--px)*5)]',
         tall && hasRoom
           ? 'top-full mt-[calc(var(--px)*4)] items-center'
           : 'bottom-full tall:-mb-2.5',
@@ -72,7 +77,9 @@ export const Goodbye = ({ says, size }: { says: string; size: number }) => {
     >
       {isHere && (
         <>
-          <Tailless
+          <SpeechBubble
+            side="right"
+            offset={tall ? TAIL.middle : TAIL.head}
             className={cn(
               'mb-[calc(var(--px)*2)] w-fit max-w-[calc(var(--px)*82)] tall:mb-0 tall:max-w-none tall:flex-1',
               'animate-goodbye-words motion-reduce:animate-none',
@@ -80,7 +87,7 @@ export const Goodbye = ({ says, size }: { says: string; size: number }) => {
             )}
           >
             {says}
-          </Tailless>
+          </SpeechBubble>
           {sprite && (
             <span
               aria-hidden
