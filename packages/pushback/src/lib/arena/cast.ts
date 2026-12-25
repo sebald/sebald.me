@@ -94,9 +94,9 @@ export const PORTRAITS: Record<ArenaId, readonly [number, number]> = {
   'pm-nadia': [15, 3],
   'dev-sam': [34, 3],
   'dev-lena': [34, 6],
-  'dev-bo': [28, 8],
+  'dev-bo': [28, 11],
   'designer-ines': [30, 6],
-  'designer-theo': [36, 3],
+  'designer-theo': [38, 6],
   'designer-kim': [18, 9],
   boss: [22, 4],
 };
