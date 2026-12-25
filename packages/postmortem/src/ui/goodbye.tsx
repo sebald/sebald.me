@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
+import { FLOATS } from './floats';
 import { artPx, artUnit, px, spriteBackground, useGhostPixel } from './sprite';
 import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
@@ -99,7 +100,7 @@ export const Goodbye = ({ says, size }: { says: string; size: number }) => {
               }}
             >
               <span
-                className="block size-full animate-ghost-floats motion-reduce:animate-none"
+                className={cn('block size-full', FLOATS)}
                 style={spriteBackground(sprite, GHOST.width)}
               />
             </span>

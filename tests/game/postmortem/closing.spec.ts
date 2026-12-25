@@ -138,6 +138,62 @@ test.describe('the closing screen', () => {
     }
   });
 
+  test('its ghost floats over nothing and out of nothing', async ({ page }, {
+    project,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openWith(page, complete);
+    await choose(page, 'Incidents');
+    await choose(page, 'Check the fridge');
+    const ghost = fridge(page).locator('[data-slot=ghost] > *');
+    for (const size of project.name === 'phone'
+      ? [
+          { width: 320, height: 568 },
+          { width: 390, height: 844 },
+        ]
+      : [{ width: 1280, height: 800 }]) {
+      await page.setViewportSize(size);
+      await expect(ghost).toBeInViewport({ ratio: 1 });
+      const met = await ghost.evaluate(el => {
+        const [float] = el.getAnimations();
+        float!.pause();
+        const around = [
+          ...document.querySelectorAll(
+            '[data-slot=speech-bubble], [data-stage] button, [data-stage] h1, [data-stage] h2',
+          ),
+        ].filter(each => each.getClientRects().length);
+        // Its highest, its lowest and its own place
+        const met = [600, 1800, 0].flatMap(time => {
+          float!.currentTime = time;
+          const own = el.getBoundingClientRect();
+          const inside =
+            own.left >= 0 &&
+            own.top >= 0 &&
+            own.right <= innerWidth &&
+            own.bottom <= innerHeight;
+          return [
+            ...(inside ? [] : ['the edge']),
+            ...around
+              .filter(each => {
+                const box = each.getBoundingClientRect();
+                return (
+                  own.left < box.right &&
+                  own.right > box.left &&
+                  own.top < box.bottom &&
+                  own.bottom > box.top
+                );
+              })
+              .map(each => each.textContent),
+          ];
+        });
+        float!.play();
+        return { met, around: around.length };
+      });
+      expect(met.met, `${size.width}`).toEqual([]);
+      expect(met.around).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   test('is no line of the list while one is open', async ({ page }) => {
     await openWith(page, saveWith(skipOnboarding, ...others));
     await choose(page, 'Incidents');

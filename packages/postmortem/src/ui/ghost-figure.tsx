@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
+import { FLOATS } from './floats';
 import { EVEN } from './ghost-flight';
 import {
   COMES_MS,
@@ -16,10 +17,15 @@ import {
 } from './ghost-moves';
 import { riseStyle } from './rise';
 import { artPx, spriteBackground } from './sprite';
+import { cn } from './styles.utils';
 
 const sameFrame = (a: GhostFrame, b: GhostFrame) =>
   a === b ||
-  (a.pose === b.pose && a.x === b.x && a.y === b.y && a.glides === b.glides);
+  (a.pose === b.pose &&
+    a.x === b.x &&
+    a.y === b.y &&
+    a.glides === b.glides &&
+    a.floats === b.floats);
 
 /**
  * The ghost at the building, acting out `move`: beside its words, or over
@@ -78,14 +84,20 @@ export const GhostFigure = ({ move }: { move: GhostMove }) => {
         className="block size-full"
         style={riseStyle(reduced ? null : ghostRise(move))}
       >
-        {/* Goes on while a quick player already sends it somewhere */}
+        {/* Held where it is, not taken off: back on its own height at once it would jump as it sets off */}
         <span
-          className="block size-full animate-ghost-comes motion-reduce:animate-none"
-          style={{
-            ...spriteBackground(sprite, GHOST.width),
-            animationDelay: `${comesIn}ms`,
-          }}
-        />
+          className={cn('block size-full', FLOATS)}
+          style={{ animationPlayState: frame.floats ? 'running' : 'paused' }}
+        >
+          {/* Goes on while a quick player already sends it somewhere */}
+          <span
+            className="block size-full animate-ghost-comes motion-reduce:animate-none"
+            style={{
+              ...spriteBackground(sprite, GHOST.width),
+              animationDelay: `${comesIn}ms`,
+            }}
+          />
+        </span>
       </span>
     </span>
   );

@@ -36,6 +36,8 @@ export interface GhostFrame extends Spot {
   pose: GhostPose;
   /** How long it glides there from where it is, or it is there at once */
   glides?: number;
+  /** It waits beside its words, and floats there: never on its way or while it says no */
+  floats?: boolean;
 }
 
 const LIGHTS = 3;
@@ -99,9 +101,14 @@ export const frameAt = (
       return {
         ...move.rest,
         pose: GHOST_NO[Math.min(step - ENTER, GHOST_NO.length - 1)]!,
+        floats: step >= ENTER + GHOST_NO.length,
       };
     case 'ask':
-      return { ...move.rest, pose: hover(step) };
+      return {
+        ...move.rest,
+        pose: hover(step),
+        floats: step >= LIGHTS + ENTER,
+      };
     case 'point':
       return {
         ...move.to,
@@ -116,6 +123,7 @@ export const frameAt = (
         ...move.rest,
         pose: hover(step - GHOST_NO_SHORT.length),
         glides: BACK * STEP_MS,
+        floats: step >= GHOST_NO_SHORT.length + BACK,
       };
     }
     case 'found': {

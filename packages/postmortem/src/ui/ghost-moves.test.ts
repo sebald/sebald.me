@@ -23,7 +23,11 @@ describe('the ghost over the board', () => {
   it('comes in, turns its head and rests facing us', () => {
     const doubt: GhostMove = { kind: 'doubt', rest };
     assert.deepEqual(poses(doubt, 6, 8), [...GHOST_NO]);
-    assert.deepEqual(frameAt(doubt, 99), { ...rest, pose: 'no-front' });
+    assert.deepEqual(frameAt(doubt, 99), {
+      ...rest,
+      pose: 'no-front',
+      floats: true,
+    });
   });
 
   it('lets the lights go down first, then asks without pointing at anyone', () => {
@@ -64,6 +68,24 @@ describe('the ghost over the board', () => {
   it('is back beside its words before they open', () => {
     const back = frameAt({ kind: 'deny', rest, to }, 10).glides!;
     assert.equal(SAYS_MS.deny, GHOST_NO_SHORT.length * STEP_MS + back);
+  });
+
+  it('floats only while it waits: from when its words open until someone is named', () => {
+    const waits = [
+      [{ kind: 'ask', rest }, SAYS_MS.ask],
+      [{ kind: 'deny', rest, to }, SAYS_MS.deny],
+      // Its words open first, and its no goes with them
+      [{ kind: 'doubt', rest }, SAYS_MS.doubt + GHOST_NO.length * STEP_MS],
+    ] as const satisfies [GhostMove, number][];
+    for (const [move, from] of waits) {
+      const floats = (step: number) => frameAt(move, step).floats ?? false;
+      const arrives = from / STEP_MS;
+      for (let step = 0; step < arrives; step++)
+        assert.equal(floats(step), false, `${move.kind} ${step}`);
+      assert.equal(floats(arrives), true, move.kind);
+      assert.ok(!frameAt(move, 99, true).floats);
+    }
+    assert.ok(!frameAt({ kind: 'point', rest, to }, 0).floats);
   });
 
   it('tells whoever named the wrong one why in under two seconds', () => {
