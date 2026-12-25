@@ -96,7 +96,7 @@ The exact words, and the ones to avoid, are in the [glossary](glossary.md).
 - **In the column just left of Kim’s** doesn't mean the same row, and never can. Day One or How to play says so once.
 - **Alone** means nobody and nothing else from the cast in the room, the target included.
 - **Furniture that exists more than once** is “a desk”; “the desk” only if there is one.
-- **Tails are jokes, never facts.** “A biscuit in each hand” is fine; “where the coffee is” is not, since it reads like a clue.
+- **Tails are jokes, never facts.** “A mug in one hand” is fine; “where the coffee is” is not, since it reads like a clue.
 
 ## What the game has to offer for it
 
