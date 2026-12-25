@@ -1,0 +1,5 @@
+---
+'@sebald/pushback': patch
+---
+
+Fullscreen can be switched on and off in the options and in a duel's pause, where the browser has it

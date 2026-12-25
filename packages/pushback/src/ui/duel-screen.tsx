@@ -92,6 +92,7 @@ import { Controls } from './controls';
 import { DemoLabel } from './demo-label';
 import type { FrameModel } from './draw';
 import { Frame } from './frame';
+import { FullscreenSetting } from './fullscreen-setting';
 import { Ghost } from './ghost';
 import { Hud } from './hud';
 import { Learned } from './learned';
@@ -1183,6 +1184,8 @@ export const DuelScreen = ({
               >
                 Sound
               </PickerSetting>
+              {/* Held upright the bar below has the switch, and the row no room */}
+              {!tall && <FullscreenSetting />}
               <PickerItem
                 id="back"
                 onSelect={() => (decided ? onEnd() : setPause('leave'))}

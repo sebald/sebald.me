@@ -198,9 +198,18 @@ test.describe('a run', () => {
     await expect(pause).toBeHidden();
     await expect(said(page)).toHaveText(line!);
 
-    // Leaving asks first; Escape there answers no, back in the pause menu
+    // Fullscreen is switched in the pause, and the duel stays paused
     await page.keyboard.press('Escape');
-    await expect(pause).toBeVisible();
+    await choose(page, 'Fullscreen Off');
+    await expect(
+      pause.getByRole('button', { name: 'Fullscreen On' }),
+    ).toBeVisible();
+    await choose(page, 'Fullscreen On');
+    await expect(
+      pause.getByRole('button', { name: 'Fullscreen Off' }),
+    ).toBeVisible();
+
+    // Leaving asks first; Escape there answers no, back in the pause menu
     await choose(page, 'Back to the roster');
     const ask = page.getByRole('alertdialog', { name: 'Leave the duel?' });
     await expect(ask).toBeVisible();
