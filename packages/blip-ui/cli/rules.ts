@@ -17,7 +17,8 @@ export type Marker = 'review' | 'open';
 /**
  * How a rule stands to what a web developer does by habit: a habit breaks it,
  * a habit meets it, or there is none either way. For reading the evals
- * (docs/blip-harness/tasks/web-tags.md); no command or page shows it
+ * (https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/tasks/web-tags.md);
+ * no command or page shows it
  */
 export const WEB = ['contradicts', 'aligns', 'neutral'] as const;
 

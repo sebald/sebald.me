@@ -5,9 +5,10 @@
  * of the kit in them and they pass unchecked.
  *
  * `KNOWN` are the findings the examples had when this test came
- * (`docs/blip-harness/tasks/examples-validate.md` sorts them out): the test
- * fails on any other finding and on a listed one gone, so the list only
- * shrinks.
+ * (sorted out in
+ * https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/tasks/examples-validate.md):
+ * the test fails on any other finding and on a listed one gone, so the list
+ * only shrinks.
  */
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
