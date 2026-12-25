@@ -28,6 +28,8 @@ export interface Character {
   name: string;
   role: Role | 'boss';
   intros: readonly string[];
+  /** A colleague's; the Stakeholder's goes by the player's role (`BOSS_LOSE_BARKS`) */
+  lastWord?: { beaten: string; won: string };
   /**
    * The sheet the character is drawn from, as Gemini drew it: one of its
    * role's looks, or the Stakeholder's own. Nothing is recoloured (a
@@ -56,6 +58,10 @@ export const CHARACTERS: readonly Character[] = [
       'Is this the stand-up? Do I stand up?',
       "Hi! I made a deck. It's mostly stock photos.",
     ],
+    lastWord: {
+      beaten: 'Is this the part where I take notes?',
+      won: 'Did I win? Do I put that in my report?',
+    },
     sheet: 'pm-jo',
     knows: 1,
   },
@@ -68,6 +74,10 @@ export const CHARACTERS: readonly Character[] = [
       "I've got five minutes between two syncs. Go.",
       "You're on my roadmap. Right now. Enjoy it.",
     ],
+    lastWord: {
+      beaten: "Fine. You're on the roadmap now. Under “risks”.",
+      won: 'Done with two minutes to spare. Next slot, please.',
+    },
     sheet: 'pm-piet',
     knows: 2,
   },
@@ -80,6 +90,10 @@ export const CHARACTERS: readonly Character[] = [
       "Let's keep this strategic. No details, please.",
       "I've read your Slack messages. All of them.",
     ],
+    lastWord: {
+      beaten: "We'll call this a pivot.",
+      won: 'Strategically, that was never in doubt.',
+    },
     sheet: 'pm-nadia',
     knows: 2,
   },
@@ -92,6 +106,10 @@ export const CHARACTERS: readonly Character[] = [
       'Is this a pairing session? I brought snacks.',
       'I watched three tutorials about you.',
     ],
+    lastWord: {
+      beaten: "That wasn't in any of the tutorials.",
+      won: "Wait, it worked? Don't touch anything.",
+    },
     sheet: 'dev-sam',
     knows: 1,
   },
@@ -104,6 +122,10 @@ export const CHARACTERS: readonly Character[] = [
       'I was here before the monolith. I built the monolith.',
       'Let me guess. Another framework?',
     ],
+    lastWord: {
+      beaten: 'The monolith and I have both seen better days.',
+      won: "I've won this one before. In 2009.",
+    },
     sheet: 'dev-lena',
     knows: 2,
   },
@@ -116,6 +138,10 @@ export const CHARACTERS: readonly Character[] = [
       "I've drawn a diagram of this conversation.",
       "Let's think about this in layers.",
     ],
+    lastWord: {
+      beaten: 'My diagram had an arrow for this. I ignored it.',
+      won: 'Exactly as drawn.',
+    },
     sheet: 'dev-bo',
     knows: 2,
   },
@@ -128,6 +154,10 @@ export const CHARACTERS: readonly Character[] = [
       'My day rate starts now.',
       "I've given this feedback at three agencies already.",
     ],
+    lastWord: {
+      beaten: "I'll still invoice the full day.",
+      won: 'Pleasure. The invoice is already in your inbox.',
+    },
     sheet: 'designer-theo',
     knows: 1,
   },
@@ -140,6 +170,10 @@ export const CHARACTERS: readonly Character[] = [
       'Is that font even licensed?',
       'I brought the brand book. All 140 pages.',
     ],
+    lastWord: {
+      beaten: "There's no page for this in the brand book.",
+      won: 'I win. In exactly the right blue.',
+    },
     sheet: 'designer-ines',
     knows: 2,
   },
@@ -152,6 +186,10 @@ export const CHARACTERS: readonly Character[] = [
       "Let's take a step back.",
       'Have you considered the bigger picture?',
     ],
+    lastWord: {
+      beaten: "I see the bigger picture now. I'm not in it.",
+      won: 'Take a step back. A bit further. Perfect.',
+    },
     sheet: 'designer-kim',
     knows: 2,
   },

@@ -272,25 +272,40 @@ describe('scriptFor', () => {
     assert.deepEqual(moves, [false, false, true]);
   });
 
-  it('ends with the barks and a wait', () => {
-    let s = reduce(start(), { type: 'begin' });
-    for (let guard = 0; guard < 20 && s.phase !== 'end'; guard++) {
-      if (s.phase === 'defend')
-        s = reduce(s, { type: 'counter', phrase: s.exchange!.answer });
-      else if (s.phase === 'attack')
-        s = reduce(s, { type: 'throw', phrase: s.hand[0]! });
-      else s = reduce(s, { type: 'continue' });
-    }
-    const steps = scriptFor(s);
-    assert.equal(steps.at(-1)?.kind, 'wait');
-    const bark = steps.find(step => step.kind === 'line');
-    assert.equal((bark as { text: string }).text, PLAYER_BARKS.pm.win[0]);
-    for (const step of steps)
-      assert.deepEqual(posesFor(s, step), {
-        player: 'win',
-        opponent: 'lose',
-      });
-  });
+  for (const won of [true, false])
+    it(`gives the colleague the last word before the player's, ${won ? 'beaten' : 'victorious'}`, () => {
+      let s = reduce(start(), { type: 'begin' });
+      for (let guard = 0; guard < 40 && s.phase !== 'end'; guard++) {
+        if (s.phase === 'defend') {
+          const answer = s.exchange!.answer;
+          const wrong = s.menu.find(id => id !== answer)!;
+          s = reduce(s, { type: 'counter', phrase: won ? answer : wrong });
+        } else if (s.phase === 'attack')
+          s = reduce(s, { type: 'throw', phrase: s.hand[0]! });
+        else s = reduce(s, { type: 'continue' });
+      }
+      assert.equal(s.winner, won ? 'player' : 'opponent');
+      const { lastWord } = characterById('junior');
+      const steps = scriptFor(s);
+      assert.deepEqual(steps.slice(1), [
+        {
+          kind: 'line',
+          speaker: 'opponent',
+          text: won ? lastWord!.beaten : lastWord!.won,
+        },
+        {
+          kind: 'line',
+          speaker: 'player',
+          text: PLAYER_BARKS.pm[won ? 'win' : 'lose'][0],
+        },
+        { kind: 'wait' },
+      ]);
+      for (const step of steps)
+        assert.deepEqual(posesFor(s, step), {
+          player: won ? 'win' : 'lose',
+          opponent: won ? 'lose' : 'win',
+        });
+    });
 });
 
 describe('barsLabel', () => {

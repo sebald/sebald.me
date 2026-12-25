@@ -315,6 +315,19 @@ export const counterText = (picked: Outcome['picked']): string =>
 export const phraseText = (id: PairId | BossPairId): string =>
   isBossPairId(id) ? bossPairById(id).phrase : pairById(id).phrase;
 
+const lastWordOf = ({
+  boss,
+  winner,
+  setup,
+  lastMissPool,
+}: DuelState): string | undefined => {
+  const beaten = winner === 'player';
+  if (!boss) return setup.character.lastWord?.[beaten ? 'beaten' : 'won'];
+  return beaten
+    ? BOSS_LOSE_BARKS[setup.role]
+    : inTurn(BOSS_WIN_BARKS[lastMissPool ?? setup.role], setup.encounter);
+};
+
 /**
  * What a phase shows, step by step. `arena`: the duel is fought out in
  * the arena, so an exchange's last line is followed by its winner's attack
@@ -403,18 +416,9 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
     case 'end': {
       const won = state.winner === 'player';
       const steps: Step[] = [{ kind: 'beat', ms: PACE.endBeat }];
-      if (state.boss) {
-        steps.push({
-          kind: 'line',
-          speaker: 'opponent',
-          text: won
-            ? BOSS_LOSE_BARKS[state.setup.role]
-            : inTurn(
-                BOSS_WIN_BARKS[state.lastMissPool ?? state.setup.role],
-                state.setup.encounter,
-              ),
-        });
-      }
+      const lastWord = lastWordOf(state);
+      if (lastWord)
+        steps.push({ kind: 'line', speaker: 'opponent', text: lastWord });
       steps.push({
         kind: 'line',
         speaker: 'player',

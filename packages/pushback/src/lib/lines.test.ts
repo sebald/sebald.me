@@ -85,7 +85,10 @@ describe('boss pairs', () => {
 describe('lines', () => {
   it('fit two rows of the dialogue box', () => {
     const intros = CHARACTERS.flatMap(character => character.intros);
-    for (const line of [...allLines(), ...intros]) {
+    const lastWords = CHARACTERS.flatMap(character =>
+      Object.values(character.lastWord ?? {}),
+    );
+    for (const line of [...allLines(), ...intros, ...lastWords]) {
       assert.ok(
         line.length <= MAX_LINE_LENGTH,
         `${line.length} chars: ${line}`,
@@ -96,6 +99,16 @@ describe('lines', () => {
     for (const character of CHARACTERS) {
       assert.equal(character.intros.length, 3, character.id);
     }
+  });
+
+  it('gives every colleague a last word, beaten and won, all different', () => {
+    const colleagues = CHARACTERS.filter(({ role }) => role !== 'boss');
+    const lastWords = colleagues.flatMap(({ lastWord }) => [
+      lastWord?.beaten,
+      lastWord?.won,
+    ]);
+    assert.ok(lastWords.every(Boolean));
+    assert.equal(new Set(lastWords).size, 2 * colleagues.length);
   });
 
   it('opens no two counters of a pool the same way', () => {
