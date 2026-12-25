@@ -185,7 +185,6 @@ export const PACE = {
    */
   beforeStrike: 350,
   afterStrike: 250,
-  reveal: 2400,
   endBeat: 800,
 } as const;
 
@@ -287,7 +286,7 @@ export const poseOffset = (
 
 export type Step =
   | { kind: 'line'; speaker: Side; text: string; hold?: number }
-  | { kind: 'reveal'; text: string; ms: number }
+  | { kind: 'reveal'; phrase: string; text: string; ms: number }
   | { kind: 'beat'; ms: number }
   | {
       kind: 'strike';
@@ -386,10 +385,13 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
       const playerMissed =
         exchange.by === 'opponent' && outcome.winner === 'opponent';
       if (playerMissed) {
+        const phrase = phraseText(exchange.phrase);
+        const text = counterText(exchange.answer);
         steps.push({
           kind: 'reveal',
-          text: counterText(exchange.answer),
-          ms: PACE.reveal,
+          phrase,
+          text,
+          ms: holdFor(`${phrase} ${text}`),
         });
       }
       steps.push({

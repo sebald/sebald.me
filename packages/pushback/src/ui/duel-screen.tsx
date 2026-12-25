@@ -76,7 +76,6 @@ import {
   LAYOUT,
   STAGE,
   barsLabel,
-  counterText,
   holdFor,
   phraseText,
   posesFor,
@@ -684,7 +683,7 @@ export const DuelScreen = ({
     }
     // Already said with the line it belongs to
     if (step.kind === 'strike') return '';
-    if (step.kind === 'reveal') return `The reply was: ${step.text}`;
+    if (step.kind === 'reveal') return `Should have said: ${step.text}`;
     if (step.kind === 'menu') return showsHint(state) ? HINT : prompt(state);
     if (step.kind === 'wait') {
       const result =
@@ -877,12 +876,15 @@ export const DuelScreen = ({
         </Line>
       )}
       {step?.kind === 'reveal' && (
-        <>
-          <Line past>{counterText(state.outcome?.picked ?? null)}</Line>
-          <Text className="tall:mt-[calc(var(--px)*5)]">
-            The reply: {step.text}
-          </Text>
-        </>
+        <div className="grid gap-related tall:gap-[calc(var(--px)*6)]">
+          <Line variant="secondary">{step.phrase}</Line>
+          {/* In line with the words above, without a speaker's mark: with
+              the player's, it read as something they had said */}
+          <p className="m-0 pl-[calc(0.55em+var(--px)*2)]">
+            <span className="text-(--bui-muted)">Should have said:</span>{' '}
+            {step.text}
+          </p>
+        </div>
       )}
       {(step?.kind === 'menu' || asking) && (
         <>
