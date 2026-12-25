@@ -4,7 +4,7 @@ import { useLayoutEffect, useState } from 'react';
 
 import {
   BACKING,
-  MIN_SCALE,
+  MAX_CROP,
   NATIVE,
   type Native,
   backingFor,
@@ -12,6 +12,7 @@ import {
   crispScale,
   fitFor,
   grownFor,
+  minScaleFor,
   scaleFor,
   PHONE_ROWS,
   smallTallFor,
@@ -76,7 +77,7 @@ const smallViewportHeight = () => {
  * where that keeps the game large enough (`fitFor`, `crispScale`). `fixed`
  * pins the scale (docs, a workbench). The device pixel ratio is read again
  * on resize and when it changes (another screen, a page zoom). With
- * `tallWhenSmall` a window under `MIN_SCALE` gets the tall stage too, but
+ * `tallWhenSmall` a window under `minScaleFor` gets the tall stage too, but
  * not a phone on its side, and so does one held upright, but no phone, too
  * low for the tall screens. `fill` lets it grow past 3 to that scale
  * (`grownFor`), and the tall one take the whole width. `wholeWindow` gives
@@ -196,22 +197,24 @@ export const useScale = (
         settle(grown, { ...SETTLED, ...wide(grown, 0) });
         return;
       }
+      const min = minScaleFor(wideSize);
       const fit =
         free === 0
           ? {
               scale: crispScale(
                 scaleFor(room.width, room.height, 3, wideSize),
                 dpr,
+                min,
               ),
               crop: 0,
             }
-          : fitFor(room.width, room.height, 3, dpr, wideSize);
-      const small = fit.scale < MIN_SCALE;
+          : fitFor(room.width, room.height, 3, dpr, wideSize, MAX_CROP, min);
+      const small = fit.scale < min;
       if (small && tallWhenSmall && !sideways.matches) {
         settleTall();
         return;
       }
-      const scale = Math.max(MIN_SCALE, fit.scale);
+      const scale = Math.max(min, fit.scale);
       settle(scale, {
         ...wide(scale, fit.crop),
         tall: false,

@@ -40,6 +40,7 @@ export {
   crispScale,
   fitFor,
   grownFor,
+  minScaleFor,
   fontSizeFor,
   scaleFor,
   tallFor,

@@ -315,6 +315,9 @@ test.describe("a stage up to the window's edges, 400 by 214 at least", () => {
     // Where a stage with a gutter keeps 3x and the page scrolls
     ['a low window', { width: 1280, height: 600 }, 2, 2.5, 512, 240],
     ['a narrow window', { width: 1024, height: 700 }, 2, 2.5, 409, 280],
+    // As narrow as a stage of 320 columns may be, not 900
+    ['880 by 700 at 2x', { width: 880, height: 700 }, 2, 2, 440, 350],
+    ['the narrowest', { width: 720, height: 700 }, 2, 1.8, 400, 388],
   ] as const)
     test(`${name}: ${columns} by ${rows} at ${scale}x`, async ({ browser }) => {
       const page = await browser.newPage({ viewport, deviceScaleFactor: dpr });

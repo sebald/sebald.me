@@ -78,9 +78,9 @@ export interface StageProps extends PropsWithChildren {
   turned?: ReactNode;
   /**
    * What a window too small for the screens sees instead of the stage
-   * (under `MIN_SCALE`, about 770 px wide): the game's ask for a bigger
+   * (under `minScaleFor`, about 770 px wide): the game's ask for a bigger
    * window, and a button for fullscreen if the screen is big enough
-   * (`fullscreenFits`). Without it the stage stays at `MIN_SCALE`, wider
+   * (`fullscreenFits`). Without it the stage stays at that scale, wider
    * than the window
    */
   small?: ReactNode;
@@ -122,8 +122,9 @@ export interface StageProps extends PropsWithChildren {
   /**
    * The wide stage's native size, in stage pixels, where it is another than
    * the tall one's: with `wholeWindow` the least it has. `width` and
-   * `height` are then the tall stage's alone. A larger one reaches
-   * `MIN_SCALE` in a larger window: 400 wide is too small under 900 px
+   * `height` are then the tall stage's alone. A wider one may get smaller
+   * than 2.25x, so it is too small for its words in the same windows as one
+   * of 320 (`minScaleFor`)
    */
   wide?: Native;
 }

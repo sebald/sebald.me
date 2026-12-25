@@ -29,21 +29,21 @@ through `usePixels()`.
 Without `scale` the stage measures the window (`Fitted` shows it; the
 others pin the scale so they do not fight Storybook's frame):
 
-| Window                     | Stage                                                                      |
-| -------------------------- | -------------------------------------------------------------------------- |
-| Wide                       | 3x where it fits with a 24 px gutter, else what the width or height allows |
-| Dense screen               | The scale snaps to whole device pixels (`crispScale`), never under 2.25x   |
-| Between device pixels      | The origin snaps too: moved under a device pixel onto the nearest one      |
-| Short                      | `crop="fit"` takes up to 60 rows of ceiling off the top before it shrinks  |
-| Held upright (portrait)    | Tall: the window's width, the height of the small viewport, `rows` rows    |
-| Fullscreen                 | No gutter, all of it fits                                                  |
-| Phone on its side          | `turned`, if given, else the stage                                         |
-| Too small (under 2.25x)    | `small`, if given, else the stage at 2.25x, wider than the window          |
-| Too small, `tallWhenSmall` | Tall, 640 rows or more, 1.25x or more: the page scrolls if it must         |
-| Large, `fill={4}`          | Past 3x up to 4x, in whole device pixels, while all of it fits             |
-| Held upright, `fill`       | Tall, the window's whole width up to 960 px, a little fewer rows           |
-| Wide, `wholeWindow`        | The same scale, as many stage pixels as the window holds, nothing cropped  |
-| Wide, `gutter={0}`         | Up to the window's edges, all of it fits: nothing cropped, no scrolling    |
+| Window                     | Stage                                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| Wide                       | 3x where it fits with a 24 px gutter, else what the width or height allows                   |
+| Dense screen               | The scale snaps to whole device pixels (`crispScale`), never under 2.25x (`wide`: see below) |
+| Between device pixels      | The origin snaps too: moved under a device pixel onto the nearest one                        |
+| Short                      | `crop="fit"` takes up to 60 rows of ceiling off the top before it shrinks                    |
+| Held upright (portrait)    | Tall: the window's width, the height of the small viewport, `rows` rows                      |
+| Fullscreen                 | No gutter, all of it fits                                                                    |
+| Phone on its side          | `turned`, if given, else the stage                                                           |
+| Too small (under 2.25x)    | `small`, if given, else the stage at 2.25x, wider than the window                            |
+| Too small, `tallWhenSmall` | Tall, 640 rows or more, 1.25x or more: the page scrolls if it must                           |
+| Large, `fill={4}`          | Past 3x up to 4x, in whole device pixels, while all of it fits                               |
+| Held upright, `fill`       | Tall, the window's whole width up to 960 px, a little fewer rows                             |
+| Wide, `wholeWindow`        | The same scale, as many stage pixels as the window holds, nothing cropped                    |
+| Wide, `gutter={0}`         | Up to the window's edges, all of it fits: nothing cropped, no scrolling                      |
 
 A window is too small for two reasons: someone made it small, or someone
 zoomed the page to read it. At 200% a laptop's window is 640 by 400 px, and
@@ -95,8 +95,10 @@ every screen again.
 
 `wide` gives the wide stage a native size of its own, `wide={{ width: 400,
 height: 214 }}`, for a screen that needs more columns than a phone has.
-`width` and `height` stay the tall stage's. The window is too small for a
-wider stage sooner: for 400 columns under 900 px, for 320 under 720. Give
+`width` and `height` stay the tall stage's. A wider stage
+may get smaller than 2.25x, 400 columns down to 1.8x (`minScaleFor`): text
+keeps its 14 px, so either way the words have 720 px. Its art and controls are
+smaller there, so look at every screen in a window 720 px wide. Give
 `fullscreenFits` the same size.
 
 | Window, `gutter={0}`, 400 by 214, `fill={10}` | Scale | Columns by rows |
@@ -114,7 +116,7 @@ Before the first paint the stage has no size yet, so a page that keeps its room
 works it out in CSS. For a wide stage with `gutter={0}` the scale is about
 `min(fill, 100vw / width, 100svh / height)`, `width` and `height` those of
 `wide`. The stage then rounds it down: to whole device pixels where it stays
-2.25 or more, except under 3x on a 1x screen. With `wholeWindow` the room to
+the smallest scale or more, except under 3x on a 1x screen. With `wholeWindow` the room to
 keep is simply `100vw` by `100svh`, and the scale only sets the text's size.
 
 A crisp stage pixel is only crisp on screen when the stage also starts on a
@@ -129,7 +131,7 @@ the stage (dialogs, notes) is absolute inside it and moves with it, which a
 `position: fixed` element does not: it stays put in the window while the
 stage scales and snaps.
 
-The pure maths is `scaleFor`, `fitFor`, `grownFor`, `wholeWindowFor`, `tallFor`,
+The pure maths is `scaleFor`, `fitFor`, `grownFor`, `wholeWindowFor`, `tallFor`, `minScaleFor`,
 `crispScale`, `crisp`, `backingFor`, `snapOffset` and `fontSizeFor` in `foundations/scale`, all but
 `snapOffset` taking the native size.
 
