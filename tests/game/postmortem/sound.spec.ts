@@ -44,7 +44,7 @@ test.describe('sound', () => {
     await expect(options.getByRole('button', { name: /^Music/ })).toContainText(
       'Off',
     );
-    await choose(page, 'Back');
+    await choose(page, 'Close');
     await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'true');
   });
 });

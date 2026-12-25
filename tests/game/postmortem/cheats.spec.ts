@@ -176,7 +176,7 @@ test.describe('the drafts, where the host hands them over (the dev server)', () 
     await expect(
       screen(page, 'Briefing').getByRole('button', { name: /^Continue/ }),
     ).toBeVisible();
-    await choose(page, 'Back');
+    await choose(page, 'Back to incidents');
     await goBack(page);
     await expect(screen(page, 'Title')).toBeVisible();
     // The list, the briefing and the board of a draft; after the reload the

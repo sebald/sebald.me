@@ -522,8 +522,8 @@ export const StatementsDialog = ({
             </PickerItem>
           ))}
           <PickerGroup>
-            <PickerItem id="back" variant="back" onSelect={onClose}>
-              Back
+            <PickerItem id="close" variant="back" onSelect={onClose}>
+              Close
             </PickerItem>
           </PickerGroup>
         </Picker>
@@ -532,7 +532,7 @@ export const StatementsDialog = ({
         keys={[
           ['↑↓', 'choose'],
           ['T', 'tick'],
-          ['Esc', 'back'],
+          ['Esc', 'close'],
         ]}
         touch="Tap a statement to tick it"
       />

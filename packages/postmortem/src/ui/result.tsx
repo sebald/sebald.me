@@ -16,6 +16,7 @@ import {
   useKeys,
   usePixels,
   useReducedMotion,
+  useSound,
 } from '@sebald/blip-ui';
 import {
   type CSSProperties,
@@ -42,6 +43,7 @@ import { SEVERITY_LABELS } from './incidents';
 import { PHOTO } from './photo';
 import type { RevealPace } from './reveal-parts';
 import { RevealScene } from './reveal-scene';
+import { SOUNDS } from './sounds';
 import { px } from './sprite';
 import { FULL_ROWS, Page, SHORT_ROWS, Stage } from './stage';
 import { cn } from './styles.utils';
@@ -50,12 +52,16 @@ import { useTrack } from './tracking';
 /**
  * How many ems a phone needs for the photo's large size, else it has the
  * small one beside the text. Measured on Day One's card, the longest: at
- * 390 by 844 its menu just fits, at 412 by 839 it does not, and 360 px are
- * so narrow that more lines wrap. Not rows, as text has a smallest size
+ * 375 by 812 its menu fits, at 375 by 780 it does not, and 360 px are so
+ * narrow that more lines wrap. Not rows, as text has a smallest size
  */
-const LARGE_PHOTO_EMS = { width: 22, height: 49.5 } as const;
+const LARGE_PHOTO_EMS = { width: 22, height: 47.5 } as const;
 
 const PHOTO_ALONE_MS = 1250;
+
+/** From the photo's fall on: it lands, and then the tune starts */
+const LANDED_MS = 125;
+const TUNE_MS = 500;
 
 /** The large photo on a wide stage, its tape and one line under the picture included, in stage pixels */
 const PHOTO_HEIGHT = 135;
@@ -254,23 +260,23 @@ const Card = ({
                   </PickerItem>
                 )
               )}
-              <PickerGroup>
-                <PickerItem id="share" onSelect={share}>
-                  {sent === 'shared'
-                    ? 'Shared'
-                    : sent === 'copied'
-                      ? 'Copied'
-                      : sheet
-                        ? 'Share…'
-                        : 'Copy result'}
-                </PickerItem>
-                {/* No room there, and Back opens them too */}
-                {!short && (
-                  <PickerItem id="incidents" onSelect={onIncidents}>
-                    Incidents
+              <PickerItem id="share" onSelect={share}>
+                {sent === 'shared'
+                  ? 'Shared'
+                  : sent === 'copied'
+                    ? 'Copied'
+                    : sheet
+                      ? 'Share…'
+                      : 'Copy result'}
+              </PickerItem>
+              {/* Upright the bar of controls has it */}
+              {!tall && (
+                <PickerGroup>
+                  <PickerItem id="back" variant="back" onSelect={onIncidents}>
+                    Back to incidents
                   </PickerItem>
-                )}
-              </PickerGroup>
+                </PickerGroup>
+              )}
             </Picker>
           </Actions>
           {!short && (tall || ems >= KEYS_EMS) && (
@@ -285,7 +291,7 @@ const Card = ({
           )}
         </Window>
       </Page>
-      <Controls escape={{ kind: 'back', onPress: onIncidents }} />
+      <Controls back={{ to: 'incidents', onPress: onIncidents }} />
     </>
   );
 };
@@ -337,6 +343,28 @@ export const Result = ({ pace, skipped, ...props }: ResultProps) => {
     shownAt.current = performance.now();
     setShown(next);
   };
+  const sound = useSound();
+  const hear = useEffectEvent((what: 'paper' | 'solved') =>
+    sound.effect(SOUNDS[what]),
+  );
+  // With reduced motion the board has played the tune already
+  const [plays] = useState(shown === 'scene');
+  const isCaught = plays && shown !== 'scene';
+  useEffect(() => {
+    if (!isCaught) return;
+    if (!lands) return hear('solved');
+    let stop = () => {};
+    const timers = [
+      setTimeout(() => hear('paper'), LANDED_MS),
+      setTimeout(() => {
+        stop = hear('solved');
+      }, TUNE_MS),
+    ];
+    return () => {
+      timers.forEach(clearTimeout);
+      stop();
+    };
+  }, [isCaught, lands]);
   const culprit = incident.cast.find(({ id }) => id === incident.culprit)!;
   return (
     <Stage
