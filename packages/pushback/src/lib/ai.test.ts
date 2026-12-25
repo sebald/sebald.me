@@ -3,13 +3,14 @@ import { describe, it } from 'node:test';
 
 import {
   aiAnswers,
+  aiCloser,
   aiDropsMic,
   aiPick,
   answerTo,
   buildMenu,
   drawHand,
 } from './ai';
-import { PAIRS, type PairId, pairById, poolOf } from './lines';
+import { PAIRS, type PairId, closersOf, pairById, poolOf } from './lines';
 import { Rng, seedRng } from './random';
 
 const rng = (seed = 1) => new Rng(seedRng(seed));
@@ -136,6 +137,49 @@ describe('aiPick', () => {
       rng(),
     );
     assert.ok(pool.includes(again));
+  });
+});
+
+describe('aiPick, one phrase left', () => {
+  const [last, ...rest] = pool;
+  const picks = (options: Partial<Parameters<typeof aiPick>[1]>) =>
+    Array.from({ length: 20 }, (_, seed) =>
+      aiPick(
+        pool,
+        { collected: [], thrown: [], attempt: 'first', turn: 0, ...options },
+        rng(seed),
+      ),
+    );
+
+  it('throws the only uncollected pair, whatever the draw', () => {
+    assert.deepEqual(new Set(picks({ collected: rest })), new Set([last]));
+  });
+
+  it('goes back to a collected one on every other turn of a retry', () => {
+    const retry = { collected: [last!], attempt: 'retry' } as const;
+    for (const turn of [0, 2, 4])
+      assert.deepEqual(new Set(picks({ ...retry, turn })), new Set([last]));
+    for (const turn of [1, 3])
+      assert.ok(!picks({ ...retry, turn }).includes(last!));
+  });
+
+  it('starts over once the whole pool is thrown', () => {
+    assert.ok(picks({ thrown: pool }).every(id => pool.includes(id)));
+  });
+});
+
+describe('aiCloser', () => {
+  const closers = closersOf('dev').map(pair => pair.id);
+  const picks = (thrown: readonly PairId[]) =>
+    new Set(
+      Array.from({ length: 20 }, (_, seed) =>
+        aiCloser('dev', thrown, rng(seed)),
+      ),
+    );
+
+  it('drops one not dropped yet, and any again once all were', () => {
+    assert.deepEqual(picks(closers.slice(1)), new Set([closers[0]]));
+    assert.deepEqual(picks(closers), new Set(closers));
   });
 });
 

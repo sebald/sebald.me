@@ -13,6 +13,7 @@ import {
   type DuelSetup,
   type DuelState,
   SCORE,
+  bossPhrasesIn,
   createDuel,
   duelScore,
   isFlawless,
@@ -208,6 +209,7 @@ describe('a regular duel', () => {
   it('ignores actions out of phase', () => {
     const s = begin();
     assert.equal(reduce(s, { type: 'throw', phrase: 'pm-1' }), s);
+    assert.equal(reduce(s, { type: 'begin' }), s);
     assert.equal(reduce(s, { type: 'continue' }), s);
     assert.equal(reduce(s, { type: 'counter', phrase: 'des-8' }), s);
   });
@@ -461,6 +463,23 @@ describe('the boss barrage', () => {
     }
   });
 
+  it('throws every phrase once before one comes back, never twice in a row', () => {
+    const rules = { ...RULES, bossMisses: 99 };
+    const phrases = bossPhrasesIn(deck);
+    const heard: string[] = [];
+    let s = boss({ rules });
+    for (let i = 0; i <= phrases.length; i++) {
+      heard.push(s.exchange!.phrase);
+      s = next(wrong(s));
+    }
+    assert.equal(new Set(heard.slice(0, -1)).size, phrases.length);
+    assert.notEqual(heard.at(-1), heard.at(-2));
+  });
+
+  it('has phrases even when the deck answers none', () => {
+    assert.ok(bossPhrasesIn([]).length > 0);
+  });
+
   it('keeps the initiative: a right counter leads to the next phrase', () => {
     const s = next(right(boss()));
     assert.equal(s.phase, 'defend');
@@ -514,6 +533,11 @@ describe('the boss barrage', () => {
 });
 
 describe('the score', () => {
+  it('measures the reading time in ms, at four words a second', () => {
+    const words = wordCount(pairById('pm-1').counter);
+    assert.equal(readingMs(['pm-1']), words * 250);
+  });
+
   it('gives speed points by the share of the reading time left', () => {
     assert.equal(speedPoints(0, 10_000), SCORE.speed);
     assert.equal(speedPoints(2500, 10_000), 75);

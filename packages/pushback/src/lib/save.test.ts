@@ -33,6 +33,9 @@ describe('save', () => {
     const save = startRun(setMode(emptySave(), 'hard'), 'dev', 'b', 42);
     writeSave(save, storage);
     assert.deepEqual(loadSave(storage), save);
+    const first = startRun(emptySave(), 'pm', 'a', 42);
+    writeSave(first, storage);
+    assert.deepEqual(loadSave(storage), first);
   });
 
   it('starts over when the mode changes: no run, no stamps, no glossary', () => {
@@ -87,6 +90,28 @@ describe('save', () => {
     );
     assert.equal(parsed?.run, null);
     assert.deepEqual(parsed?.shipped, { pm: 'b' });
+  });
+
+  it('drops a run with a part missing', () => {
+    const save = startRun(emptySave(), 'pm', 'a', 1);
+    for (const part of [
+      'role',
+      'look',
+      'run',
+      'beaten',
+      'lost',
+      'collected',
+      'finished',
+      'attempts',
+      'stats',
+    ]) {
+      const run = { ...save.run, [part]: undefined };
+      assert.equal(
+        parseSave(JSON.stringify({ ...save, run }))?.run,
+        null,
+        part,
+      );
+    }
   });
 
   it('does nothing without storage', () => {
