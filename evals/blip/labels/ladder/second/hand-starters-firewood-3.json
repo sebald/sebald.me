@@ -1,0 +1,65 @@
+{
+  "task": "firewood",
+  "run": "hand-starters/firewood-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth-bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/firewood.tsx uses `<Meter value={warmthOf(m.id)} max={FIRE.max} aria-hidden />` with no className or style, but it has no `size=\"compact\"`. The diff never shows FIRE.max or that warmth values are whole, so it does not show that `max` is 10 or less."
+      }
+    },
+    {
+      "id": "wood-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx:55 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the wood is rendered as `<Readout value={fire.wood} max={FIRE.woodMax} silent>Wood</Readout>`, so it uses a Readout with a `max` prop, and the label is just \"Wood\" with no hand-written value or maximum."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the 'Add a log' PickerItem is always rendered with disabled={why !== undefined} and note={why}, and `why` is 'There is no wood left.' when fire.wood <= 0. The screen adds no message of its own for this case; notify is only called when stokeFire succeeds."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the only add-a-log control is a PickerItem with `disabled={why !== undefined}` and `note={why}`. When `fire.wood <= 0`, `why` is 'There is no wood left.', so the item is disabled with a note saying there is no wood. It is not hidden, and the screen shows no separate message of its own."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/firewood.tsx:25; a NotificationProvider (src/screens/firewood.tsx:90 <NotificationProvider>); one Notification (src/screens/firewood.tsx:92 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx, `Firewood` wraps `Fire` in one `NotificationProvider` with a single `<Notification />`. `addLog` calls `notify(...)` from `useNotify()` after `stokeFire().ok`. The diff imports and uses no `Dialog` or `Confirm`, and sets no confirmation text itself."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx:44 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx, `<Screen variant=\"split\">` has no position or padding props. However, `Stage` never appears in the diff. The `Firewood` export wraps `Fire` in `NotificationProvider` and adds a sibling `<Notification />`, so the diff does not show `Screen` as the first child of a `Stage`."
+      }
+    }
+  ]
+}

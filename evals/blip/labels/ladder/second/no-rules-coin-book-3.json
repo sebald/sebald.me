@@ -1,0 +1,65 @@
+{
+  "task": "coin-book",
+  "run": "no-rules/coin-book-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:98 <Tabs> with its list and panel"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx renders one Screen with a single <Tabs> containing a <TabList> with Earned and Spent <Tab>s, and a <TabPanel> per side (mapped over SIDES) holding that side's list. So it is one window with two tabs, not two windows or two lists in one window."
+      }
+    },
+    {
+      "id": "tabs-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:104 <TabList> `aria-label`; a `value` on every `Tab` and `TabPanel`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `<TabList aria-label=\"Book of coins\">` has an aria-label; each `<Tab key={side.id} value={side.id}>` has a value, and the matching `<TabPanel key={side.id} value={side.id}>` uses the same value."
+      }
+    },
+    {
+      "id": "tabs-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:98 <Tabs> `keys=\"arrows\"`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx passes `keys=\"arrows\"` to `<Tabs>` for switching views. The screen's only own `useKeys` call binds ArrowUp and ArrowDown, to scroll, and nothing binds ArrowLeft or ArrowRight."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:77 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `Page` renders `<Content><Empty why={side.none} /></Content>` when `entries.length` is 0, in place of the Ledger list. The `why` strings are one line ('Nothing earned yet.' and 'Nothing spent yet.'), and no Picker, empty window or blank space is rendered for that case."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:57 <Ledger>, src/screens/coin-book.tsx:69 <Ledger>, src/screens/coin-book.tsx:60 <LedgerRow>, src/screens/coin-book.tsx:70 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx the total is rendered as `<LedgerRow label=\"Total\">{total} gold</LedgerRow>` inside a `Ledger`. It is not put in a `ScreenTitle` or in a plain line of the screen's own."
+      }
+    }
+  ]
+}

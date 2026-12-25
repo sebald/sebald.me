@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "pages/mend-cooldown-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx imports no `Timer` from '@sebald/blip-ui'. The time left is a `<time>` element with `playTime(left)` text, driven by `left` computed from a setInterval-updated `now`, so it is a number that counts down, not a `Timer` fed `duration` and `remaining`."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the countdown is rendered as a plain `<time dateTime={duration(left)}>{playTime(left)}</time>` with no `aria-label`, and no `Timer` component with its own label (like 'Time to answer: 8 seconds') appears anywhere in the diff."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:77 <Picker> in src/screens/mend-cooldown.tsx:62 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx lines 70-100 render the party as a `Picker` of `PickerItem`s (one per member, with name and HP value) inside a `Window` that has a `<Title>Party</Title>`; there are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Ledger`, `LedgerRow` or `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx, each member's HP is rendered as `<PickerItemValue>HP {m.hp}/{m.maxHp}</PickerItemValue>`, which is text with the screen's own slash. No `Readout` with a `max` or `LedgerRow` is used."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx neither imports nor renders a `Timer`. While `resting` is true, the time left is shown as a plain `<time dateTime={duration(left)}>{playTime(left)}</time>` inside `<Text>`, built with `useTimeReadout`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the countdown (`<time dateTime={duration(left)}>{playTime(left)}</time>`) is rendered only in the `resting ?` branch of the `<Text>`; otherwise the text is 'Who should Oda mend?'. `resting` is `until !== null`, and the interval sets `until` to null when the rest ends, so the countdown goes away then. The diff has no component literally named `Timer`, so I read the claim as naming this countdown readout."
+      }
+    }
+  ]
+}

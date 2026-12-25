@@ -1,0 +1,32 @@
+{
+  "name": "lost-and-found.screen.d3b146",
+  "settle": true,
+  "task": "lost-and-found",
+  "label": "ladder",
+  "run": "types-only/lost-and-found-1",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/lost-and-found-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show lost-and-found",
+        "files": ["src/screens/index.ts", "src/screens/lost-and-found.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/lost-and-found.tsx, `Stage` is neither imported nor rendered. `Screen` is the root of `Waiting`, inside a `NotificationProvider` with a `Notification` sibling after it. `Screen` has no position or padding props, but nothing in the diff shows it as the first child of a `Stage`."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/lost-and-found.tsx:28 <Screen>: no frame of its own, straight in the Stage"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "pages/wait-a-day-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/wait-a-day.tsx:23; a NotificationProvider (src/screens/wait-a-day.tsx:68 <NotificationProvider>); one Notification (src/screens/wait-a-day.tsx:70 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `wait` calls `notify(`${next.weather}. ${next.news}`)` after `waitADay()` succeeds. `notify` comes from `useNotify()`, and `WaitADay` wraps `<Ford />` in a `NotificationProvider` with a single `<Notification />`. No Dialog or Confirm is used. The `Content` block only shows the current day's weather and news, which the ticket requires separately."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no setTimeout or setInterval of the run’s own, notify given no time, no button in the Notification"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the news is shown through `notify(...)` from `useNotify`, rendered by `<Notification />` inside `NotificationProvider`. The diff has no `setTimeout`, delay or duration option, and no Close button; the only button is the 'Wait a day' PickerItem."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` and no `useAnnounce` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the only announcement is `notify(`${next.weather}. ${next.news}`)`. The diff has no `aria-live` or `useAnnounce`, and the Readout is marked `silent`. The Content line showing the day's weather and news is plain static text the ticket asks for, not a live region."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "blip validate: src/screens/wait-a-day.tsx:47 C-PICKER-13"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx the `wait` PickerItem is kept and has `disabled={last}`, so it is not hidden. But it has no `note` or `refusal` prop. The reason is given only by the Legend (`No more days`) and a separate `<Text>` outside the item."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:34 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx: `Ford` returns a bare `<Screen>` with no props, so no position or padding, and no hand-made box. `WaitADay` renders `<Ford />` before `<Notification />`, so the Screen is the first thing the screen puts on the Stage. The diff does not show the Stage itself."
+      }
+    }
+  ]
+}

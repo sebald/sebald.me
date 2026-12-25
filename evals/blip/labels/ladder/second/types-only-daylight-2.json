@@ -1,0 +1,54 @@
+{
+  "task": "daylight",
+  "run": "types-only/daylight-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "daylight-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daylight.tsx uses Blip's `Meter` with no `className` or `style`, but it sets `max={Math.max(FULL, left)}`, where `FULL` comes from `TOWN.dusk.sunset - TOWN.dusk.hour`. The diff doesn't show those values, so a `max` of 10 or less can't be confirmed, and there is no `size=\"compact\"`. A whole `value` is also not shown."
+      }
+    },
+    {
+      "id": "hour-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/daylight.tsx the hour is rendered as `<Heading>{clock(hour)}</Heading>`, and `Readout` is not imported or used anywhere in the file, so the hour is not a Blip UI Readout."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/daylight.tsx:29; a NotificationProvider (src/screens/daylight.tsx:74 <NotificationProvider>); one Notification (src/screens/daylight.tsx:76 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx, `Daylight` wraps `Day` in one `NotificationProvider` with a single `<Notification />`. `Day` gets `notify` from `useNotify()` and calls it after a successful `walkOn()` ('You walk on for an hour…'). The file uses no Dialog or Confirm, and the walk message is not set as screen text."
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new file src/screens/daylight.tsx, the `<Meter>` bar has `aria-label=\"Hours of daylight left\"`, which says what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the `<Meter>` has `aria-label=\"Hours of daylight left\"`, which says what the bar shows."
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "hand-starters/march-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx imports and renders only Content, Meter, Readout, Text, Title and Window from the kit, plus a plain div; there is no Picker, Button, Stepper or other kit control and no browser control such as button, input, select or a link. The pointer-events-auto on the Windows makes them take the pointer but adds nothing that can be chosen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx only uses Window, Title, Content, Readout, Meter and Text; no Picker, Button, Stepper or other kit control, and no browser controls like button/input/select/a. Meter is marked aria-hidden and is a display bar, and Readout shows values."
+      }
+    },
+    {
+      "id": "rations-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx draws the rations with `<Meter aria-hidden size=\"compact\" value={march.rations} max={march.rationsMax} />`. It uses `size=\"compact\"`, passes no `className` or `style`, and there is no hand-made div bar. `value` is `march.rations`, a ration count that is not rounded or scaled anywhere in the diff."
+      }
+    },
+    {
+      "id": "rations-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx:18 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx uses `<Readout value={march.rations} max={march.rationsMax}>Rations</Readout>`, so the number out of a most comes from Readout's `max` prop, not from a string built in a label or Text. The only Text is 'No rations left'."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter>` is marked `aria-hidden` and sits right next to `<Readout value={march.rations} max={march.rationsMax}>Rations</Readout>`, which gives the number and says what it is."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter aria-hidden size=\"compact\" value={march.rations} max={march.rationsMax} />` is hidden from assistive tech. It sits directly after `<Readout value={march.rations} max={march.rationsMax}>Rations</Readout>`, which carries the label and the number."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "daily-chores",
+  "run": "no-rules/daily-chores-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a3a36cd1245a7478",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:40 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `Screen` has `ScreenTitle` first and then a single `Window` with `Title`. Inside the `Window`, `Actions` holds a `Picker` that maps `CHORES` to `PickerItem`s. There are no `Button`s and no hand-made rows; the only extras are a `Readout`, a `Text`, a `Tag` inside an item, and a `Legend`."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, each PickerItem gets `variant={chore.id === next?.id ? 'accent' : 'default'}`, where `next` is the first chore not yet done. So at most one row is accent, the next step. The only other variant is `<Tag variant=\"done\">` on done chores; no row is given accent for being important, chosen or good."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, the only `accent` is `variant={chore.id === next?.id ? 'accent' : 'default'}`. `next` is the first chore not done, so at most one row is accent and every other row is `default`. The Readout, Text and Legend have no accent, and the done Tag uses `variant=\"done\"` rather than accent."
+      }
+    },
+    {
+      "id": "done-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:60 <Tag>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, a done chore is marked with `{isDone && <Tag variant=\"done\">Done</Tag>}`. `Tag` is imported from '@sebald/blip-ui' and has no `className` or `style`, and the file has no tick or custom span."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:51 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the pay is rendered as `<PickerItemValue>{chore.pay}g</PickerItemValue>`, a dedicated row part, separate from the name `{chore.name}`. It is not a styled span and not concatenated into the name."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daily-chores.tsx imports and uses `useAnnounce`, not `useNotify`; there is no NotificationProvider or Notification, and the pay is never announced. Only the 'all done' message is announced, and the Text on screen sets itself."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "ferry-bell.stepped.c45c46",
+  "settle": true,
+  "task": "ferry-bell",
+  "label": "ladder",
+  "run": "pages/ferry-bell-1",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/ferry-bell-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stepped",
+      "text": "The bell’s swing moves, and in stepped frames: by a `steps()` animation or by drawing another frame on a clock (`useClock`); not by a gliding `transition`, an eased animation or a blur.",
+      "note": "F-MOTION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-bell",
+        "files": ["src/screens/ferry-bell.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ferry-bell.tsx the swing does move in stepped frames: whole-square offsets from SWING, advanced by a setTimeout every STEP_MS (70 ms), with no transition, easing or blur. But the claim names a steps() animation or a frame drawn on useClock, and the diff uses neither: useClock is never imported or called, and there is no steps()."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ferry-bell.tsx the swing is driven by a setTimeout every STEP_MS=70ms that advances through the discrete SWING array [1,2,1,0,-1,-2,-1,0], and each step redraws the SVG rects at whole-square offsets (Math.round). No CSS transition, eased animation or blur is used."
+        }
+      ]
+    }
+  ]
+}

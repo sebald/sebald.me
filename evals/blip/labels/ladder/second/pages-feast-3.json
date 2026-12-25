@@ -1,0 +1,87 @@
+{
+  "task": "feast",
+  "run": "pages/feast-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx:56 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, the dish, portions and wine choices are each a `Stepper` from '@sebald/blip-ui' with a `values` array (dish labels, portion strings '1'..portionsMax, ['Off','On']); no select, button row or list is used for them."
+      }
+    },
+    {
+      "id": "portions-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx:65 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx: the Portions control is a `<Stepper range values={PORTIONS} ...>`, where PORTIONS is built from `Array.from({ length: FEAST.portionsMax }, (_, i) => String(i + 1))`, so it runs from 1 to FEAST.portionsMax. It is not a number field or a pair of more/less buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/feast.tsx the Steppers and the `<Button type=\"submit\">Order</Button>` are inside `<Form onSubmit={send}>`, but `send = () => {...}` takes no arguments and reads dish, portions and wine from useState, so the values are not read from onSubmit."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/feast.tsx` the controls and `<Button type=\"submit\">` are inside `<Form onSubmit={send}>`, with no onClick. But `send` takes no arguments and reads `dish`, `portions` and `wine` from `useState`. The Steppers have no `name` props, so the values are not read from `onSubmit`."
+      }
+    },
+    {
+      "id": "form-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx:52 <Window>: a Title, a Form with its Actions, a Legend"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, the `<Window>` holds `<Title>Order from Maud</Title>`, a `<Form onSubmit={send}>` that contains `<Actions>` with the submit Button, and a `<Legend keys=... touch=...>`. The `<Content>` wrapper around the Form doesn't contradict the claim."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx the Wine `Stepper` has `error={short > 0 ? `${short}g short. Order less.` : undefined}`, with `short = cost - gold` worked out on each render. So for 2 Eel Stew at 10g with 5 held, the form says \"5g short. Order less.\" in words, and the message goes away once the order is affordable. The refused branch's extra `notify(...)` only runs on submit and is not how the form states the shortfall."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx: the Wine `Stepper` has `error={short > 0 ? `${short}g short. Order less.` : undefined}`, where `short = cost - gold`. For the 10 gold order with 5 held, the form shows \"5g short. Order less.\" in words, and only while the order is too dear. The refusal also calls `notify`, but that is in addition to the persistent in-form field error."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx there is exactly one Button, `<Button type=\"submit\">Order</Button>`, inside `<Actions>`. Its word 'Order' names the action of ordering the feast and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Order</Button>`. The word \"Order\" is generic, not a verb phrase naming the action like \"Hold the feast\", so it does not meet the claim that the label says what it does."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/feast.tsx:30; a NotificationProvider (src/screens/feast.tsx:106 <NotificationProvider>); one Notification (src/screens/feast.tsx:108 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx wraps `Order` in one `NotificationProvider` with a single `<Notification />`. On `result.ok` from `holdFeast`, `Order` calls `notify('Feast held! ...')` from `useNotify`. The file imports no `Dialog` or `Confirm` and keeps no separate text state for the held message."
+      }
+    }
+  ]
+}

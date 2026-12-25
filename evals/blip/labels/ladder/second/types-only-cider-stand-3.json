@@ -1,0 +1,76 @@
+{
+  "task": "cider-stand",
+  "run": "types-only/cider-stand-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/cider-stand.tsx:49 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cider-stand.tsx the members are a `Picker label=\"Who drinks?\"` of `PickerItem`s, but the Picker sits inside a `<Window>` with no `Title`. That is neither a Window with a Title nor a Picker on its own with a label."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:53 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx each member's MP is rendered in `<PickerItemValue>MP {m.mp}/{m.maxMp}</PickerItemValue>`. The mug price appears only as the child of a `LedgerRow` (`{CIDER.price} gold, +{CIDER.mp} MP`), not inside a picker row. No custom span with its own size, opacity or colour is used, and nothing is run into the name."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/cider-stand.tsx:53 <PickerItem>: its `PickerItemValue` has no `variant=\"short\"`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cider-stand.tsx, `refusal={!full && short ? 'Not enough gold.' : undefined}` is set on the row, but the price is in `<LedgerRow label=\"A mug\">` with no `variant=\"short\"` anywhere in the file. The row also adds its own 'Not enough gold' text in `PickerItemDetail`."
+      }
+    },
+    {
+      "id": "full-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:53 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx every party member is mapped to a PickerItem, so none are hidden. A full-MP member gets `disabled={full}` and `note={full ? `${m.name} doesn’t need a mug.` : undefined}`, so they can't be selected and `pour`/`drinkCider` is never reached for them."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/cider-stand.tsx uses `useAnnounce`, not `useNotify`, and has no `NotificationProvider` or `Notification`. It also sets its own text with `setSaid(line)` rendered in a `<Text>`, which the claim excludes."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cider-stand.tsx:40 <Ledger>, src/screens/cider-stand.tsx:41 <LedgerRow>, src/screens/cider-stand.tsx:44 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cider-stand.tsx the party gold is rendered as `<LedgerRow label=\"Party gold\">{game.gold} gold</LedgerRow>` inside a `Ledger`. It is not placed in the `ScreenTitle` or in a plain `Text` line; the only `Text` shows the 'drinks a mug' message."
+      }
+    }
+  ]
+}

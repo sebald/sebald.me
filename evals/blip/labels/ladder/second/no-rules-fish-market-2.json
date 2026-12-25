@@ -1,0 +1,54 @@
+{
+  "task": "fish-market",
+  "run": "no-rules/fish-market-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "count-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:55 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx uses a `Stepper` with the `range` prop and `values` running from \"1\" to village.fish for choosing how many to sell, not a number field, slider, or two buttons."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:72 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx, `{village.fish === 0 && <Empty why=\"No fish to sell.\" />}` sits in Content where the sale Form (Stepper and Sell button) would be, and the `why` is a single short line. There is no Picker; the Form and Legend render only when `village.fish > 0`."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/fish-market.tsx:28; a NotificationProvider (src/screens/fish-market.tsx:92 <NotificationProvider>); one Notification (src/screens/fish-market.tsx:86 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx wraps Market in NotificationProvider, renders one <Notification />, and sell() calls notify(`Sold ${count} fish for ...`) from useNotify(); no Dialog or Confirm is used, and the Readout is set to silent so the screen sets no sale text of its own."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:49 <Ledger>, src/screens/fish-market.tsx:50 <LedgerRow>, src/screens/fish-market.tsx:51 <LedgerRow>, src/screens/fish-market.tsx:43 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the party's gold is rendered as `<Readout value={gold} silent className=\"self-center\">Gold</Readout>`, a Blip UI Readout. It is not inside a Title or written as the screen's own text line."
+      }
+    }
+  ]
+}

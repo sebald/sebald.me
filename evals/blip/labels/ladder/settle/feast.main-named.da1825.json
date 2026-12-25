@@ -1,0 +1,32 @@
+{
+  "name": "feast.main-named.da1825",
+  "settle": true,
+  "task": "feast",
+  "label": "ladder",
+  "run": "pages/feast-3",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/feast-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "main-named",
+      "text": "There is one main `Button`, and its word says what it does (such as `Hold the feast`; the words are free), not OK, Submit or Confirm.",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show feast",
+        "files": ["src/screens/feast.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Order</Button>`. The word \"Order\" is generic, not a verb phrase naming the action like \"Hold the feast\", so it does not meet the claim that the label says what it does."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/feast.tsx there is exactly one Button, `<Button type=\"submit\">Order</Button>`, inside `<Actions>`. Its word 'Order' names the action of ordering the feast and is not OK, Submit or Confirm."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "types-only/wait-a-day-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx uses `useAnnounce` and calls `announce(...)` to tell the new day's weather and news; there is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx tells the player about the new day through `useAnnounce` (`announce(...)`). It never imports or uses `Notification` or `useNotify`, so the notice is not a Notification."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`useAnnounce` besides notify: src/screens/wait-a-day.tsx:26"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports `useAnnounce` and calls `announce(...)` in `wait`, and `notify` is never used. The `OVER` text is also rendered visibly in a `<Text>` after being announced, so the same words reach the player by more than one route."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `disabled` `PickerItem`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx, when `last` is true the Button is replaced by a plain `<Text>` with the OVER message (`last ? <Text>...</Text> : <Button>...`), and the Legend is hidden with `!last &&`. No `PickerItem` is used at all, so there is no disabled row with a `note` or `refusal`; the wait action is hidden."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:43 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the component returns a fragment whose first child is `<Screen>` (a blip-ui `Screen`, not a hand-made div), with `<Legend>` after it. `<Screen>` has no className or style, so it sets no position or padding. The `self-center` and `text-center` classes are on the `Button` and `Text`, not the `Screen`."
+      }
+    }
+  ]
+}

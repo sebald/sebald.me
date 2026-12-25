@@ -1,0 +1,65 @@
+{
+  "task": "coin-book",
+  "run": "pages/coin-book-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:30 <Tabs> with its list and panel"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx renders one Screen with a single <Tabs> holding a <TabList> with Earned and Spent <Tab>s and a <TabPanel> for each (value 'earned' and 'spent'), built by mapping over PAGES. It does not use two windows or two lists in one window."
+      }
+    },
+    {
+      "id": "tabs-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:35 <TabList> `aria-label`; a `value` on every `Tab` and `TabPanel`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `<TabList aria-label=\"Book of coins\">` has an aria-label, each `<Tab key={page.id} value={page.id}>` has a value, and each `<TabPanel key={page.id} value={page.id}>` uses the same value, so a TabPanel matches each tab."
+      }
+    },
+    {
+      "id": "tabs-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:30 <Tabs> `keys=\"arrows\"`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx the `<Tabs defaultValue=\"earned\" keys=\"arrows\" ...>` sets `keys=\"arrows\"`, and the file has no onKeyDown, useEffect or other key handling of its own; the `Legend` only displays the hint."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:61 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, when `entries.length` is 0 the ternary renders `<Empty why={page.none} />` inside `<Content>`, in the place of the `Ledger`. The `why` strings are one-line ('Nothing earned yet.' / 'Nothing spent yet.'), and no Picker is used."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:50 <Ledger>, src/screens/coin-book.tsx:53 <LedgerRow>, src/screens/coin-book.tsx:58 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx the total for each tab is computed with `reduce` and rendered as `<Readout value={total}>Total</Readout>`. It is not put in a `ScreenTitle` or in a custom text line. The `LedgerRow`s only hold the individual entries."
+      }
+    }
+  ]
+}

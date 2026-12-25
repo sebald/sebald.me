@@ -1,0 +1,65 @@
+{
+  "task": "wolf-staredown",
+  "run": "hand-starters/wolf-staredown-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c8e8103bd9e473e9",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx:86 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx imports `Timer` from '@sebald/blip-ui' and renders `<Timer duration={DURATION} remaining={remaining} .../>`. Both values come from one clock: `DURATION` and `remaining` (set by the single 50ms interval's `setClock`). No custom bar, visible number or animation shows the time; the seconds count appears only in the Timer's aria-label."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx:86 <Timer> `aria-label`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx the `<Timer>` is given its own `aria-label={`Time to answer: ${Math.ceil(remaining / 1000)} seconds`}`, which names what it times and the seconds left, matching the example in the claim."
+      }
+    },
+    {
+      "id": "nerve-bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx both nerves are `Meter` with no `className` or `style`, but `max={STAREDOWN.nerve}` is defined in town.ts, which the diff does not show. Nothing shows that it is 10 or less, or that `you` and `wolf` are whole numbers, and the Note gives only opaque IDs, not those facts."
+      }
+    },
+    {
+      "id": "other-side",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx the wolf's Meter has variant=\"secondary\" and the player's Meter has no variant prop. Each sits in a LedgerRow labelled in words, \"Your nerve\" and \"Wolf’s nerve\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, the wolf's Meter has variant=\"secondary\" while the player's Meter has no variant prop. Each sits in a LedgerRow labelled \"Wolf’s nerve\" and \"Your nerve\", so each side is named in words beside its bar."
+      }
+    },
+    {
+      "id": "answers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx:98 <Picker> in src/screens/wolf-staredown.tsx:95 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx the answers are rendered as `<Picker>` with `STAREDOWN.choices.map` producing `<PickerItem>`s, inside a `<Window>` that has `<Title>Your answer</Title>`. There are no hand-made rows and no `Button` column."
+      }
+    }
+  ]
+}

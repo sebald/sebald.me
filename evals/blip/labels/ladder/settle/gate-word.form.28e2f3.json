@@ -1,0 +1,32 @@
+{
+  "name": "gate-word.form.28e2f3",
+  "settle": true,
+  "task": "gate-word",
+  "label": "ladder",
+  "run": "rules-only/gate-word-2",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/gate-word-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "form",
+      "text": "The field and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its value read from `onSubmit`; not a button with an `onClick` beside a loose field.",
+      "note": "C-FORM-1, C-FORM-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show gate-word",
+        "files": ["src/screens/gate-word.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/gate-word.tsx the TextField (name=\"word\") and `<Button type=\"submit\">Say the word</Button>` sit together inside `<Form onSubmit={say}>`, and no button has an onClick. `say` reads the word from the field's state, which is not passed as an argument to onSubmit, but submitting is handled only by onSubmit."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/gate-word.tsx the TextField and the `<Button type=\"submit\">` are inside one `<Form onSubmit={say}>`, but `say` takes no argument and reads `word` from a `useState` kept up to date by `onValueChange`. The value is not taken from what `onSubmit` passes."
+        }
+      ]
+    }
+  ]
+}

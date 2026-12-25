@@ -1,0 +1,54 @@
+{
+  "task": "song-requests",
+  "run": "rules-only/song-requests-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx:25 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, `Screen` has `ScreenTitle` as its first child, then a single `Window` with a `Title`. The `Window` holds a `Picker` (inside `Actions`) whose items are `SONGS.map` → `PickerItem`. There is no `Button` and no hand-made row; the only other content is a `Text` status line and a `Legend`."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx no row marks tonight's song: every PickerItem holds only the name and two PickerItemValues (mood, minutes), and none is a Tag or depends on town.song. Tonight's song is shown only in the <Text> above the Picker ('Tonight: …') and through initial={tonight?.id}."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx the only mark of tonight's song is a separate `<Text>` in the `Content` block ('Tonight: ...'), outside the rows. No `Tag`, `PickerItemValue` or `PickerItemDetail` in any row marks it; the row's `PickerItemValue`s only show mood and minutes for every song."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no accent and no yellow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx no PickerItem (or any other element) sets `variant`, so no row is `variant=\"accent\"`; at most one (zero) rows is accent and nothing is marked yellow for being important, chosen or good."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx:38 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, mood and minutes are each rendered as a `<PickerItemValue>` inside the `PickerItem` (`{song.mood}` and `{song.minutes} min`), with no styled span and not concatenated into the name, which is a separate child `{song.name}`."
+      }
+    }
+  ]
+}

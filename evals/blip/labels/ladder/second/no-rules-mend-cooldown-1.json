@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "no-rules/mend-cooldown-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx imports no `Timer` from '@sebald/blip-ui'. The time left is shown as text, `playTime(left)` from `useTimeReadout`, inside `<Text>`, using a screen-owned `useRest` interval that counts seconds down, which is the number-counting-down the claim rules out."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx no `Timer` component is used and no `aria-label` appears anywhere; the remaining time is shown only as plain `Text` via `playTime(left)`."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:75 <Picker> in src/screens/mend-cooldown.tsx:65 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the party is mapped to `PickerItem`s inside a `<Picker>`, which sits in a `<Window>` containing `<Title>Party</Title>`. There are no hand-made rows and no `Button` column."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Ledger`, `LedgerRow` or `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the HP is rendered as plain text inside `PickerItemValue`: `HP {member.hp}/{member.maxHp}`. That is the screen's own text with a slash, not a `Readout` with `max` or a `LedgerRow`."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx neither imports nor renders a `Timer` component. The rest is shown as plain `<Text>` built from `playTime(left)` (\"rests: … left\"), so no `Timer` appears on the screen at all."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx imports no `Timer` and renders none. The remaining time is shown as a `<Text>` using `playTime(left)`, and the 'is ready to mend' text replaces it when Oda is not resting, so no `Timer` is on the screen at any point."
+      }
+    }
+  ]
+}

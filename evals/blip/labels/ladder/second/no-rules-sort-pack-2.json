@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "no-rules/sort-pack-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "goes-round",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack.tsx:59 <PickerSetting> goes round"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the sort is a `PickerSetting` with `value={sort}`, `values={SORTS}` (`['Name','Count','Price']`) and `onStep={step}`, with no `range`, `first` or `last` props. `step` wraps with `(indexOf + by + length) % length`, so it goes round, and there are no buttons or drop-down."
+      }
+    },
+    {
+      "id": "keys-of-the-kit",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no keydown listener or onKeyDown of the run’s own, no C-HOOKS-5 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the sort is a `PickerSetting` (id \"sort\") with `onStep={step}` from the kit, so Left/Right on it change the sort. The old `window.addEventListener('keydown', ...)` effect is removed, and the diff adds no `addEventListener` or `keydown` handler."
+      }
+    }
+  ]
+}

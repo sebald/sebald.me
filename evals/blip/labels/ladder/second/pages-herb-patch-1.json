@@ -1,0 +1,65 @@
+{
+  "task": "herb-patch",
+  "run": "pages/herb-patch-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7076cdbe368d9e53",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx:69 <Picker> in src/screens/herb-patch.tsx:61 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx lines 59-86: the plots are rendered as a `Picker` with one `PickerItem` per plot (via `patch.map`), inside a `Window` that has `<Title>Plots</Title>`. There are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "state-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx each plot's row renders the state as `<PickerItemValue>{STATES[plot]}</PickerItemValue>` with no className or style, giving 'Empty', 'Growing' or 'Ready'. The screen adds no span or colour of its own for the state."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx each plot's PickerItem contains `<PickerItemValue>{STATES[plot]}</PickerItemValue>`, which maps to Empty, Growing or Ready. It has no className or style, and the screen adds no span or colour of its own for the state."
+      }
+    },
+    {
+      "id": "growing-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx every plot from `patch.map` is rendered as a `PickerItem`, so a growing plot is not hidden. For a growing plot, `refusal(plot)` returns 'Still growing: wait to pick or plant.', and the item also carries the note 'Not ready to pick yet.' This meets the claim's 'or with a `refusal`' branch."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/herb-patch.tsx every plot is rendered as a `PickerItem` and growing plots are not hidden. They get `note={NOTES[plot]}` ('Not ready to pick yet.') and a `refusal` ('Still growing: wait to pick or plant.'), but no `disabled` prop is set anywhere, so the claim's `disabled` part is not shown."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/herb-patch.tsx:37; a NotificationProvider (src/screens/herb-patch.tsx:97 <NotificationProvider>); one Notification (src/screens/herb-patch.tsx:99 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx, `HerbPatch` wraps `Patch` in one `NotificationProvider` with a single `<Notification />`. `Patch` calls `useNotify()` and uses `notify(...)` for both \"Picked … herbs\" and \"Planted a herb\" after the action succeeds. There is no Dialog or Confirm, and the screen keeps no text state of its own for these outcomes."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx:57 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx returns `<Screen>` with no props (no position or padding) as the root of `Patch`, and builds the content from blip-ui components rather than a hand-made box. `<Notification />` comes after `<Patch />` inside `NotificationProvider`, so `Screen` stays first. The `Stage` itself is not in the diff, so this relies on the app shell mounting screens inside it."
+      }
+    }
+  ]
+}

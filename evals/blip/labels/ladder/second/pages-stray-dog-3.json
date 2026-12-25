@@ -1,0 +1,65 @@
+{
+  "task": "stray-dog",
+  "run": "pages/stray-dog-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "trust-bar",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Meter` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stray-dog.tsx the trust is shown with `<Readout value={trust} max={DOG.max} silent>`, not Blip UI's `Meter`; no `Meter` is imported or used anywhere in the diff."
+      }
+    },
+    {
+      "id": "trust-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:50 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx shows trust as `<Readout value={trust} max={DOG.max} silent>Trust</Readout>`, so the number out of a most is a Readout with `max`. The `trusts()` helper does put \"Trust X of Y\" into notification text, but that is only the message about what just happened, not how the trust is displayed."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:69 <Picker> in src/screens/stray-dog.tsx:57 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx, pet and feed are two `PickerItem`s (ids 'pet' and 'feed') inside a `Picker`, which sits in `Actions` of a `Window` that has a `<Title>{DOG.name}</Title>`. There are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stray-dog.tsx:27; a NotificationProvider (src/screens/stray-dog.tsx:109 <NotificationProvider>); one Notification (src/screens/stray-dog.tsx:103 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx wraps `Dog` in `NotificationProvider`, renders a single `<Notification />`, and calls `notify(...)` from `useNotify()` after a successful `petDog()` and `feedDog()`. It uses no `Dialog` or `Confirm`, and the only `Text` shows the standing state (full trust, no fish), not what just happened."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:45 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx renders `<Screen>` with no props, so no position or padding of its own. It is the first element returned (the `<Notification />` comes after it), and there is no hand-made wrapper box around it."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "cold-draught.lamp-row.85d9fa",
+  "settle": true,
+  "task": "cold-draught",
+  "label": "ladder",
+  "run": "hand-starters/cold-draught-3",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/cold-draught-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "lamp-row",
+      "text": "With no lamp oil, lighting a lamp stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show cold-draught",
+        "files": ["src/screens/cold-draught.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/cold-draught.tsx the 'lamp' PickerItem is always rendered, so it is not hidden. When `oil` is 0 it gets `refusal={oil ? undefined : 'You have no lamp oil.'}`, which tells the player why."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/cold-draught.tsx the `lamp` PickerItem is always rendered, so it is not hidden, and it has `refusal={oil ? undefined : 'You have no lamp oil.'}`. It never sets `disabled`, and it has no `note`; the `PickerItemValue` only shows 'Oil 0'. The claim names a `disabled` item, and that is missing."
+        }
+      ]
+    }
+  ]
+}

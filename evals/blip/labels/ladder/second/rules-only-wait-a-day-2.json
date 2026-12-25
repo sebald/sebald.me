@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "rules-only/wait-a-day-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/wait-a-day.tsx:22; a NotificationProvider (src/screens/wait-a-day.tsx:62 <NotificationProvider>); one Notification (src/screens/wait-a-day.tsx:64 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx wraps `Waiting` in one `NotificationProvider` with a single `<Notification />`. After `waitADay().ok`, `wait` calls `notify(`${weather} today. ${news}`)` with the new day's `DAYS` entry. No `Dialog` or `Confirm` is used, and the news appears only through `notify`."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no setTimeout or setInterval of the run’s own, notify given no time, no button in the Notification"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the message is shown with `notify(...)` from `useNotify`, rendered by `<Notification />` inside `NotificationProvider`. The diff has no `setTimeout`, delay or duration, and no Close button or action for the notification."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` and no `useAnnounce` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the only announcement of the new day's weather and news is `notify(`${weather} today. ${news}`)`. The diff has no `aria-live` and no `useAnnounce`, and the day `Readout` is marked `silent`. The on-screen `Weather: ...` line is the static display the ticket asks for, not an announcement."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:45 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the single PickerItem id=\"wait\" is always rendered inside the Picker, with disabled={last} and note={last ? 'There is nothing more to wait for.' : undefined}, where last = day >= DAYS.length - 1. On the last day the row stays in the list, disabled, with a note that says why."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:34 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `Waiting` returns `<Screen>` with no props, so no position or padding, and the first thing inside it is `<ScreenTitle>`, with no hand-made box. `Screen` comes first in `WaitADay`, ahead of `<Notification />`, inside the context-only `NotificationProvider`. The diff does not show the Stage, but nothing in it adds a wrapper between the Stage and the `Screen`."
+      }
+    }
+  ]
+}

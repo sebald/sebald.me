@@ -1,0 +1,32 @@
+{
+  "name": "weather-vane.stage-lengths.cb4084",
+  "settle": true,
+  "task": "weather-vane",
+  "label": "ladder",
+  "run": "no-rules/weather-vane-1",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/weather-vane-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The vane’s squares and its distances are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show weather-vane",
+        "files": ["src/screens/index.ts", "src/screens/weather-vane.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:30, src/screens/weather-vane.tsx:57"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/weather-vane.tsx the vane's size is `calc(var(--px) * 56)` and the gap is `calc(var(--px)*3)`, both whole stage pixels. But the grid that places the vane uses `grid-cols-[1em_auto_1em]`, so the side columns, and with them the distance from the vane to the letters, are set in `em`, which the claim rules out."
+        }
+      ]
+    }
+  ]
+}

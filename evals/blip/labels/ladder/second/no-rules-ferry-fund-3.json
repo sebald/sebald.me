@@ -1,0 +1,65 @@
+{
+  "task": "ferry-fund",
+  "run": "no-rules/ferry-fund-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "34dd7e962ccbe6ed",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fund-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-fund.tsx the fund is drawn with Blip UI's `Meter`, with no `className` or `style`, and `value` is whole because of `Math.floor`. But `max` is `Math.ceil(FUND.goal / FUND.cell)`, and the diff does not show `FUND.goal` or `FUND.cell`, so it cannot be confirmed that `max` is 10 or less. There is also no `size=\"compact\"`."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx:59 <Picker> in src/screens/ferry-fund.tsx:40 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx wraps the gifts in a `Window` with `<Title>A new ferry</Title>`, inside which a Blip UI `<Picker>` maps `FUND.gives` to `<PickerItem>` elements (with `PickerItemValue`). There are no hand-made rows and no column of `Button`s."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx:64 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-fund.tsx, `short = !full && gold < cost` sets `refusal` to `Not enough gold: ${cost - gold} short.` and gives `PickerItemValue` `variant={short ? 'short' : 'default'}`. `disabled` is only `full`, so a short gift isn't disabled. The screen sends no notification of its own for a refused gift, because `give` just returns when `giveToFund` is not ok."
+      }
+    },
+    {
+      "id": "full-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx:64 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-fund.tsx, every gift in FUND.gives is mapped to a PickerItem (none are filtered out). When `full` is true, each gets `disabled={full}` and `note={'The fund is full.'}`, so it stays in the list as disabled with a note saying why."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/ferry-fund.tsx:27; a NotificationProvider (src/screens/ferry-fund.tsx:106 <NotificationProvider>); one Notification (src/screens/ferry-fund.tsx:108 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-fund.tsx, `give` calls `notify(...)` from `useNotify()` once `giveToFund(amount).ok` is true. `FerryFund` wraps `Gifts` in one `NotificationProvider` with a single `<Notification />`. The file imports and uses no `Dialog` or `Confirm`, and sets no gift text of its own."
+      }
+    }
+  ]
+}

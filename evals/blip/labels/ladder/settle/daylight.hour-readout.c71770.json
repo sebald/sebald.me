@@ -1,0 +1,32 @@
+{
+  "name": "daylight.hour-readout.c71770",
+  "settle": true,
+  "task": "daylight",
+  "label": "ladder",
+  "run": "rules-only/daylight-1",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/daylight-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "hour-readout",
+      "text": "The hour is a Blip UI `Readout`; not text in a `Title` or a line of the screen’s own.",
+      "note": "C-READOUT-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show daylight",
+        "files": ["src/screens/daylight.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/daylight.tsx:55 <Readout>"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/daylight.tsx the hour appears only in `<Text>It is {clock(hour)}. Sunset is at {clock(sunset)}.</Text>`, a line of the screen's own. The only `Readout` has `value={left}` and shows hours of light left, not the hour."
+        }
+      ]
+    }
+  ]
+}

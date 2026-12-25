@@ -1,0 +1,65 @@
+{
+  "task": "firewood",
+  "run": "pages/firewood-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth-bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx, each member's bar is a `<Meter value={value} max={max} aria-hidden />` with no className or style, but it has no `size=\"compact\"`. The max is `FIRE.max`, whose value the diff never shows, so it cannot be confirmed to be 10 or less. Nothing shows that the warmth value is a whole number either."
+      }
+    },
+    {
+      "id": "wood-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx:33 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the wood is rendered via `<Pool name=\"Wood\" value={fire.wood} max={FIRE.woodMax} />`, and Pool renders `<Readout value={value} max={max} silent ...>`, so the wood count is a Readout with a `max`. No hand-written \"n / max\" text appears for the wood."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx, `why` is 'No wood left.' when `fire.wood <= 0`, and the `PickerItem id=\"log\"` gets `disabled={!!why} note={why}`. So with no wood the item stays rendered but disabled, with a note saying there is no wood; the screen shows no message of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx, `why` is 'No wood left.' when `fire.wood <= 0`, and the only control, `<PickerItem id=\"log\" disabled={!!why} note={why}>`, is always rendered. With no wood it is therefore disabled with a note saying there is none, and it is neither hidden nor backed by a separate screen message."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/firewood.tsx:43; a NotificationProvider (src/screens/firewood.tsx:98 <NotificationProvider>); one Notification (src/screens/firewood.tsx:100 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx calls `useNotify()` inside `Fire` and, when `stokeFire().ok`, calls `notify(...)` with the message. `Firewood` wraps `Fire` in a `NotificationProvider` with one `<Notification />`; no `Dialog`, `Confirm` or self-set text is used."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/firewood.tsx:59 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx, `<Screen>` has no position or padding props and is not a hand-made box. But no `Stage` appears anywhere in the diff. `Screen` is rendered inside `Fire`, which sits in `NotificationProvider` beside `<Notification />`, so nothing shows it is the first child of a `Stage`."
+      }
+    }
+  ]
+}

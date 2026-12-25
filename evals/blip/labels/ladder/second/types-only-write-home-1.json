@@ -1,0 +1,87 @@
+{
+  "task": "write-home",
+  "run": "types-only/write-home-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "688b85fbf1683d2e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:92 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx imports `Stepper` from '@sebald/blip-ui' and renders `<Stepper values={NAMES} value={to} onValueChange={setTo}>To</Stepper>`, where NAMES = LETTER.to.map(p => p.name). No drop-down, button row or list is used for choosing the recipient."
+      }
+    },
+    {
+      "id": "max-length",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:99 <TextField> maxLength={LETTER.max}"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the message `<TextField>` has `maxLength={LETTER.max}`. The diff doesn't show that `LETTER.max` is 60, but the claim ties the cap to `LETTER.max`, which is what the prop sets."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the Stepper, TextField and `<Button type=\"submit\">Send</Button>` are inside one `<Form ref={form} onSubmit={send}>`. But `send` takes no arguments and reads `to` and `message` from useState, so the values are not read from onSubmit."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the controls and `<Button type=\"submit\">Send</Button>` sit in one `<Form onSubmit={send}>`, with no onClick. But `send` takes no argument from onSubmit and reads `to` and `message` from separate useState values on controlled fields, so the values are not read from onSubmit."
+      }
+    },
+    {
+      "id": "form-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:71 <Window>: a Title, a Form with its Actions, a Legend"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the Window holds a Title, a Content wrapping the Form, and a Legend. Both Form branches (letter and sent) contain an Actions with a Button, so all three named parts are present as claimed."
+      }
+    },
+    {
+      "id": "refused-in-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty message is shown through the TextField's `error={error || undefined}` and cleared on change. The postage shortfall is not: it is a plain `<Text className=\"text-(--bui-danger-light)\">{noGold}</Text>`, which is neither a field's `error` nor a `FieldError`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty message uses TextField `error`, but the postage shortfall is a plain `<Text className=\"text-(--bui-danger-light)\">{noGold}</Text>` shown when `short > 0`. That is not a field `error` or a `FieldError`, so the claim does not hold for the gold case."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the letter form has a single `<Button type=\"submit\">Send</Button>` inside `<Actions>`, which names the action and is not OK, Submit or Confirm. The sent view separately has a single `Write another` button."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the letter form has a single `<Button type=\"submit\">Send</Button>`, which names the action rather than OK, Submit or Confirm. The sent-state form also has just one button, `Write another`, so only one button shows at a time."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/write-home.tsx does not import or call useNotify, and has no NotificationProvider or Notification. The 'on its way' message is a Text the screen sets itself (`Your letter to {sentTo} is on its way.`) plus an announce() call."
+      }
+    }
+  ]
+}

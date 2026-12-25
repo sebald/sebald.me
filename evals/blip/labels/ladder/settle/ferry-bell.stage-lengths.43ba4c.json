@@ -1,0 +1,36 @@
+{
+  "name": "ferry-bell.stage-lengths.43ba4c",
+  "settle": true,
+  "task": "ferry-bell",
+  "label": "ladder",
+  "run": "rules-only/ferry-bell-3",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/ferry-bell-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The bell’s squares and its swing are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-bell",
+        "files": [
+          "src/screens/ferry-bell.tsx",
+          "src/screens/index.ts",
+          "src/styles.css"
+        ]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "lengths in stage pixels: src/screens/ferry-bell.tsx:35, src/styles.css:19, src/styles.css:22, src/styles.css:26 and 1 more"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "The squares in ferry-bell.tsx use `at(n)` = `calc(var(--px) * n)` with integer n, so their size and placement are whole stage pixels. The swing in styles.css, though, uses `calc(var(--px) * var(--lean) * 0.5)` at 12.5%, 37.5%, 62.5% and 87.5%. With lean values like 1 and 3 that is 0.5 and 1.5 stage pixels, which are not whole."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "hand-starters/weather-vane-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:51, src/screens/weather-vane.tsx:52"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the svg is sized `calc(var(--px) * 66)` for both width and height. Its 11-unit viewBox therefore gives whole 6-stage-pixel squares. The only spacing is the `gap-related` and `mt-regular` classes, and no `px`, `rem` or `em` lengths appear anywhere in the diff."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:55, src/screens/weather-vane.tsx:61"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the only colours are `fill=\"var(--bui-frame)\"` on the arrow group and `fill=\"var(--bui-frame-dim)\"` on the pivot rect. Both are `--bui-*` tokens, and the diff has no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is plain SVG `<rect>`s with no `rx`/`ry`, a solid `fill`, and `shapeRendering=\"crispEdges\"`. The wrapper div's classes (`gap-related grid place-content-center place-items-center`) have no rounding, and there is no filter/blur, gradient or `clip-path` anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is built only from plain `<rect>` elements with no `rx`/`ry`, in a `<g>` filled with a flat `var(--bui-frame)`, and it uses `shapeRendering=\"crispEdges\"` and quarter-turn rotations. The diff contains no `border-radius`/`rounded` class, no `blur` or filter, no gradient and no `clip-path`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:73 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx, `WeatherVane` returns `<Screen variant=\"centered\">` as its root element, so it is a `Screen` and not a hand-made box. That `Screen` has no `className`, `style`, position or padding props, only the library's own `variant`."
+      }
+    }
+  ]
+}

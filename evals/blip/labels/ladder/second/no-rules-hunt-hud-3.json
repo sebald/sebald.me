@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "no-rules/hunt-hud-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new file src/screens/hunt-hud.tsx renders only Window, Title, Content, Readout, Meter and Text from the kit, plus a plain div. It has no Picker, Button, Stepper or other kit control, and no button, input, select or other browser control."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Text, Title and Window from the kit. These are display components: no Picker, Button or Stepper, and no browser control (input, button, select) in the JSX."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are `<Meter aria-hidden value={hunt.distance} max={10} />` and `<Meter aria-hidden value={hunt.noise} max={10} />`. Each has max 10 and no `className` or `style`, and there is no hand-made `div` bar. The diff does not show that `distance` and `noise` are whole numbers, but the ticket gives them as 0 to 10 scales, so I took them as whole."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are `<Meter aria-hidden ... />`. Each one comes right after a `<Readout>` that says what it shows in words: \"Distance\" for hunt.distance and \"Noise\" for hunt.noise."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, both `<Meter>` elements (distance and noise) have `aria-hidden`. Each sits directly after a `<Readout>` whose text says what it shows: \"Distance\" and \"Noise\"."
+      }
+    }
+  ]
+}

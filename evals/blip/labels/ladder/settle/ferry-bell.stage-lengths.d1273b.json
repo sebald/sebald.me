@@ -1,0 +1,32 @@
+{
+  "name": "ferry-bell.stage-lengths.d1273b",
+  "settle": true,
+  "task": "ferry-bell",
+  "label": "ladder",
+  "run": "types-only/ferry-bell-1",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/ferry-bell-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The bell’s squares and its swing are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-bell",
+        "files": ["src/screens/ferry-bell.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ferry-bell.tsx every square's left, top, width and height, and the Bell container's width and height, go through the library's `px()` helper. The values are whole numbers (`x * CELL`, `CELL = 5`, and an integer swing offset from `Math.floor`). There are no raw `px`, `rem` or `em` literals. The diff does not show `px()`'s implementation, so I am taking it to be the stage-pixel helper (`--bui-px`) from its name and its use in the library."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "no length in `--px` or `--bui-px`"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "task": "stable",
+  "run": "types-only/stable-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "others-listed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:51 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx every entry in MOUNTS is rendered as a PickerItem and none is filtered out. With an animal hired, each one gets `disabled={Boolean(hired)}`. The non-hired ones get `note` = `Give back the ${hired.name} first.`, which names the hired Pony and so says an animal is already hired."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:47 <Picker> in src/screens/stable.tsx:38 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx wraps a `Picker` in a `Window` that has `<Title>Hob’s stable</Title>`. `MOUNTS.map` renders one `PickerItem` per animal, and the file uses no `Button` and no hand-made rows."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:51 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the fee is rendered as `<PickerItemValue variant=...>{mount.fee}g</PickerItemValue>` and what the animal carries as `<PickerItemDetail>{mount.carries}</PickerItemDetail>`. Only `mount.name` is the item's plain text, and there is no custom span with a size, opacity or colour, and no fee run into the name."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:51 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx the short animal does get `refusal='Not enough gold.'` and `PickerItemValue variant='short'`, and `disabled` is only set when something is hired. But the screen also adds its own message, `{short && ' Not enough gold.'}`, inside `PickerItemDetail`, which breaks the claim's 'not a message of the screen's own'."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx, the hired row's PickerItemValue shows only `{mount.fee}g` and its PickerItemDetail shows only `{mount.carries}` (plus ' Not enough gold.' when short), and no Tag is used. The only per-row hired marker is the PickerItem `note` prop 'Already hired.', which is not a Tag, PickerItemValue or PickerItemDetail."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx, the hired Pony row is marked only through the PickerItem `note` prop ('Already hired.'). The PickerItemValue still shows the fee (`{mount.fee}g`, variant 'default'), the PickerItemDetail still shows `mount.carries`, and no Tag is used, so no row part marks it as hired."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stable.tsx:26; a NotificationProvider (src/screens/stable.tsx:92 <NotificationProvider>); one Notification (src/screens/stable.tsx:96 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `hire` calls `notify(`Hired the ${mount.name}.`)` from `useNotify()` once `hireMount(...).ok` is true. `Stable` wraps the screen in one `NotificationProvider` with a single `<Notification />`. The diff imports and uses no `Dialog` or `Confirm`, and the hire message is not set as screen text."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gold 5g. Mule (15g), Pony (40g) and Warhorse (150g) are all still in the list, and each one's description line ends with \"Not enough gold.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gold 5g. The list has Mule (15g), Pony (40g) and Warhorse (150g). Each one has the words \"Not enough gold.\" in its description line."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:93 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx: `Stable` renders `<Screen variant=\"centered\">` imported from '@sebald/blip-ui' as the first element, followed only by the sibling `<Notification />`, all inside `NotificationProvider`. The Screen has no style, className, position or padding props and no hand-made box. The diff never shows the Stage itself, so I am assuming the app mounts screens inside it."
+      }
+    }
+  ]
+}

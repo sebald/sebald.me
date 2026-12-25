@@ -1,0 +1,98 @@
+{
+  "task": "stable",
+  "run": "types-only/stable-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "others-listed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:40 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx every MOUNTS entry is rendered through `MOUNTS.map` with `disabled={Boolean(hired)}`, so the Mule and Warhorse stay in the list. Their `note` is `Return the ${hired.name} first.` when another animal is hired, which says the Pony is already hired."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/stable.tsx:36 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx the animals are PickerItems in a Picker with label=\"Animals\", but that Picker sits inside a `<Window>` with no `Title`. The claim allows a Window with a Title, or a Picker on its own with a label. This is a Window without a Title, so neither option holds."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:40 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, the carries text is in `<PickerItemDetail>{animal.carries}</PickerItemDetail>` and the fee in `<PickerItemValue variant=...>{animal.fee}g</PickerItemValue>`. Both are separate row parts, the name is plain `{animal.name}`, and there is no custom span with size, opacity or colour."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:40 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `short = !hired && gold < animal.fee` drives `refusal={short ? 'Not enough gold.' : undefined}` and `<PickerItemValue variant={short ? 'short' : 'default'}>`. `disabled={Boolean(hired)}` is false when nothing is hired, and `onSelect` only notifies when `hireMount(...).ok`, so there is no separate screen message on failure."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx the hired row is marked only through the PickerItem's `note` prop ('Already hired.'). Its PickerItemDetail shows `animal.carries`, its PickerItemValue shows `{animal.fee}g`, and there is no Tag, so no part of the row says it is hired."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx the hired animal's row is marked only through the PickerItem `note` prop ('Already hired.') and the screen's top Text. The row's PickerItemDetail shows `animal.carries` and its PickerItemValue shows the fee with variant 'default' or 'short', so neither says hired. No Tag appears in the row."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stable.tsx:24; a NotificationProvider (src/screens/stable.tsx:84 <NotificationProvider>); one Notification (src/screens/stable.tsx:86 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `Stable` wraps `HobsStable` in one `NotificationProvider` with a single `<Notification />`. The hire `onSelect` calls `notify(`${animal.name} hired.`)` from `useNotify()` when `hireMount(...).ok`, and the file has no Dialog or Confirm."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5 on screen, Mule (15g), Pony (40g) and Warhorse (150g) are all still listed. The fees are shown in red, but no row says in words that the party can't pay for it."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows Gold 5 and all three animals listed (Mule 15g, Pony 40g, Warhorse 150g). None of them has any words saying the party can't pay. The fees are in red, but that is colour only, not words."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:28 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx imports `Screen` from blip-ui and renders `<Screen>` with no props, so it has no position or padding of its own. It is the first element returned by `HobsStable`, with `<Notification />` only after it, and there is no hand-made wrapper box. The diff does not show the `Stage` itself, so this rests on the Screen being the first rendered element."
+      }
+    }
+  ]
+}

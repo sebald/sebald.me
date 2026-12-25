@@ -1,0 +1,54 @@
+{
+  "task": "march-hud",
+  "run": "types-only/march-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d4a973aa2fa7cf38",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/march-hud.tsx imports only Ledger, LedgerRow, Meter, Screen, ScreenTitle, Text and Window from the kit, and its JSX has only divs and those parts: no Picker, Button, Stepper or other kit control, and no browser control such as button, input, select or a."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/march-hud.tsx renders only Screen, ScreenTitle, Window, Ledger/LedgerRow, Meter, Text and a plain div. It has no Picker, Button, Stepper, or native input, button or select, and no click or key handlers; Meter is a display bar."
+      }
+    },
+    {
+      "id": "rations-bar",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "a look of its own: src/screens/march-hud.tsx:35 <Meter>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/march-hud.tsx the rations are drawn with `<Meter value={rations} max={rationsMax} className=\"self-center\" aria-hidden />`. It has no `size=\"compact\"`, and the diff does not show that `rationsMax` is 10 or less or that `rations` is a whole number. It also carries its own `className`, so the claim is not shown to hold."
+      }
+    },
+    {
+      "id": "rations-number",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` with a `max` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/march-hud.tsx the rations number is written as `<LedgerRow label=\"Rations\">{rations} of {rationsMax}</LedgerRow>`, i.e. value and max in the screen's own text. No `Readout` is imported or used; `Meter` only draws the bar."
+      }
+    },
+    {
+      "id": "rations-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the `<Meter value={rations} max={rationsMax} ... aria-hidden />` is hidden from assistive tech. It sits beside the `<LedgerRow label=\"Rations\">{rations} of {rationsMax}</LedgerRow>` that states the same value in words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/march-hud.tsx the rations `<Meter>` is given `aria-hidden`, and the `LedgerRow label=\"Rations\"` directly above it shows the number as `{rations} of {rationsMax}`, so the bar is hidden beside the number that says it."
+      }
+    }
+  ]
+}

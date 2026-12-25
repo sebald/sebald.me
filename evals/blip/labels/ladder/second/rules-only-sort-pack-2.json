@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "rules-only/sort-pack-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "goes-round",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `PickerSetting`, `Stepper`, `StepperControl` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pack.tsx renders the sort with Tabs/TabList/Tab (one Tab each for Name, Count, Price), which is a row of tab buttons. It does not use a Stepper or a PickerSetting, so the claim does not hold."
+      }
+    },
+    {
+      "id": "keys-of-the-kit",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no keydown listener or onKeyDown of the run’s own, no C-HOOKS-5 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the `useEffect` with `window.addEventListener('keydown', ...)` is removed, and no new listener is added. Sorting goes through the kit's `<Tabs keys=\"arrows\" value={sort} onValueChange=...>`, and the Legend shows '←→ sort'."
+      }
+    }
+  ]
+}

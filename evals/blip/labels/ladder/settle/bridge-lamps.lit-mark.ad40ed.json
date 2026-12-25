@@ -1,0 +1,32 @@
+{
+  "name": "bridge-lamps.lit-mark.ad40ed",
+  "settle": true,
+  "task": "bridge-lamps",
+  "label": "ladder",
+  "run": "hand-starters/bridge-lamps-2",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/bridge-lamps-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "lit-mark",
+      "text": "A lit lamp is marked by a part of its row (a `Tag`, a `PickerItemValue` or a `PickerItemDetail`) with no `className` or `style` of its own; not a tick or a span of the screen’s own.",
+      "note": "C-PICKER-6, C-TAG-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bridge-lamps",
+        "files": ["src/screens/bridge-lamps.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/bridge-lamps.tsx the row has `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>`, which has no className or style. But it renders for every lamp, so it does not mark a lit lamp specifically: unlit rows get a value too, reading 'Unlit'. The claim says a lit lamp is marked by a part of its row, and the marking here is a text difference, not a part that only a lit lamp has."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/bridge-lamps.tsx each lamp row marks its state with `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>`, with no className or style. There is no tick or span of the screen's own."
+        }
+      ]
+    }
+  ]
+}

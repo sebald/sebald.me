@@ -1,0 +1,65 @@
+{
+  "task": "camp-roles",
+  "run": "no-rules/camp-roles-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7a31a4e5f319a11d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "members",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp-roles.tsx:35 <Picker> in src/screens/camp-roles.tsx:32 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp-roles.tsx lines 28-42: the party members are `PickerItem`s inside a `Picker`, placed in a `Window` with `<Title>Party</Title>`. There are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "stacked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp-roles.tsx:46 <PickerWindow>: hangs from a row, titled, listing PickerItems"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx, selecting a member's PickerItem sets `picking`, which renders a `PickerWindow item={member.id}` inside the same Picker as the member rows, so it is hung from that row, not a new screen and not replacing the list. It has `<Title>{member.name}</Title>` and lists ROLES as `PickerItem`s."
+      }
+    },
+    {
+      "id": "no-own-focus",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `.focus()`, `autoFocus` or `tabIndex` of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx there is no focus(), ref, useEffect, or cursor/selection state. The only state is `picking`, which holds which member's window is open. Opening and closing go through PickerWindow's `onClose` and `item` props, and the Note says the Picker restores focus and cursor to the row."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp-roles.tsx:37 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx, the job's holder is a `PickerItemValue` (`holder?.name ?? 'Nobody'`) and what it does is a `PickerItemDetail` (`role.does`); the member's current job is a `PickerItemValue`. There are no styled spans and nothing is run into the name with a separator."
+      }
+    },
+    {
+      "id": "job-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx each party row's PickerItemValue shows the name of the role whose holder is that member, `ROLES.find(role => roles[role.id] === m.id)?.name`, and falls back to `'No job'` when there is none, so the row is never blank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx, each member's PickerItem renders a PickerItemValue with `ROLES.find(role => roles[role.id] === m.id)?.name ?? 'No job'`. A member with a job shows its name in words, and one without shows 'No job', so the value is never blank."
+      }
+    }
+  ]
+}

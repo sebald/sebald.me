@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "hand-starters/weather-vane-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:53, src/screens/weather-vane.tsx:64, src/screens/weather-vane.tsx:65"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In weather-vane.tsx the svg is `calc(var(--px) * 60)` square over a 15x15 viewBox, so each arrow square is a whole 4 stage pixels. The grid gap is `calc(var(--px) * 3)`. The rects use integer coordinates, and the rotations are multiples of 90° about the centre, so squares stay whole. No `px`, `rem` or `em` lengths appear."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:70, src/screens/weather-vane.tsx:77"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the only colours set are `fill=\"var(--bui-primary)\"` on the arrow group and `fill=\"var(--bui-frame)\"` on the pin rect. The diff adds no hex, rgb, or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of plain `<rect>` squares with shapeRendering=\"crispEdges\", one flat fill (var(--bui-primary)) and a quarter-turn rotate. No line sets borderRadius/rx, a blur filter, a gradient or clip-path."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of plain `<rect>` squares with `shapeRendering=\"crispEdges\"` and solid `var(--bui-...)` fills. The diff has no border-radius, blur or filter, gradient, or clip-path anywhere."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:44 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx returns `<Screen variant=\"centered\">` as the root element of `WeatherVane`, with no wrapper div above it. The `Screen` has no `style`, `className`, position or padding props, only the library's `variant` option, and the grid `div` sits inside a `Window`."
+      }
+    }
+  ]
+}

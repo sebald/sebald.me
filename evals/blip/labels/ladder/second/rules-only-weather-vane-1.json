@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "rules-only/weather-vane-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:36, src/screens/weather-vane.tsx:37"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the svg is sized with `calc(var(--bui-px) * 45)` for width and height. Its 15×15 viewBox makes each grid square exactly 3 whole stage pixels. All rects use whole-number coordinates, and the quarter-turn rotation about 7.5,7.5 keeps them on the grid. The spacing uses the `gap-related` utility, and the diff has no `px`, `rem` or `em` lengths."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:36, src/screens/weather-vane.tsx:37, src/screens/weather-vane.tsx:40, src/screens/weather-vane.tsx:46"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the only colours are `fill-(--bui-text)` on the arrow group and `fill-(--bui-frame-dim)` on the pin rect, both `--bui-*` tokens. The diff has no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is plain `<rect>` elements on a 15 by 15 grid with `shapeRendering=\"crispEdges\"` and a quarter-turn `rotate` transform. No `rx`/`ry`, rounded class, blur/filter, gradient or `clip-path` appears anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of plain `<rect>` elements with no `rx`/`ry`, `shapeRendering=\"crispEdges\"`, and only fill classes. The diff has no rounded class, blur or filter, gradient, or `clip-path`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:55 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx, `WeatherVane` returns `<Screen variant=\"centered\">` from `@sebald/blip-ui` as its root element, with nothing before it and no wrapper div. The `Screen` has no className, style, position or padding props; `variant=\"centered\"` is the library's own prop."
+      }
+    }
+  ]
+}

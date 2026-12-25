@@ -1,0 +1,76 @@
+{
+  "task": "training-plan",
+  "run": "no-rules/training-plan-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:72 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Member, Focus and Days choices are each a Blip UI `Stepper` with `values` (member labels, `TRAINING.focuses`, and `DAYS`); no select, button row or list is used for them."
+      }
+    },
+    {
+      "id": "days-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:88 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Days control is a `<Stepper range values={DAYS} ...>` where DAYS is built from 1 to `TRAINING.daysMax` (`Array.from({ length: TRAINING.daysMax }, (_, i) => String(i + 1))`). It is not a number input or a pair of more/less buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the Steppers and `<Button type=\"submit\">Book</Button>` sit inside one `<Form onSubmit={book}>`. But `book` takes no arguments and reads member, focus and days from `useState`, set through each Stepper's `onValueChange`, not from the values `onSubmit` hands over."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the three Steppers and `<Button type=\"submit\">Book</Button>` are inside `<Form onSubmit={book}>`, which matches the structure. But `book` takes no arguments, and member, focus and days come from `useState` variables, so the values are not read from `onSubmit` as the claim says."
+      }
+    },
+    {
+      "id": "twice",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `error` on a field and no `FieldError`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the 'already in training' message (`blocked`) is rendered as a plain `<Text>` in place of the Actions, not through a field's `error` prop or a `FieldError`. No Stepper gets an `error`, and no `FieldError` is imported or used."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx has a single `<Button type=\"submit\">Book</Button>` inside `<Actions>`. Its word names the action of booking, not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx has a single `<Button type=\"submit\">Book</Button>` inside `<Actions>`, and no other Button. \"Book\" is an action verb that says what it does, not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/training-plan.tsx:32; a NotificationProvider (src/screens/training-plan.tsx:148 <NotificationProvider>); one Notification (src/screens/training-plan.tsx:150 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `Booking` calls `useNotify()` and, after `startTraining(...).ok`, calls `notify(\"Booked: ...\")`. `TrainingPlan` wraps it in one `NotificationProvider` with one `<Notification />`, and the file uses no `Dialog` or `Confirm`."
+      }
+    }
+  ]
+}

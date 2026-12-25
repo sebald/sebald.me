@@ -1,0 +1,65 @@
+{
+  "task": "lost-and-found",
+  "run": "types-only/lost-and-found-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bfe1ec2a7db48792",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/lost-and-found.tsx:40 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/lost-and-found.tsx the Picker of PickerItems is inside a `<Window>` that has no `Title`; the only heading is `ScreenTitle`, which sits outside the Window. The Picker does have `label=\"Waiting to be claimed\"`, but it is inside a Window rather than on its own. Neither allowed form (Window with a Title, or standalone with a label) holds."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lost-and-found.tsx:42 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx the count is rendered as `<PickerItemValue>×{lost.count}</PickerItemValue>` and the note as `<PickerItemDetail>{lost.note}</PickerItemDetail>`, both inside the PickerItem. The name is just `{nameOf(lost)}`, with no styled span and nothing concatenated into it."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lost-and-found.tsx:64 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, when `things.length` is 0 the ternary renders `<Content><Empty why=\"Nothing is waiting. All has been claimed.\" /></Content>` inside the Window, in place of the Actions/Picker list. The `why` is a short single string, and no empty Picker is rendered."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/lost-and-found.tsx:27; a NotificationProvider (src/screens/lost-and-found.tsx:72 <NotificationProvider>); one Notification (src/screens/lost-and-found.tsx:77 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `Waiting` calls `useNotify()` and `take` calls `notify(...)` after a successful claim. `LostAndFound` wraps the screen in one `NotificationProvider` with one `<Notification />`, and there is no `Dialog`, `Confirm` or screen-set text for the claim message."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lost-and-found.tsx:73 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/lost-and-found.tsx, `LostAndFound` returns `<NotificationProvider><Screen>…</Screen><Notification /></NotificationProvider>`. No `Stage` appears anywhere in the diff, and `Screen` is a child of `NotificationProvider`, so the diff does not show it as the first child of the `Stage`. The `Screen` itself has no position or padding props, but that does not settle the rest of the claim."
+      }
+    }
+  ]
+}

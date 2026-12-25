@@ -1,0 +1,65 @@
+{
+  "task": "wolf-staredown",
+  "run": "rules-only/wolf-staredown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c8e8103bd9e473e9",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx:37 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, `RoundClock` renders Blip UI's `<Timer duration={DURATION} remaining={remaining} />`. `remaining` is `Math.max(0, DURATION - useClock())`, so both props come from the same single `useClock()` call. No custom bar, visible countdown number or own animation appears; the seconds only show up in an `aria-label`."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx:37 <Timer> `aria-label`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, RoundClock renders <Timer ... aria-label={`Time to answer: ${Math.ceil(remaining / 1000)} seconds`} />, a Timer-specific label that says what it times and matches the example format."
+      }
+    },
+    {
+      "id": "nerve-bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wolf-staredown.tsx wraps each side's nerve in Blip UI's `Meter` with no `className` or `style`, only `variant`. But `max={STAREDOWN.nerve}` and `value` (from `staredown.you` / `staredown.wolf`) are defined outside the diff, so nothing shows that the max is 10 or less or that the value is whole."
+      }
+    },
+    {
+      "id": "other-side",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, `<Nerve name=\"Wolf\" ... variant=\"secondary\" />` passes variant to its `Meter`, while `<Nerve name=\"You\" value={you} />` passes none. Each `Nerve` row renders `<span>{name}</span>` (\"You\" / \"Wolf\") beside the bar."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, `<Nerve name=\"You\" value={you} />` passes no variant, while `<Nerve name=\"Wolf\" value={wolf} variant=\"secondary\" />` does. `Nerve` forwards `variant` to `Meter` and renders the name in a `<span>` beside the bar, so each side is named in words."
+      }
+    },
+    {
+      "id": "answers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx:132 <Picker> in src/screens/wolf-staredown.tsx:119 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx the answers are rendered as `<Picker>` containing `STAREDOWN.choices.map(... <PickerItem ...>)`. This sits inside a `<Window>` that has a `<Title>` (\"Round N of M\") in the same fragment, and there are no hand-made rows or `Button` column."
+      }
+    }
+  ]
+}

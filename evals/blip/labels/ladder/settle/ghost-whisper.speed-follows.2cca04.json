@@ -1,0 +1,32 @@
+{
+  "name": "ghost-whisper.speed-follows.2cca04",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "ladder",
+  "run": "types-only/ghost-whisper-3",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/ghost-whisper-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "speed-follows",
+      "text": "The typing rate is taken from the player’s message speed through `GHOST.rates` (slow 15, normal 30, fast 60 letters a second), and `fast-talk` gives the fast one; not a number of the screen’s own.",
+      "note": "`options.messageSpeed` is `fast` in `fast-talk`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": ["src/screens/ghost-whisper.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, with no number of the screen's own. With `messageSpeed` at `fast` in `fast-talk` (per the Note), that picks the fast entry. The diff does not show the 15/30/60 values, since town.ts is untouched, so I took them as a description of the existing table."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}` and the screen has no rate number of its own, so with messageSpeed fast in fast-talk it takes the fast entry. But town.ts is not in the diff and the Note does not give the rates, so the named values (slow 15, normal 30, fast 60) cannot be found in the evidence."
+        }
+      ]
+    }
+  ]
+}

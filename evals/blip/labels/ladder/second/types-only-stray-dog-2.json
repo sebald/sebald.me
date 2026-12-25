@@ -1,0 +1,65 @@
+{
+  "task": "stray-dog",
+  "run": "types-only/stray-dog-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "trust-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/stray-dog.tsx uses `<Meter value={trust} max={DOG.max} aria-hidden />` with no className or style, but it has no `size=\"compact\"`. The diff never shows `DOG.max` (it is in town.ts, which is untouched), so a `max` of 10 or less is not shown. It also does not show that `trust` is always a whole number."
+      }
+    },
+    {
+      "id": "trust-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:41 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the dog's trust is rendered as `<Readout value={trust} max={DOG.max} silent>Trust</Readout>`, so the number and the most go through Readout's `value` and `max` props. The label is just the word 'Trust', and no text in the screen writes the value and most together."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/stray-dog.tsx:51 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stray-dog.tsx the options are a `Picker` of two `PickerItem`s, but the `Picker` (with `label`) sits inside a `<Window>` that has no `Title`. That is neither a Window with a Title nor a Picker on its own with a label."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stray-dog.tsx:23; a NotificationProvider (src/screens/stray-dog.tsx:86 <NotificationProvider>); one Notification (src/screens/stray-dog.tsx:88 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx, `care` calls `notify(...)` from `useNotify()` after a successful pet or feed, with messages like \"You pet ...\" and \"... eats the fish.\". `StrayDog` wraps `Dog` in one `NotificationProvider` with a single `<Notification />`. The diff has no `Dialog` or `Confirm`, and the screen sets no result text of its own."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:36 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the root element is `<Screen variant=\"centered\">` from blip-ui, with no hand-made wrapper box. It has only the `variant` prop, with no className, position or padding. `Dog` is the first element inside `NotificationProvider`, and `<Notification />` comes after it, so the Screen is the first child. The diff does not show the Stage itself, so I am taking the host's Stage wrapping as given."
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "pages/ferry-crossing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:69"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's position comes from `across(clock)` with `const clock = useClock(!still)`, so each frame is redrawn on the clock. Its `left` is rounded to whole stage pixels, and the diff has no `transition`, no eased animation and no blur."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, FerryCrossing calls `const still = useReducedMotion();` and then `const clock = useClock(!still);`, so the clock does not run for a player who asked for less motion. The ferry, placed by `across(clock)`, then stays in one place."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const still = useReducedMotion(); const clock = useClock(!still);` turns the clock off when reduced motion is requested, so `across(clock)` stays on one frame. The diff does not show `useClock`'s source, so I am reading the `!still` argument as its on/off switch."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:30, src/screens/ferry-crossing.tsx:31, src/screens/ferry-crossing.tsx:32, src/screens/ferry-crossing.tsx:33 and 4 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In ferry-crossing.tsx every square comes from `block()`, which sets left, top, width and height as `calc(var(--px) * N)` with integer N. The banks use `calc(var(--px) * 24)` and a `calc(var(--px) * 4)` border, and the river height is `calc(var(--px) * 80)`. The ferry's travel is `round(calc((100% - var(--px) * 32) * at), var(--px))`, which snaps to whole stage pixels. No `px`, `rem` or `em` lengths appear."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:34, src/screens/ferry-crossing.tsx:60, src/screens/ferry-crossing.tsx:61, src/screens/ferry-crossing.tsx:89"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In ferry-crossing.tsx every colour is a `var(--bui-…)` reference: `block()` builds `var(--bui-${colour})`, and the banks and river use `--bui-frame-dim`, `--bui-frame` and `--bui-info-shade`. The diff has no hex, rgb, hsl or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the Ferry is built only from `block()` divs, which set position, size and a flat `background: var(--bui-...)` colour. There is no borderRadius, filter/blur, gradient or clipPath; the `round(...)` in `left` only snaps the position to whole stage pixels."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every shape is a rectangle with a solid `background: var(--bui-<colour>)`, and the bank border is `solid`. The file has no `border-radius`, `blur`/`filter`, `gradient` or `clip-path`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:72 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `FerryCrossing` returns `<Screen>` as its root element with nothing before it and no props, so it has no style, position or padding of its own. The ferry art sits in a child `div` inside the `Screen`, not in a hand-made box replacing it."
+      }
+    }
+  ]
+}

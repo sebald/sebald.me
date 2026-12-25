@@ -1,0 +1,54 @@
+{
+  "task": "song-requests",
+  "run": "rules-only/song-requests-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx:29 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, `<Screen>` opens with `<ScreenTitle>` and contains a single `<Window>` with a `<Title>`. That Window holds a `<Picker>` whose `<PickerItem>`s come from `SONGS.map`, and the diff has no `Button` and no hand-built rows."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx every PickerItem row renders the same way: song.name plus two PickerItemValue (mood, minutes). No Tag, PickerItemValue or PickerItemDetail marks tonight's song. Tonight's song is shown only in a separate <Text> ('Tonight: …') above the Picker and through initial={tonight?.id}."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx, tonight's song is shown only by a `<Text>` above the list (`Tonight: ${tonight.name}`) and by `initial={tonight?.id}` on the Picker. The rows hold only the song name and two `PickerItemValue`s (mood, minutes). None of the rows has a `Tag`, `PickerItemValue` or `PickerItemDetail` that marks the chosen song."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no accent and no yellow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx no PickerItem or other element sets variant=\"accent\" (or any variant), so zero rows are accent and nothing is marked yellow for importance, choice or goodness; the tonight's song is shown only as plain Text and as the Picker's initial cursor."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx:39 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, each PickerItem renders `{song.name}` followed by `<PickerItemValue>{song.mood}</PickerItemValue>` and `<PickerItemValue>{song.minutes}</PickerItemValue>`. Mood and minutes are the row's own PickerItemValue parts, with no styled span and not joined to the name."
+      }
+    }
+  ]
+}

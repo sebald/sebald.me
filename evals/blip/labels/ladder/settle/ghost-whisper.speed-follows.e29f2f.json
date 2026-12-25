@@ -1,0 +1,32 @@
+{
+  "name": "ghost-whisper.speed-follows.e29f2f",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "ladder",
+  "run": "no-rules/ghost-whisper-3",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/ghost-whisper-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "speed-follows",
+      "text": "The typing rate is taken from the player’s message speed through `GHOST.rates` (slow 15, normal 30, fast 60 letters a second), and `fast-talk` gives the fast one; not a number of the screen’s own.",
+      "note": "`options.messageSpeed` is `fast` in `fast-talk`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": ["src/screens/ghost-whisper.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, and no number of the screen's own is added. With `messageSpeed` set to `fast` in `fast-talk` (per the Note), this picks the fast entry of `GHOST.rates`. The diff does not show the 15/30/60 values, since `town.ts` is untouched, but the screen takes whatever `GHOST.rates` holds."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, so the rate comes from the message speed through GHOST.rates and not from a number of the screen's own. But src/game/town.ts is not in the diff and the Note does not give the values, so nothing shows the claimed 15/30/60 letters a second."
+        }
+      ]
+    }
+  ]
+}

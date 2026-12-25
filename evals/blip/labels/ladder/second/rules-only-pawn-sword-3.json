@@ -1,0 +1,65 @@
+{
+  "task": "pawn-sword",
+  "run": "rules-only/pawn-sword-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks-first",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:70 <Confirm>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx imports `Confirm` from '@sebald/blip-ui' and renders it when `asking` is true. The Picker item's onSelect only calls setAsking(true), and pawnHeirloom() runs only in the Confirm's onConfirm handler, so pawning is not immediate and no hand-made question or plain Dialog is used."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm titled \"Pawn the sword?\" has its own body text: \"Wren gets {HEIRLOOM.offer} gold and never sees his father’s sword again.\" That names both the sword given up and the gold got for it. The 200 itself is not in the diff, but the text renders Gus's offer from HEIRLOOM.offer."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm has the title \"Pawn the sword?\" and the body \"Wren gets {HEIRLOOM.offer} gold and never sees his father’s sword again.\" It names the sword given up and the gold got, in its own wording. The diff never shows that `HEIRLOOM.offer` is 200, so that figure is assumed to be the constant's value."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/pawn-sword.tsx:29; a NotificationProvider (src/screens/pawn-sword.tsx:87 <NotificationProvider>); one Notification (src/screens/pawn-sword.tsx:68 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the screen is wrapped in one `NotificationProvider`, renders a single `<Notification />`, and after `pawnHeirloom().ok` it calls `notify(...)` from `useNotify` to tell the sale. The `Confirm` only asks beforehand, and the persistent 'Pawned.' text is the ticket's required end state, so neither tells the pawning."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:42 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx lines ~32-34: the party's gold is shown with `<Readout value={gold} silent>Gold</Readout>` from Blip UI. It is not placed in a `Title` or in a `Text` line of the screen's own."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:39 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pawn-sword.tsx, `Screen` is a real component with no props, so it has no position or padding of its own. But `Stage` appears nowhere in the diff. `PawnSword` renders `NotificationProvider > Shop > <> <Screen>`, so nothing here shows `Screen` as the first child of a `Stage`."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "fortune-teller",
+  "run": "pages/fortune-teller-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:42 <Picker> in src/screens/fortune-teller.tsx:39 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx lines 33-62 render the FORTUNES inside a `Picker` of `PickerItem`s (with `PickerItemValue`/`PickerItemDetail`), wrapped in a `Window` with `<Title>Fortunes</Title>`; there are no hand-made rows and no column of `Button`s."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:52 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the price is rendered as `<PickerItemValue variant={short ? 'short' : undefined}>{fortune.price}g</PickerItemValue>`, a separate child from `{fortune.name}`. There is no styled span and no 'Pay · 15g' string joined to the name; the `variant` is a prop of the library component."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:52 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, an unaffordable fortune gets `refusal={why}` with why = `Not enough gold: ${short}g short.`, and its `PickerItemValue` uses `variant={short ? 'short' : undefined}`. There is no `disabled` prop, and the only `notify` call is after a successful `buyFortune`, so there is no separate message from the screen."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:36 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the party's gold is rendered as `<Readout value={gold} silent className=\"self-center\">Gold</Readout>`, a Blip UI Readout, not as text in the `<Title>` (which only says \"Fortunes\") or in a custom line."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:33 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the root element is `<Screen>` from blip-ui, not a hand-made box. It is the first thing rendered, ahead of `<Notification />`, and it has no className, position or padding props. The only className in the markup is `self-center` on the `Readout`, not on the `Screen`. The diff never touches a `Stage`, so I am assuming the host provides it and `NotificationProvider` adds no wrapper element."
+      }
+    }
+  ]
+}

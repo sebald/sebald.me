@@ -1,0 +1,76 @@
+{
+  "task": "ferry-bell",
+  "run": "no-rules/ferry-bell-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "controls-placed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx:100 <Controls> straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx the component returns a fragment with `<Screen variant=\"centered\">...</Screen>` followed by a sibling `<Controls>` containing the IconButton; Controls is not inside the Screen's content or any Window. There is no Notification, and the Stage is supplied outside this file, per the note."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is `<Button onClick={ring}>Ring</Button>` inside `Screen`. No `ActionBar` or `ActionBarButton` is imported or used, and there is no `keys=\"B\"`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is a plain `<Button onClick={ring}>Ring</Button>`; there is no `ActionBar` or `ActionBarButton` with `keys=\"B\"` (neither is imported), so the claim does not hold."
+      }
+    },
+    {
+      "id": "kit-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useKeys at src/screens/ferry-bell.tsx:51, no listener of its own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx, `useKeys({ b: onB, B: onB, Escape: back })` is imported from '@sebald/blip-ui' and binds both B and Escape. The diff adds no `addEventListener('keydown')` or other keydown listener of its own."
+      }
+    },
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "a gliding motion of the run’s own: src/styles.css:13"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/styles.css defines `.bell-swing` with `animation: bell-swing 0.6s ease-in-out`, a smooth eased keyframe animation rotating the bell, not `steps()`. ferry-bell.tsx does not use `useClock` either."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-bell.tsx:29, src/screens/ferry-bell.tsx:61, src/screens/ferry-bell.tsx:62"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx, `unit(n)` returns `calc(var(--px) * ${n * 6})`. It sets the bell's width and height and every square's left, top, width and height, all as whole integer multiples of `--px`. The gap and margin also use `calc(var(--px) * N)`. The swing in src/styles.css is a rotation in `deg` (24deg / 6deg), and no `px`, `rem` or `em` length appears for the bell."
+      }
+    },
+    {
+      "id": "rings-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the count is rendered as `<Text>Rung {rings} {rings === 1 ? 'time' : 'times'}</Text>`, a line of the screen's own text. `Readout` is not imported or used anywhere in the file."
+      }
+    }
+  ]
+}

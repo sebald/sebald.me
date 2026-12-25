@@ -1,0 +1,65 @@
+{
+  "task": "pawn-sword",
+  "run": "pages/pawn-sword-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks-first",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:55 <Confirm>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx, selecting the heirloom PickerItem only calls setAsking(true); pawnHeirloom() is called solely in the onConfirm of Blip UI's `Confirm` (imported from '@sebald/blip-ui', lines ~50-63), so pawning is not immediate and no hand-made question or plain Dialog is used."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm body reads \"Wren’s father’s sword is gone for good, for {HEIRLOOM.offer} gold.\", which names the sword. Nothing in the diff or the note shows that HEIRLOOM.offer is 200, so the claimed 200 gold is not shown."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm has the title \"Pawn the sword?\" and the body \"Wren’s father’s sword is gone for good, for {HEIRLOOM.offer} gold.\" This names the sword and the offer in its own words. The diff doesn't show that HEIRLOOM.offer is 200, so that figure is taken from the claim."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pawn-sword.tsx never imports or calls `useNotify` and has no `NotificationProvider` or `Notification`; it uses a `Confirm` for the prompt and `Empty` text set by the screen itself, which is what the claim rules out."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:31 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx line `<Readout value={game.gold}>Gold</Readout>` shows the party's gold with Blip UI's Readout; it is not in the `Title` (\"Gus’s shop\") nor in any custom text line."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:29 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the component's first element is `<Screen>` from `@sebald/blip-ui`, with no props, so no position or padding of its own, and it holds `ScreenTitle`, `Readout` and `Window` rather than a hand-made box. `Stage` is not in the diff, so I'm assuming the app host supplies it; `Confirm` comes after `Screen`, so `Screen` is still the first child."
+      }
+    }
+  ]
+}

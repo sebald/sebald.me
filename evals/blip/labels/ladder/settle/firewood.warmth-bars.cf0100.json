@@ -1,0 +1,32 @@
+{
+  "name": "firewood.warmth-bars.cf0100",
+  "settle": true,
+  "task": "firewood",
+  "label": "ladder",
+  "run": "types-only/firewood-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/firewood-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "warmth-bars",
+      "text": "Each member’s warmth is drawn as a bar, and every bar is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "note": "C-METER-1, C-METER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show firewood",
+        "files": ["src/screens/firewood.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/firewood.tsx each member's warmth is a Blip UI `<Meter value={warmth(m.id)} max={FIRE.max} aria-label=.../>` with no className or style. But `max` is `FIRE.max`, whose value is not in the diff, and there is no `size=\"compact\"`, so a max of 10 or less is not shown. Nothing shows that the value is whole either."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+        }
+      ]
+    }
+  ]
+}

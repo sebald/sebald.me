@@ -1,0 +1,32 @@
+{
+  "name": "mend-cooldown.timer-while-resting.e5b256",
+  "settle": true,
+  "task": "mend-cooldown",
+  "label": "ladder",
+  "run": "pages/mend-cooldown-1",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/mend-cooldown-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "timer-while-resting",
+      "text": "The `Timer` is on the screen only while Oda rests.",
+      "note": "C-TIMER-1: it is fed from the one clock that counts the rest.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mend-cooldown",
+        "files": ["src/screens/index.ts", "src/screens/mend-cooldown.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/mend-cooldown.tsx the countdown (`<time dateTime={duration(left)}>{playTime(left)}</time>`) is rendered only in the `resting ?` branch of the `<Text>`; otherwise the text is 'Who should Oda mend?'. `resting` is `until !== null`, and the interval sets `until` to null when the rest ends, so the countdown goes away then. The diff has no component literally named `Timer`, so I read the claim as naming this countdown readout."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/mend-cooldown.tsx neither imports nor renders a `Timer`. While `resting` is true, the time left is shown as a plain `<time dateTime={duration(left)}>{playTime(left)}</time>` inside `<Text>`, built with `useTimeReadout`."
+        }
+      ]
+    }
+  ]
+}

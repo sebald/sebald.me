@@ -1,0 +1,76 @@
+{
+  "task": "ferry-timetable",
+  "run": "no-rules/ferry-timetable-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "1e521aa89bbacbef",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-timetable.tsx:24 <Tabs> with its list and panel"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-timetable.tsx puts one `Screen` around one `Tabs` with a `TabList` holding `Tab value=\"out\"` and `Tab value=\"back\"`, followed by a `TabPanel`. There are no side-by-side windows and no two lists, since a single `Ledger` follows the selected tab."
+      }
+    },
+    {
+      "id": "tabs-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-timetable.tsx:30 <TabList> `aria-label`; a `value` on every `Tab` and `TabPanel`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-timetable.tsx, `<TabList aria-label=\"Direction\">` has an aria-label, each `<Tab>` has a value (\"out\", \"back\"), and the single `<TabPanel value={direction}>` has a value that follows the selected tab, which the Note says passes."
+      }
+    },
+    {
+      "id": "tabs-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-timetable.tsx:24 <Tabs> `keys=\"arrows\"`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-timetable.tsx the `<Tabs>` has `keys=\"arrows\"` and the only state handling is `onValueChange`; the file has no onKeyDown or other key listener of its own (the Legend is display only)."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Picker` of `PickerItem`s of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-timetable.tsx lists the crossings with `Ledger` and `LedgerRow` inside Tabs/TabPanel. It never imports or uses `Picker` or `PickerItem`, so the claim does not hold."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-timetable.tsx the fare is written as the children of a `<LedgerRow label={crossing.time}>` (`{crossing.fare} gold`). That is not a `PickerItemValue`, a `PickerItemDetail` or an item's `note`, which are the parts the claim names, even though it is not a styled span and is not run into the name."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-timetable.tsx the fare is rendered as plain children of `<LedgerRow label={crossing.time}>{crossing.fare} gold</LedgerRow>`. There is no `PickerItemValue`, `PickerItemDetail` or `note` anywhere in the diff, so the claim's named parts are not shown."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-timetable.tsx:35 <TabPanel>: no size or overflow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-timetable.tsx uses no `Window`, `Picker` or `Actions`, so none of them gets a width, height or overflow. The only sizing is `className=\"w-[max(...)]\"` on `Tabs`, which is not one of the named components."
+      }
+    }
+  ]
+}

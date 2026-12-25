@@ -1,0 +1,32 @@
+{
+  "name": "feast.form.63f684",
+  "settle": true,
+  "task": "feast",
+  "label": "ladder",
+  "run": "hand-starters/feast-1",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/feast-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "form",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "note": "C-FORM-1, C-FORM-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show feast",
+        "files": ["src/screens/feast.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In the new file src/screens/feast.tsx, the three Steppers, both Readouts and the Actions are all inside one `<Form onSubmit={order}>`. The main `<Button type=\"submit\">Order</Button>` has no onClick, and the order is placed in the `order` handler on submit, which reads dishId, portions and wine from component state rather than from an onSubmit argument."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/feast.tsx wraps the Steppers and `<Button type=\"submit\">` in one `<Form onSubmit={order}>`. But `order` takes no arguments and reads `dishId`, `portions` and `wine` from `useState`, and the Steppers have no `name` props. So the values come from component state, not from `onSubmit`."
+        }
+      ]
+    }
+  ]
+}

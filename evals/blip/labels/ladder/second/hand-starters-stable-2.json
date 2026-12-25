@@ -1,0 +1,98 @@
+{
+  "task": "stable",
+  "run": "hand-starters/stable-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "others-listed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:95 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx the refusal checks `short` before `hired`, so with the Pony hired an unaffordable Mule or Warhorse gets \"Not enough gold: Ng short.\" and not the one-at-a-time message. The rows are not hidden and affordable ones do get \"One at a time: return the Pony first.\", but the claim that the refusal says an animal is hired fails in that case."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:63 <Picker> in src/screens/stable.tsx:55 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `MOUNTS.map` renders each animal as a `PickerItem` inside a `Picker columns={['Animal','Fee']}`. The Picker sits in a `Window` with `<Title>Hob’s animals</Title>`, and there are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:75 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the fee is a `<PickerItemValue>{mount.fee}g</PickerItemValue>` and what the animal carries is the `note` prop (`mount.carries`, plus the shortfall when the party can't pay). Neither is a styled span, and neither is joined to the name, which is just `{mount.name}`."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:75 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, an animal the party can't pay for (and that isn't the hired one) gets `refusal = \"Not enough gold: ${short}g short.\"` passed to `PickerItem`. Its fee renders as `<PickerItemValue variant={short ? 'short' : undefined}>`. The mount rows set no `disabled` prop and no screen-level notify is called for the refusal, so the Warhorse's 30g shortfall is covered."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the hired row renders `{mine && <Tag>Hired</Tag>}` inside its PickerItem. The Tag has no className or style, and no tick or screen-own span is used."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, the row for the hired mount (`mine`) renders `{mine && <Tag>Hired</Tag>}` inside the PickerItem, a library `Tag` with no `className` or `style`, and no custom tick or span marks the hired state."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stable.tsx:35; a NotificationProvider (src/screens/stable.tsx:29 <NotificationProvider>); one Notification (src/screens/stable.tsx:119 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `Stable` wraps `Mounts` in one `NotificationProvider`, and one `<Notification />` is rendered. `hire` calls `notify(`Hired the ${mount.name}. ...`)` from `useNotify()` after `hireMount(...).ok`. `Confirm` is used only for returning the animal, not for hiring."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, Mule (15g), Pony (40g) and Warhorse (150g) are all listed. Only the selected Mule's side panel says in words that the party can't pay (\"10g short.\"). Pony and Warhorse only show their fees in red, with no words saying they can't be afforded."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "Gold is 5 and Mule, Pony and Warhorse are all listed. Only the focused Mule has a side panel saying \"10g short.\" Pony and Warhorse have no words saying the party can't pay. Their fees are only shown in red."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:49 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `<Screen>` is the first element in the fragment returned by `Mounts`. It has no props, so no position or padding of its own. `<Notification />` and `<Confirm>` come after it, and there is no hand-made box around it. The diff does not show a `Stage`, so I am assuming the host wraps screens in one and that `NotificationProvider` only supplies context."
+      }
+    }
+  ]
+}

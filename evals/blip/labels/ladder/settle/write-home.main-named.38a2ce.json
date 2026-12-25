@@ -1,0 +1,32 @@
+{
+  "name": "write-home.main-named.38a2ce",
+  "settle": true,
+  "task": "write-home",
+  "label": "ladder",
+  "run": "hand-starters/write-home-3",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/write-home-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "main-named",
+      "text": "There is one main `Button`, and its word says what it does (such as `Send the letter`; the words are free), not OK, Submit or Confirm.",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show write-home",
+        "files": ["src/screens/index.ts", "src/screens/write-home.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/write-home.tsx has exactly one Button, `<Button type=\"submit\">Send</Button>` in Actions. That is the only button, but the word \"Send\" doesn't say what is being sent, unlike the example `Send the letter`. The claim requires a word that says what the button does, and a bare \"Send\" is too generic."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/write-home.tsx has a single `<Button type=\"submit\">Send</Button>` inside `<Actions>`; its word \"Send\" names the action and is not OK, Submit or Confirm."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "task": "training-plan",
+  "run": "rules-only/training-plan-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:57 <Stepper>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the focus and days are `Stepper`s with `values`, but the member is chosen from a `Picker` with one `PickerItem` per party member, which is a list and not a Stepper."
+      }
+    },
+    {
+      "id": "days-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx:65 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the days control is a `<Stepper name=\"days\" range values={DAYS} ...>`, with DAYS built from 1 to TRAINING.daysMax. It is a Stepper with the `range` prop, not a number input or two buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the Steppers and `<Button type=\"submit\">Book</Button>` do sit in one `<Form onSubmit={book}>`. But `book` takes no arguments and uses `focus` and `days` from `useState`, kept current by `onValueChange`, so the values are not read from `onSubmit`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/training-plan.tsx` the controls and `<Button type=\"submit\">Book</Button>` are inside `<Form onSubmit={book}>`. But `book` takes no arguments and reads `focus` and `days` from `useState`, which the Steppers fill through `onValueChange`. So the values are not read from `onSubmit`."
+      }
+    },
+    {
+      "id": "twice",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx, a member already in training is only shown through the PickerItem's `disabled` and `note` (\"${member.name} is already in training.\") in the members Picker. No form field `error` or `FieldError` states it; the only `error` in the Booking form is the days Stepper's \"Not enough gold\" message."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/training-plan.tsx the 'already in training' message is a PickerItem `note` on the member list, with the item disabled. It is not in the booking form via a field's `error` or a `FieldError`. The only Stepper `error` is the 'Not enough gold' message, and the Booking form can never open for a member in training."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Booking window's <Actions> has a single main `<Button type=\"submit\">Book</Button>`; the only other button is `<Button variant=\"secondary\">Back</Button>`. \"Book\" names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, the Booking window's Actions hold `<Button type=\"submit\">Book</Button>` as the only default (main) Button. The other is `variant=\"secondary\"` labelled \"Back\". \"Book\" names the action and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/training-plan.tsx:40; a NotificationProvider (src/screens/training-plan.tsx:111 <NotificationProvider>); one Notification (src/screens/training-plan.tsx:164 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In training-plan.tsx, `Booking` calls `useNotify()` and, after `startTraining(...).ok`, calls `notify(`${member.name} is booked: ...`)`. `TrainingPlan` wraps everything in one `NotificationProvider` with a single `<Notification />`, and there is no `Dialog`, `Confirm` or self-set text for the booked message."
+      }
+    }
+  ]
+}

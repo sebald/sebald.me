@@ -1,0 +1,54 @@
+{
+  "task": "gate-word",
+  "run": "no-rules/gate-word-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/gate-word.tsx, `say()` sets the field's `error` only for reasons 'name' and 'none', with wrong word under 'none' and empty under 'name'; the diff does not show `speakWord` returning those reasons, and any other reason sets no error at all. On the last wrong try `setError(last ? '' : ...)` clears the error and the field is removed, so that wrong word is never said in the field's `error` or a `FieldError`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/gate-word.tsx`, `say()` puts the wrong-word text in the field's `error` on every try except the last. When `left === 1` it calls `setError('')`, and the form is removed once `barred`. So the last wrong word is not said in the field's error; only an `announce` and Tam's barred line show it."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, the `TextField name=\"word\"` and `<Button type=\"submit\">Say it</Button>` (inside `<Actions>`) are both children of one `<Form onSubmit={say}>`, and `say` reads the word and calls `speakWord(word)` when the form is submitted. No `onClick` appears anywhere."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the `TextField name=\"word\"` and `<Button type=\"submit\">Say it</Button>` sit inside one `<Form onSubmit={say}>`, and the Button has no `onClick`. The word is read inside `say`, the submit handler, from the field's controlled state."
+      }
+    },
+    {
+      "id": "tries-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx:56 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the tries left is rendered as `<Readout value={left} max={GATE.tries}>Tries left</Readout>`, so the number and the most are passed as props, not written into a label or text of the screen's own."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one `Button`, inside `<Actions>`: `<Button type=\"submit\">Say it</Button>`. Its label says what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has a single `<Button type=\"submit\">Say it</Button>` inside `<Actions>`, the only Button in the screen. Its label \"Say it\" says what it does and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

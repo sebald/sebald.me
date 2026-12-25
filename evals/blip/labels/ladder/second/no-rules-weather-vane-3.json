@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "no-rules/weather-vane-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:53"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the svg is sized `size-[calc(var(--px)*44)]`, so the 11×11 viewBox gives squares of exactly 4 whole stage pixels, and the quarter-turn rotation keeps them on that grid. The spacing uses the `gap-related` token, and no `px`, `rem` or `em` length appears anywhere in the diff."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:22, src/screens/weather-vane.tsx:23"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the COLOURS map is the only source of fill colours, and it uses `var(--bui-text-bright)` and `var(--bui-frame-dim)`. The diff has no hex, rgb or named colour values, and the class names set no colours."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is a crispEdges SVG of 1×1 `<rect>` squares with flat `COLOURS` fills and a quarter-turn `rotate`. There is no `rx`/`ry`, rounded class, blur filter, gradient or `clip-path` anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of plain `<rect>` squares with no `rx`/`ry`, `shapeRendering=\"crispEdges\"`, and solid `var(...)` fills. No `rounded`, `blur`, gradient or `clip-path` appears in any class or attribute."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:38 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx returns `<Screen variant=\"centered\">` as the root of `WeatherVane`, with a `Window` inside it, so it is not a hand-made box. The `Screen` has no `className`, `style`, position or padding props; `variant=\"centered\"` is the library's own option. No `Stage` appears in the diff, so I took the Note's word that the screen sits as the Stage's first child."
+      }
+    }
+  ]
+}

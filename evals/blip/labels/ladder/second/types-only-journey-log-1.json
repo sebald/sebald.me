@@ -1,0 +1,76 @@
+{
+  "task": "journey-log",
+  "run": "types-only/journey-log-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Picker` of `PickerItem`s of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/journey-log.tsx renders the legs as hand-made rows: an `<ol>` with `<li>` elements for each JOURNEY leg inside a `Window`. It imports and uses no `Picker` or `PickerItem`."
+      }
+    },
+    {
+      "id": "columns",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Picker` with `columns`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/journey-log.tsx the days and miles are rendered as plain text in a `<div>` (`{days(leg.days)} · {leg.miles} miles`) inside an `<li>`. There is no `Picker`, `columns` or `PickerItemValue` anywhere in the diff."
+      }
+    },
+    {
+      "id": "position",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Picker` with `position`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/journey-log.tsx shows the place with `useScroll(list, JOURNEY.length)` and a `ScrollRail`, scrolling a plain `<ol>` with `scrollBy`. It never uses a `Picker` or its `position`; the cursor and position claim has nothing in the diff to support it."
+      }
+    },
+    {
+      "id": "totals-parts",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:71 <Ledger>, src/screens/journey-log.tsx:72 <LedgerRow>, src/screens/journey-log.tsx:73 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx the totals are rendered as `<LedgerRow label=\"Total days\">{DAYS}</LedgerRow>` and `<LedgerRow label=\"Total miles\">{MILES}</LedgerRow>` inside a Blip UI `Ledger`, not in `ScreenTitle` or a custom line."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "a size of its own: src/screens/journey-log.tsx:47 <Window>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/journey-log.tsx the Window is given `className=\"w-full flex-1\"`. `w-full` sets a width of its own on the Window, which the claim says it must not do."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/journey-log.tsx:44 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/journey-log.tsx, `JourneyLog` returns `<Screen>` as its root element, with `ScreenTitle` and `Window` inside it. The `<Screen>` tag has no className, style or padding. The only className nearby, `w-full flex-1`, is on the `Window`, not on the `Screen`."
+      }
+    }
+  ]
+}

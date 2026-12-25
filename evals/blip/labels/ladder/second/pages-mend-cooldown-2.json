@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "pages/mend-cooldown-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx shows the time left with Blip UI's `Readout` (`<Readout value={left} silent>`), a number that counts down in whole seconds, not `Timer`. `Timer` is never imported, and no `duration` is passed."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Timer` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the countdown is rendered as a `Readout` (`<Readout value={left} silent>`), not a `Timer`, and no `aria-label` appears anywhere in the diff, so no `Timer` has its own label."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:84 <Picker> in src/screens/mend-cooldown.tsx:72 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the party is rendered as `<Picker>` with `<PickerItem>` per member (with `PickerItemValue` for HP), inside `<Window>` with `<Title>Party</Title>`. There are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:76 <Readout>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the member HP is rendered as `<PickerItemValue>HP {member.hp}/{member.maxHp}</PickerItemValue>`, which is text with the screen's own slash, not a `Readout` with `max` or a `LedgerRow`. The only `Readout` is the rest-seconds countdown, which has no `max`."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx imports no `Timer` and renders none. While Oda rests (`left ? ...`) it shows a `Readout value={left}` with the text \"rests, seconds\", and otherwise a `Text` saying she is ready."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx imports and renders no `Timer`. The countdown is a `Readout value={left}` shown only when `left` is nonzero, so the named `Timer` is not on the screen at all."
+      }
+    }
+  ]
+}

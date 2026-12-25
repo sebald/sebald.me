@@ -1,0 +1,65 @@
+{
+  "task": "stray-dog",
+  "run": "types-only/stray-dog-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "trust-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/stray-dog.tsx draws trust with `<Meter value={trust} max={DOG.max} aria-hidden />`, with no className or style. But the diff doesn't show `DOG.max` or whether `trust` is always a whole number, and the Meter has no `size=\"compact\"`. So the claim's condition of a max of 10 or less (or compact) is not shown to hold."
+      }
+    },
+    {
+      "id": "trust-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:53 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the trust is rendered as `<Readout value={trust} max={DOG.max} silent>Trust</Readout>`, so the number and the most are passed as value and max props, not written into a label or custom text. The label is just 'Trust'."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/stray-dog.tsx:65 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stray-dog.tsx, Pet and Feed are PickerItems in a Picker with label `Look after ${DOG.name}`, but the Picker sits inside a `<Window>` that has no `Title`. That matches neither allowed form: a Window with a Title, or a Picker on its own with a label. The other Window has no Title either."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/stray-dog.tsx uses `useAnnounce` (not `useNotify`), imports no `NotificationProvider` or `Notification`, and also sets its own text via `setSaid(message)` rendered in `<Text>{said}</Text>`, so the result is not told with `useNotify`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:48 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx, `StrayDog` returns `<Screen>` as its root element, with no wrapper element before it and no props, so no className, position or padding. Its contents are `ScreenTitle` and `Window`s from blip-ui, not hand-made boxes. The diff adds no `Stage` of its own, so `Screen` is the first thing the screen renders."
+      }
+    }
+  ]
+}

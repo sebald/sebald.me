@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "types-only/weather-vane-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no length in `--px` or `--bui-px`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane's size is `px(SIZE * CELL)` (9 × 8, whole) for width and height, and the grid gap is `px(4)`. Each square is one whole SVG unit inside that box, so it is 8 stage pixels. The diff has no raw `px`, `rem` or `em` strings. `px` is imported from `@sebald/blip-ui` and its body isn't shown, so that it maps to `--px` is inferred from the name."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:27, src/screens/weather-vane.tsx:28, src/screens/weather-vane.tsx:29, src/screens/weather-vane.tsx:30 and 1 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx, PARTS colours are var(--bui-primary), var(--bui-frame), var(--bui-secondary) and var(--bui-spark). The N/E/S/W labels use var(--bui-muted). The diff has no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of 1x1 `<rect>` squares filled with flat colours, with no `rx`/`ry`, using `shapeRendering=\"crispEdges\"`. The diff has no `filter`/blur, no gradient element or `linear-gradient`, no `border-radius` and no `clip-path`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is drawn as plain `<rect>` squares with no `rx`/`ry`, solid `var(--bui-...)` fills and `shapeRendering=\"crispEdges\"`. The diff contains no border-radius, blur or filter, gradient, or clip-path."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:49 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx returns `<Screen className=\"items-center\">` as the component's root element, imported from '@sebald/blip-ui', so it is a `Screen` and not a hand-made box. The only prop on it is `items-center`, which sets alignment, not position or padding. Nothing in the component wraps it, so it is the root the Stage renders."
+      }
+    }
+  ]
+}

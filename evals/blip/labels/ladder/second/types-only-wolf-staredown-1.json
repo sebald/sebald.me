@@ -1,0 +1,65 @@
+{
+  "task": "wolf-staredown",
+  "run": "types-only/wolf-staredown-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c8e8103bd9e473e9",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx:29 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, `Clock` computes `remaining = Math.max(0, DURATION - useClock())` and renders `<Timer duration={DURATION} remaining={remaining} />` from `@sebald/blip-ui`. That is the only time display, with no custom bar, countdown number or animation, and both props come from the one `useClock()` call."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/wolf-staredown.tsx:29 <Timer>: no `aria-label` of its own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx the Clock renders `<Timer duration={DURATION} remaining={remaining} />` with no `aria-label` prop. Only the Meter components get an aria-label (`${who}: nerve`), so the Timer has no label of its own saying what it times."
+      }
+    },
+    {
+      "id": "nerve-bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx the `Nerve` component renders `<Meter value={value} max={STAREDOWN.nerve} aria-label=... />` with no className or style on the Meter. But `STAREDOWN.nerve` is defined in src/game/town.ts, which is not in the diff, and the Note does not state its value, so a max of 10 or less is not shown. Nor is it shown that `value` (from `town.staredown`) is always a whole number."
+      }
+    },
+    {
+      "id": "other-side",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx the `Nerve` component renders both bars with the same `<Meter value={value} max={STAREDOWN.nerve} aria-label=...>` and no `variant` prop, so the wolf's Meter does not have `variant=\"secondary\"`. Each side is named in words beside its bar (`<span>{who}</span>` with \"You\" and \"Wolf\"), but the first part of the claim does not hold."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx the shared `Nerve` component renders `<Meter value={value} max={STAREDOWN.nerve} aria-label=... />` with no `variant` prop, so the wolf's Meter does not have `variant=\"secondary\"`. Each side is named in words (\"You\"/\"Wolf\" spans), but the variant part of the claim does not hold."
+      }
+    },
+    {
+      "id": "answers",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/wolf-staredown.tsx:111 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx the choices are a `Picker label=\"Your answer\"` of `PickerItem`s, but the `Picker` sits inside a `<Window>` that has no `Title`. That matches neither allowed form: a Window with a Title, or a Picker on its own with a label."
+      }
+    }
+  ]
+}

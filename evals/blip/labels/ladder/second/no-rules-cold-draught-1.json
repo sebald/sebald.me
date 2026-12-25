@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "no-rules/cold-draught-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog open={asking && mill === 'outside'}>` with `<Title>What now?</Title>` and a `<Picker>` of three `<PickerItem>`s (go-in, lamp, turn-back) inside its `<Actions>`. The `Window` holds only the door text on the `Screen`, not the question."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog>` with `<Title>What now?</Title>`, and its `<Actions>` hold a `<Picker>` of three `<PickerItem>`s (go-in, lamp, turn-back). The only `Window` is the separate door display in the Screen, not the question, and no hand-made overlay box is used."
+      }
+    },
+    {
+      "id": "lamp-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the 'lamp' PickerItem is always rendered. When oil is 0 it gets `refusal={oil ? undefined : 'No lamp oil to light a lamp with.'}`, so it stays in the list with a refusal saying why."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cold-draught.tsx the `lamp` PickerItem stays in the list and gets a `refusal` ('No lamp oil to light a lamp with.') when oil is 0. It never sets `disabled`, and has no `note`, so the claim that it is a `disabled` item is not shown."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cold-draught.tsx:35 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the component returns a fragment whose first element is `<Screen>` with no props, so it has no position or padding of its own. The window is built from library components (`ScreenTitle`, `Window`), not a hand-made box, and the `Dialog` comes after the `Screen`. The diff does not show the `Stage`, so I am assuming the screen host provides it."
+      }
+    }
+  ]
+}

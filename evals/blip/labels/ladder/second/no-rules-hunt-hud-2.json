@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "no-rules/hunt-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx uses only Window, Title, Content, Ledger, LedgerRow, Meter and Text from the kit, with plain text for wind and arrows. There is no Picker, Button, Stepper, and no browser control such as button, input, select or a link."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Window, Title, Content, Ledger, LedgerRow, Meter and Text from the kit. There is no Button, Picker or Stepper, and no browser control such as input, select, button or a link, so nothing on the screen can be chosen."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars (Distance and Noise) are Blip UI `Meter` with `max={10}` and `size=\"compact\"`, and `value` is taken straight from `hunt.distance` and `hunt.noise`, which the ticket gives as 0 to 10. Neither Meter has a `className` or `style`, and there is no hand-made `div` bar; the only `div` is the layout wrapper."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx the distance bar is `<Meter aria-label=\"Distance\" ...>` and the noise bar is `<Meter aria-label=\"Noise\" ...>`, each inside a LedgerRow with the same label, so both bars have an aria-label saying what they show."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the Distance Meter has aria-label=\"Distance\" and the Noise Meter has aria-label=\"Noise\", so each bar carries a label saying what it shows."
+      }
+    }
+  ]
+}

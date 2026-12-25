@@ -1,0 +1,76 @@
+{
+  "task": "wares-by-kind",
+  "run": "no-rules/wares-by-kind-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a5bb307829ff150f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx:34 <Tabs> with its list and panel"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx renders a single `Tabs` inside one `Screen`, with a `TabList` that has one `Tab` for each kind (All plus `WARE_KINDS`) and a `TabPanel` holding one `Picker`. It uses neither separate windows nor multiple lists."
+      }
+    },
+    {
+      "id": "tabs-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx:39 <TabList> `aria-label`; a `value` on every `Tab` and `TabPanel`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wares-by-kind.tsx, `<TabList aria-label=\"Kind\">` has a label and each `<Tab key={tab.id} value={tab.id}>` has a value. A single `<TabPanel value={show}>` follows the selected tab, which the note accepts."
+      }
+    },
+    {
+      "id": "tabs-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx:34 <Tabs> `keys=\"arrows\"`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wares-by-kind.tsx, `<Tabs keys=\"arrows\" value={show} onValueChange=...>` switches the kind. The screen has no `onKeyDown`, key listener or keyboard hook of its own; the `Legend` `['←→', 'kind']` entry is display only."
+      }
+    },
+    {
+      "id": "columns",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx:50 <Picker> with `columns` and `PickerItemValue`s"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wares-by-kind.tsx, `<Picker columns={['Ware', 'Price']} position>` contains a `PickerItem` per ware whose price is rendered as `<PickerItemValue>{ware.price}g</PickerItemValue>`; no grid, fixed widths or space padding is used to align the prices."
+      }
+    },
+    {
+      "id": "position",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx:50 <Picker> `position`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx renders `<Picker columns={['Ware', 'Price']} position>`, so the cursor's place comes from the Picker's own `position` prop. The screen has no count of its own anywhere in the diff."
+      }
+    },
+    {
+      "id": "window-size",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wares-by-kind.tsx:47 <TabPanel>: no size or overflow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wares-by-kind.tsx no `className` or `style` appears anywhere. The `Actions` and `Picker` are rendered with only `columns` and `position` props, so they get no height or overflow. The file has no `Window` element, so none has a width of its own."
+      }
+    }
+  ]
+}

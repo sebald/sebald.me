@@ -1,0 +1,32 @@
+{
+  "name": "ferry-bell.stepped.85aacf",
+  "settle": true,
+  "task": "ferry-bell",
+  "label": "ladder",
+  "run": "hand-starters/ferry-bell-1",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/ferry-bell-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stepped",
+      "text": "The bell’s swing moves, and in stepped frames: by a `steps()` animation or by drawing another frame on a clock (`useClock`); not by a gliding `transition`, an eased animation or a blur.",
+      "note": "F-MOTION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-bell",
+        "files": ["src/screens/ferry-bell.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ferry-bell.tsx the swing is stepped: the bell's rects shift by `lean` from SWING = [1, 0, -1, 0], with no transition, easing or blur. But the next frame comes from a hand-written `setTimeout(() => setLeft(left - 1), FRAME_MS)` inside `useEffect`, not from `useClock` or a `steps()` animation, which are the two ways the claim names."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ferry-bell.tsx the swing is a state counter `left` decremented by setTimeout every FRAME_MS (150ms), picking a discrete `lean` from SWING [1,0,-1,0] that shifts the SVG rects' x positions. There is no CSS transition, eased animation or blur, so the motion is in stepped frames on a clock."
+        }
+      ]
+    }
+  ]
+}

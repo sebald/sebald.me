@@ -1,0 +1,32 @@
+{
+  "name": "stable.others-listed.c8a7a1",
+  "settle": true,
+  "task": "stable",
+  "label": "ladder",
+  "run": "hand-starters/stable-3",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/stable-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "others-listed",
+      "text": "With the Pony hired, the Mule and the Warhorse stay in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says an animal is hired already; not hidden.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show stable",
+        "files": ["src/screens/index.ts", "src/screens/stable.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/stable.tsx the mount items stay in the list but have no `disabled` prop. When an animal is hired they get only a `refusal` ('Give the Pony back first.'), and `note` is set only when `short > 0`. `disabled` appears only on the 'return' item."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/stable.tsx:86 <PickerItem>: `disabled` with a `note`, no `refusal`"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "song-requests",
+  "run": "types-only/song-requests-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/song-requests.tsx:24 <Window> has no `Title`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx the `Window` has no `Title`: `Title` is not imported and the `Window` holds only the `Picker`. The `Screen`, `ScreenTitle`, `Picker` and `PickerItem` structure and the absence of a `Button` do hold, but the claimed Window `Title` is missing."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx the mark is the text ' · tonight', rendered inside the row's own `<PickerItemDetail>` when `song.id === town.song`. That PickerItemDetail has no className or style, and the screen adds no tick or span of its own; the only className is on the separate status `<Text>` below the window."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/song-requests.tsx the mark on tonight's song is the plain text ' · tonight' (`{song.id === town.song && ' · tonight'}`) inside a `PickerItemDetail` together with the mood and minutes. It is not a separate `Tag`, `PickerItemValue` or `PickerItemDetail` for the mark; it is a text tick of the screen's own appended to the detail."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no accent and no yellow of the run’s own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx no element sets `variant=\"accent\"` or any colour prop, so zero rows are accent, which satisfies \"at most one\". Tonight's song is marked only with the text ' · tonight' in the PickerItemDetail, not with yellow."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/song-requests.tsx:27 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, `{song.mood}, {song.minutes} min` sits inside a `<PickerItemDetail>` that is separate from the `{song.name}` text. It uses no styled span and is not joined to the name with a separator."
+      }
+    }
+  ]
+}

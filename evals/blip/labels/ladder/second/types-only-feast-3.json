@@ -1,0 +1,87 @@
+{
+  "task": "feast",
+  "run": "types-only/feast-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Stepper`, `StepperControl` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/feast.tsx the dish, portions and wine are each a `PickerSetting` inside a `Picker`, with `values` and `onStep`. `Stepper`, `Field` and `StepperControl` are not imported or used anywhere in the diff."
+      }
+    },
+    {
+      "id": "portions-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx:65 <PickerSetting> stops at its ends"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/feast.tsx the portions are a `PickerSetting` (id \"portions\") with `first`/`last` flags and a clamping `stepPortions`. No `Stepper` and no `range` appear anywhere in the file or the imports."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Form` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/feast.tsx uses a Picker with PickerSetting rows and a PickerItem whose onSelect={order} fires the order. There is no Blip UI Form, no Button with type=\"submit\", and no onSubmit anywhere in the diff."
+      }
+    },
+    {
+      "id": "form-window",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no window of the run’s own holding the form"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/feast.tsx builds the window from `ScreenTitle`, `Picker` (with `PickerSetting`/`PickerItem`) inside `Window`, and a `Legend`. There is no `Title`, no `Form` and no `Actions` component anywhere in the diff."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `error` on a field and no `FieldError`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/feast.tsx the shortfall is shown only through `PickerItem refusal` (not a field `error` or `FieldError`) and a `PickerItemValue variant='short'`, which is likely a colour cue. No field `error` or `FieldError` is used anywhere in the diff, so the claim's required mechanism is not shown."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/feast.tsx has no `Button`: none is imported from '@sebald/blip-ui' and none is rendered. The order is sent from a `PickerItem` labelled \"Order the feast\" inside the Picker, so the claim's single main `Button` does not exist."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/feast.tsx imports no `Button`. The only action is a `PickerItem` with id \"order\" labelled \"Order the feast\", so there is no main `Button` as the claim says, even though the label is descriptive."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/feast.tsx:29; a NotificationProvider (src/screens/feast.tsx:103 <NotificationProvider>); one Notification (src/screens/feast.tsx:105 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx imports NotificationProvider, Notification and useNotify; Feast wraps Order in <NotificationProvider> with one <Notification />, and order() calls notify(...) after holdFeast(...).ok. No Dialog or Confirm is used, and no screen-set text announces the result."
+      }
+    }
+  ]
+}

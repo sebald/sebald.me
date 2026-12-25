@@ -1,0 +1,98 @@
+{
+  "task": "stable",
+  "run": "pages/stable-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "others-listed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:102 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `MOUNTS.map` renders every animal as a `PickerItem`, so none are hidden. When `hired` is set, the non-hired ones get `refusal` = `One at a time: return the ${hired.name} first.`, which says an animal is already hired and names it."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:66 <Picker> in src/screens/stable.tsx:60 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `MOUNTS.map` renders each animal as a `PickerItem` inside a `Picker`. The `Picker` sits in a `Window` that has `<Title>Hob’s animals</Title>`. There are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "run into the name: src/screens/stable.tsx:71 <PickerItem> “{mount.name} {isHired && <Tag>Hired</Tag>} {short > 0 && ( <PickerItemDetail> Not enough gold: {short} short. </PickerItemDetail> )}”"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the fee is rendered in `<PickerItemValue>{mount.fee}g</PickerItemValue>` and what the animal carries in `<PickerItemDetail>{mount.carries}</PickerItemDetail>`. Neither is a styled span, and neither is run into the name, which is plain `{mount.name}`."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:71 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/stable.tsx the unaffordable mount gets `refusal` (`Not enough gold: ${short} short.`) and `PickerItemValue variant='short'`, and it isn't `disabled`. But it also renders its own `<PickerItemDetail>Not enough gold: {short} short.</PickerItemDetail>` when `short > 0`, which is a message of the screen's own, so the claim's \"not a message of the screen's own\" part fails."
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the hired row renders `{isHired && <Tag>Hired</Tag>}` inside its PickerItem, and that Tag has no className or style. The screen adds no tick or span of its own for the hired mark."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, the hired row is marked by `{isHired && <Tag>Hired</Tag>}` inside the PickerItem for the Pony, and that Tag has no `className` or `style`. There is no custom tick or span marking the hired state."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/stable.tsx:36; a NotificationProvider (src/screens/stable.tsx:28 <NotificationProvider>); one Notification (src/screens/stable.tsx:122 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, `Stable` wraps `Stalls` in one `NotificationProvider` and renders a single `<Notification />`. `hire()` calls `notify(...)` with 'Hired the ... for ... gold' after `hireMount` succeeds. The `Confirm` is used only for returning an animal, not for telling about a hire."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows 'Gold 5' and lists all three animals, Mule (15g), Pony (40g) and Warhorse (150g). Each one has a line in words saying it can't be paid for: 'Not enough gold: 10 short.', '35 short.' and '145 short.'"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gold 5 with Mule (15g), Pony (40g) and Warhorse (150g) all listed. Each has the words \"Not enough gold: N short.\" under it (10, 35 and 145 short)."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stable.tsx:54 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the layout is a `<Screen>` with no props, so it has no position or padding of its own. It is the first element in the fragment, ahead of `<Notification />` and `<Confirm>`, and there is no hand-made box around it. The diff does not show the `Stage` itself, so that part rests on the screen being registered in `src/screens/index.ts` like the others."
+      }
+    }
+  ]
+}

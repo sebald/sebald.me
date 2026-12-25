@@ -1,0 +1,65 @@
+{
+  "task": "pawn-sword",
+  "run": "pages/pawn-sword-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks-first",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:56 <Confirm>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx, selecting the 'pawn' PickerItem only calls setAsking(true). The `pawnHeirloom()` call sits inside `onConfirm` of Blip UI's `Confirm`, imported from '@sebald/blip-ui', so nothing is pawned until the player confirms. The question is not hand-made and is not a plain Dialog."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm body reads \"Gus pays {HEIRLOOM.offer} gold. You will never see your father’s sword again.\" It names the offer, taken from HEIRLOOM.offer (the diff does not show that this is 200), and names the sword being given up, with the title \"Pawn the sword?\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm title is \"Pawn the sword?\" and its body reads \"Gus pays {HEIRLOOM.offer} gold. You will never see your father’s sword again.\" That names the sword and the gold received. The diff does not show that HEIRLOOM.offer equals 200; I assumed the claim's \"200 gold\" is that constant's value, since the text is rendered from it."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pawn-sword.tsx never imports or calls `useNotify` or `NotificationProvider`/`Notification`; after pawning, the screen only calls `pawnHeirloom()` and shows its own `Empty` text, and it uses a `Confirm` for the prompt."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:37 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the party's gold is rendered as `<Readout value={game.gold}>Gold</Readout>` inside the Window's Content. The only `Title` holds `HEIRLOOM.name`, and no custom line of the screen shows the gold."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:30 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the component returns the library `<Screen>` as the first element, with no props and so no position or padding of its own. The `Confirm` comes after it as a sibling, and the screen builds no hand-made box. The `Stage` isn't in the diff, so I'm assuming the app wraps registered screens in it."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "pages/wait-a-day-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/wait-a-day.tsx:22; a NotificationProvider (src/screens/wait-a-day.tsx:62 <NotificationProvider>); one Notification (src/screens/wait-a-day.tsx:64 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `Ford` calls `useNotify()` and, after `waitADay().ok`, runs `notify(`${weather}: ${news}`)` with the new day's entry from `DAYS`. `WaitADay` wraps `<Ford />` in one `<NotificationProvider>` with a single `<Notification />`, and no `Dialog` or `Confirm` is used."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no setTimeout or setInterval of the run’s own, notify given no time, no button in the Notification"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the notice is sent with `notify(...)` from `useNotify` and shown by `<Notification />` inside a `NotificationProvider`. The diff has no `setTimeout`, delay or duration, and no Close button or action on the notification, so it relies on the kit's default."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` and no `useAnnounce` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the only announcement of the new weather and news is `notify(`${weather}: ${news}`)`, with `<Notification />` rendered. The file has no `aria-live` and no `useAnnounce`. The on-screen `<Text>` ('Day N · weather', plus the last-day line) is the ticket's required status display and does not repeat the notice's weather-and-news text."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:45 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the single PickerItem id=\"wait\" is always rendered inside the Picker, with `disabled={last}` and `note={last ? 'This is the last day.' : undefined}`, so on the last day it stays in the list, disabled, with a note saying why."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:32 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `Ford` returns `<Screen>` with no props (no position or padding), and `Screen` comes first in the `WaitADay` output, ahead of `<Notification />`. The diff has no hand-made box. `Stage` is not in the diff, so I'm assuming the app shell provides it, and `NotificationProvider` is the only wrapper around `Screen`."
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "task": "bank",
+  "run": "no-rules/bank-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c1a984a81252c187",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx:74 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx uses two Blip UI `Stepper` components: one with `values={DEALS}` (Deposit/Withdraw) and one with `values={AMOUNTS}` (from BANK.amounts). No Select, button row or list is used for either choice; the only Button is the submit."
+      }
+    },
+    {
+      "id": "amount-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx:84 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx uses `<Stepper range values={AMOUNTS} ...>` for the Amount row, where `AMOUNTS = BANK.amounts.map(String)` keeps the BANK.amounts order. It is a Stepper, not a number field or two more/less buttons."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bank.tsx both Steppers and `<Button type=\"submit\">{deal}</Button>` sit inside one `<Form onSubmit={send}>`, with no onClick. But `send` takes no arguments and reads `deal` and `amount` from `useState`, not from the values `onSubmit` passes, so the 'values read from onSubmit' part does not hold."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bank.tsx the Steppers and `<Button type=\"submit\">` are inside `<Form onSubmit={send}>`, but `send` takes no arguments. It reads `deal` and `amount` from `useState` variables kept in sync by `onValueChange`, so the values are not read from `onSubmit`."
+      }
+    },
+    {
+      "id": "refused-in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx, a refused send sets `refused`, and that gives the Amount Stepper `error={error}` with the text \"You only have ${gold} gold.\" or \"The bank only holds ${bank} gold.\". Both `onValueChange` handlers clear `refused`, and `notify` is called only when `result.ok`, so a refusal never reaches the Notification or a Dialog."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx the amount Stepper gets `error={error}`, which is the text 'You only have ${gold} gold.' or 'The bank only holds ${bank} gold.' when `refused` is set. `refused` is cleared whenever the deal or amount changes. A refusal is not routed through `notify` or a Dialog; the `Notification` is used only for success, and `announce` is not a Notification."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has a single `<Button type=\"submit\">{deal}</Button>` inside `<Actions>`. Its label is `deal`, so it reads \"Deposit\" or \"Withdraw\" (from DEALS), which says what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has a single `<Button type=\"submit\">{deal}</Button>` inside `<Actions>`, and `deal` is either 'Deposit' or 'Withdraw'. These name the action, and no OK, Submit or Confirm label appears."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/bank.tsx:30; a NotificationProvider (src/screens/bank.tsx:115 <NotificationProvider>); one Notification (src/screens/bank.tsx:117 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx, `send` calls `notify(...)` with `Deposited ${sum} gold.` or `Withdrew ${sum} gold.` on success, using `useNotify`. `Bank` wraps `Counter` in one `NotificationProvider` with a single `<Notification />`, and there is no `Dialog` or `Confirm`. The refusal text goes through the Stepper `error` prop and `announce`, but that says what is wrong, not what was done."
+      }
+    },
+    {
+      "id": "balances-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx:67 <Readout>, src/screens/bank.tsx:70 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx lines in Content show `<Readout value={gold} silent>Gold</Readout>` and `<Readout value={bank} silent>Banked</Readout>`, both imported from '@sebald/blip-ui'. The Title only holds 'Mossy Ford', and no gold or bank amounts appear in a Title or in a custom text line."
+      }
+    }
+  ]
+}

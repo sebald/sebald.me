@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "pages/inn-bill-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:54 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx, `BILL.map` renders one `<LedgerRow label={label}>{gold}g</LedgerRow>` per entry, inside a `<Ledger>`. The amount is the row's value, and the screen builds no table, list or grid of its own."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:50 <Ledger>, src/screens/inn-bill.tsx:54 <LedgerRow>, src/screens/inn-bill.tsx:58 <LedgerRow>, src/screens/inn-bill.tsx:44 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the party's gold is rendered as `<Readout value={game.gold} silent>Gold</Readout>`, and the total as `<LedgerRow label=\"Total\">{TOTAL}g</LedgerRow>`. Neither is placed in a Title or in a plain Text line."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:75 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the `pay` PickerItem gets `refusal={short ? `Not enough gold: ${short}g short.` : undefined}` and `<PickerItemValue variant={short ? 'short' : 'default'}>`. There is no `disabled` prop, and `pay` only notifies when `result.ok`, so the short case produces no notification of the screen's own."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/inn-bill.tsx:29; a NotificationProvider (src/screens/inn-bill.tsx:99 <NotificationProvider>); one Notification (src/screens/inn-bill.tsx:93 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx calls `useNotify()` in `Bill`, and `pay` calls `notify(\"Paid the inn ...\")` when `payBill()` returns ok. `InnBill` wraps `Bill` in one `NotificationProvider` and renders a single `<Notification />`. No Dialog or Confirm is used. The \"Paid in full\" text is the persistent `town.billPaid` state the ticket asks for, separate from telling the player at the moment of payment."
+      }
+    }
+  ]
+}

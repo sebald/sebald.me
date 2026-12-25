@@ -1,0 +1,32 @@
+{
+  "name": "march-hud.rations-bar.156a28",
+  "settle": true,
+  "task": "march-hud",
+  "label": "ladder",
+  "run": "types-only/march-hud-1",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/march-hud-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "rations-bar",
+      "text": "The rations are drawn as a bar: Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "note": "C-METER-1, C-METER-2, P-HUD-102.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show march-hud",
+        "files": ["src/screens/index.ts", "src/screens/march-hud.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/march-hud.tsx the rations are a Blip UI `Meter` with no `className` or `style`, but it has `value={rations} max={rationsMax}` and no `size=\"compact\"`. The diff does not show that `rationsMax` is 10 or less or that `rations` is a whole number, so the claim is not shown."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+        }
+      ]
+    }
+  ]
+}

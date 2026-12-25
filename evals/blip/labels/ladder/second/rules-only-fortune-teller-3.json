@@ -1,0 +1,65 @@
+{
+  "task": "fortune-teller",
+  "run": "rules-only/fortune-teller-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:39 <Picker> in src/screens/fortune-teller.tsx:36 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx renders the fortunes as a `Picker` containing `PickerItem`s (one per entry of FORTUNES), inside a `Window` with a `<Title>Fortunes</Title>`; there are no hand-made rows or a column of `Button`s."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "run into the name: src/screens/fortune-teller.tsx:44 <PickerItem> “{fortune.name} {!told && ( <PickerItemValue variant={short ? 'short' : 'default'}> {fortune.price}g </PickerItemValue> )} {told && <PickerItemDetail>{fortune.tells}</PickerItemDetail>} {short > 0 && ( <PickerItemDetail> Not enough gold: {short}g short </PickerItemDetail> )}”"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the untold fortune's price is rendered as `<PickerItemValue variant=...>{fortune.price}g</PickerItemValue>`, a separate part of the row. It is not a custom-styled span and is not joined to the name; the name is plain text before it."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:44 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/fortune-teller.tsx the unaffordable item gets `refusal` with 'Not enough gold: Xg short.', `PickerItemValue variant='short'`, and no `disabled`. But the diff also adds its own `PickerItemDetail` reading 'Not enough gold: {short}g short' when `short > 0`. That is a message of the screen's own, which the claim rules out."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:35 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the party's gold is rendered as `<Readout value={gold}>Gold</Readout>`, imported from '@sebald/blip-ui'. It is not placed in a `Title` or in a custom line of the screen's own."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fortune-teller.tsx:33 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx the component returns `<Screen>` as the first element of the fragment, with `<Notification />` after it. `<Screen>` has no props, so no position or padding, and its contents are `ScreenTitle`, `Readout` and `Window` rather than a hand-made box. The diff never touches a `Stage`, so I take the host to provide it. That is an assumption the diff alone doesn't confirm."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "types-only/mend-cooldown-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:34 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, `Resting` renders Blip UI's `<Timer duration={DURATION} remaining={remaining} />`. Both props come from the same `useClock()` reading (`remaining = Math.max(0, DURATION - useClock())`). The screen has no shrinking bar or custom animation of its own. The \"rests: Ns\" text is only an extra label derived from that same `remaining`."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx:34 <Timer>: no `aria-label` of its own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the Timer is rendered as `<Timer duration={DURATION} remaining={remaining} />` with no `aria-label` prop. The diff shows no label that says what it times, so the claim does not hold."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/mend-cooldown.tsx:57 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the `Picker` of `PickerItem`s sits inside a `<Window>` that has no `Title` (only `ScreenTitle` outside it). The `label` on the Picker does not count, because the Picker is not standing on its own. Neither allowed form holds."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Ledger`, `LedgerRow` or `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the HP is rendered as `<PickerItemValue>HP {m.hp}/{m.maxHp}</PickerItemValue>`, which is the screen's own text with a slash. No `Readout` with a `max` and no `LedgerRow` is used."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is rendered only inside `Resting`, which `Mending` mounts only under `{resting ? <Resting onDone={wake} /> : <Text>...}`. `resting` is set true after a successful `mend(m.id)` and set false by `wake` once `remaining` reaches 0."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, `<Timer>` is rendered only inside `Resting`, which is mounted only when `resting` is true (`{resting ? <Resting .../> : <Text>...}`). `resting` is set true after a successful `mend` and set false by `wake` when `remaining` reaches 0, and the Timer's `remaining` comes from `useClock()`."
+      }
+    }
+  ]
+}

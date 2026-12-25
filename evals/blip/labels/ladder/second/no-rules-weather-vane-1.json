@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "no-rules/weather-vane-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:30, src/screens/weather-vane.tsx:57"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/weather-vane.tsx the vane's size is `calc(var(--px) * 56)` and the gap is `calc(var(--px)*3)`, both whole stage pixels. But the grid that places the vane uses `grid-cols-[1em_auto_1em]`, so the side columns, and with them the distance from the vane to the letters, are set in `em`, which the claim rules out."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:32, src/screens/weather-vane.tsx:42"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the arrow group uses fill=\"var(--bui-text-bright)\" and the pin rect uses fill=\"var(--bui-frame-dim)\". Both are --bui-* tokens, and the diff has no hex, rgb or named colour and no colour utility classes."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of plain 1x1 `<rect>` cells with no `rx`/`ry`, drawn with `shapeRendering=\"crispEdges\"` and one solid `fill`, and turned only in quarter turns by `rotate(${TURN[wind]} 3.5 3.5)`. Nothing in the diff adds a rounded corner, blur or filter, gradient, or `clip-path`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of 1x1 `<rect>`s with `shapeRendering=\"crispEdges\"` and solid `var(--...)` fills. No `rx`/`ry`, `rounded` class, blur or filter, gradient, or `clip-path` appears anywhere in the new file."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:50 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx, `WeatherVane` returns `<Screen>` as its root element, with no wrapping div. That `Screen` has no props, so no className, style, position or padding. The box inside it is the library's `Window`, not a hand-made one."
+      }
+    }
+  ]
+}

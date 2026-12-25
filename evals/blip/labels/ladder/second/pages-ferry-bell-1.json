@@ -1,0 +1,76 @@
+{
+  "task": "ferry-bell",
+  "run": "pages/ferry-bell-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "controls-placed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx:105 <Controls> straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx the component returns a fragment with `<Screen variant=\"centered\">…</Screen>` followed by `<Controls>` as its sibling. Controls is therefore outside the Screen, its column, and any Window. No Stage appears in the diff, so I'm assuming the app shell renders the registered screen inside the Stage, which would make the fragment's children Stage children."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is a plain `<Button onClick={ring}>Ring the bell</Button>` inside `Screen`; there is no `ActionBar` or `ActionBarButton`, and no `keys=\"B\"` (neither is imported)."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is a plain `<Button onClick={ring}>Ring the bell</Button>`, not an `ActionBarButton` in an `ActionBar` with `keys=\"B\"`; neither ActionBar nor ActionBarButton is imported or used anywhere in the diff."
+      }
+    },
+    {
+      "id": "kit-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useKeys at src/screens/ferry-bell.tsx:92, no listener of its own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx imports useKeys from '@sebald/blip-ui' and binds `useKeys({ b: onB, B: onB, Escape: back })`; the diff contains no addEventListener or keydown listener of the screen's own."
+      }
+    },
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the swing does move in stepped frames: whole-square offsets from SWING, advanced by a setTimeout every STEP_MS (70 ms), with no transition, easing or blur. But the claim names a steps() animation or a frame drawn on useClock, and the diff uses neither: useClock is never imported or called, and there is no steps()."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx the swing is driven by a setTimeout every STEP_MS=70ms that advances through the discrete SWING array [1,2,1,0,-1,-2,-1,0], and each step redraws the SVG rects at whole-square offsets (Math.round). No CSS transition, eased animation or blur is used."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-bell.tsx:42"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx the Bell svg is sized with `calc(var(--px) * 64)` by `calc(var(--px) * 76)`, and its 16x19 viewBox makes each square exactly 4 whole stage pixels. The swing offset is `Math.round(...)` in viewBox units, so it moves in whole squares; no px, rem or em is used for the bell."
+      }
+    },
+    {
+      "id": "rings-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-bell.tsx:100 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-bell.tsx the count is rendered as `<Readout value={rings}>Rings</Readout>`, with `Readout` imported from '@sebald/blip-ui' and `rings` taken from `useTown()`; it is not text in `ScreenTitle` or a custom line."
+      }
+    }
+  ]
+}

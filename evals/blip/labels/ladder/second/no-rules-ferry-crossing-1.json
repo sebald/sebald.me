@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "no-rules/ferry-crossing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:22, src/screens/ferry-crossing.tsx:23"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the `ferry-crossing` keyframes set `animation-timing-function: steps(200)` on the 0% keyframe (outbound trip) and on the keyframe at `CROSSING.seconds + WAIT` (return trip). The ferry moves by a `steps()` animation, with no `transition`, eased animation or blur. The only non-stepped segments are WEST→WEST and EAST→EAST, which don't move."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry div has `animation: ferry-crossing ${ROUND}s infinite`, and the KEYFRAMES string has no `@media (prefers-reduced-motion)` block. The diff also has no `motion-safe` class and no `useReducedMotion`, so the ferry keeps crossing for a player who asked for less motion."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry always runs `animation: ferry-crossing ${ROUND}s infinite`. The diff has no `prefers-reduced-motion`, `motion-safe`, or `useReducedMotion`, and no static frame for reduced motion, so the ferry keeps moving."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:13"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/ferry-crossing.tsx`, the ripple squares are placed with `left: `${x}%`` and the ferry's east position uses `calc(100% - ...)`, with keyframe offsets in percent. Those placements are not whole stage pixels (`--px`) and can land on fractional ones. The `Block`s, `Bank` and the ferry's width, height and top do use `calc(var(--px) * n)` with integers."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "blip validate: src/screens/ferry-crossing.tsx:85 F-COLOUR-1, src/screens/ferry-crossing.tsx:97 F-COLOUR-1"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-crossing.tsx uses raw hex colours instead of `--bui-*` tokens: '#24507a' (river), '#4a7fa8' (ripples), '#3f6b3a' and '#6b5138' (banks), and '#4a3322', '#c4553f', '#7a3328', '#d6c7a1', '#3b3f52', '#b08050', '#7d5533', '#1a3a5a' (ferry). No `--bui-*` variable appears."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is built only from Block divs that have position, left/top, width/height and a flat hex `background`. There is no border-radius, no filter/blur, no gradient and no clip-path anywhere in the new file."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is built only from `Block` divs with flat hex `background` colors. The diff contains no `border-radius`, `filter`, `blur`, `box-shadow`, `gradient` or `clip-path`, and the bank edge and ripples are also flat-colored rectangles."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:79 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `FerryCrossing` returns `<Screen>` as the root element, which is the outermost element the screen renders. `Screen` has no props, so there is no className, style, position or padding on it. The river, banks and ferry are drawn inside it as children."
+      }
+    }
+  ]
+}

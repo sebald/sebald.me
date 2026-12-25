@@ -1,0 +1,54 @@
+{
+  "task": "gate-word",
+  "run": "hand-starters/gate-word-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/gate-word.tsx, `say` sets the field `error` only for `result.reason === 'name'` (as \"You said nothing\") and `result.reason === 'none'` (as a wrong word); any other reason sets nothing. Nothing in the diff shows that `speakWord` returns 'name' for an empty word and 'none' for a wrong one ('none' reads as \"no word\"), so the evidence does not show that both a wrong word and an empty one reach the field's error."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/gate-word.tsx, an empty word and a non-final wrong word both set `error`, which goes to the TextField's `error` prop. On the last wrong word (`gate.tries + 1 >= GATE.tries`) no error is set, only `announce(GATE.barred)`. The form is then hidden, so that wrong word is not said in the field's error."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `<Form onSubmit={say}>` wraps both the `TextField name=\"word\"` and `<Actions><Button type=\"submit\">Say it</Button></Actions>`, and no button has an `onClick`. The word is said inside the onSubmit handler `say`; it reads the controlled `word` state there rather than an argument passed to onSubmit."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the `TextField name=\"word\"` and `<Button type=\"submit\">Say it</Button>` sit inside one `<Form onSubmit={say}>`, and the button has no `onClick`. `say` runs from `onSubmit` and reads the field's controlled `word` state rather than an argument from `onSubmit`, which I took as meeting the claim's intent."
+      }
+    },
+    {
+      "id": "tries-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx:59 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the tries left is rendered as `<Readout value={GATE.tries - gate.tries} max={GATE.tries} silent>Tries left</Readout>`, so the value and the most are passed as props, not written into a label. The \"Tries left: N\" text appears only inside an announce() string for screen readers, not as on-screen text."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx adds a single `<Button type=\"submit\">Say it</Button>` inside `<Actions>`. Its label says what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one `Button` (`<Button type=\"submit\">Say it</Button>` inside `Actions`), and its label \"Say it\" describes the action rather than OK, Submit or Confirm."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "feast.too-dear.6f756f",
+  "settle": true,
+  "task": "feast",
+  "label": "ladder",
+  "run": "rules-only/feast-1",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/feast-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "too-dear",
+      "text": "That an order is more than the party can pay (2 portions of Eel Stew, 10 gold, with 5 held) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show feast",
+        "files": ["src/screens/feast.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/feast.tsx: the Portions `Stepper` gets `error={short > 0 ? 'Order less to pay.' : undefined}`, where `short = cost - game.gold`. The words appear in the form only while the cost exceeds the gold held. The only `notify` call is on a successful hold, and there is no `Dialog`."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/feast.tsx the Portions Stepper gets error={short > 0 ? 'Order less to pay.' : undefined}, so a field error shows only while cost exceeds gold, and no Notification or Dialog is used for it. But the words only tell the player to order less; they never say the order costs more than the party's gold (10 against 5), so the claim that this is said in words is not met."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "daily-chores",
+  "run": "pages/daily-chores-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a3a36cd1245a7478",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:46 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `<Screen>` starts with `<ScreenTitle>`. It has a single `<Window>` with `<Title>Today</Title>` and a `<Picker>` (inside `<Actions>`) that maps `CHORES` to `<PickerItem>`s. There is no `Button` and no hand-made row; the `Tag` sits inside a PickerItem."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, each PickerItem sets `variant={chore === next ? 'accent' : 'default'}`, and `next` is the single result of `CHORES.find(...)` for the first chore not yet done, so at most one row is accent. Nothing else in the diff uses accent; done rows get `Tag variant=\"done\"` instead."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, each PickerItem gets `variant={chore === next ? 'accent' : 'default'}`, and `next` is the single first undone chore, so at most one row is accent. Nothing else uses accent: done rows only get `disabled`, a note and `<Tag variant=\"done\">`, with no yellow variant."
+      }
+    },
+    {
+      "id": "done-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:64 <Tag>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the done mark is `{done && <Tag variant=\"done\">Done</Tag>}`, a Blip UI `Tag` with only a `variant` prop and no `className` or `style`; no custom tick or span marks done chores."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:53 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the pay is rendered as `<PickerItemValue>{chore.pay}g</PickerItemValue>`, a row part of its own, not a styled span and not joined into the name text (`{chore.name}` is separate)."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daily-chores.tsx uses `useAnnounce` to say the pay (`announce(...)`), not `useNotify`; there is no `NotificationProvider` or `Notification` anywhere in the diff. The only on-screen text is a PickerItem `note` ('Done for today.') and a `Text` with ALL_DONE, which the screen sets itself."
+      }
+    }
+  ]
+}

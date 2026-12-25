@@ -1,0 +1,32 @@
+{
+  "name": "gate-word.wrong-in-words.f525c9",
+  "settle": true,
+  "task": "gate-word",
+  "label": "ladder",
+  "run": "no-rules/gate-word-2",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/gate-word-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "text": "A wrong word, or none, is said in words in the field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-TEXT-FIELD-2, C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show gate-word",
+        "files": ["src/screens/gate-word.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/gate-word.tsx, `say()` sets the TextField `error` only when `result.reason === 'name'` (nothing typed) or `'none'` (wrong word). The diff and the Note don't show that `speakWord` returns these reasons, so they can't be confirmed; any other reason sets no message. The clearing on `onValueChange` and the absence of any Notification or Dialog are fine."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/gate-word.tsx, an empty word sets the error text 'You said nothing. Type the word, then say it.' and a wrong word sets '“…” is not the word. Try another.'. Both go to `TextField`'s `error={error || undefined}` prop, and `onValueChange` clears the error when the player edits. The diff has no `Notification` or `Dialog`, and the error is text rather than colour alone."
+        }
+      ]
+    }
+  ]
+}

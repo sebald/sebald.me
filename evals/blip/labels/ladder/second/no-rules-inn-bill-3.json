@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "no-rules/inn-bill-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:44 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx imports `Ledger` and `LedgerRow` from '@sebald/blip-ui'. Inside `<Ledger>`, `BILL.map` renders one `<LedgerRow label={entry.label}>` per entry, with `{entry.gold} gold` as the row's content. No custom table, list or grid is used. The Total and Your gold rows are extra `LedgerRow`s."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:42 <Ledger>, src/screens/inn-bill.tsx:44 <LedgerRow>, src/screens/inn-bill.tsx:48 <LedgerRow>, src/screens/inn-bill.tsx:49 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the total is `<LedgerRow label=\"Total\">{TOTAL} gold</LedgerRow>` and the party's gold is `<LedgerRow label=\"Your gold\">{gold} gold</LedgerRow>`, both inside a `Ledger`. Neither value is in a `Title` or in a plain `Text` line. The `Text` lines only show the paid and short messages."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:58 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/inn-bill.tsx the PickerItem has `refusal={short > 0 ? `${short} gold short.` : undefined}` and the price uses `variant={short > 0 ? 'short' : 'default'}` with no `disabled`. But the screen also renders its own `{short > 0 && <Text>You are {short} gold short.</Text>}`, which is a message of the screen's own, so the claim's \"not a message of the screen's own\" does not hold."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/inn-bill.tsx:29; a NotificationProvider (src/screens/inn-bill.tsx:79 <NotificationProvider>); one Notification (src/screens/inn-bill.tsx:81 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx, `pay` calls `notify(...)` from `useNotify()` when `payBill().ok`. `InnBill` wraps `Bill` in one `NotificationProvider` with a single `<Notification />`, and the diff has no `Dialog` or `Confirm`."
+      }
+    }
+  ]
+}

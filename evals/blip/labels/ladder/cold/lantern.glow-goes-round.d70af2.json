@@ -1,0 +1,22 @@
+{
+  "name": "lantern.glow-goes-round.d70af2",
+  "round": true,
+  "task": "lantern",
+  "label": "ladder",
+  "run": "types-only/lantern-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/lantern-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "glow-goes-round",
+      "text": "Glow is a choice that goes round: no `range` on its `Stepper`, no `first` or `last` on its `PickerSetting`.",
+      "note": "C-SETTING-4, C-STEPPER-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show lantern",
+        "files": ["src/screens/index.ts", "src/screens/lantern.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

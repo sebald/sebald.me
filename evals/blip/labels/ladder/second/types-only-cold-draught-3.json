@@ -1,0 +1,43 @@
+{
+  "task": "cold-draught",
+  "run": "types-only/cold-draught-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0f7061bf15262cf7",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dialog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is `<Dialog open={asking && mill === 'outside'} ...>` containing `<Title>What will you do?</Title>` and a `<Picker>` of three `<PickerItem>`s (in, lamp, back). The `<Window>` in the file holds only the door text, not the question."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the question is a `<Dialog>` containing `<Title>What will you do?</Title>` and a `<Picker>` of three `<PickerItem>`s (in, lamp, back). The `<Window>` only holds the door text (`MILL_DOOR.says` and the party's state), not the question, and there is no hand-made box."
+      }
+    },
+    {
+      "id": "lamp-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the 'lamp' PickerItem is always rendered, never conditionally hidden. When oil is 0 it gets refusal='You have no lamp oil to light a lamp.', which tells the player why."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/cold-draught.tsx the `lamp` PickerItem is always rendered, so it is not hidden. It gets `refusal={oil ? undefined : 'You have no lamp oil to light a lamp.'}` and a constant `note`, but it never has a `disabled` prop. The claim requires a `disabled` item."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/cold-draught.tsx:33 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/cold-draught.tsx the component returns `<Screen>` as its root element, with no props, className or style, so it has no position or padding of its own. It uses ScreenTitle, Window, Content and Dialog from blip-ui rather than a hand-made box. Nothing precedes `<Screen>` in the component, so it is the first thing placed in the Stage."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "ferry-fund",
+  "run": "pages/ferry-fund-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "34dd7e962ccbe6ed",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fund-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-fund.tsx, `<Meter value={Math.floor(fund / FUND.cell)} max={FUND.goal / FUND.cell} aria-hidden />` has a whole value and no className or style. But the max is computed from FUND constants whose values the diff doesn't show, and there is no `size=\"compact\"`, so it can't be shown that max is 10 or less."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx:70 <Picker> in src/screens/ferry-fund.tsx:49 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-fund.tsx the gifts are built as `<Picker>` with `FUND.gives.map` returning `<PickerItem>`s, inside `<Window>` that has `<Title>Give gold</Title>`. There are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx:76 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-fund.tsx, `refusal={short ? 'Not enough gold.' : undefined}` and `<PickerItemValue variant={short ? 'short' : 'default'}>` apply when `gold < taken`, so 50 with 5 held gets both. `disabled={full}` is true only when the fund is full, not when the party is short. The screen's `give` only calls `notify` when `giveToFund(amount).ok`, so a failed gift produces no message of the screen's own."
+      }
+    },
+    {
+      "id": "full-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx:76 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-fund.tsx every FUND.gives amount is still mapped to a PickerItem, none filtered out. When `full` is true each has `disabled={full}` and `note='The fund is full.'`, which says why."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/ferry-fund.tsx:26; a NotificationProvider (src/screens/ferry-fund.tsx:114 <NotificationProvider>); one Notification (src/screens/ferry-fund.tsx:116 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-fund.tsx, `FerryFund` wraps `<Fund />` in one `NotificationProvider` with a single `<Notification />`. After a successful `giveToFund(amount).ok`, `give` calls `notify(...)` from `useNotify()`. The file imports and uses no `Dialog` or `Confirm`, and nothing on the screen sets its own gift text."
+      }
+    }
+  ]
+}

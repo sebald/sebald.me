@@ -1,0 +1,22 @@
+{
+  "name": "ferry-crossing.hard-edges.5f89d8",
+  "round": true,
+  "task": "ferry-crossing",
+  "label": "ladder",
+  "run": "pages/ferry-crossing-3",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/ferry-crossing-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "hard-edges",
+      "text": "The ferry has no round corner, no blur, no smooth gradient and no `clip-path` polygon.",
+      "note": "F-GRID-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-crossing",
+        "files": ["src/screens/ferry-crossing.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

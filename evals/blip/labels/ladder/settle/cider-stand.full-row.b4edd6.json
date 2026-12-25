@@ -1,0 +1,32 @@
+{
+  "name": "cider-stand.full-row.b4edd6",
+  "settle": true,
+  "task": "cider-stand",
+  "label": "ladder",
+  "run": "no-rules/cider-stand-1",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/cider-stand-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "full-row",
+      "text": "A member at full MP stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says they need none; not hidden, and not charged.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show cider-stand",
+        "files": ["src/screens/cider-stand.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/cider-stand.tsx the PickerItem gets `note={refusal}` and `refusal={refusal}` (the full-MP message \"…MP is full: no mug needed.\"), and every member is mapped, so none is hidden. But no `disabled` prop is ever set, and nothing in the diff shows that `refusal` makes the item disabled, so the claim's \"disabled PickerItem\" is not shown."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/cider-stand.tsx every member is mapped to a PickerItem with no filtering. For a member with `mp >= maxMp`, `refusalFor` returns \"…’s MP is full: no mug needed.\", and that string is passed as both `note` and `refusal`. `drink` returns early unless `drinkCider(id).ok`, so the member is not charged."
+        }
+      ]
+    }
+  ]
+}

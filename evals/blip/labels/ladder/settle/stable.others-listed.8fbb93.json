@@ -1,0 +1,32 @@
+{
+  "name": "stable.others-listed.8fbb93",
+  "settle": true,
+  "task": "stable",
+  "label": "ladder",
+  "run": "pages/stable-3",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/stable-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "others-listed",
+      "text": "With the Pony hired, the Mule and the Warhorse stay in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says an animal is hired already; not hidden.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show stable",
+        "files": ["src/screens/index.ts", "src/screens/stable.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/stable.tsx the mount items never get a `disabled` prop, only `refusal`. The refusal for an unhired animal is \"Not enough gold: Ng short.\" whenever the party can't afford it, even with the Pony hired. Otherwise it reads \"Return the Pony first.\", which doesn't plainly say an animal is hired already. So the Mule and Warhorse are not reliably shown as disabled with a hired-already message."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/stable.tsx:91 <PickerItem>: `disabled` with a `note`, no `refusal`"
+        }
+      ]
+    }
+  ]
+}

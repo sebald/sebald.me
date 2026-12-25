@@ -1,0 +1,65 @@
+{
+  "task": "pawn-sword",
+  "run": "no-rules/pawn-sword-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks-first",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:59 <Confirm>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx imports `Confirm` from '@sebald/blip-ui'. The PickerItem's onSelect only calls setAsking(true), and `<Confirm>` is rendered when `asking` is true. `pawnHeirloom()` is called only in Confirm's onConfirm, so pawning is not immediate and no hand-made question or plain Dialog is used."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx, the Confirm body reads \"Gus pays {HEIRLOOM.offer} gold. You will never see your father’s sword again.\" It names the sword being given up and the gold gained. The amount comes from HEIRLOOM.offer; the diff does not show that constant's value of 200."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm titled \"Pawn the sword?\" has the body \"Gus pays {HEIRLOOM.offer} gold. You will never see your father’s sword again.\" It names the sword given up and the gold received. The diff does not show that the offer is 200, so that part rests on `HEIRLOOM.offer` being 200."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pawn-sword.tsx never imports or calls useNotify, NotificationProvider or Notification. It uses Confirm for the question and sets its own text ('The sword is gone...') once pawned, which is what the claim rules out."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:41 <Readout>, src/screens/pawn-sword.tsx:56 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the party's gold is rendered as `<Readout value={gold}>Gold</Readout>`, a Blip UI Readout, not text in a `Title` or a custom line (the `Title` holds only `HEIRLOOM.name`)."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx:28 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pawn-sword.tsx returns a fragment whose first element is `<Screen>` from '@sebald/blip-ui', with no props, so no position or padding of its own and no hand-made wrapper box. The `Confirm` comes after it as a sibling, so `Screen` stays first."
+      }
+    }
+  ]
+}

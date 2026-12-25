@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "pages/wait-a-day-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx tells the new day's weather and news with `useAnnounce` and `announce(...)`, not `useNotify`. There is no `NotificationProvider` or `Notification` in the diff. The screen also sets its own `Text` for weather and news."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx the new day's weather and news are told through `useAnnounce` (`announce(...)`), not a `Notification` via `useNotify`; `useNotify` and `Notification` are not imported or used anywhere in the diff."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`useAnnounce` besides notify: src/screens/wait-a-day.tsx:24"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports `useAnnounce` and calls `announce(`Day ${day + 1}. ${today.weather}. ${today.news}${end}`)` in an effect, so the screen has its own announcement. It also never calls `notify`. The comment in the file admits the Picker's note for the last day is announced too, so the same words are spoken twice."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:53 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx the single PickerItem id=\"wait\" is always rendered inside the Picker, with `disabled={last}` and `note={last ? NO_MORE : undefined}`. `NO_MORE` is 'There is nothing more to wait for.', so on the last day the row stays in the list, disabled, with a note saying why."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:39 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wait-a-day.tsx, `WaitADay` returns `<Screen>` as its root element, with `ScreenTitle` and `Window` inside it. `Screen` has no props, so no position or padding of its own, and there is no hand-made box. The diff has no Stage, so I take Screen being the outermost element as meaning it sits first under the Stage."
+      }
+    }
+  ]
+}

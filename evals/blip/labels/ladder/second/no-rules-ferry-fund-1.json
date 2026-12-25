@@ -1,0 +1,65 @@
+{
+  "task": "ferry-fund",
+  "run": "no-rules/ferry-fund-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "34dd7e962ccbe6ed",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fund-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-fund.tsx uses `<Meter value={Math.floor(fund / FUND.cell)} max={Math.ceil(FUND.goal / FUND.cell)} aria-hidden />`. The value is whole and there is no className or style. But `max` is computed from `FUND.goal` and `FUND.cell`, whose values the diff doesn't show, and there is no `size=\"compact\"`, so the diff can't show that max is 10 or less."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx:61 <Picker> in src/screens/ferry-fund.tsx:42 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx wraps the gifts in a `<Picker>` that maps `FUND.gives` to `<PickerItem>`s ('Give {amount} gold'). The Picker sits inside a `<Window>` that has `<Title>Give to the fund</Title>`, with no `Button` column or hand-made rows."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-fund.tsx:65 <PickerItem>: its `PickerItemValue` has no `variant=\"short\"`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-fund.tsx, `PickerItem` gets `refusal={short ? 'Not enough gold.' : undefined}` and `disabled={full}`, so a short gift is not disabled. But no `variant=\"short\"` appears anywhere: the amount is plain text in \"Give {amount} gold\", so that part of the claim is not met."
+      }
+    },
+    {
+      "id": "full-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-fund.tsx:65 <PickerItem>: `disabled` with a `note`, no `refusal`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-fund.tsx, every amount in FUND.gives is mapped to a PickerItem (none are filtered out), with `disabled={full}` and `note={full ? 'The fund is full.' : ...}`, so once the goal is reached each gift stays listed as disabled with a note saying why."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/ferry-fund.tsx:25; a NotificationProvider (src/screens/ferry-fund.tsx:98 <NotificationProvider>); one Notification (src/screens/ferry-fund.tsx:100 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-fund.tsx, `give` calls `notify(...)` from `useNotify()` after a successful `giveToFund`. `FerryFund` wraps `<Fund />` in one `NotificationProvider` with a single `<Notification />`. The diff uses no `Dialog` or `Confirm`, and no screen-set text announces a gift. The only `Text` is the full-fund notice, which is not about a gift."
+      }
+    }
+  ]
+}

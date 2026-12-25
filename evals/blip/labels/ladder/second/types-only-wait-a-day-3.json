@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "types-only/wait-a-day-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx uses `useAnnounce` and `announce(...)` to tell the new day's weather and news; there is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx uses `useAnnounce` and `announce(...)` to tell the player the new weather and news, not a `Notification` through `useNotify`. The claim names a different mechanism, so it does not hold."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`useAnnounce` besides notify: src/screens/wait-a-day.tsx:19"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports `useAnnounce` and calls `announce(...)` in `wait` with the day, weather, news and the nothing-more text. It never uses `notify`, which is the exact thing the claim rules out. The same weather, news and NOTHING_MORE text is also rendered in the Heading and Text elements."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `disabled` `PickerItem`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx, when `isLast(day)` the wait `Button` is not rendered at all and only a `<Text>` with 'There is nothing more to wait for.' is shown. There is no `PickerItem`, no `disabled`, and no `note` or `refusal`, so the row is hidden rather than kept as a disabled item."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:32 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx returns `<Screen>` as the root element, with nothing rendered before it. The `Screen` has no props, so no position or padding of its own, and the content sits in `ScreenTitle` and `Window` inside it. The diff does not show the `Stage`, so I take it that the screen is mounted directly under it."
+      }
+    }
+  ]
+}

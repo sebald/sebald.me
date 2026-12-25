@@ -1,0 +1,54 @@
+{
+  "task": "daylight",
+  "run": "rules-only/daylight-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "daylight-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daylight.tsx uses Blip UI's `<Meter value={left} max={FULL} aria-hidden />` with no className or style, but it has no `size=\"compact\"`. `max` is `FULL = TOWN.dusk.sunset - TOWN.dusk.hour`, read from `../game/town`, which the diff doesn't show, so it can't be shown to be 10 or less. Nothing in the diff shows `value` is a whole number either."
+      }
+    },
+    {
+      "id": "hour-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx:55 <Readout>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/daylight.tsx the hour appears only in `<Text>It is {clock(hour)}. Sunset is at {clock(sunset)}.</Text>`, a line of the screen's own. The only `Readout` has `value={left}` and shows hours of light left, not the hour."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/daylight.tsx:37; a NotificationProvider (src/screens/daylight.tsx:89 <NotificationProvider>); one Notification (src/screens/daylight.tsx:83 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx, `Daylight` wraps `Day` in one `NotificationProvider`, `Day` calls `useNotify()`, and `walk` calls `notify(news(getTown().dusk))` after `walkOn().ok`. A single `<Notification />` is rendered, and there is no Dialog or Confirm; the screen's own static text only shows the state (night, one hour left), not the walk-on news."
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is `<Meter value={left} max={FULL} aria-hidden />`. It sits directly after `<Readout value={left} max={FULL} silent>Hours of light</Readout>`, which states the same value in words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is `<Meter value={left} max={FULL} aria-hidden />`, preceded by a comment saying the readout covers it. Beside it, `<Readout value={left} max={FULL} silent>Hours of light</Readout>` gives the same information in words."
+      }
+    }
+  ]
+}

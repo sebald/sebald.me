@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "types-only/hunt-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx imports and renders only Ledger, LedgerRow, Meter, Screen, ScreenTitle, Text and Window, with no Picker, Button or Stepper. It has no native input, button, select or link and no onClick or other handler. Meter is a display bar."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Screen, ScreenTitle, Window, Ledger, LedgerRow, Meter and Text. It has no Picker, Button, Stepper, or native input, button, select or link, and no onClick or other handlers."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both the Distance and Noise bars are Blip UI `Meter` with `value={hunt.distance}` / `value={hunt.noise}` (passed through unchanged, no computed fractions), `max={10}` and `size=\"compact\"`. Neither has a `className` or `style`, and there are no hand-made width or colour `div`s. The `variant=\"secondary\"` on Noise is a component prop, not a `className` or `style`."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx the two bars are Meter components with aria-label=\"Distance\" (value={hunt.distance}) and aria-label=\"Noise\" (value={hunt.noise}). Each also sits in a LedgerRow labelled the same way."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the Distance Meter has aria-label=\"Distance\" and the Noise Meter has aria-label=\"Noise\", so each bar carries a label saying what it shows (they also sit in LedgerRows labelled the same)."
+      }
+    }
+  ]
+}

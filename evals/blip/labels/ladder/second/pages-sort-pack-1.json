@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "pages/sort-pack-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "goes-round",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `PickerSetting`, `Stepper`, `StepperControl` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/pack.tsx uses Tabs/TabList/Tab (a row of tab buttons for Name, Count, Price) from '@sebald/blip-ui', not a Stepper or PickerSetting that cycles through the values."
+      }
+    },
+    {
+      "id": "keys-of-the-kit",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no keydown listener or onKeyDown of the run’s own, no C-HOOKS-5 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the sort is a `<Tabs keys=\"arrows\" ...>` from '@sebald/blip-ui', and its Legend shows ←→ for sort. The diff adds no `addEventListener` or `keydown` code; the existing window listener sits in unchanged context lines."
+      }
+    }
+  ]
+}

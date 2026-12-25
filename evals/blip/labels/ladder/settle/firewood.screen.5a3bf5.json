@@ -1,0 +1,32 @@
+{
+  "name": "firewood.screen.5a3bf5",
+  "settle": true,
+  "task": "firewood",
+  "label": "ladder",
+  "run": "hand-starters/firewood-1",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/firewood-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show firewood",
+        "files": ["src/screens/firewood.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/firewood.tsx:51 <Screen>: no frame of its own, straight in the Stage"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/firewood.tsx, `Screen` is used with no props, so it has no position or padding. But there is no `Stage` anywhere in the diff. `Screen` is the first child of a fragment inside `Fire`, which sits inside `NotificationProvider`, and nothing shows that a `Stage` wraps it or that it is the `Stage`'s first child."
+        }
+      ]
+    }
+  ]
+}

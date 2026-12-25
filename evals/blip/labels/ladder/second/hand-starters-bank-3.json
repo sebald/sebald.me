@@ -1,0 +1,87 @@
+{
+  "task": "bank",
+  "run": "hand-starters/bank-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c1a984a81252c187",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "steppers",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx:83 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx uses two Blip UI `Stepper` components: one with `values={DEEDS}` (Deposit/Withdraw) and one with `values={AMOUNTS}` (from `BANK.amounts`). No drop-down, button row or list is used for either choice; the only Button is the submit."
+      }
+    },
+    {
+      "id": "amount-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx:93 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx the amount control is `<Stepper range values={AMOUNTS} ...>`, where `AMOUNTS = BANK.amounts.map(String)`. It keeps the `BANK.amounts` order and is not a number field or a pair of more/less buttons. The diff does not show whether `BANK.amounts` is itself sorted low to high."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bank.tsx both Steppers and `<Button type=\"submit\">` sit inside one `<Form onSubmit={send}>`, but `send` takes no arguments and reads `deed` and `amount` from `useState`, which the Steppers' `onValueChange` handlers set. The values are not read from `onSubmit`, so the claim fails."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bank.tsx the Steppers and `<Button type=\"submit\">` are inside `<Form onSubmit={send}>`, but `send` takes no arguments and reads `deed` and `amount` from React state. The Steppers have no `name`, so the values are not read from `onSubmit`, and that part of the claim does not hold."
+      }
+    },
+    {
+      "id": "refused-in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx the Amount `Stepper` gets `error={wrong}`, where `wrong` is the text \"You only have ${gold} gold.\" or \"The bank only holds ${bank} gold for you.\" whenever `sum > available` (so 100 with 5 or 80 held), and `undefined` once the amount fits. A refused send only calls `feedback`/`announce` and clears `sent`, so the error shows in the field. `notify` (the `Notification`) is used only for successful sends, and there is no `Dialog`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bank.tsx the Stepper gets `error={wrong}` with wording, but `wrong = sum <= available || sent ? undefined : short` hides the error after a send. The amount can still exceed what is held (for example, 5 of 5 gold deposited, then 5 is still too much), yet no error shows, so it is not shown for as long as it is so."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx the only Button is `<Button type=\"submit\">{deed}</Button>` inside `<Actions>`. Its label is the chosen action, 'Deposit' or 'Withdraw' (from DEEDS), which names what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has only one `Button`, `<Button type=\"submit\">{deed}</Button>` inside `<Actions>`. Its label is `Deposit` or `Withdraw`, which names the action, and it is never OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/bank.tsx:31; a NotificationProvider (src/screens/bank.tsx:126 <NotificationProvider>); one Notification (src/screens/bank.tsx:120 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx, `Bank` wraps `Counter` in one `NotificationProvider` and renders a single `<Notification />`. On success, `send` calls `notify(...)` with 'Deposited/Withdrew N gold…'. No `Dialog` or `Confirm` is used, and no screen-set text reports the action; the Stepper `error` text and `announce` only cover the refusal case."
+      }
+    },
+    {
+      "id": "balances-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx:76 <Readout>, src/screens/bank.tsx:79 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx the party's gold is `<Readout value={gold} silent>Gold</Readout>` and the bank balance is `<Readout value={bank} silent>In bank</Readout>`. The `Title` holds only \"Your account\" and no gold figures, and no separate text line shows either value."
+      }
+    }
+  ]
+}

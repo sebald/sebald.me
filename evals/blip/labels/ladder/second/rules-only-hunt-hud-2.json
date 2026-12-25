@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "rules-only/hunt-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Screen, ScreenTitle, Text, Title and Window from the kit and renders only these plus a plain div. There is no Picker, Button, Stepper or other kit control and no browser control such as button, input or select."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Screen, ScreenTitle, Text, Title and Window from the kit. These are display components, with no Picker, Button or Stepper. The markup uses only a `div` and kit text, with no browser input, button or select."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars (Distance, Noise) render through `Bar`, which uses Blip UI's `<Meter value={value} max={10} variant={variant} />` with no `className` or `style` on the Meter. The `max` of 10 meets the limit, and `value` is passed straight from `hunt.distance` and `hunt.noise`, which the ticket gives as 0 to 10. The only `className` is on the layout wrapper div, which sets grid columns and no bar width or colour."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx the Bar component renders `<Meter aria-label={label} ... />`, and both bars use it with label=\"Distance\" and label=\"Noise\", so each bar carries an aria-label naming what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the Bar component renders <Meter aria-label={label} ...> with label 'Distance' and 'Noise' (lines for Bar usage), so each bar has an aria-label naming what it shows, and visible <Text>{label}</Text> sits beside it."
+      }
+    }
+  ]
+}

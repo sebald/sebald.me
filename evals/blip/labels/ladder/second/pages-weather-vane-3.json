@@ -1,0 +1,54 @@
+{
+  "task": "weather-vane",
+  "run": "pages/weather-vane-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/weather-vane.tsx:33, src/screens/weather-vane.tsx:34"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In weather-vane.tsx the svg is sized `calc(var(--px) * 90)`, a whole number of stage pixels, with no `px`, `rem` or `em` anywhere. Its 45-unit viewBox makes each unit exactly 2 stage pixels. The rect coordinates and sizes in ARROW and the hub are integers, and the 90° turns about (22.5, 22.5) keep them integer. The half-unit letter positions come to whole pixels (for example 22.5 gives 45 and 41.5 gives 83), and `fontSize` 6 gives 12 pixels."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/weather-vane.tsx:40, src/screens/weather-vane.tsx:47, src/screens/weather-vane.tsx:55, src/screens/weather-vane.tsx:57"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx every colour is a token: the arrow `fill=\"var(--bui-primary)\"`, the hub `fill=\"var(--bui-frame)\"`, and the letters `var(--bui-heading)` or `var(--bui-muted)`. The diff adds no hex, rgb or named colour."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is plain <rect> elements with no rx/ry, no filter, no gradient fill and no clip-path, drawn with shapeRendering=\"crispEdges\". The only transform is a rotate by 0, 90, 180 or 270 degrees, so the squares stay square."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of plain `<rect>` elements (no `rx`/`ry`) with `shapeRendering=\"crispEdges\"` and solid `var(--bui-*)` fills. The diff has no blur or filter, no gradient, and no `clip-path`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/weather-vane.tsx:69 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx, `WeatherVane` returns `<Screen>` as its root element, with no wrapper around it. The `<Screen>` has no props, so no position or padding of its own, and it is not a hand-made box. Registering the component in index.ts does not change this."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "feast.portions-range.ba0695",
+  "settle": true,
+  "task": "feast",
+  "label": "ladder",
+  "run": "types-only/feast-3",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/feast-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "portions-range",
+      "text": "The portions are a range that stops at its ends (1 and `FEAST.portionsMax`): a `Stepper` with `range`; not a number field or two buttons for more and less.",
+      "note": "C-STEPPER-4.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show feast",
+        "files": ["src/screens/feast.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/feast.tsx the portions are a `PickerSetting` (id \"portions\") with `first`/`last` flags and a clamping `stepPortions`. No `Stepper` and no `range` appear anywhere in the file or the imports."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/feast.tsx:65 <PickerSetting> stops at its ends"
+        }
+      ]
+    }
+  ]
+}

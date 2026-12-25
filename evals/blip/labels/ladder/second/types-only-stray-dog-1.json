@@ -1,0 +1,65 @@
+{
+  "task": "stray-dog",
+  "run": "types-only/stray-dog-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "trust-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/stray-dog.tsx uses `<Meter aria-hidden value={dog.trust} max={DOG.max} />` with no className or style. But there is no `size=\"compact\"`, and the diff never shows the value of `DOG.max`, so it cannot be confirmed that max is 10 or less. The note names C-METER-1 and C-METER-2 but gives no content that settles this."
+      }
+    },
+    {
+      "id": "trust-number",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:51 <Readout> with a `max`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the trust is rendered as `<Readout value={dog.trust} max={DOG.max} silent>Trust</Readout>`, so the value and the most are passed as props. The only place the text \"Trust is now X of Y\" appears is the announcement message after an action, not the displayed trust readout."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/stray-dog.tsx:58 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/stray-dog.tsx`, pet and feed are a `Picker` of `PickerItem`s with a `label`, but the `Picker` sits inside a `<Window>` that has no `Title` (only `ScreenTitle` outside it). That is neither a Window with a Title nor a Picker on its own with a label."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/stray-dog.tsx uses `useAnnounce` (not `useNotify`), has no `NotificationProvider` or `Notification`, and also sets its own text via `setTold(message)` rendered in a `<Text>`, so what happened is not told with `useNotify`."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/stray-dog.tsx:45 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stray-dog.tsx the component returns `<Screen>` as its root element, with no props, so there is no className, position or padding on it. The only className is on the inner `Window` (`w-[calc(var(--px)*180)]`). Nothing wraps `Screen` in a hand-made box."
+      }
+    }
+  ]
+}

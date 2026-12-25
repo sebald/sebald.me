@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "types-only/inn-bill-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:38 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx, `BILL.map` renders one `<LedgerRow label={entry.label}>{entry.gold} gold</LedgerRow>` per entry inside a `<Ledger>` imported from '@sebald/blip-ui'. The amount is the row's content, and no custom table, list or grid is used."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:36 <Ledger>, src/screens/inn-bill.tsx:38 <LedgerRow>, src/screens/inn-bill.tsx:42 <LedgerRow>, src/screens/inn-bill.tsx:45 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the total is `<LedgerRow label=\"Total\">{TOTAL} gold</LedgerRow>` and the party's gold is `<LedgerRow label=\"Your gold\">{gold} gold</LedgerRow>`, both inside a `Ledger`. Neither is in a `ScreenTitle` or a `Text` line."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/inn-bill.tsx:56 <PickerItem>: its `PickerItemValue` has no `variant=\"short\"`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/inn-bill.tsx the PickerItem does get `refusal={short > 0 ? `${short} gold short.` : undefined}`. But no price element has `variant=\"short\"`, because the label is plain text \"Pay {TOTAL} gold\". The screen also renders its own message, `<Text>You are {short} gold short.</Text>`, which the claim rules out."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/inn-bill.tsx tells the payment with `useAnnounce()` and `announce('The bill is paid.')` (lines 21-27). There is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    }
+  ]
+}

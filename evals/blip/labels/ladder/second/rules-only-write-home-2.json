@@ -1,0 +1,87 @@
+{
+  "task": "write-home",
+  "run": "rules-only/write-home-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "688b85fbf1683d2e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:82 <Stepper>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx imports `Stepper` from '@sebald/blip-ui' and renders `<Stepper values={NAMES} value={name} onValueChange={setName}>To</Stepper>`, where NAMES is `LETTER.to.map(person => person.name)`. It is not a drop-down, a row of buttons or a list."
+      }
+    },
+    {
+      "id": "max-length",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:69 <TextField> maxLength={LETTER.max}"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the message `TextField` has `maxLength={LETTER.max}` (the line after `onValueChange`), so the field's limit is set to `LETTER.max`. The Note (C-TEXT-FIELD-1) is taken to mean the field enforces this limit when typing, so no more than `LETTER.max` letters can be entered."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the TextField, Stepper and `<Button type=\"submit\">Send</Button>` sit inside one `<Form onSubmit={send}>`. But `send` takes no arguments and reads `message` and `name` from `useState`, so the values are not read from `onSubmit`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the controls and `<Button type=\"submit\">` are inside `<Form onSubmit={send}>` with no onClick. But `send` takes no arguments and reads `message` and `name` from `useState`, fed by `onValueChange`, so the values are not read from onSubmit."
+      }
+    },
+    {
+      "id": "form-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx:65 <Window>: a Title, a Form with its Actions, a Legend"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the `<Window>` holds `<Title>Letter</Title>`, then `<Content>` wrapping `<Form onSubmit={send}>` with `<Actions>` (the Send button) inside it, then `<Legend ... />`. All three named parts are present and `Actions` sits inside `Form`; the extra `Content` wrapper does not contradict the claim."
+      }
+    },
+    {
+      "id": "refused-in-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty message case sets the TextField's `error` ('Write a few words, then send.'), but the gold case does `setError('')` and `notify(`Not enough gold: ...g short.`)`, so lack of postage is said only in a Notification, not in the form."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/write-home.tsx the empty-message case is shown through the TextField `error` prop, but the gold case (`result.reason === 'gold'`) calls `setError('')` and `notify(...)`, so the can't-pay-postage message appears in a Notification rather than in the form, which the claim rules out."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has exactly one Button, `<Button type=\"submit\">Send</Button>` inside `<Actions>`, and its word \"Send\" names the action rather than OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has exactly one `Button` (`<Button type=\"submit\">Send</Button>` inside `Actions`). Its label is the action verb \"Send\", not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/write-home.tsx:28; a NotificationProvider (src/screens/write-home.tsx:105 <NotificationProvider>); one Notification (src/screens/write-home.tsx:107 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx, `WriteHome` wraps `LetterScreen` in one `NotificationProvider` with a single `<Notification />`. On `result.ok`, `LetterScreen` calls `notify(`Your letter to ${to.name} is on its way.`)` from `useNotify()`. No `Dialog` or `Confirm` is used, and the success message is not set as screen text."
+      }
+    }
+  ]
+}

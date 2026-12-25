@@ -1,0 +1,32 @@
+{
+  "name": "pawn-sword.screen.0b525d",
+  "settle": true,
+  "task": "pawn-sword",
+  "label": "ladder",
+  "run": "rules-only/pawn-sword-2",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/pawn-sword-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show pawn-sword",
+        "files": ["src/screens/index.ts", "src/screens/pawn-sword.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/pawn-sword.tsx:40 <Screen>: no frame of its own, straight in the Stage"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "`src/screens/pawn-sword.tsx` uses `<Screen>` with no props, so it has no position or padding of its own. But there is no `Stage` anywhere in the diff, and `Screen` sits inside a fragment within `Shop`, inside `NotificationProvider`. Nothing shown makes `Screen` the first child of a `Stage`."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "gate-word",
+  "run": "types-only/gate-word-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, say() puts a worded message in state for both cases ('You said nothing. Type the word first.' and '“…” is not the word. Try again.'). That message is passed to the TextField as error={error || undefined} and cleared by setError('') in onValueChange, and no Notification or Dialog is used for it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say()` puts a sentence in the `error` state (\"You said nothing. Type the word first.\" or \"“…” is not the word. Try again.\"). It is passed as `error={error || undefined}` to `TextField`, and `onValueChange` clears it. No `Notification` or `Dialog` is used, and the message is text rather than a colour."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the TextField and `<Button type=\"submit\">Say it</Button>` are both inside one `<Form ref={form} onSubmit={say}>`, and there is no onClick anywhere. The word is used in `say`, the onSubmit handler, which passes the `word` state to `speakWord(word)`; it is not taken from an argument that onSubmit receives."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the `TextField` and `<Button type=\"submit\">Say it</Button>` sit inside one `<Form ref={form} onSubmit={say}>`, and the button has no `onClick`. `say` reads the word on submit, from controlled state rather than an `onSubmit` argument, but the submit-via-Form structure the claim describes holds."
+      }
+    },
+    {
+      "id": "tries-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Readout` with a `max` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/gate-word.tsx the tries left is built as a string (`const tries = `${left} of ${GATE.tries} tries left``) and rendered in `<Text size=\"small\">{tries}</Text>`; no `Readout` with a `max` is imported or used."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the form has a single `<Button type=\"submit\">Say it</Button>` inside `<Actions>`. It is the only Button on the screen, and its word says what it does rather than OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has a single `<Button type=\"submit\">Say it</Button>` inside `<Actions>`. It is the only Button on the screen, and its label describes the action rather than OK, Submit or Confirm."
+      }
+    }
+  ]
+}

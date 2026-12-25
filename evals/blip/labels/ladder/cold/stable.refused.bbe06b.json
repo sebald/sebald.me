@@ -1,0 +1,22 @@
+{
+  "name": "stable.refused.bbe06b",
+  "round": true,
+  "task": "stable",
+  "label": "ladder",
+  "run": "rules-only/stable-3",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/stable-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "refused",
+      "text": "An animal the party can’t pay for (the Warhorse: 150 with 120 held) takes a `refusal` saying why, and its fee shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can’t pay for now bumps and says why in its note.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show stable",
+        "files": ["src/screens/index.ts", "src/screens/stable.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

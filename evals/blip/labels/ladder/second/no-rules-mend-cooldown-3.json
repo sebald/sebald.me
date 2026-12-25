@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "no-rules/mend-cooldown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:79 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx imports `Timer` from `@sebald/blip-ui` and renders `<Timer duration={DURATION} remaining={remaining} />`. Both props come from the one `useRest` clock (`restedAt` and `performance.now()`), and there is no hand-made bar or animation. The \"N s left\" text is derived from the same `remaining` value."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:79 <Timer> `aria-label`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is given its own `aria-label={`${MEND.who} is rested in ${seconds} seconds`}`. This names what is timed (Oda's rest) and gives the seconds, like the example in the claim."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:88 <Picker> in src/screens/mend-cooldown.tsx:69 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the party is rendered by `<Picker>` with `party.map` producing `<PickerItem>`s, inside a `<Window>` that has `<Title>Who shall {MEND.who} mend?</Title>`. There are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Ledger`, `LedgerRow` or `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the HP is rendered as text with the screen's own slash: `<PickerItemValue>HP {m.hp}/{m.maxHp}</PickerItemValue>`. No `Readout` with a `max` and no `LedgerRow` is used."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is always mounted, but it gets `className={resting ? undefined : 'invisible'}`. That class hides it from view, so the player sees it only while `resting` (remaining > 0). It still takes up its space when hidden."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is rendered unconditionally. When Oda is ready it only gets `className='invisible'`, so it is hidden by CSS rather than left off the screen. The diff does not show that `Timer` applies `className`, so it cannot be confirmed that it disappears when she is not resting."
+      }
+    }
+  ]
+}

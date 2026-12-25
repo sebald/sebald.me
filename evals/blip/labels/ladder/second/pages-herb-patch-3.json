@@ -1,0 +1,65 @@
+{
+  "task": "herb-patch",
+  "run": "pages/herb-patch-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7076cdbe368d9e53",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx:67 <Picker> in src/screens/herb-patch.tsx:58 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx wraps the plots in a Blip UI `Picker` inside a `Window` with `<Title>Plots</Title>`, and each plot is a `PickerItem` mapped from `patch` (with `PickerItemValue` for the state); there are no hand-made rows or `Button` columns."
+      }
+    },
+    {
+      "id": "state-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx each plot row is a PickerItem that says its state through `<PickerItemValue>{STATES[plot]}</PickerItemValue>` (Empty, Growing or Ready). That PickerItemValue has no className or style, and the screen adds no span or colour of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx the state of each plot is rendered as `<PickerItemValue>{STATES[plot]}</PickerItemValue>` inside each PickerItem, with no className or style prop, and no custom span or colour is used for the state."
+      }
+    },
+    {
+      "id": "growing-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx every plot in `patch.map` is rendered as a `PickerItem`, so a growing plot is not hidden. For a growing plot, `refusal(plot)` returns 'Still growing. Not ready to pick.', which is passed as `refusal={refusal(plot)}`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/herb-patch.tsx the growing plot stays in the list and gets `refusal` 'Still growing. Not ready to pick.', so it is not hidden. But no `PickerItem` sets a `disabled` prop anywhere in the diff, and the claim requires a `disabled` item."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/herb-patch.tsx:33; a NotificationProvider (src/screens/herb-patch.tsx:101 <NotificationProvider>); one Notification (src/screens/herb-patch.tsx:103 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx, `HerbPatch` wraps `Plots` in one `NotificationProvider` with a single `<Notification />`. `tend` calls `notify(...)` from `useNotify()` with the planted and picked messages. The diff has no Dialog or Confirm, and the screen sets no text of its own for these results (the Readout is `silent`)."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx:56 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx: `Plots` returns `<Screen>` with no props, so no position or padding of its own, and uses no hand-made box. In `HerbPatch`, `<Plots />` comes before `<Notification />` inside `NotificationProvider`, so the Screen is the first child. The diff has no `Stage` of its own, so I assume the host that renders registered screens supplies it."
+      }
+    }
+  ]
+}

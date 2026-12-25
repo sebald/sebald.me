@@ -1,0 +1,54 @@
+{
+  "task": "inn-bill",
+  "run": "hand-starters/inn-bill-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ledger",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:47 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx wraps `BILL.map` in a Blip UI `<Ledger>` and renders one `<LedgerRow label={entry.label}>` per entry, with `{entry.gold}g` as its content. There is no custom table, list or grid, and a `Total` LedgerRow follows the entries. I took the row's children to be its value, since the diff shows no separate `value` prop on LedgerRow."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:45 <Ledger>, src/screens/inn-bill.tsx:47 <LedgerRow>, src/screens/inn-bill.tsx:51 <LedgerRow>, src/screens/inn-bill.tsx:54 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the total is rendered as `<LedgerRow label=\"Total\">{TOTAL}g</LedgerRow>` and the party's gold as `<Readout value={gold} silent>Gold</Readout>`, so both are Blip UI components, not text in a Title or a Text line."
+      }
+    },
+    {
+      "id": "refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx:62 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/inn-bill.tsx the PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}`, and its PickerItemValue uses `variant={short > 0 ? 'short' : 'default'}`. `disabled` is only `billPaid`, so it is not set when gold is short, and `pay` calls `notify` only when `payBill().ok`, so there is no custom message on a refused payment. The separate 'You are Ng short.' Text is a standing display the ticket asks for, not the response to paying."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/inn-bill.tsx:30; a NotificationProvider (src/screens/inn-bill.tsx:92 <NotificationProvider>); one Notification (src/screens/inn-bill.tsx:86 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/inn-bill.tsx wraps `Bill` in `NotificationProvider`, renders a single `<Notification />`, and in `pay` calls `notify(...)` from `useNotify()` when `payBill().ok`. The diff has no `Dialog` or `Confirm`. The 'The bill is paid' `Text` is the persistent paid-state line the ticket asks for, not the message shown when the player pays."
+      }
+    }
+  ]
+}

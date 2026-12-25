@@ -1,0 +1,65 @@
+{
+  "task": "coin-book",
+  "run": "types-only/coin-book-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:110 <Tabs> with its list and panel"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx renders one Screen containing a single `<Tabs>` with a `TabList` of two `Tab`s (earned, spent) and a `TabPanel` per page, each holding a `Page` list. It is neither two windows side by side nor two lists in one window."
+      }
+    },
+    {
+      "id": "tabs-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:116 <TabList> `aria-label`; a `value` on every `Tab` and `TabPanel`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `<TabList aria-label=\"Coin book\">` has an aria-label; each `<Tab key={page.id} value={page.id}>` has a value, and a `<TabPanel key={page.id} value={page.id}>` uses the same values for each tab."
+      }
+    },
+    {
+      "id": "tabs-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:110 <Tabs> `keys=\"arrows\"`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx, `<Tabs keys=\"arrows\" ...>` switches the views. The only `useKeydown` in the file handles `ArrowUp`/`ArrowDown` for scrolling, so the screen has no Left/Right handling of its own."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:74 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/coin-book.tsx returns `<Empty why={empty} />` instead of a Picker or blank space when `entries` is empty. But each `why` is two sentences, e.g. 'Nothing earned yet. Gold the party earns is written here.' At about 57 characters in a panel 220 px wide, that is unlikely to be a one-line why."
+      }
+    },
+    {
+      "id": "total-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx:83 <Ledger>, src/screens/coin-book.tsx:93 <Ledger>, src/screens/coin-book.tsx:85 <LedgerRow>, src/screens/coin-book.tsx:94 <LedgerRow>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/coin-book.tsx the total is rendered as a `LedgerRow` (label `Total ${label.toLowerCase()}`, value `{total} gold`) inside a `Ledger`. It is not in a `ScreenTitle` or a plain text line; the only title is the static 'COIN BOOK'."
+      }
+    }
+  ]
+}

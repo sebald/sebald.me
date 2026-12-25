@@ -1,0 +1,65 @@
+{
+  "task": "mend-cooldown",
+  "run": "no-rules/mend-cooldown-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:80 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx imports `Timer` from '@sebald/blip-ui' and renders `<Timer duration={REST} remaining={remaining} .../>` while Oda rests. `remaining` comes from a single `useRest` clock based on `performance.now()`, and the screen draws no shrinking bar or animation of its own. A text line also shows the seconds left, but it is derived from the same `remaining` value."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:80 <Timer> `aria-label`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is given `aria-label={`${MEND.who} rests: ${seconds} seconds left`}`, its own label saying what it times (Oda's rest) and the seconds left, in the same form as the example."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mend-cooldown.tsx:94 <Picker> in src/screens/mend-cooldown.tsx:75 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the party is rendered as `<Picker>` containing `<PickerItem>` per member, inside `<Window>` with `<Title>Party</Title>`; there are no hand-made rows or a column of `Button`s for the members."
+      }
+    },
+    {
+      "id": "hp-readout",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `Ledger`, `LedgerRow` or `Readout` of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the HP is rendered as `<PickerItemValue>HP {m.hp}/{m.maxHp}</PickerItemValue>`, text with the screen's own slash, not a `Readout` with `max` or a `LedgerRow`."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is rendered only under `{resting && (...)}`, where `resting = remaining > 0`. `remaining` is 0 once `until` is null or the rest has run out (useRest), so the Timer shows only while Oda rests."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the Timer is rendered only inside `{resting && (<Timer duration={REST} remaining={remaining} .../>)}`, where `resting = remaining > 0`. `remaining` comes from `useRest`, which is 0 when `until` is null and is cleared when the rest ends. The Timer is fed from the same `remaining` as the 'is resting' text, so there is one clock."
+      }
+    }
+  ]
+}

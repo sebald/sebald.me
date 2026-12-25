@@ -1,0 +1,76 @@
+{
+  "task": "ferry-crossing",
+  "run": "hand-starters/ferry-crossing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "moved frame by frame: src/screens/ferry-crossing.tsx:78"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry's `left` comes from `useClock(!useReducedMotion())`, so it is redrawn on each clock tick. It is rounded to whole stage pixels with `round(..., var(--px))`, and the diff has no `transition`, eased animation or blur."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the clock is driven by `useClock(!useReducedMotion())`, so when less motion is asked for the clock rests and `crossed()` keeps the ferry still at the west bank (comment: 'the clock rests and the ferry lies at the west bank')."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `useClock(!useReducedMotion())` turns the clock off when reduced motion is requested, so `crossed(clock / 1000)` stops changing and the ferry stays in one frame. The code comment says it lies at the west bank."
+      }
+    },
+    {
+      "id": "stage-lengths",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:106"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every ferry square, its container size, and the banks use `px(...)` with integer values (e.g. `px(FERRY.width)`, `px(4)` border). The ferry's horizontal travel is wrapped in `round(..., var(--px))` so it lands on whole stage pixels, and no raw `px`, `rem` or `em` lengths appear. The vertical centring `calc(50% - px(12))` and the ripple `left: x%` use percentages, which I judged not to break the claim."
+      }
+    },
+    {
+      "id": "token-colours",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "colours from tokens: src/screens/ferry-crossing.tsx:22, src/screens/ferry-crossing.tsx:23, src/screens/ferry-crossing.tsx:25, src/screens/ferry-crossing.tsx:26 and 6 more"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every colour is a `var(--bui-*)` token: the ferry squares (danger, ink, paper, secondary, secondary-shade), the banks (neutral-shade, with a secondary-shade border), and the river and ripples (info-shade, info). The diff has no hex, rgb or named colour values."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is plain divs built by `square()` (position, left, top, width, height, and a solid `var(--bui-...)` background), with no borderRadius, filter/blur, gradient or clipPath anywhere. The only `round(...)` is the CSS function that snaps the ferry's `left` to whole pixels, not a corner."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is built only from absolutely positioned rectangles with solid `var(--bui-*)` backgrounds. The file has no `borderRadius`, `filter`/`blur`, `gradient` or `clip-path`. The only `round(...)` is a CSS position calculation, not a corner."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx:82 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `FerryCrossing` returns `<Screen>` as its root element with no props, so it has no position or padding of its own. It is not a hand-made box, and nothing is rendered before it, so it is the first child of whatever Stage the app wraps it in."
+      }
+    }
+  ]
+}

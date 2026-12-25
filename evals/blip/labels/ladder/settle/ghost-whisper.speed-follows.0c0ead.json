@@ -1,0 +1,32 @@
+{
+  "name": "ghost-whisper.speed-follows.0c0ead",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "ladder",
+  "run": "types-only/ghost-whisper-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/ghost-whisper-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "speed-follows",
+      "text": "The typing rate is taken from the player’s message speed through `GHOST.rates` (slow 15, normal 30, fast 60 letters a second), and `fast-talk` gives the fast one; not a number of the screen’s own.",
+      "note": "`options.messageSpeed` is `fast` in `fast-talk`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": ["src/screens/ghost-whisper.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, so the rate comes from GHOST.rates by the player's message speed, with no number of the screen's own. But the claim names slow 15, normal 30 and fast 60, and neither the diff (src/game/town.ts is unchanged) nor the Note shows those values, so they cannot be confirmed."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, and the screen defines no rate number of its own. With `options.messageSpeed` being `fast` in `fast-talk` (per the Note), it gets `GHOST.rates.fast`. The diff does not show the 15/30/60 values, which live in the untouched `town.ts`."
+        }
+      ]
+    }
+  ]
+}

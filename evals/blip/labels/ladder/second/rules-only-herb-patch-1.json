@@ -1,0 +1,65 @@
+{
+  "task": "herb-patch",
+  "run": "rules-only/herb-patch-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7076cdbe368d9e53",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx:72 <Picker> in src/screens/herb-patch.tsx:63 <Window> with a Title"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx wraps the plots in a `Picker` with one `PickerItem` per plot (patch.map), inside a `Window` that has `<Title>Pim’s plots</Title>`; no hand-made rows or `Button` column is used for the plots."
+      }
+    },
+    {
+      "id": "state-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx each plot row gives its state as `<PickerItemValue>{STATES[plot]}</PickerItemValue>` (Empty/Growing/Ready), and that element has no className or style. The screen adds no span or colour of its own for the state."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx, each PickerItem contains `<PickerItemValue>{STATES[plot]}</PickerItemValue>` (Empty/Growing/Ready) with no className or style, and there is no custom span or colour for the state."
+      }
+    },
+    {
+      "id": "growing-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx every plot is rendered through `patch.map` with no filtering, and `about('growing')` gives that row `refusal: 'Still growing. You can’t plant or pick it yet.'` (plus a note). That matches the 'with a refusal' branch of the claim, even though the row has no `disabled` prop."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/herb-patch.tsx the growing plot stays in the list and gets a `note` ('Still growing.') and a `refusal`. But no `PickerItem` is given a `disabled` prop anywhere in the diff, so the claim that it is a `disabled` item is not shown."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/herb-patch.tsx:31; a NotificationProvider (src/screens/herb-patch.tsx:99 <NotificationProvider>); one Notification (src/screens/herb-patch.tsx:101 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx, `Plots` calls `useNotify()` and then `notify(...)` with \"Picked … herbs from plot N.\" after `harvestPatch(plot).ok`, and \"Planted a herb in plot N.\" after `plantHerb(plot).ok`. `HerbPatch` wraps `Plots` in one `NotificationProvider` with a single `<Notification />`, and there is no `Dialog`, `Confirm` or screen-set text for these results."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/herb-patch.tsx:61 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx, `Plots` returns `<Screen>` with no props, so it sets no position or padding of its own, and it is a real `Screen` rather than a hand-made box. In `HerbPatch`, `<Plots />` comes before `<Notification />` inside `NotificationProvider`, so the `Screen` is the first rendered child. The `Stage` is not in the diff, so I'm assuming it wraps the registered screens elsewhere in the app."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "feast.too-dear.102682",
+  "settle": true,
+  "task": "feast",
+  "label": "ladder",
+  "run": "no-rules/feast-1",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/feast-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "too-dear",
+      "text": "That an order is more than the party can pay (2 portions of Eel Stew, 10 gold, with 5 held) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show feast",
+        "files": ["src/screens/feast.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/feast.tsx the Wine Stepper's `error` says `${short} gold short. Order less.` while short > 0 && !held, which shows 5 short for 2 Eel Stew at 10 gold with 5 held. But `send` also calls `notify(`Maud can’t cook that: you are ${short} gold short.`)` when result.reason === 'gold', so the refusal is also said in a Notification, which the claim rules out."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/feast.tsx the Wine `Stepper` has `error={short > 0 && !held ? `${short} gold short. Order less.` : undefined}`. This puts the words in the form, computed live from cost minus gold, so it appears only while the order exceeds the gold. The refusal toast is an extra; the form error stays on screen."
+        }
+      ]
+    }
+  ]
+}

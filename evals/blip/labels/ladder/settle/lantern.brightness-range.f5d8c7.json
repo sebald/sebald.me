@@ -1,0 +1,32 @@
+{
+  "name": "lantern.brightness-range.f5d8c7",
+  "settle": true,
+  "task": "lantern",
+  "label": "ladder",
+  "run": "hand-starters/lantern-3",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/lantern-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "brightness-range",
+      "text": "Brightness is a range of the kit that stops at its ends: a `Stepper` with `range`, or a `PickerSetting` with `first` and `last`; not a number field, a slider, or two buttons for more and less.",
+      "note": "C-STEPPER-4, C-SETTING-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show lantern",
+        "files": ["src/screens/index.ts", "src/screens/lantern.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/lantern.tsx:56 <Stepper> stops at its ends"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/lantern.tsx every setting is rendered as a `Stepper` with `range={setting.range}`. The diff never shows `LANTERN_KINDS` in town.ts, so it can't confirm that brightness has a `range` set (or any `range` value), and the `range` prop could be undefined for it."
+        }
+      ]
+    }
+  ]
+}

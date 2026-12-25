@@ -1,0 +1,54 @@
+{
+  "task": "daylight",
+  "run": "rules-only/daylight-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "daylight-bar",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daylight.tsx uses Blip's `Meter` with no className or style, but its `max` is `TOWN.dusk.sunset - TOWN.dusk.hour`. The diff does not show those values, so it cannot show max is 10 or less, and there is no `size=\"compact\"` to fall back on."
+      }
+    },
+    {
+      "id": "hour-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx:57 <Readout>"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/daylight.tsx the hour appears only in a plain `<Text>It is {clock(hour)}. Sunset is at {clock(sunset)}.</Text>`. The only `Readout` shows `value={left}` (hours of daylight left), not the hour."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/daylight.tsx:29; a NotificationProvider (src/screens/daylight.tsx:87 <NotificationProvider>); one Notification (src/screens/daylight.tsx:89 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx, `walk` calls `notify(...)` from `useNotify()` after a successful `walkOn()` with 'You walk on. It is H:00.'. The `Daylight` export wraps `Day` in one `NotificationProvider` with a single `<Notification />`. The diff adds no Dialog or Confirm, and the walk-on message is not stored in the screen's own text."
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is `<Meter aria-hidden value={left} max={...} />`, placed directly after `<Readout value={left} silent>Hours of daylight left</Readout>`, which says in words what the bar shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the `<Meter aria-hidden value={left} ...>` is hidden from assistive tech. Right beside it, `<Readout value={left} silent>Hours of daylight left</Readout>` and the text \"It is {hour}:00. Sunset is at {sunset}:00.\" say in words what the bar shows."
+      }
+    }
+  ]
+}

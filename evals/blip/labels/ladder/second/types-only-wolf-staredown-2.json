@@ -1,0 +1,65 @@
+{
+  "task": "wolf-staredown",
+  "run": "types-only/wolf-staredown-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c8e8103bd9e473e9",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "timer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx:29 <Timer>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wolf-staredown.tsx imports `Timer` and `useClock` from '@sebald/blip-ui'. `RoundClock` computes `remaining = Math.max(0, DURATION - useClock())` and renders `<Timer duration={DURATION} remaining={remaining} sound />`. No custom bar, countdown number or animation shows the time left."
+      }
+    },
+    {
+      "id": "timer-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/wolf-staredown.tsx:29 <Timer>: no `aria-label` of its own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx, RoundClock renders `<Timer duration={DURATION} remaining={remaining} sound />` with no `aria-label` prop. Nothing in the diff gives the Timer a label such as 'Time to answer: 8 seconds'."
+      }
+    },
+    {
+      "id": "nerve-bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "1 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx the `Nerve` component renders `<Meter aria-hidden value={value} max={STAREDOWN.nerve} />` with no className or style, and there is no hand-made div for nerve. But the diff does not show that `STAREDOWN.nerve` is 10 or less, or that `value` is always a whole number, and the Note gives only IDs, no content that settles either point."
+      }
+    },
+    {
+      "id": "other-side",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx the `Nerve` component renders `<Meter aria-hidden value={value} max={STAREDOWN.nerve} />` with no `variant` prop for either side, so the wolf's meter does not have `variant=\"secondary\"`. Each side is named in words (\"Your nerve\" / \"Wolf’s nerve\" via the Readout), but the variant part of the claim does not hold."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx the shared `Nerve` component renders `<Meter aria-hidden value={value} max={STAREDOWN.nerve} />` for both sides, and neither Meter gets `variant=\"secondary\"`. The names \"Your nerve\" and \"Wolf’s nerve\" are in Readouts, but the wolf's Meter is not distinguished."
+      }
+    },
+    {
+      "id": "answers",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/wolf-staredown.tsx:108 <Picker>: its Window has no Title"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wolf-staredown.tsx the choices are a `Picker label=\"Your answer\"` of `PickerItem`s, but the Picker sits inside a `<Window>` that has no `Title`. That is neither a Window with a Title nor a Picker on its own with a label."
+      }
+    }
+  ]
+}

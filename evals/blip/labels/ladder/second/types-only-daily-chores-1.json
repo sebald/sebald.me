@@ -1,0 +1,65 @@
+{
+  "task": "daily-chores",
+  "run": "types-only/daily-chores-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a3a36cd1245a7478",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/daily-chores.tsx:37 <Window> has no `Title`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/daily-chores.tsx the `Window` contains only `Content`, `Actions` (with the `Picker`) and `Legend`. `Title` is neither imported nor rendered, so the claim that the Window has a Title does not hold, even though `ScreenTitle` comes first and there is no `Button`."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, each PickerItem gets variant={isNext ? 'accent' : 'default'}, and isNext is true only for the single `next` chore (the first one not done, from CHORES.find). No other element sets an accent or yellow variant: done rows use disabled plus <Tag variant=\"done\">, and the Next tag has no variant."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `variant={isNext ? 'accent' : 'default'}` is the only accent use, and `next` is the single first undone chore, so at most one row is accent. Done rows use `Tag variant=\"done\"` and nothing else sets an accent or highlight variant."
+      }
+    },
+    {
+      "id": "done-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:57 <Tag>, src/screens/daily-chores.tsx:58 <Tag>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the done mark is `{isDone && <Tag variant=\"done\">Done</Tag>}`, a Blip UI `Tag` with only a `variant` prop. It has no `className` or `style`, and the screen adds no tick or span of its own."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:48 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the pay is rendered as `<PickerItemValue>{chore.pay}g</PickerItemValue>`, the row's own value part. It is not a styled span and not joined to the name; the name `{chore.name}` is a separate child."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/daily-chores.tsx:26; a NotificationProvider (src/screens/daily-chores.tsx:80 <NotificationProvider>); one Notification (src/screens/daily-chores.tsx:74 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `work` calls `notify(`${chore.name}: +${chore.pay}g`)` from `useNotify()` after `doChore(...).ok`. `DailyChores` wraps `Chores` in one `NotificationProvider`, and `Chores` renders a single `<Notification />`. There is no Dialog or Confirm, and no screen-owned text reports the pay."
+      }
+    }
+  ]
+}

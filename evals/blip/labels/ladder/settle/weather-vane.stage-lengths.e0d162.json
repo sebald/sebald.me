@@ -1,0 +1,32 @@
+{
+  "name": "weather-vane.stage-lengths.e0d162",
+  "settle": true,
+  "task": "weather-vane",
+  "label": "ladder",
+  "run": "types-only/weather-vane-2",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/weather-vane-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The vane’s squares and its distances are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show weather-vane",
+        "files": ["src/screens/index.ts", "src/screens/weather-vane.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "no length in `--px` or `--bui-px`"
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In weather-vane.tsx the vane's size is set with the `px` helper imported from blip-ui, as `px(7 * SQUARE)` with `SQUARE = 6`. That gives whole stage pixels (42), and each 1x1 square in the 7x7 viewBox scales to 6. No literal `px`, `rem` or `em` lengths appear; the grid gap uses the `gap-related` class and the letters are placed by grid column and row."
+        }
+      ]
+    }
+  ]
+}

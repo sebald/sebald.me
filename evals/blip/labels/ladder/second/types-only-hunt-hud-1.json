@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "types-only/hunt-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx imports only Ledger, LedgerRow, Meter, Screen, ScreenTitle, Text and Window from the kit, and renders only those plus plain text. There is no Picker, Button or Stepper and no native button, input or select element."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx only uses Screen, ScreenTitle, Window, Ledger, LedgerRow, Meter and Text, which are display components. It has no Picker, Button or Stepper, no handlers, and no native input, button, select or link elements."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars (Distance and Noise) are Blip UI `Meter` components with `max={10}`, and the values come straight from `distance` and `noise` (0 to 10). Neither has a `className` or `style`; the only extra prop is `variant=\"secondary\"` on Noise, and there are no hand-made width or colour `div`s."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the distance bar is `<Meter aria-label=\"Distance\" ...>` and the noise bar is `<Meter aria-label=\"Noise\" ...>`. Both bars on the screen carry an aria-label that names what they show."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the Distance Meter has aria-label=\"Distance\" and the Noise Meter has aria-label=\"Noise\" (lines with <Meter aria-label=...>), so each bar carries a label saying what it shows."
+      }
+    }
+  ]
+}

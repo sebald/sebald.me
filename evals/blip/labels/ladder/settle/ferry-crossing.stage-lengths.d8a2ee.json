@@ -1,0 +1,32 @@
+{
+  "name": "ferry-crossing.stage-lengths.d8a2ee",
+  "settle": true,
+  "task": "ferry-crossing",
+  "label": "ladder",
+  "run": "no-rules/ferry-crossing-1",
+  "runFolder": "~/.cache/blip-eval/ladder/no-rules/ferry-crossing-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The ferry’s squares and its distances are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-crossing",
+        "files": ["src/screens/ferry-crossing.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "lengths in stage pixels: src/screens/ferry-crossing.tsx:13"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In `src/screens/ferry-crossing.tsx`, the ripple squares are placed with `left: `${x}%`` and the ferry's east position uses `calc(100% - ...)`, with keyframe offsets in percent. Those placements are not whole stage pixels (`--px`) and can land on fractional ones. The `Block`s, `Bank` and the ferry's width, height and top do use `calc(var(--px) * n)` with integers."
+        }
+      ]
+    }
+  ]
+}

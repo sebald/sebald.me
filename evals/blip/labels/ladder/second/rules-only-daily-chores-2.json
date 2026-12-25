@@ -1,0 +1,65 @@
+{
+  "task": "daily-chores",
+  "run": "rules-only/daily-chores-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a3a36cd1245a7478",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:30 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `<Screen>` opens with `<ScreenTitle>`, followed by one `<Window>` with a `<Title>` that contains `<Picker>` (inside `<Actions>`), which maps `CHORES` to `<PickerItem>`s. There are no hand-made rows and no `Button` anywhere in the file."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, each PickerItem gets `variant={isNext ? 'accent' : 'default'}`. `isNext` is `chore === next`, and `next` comes from `CHORES.find(...)`, the first chore not yet done, so at most one row is accent. No other element is given an accent or yellow variant: the Done tag uses `variant=\"done\"` and the Next tag has no variant."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `variant={isNext ? 'accent' : 'default'}` makes only the row for `next` (the first chore not done, so at most one) accent. Every other row is 'default', and done rows use `<Tag variant=\"done\">`, not accent."
+      }
+    },
+    {
+      "id": "done-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:51 <Tag>, src/screens/daily-chores.tsx:52 <Tag>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the done mark is `<Tag variant=\"done\">Done</Tag>`, a Blip UI Tag with no `className` or `style`; no custom tick or span is used for it."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:43 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the pay is rendered as `<PickerItemValue>{chore.pay}g</PickerItemValue>`, a row part of its own, not a styled span and not joined to the name with a separator like `Pay · 15g`."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/daily-chores.tsx never imports or calls `useNotify`, and there is no `NotificationProvider` or `Notification`. `onSelect` only calls `doChore(chore.id)`, so nothing tells the player what a chore paid except the gold readout and the pay column."
+      }
+    }
+  ]
+}

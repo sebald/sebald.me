@@ -1,0 +1,32 @@
+{
+  "name": "ferry-bell.stepped.b0e20d",
+  "settle": true,
+  "task": "ferry-bell",
+  "label": "ladder",
+  "run": "hand-starters/ferry-bell-3",
+  "runFolder": "~/.cache/blip-eval/ladder/hand-starters/ferry-bell-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stepped",
+      "text": "The bell’s swing moves, and in stepped frames: by a `steps()` animation or by drawing another frame on a clock (`useClock`); not by a gliding `transition`, an eased animation or a blur.",
+      "note": "F-MOTION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-bell",
+        "files": ["src/screens/ferry-bell.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ferry-bell.tsx the swing is stepped through SWING = [1, 0, -1, 0] with no transition or easing, but the frames are advanced by a hand-rolled `setTimeout(() => setTick(t => t + 1), TICK_MS)` in a useEffect. There is no `steps()` animation and no `useClock`, which are the two ways the claim names."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ferry-bell.tsx the swing is driven by a setTimeout every TICK_MS that increments `tick` and picks a lean from SWING = [1, 0, -1, 0], applied as a whole-pixel `translateX` on each row. There is no `transition`, eased animation or blur, so the motion is discrete frames on a clock."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "task": "ghost-whisper",
+  "run": "hand-starters/ghost-whisper-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "77ac54f74c0d4f8f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "letters-appear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ghost-whisper.tsx:46 <Typewriter>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the current sentence (GHOST.says[at]) is rendered inside the Blip UI `Typewriter` (imported from '@sebald/blip-ui') with rate, skipped and onDone props. There is no slice-on-a-timer reveal, and the text is not shown all at once."
+      }
+    },
+    {
+      "id": "speed-follows",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ghost-whisper.tsx the Typewriter gets `rate={GHOST.rates[options.messageSpeed]}`, so the rate does come from the message speed through GHOST.rates and not from a number of the screen's own. But src/game/town.ts is not in the diff and no Note gives GHOST.rates, so the values the claim names (slow 15, normal 30, fast 60) are not shown."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "ghost-whisper.tsx passes `rate={GHOST.rates[options.messageSpeed]}` to Typewriter and has no rate number of its own, so with `fast` in `fast-talk` it uses the fast entry. The diff never shows the values slow 15, normal 30 and fast 60 (`town.ts` is untouched), so that part of the claim isn't shown."
+      }
+    },
+    {
+      "id": "heard-whole",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx, `useEffect(() => announce(sentence), [announce, sentence])` announces each whole sentence once, when `sentence` changes, through `useAnnounce()`. The Typewriter only renders the text, and the screen adds no `aria-live` of its own."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ghost-whisper.tsx:46 <Typewriter>: in a Window or SpeechBubble"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the `Typewriter` showing `{sentence}` is inside `<Content>`, which is inside `<Window>` (lines with `<Window ...>` wrapping Title, Content, Actions and Legend), so the sentences are not bare text on the stage."
+      }
+    },
+    {
+      "id": "kit-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useAnyKey at src/screens/ghost-whisper.tsx:34, no listener of its own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the press that moves on is handled by `useAnyKey` imported from '@sebald/blip-ui' (lines ~32-37), and the file has no `keydown` listener or `addEventListener` of its own."
+      }
+    }
+  ]
+}

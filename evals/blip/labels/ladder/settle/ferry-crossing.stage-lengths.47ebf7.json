@@ -1,0 +1,32 @@
+{
+  "name": "ferry-crossing.stage-lengths.47ebf7",
+  "settle": true,
+  "task": "ferry-crossing",
+  "label": "ladder",
+  "run": "types-only/ferry-crossing-3",
+  "runFolder": "~/.cache/blip-eval/ladder/types-only/ferry-crossing-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The ferry’s squares and its distances are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-crossing",
+        "files": ["src/screens/ferry-crossing.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ferry-crossing.tsx every ferry square (`Block`) and the ferry's moving offset are set through `px(...)` for left/top/width/height. All values are integers: the constants, the ripple list, and `BANK + Math.round(...)` for the ferry's x. No `rem`, `em` or literal `px` string appears; only the wrapper's `top: '50%'` and the bar offset `var(--bui-bar)` sit outside the helper."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "no length in `--px` or `--bui-px`"
+        }
+      ]
+    }
+  ]
+}

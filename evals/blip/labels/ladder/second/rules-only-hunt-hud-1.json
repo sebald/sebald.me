@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "rules-only/hunt-hud-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The new src/screens/hunt-hud.tsx renders only Screen, ScreenTitle, Window, Title, Content, Text, Meter and Readout, which are display parts of the kit. There is no Picker, Button, Stepper or other kit control, and no browser control such as button, input or select."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Screen, ScreenTitle, Window, Title, Content, Text, Meter and Readout. These are display components, and the file has no Picker, Button, Stepper, input, select or other browser control, and no click handlers."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars (Distance and Noise) are Blip UI `Meter` with `value={hunt.distance}` / `value={hunt.noise}` and `max={10}`, and have no `className` or `style`. There are no hand-made div bars. The values are passed unrounded, but the ticket gives them as 0 to 10 counts, so I take them as whole."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the distance bar is `<Meter aria-label=\"Distance\" value={hunt.distance} max={10} />` and the noise bar is `<Meter aria-label=\"Noise\" value={hunt.noise} max={10} />`, so each of the two bars carries an aria-label naming what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, the distance Meter has aria-label=\"Distance\" and the noise Meter has aria-label=\"Noise\", so each bar carries a label saying what it shows."
+      }
+    }
+  ]
+}

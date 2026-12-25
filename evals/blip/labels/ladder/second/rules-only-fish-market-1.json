@@ -1,0 +1,54 @@
+{
+  "task": "fish-market",
+  "run": "rules-only/fish-market-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "count-range",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:53 <Stepper> stops at its ends"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx uses `<Stepper name=\"count\" range values={Array.from({ length: fish }, (_, i) => String(i + 1))}>`, so the count is a kit Stepper with `range` running from 1 to the number of fish. It is not a number field, a slider, or two buttons."
+      }
+    },
+    {
+      "id": "empty-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:49 <Empty> with a `why`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx, `fish === 0` renders `<Empty why=\"No fish to sell. Catch some first.\" />` in place of the `Form` holding the Stepper and Sell button. The `why` is a single short string, and no Picker or empty Window body is rendered; the Legend is also hidden when there are no fish."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/fish-market.tsx:26; a NotificationProvider (src/screens/fish-market.tsx:83 <NotificationProvider>); one Notification (src/screens/fish-market.tsx:85 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx, `FishMarket` wraps `Market` in one `NotificationProvider` with a single `<Notification />`. `sell` calls `notify(`Sold ${count} fish for ...`)` from `useNotify()`, and the file uses no `Dialog` or `Confirm` and sets no sale text itself."
+      }
+    },
+    {
+      "id": "gold-readout",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx:41 <Readout>, src/screens/fish-market.tsx:44 <Readout>, src/screens/fish-market.tsx:47 <Readout>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the party's gold is shown with `<Readout value={gold} silent>Gold</Readout>` inside the Window's Content. The `Title` only holds the text \"Sell fish\", and no separate line of the screen's own shows gold."
+      }
+    }
+  ]
+}

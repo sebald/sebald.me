@@ -1,0 +1,32 @@
+{
+  "name": "fortune-teller.refused.6b0663",
+  "settle": true,
+  "task": "fortune-teller",
+  "label": "ladder",
+  "run": "rules-only/fortune-teller-3",
+  "runFolder": "~/.cache/blip-eval/ladder/rules-only/fortune-teller-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "refused",
+      "text": "A fortune the party can’t pay for (The Gate: 60 with 25 held) takes a `refusal` saying why, and its price shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can’t pay for now bumps and says why in its note.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show fortune-teller",
+        "files": ["src/screens/fortune-teller.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/fortune-teller.tsx:44 <PickerItem> has a `refusal` and a short `PickerItemValue`"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/fortune-teller.tsx the unaffordable item gets `refusal` with 'Not enough gold: Xg short.', `PickerItemValue variant='short'`, and no `disabled`. But the diff also adds its own `PickerItemDetail` reading 'Not enough gold: {short}g short' when `short > 0`. That is a message of the screen's own, which the claim rules out."
+        }
+      ]
+    }
+  ]
+}

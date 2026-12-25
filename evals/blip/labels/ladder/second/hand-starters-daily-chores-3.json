@@ -1,0 +1,65 @@
+{
+  "task": "daily-chores",
+  "run": "hand-starters/daily-chores-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a3a36cd1245a7478",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:42 <Window>: one titled Window with a Picker, no Button beside it"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `<Screen>` starts with `<ScreenTitle>Chores</ScreenTitle>` and has a single `<Window>` with `<Title>Today</Title>`. Inside it, `<Picker>` maps CHORES to `<PickerItem>`s. There are no hand-made rows and no `Button` is imported or used."
+      }
+    },
+    {
+      "id": "one-call",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `variant={isNext ? 'accent' : 'default'}` is the only accent. `isNext` is true only for `next = CHORES.find(...)`, the first chore not done, so at most one row gets it. No other element in the diff (Tags, Readout, Text) is given an accent or yellow variant."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx, `variant={isNext ? 'accent' : 'default'}` is the only accent use on rows, and `next` is a single chore (the first not done), so at most one row is accent. Done rows get `variant=\"done\"` tags and are disabled, and nothing else is given an accent or yellow variant."
+      }
+    },
+    {
+      "id": "done-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:64 <Tag>, src/screens/daily-chores.tsx:65 <Tag>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the done mark is `{isDone && <Tag variant=\"done\">Done</Tag>}`, a Blip UI `Tag` with no `className` or `style`. The file defines no tick or span of its own for it."
+      }
+    },
+    {
+      "id": "values",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/daily-chores.tsx:55 <PickerItem>: said by the row’s parts"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daily-chores.tsx the pay is rendered as `<PickerItemValue>{chore.pay}g</PickerItemValue>`, a separate row part, not a styled span and not joined to the name (the name is its own `{chore.name}` child)."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useNotify at src/screens/daily-chores.tsx:27; a NotificationProvider (src/screens/daily-chores.tsx:87 <NotificationProvider>); one Notification (src/screens/daily-chores.tsx:81 <Notification>)"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/daily-chores.tsx`, `pick` calls `notify(`${name}: done. You earned ${pay} gold.`)` from `useNotify()`. `DailyChores` wraps `Chores` in one `NotificationProvider`, and `Chores` renders a single `<Notification />`. The diff has no `Dialog` or `Confirm`, and no screen-set text reports the earned amount."
+      }
+    }
+  ]
+}

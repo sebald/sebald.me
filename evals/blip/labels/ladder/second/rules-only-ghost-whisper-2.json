@@ -1,0 +1,65 @@
+{
+  "task": "ghost-whisper",
+  "run": "rules-only/ghost-whisper-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "77ac54f74c0d4f8f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "letters-appear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ghost-whisper.tsx:51 <Typewriter>"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ghost-whisper.tsx imports `Typewriter` from '@sebald/blip-ui' and renders the current sentence (`{says}`) inside `<Typewriter rate={GHOST.rates[options.messageSpeed]} skipped={skipped} onDone=...>`, one sentence at a time. There is no slice-on-a-timer reveal, and the text is not rendered all at once."
+      }
+    },
+    {
+      "id": "speed-follows",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/ghost-whisper.tsx passes `rate={GHOST.rates[options.messageSpeed]}` to the Typewriter, so the rate comes from the message speed through `GHOST.rates` and is not a number the screen sets. But `src/game/town.ts` is not in the diff and no note gives its contents, so nothing shows the claimed values of slow 15, normal 30 and fast 60 letters a second."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "ghost-whisper.tsx passes `rate={GHOST.rates[options.messageSpeed]}` to Typewriter with no number of its own, which fits the source of the rate. But the claim also names slow 15, normal 30 and fast 60, and those values are in `src/game/town.ts`, which the diff does not show, so I can't confirm them."
+      }
+    },
+    {
+      "id": "heard-whole",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "no `aria-live` of the run’s own, no A-HOOKS-1 finding"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "ghost-whisper.tsx calls `announce(says)` in a `useEffect` and also renders `<Typewriter>` with no prop that turns off its own announcement. The diff does not show that each sentence is announced only once, and a double announcement is possible."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ghost-whisper.tsx:50 <Line>, src/screens/ghost-whisper.tsx:51 <Typewriter>: in a Window or SpeechBubble"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the `Typewriter` showing `says` (the GHOST.says sentence) is inside `<Line>` inside `<Content>` inside `<Window>`, so the sentences are not bare text on the stage."
+      }
+    },
+    {
+      "id": "kit-keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "useAnyKey at src/screens/ghost-whisper.tsx:37, src/screens/ghost-whisper.tsx:43, no listener of its own"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the advancing press is handled by `useAnyKey(...)` (skip, then next sentence), with `useKeys({ Escape: back }, over)` and a `Button` for returning to camp. The diff has no `addEventListener` or `keydown` listener of its own."
+      }
+    }
+  ]
+}

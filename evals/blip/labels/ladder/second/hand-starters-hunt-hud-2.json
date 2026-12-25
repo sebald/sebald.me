@@ -1,0 +1,43 @@
+{
+  "task": "hunt-hud",
+  "run": "hand-starters/hunt-hud-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Window, Title, Content, Readout, Meter and Text from the kit, inside plain divs. It has no Picker, Button or Stepper and no browser control such as button, input or select."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Text, Title and Window, and renders no Picker, Button, Stepper, input, select or other browser control. The Meters are `aria-hidden` display bars, and the rest is text, readouts and layout."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "2 Meters with value and max, no look of their own, no C-METER finding"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx the only two bars are `<Meter aria-hidden value={distance} max={10} />` and `<Meter aria-hidden variant=\"secondary\" value={noise} max={10} />`. Both use max 10, take whole 0–10 state values, and have no className or style; `variant` is a library prop. No hand-made div bars appear."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are `<Meter aria-hidden ... />`. Each sits right after a Readout whose words say what it shows: `Distance` for the distance meter and `Noise` for the noise meter."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx, both `<Meter aria-hidden ... />` elements (distance and noise) are hidden from assistive tech. Each sits directly after a `<Readout>` whose text is \"Distance\" or \"Noise\", so the words say what the bar shows."
+      }
+    }
+  ]
+}

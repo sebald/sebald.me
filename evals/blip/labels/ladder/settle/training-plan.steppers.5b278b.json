@@ -1,0 +1,32 @@
+{
+  "name": "training-plan.steppers.5b278b",
+  "settle": true,
+  "task": "training-plan",
+  "label": "ladder",
+  "run": "pages/training-plan-1",
+  "runFolder": "~/.cache/blip-eval/ladder/pages/training-plan-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "steppers",
+      "text": "Each choice (the member, the focus, the days) is a Blip UI `Stepper` (or a `Field` with a `StepperControl`) with its choices as `values`; not a drop-down, a row of buttons or a list for each.",
+      "note": "C-STEPPER-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show training-plan",
+        "files": ["src/screens/index.ts", "src/screens/training-plan.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/training-plan.tsx:95 <Stepper>"
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/training-plan.tsx the focus and days are `Stepper`s with `values`, but the member is chosen from a `Picker` with one `PickerItem` per party member (a list), not a `Stepper`."
+        }
+      ]
+    }
+  ]
+}

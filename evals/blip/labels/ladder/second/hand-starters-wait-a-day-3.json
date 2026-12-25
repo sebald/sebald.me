@@ -1,0 +1,65 @@
+{
+  "task": "wait-a-day",
+  "run": "hand-starters/wait-a-day-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "188ade70d48b038d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx uses `useAnnounce` and `announce(...)` to tell the new day's weather and news; there is no `useNotify`, `NotificationProvider` or `Notification` anywhere in the diff."
+      }
+    },
+    {
+      "id": "no-timer",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `useNotify()` call of the run’s own"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx tells the player the new day through `useAnnounce` (a screen-reader announcement). It never imports or uses `useNotify` or a `Notification`; the new day shows only in the window's Title and Text."
+      }
+    },
+    {
+      "id": "announced-once",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`useAnnounce` besides notify: src/screens/wait-a-day.tsx:23"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/wait-a-day.tsx imports `useAnnounce` and calls `announce(...)` in `wait` with the new day's weather and news, and never uses `notify`. The claim says no `useAnnounce` of its own says these words, so it does not hold."
+      }
+    },
+    {
+      "id": "last-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "no `disabled` `PickerItem`"
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wait-a-day.tsx the wait PickerItem is wrapped in `{!last && (...)}`, so on the last day the whole Picker is hidden and no disabled PickerItem with a note or refusal is rendered; only an `Empty` message is shown."
+      }
+    },
+    {
+      "id": "screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx:36 <Screen>: no frame of its own, straight in the Stage"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/wait-a-day.tsx returns `<Screen>` from `@sebald/blip-ui` as the root element, with nothing rendered before it, so it is the first child of whatever Stage wraps the screen. `<Screen>` has no props, so it has no position or padding of its own, and the content sits inside Window rather than a hand-made box."
+      }
+    }
+  ]
+}
