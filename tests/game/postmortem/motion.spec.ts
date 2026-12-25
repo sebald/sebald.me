@@ -270,7 +270,7 @@ test.describe('the ghost of Day One', () => {
   test.describe('with motion', () => {
     test.use({ reducedMotion: 'no-preference' });
 
-    test('floats in whole pixels, its bubble still, on through a glide', async ({
+    test('floats a pixel up and down in thirds, its bubble still, on through a glide', async ({
       page,
     }) => {
       const { says, next } = await openedAt(page, 'missing');
@@ -283,22 +283,26 @@ test.describe('the ghost of Day One', () => {
         const bubble = document.querySelector('section[data-ghost]')!;
         const art = parseFloat(getComputedStyle(el).getPropertyValue('--art'));
         float!.pause();
-        const seen = [0, 500, 1300, 1700].map(time => {
+        const seen = [0, 100, 300, 600, 1200, 1300, 1500, 1800].map(time => {
           float!.currentTime = time;
           return [el, bubble].map(each => each.getBoundingClientRect().top);
         });
         float!.play();
         Object.assign(el, { sameGhost: true });
         return seen.map(([ghost, words]) => [
-          Math.round((ghost! - seen[0]![0]!) / art),
+          Math.round(((ghost! - seen[0]![0]!) / art) * 3),
           words! - seen[0]![1]!,
         ]);
       });
       expect(spots).toEqual([
         [0, 0],
         [-1, 0],
+        [-2, 0],
+        [-3, 0],
         [0, 0],
         [1, 0],
+        [2, 0],
+        [3, 0],
       ]);
       await next();
       await says('goal');
