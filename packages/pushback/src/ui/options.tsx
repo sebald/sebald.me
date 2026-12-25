@@ -15,6 +15,7 @@ import { useState } from 'react';
 
 import { MODE_LABELS, type Mode, nextMode, stepMode } from '../lib/characters';
 import { ROLE_LABELS, type Role } from '../lib/lines';
+import { FullscreenSetting } from './fullscreen-setting';
 import { canPlay, useSfx } from './use-sound';
 
 const MODE_NOTES: Record<Mode, string> = {
@@ -118,6 +119,7 @@ export const Options = ({
         </PickerSetting>
         {soundSwitch('music', 'Music')}
         {soundSwitch('effects', 'Effects')}
+        <FullscreenSetting />
         <PickerGroup>
           <PickerItem
             id="erase"

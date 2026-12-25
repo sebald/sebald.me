@@ -123,6 +123,55 @@ test.describe('the title', () => {
     ).toBeVisible();
   });
 
+  test('Options switch fullscreen, and follow it when it is left', async ({
+    page,
+  }) => {
+    await toMenu(page);
+    await choose(page, 'Options');
+    const options = screen(page).getByRole('list', { name: 'Options' });
+    await choose(page, 'Fullscreen Off');
+    await expect(
+      options.getByRole('button', { name: 'Fullscreen On' }),
+    ).toBeVisible();
+    // The browser's own way out: Escape there never reaches the page
+    await page.evaluate(() => document.exitFullscreen());
+    await expect(
+      options.getByRole('button', { name: 'Fullscreen Off' }),
+    ).toBeVisible();
+  });
+
+  test('the game grows in fullscreen, and is its old size after it', async ({
+    page,
+  }, { project }) => {
+    // Room for a whole step more than in the page
+    if (project.name === 'desktop')
+      await page.setViewportSize({ width: 1440, height: 900 });
+    await toMenu(page);
+    const width = () =>
+      screen(page).evaluate(stage => stage.getBoundingClientRect().width);
+    const before = await width();
+    await choose(page, 'Options');
+    await choose(page, 'Fullscreen Off');
+    await expect.poll(width).toBeGreaterThan(before * 1.1);
+    await page.evaluate(() => document.exitFullscreen());
+    await expect.poll(width).toBe(before);
+  });
+
+  test('without fullscreen in the browser, Options leave it out', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(document, 'fullscreenEnabled', { value: false }),
+    );
+    await toMenu(page);
+    await choose(page, 'Options');
+    const options = screen(page).getByRole('list', { name: 'Options' });
+    await expect(options.getByRole('button', { name: /^Mode/ })).toBeVisible();
+    await expect(
+      options.getByRole('button', { name: /^Fullscreen/ }),
+    ).toHaveCount(0);
+  });
+
   /** Options on a save, the mode switched: the question it asks first */
   const switchMode = async (page: Page, save: Save) => {
     await openWith(page, save);
