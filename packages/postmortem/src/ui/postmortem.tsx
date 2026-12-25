@@ -68,7 +68,7 @@ interface Outcome {
 type Screen =
   | { name: 'title' }
   | { name: 'incidents' }
-  | { name: 'briefing'; id: IncidentId; from: 'title' | 'incidents' }
+  | { name: 'briefing'; id: IncidentId }
   | {
       name: 'board';
       id: IncidentId;
@@ -157,8 +157,7 @@ const Shelf = ({
     loadClosing().catch(toIncidents);
   };
 
-  const brief = (id: IncidentId, from: 'title' | 'incidents') =>
-    setScreen({ name: 'briefing', id, from });
+  const brief = (id: IncidentId) => setScreen({ name: 'briefing', id });
 
   const start = (id: IncidentId) => {
     const incident = incidentById(id);
@@ -176,7 +175,7 @@ const Shelf = ({
   const skip = () => {
     track({ type: 'onboarding:skip' });
     update(skipOnboarding);
-    if (incidentById(FIRST)) brief(FIRST, 'incidents');
+    if (incidentById(FIRST)) brief(FIRST);
     else toIncidents();
   };
 
@@ -191,7 +190,7 @@ const Shelf = ({
         onContinue={() => {
           if (!target) return;
           if (target.resume) setScreen({ name: 'board', id: target.id });
-          else brief(target.id, 'title');
+          else brief(target.id);
         }}
         onIncidents={toIncidents}
         onErase={() => {
@@ -217,7 +216,7 @@ const Shelf = ({
           incidents={incidents}
           save={save}
           drafts={drafts}
-          onOpen={id => brief(id, 'incidents')}
+          onOpen={brief}
           onClosing={
             !drafts && isComplete(save, incidents) ? toClosing : undefined
           }
@@ -227,7 +226,6 @@ const Shelf = ({
     case 'briefing': {
       const incident = incidentById(screen.id);
       if (!incident) return null;
-      const back = screen.from === 'title' ? toTitle : toIncidents;
       return (
         <screens.Briefing
           key={incident.id}
@@ -236,7 +234,7 @@ const Shelf = ({
           resolved={statusOf(save, incident.id) === 'resolved'}
           onStart={() => start(incident.id)}
           onContinue={() => setScreen({ name: 'board', id: incident.id })}
-          onBack={back}
+          onBack={toIncidents}
         />
       );
     }
@@ -373,7 +371,7 @@ const Shelf = ({
             pace={screen.pace}
             skipped={screen.skipped}
             next={screen.assisted ? null : (next ?? null)}
-            onNext={() => next && brief(next.id, 'incidents')}
+            onNext={() => next && brief(next.id)}
             onClosing={screen.completes ? toClosing : undefined}
             onIncidents={toIncidents}
           />

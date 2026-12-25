@@ -14,7 +14,7 @@ import {
 } from './game';
 
 test.describe('the briefing', () => {
-  test('tells the incident, names the cast and the target', async ({
+  test('tells the incident, asks its question and names the suspects', async ({
     page,
   }) => {
     const incident = dayOne();
@@ -31,7 +31,7 @@ test.describe('the briefing', () => {
     await expect(
       suspects.getByRole('listitem').filter({ hasText: 'Uwe' }),
     ).toContainText('IT');
-    await expect(briefing).toContainText('Target: the laptop');
+    await expect(briefing).toContainText('Who was alone with the laptop?');
   });
 
   test('starts the incident on a fresh board and says so', async ({ page }) => {
@@ -49,6 +49,23 @@ test.describe('the briefing', () => {
     const save = await storedSave(page);
     expect(save.last).toBe('INC-000');
     expect(save.incidents['INC-000']?.current).not.toBeNull();
+  });
+
+  test('shows its whole menu in a low window, with a board in progress', async ({
+    page,
+  }, { project }) => {
+    if (project.name !== 'phone')
+      await page.setViewportSize({ width: 800, height: 560 });
+    await openWith(
+      page,
+      saveWith(save => startIncident(save, 'INC-000')),
+    );
+    await choose(page, 'Incidents');
+    await choose(page, /^INC-000 Day One/);
+    for (const name of ['Continue', 'Start over', 'Back to incidents'])
+      await expect(
+        screen(page, 'Briefing').getByRole('button', { name }),
+      ).toBeInViewport({ ratio: 0.99 });
   });
 
   test('asks before a fresh start replaces the board in progress', async ({

@@ -167,9 +167,6 @@ const FACE_CROP = 1 / 16;
 // a hood's edge. An object fills its art and may only lose what a face does
 export const FILL_CROP = 1 / 6;
 
-/** Blip UI's `Portrait` padding, in stage pixels */
-export const PORTRAIT_PADDING = 2;
-
 /** The room for the art in Blip UI's `Portrait` sizes, inside its padding, in stage pixels */
 export const PORTRAIT_SIZES = {
   small: 16,

@@ -67,7 +67,9 @@ test.describe('the title', () => {
     await choose(page, 'Incidents');
     await press(
       page,
-      screen(page, 'Incidents').getByRole('button', { name: 'Back (Esc)' }),
+      screen(page, 'Incidents').getByRole('button', {
+        name: 'Back to main menu',
+      }),
     );
     await expect(start).toBeVisible();
     await expect(call).toHaveCount(0);
@@ -168,7 +170,7 @@ test.describe('the title', () => {
       await expect(doors.getByRole('heading', { name })).toBeVisible();
     await expect(furniture).toBeHidden();
 
-    await doors.getByRole('button', { name: 'Back', exact: true }).click();
+    await doors.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(guide).toBeHidden();
     if (project.name !== 'phone')
       await expect(
@@ -185,13 +187,13 @@ test.describe('the title', () => {
     await choose(page, 'How to play');
     const rules = page.getByRole('dialog', { name: 'How to play' });
     await expect(rules).toContainText('one in each row and each column');
-    await rules.getByRole('button', { name: 'Back', exact: true }).click();
+    await rules.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(rules).toBeHidden();
 
     await choose(page, 'Options');
     const options = page.getByRole('dialog', { name: 'Options' });
     await expect(options.getByRole('button', { name: /^Sound/ })).toBeVisible();
-    await choose(page, 'Back');
+    await choose(page, 'Close');
     await expect(options).toBeHidden();
 
     await expect.poll(events).toContainEqual({ type: 'screen', name: 'how' });
@@ -333,7 +335,9 @@ test.describe('the way into the menu', () => {
       await choose(page, 'Incidents');
       await press(
         page,
-        screen(page, 'Incidents').getByRole('button', { name: 'Back (Esc)' }),
+        screen(page, 'Incidents').getByRole('button', {
+          name: 'Back to main menu',
+        }),
       );
       await expect(start).toBeVisible();
       expect(await started(page)).toBe(0);

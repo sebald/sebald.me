@@ -42,11 +42,11 @@ export const Install = ({
     </Content>
     <Actions>
       <Picker>
-        <PickerItem id="back" variant="back" onSelect={onClose}>
-          Back
+        <PickerItem id="close" variant="back" onSelect={onClose}>
+          Close
         </PickerItem>
       </Picker>
     </Actions>
-    <Legend keys={[['Esc', 'back']]} touch="Tap Back" />
+    <Legend keys={[['Esc', 'close']]} touch="Tap Close" />
   </Dialog>
 );
