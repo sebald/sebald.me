@@ -6,6 +6,12 @@
 @import '@sebald/blip-ui/styles.css';
 @import '@sebald/pushback/styles.css';
 
+/* The kit's and the games' stories, docs and tests name classes that no
+   player's screen has. Left out here, not in the kit's sheet: Storybook
+   needs them */
+@source not '../../../../../packages/*/src/**/*.{stories.tsx,test.ts,test.tsx,mdx,yaml,md}';
+@source not '../../../../../packages/*/src/**/examples/**';
+
 /* The stage measures the window before it has its size. Its room is kept
    until then, so the footer doesn't jump, and in the server's page
    (`data-opening`) the stage already fills it: the sizes are those of the
