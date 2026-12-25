@@ -84,7 +84,16 @@ import {
   showHint,
   shownHintKey,
 } from '../lib/shown-hint';
-import { reopened, tickOff } from '../lib/tick-off';
+import {
+  beatOf,
+  type Command,
+  type Fact,
+  type Game,
+  mayPick,
+  step,
+  type Turn,
+} from '../lib/step';
+import { reopened } from '../lib/tick-off';
 import { useAim } from './aim';
 import { answerOf } from './answers';
 import { useBareCell } from './bare-cell';
@@ -147,6 +156,25 @@ interface OpenHint {
   isStep: boolean;
   /** A “what if” on its second picture */
   further: boolean;
+}
+
+/** What the last move left on the floor for a moment */
+interface Left {
+  landed: CastId | null;
+  shaking: (Shaker & { press: number }) | null;
+  /** Where a hint's step just wrote its notes */
+  fresh: readonly Position[];
+}
+
+const NOTHING_LEFT: Left = { landed: null, shaking: null, fresh: [] };
+
+/** What the ghost says after Day One, until the player goes on or closes it */
+interface Due {
+  line: GhostLine | null;
+  /** Who it is about, if not whoever is picked */
+  about: CastId | null;
+  /** The statement it is about, where it speaks of ticks */
+  clue: number | null;
 }
 
 interface BoardScreenProps {
@@ -324,32 +352,24 @@ const Play = ({
   const touch = useInputKind() === 'touch';
   const tags = useMemo(() => tagsOf(incident.cast), [incident.cast]);
 
-  const [history, setHistory] = useState<History>(() => {
-    const at = beats === undefined ? null : beatAt(beats);
-    return historyOf(incident, saved, at && mistakeOn(at, incident, saved));
+  const [game, setGame] = useState<Game>(() => {
+    const at = beatOf({ done: beats });
+    return {
+      history: historyOf(incident, saved, at && mistakeOn(at, incident, saved)),
+      selected: nextUnplaced(incident, saved, null, member =>
+        mayPick({ done: beats }, member),
+      ),
+      crossing: false,
+      twice: false,
+      last: null,
+      done: beats,
+      foundBy: null,
+    };
   });
+  const { history, selected, crossing, twice, done, foundBy } = game;
   const board = history.present;
-  const [landed, setLanded] = useState<CastId | null>(null);
-  const [shaking, setShaking] = useState<(Shaker & { press: number }) | null>(
-    null,
-  );
-  const [done, setDone] = useState(beats);
-  // Several moments can come from one press (a look, then a refusal)
-  // before the next render
-  const doneRef = useRef(beats);
-  /** Whether Day One lets them be picked by now */
-  const mayPick = (member: CastId) =>
-    doneRef.current === undefined || canPick(beatAt(doneRef.current), member);
-  const [selected, setSelected] = useState<CastId | null>(() =>
-    nextUnplaced(incident, saved, null, member =>
-      canPick(beats === undefined ? null : beatAt(beats), member),
-    ),
-  );
-  /** The X is picked instead of a person, who stays `selected` for the statements */
-  const [crossing, setCrossing] = useState(false);
+  const [left, setLeft] = useState<Left>(NOTHING_LEFT);
   const [canMaybe] = useState(() => hasMaybes(incident, saved));
-  /** The one selected was picked twice */
-  const [twice, setTwice] = useState(false);
   const [active, setActive] = useState<GridPosition>([1, 1]);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [ghost, setGhost] = useState<OpenHint | null>(null);
@@ -373,14 +393,15 @@ const Play = ({
           told,
         })
       : null;
-  /** What the ghost says after Day One, until the player goes on or closes it */
-  const [due, setLine] = useState<GhostLine | null>(() => lineOn('opened'));
+  const [due, setDue] = useState<Due>(() => ({
+    line: lineOn('opened'),
+    about: null,
+    clue: null,
+  }));
+  const setLine = (line: GhostLine | null) => setDue(now => ({ ...now, line }));
   const ticksOff = useTickOff();
-  const line = due && inWords(due, ticksOff);
-  /** Who the line is about, if not whoever is picked */
-  const [about, setAbout] = useState<CastId | null>(null);
-  /** The statement it is about, where it speaks of ticks */
-  const [aboutClue, setAboutClue] = useState<number | null>(null);
+  const line = due.line && inWords(due.line, ticksOff);
+  const { about, clue: aboutClue } = due;
   const isMoveLine = line?.when.kind === 'undoneNext';
   const isBesideLine = line?.when.kind === 'pickedBeside';
   const isKeysLine = line?.when.kind === 'clickedFaces';
@@ -391,11 +412,12 @@ const Play = ({
       picked: member,
       clicks,
     });
-    setLine(met);
-    if (met?.when.kind === 'clickedFaces') setAbout(member);
+    setDue(now => ({
+      ...now,
+      line: met,
+      about: met?.when.kind === 'clickedFaces' ? member : now.about,
+    }));
   };
-  /** Where a hint's step just wrote its notes */
-  const [fresh, setFresh] = useState<readonly Position[]>([]);
   /** The cursor went on by keys while the hint was open, so it shows again */
   const [walked, setWalked] = useState(false);
   // Both by the placements they are about: ticks and notes leave them as
@@ -434,18 +456,6 @@ const Play = ({
   }, [restarted, tall]);
   const allNames = useShowNames();
 
-  /** The board as the beat found it: its own line comes before any mistake on that one */
-  const [foundBy, setFoundBy] = useState<BoardState | null>(null);
-  const hear = (moment?: Moment, on: BoardState = board) => {
-    if (doneRef.current === undefined) return;
-    const next = advance(on, doneRef.current, moment);
-    if (next === doneRef.current) return;
-    doneRef.current = next;
-    setDone(next);
-    setFoundBy(on);
-    onBeats?.(next);
-  };
-
   // Stopped once the culprit is named, so the time is in the save before
   // the run ends
   useHiddenClock(
@@ -459,7 +469,7 @@ const Play = ({
   const settled = settledOn === placements;
   const ending: EndingPhase | null =
     named !== null ? 'named' : fits && settled ? 'asking' : null;
-  const beat = done === undefined ? null : beatAt(done);
+  const beat = beatOf(game);
   /**
    * Everyone just got a place: until the ghost speaks nothing but Undo
    * answers, right or wrong, or the difference would tell which it is
@@ -631,62 +641,93 @@ const Play = ({
     return true;
   };
 
-  /** The last placement, while nothing else was done since */
-  const lastPlaced = useRef<{
-    member: CastId;
-    /** Who the game picked by itself after it */
-    next: CastId | null;
-    /** Who was placed right before, when `member` was the game's pick */
-    before: CastId | null;
-  } | null>(null);
-
-  const letGo = (on: BoardState) => {
-    if (doneRef.current === undefined) return;
-    const now = beatAt(doneRef.current);
-    setSelected(member =>
-      member !== null && isDone(now, incident, on, member) ? null : member,
-    );
+  /** What a press came to, for what the ghost says to it: the kit reads only the last thing said */
+  const [reply, setReply] = useState('');
+  const say = (text: string) => {
+    setReply(text);
+    announce(text);
   };
 
-  const commit = (next: History, action?: Action) => {
-    if (action) sound.effect(effectOf(action));
-    setLanded(action?.kind === 'place' ? action.member : null);
-    setShaking(null);
-    setHistory(next);
+  /** Everything a move sets off, in this order; what it changes on the board is in `step` */
+  const onMoved = (fact: Fact & { kind: 'moved' }) => {
+    const { how, after } = fact;
+    const action = 'action' in fact ? fact.action : null;
+    const placed = action?.kind === 'place' ? action.member : null;
+    sound.effect(
+      action
+        ? effectOf(action)
+        : how === 'undone'
+          ? SOUNDS.pickUp
+          : SOUNDS.place,
+    );
+    setLeft({
+      landed: placed,
+      shaking: null,
+      fresh: how === 'helped' && action ? notesOf(action) : [],
+    });
     setGhost(null);
-    if (action?.kind === 'place') {
-      const clue = toldClue(
-        incident,
-        action.member,
-        board,
-        next.present,
-        ticksOff,
-      );
-      setLine(lineOn('placed', { told: clue }));
-      setAbout(action.member);
-      setAboutClue(clue);
-    } else lastPlaced.current = null;
-    if (action?.kind === 'tick' && isTickLine) setLine(null);
-    setFresh([]);
     // Statements can be ticked while the ghost asks: only a move makes it
     // another question
-    if (next.present.placements !== placements) {
+    if (after.placements !== placements) {
       setDenied([]);
       setFlight(null);
     }
-    onChange(next.present);
-    hear(undefined, next.present);
-    letGo(next.present);
+    onChange(after);
+    if (placed !== null) {
+      const clue = toldClue(incident, placed, board, after, ticksOff);
+      const met =
+        how === 'played' ? lineOn('picked', { picked: fact.next }) : null;
+      setDue({
+        line: met ?? lineOn('placed', { told: clue }),
+        about: placed,
+        clue,
+      });
+    } else if (action?.kind === 'tick' && isTickLine) setLine(null);
+    else if (how === 'undone') {
+      const met = fact.meant && lineOn('undoneNext');
+      if (met || isMoveLine)
+        setDue(now => ({ ...now, line: met, about: fact.meant }));
+    }
+    tellMove(fact);
+  };
+  const tellMove = (fact: Fact & { kind: 'moved' }) => {
+    const { how, after, next } = fact;
+    if (how === 'undone' || how === 'redone')
+      return say(
+        `${how === 'undone' ? 'Undone' : 'Redone'}. ${changeText(incident, board, after)}`,
+      );
+    const { action } = fact;
+    if (action.kind === 'place')
+      return say(
+        [
+          `${cellLabel(incident, after, action.position)}.`,
+          tickedText(board, after),
+          next && `${lineStart(nameOf(next))} is next.`,
+        ]
+          .filter(Boolean)
+          .join(' '),
+      );
+    if (action.kind === 'tick')
+      return announce(
+        `${after.ticked.has(action.clue) ? 'Ticked' : 'Unticked'}: ${incident.clues[action.clue]!.text}`,
+      );
+    if (how === 'helped') return announce(`${labelOf(action)}: done`);
+    say(changeText(incident, board, after));
+  };
+  /** The one way to change the game. Its own update, so a second command before the next render adds to the first */
+  const send = (command: Command): Turn => {
+    const rules = { incident, ticksOff };
+    const turn = step(game, command, rules);
+    setGame(now => (now === game ? turn.game : step(now, command, rules).game));
+    if (turn.fact?.kind === 'moved') onMoved(turn.fact);
+    if (turn.game.done !== undefined && turn.game.done !== done)
+      onBeats?.(turn.game.done);
+    return turn;
   };
 
   /** Day One shows its statements one by one, and a hint reads them all */
   const statementCount = beat ? beat.statements : incident.clues.length;
   const canHint = statementCount === incident.clues.length;
-  /** Every move of the player's and of a hint's goes through here, so that each ticks alike */
-  const played = (action: Action) =>
-    record(history, action, (before, after) =>
-      tickOff(incident, before, after, { on: ticksOff, shown: statementCount }),
-    );
   const canCross = done === undefined || done >= crossingFrom;
 
   const hint = () => {
@@ -753,53 +794,12 @@ const Play = ({
     const action = ghost && answersTo(ghost).action;
     if (!action) return;
     leaveGhost();
-    reply.current = '';
-    if (action.kind === 'place') return placeForThem(action);
-    make(action);
-    setFresh(notesOf(action));
-    announce(`${labelOf(action)}: done`);
-  };
-  /** As the player's own press there would, but whoever they have picked stays picked */
-  const placeForThem = ({ member, position }: Action & { kind: 'place' }) => {
-    const result = pressCell({
-      incident,
-      board,
-      selected: member,
-      crossing: false,
-      notes: false,
-      position,
-    });
-    if (result.kind !== 'act') return setGhost(null);
-    const next = played(result.action);
-    commit(next, result.action);
-    // Not one of the player's two in a row, which Undo's line is about
-    lastPlaced.current = null;
-    const picks =
-      selected === null || next.present.placements.has(selected)
-        ? result.select
-        : selected;
-    if (picks !== selected) {
-      setSelected(picks);
-      setTwice(false);
-    }
-    say(
-      [
-        `${cellLabel(incident, next.present, position)}.`,
-        tickedText(board, next.present),
-        picks && picks !== selected && `${lineStart(nameOf(picks))} is next.`,
-      ]
-        .filter(Boolean)
-        .join(' '),
-    );
+    if (!send({ kind: 'help', action }).fact) setGhost(null);
   };
   const labelOf = (action: Action) =>
     action.kind === 'place'
       ? `Place ${cardName(memberOf(action.member), tall)}`
       : 'Add the X';
-
-  const make = (action: Action) => {
-    commit(played(action), action);
-  };
 
   const memberOf = (id: CastId) =>
     incident.cast.find(member => member.id === id)!;
@@ -850,12 +850,6 @@ const Play = ({
         })
       : null;
 
-  /** From the ref: the press itself may have brought the next beat */
-  const idleNote = () => {
-    const now = doneRef.current === undefined ? null : beatAt(doneRef.current);
-    return now?.idle ?? null;
-  };
-
   const onStage = (selector: string) =>
     stageRef.current?.querySelector(selector) ?? null;
   /** Where a refusal's label points: at the cell, or at what to pick first, where nothing is wrong with the cell */
@@ -863,6 +857,7 @@ const Play = ({
     refusal: PressRefusal,
     position: Position,
     text: string,
+    now: Beat | null,
   ): { at: Element | null; cell: Position | null } => {
     const point = (name: string) =>
       onStage(`[data-point="${CSS.escape(name)}"]`);
@@ -870,7 +865,6 @@ const Play = ({
     if (refusal.reason !== 'nobody')
       return { at, cell: hasSign(refusal) ? position : null };
     if (text === EVERYONE_PLACED) return { at: null, cell: null };
-    const now = doneRef.current === undefined ? null : beatAt(doneRef.current);
     const goal = now?.move.kind === 'do' ? now.move.goal.kind : null;
     if (goal === 'look') return { at, cell: position };
     if (goal === 'cross') return { at: point(pointAt.button('x')), cell: null };
@@ -881,57 +875,40 @@ const Play = ({
     };
   };
 
-  /** What a press came to, read together with what the ghost says next: the kit reads only the last thing said */
-  const reply = useRef('');
-  const say = (text: string) => {
-    reply.current = text;
-    // What the ghost says to this press is told before; later lines stand alone
-    setTimeout(() => (reply.current = ''));
-    announce(text);
-  };
   const press = (position: Position) => {
-    reply.current = '';
     setLooking(null);
     // The grid reports a look only when the cursor moves, not on the cell it is on
-    hear({ kind: 'look', position });
-    if (point(occupant(position))) return;
-    const result = pressCell({
-      incident,
-      board,
-      selected,
-      crossing,
-      notes: maybe,
-      position,
-    });
-    switch (result.kind) {
-      case 'select':
-        setSelected(result.member);
-        meet(result.member);
-        setTwice(false);
-        lastPlaced.current = null;
-        if (isMoveLine && result.member === about) setLine(null);
-        announce(`${nameOf(result.member)} selected`);
+    if (point(occupant(position))) return void send({ kind: 'look', position });
+    const { game: now, fact } = send({ kind: 'press', position, notes: maybe });
+    switch (fact?.kind) {
+      case 'picked':
+        meet(fact.member);
+        if (isMoveLine && fact.member === about) setLine(null);
+        announce(`${nameOf(fact.member)} selected`);
         return;
-      case 'refuse': {
-        const shaker = shakerOf(result.refusal, position);
+      case 'refused': {
+        const { refusal } = fact;
+        const shaker = shakerOf(refusal, position);
         // A figure that shakes is no longer landing: it would drop again after
-        setLanded(null);
-        setShaking(
-          last => shaker && { ...shaker, press: (last?.press ?? 0) + 1 },
-        );
-        hear({ kind: 'refuse', refusal: result.refusal });
+        setLeft(({ shaking, fresh }) => ({
+          landed: null,
+          shaking: shaker && { ...shaker, press: (shaking?.press ?? 0) + 1 },
+          fresh,
+        }));
         // Day One: nobody to pick now, so the beat has its own word for it, or none
         const text =
-          result.refusal.reason === 'nobody' &&
-          nextUnplaced(incident, board, null, mayPick) === null
+          refusal.reason === 'nobody' &&
+          nextUnplaced(incident, board, null, member =>
+            mayPick(now, member),
+          ) === null
             ? beat
-              ? idleNote()
+              ? beatOf(now)?.idle
               : EVERYONE_PLACED
-            : refusalText(incident, result.refusal);
+            : refusalText(incident, refusal);
         if (!text) return;
         refuse({
           text,
-          ...pointsAt(result.refusal, position, text),
+          ...pointsAt(refusal, position, text, beatOf(now)),
           avoid: () => [
             shaker?.kind === 'figure'
               ? onStage(`[data-figure="${CSS.escape(shaker.member)}"]`)
@@ -941,42 +918,10 @@ const Play = ({
         });
         return;
       }
-      case 'act': {
-        const next = played(result.action);
-        commit(next, result.action);
+      case 'moved':
         unaim(position);
-        if (result.action.kind === 'cross') strip(position);
+        if ('action' in fact && fact.action.kind === 'cross') strip(position);
         else cover();
-        const picks =
-          result.select === null || mayPick(result.select)
-            ? result.select
-            : nextUnplaced(incident, next.present, selected, mayPick);
-        setSelected(picks);
-        letGo(next.present);
-        if (result.action.kind !== 'place') {
-          say(changeText(incident, board, next.present));
-          return;
-        }
-        const { member } = result.action;
-        const goesOn = picks === member ? null : picks;
-        const met = lineOn('picked', { picked: goesOn });
-        if (met) setLine(met);
-        const last = lastPlaced.current;
-        lastPlaced.current = {
-          member,
-          next: goesOn,
-          before: last?.next === member ? last.member : null,
-        };
-        say(
-          [
-            `${cellLabel(incident, next.present, position)}.`,
-            tickedText(board, next.present),
-            goesOn && `${lineStart(nameOf(goesOn))} is next.`,
-          ]
-            .filter(Boolean)
-            .join(' '),
-        );
-      }
     }
   };
 
@@ -984,20 +929,20 @@ const Play = ({
     if (landing || fits || !canCross) return;
     const action = crossCell(incident, board, position);
     if (!action) return;
-    make(action);
+    send({ kind: 'do', action });
     unaim(position);
     strip(position);
-    say(changeText(incident, board, played(action).present));
   };
 
   const select = (member: CastId, by?: 'mouse' | 'number') => {
     setLooking(null);
-    lastPlaced.current = null;
-    if (point(member) || !mayPick(member)) return;
-    if (member === selected && !crossing) return switchMaybe(!maybe);
-    setTwice(false);
-    setCrossing(false);
-    setSelected(member);
+    if (point(member) || !mayPick(game, member))
+      return void send({ kind: 'pass' });
+    if (member === selected && !crossing) {
+      send({ kind: 'pass' });
+      return switchMaybe(!maybe);
+    }
+    send({ kind: 'pick', member });
     if (by === 'number') faceClicks.current = null;
     // Nine numbers: whoever has none can't be the example
     const counts = by === 'mouse' && faceClicks.current !== null;
@@ -1009,45 +954,20 @@ const Play = ({
 
   const switchMaybe = (on: boolean) => {
     if (landing || fits || !canMaybe || !waiting) return;
-    setCrossing(false);
-    setTwice(on);
+    send({ kind: 'maybe', on });
     if (line?.when.kind === 'openedSeverity') setLine(null);
     announce(`${on ? 'Maybe' : 'Place'} ${shortName(nameOf(selected))}`);
   };
 
   const pickCross = () => {
     if (landing || fits || !canCross) return;
-    setTwice(false);
-    setCrossing(true);
+    send({ kind: 'pickCross' });
   };
 
-  const tick = (clue: number) => {
-    make({ kind: 'tick', clue });
-    announce(
-      `${board.ticked.has(clue) ? 'Unticked' : 'Ticked'}: ${incident.clues[clue]!.text}`,
-    );
-  };
-
-  const back = () => {
-    if (history.past.length === 0) return;
-    const meant = lastPlaced.current?.before ?? null;
-    const next = undo(history);
-    sound.effect(SOUNDS.pickUp);
-    commit(next);
-    const met = meant && lineOn('undoneNext');
-    if (met || isMoveLine) {
-      setLine(met);
-      setAbout(meant);
-    }
-    say(`Undone. ${changeText(incident, board, next.present)}`);
-  };
-  const forward = () => {
-    if (history.future.length === 0) return;
-    const next = redo(history);
-    sound.effect(SOUNDS.place);
-    commit(next);
-    say(`Redone. ${changeText(incident, board, next.present)}`);
-  };
+  const tick = (clue: number) =>
+    send({ kind: 'do', action: { kind: 'tick', clue } });
+  const back = () => send({ kind: 'undo' });
+  const forward = () => send({ kind: 'redo' });
 
   const more = useCallback(() => {
     track({ type: 'screen', name: 'pause' });
@@ -1082,10 +1002,9 @@ const Play = ({
     setQuietBeat(null);
   };
   const goOn = () => {
-    hear({ kind: 'next' });
-    letGo(board);
+    const { game: now } = send({ kind: 'next' });
     // The button stays while the next bubble has it too
-    if (beatAt(doneRef.current ?? 0)?.move.kind !== 'next') leaveGhost();
+    if (beatOf(now)?.move.kind !== 'next') leaveGhost();
   };
   const isMaybeLine = line?.when.kind === 'openedSeverity';
   const isTickLine = line?.when.kind === 'placedSomeone';
@@ -1246,7 +1165,7 @@ const Play = ({
 
   const look = (position: GridPosition) => {
     setActive(position);
-    hear({ kind: 'look', position });
+    send({ kind: 'look', position });
   };
 
   const lastDenied = denied.at(-1);
@@ -1487,13 +1406,12 @@ const Play = ({
   const tell = useEffectEvent((text: string, how?: Ways) => {
     play('type', text, GHOST_VOICE);
     const said = [
-      reply.current,
+      reply,
       !explains && `${YOUR_TURN}.`,
       text,
       how && (touch ? how.touch : how.keys),
       litText(incident, lit),
     ];
-    reply.current = '';
     announce(said.filter(Boolean).join(' '));
   });
   useEffect(() => {
@@ -1512,6 +1430,9 @@ const Play = ({
   useEffect(() => {
     if (lineShown) tellLine();
   }, [lineShown]);
+  // Only what the ghost says to that very press is told after it; later lines
+  // stand alone. After both of the above, which read it
+  useEffect(() => setReply(''), [reply]);
   const ghostSays = doubted ? (
     <GhostSays
       {...words}
@@ -1614,13 +1535,13 @@ const Play = ({
         lit={lit}
         hint={shown}
         hidesCursor={away || (ghost !== null && !walked)}
-        fresh={fresh}
+        fresh={left.fresh}
         light={light}
         pointed={figuresPointed}
         // On a short phone the ghost's question lies over the names
         allNames={allNames || (covered && ending === 'asking')}
-        landed={landed}
-        shaking={shaking}
+        landed={left.landed}
+        shaking={left.shaking}
         showSolution={peeking}
         onLook={lookFrom('board')}
         active={active}
@@ -1655,7 +1576,7 @@ const Play = ({
       ending={ending}
       denied={denied}
       pointed={facesPointed}
-      canPick={member => ending !== null || mayPick(member)}
+      canPick={member => ending !== null || mayPick(game, member)}
       canCross={canCross}
       onSelect={(member, byPointer) =>
         select(member, byPointer && !touch ? 'mouse' : undefined)
