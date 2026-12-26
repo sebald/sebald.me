@@ -21,6 +21,7 @@ import {
   press,
   recordEvents,
   saveWith,
+  pressTryAgain,
   screen,
   storedSave,
   test,
@@ -301,7 +302,7 @@ test.describe('the closing screen', () => {
       await expect(screen(page, 'Loading')).toContainText(LATE);
       expect(await storedSave(page)).toEqual(complete);
       await page.unroute(JS);
-      await tryAgain(page).click();
+      await pressTryAgain(page);
       await callToPlay(page).click();
       await choose(page, 'Incidents');
       await choose(page, 'Check the fridge');

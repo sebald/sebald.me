@@ -102,7 +102,19 @@ export const LATE_MS = 15_000;
 export const LATE = 'The game is taking too long to load.';
 
 export const tryAgain = (page: Page) =>
-  screen(page, 'Loading').getByRole('button', { name: 'Try again' });
+  screen(page, 'Loading').getByRole('button', {
+    name: /^(Press Enter|Tap) to try again$/,
+  });
+
+/** Enter wherever the focus is, on a phone a tap, not on the words themselves */
+export const pressTryAgain = async (page: Page) => {
+  await expect(tryAgain(page)).toHaveAccessibleName(
+    (await touching(page)) ? /^Tap/ : /^Press Enter/,
+  );
+  if (!(await touching(page))) return page.keyboard.press('Enter');
+  const { width, height } = page.viewportSize()!;
+  await page.touchscreen.tap(width / 2, height * 0.7);
+};
 
 /** The stage of the screen on show, by its region's name */
 export const screen = (page: Page, name?: string) =>

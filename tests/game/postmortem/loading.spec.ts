@@ -11,6 +11,7 @@ import {
   expect,
   returnWith,
   saveWith,
+  pressTryAgain,
   screen,
   startDayOne,
   storedSave,
@@ -90,7 +91,7 @@ test.describe('the game while it loads', () => {
     await screen(page, 'Title').getByRole('button', { name: 'Start' }).click();
     await expect(screen(page, 'Loading')).toContainText('could not be loaded');
     offline = false;
-    await page.getByRole('button', { name: 'Try again' }).click();
+    await pressTryAgain(page);
     await expect(screen(page, 'Briefing')).toBeVisible();
   });
 
@@ -118,7 +119,7 @@ test.describe('the game while it loads', () => {
       await expect(tryAgain(page)).toBeVisible();
       expect(await storedSave(page)).toEqual(save);
       offline = false;
-      await tryAgain(page).click();
+      await pressTryAgain(page);
       await expect(screen(page, 'Board')).toBeVisible();
     });
 
@@ -153,7 +154,7 @@ test.describe('the game while it loads', () => {
         await expect(screen(page, 'Loading')).toContainText(LATE);
         expect(await storedSave(page)).toEqual(save);
         await page.unroute(CODE);
-        await tryAgain(page).click();
+        await pressTryAgain(page);
         await expect(callToPlay(page)).toBeVisible();
         await press(page, 'Continue');
         await expect(screen(page, 'Board')).toBeVisible();
@@ -198,21 +199,24 @@ test.describe('the game while it loads', () => {
         await expect(page.locator('[data-opening-wall]')).toHaveCount(1);
         await expect(screen(page, 'Loading')).toBeVisible();
         await expect(tryAgain(page)).toHaveCount(0);
-        // The page's clock does not move what only CSS times
+        // The page’s clock does not move what only CSS times. It runs on by itself
         const waitedFor = (ms: number) =>
           page.evaluate(time => {
             for (const animation of document.getAnimations())
               animation.currentTime = time;
           }, ms);
-        await waitedFor(LATE_MS - 100);
+        await waitedFor(LATE_MS - 5000);
+        await page.evaluate(() => Object.assign(window, { same: true }));
+        await page.keyboard.press('Enter');
         await expect(tryAgain(page)).toHaveCount(0);
+        expect(await page.evaluate(() => 'same' in window)).toBe(true);
         await waitedFor(LATE_MS + 1);
         await expect(tryAgain(page)).toBeVisible();
         await expect(page.getByRole('alert')).toContainText(LATE);
         await expect(page.getByRole('status')).toHaveCount(0);
         expect(await storedSave(page)).toEqual(save);
         await page.unroute(CODE);
-        await tryAgain(page).click();
+        await pressTryAgain(page);
         await press(page, 'Continue');
         await expect(screen(page, 'Board')).toBeVisible();
       });

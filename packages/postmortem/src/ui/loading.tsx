@@ -3,12 +3,15 @@
 import {
   Loading as BlipLoading,
   Stage as BlipStage,
-  Button,
   FULL_WEEK,
   Text,
+  useFeedback,
+  useInputKind,
+  useKeys,
 } from '@sebald/blip-ui';
 import {
   type CSSProperties,
+  type ReactNode,
   useEffect,
   useState,
   useSyncExternalStore,
@@ -59,26 +62,73 @@ const OpeningPreload = () =>
 const CENTRE = `matchMedia('(min-width: 768px) and (min-height: 530px), (orientation: portrait) and (pointer: coarse)').matches && document.querySelector('[data-opening] [data-stage]').scrollIntoView({ block: 'center' })`;
 
 /**
- * "Try again" in the server's page, whose React may never run. On the
+ * Trying again in the server's page, whose React may never run: Enter
+ * wherever the focus is, but on a link, or a press on the button. On the
  * document: React puts a second copy of the page's stage in the first's place
  */
-const RELOAD = `document.addEventListener('click', event => event.target.closest('[data-opening] button') && location.reload())`;
+const RELOAD = `{
+const button = () => document.querySelector('[data-opening-late] button');
+document.addEventListener('click', event => event.target.closest('[data-opening-late] button') && location.reload());
+document.addEventListener('keydown', event => event.key === 'Enter' && !event.repeat && !event.target.closest('a, button') && button() && getComputedStyle(button()).visibility === 'visible' && location.reload());
+}`;
 
 const LATE = 'The game is taking too long to load.';
 
-const TryAgain = ({
+const Missing = ({
   children,
-  onClick,
+  retry,
 }: {
   children: string;
-  onClick?: () => void;
+  retry: ReactNode;
 }) => (
   <BlipStage.Center>
     <div role="alert">
-      <Text>{children}</Text>
+      <Text className="text-(--bui-text-bright)">{children}</Text>
     </div>
-    <Button onClick={onClick}>Try again</Button>
+    {retry}
   </BlipStage.Center>
+);
+
+/** As the title's call to play. A tap counts anywhere on the stage, as there */
+const CALL = 'cursor-pointer outline-none after:absolute after:inset-0';
+
+const Retry = ({ onRetry }: { onRetry: () => void }) => {
+  const touch = useInputKind() === 'touch';
+  const play = useFeedback();
+  const retry = () => {
+    play('confirm');
+    onRetry();
+  };
+  // Not the press that asked for the screen, still held
+  useKeys({ Enter: event => !event.repeat && retry() });
+  return (
+    <button
+      type="button"
+      // oxlint-disable-next-line jsx-a11y/no-autofocus -- one thing to do; the keyboard's focus was on a row that is gone
+      autoFocus
+      onKeyDown={event => {
+        if (event.repeat) event.preventDefault();
+      }}
+      onClick={retry}
+      className={CALL}
+    >
+      <Text variant="call" size="large">
+        {touch ? 'Tap to try again' : 'Press Enter to try again'}
+      </Text>
+    </button>
+  );
+};
+
+/** `Retry` in the server's page: which words it says is the style sheet's to decide */
+const OpeningRetry = () => (
+  <button type="button" className={CALL}>
+    <Text variant="call" size="large" className="touch:hidden">
+      Press Enter to try again
+    </Text>
+    <Text variant="call" size="large" className="hidden touch:inline">
+      Tap to try again
+    </Text>
+  </button>
 );
 
 /** Which of them shows is the style sheet's to say: it is the one that knows the window */
@@ -117,7 +167,7 @@ export const Loading = () => {
         </div>
         {opening && (
           <div data-opening-late style={LATE_DELAY}>
-            <TryAgain>{LATE}</TryAgain>
+            <Missing retry={<OpeningRetry />}>{LATE}</Missing>
           </div>
         )}
       </Stage>
@@ -133,11 +183,15 @@ export const Loading = () => {
 const LoadingStage = ({ missing }: { missing: 'late' | 'failed' | null }) => (
   <Stage name="Loading" wholeWindow>
     {missing === 'failed' && (
-      <TryAgain onClick={loadScreens}>The game could not be loaded.</TryAgain>
+      <Missing retry={<Retry onRetry={loadScreens} />}>
+        The game could not be loaded.
+      </Missing>
     )}
     {missing === 'late' && (
       // Asked for again, a file still under way is not fetched anew
-      <TryAgain onClick={() => location.reload()}>{LATE}</TryAgain>
+      <Missing retry={<Retry onRetry={() => location.reload()} />}>
+        {LATE}
+      </Missing>
     )}
     {!missing && <BlipLoading picture={FULL_WEEK} />}
   </Stage>
