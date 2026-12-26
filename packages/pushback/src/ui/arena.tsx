@@ -14,8 +14,11 @@ import { cn } from './styles.utils';
 import { runTicks } from './ticks';
 import { useShape } from './window-shape';
 
-/** An empty room for longer than this, and the duel goes on without the arena */
-const FIGHT_LATE_MS = 5000;
+/**
+ * An empty room for longer than this, and the duel goes on without the arena.
+ * Measured from the duel's start: 0.6 s on fast 3G, 6.3 s on slow 3G
+ */
+const FIGHT_LATE_MS = 10_000;
 
 /**
  * The fight of this cast, null until it is there. `failed` when it could

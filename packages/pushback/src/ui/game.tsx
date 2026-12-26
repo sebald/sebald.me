@@ -1,6 +1,11 @@
 'use client';
 
-import { Announcer, SoundProvider, Text } from '@sebald/blip-ui';
+import {
+  Announcer,
+  Loading as BlipLoading,
+  SoundProvider,
+  Text,
+} from '@sebald/blip-ui';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
@@ -23,6 +28,13 @@ const CENTRE = `matchMedia('(orientation: landscape) and (min-width: 720px) and 
 /** Nobody waits longer than this without a word. What comes after it still counts */
 const LATE_MS = 15_000;
 
+/** The best one first: many see no other */
+const LINES = [
+  'Loading a better comeback',
+  'Loading. How appropriate.',
+  'Loading. Look behind you!',
+];
+
 const LATE_DELAY = { ['--late' as string]: `${LATE_MS}ms` };
 
 /**
@@ -33,7 +45,7 @@ const LATE_DELAY = { ['--late' as string]: `${LATE_MS}ms` };
  */
 const focusRetry = (ms: number) => {
   const timer = setTimeout(() => {
-    if (document.activeElement === document.body)
+    if (!document.activeElement?.closest('a, button'))
       document
         .querySelector<HTMLElement>('[data-retry]')
         ?.focus({ preventScroll: true });
@@ -41,22 +53,28 @@ const focusRetry = (ms: number) => {
   return () => clearTimeout(timer);
 };
 
-const RETRY = `document.addEventListener('click', event => event.target.closest('[data-opening] [data-retry]') && location.reload());setTimeout(() => document.activeElement === document.body && document.querySelector('[data-opening] [data-retry]')?.focus({ preventScroll: true }), ${LATE_MS + 50})`;
+const RETRY = `document.addEventListener('click', event => event.target.closest('[data-opening] [data-retry]') && location.reload());setTimeout(() => !document.activeElement?.closest('a, button') && document.querySelector('[data-opening] [data-retry]')?.focus({ preventScroll: true }), ${LATE_MS + 50})`;
 
 const Retry = ({ children }: { children: string }) => (
   <Stage.Center>
     <div role="alert">
-      <Text>{children}</Text>
+      <Text className="text-(--bui-text-bright)">{children}</Text>
     </div>
-    {/* A call like the title's, not a button's face. Asked for again, a file
+    {/* A call like the title's, a tap anywhere on the stage as there. The style
+        sheet picks its words, as the server's page can't. Asked for again, a file
         still under way is not fetched anew: only a reload does that */}
     <button
       type="button"
       data-retry
-      className="cursor-pointer px-4 py-2 outline-none [--blink-low:0]"
+      className="cursor-pointer outline-none [--blink-low:0] after:absolute after:inset-0"
       onClick={() => location.reload()}
     >
-      <Text variant="call">Try again</Text>
+      <Text variant="call" size="large" className="touch:hidden">
+        Press Enter to try again
+      </Text>
+      <Text variant="call" size="large" className="hidden touch:inline">
+        Tap to try again
+      </Text>
     </button>
   </Stage.Center>
 );
@@ -87,9 +105,7 @@ const Loading = () => {
     <div data-opening={opening || undefined}>
       <Stage>
         <div data-until-late style={LATE_DELAY}>
-          <Stage.Center>
-            <Text>Loading…</Text>
-          </Stage.Center>
+          <BlipLoading lines={LINES} />
         </div>
         <div data-late style={LATE_DELAY}>
           <Retry>The game is taking too long to load.</Retry>

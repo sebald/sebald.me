@@ -2,7 +2,6 @@ import type { Page, Route } from '@playwright/test';
 import { SAVE_KEY } from '@sebald/pushback/lib/save';
 
 import {
-  choose,
   current,
   expect,
   opponents,
@@ -26,7 +25,9 @@ const LATE_MS = 15_000;
 const LATE = 'The game is taking too long to load.';
 
 const tryAgain = (page: Page) =>
-  screenOf(page).getByRole('button', { name: 'Try again' });
+  screenOf(page).getByRole('button', {
+    name: /^(Press Enter|Tap) to try again$/,
+  });
 
 /** The stage while it loads has no screen's name yet */
 const screenOf = (page: Page) => page.locator('[data-game=pushback]');
@@ -88,7 +89,7 @@ test.describe('files that do not come', () => {
       await waitedFor(page, LATE_MS + 1);
       await expect(tryAgain(page)).toBeVisible();
       await expect(screenOf(page).getByRole('alert')).toContainText(LATE);
-      await expect(screenOf(page).getByText('Loading…')).toBeHidden();
+      await expect(screenOf(page).getByRole('status')).toHaveCount(0);
       expect(await stored(page)).toEqual(save);
       await page.unroute(CODE);
       await goesOn(page);
@@ -111,6 +112,7 @@ test.describe('files that do not come', () => {
       await expect(page.locator('[data-opening=true]')).toHaveCount(0);
       if (how === 'never answer') {
         await expect(tryAgain(page)).toHaveCount(0);
+        await expect(screenOf(page)).toContainText('Loading a better comeback');
         await waitedFor(page, LATE_MS + 1);
         await expect(screenOf(page).getByRole('alert')).toContainText(LATE);
       }
@@ -167,7 +169,7 @@ test.describe('files that do not come', () => {
       await opponents(page).nth(1).click();
       await expect(screen(page)).toHaveAccessibleName(/duel against/);
       // The sheets every duel can fall back on: the player's and the colleague's
-      await settle(page, 6000);
+      await settle(page, 11_000);
       await expect.poll(() => new Set(drawn).size).toBe(2);
       await press(page, 'Escape');
       await expect(
