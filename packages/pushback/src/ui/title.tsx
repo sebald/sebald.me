@@ -8,17 +8,20 @@ import {
   Picker,
   PickerItem,
   PickerItemValue,
+  ScrollRail,
   Text,
   Window,
+  overflows,
   useAnnounce,
   useAnyKey,
   useIdle,
   useInputKind,
   usePixels,
+  useScroll,
 } from '@sebald/blip-ui';
 import NextImage from 'next/image';
 import {
-  type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
@@ -66,33 +69,71 @@ interface TitleScreenProps {
 }
 
 const HOW_TO = [
-  'A colleague throws a phrase. Pick the reply that answers it before the bar runs out.',
+  'A colleague throws a phrase. Pick the reply that fits.',
   'Every exchange you win pushes the shared scale your way. Three steps past the middle and the duel is yours.',
   'Win on your own throw, or counter fast, and your momentum grows. Full, a gold line appears: the mic drop, worth two steps.',
-  'Their phrases are collected as you counter them. What you pick up answers the next colleague, and the boss.',
-  'Easy: a ghost helps and nothing rushes you. Normal: a bar times you from the second colleague on. Hard: less time, longer menus, double score. M mutes the sound, anywhere.',
+  'Whatever they throw, you keep the comeback, even when you miss. It answers the next colleague, and the boss.',
+  'Easy: a ghost helps and nothing rushes you. Normal: a stopwatch runs from the second colleague on. Hard: less time, longer menus, double score. M mutes the sound, anywhere.',
 ] as const;
 
 /** The usual line, because the cast is nine office archetypes and nobody in particular */
 const FICTION =
   'All characters are fictional. Any resemblance to actual persons or teams is coincidental.';
 
-const HowTo = ({ legend }: { legend: ReactNode }) => (
-  <div className="absolute inset-x-0 top-0 bottom-(--bui-bar) flex items-center justify-center bg-(--pb-bg)/60 p-[calc(var(--px)*6)]">
-    <Window className="w-full max-w-[calc(var(--px)*320)]">
-      <Heading>How it works</Heading>
-      <ol className="m-0 mt-[calc(var(--px)*3)] grid list-none gap-[calc(var(--px)*2.5)] p-0 leading-[1.4]">
-        {HOW_TO.map((line, i) => (
-          <li key={i} className="flex gap-[1ch]">
-            <span className="shrink-0 text-(--pb-gold)">{i + 1}.</span>
-            <span>{line}</span>
-          </li>
-        ))}
-      </ol>
-      {legend}
-    </Window>
-  </div>
-);
+/** How far an arrow scrolls the points, of what is in sight */
+const HOW_TO_STEP = 0.5;
+
+/**
+ * Where the arrows would scroll the points, they do: any other key closes
+ * them. Whether this press was one
+ */
+const scrollsHowTo = (points: HTMLElement | null): boolean => {
+  const press = window.event;
+  if (!points || !(press instanceof KeyboardEvent)) return false;
+  const way = { ArrowUp: -1, ArrowDown: 1 }[press.key];
+  if (!way || points.scrollHeight <= points.clientHeight + 1) return false;
+  points.scrollBy({ top: way * HOW_TO_STEP * points.clientHeight });
+  return true;
+};
+
+const HowTo = ({ points }: { points: RefObject<HTMLDivElement | null> }) => {
+  const scroll = useScroll(points, 'how');
+  const more = overflows(scroll);
+  return (
+    <div className="absolute inset-x-0 top-0 bottom-(--bui-bar) flex items-center justify-center bg-(--pb-bg)/60 p-[calc(var(--px)*6)]">
+      <Window className="max-h-full w-full max-w-[calc(var(--px)*320)]">
+        <Heading>How it works</Heading>
+        <div className="mt-[calc(var(--px)*3)] flex min-h-0">
+          <div
+            ref={points}
+            className="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto [&::-webkit-scrollbar]:hidden"
+          >
+            <ol className="m-0 grid list-none gap-[calc(var(--px)*2.5)] p-0 leading-[1.4]">
+              {HOW_TO.map((line, i) => (
+                <li key={i} className="flex gap-[1ch]">
+                  <span className="shrink-0 text-(--pb-gold)">{i + 1}.</span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          {more && <ScrollRail scroll={scroll} />}
+        </div>
+        <Legend
+          keys={
+            more
+              ? [
+                  ['↑↓', 'scroll'],
+                  ['Enter', 'back'],
+                ]
+              : [['Enter', 'back']]
+          }
+          touch="Tap to go back"
+        />
+      </Window>
+    </div>
+  );
+};
 
 /**
  * The call to play: the kit's call drawn in the bitmap letters, the
@@ -174,7 +215,9 @@ export const TitleScreen = ({
   // Any key or a tap goes back (on the tap's click, so the rest of it
   // does not land on the menu that comes back under the finger; not the
   // press that opened it)
+  const pointsRef = useRef<HTMLDivElement>(null);
   useAnyKey(() => {
+    if (scrollsHowTo(pointsRef.current)) return;
     effect('cancel');
     close();
   }, view === 'how');
@@ -255,11 +298,7 @@ export const TitleScreen = ({
         </h2>
 
         {view === 'how' ? (
-          <HowTo
-            legend={
-              <Legend keys={[['Enter', 'back']]} touch="Tap to go back" />
-            }
-          />
+          <HowTo points={pointsRef} />
         ) : view === 'options' ? (
           <Options
             mode={mode}
@@ -300,7 +339,7 @@ export const TitleScreen = ({
                   disabled={collected === 0}
                   note={
                     collected === 0
-                      ? 'Nothing collected yet. Counter a phrase in a duel and it lands here, for every run after.'
+                      ? 'Nothing collected yet. Every phrase thrown at you in a duel lands here, for every run after.'
                       : undefined
                   }
                   onSelect={() => show('glossary')}

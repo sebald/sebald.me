@@ -34,7 +34,7 @@ import { canShareImage, resultImage, shareResult } from './share';
 import { Stage, px } from './stage';
 import { cn } from './styles.utils';
 import { useTrack } from './tracking';
-import { useWindowShape } from './window-shape';
+import { shapeOf, useStageScale } from './window-shape';
 
 interface ResultScreenProps {
   run: SavedRun;
@@ -79,6 +79,13 @@ const PoolMeter = ({ value, max }: { value: number; max: number }) => {
 
 /** The card's width on the wide stage: the least one's, but for its edges */
 const WIDE_CARD = LEAST.width - 6;
+
+/**
+ * Held upright, the least height in CSS pixels at which everything and the
+ * whole menu fit (measured: about 745 on a phone 390 wide). The text keeps
+ * its size whatever the stage's scale, so not in stage pixels
+ */
+const ROOMY = 750;
 
 export const ResultScreen = ({
   run,
@@ -133,7 +140,9 @@ export const ResultScreen = ({
   };
 
   const back = useBack(onBack);
-  const shape = useWindowShape();
+  const measure = useStageScale();
+  const shape = shapeOf(measure);
+  const short = measure.tall && measure.rows * measure.scale < ROOMY;
 
   const { panel } = LAYOUT;
   const name = LOOKS[run.role][run.look].name;
@@ -189,7 +198,7 @@ export const ResultScreen = ({
         }
       >
         <Window
-          className={shape ? undefined : 'h-full'}
+          className={shape ? undefined : 'size-full'}
           // Wide enough for the menu beside the numbers: under them it would
           // not fit a low window
           style={shape ? { width: px(WIDE_CARD) } : undefined}
@@ -227,7 +236,13 @@ export const ResultScreen = ({
                   {MODE_LABELS[model.mode]} ×{MODES[model.mode].rules.score}
                 </span>
               </div>
-              <Ledger className="tall:col-span-full tall:mt-[calc(var(--px)*6)]">
+              <Ledger
+                className={cn(
+                  'tall:col-span-full tall:mt-[calc(var(--px)*6)]',
+                  short &&
+                    'grid-cols-[minmax(max-content,1fr)_minmax(0,1fr)] gap-x-[calc(var(--px)*10)]',
+                )}
+              >
                 {model.rows.map(([label, value], i) => (
                   <LedgerRow key={i} label={label}>
                     {value}
@@ -242,7 +257,8 @@ export const ResultScreen = ({
             {/* Held upright, a pool is its name, what was missed and its
               count, then its meter across the window: the meter's cells
               are a fixed width, so nothing sits beside it, and the list
-              under it keeps its rows on a phone */}
+              under it keeps its rows on a phone. A short one goes without
+              the meters: they say what the counts say */}
             <dl className="m-0 grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-[calc(var(--px)*5)] gap-y-[calc(var(--px)*2)] tall:grid-flow-row-dense tall:grid-cols-[auto_1fr_auto]">
               <div className="contents">
                 <dt className="col-span-2 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tall:col-span-2">
@@ -255,9 +271,11 @@ export const ResultScreen = ({
               {model.pools.map(pool => (
                 <div key={pool.role} className="contents">
                   <dt className="min-w-[8ch]">{ROLE_LABELS[pool.role]}</dt>
-                  <dd className="m-0 flex tall:col-span-full">
-                    <PoolMeter value={pool.collected} max={pool.total} />
-                  </dd>
+                  {!short && (
+                    <dd className="m-0 flex tall:col-span-full">
+                      <PoolMeter value={pool.collected} max={pool.total} />
+                    </dd>
+                  )}
                   <dd className="m-0 text-(--pb-heading) tabular-nums tall:col-start-3 tall:text-right">
                     {pool.collected}/{pool.total}
                   </dd>
