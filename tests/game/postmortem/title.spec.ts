@@ -39,6 +39,21 @@ test.describe('the title', () => {
     });
   });
 
+  test('says its version, but not under a window', async ({ page }) => {
+    await arrive(page);
+    const title = screen(page, 'Title');
+    const version = title.getByRole('paragraph').filter({ hasText: /1\.0$/ });
+    await expect(version).toMatchAriaSnapshot('- paragraph: Version 1.0');
+    await expect(version).toBeInViewport({ ratio: 1 });
+    await open(page);
+    await expect(version).toBeInViewport({ ratio: 1 });
+    await choose(page, 'Options');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(version).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(version).toBeVisible();
+  });
+
   test('opens on the call to play, which any key or a tap answers', async ({
     page,
   }, { project }) => {
