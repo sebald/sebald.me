@@ -1,0 +1,154 @@
+{
+  "id": "INC-023",
+  "title": "Minimum Order",
+  "severity": "SEV-4",
+  "intro": "Somebody ordered paper clips for one desk. The parcel came on a lorry of its own.",
+  "reveal": "Ten thousand was the small pack.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["LLLHSS", "LLLHSS", "LLLHHH", "RRRRHH", "RRRRII", "RRRRII"],
+    "furniture": ["s.pfR.", ".b..oR", "B.s.C.", ".do..W", "s..pRd", ".p.do."],
+    "roomLegend": {
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 3],
+      [3, 1],
+      [5, 1],
+      [4, 6]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [2, 4],
+        [2, 5]
+      ],
+      [
+        [3, 4],
+        [4, 4]
+      ],
+      [
+        [4, 5],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "parcel",
+      "character": "parcel"
+    }
+  ],
+  "target": "parcel",
+  "culprit": "sam",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "besideFurniture",
+      "furniture": "whiteboard",
+      "text": "Jo was beside the whiteboard, calling a quick sync."
+    },
+    {
+      "subject": "nadia",
+      "type": "besideFurniture",
+      "furniture": "desk",
+      "text": "Nadia was beside a desk."
+    },
+    {
+      "subject": "sam",
+      "type": "besideFurniture",
+      "furniture": "filingCabinet",
+      "text": "Sam was beside the filing cabinet."
+    },
+    {
+      "subject": "rosa",
+      "type": "besideFurniture",
+      "furniture": "serverRack",
+      "text": "Rosa was beside a server rack, unmoved by paper clips."
+    },
+    {
+      "subject": "intern",
+      "type": "onFurniture",
+      "furniture": "sofa",
+      "text": "Finn was sitting on a sofa, thanking the driver."
+    },
+    {
+      "subject": "parcel",
+      "type": "notInRoom",
+      "room": "S",
+      "text": "The parcel was not in the server room."
+    }
+  ],
+  "solution": {
+    "parcel": [4, 5],
+    "sam": [2, 4],
+    "jo": [3, 2],
+    "nadia": [6, 3],
+    "rosa": [1, 6],
+    "intern": [5, 1]
+  },
+  "generator": {
+    "seed": 4086,
+    "template": "inc-023"
+  }
+}
