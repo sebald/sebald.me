@@ -14,7 +14,7 @@ import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
 import type { Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
-import { type Floating, type Obstacle, floatSpot } from './float-spot';
+import { around, type Floating, type Obstacle, floatSpot } from './float-spot';
 import { FLOATS } from './floats';
 import { Answers, useAnswersEdge } from './ghost';
 import { EVEN, type Flight, flightTo } from './ghost-flight';
@@ -92,6 +92,8 @@ interface FloatingGhostProps {
   size: number;
   /** `data-point` of what it could point at, or none: it only talks */
   targets: readonly string[];
+  /** It points at all of them together, from outside, and so at none of them */
+  asOne?: boolean;
   /** `data-point` of what the player needs to see besides the targets */
   needed: readonly string[];
   /** Its words: new ones are brought into sight */
@@ -130,6 +132,7 @@ export const FloatingGhost = ({
   stage,
   size,
   targets,
+  asOne = false,
   needed,
   says,
   children,
@@ -251,7 +254,7 @@ export const FloatingGhost = ({
       ];
       const next = floatSpot({
         stage: { width: from.width, height: from.height },
-        targets: pointed,
+        targets: asOne ? around(pointed) : pointed,
         obstacles,
         bubble: { width: bubble.offsetWidth, height: bubble.offsetHeight },
         art: parseFloat(art),
@@ -304,6 +307,7 @@ export const FloatingGhost = ({
   }, [
     stage,
     points,
+    asOne,
     needs,
     bright,
     read,
