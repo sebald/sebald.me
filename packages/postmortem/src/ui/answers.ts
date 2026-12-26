@@ -258,10 +258,23 @@ const unimpressed = (up: number, step: number) => (sheet: Sheet) => {
   g.fillRect(24, 24 - up, 1, 1);
 };
 
+/** Both blades as one, drawn: rows moved over each other leave a ragged edge */
+const CLOSED_BLADE = [
+  ['#3b4360', 14, 0, 3, 1],
+  ['#3b4360', 13, 1, 5, 4],
+  ['#3b4360', 12, 5, 7, 11],
+  ['#f1f4f9', 14, 1, 1, 4],
+  ['#f1f4f9', 13, 5, 1, 11],
+  ['#c6ccda', 15, 1, 1, 4],
+  ['#c6ccda', 14, 5, 2, 11],
+  ['#8f97b0', 16, 1, 1, 4],
+  ['#8f97b0', 16, 5, 2, 11],
+] as const;
+
 /** The scissors, their blades `shut` from 0 to 1 about the pivot, the rings with them */
 const snipped =
   (shut: number) =>
-  ({ copy, size: { width, height } }: Sheet) => {
+  ({ g, copy, size: { width, height } }: Sheet) => {
     const middle = 15;
     const pivot = 16;
     const rings = 19;
@@ -270,7 +283,7 @@ const snipped =
       { x: middle, width: width - middle, way: -1 },
     ];
     for (const { way, ...side } of sides) {
-      for (let y = 0; y < pivot; y++)
+      for (let y = 0; y < pivot && shut < 1; y++)
         copy(
           { ...side, y, height: 1 },
           { x: side.x + way * Math.round((shut * 9 * (pivot - y)) / pivot) },
@@ -280,6 +293,11 @@ const snipped =
         { x: side.x + way * Math.round(shut) },
       );
     }
+    if (shut === 1)
+      for (const [colour, ...box] of CLOSED_BLADE) {
+        g.fillStyle = colour;
+        g.fillRect(...box);
+      }
     copy({ x: 0, y: pivot, width, height: rings - pivot });
   };
 
