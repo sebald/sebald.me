@@ -8,7 +8,8 @@ import * as LoadingStories from './loading.stories';
 # Loading
 
 A moving picture while the game itself is still on its way. It fills what holds
-it, the `Stage`, and stands in the middle, as large as there is room for.
+it, the `Stage`, and stands in the middle, small enough to be a sign that
+something is coming and not the game itself.
 
 <Canvas of={LoadingStories.Default} />
 <Controls of={LoadingStories.Default} />
@@ -82,10 +83,11 @@ const BLINK: LoadingPicture = {
 };
 ```
 
-- **`width` and `height` set how large it is.** The picture takes up to 78% of
-  the width and half of the height (two thirds on the tall stage), in whole CSS
-  pixels. Room left empty round
-  the drawing makes it smaller
+- **`width` and `height` set how large it is.** The picture takes up to 60% of
+  the width and 32% of the height (40% where the stage is higher than wide), and
+  never more than 300 px either way, however large the window. Its pixels are
+  whole CSS pixels, rounded down, so it grows in steps: `FULL_WEEK` is 98, 196 or
+  294 px high. Room left empty round the drawing makes it smaller
 - **`length`** is a round in tenths of a second, four to five seconds at most
 - **`start`** is where the first round begins. Many see it for two seconds or
   less, so a joke that comes late starts shortly before it

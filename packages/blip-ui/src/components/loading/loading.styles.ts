@@ -6,14 +6,15 @@ export const loading = {
     base: '@container-size absolute inset-0 grid animate-bui-appear place-content-center justify-items-center gap-regular',
   }),
   /**
-   * As large as there is room for, in whole CSS pixels: its share of the width
-   * counts on a phone, that of the height on a laptop
+   * About a third of the height, and never more than 300 px either way, in
+   * whole CSS pixels: `round` goes down, so a picture gets smaller in steps
    */
   picture: cva({
     base: [
-      // A low phone has the width for it, if not half of the height
-      '[--high:51cqh] tall:[--high:66cqh]',
-      '[--dot:max(1px,round(down,min(78cqw/var(--columns),var(--high)/var(--rows)),1px))]',
+      // More of the height held upright, by the container's own shape: the
+      // server's page has no `tall:` yet, and the picture would jump
+      '[--high:32cqh] [@container(orientation:portrait)]:[--high:40cqh]',
+      '[--dot:max(1px,round(down,min(min(60cqw,300px)/var(--columns),min(var(--high),300px)/var(--rows)),1px))]',
       'block h-[calc(var(--dot)*var(--rows))] w-[calc(var(--dot)*var(--columns))]',
     ],
   }),

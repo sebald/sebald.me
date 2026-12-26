@@ -36,8 +36,8 @@ export interface LoadingProps {
 
 /**
  * The game is not there yet: a moving picture in the middle of what holds it,
- * as large as that has room for. It comes after half a second, so a fast load
- * never shows it, and it needs no script, so it moves in the server's page.
+ * about a third of its height and 300 px at most. It comes after half a second,
+ * so a fast load never shows it, and it needs no script, so it moves in the server's page.
  * It says nothing about how far the loading is.
  */
 export const Loading = ({

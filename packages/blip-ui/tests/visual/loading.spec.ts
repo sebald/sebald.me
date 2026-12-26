@@ -100,32 +100,74 @@ test('is heard as loading, without its picture', async ({ page }) => {
   );
 });
 
-for (const [scale, layout, width, height, share] of [
-  [3, 'wide', 1000, 700, 0.2],
-  [2, 'wide', 700, 500, 0.2],
-  [1, 'wide', 400, 300, 0.2],
-  [1.256, 'tall', 402, 714, 0.55],
-  [1.125, 'tall', 360, 640, 0.55],
-  [1, 'tall', 320, 568, 0.4],
+const DOTS = 'components-loading--default';
+
+/** The picture's size, and that of a pixel in it, `columns` across */
+const measure = async (page: Page, columns: number) => {
+  const picture = loading(page).locator('svg');
+  await picture.waitFor();
+  const [own, room] = await Promise.all([
+    picture.boundingBox(),
+    loading(page).boundingBox(),
+  ]);
+  return { own: own!, room: room!, pixel: own!.width / columns };
+};
+
+for (const [scale, layout, width, height, pixel] of [
+  [3, 'wide', 1000, 700, 2],
+  // Smaller it would not be whole
+  [2, 'wide', 700, 500, 1],
+  [1, 'wide', 400, 300, 1],
+  [1.256, 'tall', 402, 714, 2],
+  [1.125, 'tall', 360, 640, 2],
+  [1, 'tall', 320, 568, 2],
 ] as const)
-  test(`is large and drawn in whole pixels at ${scale}x ${layout}`, async ({
+  test(`leaves most of the room free, in whole pixels, at ${scale}x ${layout}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
     await page.goto(story(WEEK, scale, layout));
-    const picture = loading(page).locator('svg');
-    await picture.waitFor();
-    const [own, room] = await Promise.all([
-      picture.boundingBox(),
-      loading(page).boundingBox(),
-    ]);
-    const pixel = own!.width / 93;
-    expect(pixel).toBeCloseTo(Math.round(pixel), 5);
-    // The calendar is 77 of its 93 columns
-    expect((pixel * 77) / room!.width).toBeGreaterThan(share);
-    expect(own!.width).toBeLessThanOrEqual(room!.width);
-    expect(own!.height).toBeLessThanOrEqual(room!.height);
+    const { own, room, ...measured } = await measure(page, 93);
+    expect(measured.pixel).toBeCloseTo(pixel, 5);
+    if (pixel > 1)
+      expect(own.height / room.height).toBeLessThanOrEqual(
+        layout === 'tall' ? 0.4 : 0.32,
+      );
+    expect(own.width).toBeLessThanOrEqual(room.width);
+    expect(own.height).toBeLessThanOrEqual(room.height);
     expect(await escapes(page)).toEqual([]);
+  });
+
+test('is as large before the stage knows that it is tall', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(story(WEEK, 1, 'tall'));
+  const { own } = await measure(page, 93);
+  // As in the server's page
+  await page.evaluate(() => {
+    for (const stage of document.querySelectorAll('[data-layout]'))
+      stage.removeAttribute('data-layout');
+  });
+  expect((await measure(page, 93)).own).toEqual(own);
+});
+
+for (const [name, id, columns, pixel] of [
+  ['the calendar', WEEK, 93, 3],
+  ['the three dots', DOTS, 80, 3],
+] as const)
+  test(`${name} stops growing at 300 px, however large the window`, async ({
+    page,
+  }) => {
+    for (const [scale, width, height] of [
+      [6, 2560, 1440],
+      [9, 3840, 2160],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(story(id, scale, 'wide'));
+      const { own, room, ...measured } = await measure(page, columns);
+      expect(room.height).toBeGreaterThan(1200);
+      expect(measured.pixel).toBeCloseTo(pixel, 5);
+      expect(Math.max(own.width, own.height)).toBeLessThanOrEqual(300);
+    }
   });
 
 test.describe('lines', () => {
