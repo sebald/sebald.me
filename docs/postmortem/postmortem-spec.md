@@ -781,7 +781,7 @@ The tails that carry a trait live in `src/incidents/tails.json`, by character, a
 | Character          | Trait                                         |
 | ------------------ | --------------------------------------------- |
 | Jo (PM)            | Turns everything into a quick sync            |
-| Piet (PM)          | Ships on Fridays                              |
+| Piet (PM)          | Has a plan for this. On paper.                |
 | Nadia (PM)         | Has a slide for that                          |
 | Sam (Dev)          | It works on his machine                       |
 | Lena (Dev)         | Labels everything in the fridge               |
@@ -810,7 +810,7 @@ Each incident is briefed by hand before the generator runs: the floor plan templ
 | -------------------------------- | ------------------------------------------------------------------------ | --------------------------- | ------- | ----------------------------------------------------------- |
 | INC-000 Day One                  | Reception, IT corner, kitchen (4×4)                                      | The new joiner’s laptop     | Uwe     | “It’s not missing. It’s being imaged. Since Tuesday.”       |
 | INC-001 The Missing Yoghurt      | Kitchen, meeting room, open space, phone booth, server room, Boss office | Nadia's yoghurt             | Leni    | Leni looks up, yoghurt on her nose. She regrets nothing.    |
-| INC-002 Who Broke Prod?          | Server room, open space, kitchen, meeting room, phone booth              | Production                  | Piet    | “It was a one-word copy change. On a Friday. So what?”      |
+| INC-002 Who Broke Prod?          | Server room, open space, kitchen, meeting room, phone booth              | Production                  | Piet    | “The plan said Friday. The plan is from March.”             |
 | INC-004 Reply All                | Open space, reception, phone booth, kitchen, meeting room                | The company inbox           | Finn    | “Everyone else said thanks too. Eventually.”                |
 | INC-005 Slide 97                 | Meeting room, kitchen, open space, Boss office, hallway                  | Walter (dozing)             | Nadia   | “There were only 97 slides. The appendix was optional.”     |
 | INC-006 The Last Coffee          | Kitchen, lounge, open space, meeting room, phone booth                   | The coffee pot              | Arne    | “Oat milk is a valid descaling strategy. I iterated.”       |
