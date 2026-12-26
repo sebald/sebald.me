@@ -101,7 +101,7 @@ export const PORTRAIT = 30;
 export const PORTRAITS: Record<ArenaId, readonly [number, number]> = {
   'pm-jo': [35, 4],
   'pm-piet': [52, 6],
-  'pm-nadia': [15, 3],
+  'pm-nadia': [15, 4],
   'dev-sam': [34, 3],
   'dev-lena': [34, 6],
   'dev-bo': [28, 11],
