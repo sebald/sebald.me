@@ -60,6 +60,14 @@ rules:
     text: Set wholeWindow only on a screen that lays itself out from usePixels().columns and rows, and stands at the top of its page.
     web: neutral
     markers: [review]
+  - id: C-STAGE-13
+    text: Set gutter to 0 only with wholeWindow, on a page with nothing beside the Stage.
+    web: neutral
+    markers: [review]
+  - id: C-STAGE-14
+    text: Give useScale outside the Stage the same fill, wholeWindow, gutter and wide as the Stage, from one place.
+    web: neutral
+    markers: [review]
 when-not:
   - text: A screen's frame is a Screen, not Stage.Center.
     use: screen

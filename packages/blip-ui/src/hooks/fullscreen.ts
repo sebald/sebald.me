@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { MIN_SCALE, NATIVE, type Native, scaleFor } from '../foundations/scale';
+import { NATIVE, type Native, fitsScreen } from '../foundations/scale';
 
 /**
  * The element that goes fullscreen: the one marked `data-fullscreen-root`,
@@ -23,12 +23,12 @@ export const canFullscreen = () =>
 
 /**
  * Whether the game would fit fullscreen on this screen at its smallest
- * scale (`MIN_SCALE`): a desktop's screen does, a phone's on its side
+ * scale (`fitsScreen`): a desktop's screen does, a phone's on its side
  * mostly not
  */
 export const fullscreenFits = (native: Native = NATIVE) =>
   typeof screen !== 'undefined' &&
-  scaleFor(screen.width, screen.height, 3, native) >= MIN_SCALE;
+  fitsScreen(screen.width, screen.height, native);
 
 export const isFullscreen = () =>
   typeof document !== 'undefined' && document.fullscreenElement !== null;

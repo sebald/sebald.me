@@ -44,6 +44,21 @@ rules:
     fix: |
       /* the game's CSS: one font for the whole stage */
       [data-stage] { --bui-font: 'Press Start 2P', ui-monospace, monospace; }
+  - id: F-TEXT-3
+    text: Leave the weight of text to the part that says what it is (a Heading, a Tag) and set nothing in italic; never a weight or a slant of your own, in a class, a style or a `<strong>` or `<em>`. A word inside a sentence stays plain.
+    web: contradicts
+    severity: warning
+    check: text-own-weight
+    fix: |
+      // wrong: <span className="font-bold">Old Bess</span>
+      <Heading level={3}>Old Bess</Heading>
+  - id: F-TEXT-4
+    text: Limit words to read on a large stage with --bui-reading-max on the stage, and the game's own sentences with min(1em, var(--bui-reading)); never with a size in px.
+    web: neutral
+    markers: [review]
+    fix: |
+      /* the game's CSS: sentences stop growing at 16 px */
+      [data-stage] { --bui-reading-max: 1rem; }
   - id: F-DISABLED-1
     text: Show what cannot be used right now as bui-disabled, never an opacity of your own.
     web: contradicts

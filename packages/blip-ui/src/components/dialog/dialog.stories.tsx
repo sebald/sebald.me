@@ -6,6 +6,7 @@ import { Button } from '../button/button';
 import { Controls } from '../controls/controls';
 import { IconButton } from '../icon-button/icon-button';
 import { Actions, Content, Title } from '../parts/parts';
+import { Picker, PickerItem } from '../picker/picker';
 import { Screen } from '../screen/screen';
 import { Stage as GameStage } from '../stage/stage';
 import { Text } from '../text/text';
@@ -161,4 +162,43 @@ export const SmallAlert: Story = {
   // Read from the source: a spread does not carry them
   tags: ['no-vrt'],
   render: () => <Presses role="alertdialog" />,
+};
+
+/**
+ * A menu with a note that leaves no room under its window but the bar's:
+ * `picker-note.spec.ts` opens it on a phone
+ */
+export const SmallNote: Story = {
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true }, layout: 'fullscreen' },
+  render: () => (
+    <GameStage label="Stage" tallWhenSmall>
+      <Screen variant="centered">
+        <Text>Camp</Text>
+      </Screen>
+      <Controls>
+        <IconButton slot="leave" icon="back" label="Back" aria-label="Back" />
+      </Controls>
+      <Dialog defaultOpen>
+        <Title>Options</Title>
+        <Actions>
+          <Picker>
+            {['Names', 'Ticks', 'Dots', 'Music', 'Effects'].map(name => (
+              <PickerItem
+                key={name}
+                id={name}
+                note="A few words on what this line does, two lines long."
+                onSelect={() => {}}
+              >
+                {name}
+              </PickerItem>
+            ))}
+            <PickerItem id="close" variant="back" onSelect={() => {}}>
+              Close
+            </PickerItem>
+          </Picker>
+        </Actions>
+      </Dialog>
+    </GameStage>
+  ),
 };

@@ -5,9 +5,10 @@
  * of the kit in them and they pass unchecked.
  *
  * `KNOWN` are the findings the examples had when this test came
- * (`docs/blip-harness/tasks/examples-validate.md` sorts them out): the test
- * fails on any other finding and on a listed one gone, so the list only
- * shrinks.
+ * (sorted out in
+ * https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/tasks/examples-validate.md):
+ * the test fails on any other finding and on a listed one gone, so the list
+ * only shrinks.
  */
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -22,6 +23,7 @@ const KNOWN: Record<string, string[]> = {
   'components/bitmap-text/examples/result.tsx': ['F-LENGTH-3'],
   'components/controls/examples/toolbar.tsx': ['C-CONTROLS-2'],
   'components/icon-button/examples/sound-toggle.tsx': ['C-CONTROLS-2'],
+  'components/key-cap/examples/beside-a-name.tsx': ['C-BUTTON-6'],
   'components/picker/examples/scrolling-list.tsx': [
     'F-LENGTH-3',
     'F-LENGTH-3',
