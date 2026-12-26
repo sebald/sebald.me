@@ -1,25 +1,10 @@
 'use client';
 
-import { type SoundOverrides, useSound } from '@sebald/blip-ui';
+import { useSound } from '@sebald/blip-ui';
 import { useCallback, useEffect } from 'react';
 
 import { type Cue, MUSIC } from '../lib/audio/music';
 import { EFFECTS, type EffectName } from './sounds';
-
-/** Where the switches are kept: the name Pushback has always used, so returning players keep theirs */
-export const SOUND_KEY = 'pushback-sound';
-
-/**
- * The kit's sounds Pushback has none of: its dialogs, notices and stamps
- * stay as quiet as they were, and a line plays only in a speaker's voice
- */
-export const SILENCED: SoundOverrides = {
-  open: null,
-  close: null,
-  notify: null,
-  stamp: null,
-  type: null,
-};
 
 /** Whether this browser can play anything: without it the switches hide */
 export const canPlay = () =>

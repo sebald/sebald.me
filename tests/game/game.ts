@@ -5,10 +5,8 @@ import {
   test as base,
 } from '@playwright/test';
 import { type Mode, bossIndex } from '@sebald/pushback/lib/characters';
-import {
-  PUSHBACK_EVENT,
-  type PushbackEvent,
-} from '@sebald/pushback/lib/events';
+import { PUSHBACK_EVENT } from '@sebald/pushback/lib/event-name';
+import type { PushbackEvent } from '@sebald/pushback/lib/events';
 import {
   BOSS_PAIRS,
   CLOSERS,

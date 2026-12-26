@@ -1,5 +1,5 @@
 import { ARENA } from './arena/cast';
-import { LAYOUT, STAGE } from './stage';
+import { LAYOUT, STAGE } from './stage-size';
 import { TITLE_PICTURES } from './title-scene';
 
 /**

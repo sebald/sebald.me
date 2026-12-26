@@ -3,6 +3,7 @@
 import {
   Announcer,
   Loading as BlipLoading,
+  FULL_WEEK,
   SoundProvider,
   Text,
 } from '@sebald/blip-ui';
@@ -11,9 +12,9 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import type { PushbackEvent } from '../lib/events';
 import { PALETTE } from './palette';
+import { SILENCED, SOUND_KEY } from './sound-switches';
 import { Stage } from './stage';
 import { TrackingProvider } from './tracking';
-import { SILENCED, SOUND_KEY } from './use-sound';
 
 const never = () => () => {};
 
@@ -105,7 +106,7 @@ const Loading = () => {
     <div data-opening={opening || undefined}>
       <Stage>
         <div data-until-late style={LATE_DELAY}>
-          <BlipLoading lines={LINES} />
+          <BlipLoading picture={FULL_WEEK} lines={LINES} />
         </div>
         <div data-late style={LATE_DELAY}>
           <Retry>The game is taking too long to load.</Retry>

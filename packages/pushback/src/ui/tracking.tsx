@@ -10,7 +10,8 @@ import {
   useRef,
 } from 'react';
 
-import { PUSHBACK_EVENT, type PushbackEvent } from '../lib/events';
+import { PUSHBACK_EVENT } from '../lib/event-name';
+import type { PushbackEvent } from '../lib/events';
 
 type Track = (event: PushbackEvent | null) => void;
 
