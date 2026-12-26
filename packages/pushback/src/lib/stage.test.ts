@@ -8,6 +8,7 @@ import { RULES, STAKEHOLDER, type SceneId, characterById } from './characters';
 import { type DuelState, createDuel, reduce, toWin } from './duel';
 import { OFFLINE, PLAYER_BARKS, PAIRS, poolOf } from './lines';
 import {
+  type Step,
   AMBIENT,
   LAYOUT,
   STAGE,
@@ -256,6 +257,52 @@ describe('scriptFor', () => {
       ['line', 'strike', 'reveal', 'beat'],
     );
     assert.equal((steps[1] as { by: string }).by, 'opponent');
+  });
+
+  /** The duel up to its deciding exchange, won or lost by the player */
+  const decided = (won: boolean) => {
+    let s = reduce(start(), { type: 'begin' });
+    while (s.winner === null) {
+      if (s.phase === 'defend') {
+        const { answer } = s.exchange!;
+        const wrong = s.menu.find(id => id !== answer)!;
+        s = reduce(s, { type: 'counter', phrase: won ? answer : wrong });
+      } else if (s.phase === 'attack')
+        s = reduce(s, { type: 'throw', phrase: s.hand[0]! });
+      else s = reduce(s, { type: 'continue' });
+    }
+    return s;
+  };
+
+  it('calls the duel on the fall: nothing waits after the deciding strike', () => {
+    const steps = scriptFor(decided(true), true);
+    const strike = steps.at(-1)!;
+    assert.equal(strike.kind, 'strike');
+    assert.equal((strike as { ms: number }).ms, 0);
+  });
+
+  it('keeps the winning line up under the call, until the last word', () => {
+    const s = decided(true);
+    const strike = scriptFor(s, true).at(-1) as Extract<
+      Step,
+      { kind: 'strike' }
+    >;
+    const [beat] = scriptFor(reduce(s, { type: 'continue' }), true);
+    assert.deepEqual(beat, {
+      kind: 'beat',
+      ms: PACE.endBeat,
+      line: { speaker: strike.speaker, text: strike.text },
+    });
+  });
+
+  it('shows the right answer before a lost duel is called, and no line under it', () => {
+    const s = decided(false);
+    assert.deepEqual(
+      scriptFor(s, true).map(step => step.kind),
+      ['line', 'strike', 'reveal', 'beat'],
+    );
+    const [beat] = scriptFor(reduce(s, { type: 'continue' }), true);
+    assert.deepEqual(beat, { kind: 'beat', ms: PACE.endBeat });
   });
 
   it('lets the last opponent finish the duel with his own move, and only that', () => {

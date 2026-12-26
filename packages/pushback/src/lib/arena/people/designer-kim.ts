@@ -9,6 +9,7 @@ import {
   dust,
   easeIn,
   easeInOut,
+  fall,
   hold,
   home,
   jump,
@@ -28,21 +29,31 @@ const { floor: FLOOR } = ARENA;
 /** Blown back in small helpless hops */
 const blown = (ticks: number) =>
   function* (arena: Arena, f: Fighter): Act {
+    // Three hops of five, and the wind takes both feet
+    const hops = arena.deciding ? 3 : 5;
+    const by = arena.deciding ? 6 : 9;
+    const time = (ticks * hops) / 5;
     show(f, reel(f, 'h1'));
     if (f.actor.seated) {
-      for (let i = 0; i < ticks; i++) {
+      for (let i = 0; i < time; i++) {
         if (i % 9 === 0) dust(arena, ahead(f, 40), -f.dir);
-        f.x = Math.round(-40 * easeInOut((i + 1) / ticks));
+        f.x = Math.round(
+          (arena.deciding ? -8 : -40) * easeInOut(Math.min(1, (i + 1) / time)),
+        );
         yield;
       }
-      yield* hold(12);
+      if (!arena.deciding) yield* hold(12);
     } else
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < hops; i++) {
         show(f, i % 2 ? 'h2' : 'h1');
-        yield* jump(f, f.x - 9, 3 + (i % 2) * 3, 8);
+        yield* jump(f, f.x - by, 3 + (i % 2) * 3, 8);
         dust(arena, ahead(f, 30), -f.dir);
         yield* hold(Math.floor(ticks / 5 - 8));
       }
+    if (arena.deciding) {
+      yield* fall(arena, f);
+      return;
+    }
     show(f, 'k1');
     yield* breathe(f, [2], 8);
     yield* home(arena, f);

@@ -13,6 +13,7 @@ import {
   home,
   jump,
   land,
+  landing,
   light,
   middle,
   nod,
@@ -23,7 +24,7 @@ import {
   scare,
   show,
   showHere,
-  squash,
+  touchdown,
 } from '../steps';
 import { type Strings, grab, plump } from '../strings';
 
@@ -49,12 +50,10 @@ const bounced = (height: number) =>
 /** The last beat: over they go */
 function* toppled(arena: Arena, f: Fighter): Act {
   show(f, reel(f, 'h4'));
-  yield* jump(f, f.x - 6, 18, 17);
-  if (!f.actor.seated) show(f, 'h5');
-  f.sink = 2;
-  land(arena, f);
-  yield* hold(4);
-  f.sink = 0;
+  const x = f.x - 6;
+  yield* jump(f, arena.deciding ? landing(f, x) : x, 18, 17);
+  if (!f.actor.seated || arena.deciding) show(f, 'h5');
+  yield* touchdown(arena, f);
   yield* hold(38);
   yield* rise(arena, f, 0, 10);
 }

@@ -41,6 +41,8 @@ export interface Fighter {
   stuck: boolean;
   /** Knocked down by the blow that ended the duel, and not getting up */
   beaten: boolean;
+  /** Done with the move, on the way back to their place */
+  homeward: boolean;
   act: Act | null;
   busy: boolean;
   doing: string;
@@ -68,6 +70,7 @@ const fighter = (actor: Actor, side: 0 | 1): Fighter => ({
   below: false,
   stuck: false,
   beaten: false,
+  homeward: false,
   act: null,
   busy: false,
   doing: 'idle',
@@ -80,6 +83,11 @@ const fighter = (actor: Actor, side: 0 | 1): Fighter => ({
 export interface Actors {
   left: Actor;
   right: Actor;
+}
+
+function* inTurn(first: Act, then: Act): Act {
+  yield* first;
+  yield* then;
 }
 
 export type StrikeKind = 'attack' | 'epic';
@@ -97,6 +105,9 @@ const TITLE_TICKS = 84;
  * up by.
  */
 const SHORT = { before: 42, hit: 26, after: 54, most: 2 } as const;
+
+/** From the fall that ends the duel to its call, in ticks: long enough to see it */
+const BREATHER = 22;
 
 /** Confirm during an attack hurries it, rather than cutting it off */
 const RUSH = 5;
@@ -131,6 +142,9 @@ export class Arena {
   spot: Fighter | null = null;
   /** The strike now is the duel's last */
   deciding = false;
+  /** Ticks since the deciding strike put the loser on the floor */
+  down: number | null = null;
+  private striker: Fighter | null = null;
   /** Nothing hurries it, for a moment */
   steady = false;
   private title: { text: string; ticks: number } | null = null;
@@ -156,6 +170,23 @@ export class Arena {
     return this.fighters.some(f => f.busy);
   }
 
+  /**
+   * The strike has been seen: everybody is back, or, after the deciding one,
+   * the loser is down and the winner has finished the move to its last joke
+   */
+  get settled(): boolean {
+    const { striker, down } = this;
+    if (!this.deciding || !striker) return !this.busy;
+    return (
+      down !== null && down >= BREATHER && (!striker.busy || striker.homeward)
+    );
+  }
+
+  /** The loser of the deciding strike is on the floor, from here on */
+  floored() {
+    if (this.deciding) this.down ??= 0;
+  }
+
   /** Even, repeatable: only the blinking uses it */
   random(): number {
     this.seed = (this.seed * 16_807) % 2_147_483_647;
@@ -172,6 +203,7 @@ export class Arena {
     f.busy = true;
     f.doing = doing;
     f.stuck = false;
+    f.homeward = false;
     f.act = act;
   }
 
@@ -202,10 +234,12 @@ export class Arena {
   gesture(side: 0 | 1, id: GestureId, line = '') {
     const f = this.fighters[side];
     // Down already, by the blow itself
-    if (f.beaten && id === 'lose') return;
+    if (this.down !== null && id === 'lose') return;
     f.talking = id === 'talk' || id === 'boast';
     f.mouth = null;
-    this.run(f, GESTURES[id](this, f, line), id);
+    const act = GESTURES[id](this, f, line);
+    // Called while still on the way home: that first, it may be in mid-hop
+    this.run(f, f.busy && f.homeward && f.act ? inTurn(f.act, act) : act, id);
   }
 
   /** Whoever talks closes their mouth and goes back to their guard */
@@ -223,6 +257,7 @@ export class Arena {
     this.deciding = deciding;
     const { toHit, length } = lengthOf(this.actors, side, kind);
     this.strikeNow = { short, toHit, length, hitAt: null, ticks: 0 };
+    this.striker = this.fighters[side];
     this.start(side, kind);
   }
 
@@ -252,6 +287,8 @@ export class Arena {
     this.reach = 0;
     this.spot = null;
     this.deciding = false;
+    this.down = null;
+    this.striker = null;
     this.steady = false;
     this.strikeNow = null;
     this.rushed = false;
@@ -301,6 +338,7 @@ export class Arena {
       this.title = null;
       this.events.onTitle?.(null);
     }
+    if (this.down !== null) this.down++;
     this.shaken = null;
     const [left, right] = this.fighters;
     const order = this.front === left ? [right, left] : [left, right];

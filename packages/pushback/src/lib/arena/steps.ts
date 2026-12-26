@@ -154,6 +154,7 @@ export const middle = (f: Fighter): number =>
 /** Back to the own place in small guard hops, with a crouch and a landing */
 export function* home(arena: Arena, f: Fighter): Act {
   const { heavy, seated } = f.actor;
+  f.homeward = true;
   if (seated) {
     show(f, 'k1');
     if (Math.abs(f.x) <= 2) return;
@@ -196,6 +197,7 @@ export function* rise(
     yield* home(arena, f);
     return;
   }
+  arena.floored();
   // Hurried on, the fall is over; what it leads to is worth a look
   arena.unrush();
   if (f.chair) {
@@ -215,6 +217,57 @@ export function* rise(
   }
   arena.steady = false;
   f.beaten = true;
+}
+
+/** The columns behind a fighter's place that the smallest stage shows (`LEAST`) */
+export const BEHIND = 50;
+
+/** What the bounce after a fall takes them back by */
+const BOUNCE = 4;
+
+/** Where a fall to `x` ends, so that whoever lies and then sits there is in the picture */
+export const landing = (f: Fighter, x: number): number => {
+  const reach = Math.max(
+    drawing(f, 'h5').anchor + BOUNCE,
+    drawing(f, 'k6').anchor + BOUNCE + (f.actor.back ?? 0),
+  );
+  return Math.max(reach - BEHIND, x);
+};
+
+/** Thrown off their feet, or only out of balance: these go down on the spot */
+const THROWN = { back: 14, height: 24, ticks: 20 } as const;
+export const TOPPLED = { back: 3, height: 7, ticks: 14 } as const;
+
+/**
+ * Off their feet and flat on the back, not to get up again: how every
+ * everyday attack ends that decides the duel. Hurried on, the landing is
+ * still seen
+ */
+export function* fall(
+  arena: Arena,
+  f: Fighter,
+  { back, height, ticks }: Record<'back' | 'height' | 'ticks', number> = THROWN,
+): Act {
+  // Out of the chair already, or thrown out of it
+  show(f, f.chair ? 'h4' : reel(f, 'h4'));
+  yield* jump(f, landing(f, f.x - back), height, ticks);
+  show(f, 'h5');
+  yield* touchdown(arena, f);
+  yield* jump(f, f.x - BOUNCE, 6, 10);
+  land(arena, f);
+  yield* squash(f, 3, 1);
+  yield* hold(10);
+  yield* rise(arena, f, 0, 14);
+}
+
+/** Down on the floor with all their weight */
+export function* touchdown(arena: Arena, f: Fighter): Act {
+  land(arena, f);
+  if (arena.deciding) {
+    arena.floored();
+    arena.unrush();
+  }
+  yield* squash(f, 3);
 }
 
 /** The other one watches with this drawing, until something happens to them */

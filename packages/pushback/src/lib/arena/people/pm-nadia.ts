@@ -8,6 +8,7 @@ import {
   dust,
   easeIn,
   easeOut,
+  fall,
   gaze,
   hold,
   home,
@@ -37,7 +38,7 @@ function* buried(arena: Arena, f: Fighter): Act {
     yield* breathe(f, [0], 20);
   }
   show(f, 'h6');
-  for (let i = 0; i < 2; i++) {
+  for (let i = arena.deciding ? 1 : 0; i < 2; i++) {
     yield* breathe(f, [2], 4);
     yield* breathe(f, [0], 18);
   }
@@ -47,6 +48,11 @@ function* buried(arena: Arena, f: Fighter): Act {
     if (e.kind !== 'card') continue;
     e.burstAt = e.t;
     e.life = e.t + 53;
+  }
+  // Out of the pile, and with it off their feet
+  if (arena.deciding) {
+    yield* fall(arena, f);
+    return;
   }
   show(f, reel(f, 'h2'));
   yield* jump(f, -4, 22, 20);

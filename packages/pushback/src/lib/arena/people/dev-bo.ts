@@ -9,6 +9,7 @@ import {
   drawing,
   dust,
   easeOut,
+  fall,
   glide,
   hold,
   home,
@@ -34,10 +35,15 @@ const { floor: FLOOR } = ARENA;
 function* shoved(arena: Arena, f: Fighter): Act {
   show(f, reel(f, 'h1'));
   const start = f.x;
+  const far = arena.deciding ? (f.actor.seated ? 8 : 16) : 46;
   for (let i = 0; i < 26; i++) {
     if (i % 6 === 0) dust(arena, ahead(f, 60), f.dir);
-    f.x = Math.round(start - 46 * easeOut((i + 1) / 26));
+    f.x = Math.round(start - far * easeOut((i + 1) / 26));
     yield;
+  }
+  if (arena.deciding) {
+    yield* fall(arena, f);
+    return;
   }
   yield* hold(9);
   show(f, 'k1');

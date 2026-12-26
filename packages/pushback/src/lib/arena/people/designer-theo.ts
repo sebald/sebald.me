@@ -10,6 +10,7 @@ import {
   easeIn,
   easeInOut,
   easeOut,
+  fall,
   gaze,
   glide,
   hold,
@@ -23,6 +24,7 @@ import {
   show,
   showHere,
   squash,
+  TOPPLED,
 } from '../steps';
 import { grab, plump } from '../strings';
 
@@ -38,7 +40,11 @@ function* tapped(arena: Arena, f: Fighter): Act {
   yield* hold(16);
   show(f, 'k1', true);
   yield* squash(f, 4);
-  yield* hold(30);
+  yield* hold(arena.deciding ? 12 : 30);
+  if (arena.deciding) {
+    yield* fall(arena, f, TOPPLED);
+    return;
+  }
   show(f, 'k1');
   yield* breathe(f, [2], 4);
   yield* home(arena, f);

@@ -11,6 +11,7 @@ import {
 import { ARENA, type ArenaId, PORTRAIT, PORTRAITS } from './cast';
 import { loadActor } from './load';
 import { LIPS } from './mouths';
+import { BEHIND } from './steps';
 
 const people = await Promise.all(
   (Object.keys(PORTRAITS) as ArenaId[]).map(loadActor),
@@ -114,37 +115,104 @@ describe('the deciding strike', () => {
     return { loser, seen, down, at, gap };
   };
 
-  it('leaves whoever a finishing move knocks down where they fell', () => {
+  it('knocks down whoever it hits, with any move, and there they stay', () => {
     for (const cast of CASTS)
-      for (const side of [0, 1] as const) {
-        const { loser, seen, down, at } = ending(cast, side, 'epic');
-        const who = `${loser.actor.id} after ${(side ? cast.right : cast.left).id}`;
-        assert.ok(down, who);
-        assert.equal(loser.drawing, 'k6', who);
-        assert.equal(loser.x, at, who);
-        // Never on their feet again: once seated, seated
-        assert.equal(seen.indexOf('k6'), seen.length - 1, `${who}: ${seen}`);
-        assert.ok(!seen.includes('k1'), `${who}: ${seen}`);
-        // All of them in the picture
-        const { anchor, width } = drawingOf(loser);
-        const back = loser.base + loser.dir * (loser.x - anchor);
-        for (const edge of [back, back + loser.dir * width])
-          assert.ok(edge >= 0 && edge <= ARENA.width, `${who}: ${edge}`);
-      }
+      for (const side of [0, 1] as const)
+        for (const kind of KINDS) {
+          const { loser, seen, down, at } = ending(cast, side, kind);
+          const who = `${loser.actor.id} after ${(side ? cast.right : cast.left).id}'s ${kind}`;
+          assert.ok(down, who);
+          assert.equal(loser.drawing, 'k6', who);
+          assert.equal(loser.x, at, who);
+          // Never on their feet again: once seated, seated
+          assert.equal(seen.indexOf('k6'), seen.length - 1, `${who}: ${seen}`);
+          const floor = seen.lastIndexOf('h5');
+          assert.ok(!seen.slice(floor + 1).includes('k1'), `${who}: ${seen}`);
+          // All of them in the picture
+          const { anchor, width } = drawingOf(loser);
+          const back = loser.base + loser.dir * (loser.x - anchor);
+          for (const edge of [back, back + loser.dir * width])
+            assert.ok(edge >= 0 && edge <= ARENA.width, `${who}: ${edge}`);
+        }
   });
 
   it('rolls the chair back under whoever is beaten in one', () => {
     for (const cast of CASTS)
-      for (const side of [0, 1] as const) {
-        const { loser, gap } = ending(cast, side, 'epic');
-        if (loser.actor.seated) assert.ok(gap <= 4, `${gap}`);
-      }
+      for (const side of [0, 1] as const)
+        for (const kind of KINDS) {
+          const { loser, gap } = ending(cast, side, kind);
+          if (loser.actor.seated) assert.ok(gap <= 4, `${gap}`);
+        }
   });
 
-  it('ends on the floor after an everyday attack too', () => {
+  it('drops whoever an everyday attack beats inside the smallest stage', () => {
+    for (const cast of CASTS.filter(({ left }) => left.id !== 'boss')) {
+      const arena = new Arena(cast);
+      const [, loser] = arena.fighters;
+      arena.strike(0, 'attack', false, true);
+      while (arena.busy) {
+        arena.tick();
+        if (arena.down === null) continue;
+        const out = drawingOf(loser).anchor - loser.x - BEHIND;
+        assert.ok(out <= 0, `${loser.actor.id} after ${cast.left.id}: ${out}`);
+      }
+    }
+  });
+
+  /** The blow up to where it is called, and what is seen there */
+  const called = (cast: Actors, side: 0 | 1, kind: StrikeKind) => {
+    const arena = new Arena(cast);
+    const winner = arena.fighters[side];
+    const loser = arena.foe(winner);
+    arena.strike(side, kind, false, true);
+    let ticks = 0;
+    let down: number | null = null;
+    while (!arena.settled) {
+      arena.tick();
+      if (arena.down !== null) down ??= ticks;
+      assert.ok(++ticks < 1200, 'it is called');
+    }
+    return { arena, winner, loser, breath: ticks - down! };
+  };
+
+  it('is called a breath after the fall, once the winner has finished', () => {
     for (const cast of CASTS)
       for (const side of [0, 1] as const)
-        assert.equal(ending(cast, side, 'attack').loser.drawing, 'k6');
+        for (const kind of KINDS) {
+          const { winner, loser, breath } = called(cast, side, kind);
+          const who = `${loser.actor.id} after ${winner.actor.id}'s ${kind}`;
+          assert.ok(breath >= 20, `${who}: ${breath}`);
+          assert.match(loser.drawing, /^(h5|h6|w1|w2|k4|k6)$/, who);
+          assert.ok(!winner.busy || winner.homeward, who);
+        }
+  });
+
+  it('is called sooner than everybody is home', () => {
+    for (const cast of CASTS) {
+      const { arena } = called(cast, 0, 'attack');
+      assert.ok(arena.busy, cast.left.id);
+    }
+  });
+
+  it('lets the winner walk home and the loser lie, whenever it is called', () => {
+    for (const cast of CASTS)
+      for (const side of [0, 1] as const)
+        for (const kind of KINDS) {
+          const { arena, winner, loser } = called(cast, side, kind);
+          const at = [winner.x, winner.y];
+          arena.gesture(winner.side, 'win');
+          arena.gesture(loser.side, 'lose');
+          assert.deepEqual([winner.x, winner.y], at);
+          const seen = new Set<string>();
+          for (let i = 0; i < 700; i++) {
+            arena.tick();
+            seen.add(winner.drawing);
+            assert.ok(!/^(k1|h1|h2|h4)$/.test(loser.drawing), loser.drawing);
+          }
+          assert.ok(seen.has('k5'), `${winner.actor.id} cheers`);
+          assert.deepEqual([winner.x, winner.y], [0, 0]);
+          assert.equal(loser.drawing, 'k6');
+        }
   });
 
   it('takes its time once they are down, however hurried the blow', () => {

@@ -328,7 +328,10 @@ export const DuelScreen = ({
           break;
         }
         case 'strike':
-          if (!arena?.busy && (cursor.skipped || elapsed >= current.ms))
+          if (
+            (arena?.settled ?? true) &&
+            (cursor.skipped || elapsed >= current.ms)
+          )
             advance();
           else setCursor({ ...cursor, elapsed });
           break;
@@ -887,6 +890,12 @@ export const DuelScreen = ({
 
   const promptLine =
     state.phase === 'attack' ? prompt(state) : showsHint(state) ? HINT : null;
+  const punch =
+    step?.kind === 'strike'
+      ? step
+      : step?.kind === 'beat'
+        ? step.line
+        : undefined;
   const contents = (sizing: boolean) => (
     <>
       {step?.kind === 'line' && !asking && (
@@ -894,10 +903,11 @@ export const DuelScreen = ({
           {typed(sizing)}
         </Line>
       )}
-      {/* The line stays up while its attack lands: it is the punch */}
-      {step?.kind === 'strike' && (
-        <Line variant={step.speaker === 'player' ? 'primary' : 'secondary'}>
-          {step.text}
+      {/* The line stays up while its attack lands: it is the punch. The
+          one that wins the duel stays under the call, too */}
+      {punch && (
+        <Line variant={punch.speaker === 'player' ? 'primary' : 'secondary'}>
+          {punch.text}
         </Line>
       )}
       {step?.kind === 'reveal' && (

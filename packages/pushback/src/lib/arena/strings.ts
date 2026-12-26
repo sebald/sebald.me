@@ -42,6 +42,7 @@ const hang = (strings: Strings) =>
       showHere(f, 'h5');
       f.y = 0;
     }
+    arena.floored();
     yield* hold(strings.rest);
     yield* rise(arena, f, 18);
   };

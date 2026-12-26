@@ -1,6 +1,13 @@
 import ROOM_FACTORS from '../assets/scenes/rooms.json';
 import type { SceneId } from './characters';
-import { type DuelState, type Outcome, type Side, toLose, toWin } from './duel';
+import {
+  type DuelState,
+  type Exchange,
+  type Outcome,
+  type Side,
+  toLose,
+  toWin,
+} from './duel';
 import {
   BOSS_LOSE_BARKS,
   BOSS_WIN_BARKS,
@@ -289,7 +296,8 @@ export const poseOffset = (
 export type Step =
   | { kind: 'line'; speaker: Side; text: string; hold?: number }
   | { kind: 'reveal'; phrase: string; text: string; ms: number }
-  | { kind: 'beat'; ms: number }
+  /** `line`: what was said last, still on screen */
+  | { kind: 'beat'; ms: number; line?: { speaker: Side; text: string } }
   | {
       kind: 'strike';
       by: Side;
@@ -330,6 +338,16 @@ const lastWordOf = ({
     : inTurn(BOSS_WIN_BARKS[lastMissPool ?? setup.role], setup.encounter);
 };
 
+/** What the phrase thrown was answered with, and by whom */
+const replyOf = (exchange: Exchange, outcome: Outcome) => ({
+  speaker: (exchange.by === 'player' ? 'opponent' : 'player') as Side,
+  text: outcome.offline ? OFFLINE : counterText(outcome.picked),
+});
+
+/** The player had no answer, so the right one is shown */
+const missed = (exchange: Exchange, outcome: Outcome) =>
+  exchange.by === 'opponent' && outcome.winner === 'opponent';
+
 /**
  * What a phase shows, step by step. `arena`: the duel is fought out in
  * the arena, so an exchange's last line is followed by its winner's attack
@@ -369,22 +387,17 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
           text: phraseText(exchange.phrase),
         });
       }
-      if (outcome.offline) {
-        steps.push({ kind: 'line', speaker: 'opponent', text: OFFLINE });
-      } else {
-        const defender: Side = exchange.by === 'player' ? 'opponent' : 'player';
-        steps.push({
-          kind: 'line',
-          speaker: defender,
-          text: counterText(outcome.picked),
-        });
-      }
+      steps.push({ kind: 'line', ...replyOf(exchange, outcome) });
       const line = steps.at(-1);
       // The Stakeholder's excuse holds off every blow but the deciding one
       const strikes =
         arena &&
         (!outcome.offline || state.winner !== null) &&
         line?.kind === 'line';
+      const playerMissed = missed(exchange, outcome);
+      // The call answers the fall, so nothing waits in between: the line
+      // stays up under it
+      const calledNext = state.winner !== null && !playerMissed;
       if (strikes) {
         line.hold = PACE.beforeStrike;
         steps.push({
@@ -398,11 +411,12 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
           short: !exchange.micDrop && state.winner === null,
           speaker: line.speaker,
           text: line.text,
-          ms: Math.max(0, holdFor(line.text) - PACE.beforeStrike),
+          ms: calledNext
+            ? 0
+            : Math.max(0, holdFor(line.text) - PACE.beforeStrike),
         });
+        if (calledNext) return steps;
       }
-      const playerMissed =
-        exchange.by === 'opponent' && outcome.winner === 'opponent';
       if (playerMissed) {
         const phrase = phraseText(exchange.phrase);
         const text = counterText(exchange.answer);
@@ -421,7 +435,13 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
     }
     case 'end': {
       const won = state.winner === 'player';
-      const steps: Step[] = [{ kind: 'beat', ms: PACE.endBeat }];
+      const line =
+        arena && exchange && outcome && !missed(exchange, outcome)
+          ? replyOf(exchange, outcome)
+          : undefined;
+      const steps: Step[] = [
+        { kind: 'beat', ms: PACE.endBeat, ...(line && { line }) },
+      ];
       const lastWord = lastWordOf(state);
       if (lastWord)
         steps.push({ kind: 'line', speaker: 'opponent', text: lastWord });

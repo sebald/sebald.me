@@ -515,7 +515,7 @@ export const reduce = (state: DuelState, action: DuelAction): DuelState => {
     case 'continue':
       if (state.phase !== 'resolve') return state;
       if (state.winner) {
-        return { ...state, phase: 'end', exchange: null, menu: [], hand: [] };
+        return { ...state, phase: 'end', menu: [], hand: [] };
       }
       return nextExchange(state);
   }

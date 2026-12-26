@@ -25,6 +25,7 @@ import {
   show,
   showHere,
   squash,
+  touchdown,
 } from '../steps';
 import { grab } from '../strings';
 
@@ -35,8 +36,7 @@ function* swept(arena: Arena, f: Fighter): Act {
   show(f, 'h4');
   yield* jump(f, 12, 32, 26);
   show(f, 'h5');
-  land(arena, f);
-  yield* squash(f, 3);
+  yield* touchdown(arena, f);
   yield* jump(f, 20, 9, 13);
   land(arena, f);
   yield* squash(f, 3);

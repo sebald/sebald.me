@@ -9,6 +9,7 @@ import {
   easeIn,
   easeInOut,
   easeOut,
+  fall,
   glide,
   hold,
   home,
@@ -19,6 +20,7 @@ import {
   nod,
   pointOf,
   scare,
+  TOPPLED,
   show,
   showHere,
   still,
@@ -28,7 +30,7 @@ import { grab } from '../strings';
 
 const { floor: FLOOR } = ARENA;
 
-/** Whirled around on the spot, slower and slower, then staggers */
+/** Whirled around on the spot, slower and slower, then staggers: once, if it decides the duel, and over */
 function* whirled(arena: Arena, f: Fighter): Act {
   for (const [i, ticks] of [4, 4, 4, 5, 6, 8, 11].entries()) {
     show(f, 'h2', i % 2 === 1);
@@ -44,6 +46,10 @@ function* whirled(arena: Arena, f: Fighter): Act {
     show(f, drawing);
     yield* jump(f, x, 3, 8);
     yield* hold(11);
+    if (arena.deciding) {
+      yield* fall(arena, f, TOPPLED);
+      return;
+    }
   }
   yield* home(arena, f);
 }

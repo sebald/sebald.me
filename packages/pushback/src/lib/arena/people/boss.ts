@@ -177,6 +177,7 @@ const demoted = (over: { yet: boolean }) =>
     f.y = 0;
     showHere(f, 'h5');
     land(arena, f);
+    arena.floored();
     yield* squash(f, 4);
     yield* jump(f, -40, 10, 14);
     land(arena, f);

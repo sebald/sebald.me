@@ -11,6 +11,7 @@ import {
   easeIn,
   easeInOut,
   easeOut,
+  fall,
   gaze,
   hold,
   home,
@@ -25,6 +26,7 @@ import {
   show,
   showHere,
   squash,
+  TOPPLED,
 } from '../steps';
 import { grab, plump } from '../strings';
 
@@ -41,7 +43,7 @@ const dragged = (x: number) =>
         f.x = Math.round(x * easeInOut((i + 1) / 34));
         yield;
       }
-      yield* hold(18);
+      yield* hold(arena.deciding ? 4 : 18);
     } else {
       for (const [part, height, ticks] of [
         [0.16, 5, 9],
@@ -56,11 +58,17 @@ const dragged = (x: number) =>
         yield* hold(2);
         f.sink = 0;
       }
-      yield* hold(8);
-      yield* breathe(f, [1], 4);
-      show(f, 'h3');
-      yield* breathe(f, [2], 4);
-      yield* breathe(f, [0], 16);
+      if (!arena.deciding) {
+        yield* hold(8);
+        yield* breathe(f, [1], 4);
+        show(f, 'h3');
+        yield* breathe(f, [2], 4);
+        yield* breathe(f, [0], 16);
+      }
+    }
+    if (arena.deciding) {
+      yield* fall(arena, f, TOPPLED);
+      return;
     }
     yield* home(arena, f);
   };

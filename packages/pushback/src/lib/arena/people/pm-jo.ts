@@ -10,6 +10,7 @@ import {
   dust,
   easeIn,
   easeOut,
+  fall,
   glide,
   hold,
   home,
@@ -39,7 +40,11 @@ function* slapped(arena: Arena, f: Fighter): Act {
   const [x, y] = pointOf(f, ...f.actor.face);
   arena.add({ kind: 'leaf', x, y, d: -f.dir, life: 110 });
   show(f, 'h2');
-  yield* jump(f, -34, 8, 13);
+  yield* jump(f, arena.deciding ? -18 : -34, 8, 13);
+  if (arena.deciding) {
+    yield* fall(arena, f);
+    return;
+  }
   show(f, 'k1');
   f.sink = 2;
   land(arena, f);
