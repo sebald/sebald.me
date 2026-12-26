@@ -11,8 +11,16 @@ import { SPACING } from './pixel.ts';
  * A class without its variants (`tall:`, `group-active:`, a parent's
  * `*:data-[slot=legend]:`): what follows the last colon outside brackets
  */
-export const utilityOf = (token: string) =>
-  token.split(/:(?![^[(]*[\])])/).at(-1)!;
+export const utilityOf = (token: string) => {
+  let depth = 0;
+  let from = 0;
+  for (const [at, char] of [...token].entries()) {
+    if (char === '[' || char === '(') depth++;
+    else if (char === ']' || char === ')') depth--;
+    else if (char === ':' && depth === 0) from = at + 1;
+  }
+  return token.slice(from);
+};
 
 export const SPACES =
   /^-?(?:p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy]|inset(?:-[xy])?|top|right|bottom|left|start|end)-(.+)$/;
@@ -57,9 +65,19 @@ export const fractionalPixels = (token: string) =>
 
 export const TEXT_SIZES = ['0.75', '0.85', '1', '2'] as const;
 
+/** A size with the game's limit for words to read (`--bui-reading-max`) */
+const LIMITED = /^min\(([\d.]+)em,\s*var\(--bui-reading\)\)$/;
+
+/** A size without that limit, which leaves its place on the scale as it is */
+export const unlimited = (size: string) => {
+  const em = LIMITED.exec(size)?.[1];
+  return em === undefined ? size : `${em}em`;
+};
+
 export const offScaleText = (utility: string) => {
+  const arbitrary = /^text-\[(?:length:)?(.+)\]$/.exec(utility)?.[1];
   const size =
-    /^text-\[([\d.]+)em\]$/.exec(utility)?.[1] ??
+    /^([\d.]+)em$/.exec(unlimited(arbitrary ?? ''))?.[1] ??
     /^text-(xs|sm|base|lg|xl|\dxl)$/.exec(utility)?.[1];
   return (
     size !== undefined && !(TEXT_SIZES as readonly string[]).includes(size)
