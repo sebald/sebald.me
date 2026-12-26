@@ -1,0 +1,155 @@
+{
+  "id": "INC-050",
+  "title": "Auto-Renew",
+  "severity": "SEV-1",
+  "intro": "The company’s web address expired at midnight. The reminder went to somebody who left in 2019.",
+  "reveal": "I saw the reminder. I set a reminder.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["SSSSII", "SSSSII", "OOSSII", "OOOKKK", "OOOKKK", "OOOOPP"],
+    "furniture": ["R..R.d", ".R.f.o", "do..R.", ".d.cFK", "p.o..c", "d..pc."],
+    "roomLegend": {
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 5],
+      [3, 1],
+      [3, 6],
+      [4, 1],
+      [5, 6]
+    ],
+    "doors": [
+      [
+        [3, 3],
+        [4, 3]
+      ],
+      [
+        [3, 4],
+        [4, 4]
+      ],
+      [
+        [1, 4],
+        [1, 5]
+      ],
+      [
+        [5, 5],
+        [6, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "domain",
+      "character": "web-address"
+    }
+  ],
+  "target": "domain",
+  "culprit": "sam",
+  "clues": [
+    {
+      "subject": "nadia",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 2,
+      "text": "Nadia was in the second row."
+    },
+    {
+      "subject": "sam",
+      "type": "besideFurniture",
+      "furniture": "serverRack",
+      "text": "Sam was beside a server rack."
+    },
+    {
+      "subject": "lena",
+      "type": "besideFurniture",
+      "furniture": "plant",
+      "text": "Lena was beside a plant."
+    },
+    {
+      "subject": "boss",
+      "type": "besideFurniture",
+      "furniture": "fridge",
+      "text": "Walter was beside the fridge, asking who runs the internet."
+    },
+    {
+      "subject": "coach",
+      "type": "byWindow",
+      "text": "Arne was by a window, calling it a digital detox."
+    },
+    {
+      "subject": "domain",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 3,
+      "text": "The web address was in the third row, newly available."
+    }
+  ],
+  "solution": {
+    "domain": [3, 4],
+    "sam": [1, 2],
+    "nadia": [2, 6],
+    "lena": [6, 3],
+    "boss": [5, 5],
+    "coach": [4, 1]
+  },
+  "generator": {
+    "seed": 1051,
+    "template": "inc-050"
+  }
+}
