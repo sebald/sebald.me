@@ -1,0 +1,163 @@
+{
+  "id": "INC-035",
+  "title": "Fire Drill",
+  "severity": "SEV-3",
+  "intro": "The toaster set off the alarm at 12:04. The whole office stood in the car park because of one slice.",
+  "reveal": "I was waiting for the right brown.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["OOOOMM", "OOOOMM", "KKHHMM", "KKHBBB", "KKHBBB", "KKHHHH"],
+    "furniture": ["dodoBc", "..p.mm", "FKW..c", ".c...p", "c...do", ".p..fC"],
+    "roomLegend": {
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 4],
+      [2, 1],
+      [2, 6],
+      [5, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [5, 2],
+        [5, 3]
+      ],
+      [
+        [3, 4],
+        [3, 5]
+      ],
+      [
+        [5, 4],
+        [6, 4]
+      ],
+      [
+        [2, 4],
+        [3, 4]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "toaster",
+      "character": "toaster"
+    }
+  ],
+  "target": "toaster",
+  "culprit": "theo",
+  "clues": [
+    {
+      "subject": "lena",
+      "type": "relativePosition",
+      "other": "it",
+      "direction": "left",
+      "text": "Lena was in the column just left of Uwe’s."
+    },
+    {
+      "subject": "ines",
+      "type": "alone",
+      "room": "H",
+      "text": "Ines had the hallway to themselves."
+    },
+    {
+      "subject": "theo",
+      "type": "notBesideFurniture",
+      "furniture": "coffeeMachine",
+      "text": "Theo was not beside the coffee machine."
+    },
+    {
+      "subject": "intern",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Finn was in the top row, reading the fire plan."
+    },
+    {
+      "subject": "it",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 3,
+      "text": "Uwe was in the third row, calling it a known issue."
+    },
+    {
+      "subject": "it",
+      "type": "roomCount",
+      "room": "B",
+      "count": 0,
+      "text": "None of the cast was in the Boss’s office."
+    },
+    {
+      "subject": "toaster",
+      "type": "byWindow",
+      "text": "The toaster was by a window, smelling of success."
+    }
+  ],
+  "solution": {
+    "toaster": [6, 1],
+    "theo": [5, 2],
+    "lena": [2, 4],
+    "ines": [4, 3],
+    "intern": [1, 6],
+    "it": [3, 5]
+  },
+  "generator": {
+    "seed": 21077,
+    "template": "inc-035"
+  }
+}

@@ -12,6 +12,7 @@ const BY_SEVERITY: Record<Severity, readonly IncidentId[]> = {
     'INC-014',
     'INC-023',
     'INC-028',
+    'INC-034',
   ],
   'SEV-3': [
     'INC-004',
@@ -25,6 +26,8 @@ const BY_SEVERITY: Record<Severity, readonly IncidentId[]> = {
     'INC-025',
     'INC-029',
     'INC-030',
+    'INC-035',
+    'INC-036',
   ],
   'SEV-2': [
     'INC-007',
@@ -36,8 +39,10 @@ const BY_SEVERITY: Record<Severity, readonly IncidentId[]> = {
     'INC-031',
     'INC-032',
     'INC-033',
+    'INC-037',
+    'INC-039',
   ],
-  'SEV-1': ['INC-010', 'INC-011', 'INC-020', 'INC-021', 'INC-027'],
+  'SEV-1': ['INC-010', 'INC-011', 'INC-020', 'INC-021', 'INC-027', 'INC-038'],
 };
 
 /**

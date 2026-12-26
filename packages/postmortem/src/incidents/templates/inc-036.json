@@ -1,0 +1,122 @@
+{
+  "id": "INC-036",
+  "title": "Your Call Is Important",
+  "severity": "SEV-3",
+  "intro": "Bo has been on hold to the support line since nine. By now Bo knows the tune by heart.",
+  "reveal": "All our agents are busy. I am all our agents.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["DDDDII", "DDDDII", "OOPPII", "OOPPII", "OOOMMM", "OOOMMM"],
+    "furniture": ["B.d.R.", ".b...o", "d.dcf.", ".o..do", "..pmm.", "d.oc.."],
+    "roomLegend": {
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 4],
+      [2, 1],
+      [2, 6],
+      [6, 1],
+      [6, 6]
+    ],
+    "doors": [
+      [
+        [4, 2],
+        [4, 3]
+      ],
+      [
+        [4, 4],
+        [5, 4]
+      ],
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [2, 4],
+        [2, 5]
+      ]
+    ],
+    "entrance": [6, 2]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    }
+  ],
+  "target": "bo",
+  "culprit": "it",
+  "crimeRoom": "I",
+  "tails": {
+    "nadia": [
+      {
+        "text": "naming the arrows"
+      }
+    ],
+    "intern": [
+      {
+        "text": "promising to call back"
+      }
+    ],
+    "bo": [
+      {
+        "text": "still a valued customer"
+      }
+    ]
+  }
+}

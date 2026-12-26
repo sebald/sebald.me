@@ -1,0 +1,114 @@
+{
+  "id": "INC-034",
+  "title": "Fruit Day",
+  "severity": "SEV-4",
+  "intro": "The fruit bowl was filled at eight. By nine only one pear was left. It is last week’s pear.",
+  "reveal": "Leni sniffs at the pear. Leni walks on.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["KKKKRR", "KKKKRR", "HHKKRR", "HHHHRR", "IIIHHH", "IIIHHH"],
+    "furniture": ["FK.c.s", "..cp..", "f...do", "..WP..", "Rdo.C.", ".od..p"],
+    "roomLegend": {
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 4],
+      [2, 1],
+      [4, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [3, 2],
+        [3, 3]
+      ],
+      [
+        [4, 6],
+        [5, 6]
+      ],
+      [
+        [4, 1],
+        [5, 1]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "fruit",
+      "character": "fruit-bowl"
+    }
+  ],
+  "target": "fruit",
+  "culprit": "leni",
+  "crimeRoom": "K",
+  "tails": {
+    "bo": [
+      {
+        "text": "loyal to crisps"
+      }
+    ],
+    "coach": [
+      {
+        "text": "praising vitamins"
+      }
+    ],
+    "fruit": [
+      {
+        "text": "mostly bowl"
+      }
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "id": "INC-038",
+  "title": "Sort A to Z",
+  "severity": "SEV-1",
+  "intro": "The budget is two million out. Somebody sorted one column, and only that one.",
+  "reveal": "I wanted the big numbers at the top.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["LLLLBB", "LLLLBB", "SSSBBB", "SSOOBB", "KKOOOO", "KKKOOO"],
+    "furniture": ["s.sb.d", ".p..fo", "R.R..p", ".Rod..", "FK..do", "c.Wd.."],
+    "roomLegend": {
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 5],
+      [2, 1],
+      [6, 1],
+      [6, 6]
+    ],
+    "doors": [
+      [
+        [4, 5],
+        [5, 5]
+      ],
+      [
+        [2, 4],
+        [3, 4]
+      ],
+      [
+        [5, 3],
+        [6, 3]
+      ],
+      [
+        [2, 2],
+        [3, 2]
+      ]
+    ],
+    "entrance": [6, 5]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "budget",
+      "character": "budget"
+    }
+  ],
+  "target": "budget",
+  "culprit": "boss",
+  "clues": [
+    {
+      "subject": "nadia",
+      "type": "onFurniture",
+      "furniture": "sofa",
+      "text": "Nadia was sitting on a sofa, asking for a pivot."
+    },
+    {
+      "subject": "lena",
+      "type": "notBesideFurniture",
+      "furniture": "plant",
+      "text": "Lena was not beside any plant."
+    },
+    {
+      "subject": "ines",
+      "type": "alone",
+      "room": "K",
+      "text": "Ines had the kitchen to themselves."
+    },
+    {
+      "subject": "boss",
+      "type": "relativePosition",
+      "other": "budget",
+      "direction": "right",
+      "text": "Walter was in the column just right of the budget’s."
+    },
+    {
+      "subject": "intern",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 3,
+      "text": "Finn was in the third row, doing sums on paper."
+    },
+    {
+      "subject": "budget",
+      "type": "inRoom",
+      "room": "B",
+      "text": "The budget was in the Boss’s office, proudly alphabetical."
+    }
+  ],
+  "solution": {
+    "budget": [4, 5],
+    "boss": [2, 6],
+    "nadia": [1, 3],
+    "lena": [5, 4],
+    "ines": [6, 1],
+    "intern": [3, 2]
+  },
+  "generator": {
+    "seed": 12,
+    "template": "inc-038"
+  }
+}

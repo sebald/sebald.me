@@ -1,0 +1,122 @@
+{
+  "id": "INC-035",
+  "title": "Fire Drill",
+  "severity": "SEV-3",
+  "intro": "The toaster set off the alarm at 12:04. The whole office stood in the car park because of one slice.",
+  "reveal": "I was waiting for the right brown.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["OOOOMM", "OOOOMM", "KKHHMM", "KKHBBB", "KKHBBB", "KKHHHH"],
+    "furniture": ["dodoBc", "..p.mm", "FKW..c", ".c...p", "c...do", ".p..fC"],
+    "roomLegend": {
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 4],
+      [2, 1],
+      [2, 6],
+      [5, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [5, 2],
+        [5, 3]
+      ],
+      [
+        [3, 4],
+        [3, 5]
+      ],
+      [
+        [5, 4],
+        [6, 4]
+      ],
+      [
+        [2, 4],
+        [3, 4]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "toaster",
+      "character": "toaster"
+    }
+  ],
+  "target": "toaster",
+  "culprit": "theo",
+  "crimeRoom": "K",
+  "tails": {
+    "intern": [
+      {
+        "text": "reading the fire plan"
+      }
+    ],
+    "it": [
+      {
+        "text": "calling it a known issue"
+      }
+    ],
+    "toaster": [
+      {
+        "text": "smelling of success"
+      }
+    ]
+  }
+}
