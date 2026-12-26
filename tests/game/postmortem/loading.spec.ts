@@ -205,6 +205,11 @@ test.describe('the game while it loads', () => {
             for (const animation of document.getAnimations())
               animation.currentTime = time;
           }, ms);
+        const line = page
+          .getByText(/^(Loading\b.+|Finding a free slot.+)/)
+          .filter({ visible: true });
+        await waitedFor(1000);
+        await expect(line).toHaveText('Loading. This could be an email.');
         await waitedFor(LATE_MS - 5000);
         await page.evaluate(() => Object.assign(window, { same: true }));
         await page.keyboard.press('Enter');
@@ -214,6 +219,7 @@ test.describe('the game while it loads', () => {
         await expect(tryAgain(page)).toBeVisible();
         await expect(page.getByRole('alert')).toContainText(LATE);
         await expect(page.getByRole('status')).toHaveCount(0);
+        await expect(line).toHaveCount(0);
         expect(await storedSave(page)).toEqual(save);
         await page.unroute(CODE);
         await pressTryAgain(page);
