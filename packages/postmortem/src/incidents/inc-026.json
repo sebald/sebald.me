@@ -1,0 +1,156 @@
+{
+  "id": "INC-026",
+  "title": "Honest Feedback",
+  "severity": "SEV-2",
+  "intro": "Arne asked for honest feedback and handed out sticky notes. By noon the wall was full.",
+  "reveal": "The wall was full. So I labelled Arne.",
+  "revealScene": "studio",
+  "board": {
+    "rooms": ["LLLLDD", "LLLLDD", "LLLDDD", "KKSSDD", "KKSSII", "KKKIII"],
+    "furniture": ["s.B.do", ".b...p", "p.sd.b", "F..R.o", "K..o.R", "c.Wod."],
+    "roomLegend": {
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 5],
+      [2, 1],
+      [3, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [2, 4],
+        [2, 5]
+      ],
+      [
+        [3, 2],
+        [4, 2]
+      ],
+      [
+        [4, 2],
+        [4, 3]
+      ],
+      [
+        [4, 5],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 2]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    }
+  ],
+  "target": "coach",
+  "culprit": "lena",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "onFurniture",
+      "furniture": "beanbag",
+      "text": "Jo was sitting on a beanbag."
+    },
+    {
+      "subject": "lena",
+      "type": "relativePosition",
+      "other": "coach",
+      "direction": "above",
+      "text": "Lena was in the row just above Arne’s."
+    },
+    {
+      "subject": "ines",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 5,
+      "text": "Ines was in the fifth row, lining up the notes."
+    },
+    {
+      "subject": "rosa",
+      "type": "aloneWith",
+      "other": "boss",
+      "text": "Rosa was alone with Walter."
+    },
+    {
+      "subject": "boss",
+      "type": "besideFurniture",
+      "furniture": "coffeeMachine",
+      "text": "Walter was beside the coffee machine, adding a smiley."
+    },
+    {
+      "subject": "coach",
+      "type": "inRoom",
+      "room": "L",
+      "text": "Arne was in the lounge, thankful for every word."
+    }
+  ],
+  "solution": {
+    "coach": [2, 3],
+    "lena": [1, 4],
+    "jo": [3, 6],
+    "ines": [5, 5],
+    "rosa": [4, 2],
+    "boss": [6, 1]
+  },
+  "generator": {
+    "seed": 1203,
+    "template": "inc-026"
+  }
+}

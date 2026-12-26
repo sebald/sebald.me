@@ -1,0 +1,122 @@
+{
+  "id": "INC-023",
+  "title": "Minimum Order",
+  "severity": "SEV-4",
+  "intro": "Somebody ordered paper clips for one desk. The parcel came on a lorry of its own.",
+  "reveal": "Ten thousand was the small pack.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["LLLHSS", "LLLHSS", "LLLHHH", "RRRRHH", "RRRRII", "RRRRII"],
+    "furniture": ["s.pfR.", ".b..oR", "B.s.C.", ".do..W", "s..pRd", ".p.do."],
+    "roomLegend": {
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 3],
+      [3, 1],
+      [5, 1],
+      [4, 6]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [2, 4],
+        [2, 5]
+      ],
+      [
+        [3, 4],
+        [4, 4]
+      ],
+      [
+        [4, 5],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "parcel",
+      "character": "parcel"
+    }
+  ],
+  "target": "parcel",
+  "culprit": "sam",
+  "crimeRoom": "H",
+  "tails": {
+    "jo": [
+      {
+        "text": "calling a quick sync"
+      }
+    ],
+    "rosa": [
+      {
+        "text": "unmoved by paper clips"
+      }
+    ],
+    "intern": [
+      {
+        "text": "thanking the driver"
+      }
+    ]
+  }
+}
