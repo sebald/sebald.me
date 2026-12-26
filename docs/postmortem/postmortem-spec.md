@@ -898,7 +898,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 ### Progression
 
 - INC-000 Day One comes first (or is skipped), then INC-001 The Missing Yoghurt. After INC-001 every incident is open.
-- The incident list is sorted by severity and marks the easiest unresolved incident as next up, so nobody is stuck behind one hard puzzle.
+- The incident list is sorted by severity. Next up is the first unresolved incident as hard as the one solved last, or harder, so someone who starts with the hard ones is not sent back to the easy ones; with none of those left, the easiest. Only the first solve of an incident counts, and never Day One’s. Every incident stays open, so nobody is stuck behind one hard puzzle.
 - A resolved incident can be played again on a fresh board; its card keeps the best run (time, hints).
 - The incident that completes the list, whichever it is, has “Check the fridge” as the first line on its result card, where “Next” usually stands, with the cursor on it. It opens the closing screen, “All quiet”, which leads to the list. The screen never comes by itself: “Incidents” on that card leads to the list, as on every other. The line is there again if new incidents are added and resolved. While every incident is resolved the list has the line “Check the fridge” at its foot, on every tab, which opens it: also for a save that was complete before there was such a screen. Day One counts as resolved when it was skipped.
 

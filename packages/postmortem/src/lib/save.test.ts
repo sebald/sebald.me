@@ -162,6 +162,7 @@ describe('the save', () => {
         'INC-045': { current, best: run },
       },
       last,
+      solvedLast: 'INC-011',
       said: ['countedHint'],
     });
     const save = parseSave(JSON.stringify(written('INC-010')));
@@ -171,6 +172,8 @@ describe('the save', () => {
     assert.deepEqual(save.onboarding, { skipped: false, beats: 4 });
     assert.deepEqual(save.said, ['countedHint']);
     assert.equal(save.last, null);
+    // It stands for the severity the player has reached, which still holds
+    assert.equal(save.solvedLast, 'INC-011');
     const other = parseSave(JSON.stringify(written('INC-009')));
     assert.equal(other.last, 'INC-009');
   });
