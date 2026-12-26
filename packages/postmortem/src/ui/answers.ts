@@ -328,6 +328,117 @@ const puzzled =
     }
   };
 
+/** The pear, `x` art pixels along the bowl's rim and leaning that way */
+const rolling = (x: number) => (sheet: Sheet) => {
+  const { copy, size } = sheet;
+  const rim = 17;
+  const pear = { x: 7, width: 17 };
+  for (let y = 0; y < rim; y++)
+    copy(
+      { ...pear, y, height: 1 },
+      { x: pear.x + Math.round(x * (1 + (rim - y) / rim)) },
+    );
+  copy({ x: 0, y: rim, width: size.width, height: size.height - rim });
+};
+
+/** The toast, `down` art pixels into its slot, and the lever with it */
+const toasting = (down: number) => (sheet: Sheet) => {
+  if (down === 0) return whole(sheet);
+  const { g, copy, size } = sheet;
+  const slot = { x: 7, y: 15, width: 17 };
+  copy({ x: 0, y: 12, width: slot.x, height: 3 });
+  copy({ x: 24, y: 12, width: 8, height: 3 });
+  g.fillStyle = '#c2ecff';
+  g.fillRect(slot.x, 12, slot.width, 2);
+  g.fillStyle = '#120e14';
+  g.fillRect(slot.x, 14, slot.width, 1);
+  copy({ x: 6, y: 0, width: 19, height: slot.y - down }, { y: down });
+  copy({ x: 0, y: slot.y, width: size.width, height: size.height - slot.y });
+  const lever = { x: 21, y: 19, width: 4, height: 6 };
+  g.fillStyle = '#6cc2ea';
+  g.fillRect(lever.x, lever.y, lever.width, lever.height);
+  copy({ ...lever, height: 3 }, { y: lever.y + 3 });
+};
+
+/** The T-shirt, its sleeves `left` and `right` art pixels up at their ends */
+const sleeves = (left: number, right: number) => (sheet: Sheet) => {
+  const { copy, size } = sheet;
+  const sleeve = 8;
+  copy({
+    x: sleeve,
+    y: 0,
+    width: size.width - 2 * sleeve,
+    height: size.height,
+  });
+  for (let x = 0; x < sleeve; x++)
+    for (const [at, up] of [
+      [x, left],
+      [size.width - 1 - x, right],
+    ] as const) {
+      const by = Math.round((up * (sleeve - x)) / sleeve);
+      copy({ x: at, y: by, width: 1, height: size.height - by }, { y: 0 });
+    }
+};
+
+/** The budget's cells from the last one up, `red` of them; the picture has the first */
+const inTheRed = (red: number) => (sheet: Sheet) => {
+  whole(sheet);
+  const { g } = sheet;
+  g.fillStyle = '#e8493f';
+  for (let cell = 0; cell < red; cell++) {
+    const row = Math.floor(cell / 3);
+    g.fillRect([23, 18, 13][cell % 3]!, [20, 17, 14, 11, 7][row]!, 4, 2);
+  }
+};
+
+/** Where each row of Theo's party hat starts, and its first art pixel past the end */
+const HAT = [
+  [31, 35],
+  [30, 36],
+  [30, 36],
+  [29, 35],
+  [27, 34],
+  [26, 32],
+  [24, 33],
+  [23, 33],
+  [21, 33],
+  [20, 32],
+  [19, 32],
+  [20, 32],
+  [22, 32],
+  [24, 31],
+  [28, 31],
+] as const;
+
+/** Theo, his hat `down` art pixels over his face, which does not move */
+const hatSlips = (down: number) => (sheet: Sheet) => {
+  const { g, copy, size } = sheet;
+  if (down === 0) return whole(sheet);
+  for (const [y, [start]] of HAT.entries())
+    copy({ x: 0, y, width: start, height: 1 });
+  copy({
+    x: 0,
+    y: HAT.length,
+    width: size.width,
+    height: size.height - HAT.length,
+  });
+  // The hair it no longer covers
+  for (let y = 7; y < HAT.length; y++) {
+    const [start] = HAT[y]!;
+    const end = y === 7 ? 25 : y === 8 ? 26 : 27;
+    g.fillStyle = '#161115';
+    g.fillRect(start, y, end + 1 - start, 1);
+    if (y === 7 || end <= start) continue;
+    g.fillStyle = '#231c1a';
+    g.fillRect(start, y, end - start, 1);
+  }
+  for (const [y, [start, end]] of HAT.entries())
+    copy(
+      { x: start, y, width: end - start, height: 1 },
+      { x: start - Math.round(down / 2), y: y + down },
+    );
+};
+
 export const ANSWERS: Record<TargetId, Answer> = {
   laptop: {
     at: step => ({
@@ -588,6 +699,92 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 1,
   },
+  // It rolls along the rim, back, and comes to rest
+  'fruit-bowl': {
+    at: (step, side) => ({
+      paint: rolling(held([-1, -3, -1, 2, 3, 1, -1, 0], step) * side),
+    }),
+    sound: {
+      notes: [
+        triangle(0.125, 55, 0.07, 0.35),
+        triangle(0.5, 59, 0.07, 0.35),
+        triangle(0.75, 57, 0.05, 0.25),
+        triangle(0.875, 57, 0.05, 0.2),
+      ],
+    },
+    peak: 4,
+  },
+  // Once more, it is not black enough
+  toaster: {
+    at: step => ({
+      paint: toasting(held([6, 12, 12, 12, 0], step)),
+      x: held([0, 0, 0.5, -0.5, 0], step),
+      up: held([0, 0, 0, 0, 5, 3, 0], step),
+    }),
+    around: (g, step) => {
+      for (let i = 0; i < 3; i++) {
+        const age = step - 4 - i;
+        if (age < 0 || age > 3) continue;
+        const wide = 2 + Math.min(age, 2);
+        const x = [-3, 3, 0][i]! + (age % 2) - wide / 2;
+        const y = -25 - i - age * 3;
+        g.fillStyle = '#1d2036';
+        g.fillRect(x - 0.5, y - 0.5, wide + 1, wide + 1);
+        g.fillStyle = '#8b90a4';
+        g.fillRect(x, y, wide, wide);
+      }
+    },
+    sound: {
+      notes: [
+        noise(0.063, 0.04, 0.12, 0.4, true),
+        noise(0.25, 0.2, 0.04, 0.2),
+        noise(0.5, 0.03, 0.12, 0.8, true),
+        pulse(0.5, 96, 0.3, 0.13, 0.5),
+      ],
+    },
+    peak: 5,
+  },
+  // One sleeve, the other, then both: hooray
+  't-shirt': {
+    at: step => ({
+      paint: sleeves(
+        held([5, 0, 5, 0, 6, 6, 3, 0], step),
+        held([0, 5, 0, 5, 6, 6, 3, 0], step),
+      ),
+      up: held([0, 0, 0, 0, 4, 5, 2, 0], step),
+    }),
+    sound: {
+      notes: [
+        noise(0, 0.05, 0.1, 0.5),
+        noise(0.125, 0.05, 0.1, 0.6),
+        noise(0.25, 0.05, 0.1, 0.5),
+        noise(0.375, 0.05, 0.1, 0.6),
+        pulse(0.5, 72, 0.06, 0.12),
+        pulse(0.563, 76, 0.06, 0.12),
+        pulse(0.625, 79, 0.2, 0.12),
+      ],
+    },
+    peak: 5,
+  },
+  // One cell over, then all of them
+  budget: {
+    at: step => ({
+      paint: inTheRed(held([1, 2, 3, 5, 7, 10, 13, 15], step)),
+      x: step === 7 ? 0.5 : 0,
+    }),
+    sound: {
+      notes: [
+        pulse(0.125, 79, 0.05, 0.11, 0.25),
+        pulse(0.25, 77, 0.05, 0.11, 0.25),
+        pulse(0.375, 74, 0.05, 0.11, 0.25),
+        pulse(0.5, 71, 0.05, 0.11, 0.25),
+        pulse(0.625, 67, 0.05, 0.11, 0.25),
+        pulse(0.75, 62, 0.05, 0.11, 0.25),
+        triangle(0.875, 36, 0.25, 0.35),
+      ],
+    },
+    peak: 5,
+  },
   boss: {
     at: (step, side) => ({
       paint: lean(held([1, 3, 5, 6, 6, 5], step) * side, 0.6),
@@ -660,6 +857,53 @@ export const ANSWERS: Record<TargetId, Answer> = {
       ],
     },
     peak: 3,
+  },
+  // On hold: he sways to the tune out of the receiver at his ear
+  'dev-bo': {
+    at: step => ({
+      paint: lean(held([0, -2, -3, -2, 0, 2, 3, 2, 0], step), 0.7),
+    }),
+    around: (g, step) => {
+      for (let i = 0; i < 3; i++) {
+        const age = step - 2 * i;
+        if (age < 0 || age > 5) continue;
+        const x = 10 + i * 2 + (age % 2);
+        const y = -21 - age * 3;
+        g.fillStyle = '#1d2036';
+        g.fillRect(x - 0.5, y - 0.5, 3, 3);
+        g.fillRect(x + 1, y - 4.5, 3.5, 5);
+        g.fillStyle = '#ffe27a';
+        g.fillRect(x, y, 2, 2);
+        g.fillRect(x + 1.5, y - 4, 1, 4.5);
+        g.fillRect(x + 1.5, y - 4, 2.5, 1);
+      }
+    },
+    sound: {
+      notes: [
+        pulse(0, 76, 0.1, 0.09, 0.125),
+        pulse(0.188, 79, 0.05, 0.09, 0.125),
+        pulse(0.25, 81, 0.1, 0.09, 0.125),
+        pulse(0.438, 79, 0.05, 0.09, 0.125),
+        pulse(0.5, 76, 0.1, 0.09, 0.125),
+        pulse(0.688, 72, 0.05, 0.09, 0.125),
+        pulse(0.75, 74, 0.25, 0.09, 0.125),
+      ],
+    },
+    peak: 6,
+  },
+  // His hat slips, and he lets it
+  'designer-theo': {
+    at: step => ({
+      paint: hatSlips(held([0, 2, 2, 5, 5, 9, 8, 9], step)),
+    }),
+    sound: {
+      notes: [
+        pulse(0.125, 74, 0.1, 0.11, 0.5, { slideTo: 71 }),
+        pulse(0.375, 70, 0.1, 0.11, 0.5, { slideTo: 67 }),
+        pulse(0.625, 65, 0.35, 0.11, 0.5, { slideTo: 55 }),
+      ],
+    },
+    peak: 5,
   },
   // Nearly done, and then the next update
   'dev-sam': {
