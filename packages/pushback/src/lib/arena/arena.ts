@@ -126,6 +126,8 @@ interface Strike {
 
 export interface ArenaEvents {
   onHit?: () => void;
+  /** The picture holds on the everyday attack that ends the duel */
+  onHold?: () => void;
   /** The loser of the deciding strike comes down on the floor */
   onLand?: () => void;
   onTitle?: (title: string | null) => void;
@@ -195,7 +197,9 @@ export class Arena {
 
   /** How long a blow holds the picture: longer when it is the last */
   weigh(ticks: number): number {
-    return this.deciding && !this.epic ? HOLD : ticks;
+    if (!this.deciding || this.epic) return ticks;
+    this.events.onHold?.();
+    return HOLD;
   }
 
   /** The loser of the deciding strike is on the floor, from here on */

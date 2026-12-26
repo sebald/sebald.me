@@ -466,6 +466,8 @@ export const DuelScreen = ({
   const at = `${key}:${cursor.index}`;
   const [landedAt, setLandedAt] = useState<string | null>(null);
   const struck = landedAt === at;
+  const [heldAt, setHeldAt] = useState<string | null>(null);
+  const held = heldAt === at;
   const [flooredAt, setFlooredAt] = useState<string | null>(null);
   const floored = flooredAt === at;
   const stage = useEffectEvent(() => {
@@ -473,6 +475,7 @@ export const DuelScreen = ({
     if (step.kind === 'strike') {
       arena.listen({
         onHit: () => setLandedAt(at),
+        onHold: () => setHeldAt(at),
         onLand: () => setFlooredAt(at),
       });
       arena.strike(
@@ -857,11 +860,7 @@ export const DuelScreen = ({
     (fought ? struck : step?.kind === 'reveal' || step?.kind === 'beat');
   // The last blow stops the music and the fall is heard alone. A finishing
   // move plays on until it lands
-  const stopped =
-    !demo &&
-    decided &&
-    step?.kind === 'strike' &&
-    (floored || (struck && !step.epic));
+  const stopped = !demo && (held || floored);
   useEffect(() => {
     if (stopped) cut();
   }, [stopped, cut]);
@@ -1030,7 +1029,8 @@ export const DuelScreen = ({
           (won
             ? 'animate-bui-thud [animation-delay:160ms]'
             : 'animate-bui-thud [animation-delay:380ms]') +
-            ' motion-reduce:animate-none',
+            // Not before it: the stage would wait a row lower
+            ' [animation-fill-mode:forwards] motion-reduce:animate-none',
         className,
       )}
     >

@@ -226,6 +226,25 @@ describe('the deciding strike', () => {
     }
   });
 
+  it('holds on the blow itself, felt already, and says so once', () => {
+    for (const cast of CASTS) {
+      const arena = new Arena(cast);
+      const loser = arena.fighters[1];
+      const who = `${loser.actor.id} after ${cast.left.id}`;
+      let holds = 0;
+      arena.listen({ onHold: () => holds++ });
+      arena.strike(0, 'attack', false, true);
+      while (arena.busy) {
+        arena.tick();
+        if (arena.frozen > 10) {
+          assert.equal(holds, 1, who);
+          assert.notEqual(loser.drawing, 'k1', who);
+        }
+      }
+      assert.equal(holds, 1, who);
+    }
+  });
+
   it('leaves a finishing move its own holds, and lands it once at most', () => {
     for (const cast of CASTS) {
       const last = weight(cast, 'epic', true);

@@ -32,8 +32,11 @@ const { floor: FLOOR } = ARENA;
 
 /** A tap on the back of the head: tips forward, turns round to see who it was */
 function* tapped(arena: Arena, f: Fighter): Act {
-  show(f, 'k1');
-  yield;
+  // The last one is held as it lands: felt already, not still on guard
+  if (!arena.deciding) {
+    show(f, 'k1');
+    yield;
+  }
   show(f, 'h3');
   yield* glide(f, 16, 7);
   yield* squash(f, 7, 1);
