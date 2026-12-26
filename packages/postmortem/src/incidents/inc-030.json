@@ -1,0 +1,164 @@
+{
+  "id": "INC-030",
+  "title": "In Person",
+  "severity": "SEV-3",
+  "intro": "Piet travelled four hours to a meeting in person. Everyone else dialled in.",
+  "reveal": "I sent a link. I always send a link.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["RRROOO", "RRROOO", "IIOOOO", "IIMMMP", "IIMMMP", "MMMMPP"],
+    "furniture": ["s.pdo.", "do...d", "R..d.o", ".o.mm.", "d.cc.d", "B..c.c"],
+    "roomLegend": {
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 4],
+      [3, 6],
+      [4, 1],
+      [5, 1]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [3, 2],
+        [3, 3]
+      ],
+      [
+        [3, 3],
+        [4, 3]
+      ],
+      [
+        [5, 5],
+        [6, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    }
+  ],
+  "target": "piet",
+  "culprit": "sam",
+  "clues": [
+    {
+      "subject": "sam",
+      "type": "besideFurniture",
+      "furniture": "meetingTable",
+      "text": "Sam was beside the meeting table."
+    },
+    {
+      "subject": "sam",
+      "type": "roomCount",
+      "room": "R",
+      "count": 0,
+      "text": "None of the cast was in the reception."
+    },
+    {
+      "subject": "bo",
+      "type": "sameRoomAs",
+      "other": "rosa",
+      "text": "Bo was in the same room as Rosa."
+    },
+    {
+      "subject": "theo",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Theo was beside an office chair, asking who just joined."
+    },
+    {
+      "subject": "rosa",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 4,
+      "text": "Rosa was in the fourth row, camera firmly off."
+    },
+    {
+      "subject": "it",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Uwe was in the top row."
+    },
+    {
+      "subject": "piet",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 3,
+      "text": "Piet was in the third column, suitcase still packed."
+    }
+  ],
+  "solution": {
+    "piet": [6, 3],
+    "sam": [5, 4],
+    "bo": [3, 2],
+    "theo": [2, 5],
+    "rosa": [4, 1],
+    "it": [1, 6]
+  },
+  "generator": {
+    "seed": 21955,
+    "template": "inc-030"
+  }
+}

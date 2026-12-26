@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 
 import { INCIDENT_FILES, TEMPLATE_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
+import { LISTED } from '../incidents/listed';
 import { type TemplateFile, parseTemplate } from '../incidents/template';
 import { type IncidentFile, parseIncident } from './incident';
 import { playability } from './playable';
@@ -123,4 +124,13 @@ describe('the game’s templates', () => {
       const parsed = parseTemplate(file);
       assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
     });
+});
+
+describe('what the title knows of the incidents', () => {
+  it('is the number and severity of every shipped one', () => {
+    assert.deepEqual(
+      listed(LISTED),
+      listed(shipped.map(({ id, severity }) => ({ id, severity }))),
+    );
+  });
 });

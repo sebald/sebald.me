@@ -1,0 +1,163 @@
+{
+  "id": "INC-028",
+  "title": "The Good Scissors",
+  "severity": "SEV-4",
+  "intro": "The good scissors are gone. All the bad scissors are still here.",
+  "reveal": "They were the only ones that cut a straight line.",
+  "revealScene": "studio",
+  "board": {
+    "rooms": ["DDDDRR", "DDDDRR", "OOODRR", "OOOOPP", "BBBOPP", "BBBOOO"],
+    "furniture": ["d.mBps", "o.m..d", "do...o", ".d.p.c", "do.o.d", ".pfd.."],
+    "roomLegend": {
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 3],
+      [3, 1],
+      [5, 1],
+      [2, 6]
+    ],
+    "doors": [
+      [
+        [2, 4],
+        [2, 5]
+      ],
+      [
+        [3, 3],
+        [3, 4]
+      ],
+      [
+        [5, 5],
+        [6, 5]
+      ],
+      [
+        [4, 3],
+        [5, 3]
+      ]
+    ],
+    "entrance": [6, 5]
+  },
+  "cast": [
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "scissors",
+      "character": "scissors"
+    }
+  ],
+  "target": "scissors",
+  "culprit": "ines",
+  "clues": [
+    {
+      "subject": "sam",
+      "type": "besideFurniture",
+      "furniture": "plant",
+      "text": "Sam was beside a plant."
+    },
+    {
+      "subject": "sam",
+      "type": "roomCount",
+      "room": "O",
+      "count": 0,
+      "text": "None of the cast was in the open space."
+    },
+    {
+      "subject": "bo",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Bo was beside an office chair, a firm believer in tape."
+    },
+    {
+      "subject": "ines",
+      "type": "notBesideFurniture",
+      "furniture": "filingCabinet",
+      "text": "Ines was not beside the filing cabinet."
+    },
+    {
+      "subject": "it",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 4,
+      "text": "Uwe was in the fourth row, insisting on a ticket."
+    },
+    {
+      "subject": "leni",
+      "type": "onFurniture",
+      "furniture": "sofa",
+      "text": "Leni was curled up on the sofa."
+    },
+    {
+      "subject": "scissors",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 3,
+      "text": "The pair of scissors was in the third row, still sharp."
+    }
+  ],
+  "solution": {
+    "scissors": [3, 4],
+    "ines": [2, 2],
+    "sam": [6, 1],
+    "bo": [5, 3],
+    "it": [4, 5],
+    "leni": [1, 6]
+  },
+  "generator": {
+    "seed": 21792,
+    "template": "inc-028"
+  }
+}

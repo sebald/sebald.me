@@ -1,0 +1,161 @@
+{
+  "id": "INC-025",
+  "title": "Room Temperature",
+  "severity": "SEV-3",
+  "intro": "The air conditioning is at 16 degrees and its remote is gone. The two o’clock meeting is wearing coats.",
+  "reveal": "Good design is served cold.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["MMMMOO", "MMMMOO", "MMHHOO", "IIHHHH", "IIIHLL", "IIIHLL"],
+    "furniture": ["Bmm.do", ".cc...", "p...d.", "R..f.C", ".do.s.", "p...bp"],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 6],
+      [2, 1],
+      [3, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [4, 2],
+        [4, 3]
+      ],
+      [
+        [3, 2],
+        [3, 3]
+      ],
+      [
+        [2, 4],
+        [2, 5]
+      ],
+      [
+        [4, 6],
+        [5, 6]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "remote",
+      "character": "remote"
+    }
+  ],
+  "target": "remote",
+  "culprit": "rosa",
+  "clues": [
+    {
+      "subject": "sam",
+      "type": "besideFurniture",
+      "furniture": "filingCabinet",
+      "text": "Sam was beside the filing cabinet, hood firmly up."
+    },
+    {
+      "subject": "rosa",
+      "type": "differentRoomFrom",
+      "other": "sam",
+      "text": "Rosa was not in the same room as Sam."
+    },
+    {
+      "subject": "it",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Uwe was sitting on an office chair."
+    },
+    {
+      "subject": "coach",
+      "type": "aloneWith",
+      "other": "leni",
+      "text": "Arne was alone with Leni, suggesting a warm-up."
+    },
+    {
+      "subject": "leni",
+      "type": "besideFurniture",
+      "furniture": "serverRack",
+      "text": "Leni was beside the server rack."
+    },
+    {
+      "subject": "remote",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 4,
+      "text": "The remote was in the fourth column, still set to winter."
+    },
+    {
+      "subject": "remote",
+      "type": "inRoom",
+      "room": "M",
+      "text": "The remote was in the meeting room."
+    }
+  ],
+  "solution": {
+    "remote": [2, 4],
+    "rosa": [3, 2],
+    "sam": [4, 5],
+    "it": [1, 6],
+    "coach": [6, 3],
+    "leni": [5, 1]
+  },
+  "generator": {
+    "seed": 1416,
+    "template": "inc-025"
+  }
+}

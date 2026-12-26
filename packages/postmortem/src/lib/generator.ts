@@ -47,6 +47,7 @@ import {
   playability,
 } from './playable';
 import { allCells, clueStatus, refusingAt, roomAt } from './rules';
+import { spareClues } from './solutions';
 import { givesCulpritAway, soundness } from './validate';
 
 export type Generated =
@@ -276,7 +277,12 @@ const easierThan = (severity: Severity): MarkingTechnique | null => {
 const closeness = (incident: Incident, clues: readonly Clue[]): number => {
   const { severity, cast } = incident;
   const drafted = withClues(incident, clues);
-  const record = solveByMarking(drafted, HARDEST[severity], MAX_WHAT_IFS);
+  const record = solveByMarking(
+    drafted,
+    HARDEST[severity],
+    MAX_WHAT_IFS,
+    SEARCH_FACTS,
+  );
   const easier = easierThan(severity);
   const tooEasy =
     record.solved && easier && solveByMarking(drafted, easier).solved;
@@ -294,6 +300,7 @@ const closeness = (incident: Incident, clues: readonly Clue[]): number => {
   const unused = record.solved
     ? clues.length - neededFor(drafted, record.steps).clues.size
     : 0;
+  const spare = record.solved ? spareClues(drafted).length : 0;
   return (
     placedIn(record) * 10 +
     crossedIn(record) / 2 +
@@ -303,10 +310,25 @@ const closeness = (incident: Incident, clues: readonly Clue[]): number => {
     (foothold ? 16 : 0) -
     tooMany * 16 -
     unused * 8 -
+    spare * SPARE_COST -
     (clues.length - cast.length) * 2 -
     Math.max(0, clues.filter(isNegative).length - 1) * 10
   );
 };
+
+/**
+ * Facts the search holds at once. Every further one multiplies the "what if"s
+ * to try: with two, a SEV-1 seed took over 90 seconds, with one a few. No
+ * draft gets past the final check with more than its severity allows
+ */
+const SEARCH_FACTS = 1;
+
+/**
+ * Tried on four floor plans each: of 2000 SEV-4 seeds 37 instead of 23 give
+ * a draft with at most one spare statement, of 1600 SEV-3 seeds 18 instead
+ * of 5. A higher cost finds no more of those, and far fewer drafts at all
+ */
+const SPARE_COST = 2;
 
 /** Changes tried per draft */
 const CHANGES = 200;

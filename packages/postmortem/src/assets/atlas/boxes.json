@@ -48,6 +48,12 @@
       "width": 40,
       "height": 64
     },
+    "target/designer-ines": {
+      "x": 82,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
     "token/designer-rosa/standing": {
       "x": 123,
       "y": 0,
@@ -78,6 +84,12 @@
       "width": 40,
       "height": 64
     },
+    "target/designer-theo": {
+      "x": 164,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
     "token/dev-bo/standing": {
       "x": 205,
       "y": 0,
@@ -90,6 +102,12 @@
       "width": 40,
       "height": 64
     },
+    "target/dev-bo": {
+      "x": 205,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
     "token/dev-lena/standing": {
       "x": 246,
       "y": 0,
@@ -99,6 +117,12 @@
     "token/dev-lena/sitting": {
       "x": 246,
       "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "target/dev-lena": {
+      "x": 246,
+      "y": 130,
       "width": 40,
       "height": 64
     },
@@ -177,6 +201,12 @@
     "token/pm-jo/sitting": {
       "x": 451,
       "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "target/pm-jo": {
+      "x": 451,
+      "y": 130,
       "width": 40,
       "height": 64
     },
@@ -590,86 +620,164 @@
     }
   },
   "pixel-objects": {
-    "object/birthday-cake": {
+    "object/assistant": {
       "x": 0,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/clock": {
+    "object/birthday-cake": {
       "x": 33,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/coffee-pot": {
+    "object/budget": {
       "x": 66,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/inbox": {
+    "object/clock": {
       "x": 99,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/label-maker": {
+    "object/coffee-pot": {
       "x": 132,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/laptop": {
+    "object/farewell-card": {
       "x": 165,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/main-branch": {
+    "object/fruit-bowl": {
       "x": 198,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/marker": {
+    "object/inbox": {
       "x": 231,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/parcel": {
+    "object/label-maker": {
       "x": 264,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/production": {
+    "object/laptop": {
       "x": 297,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/remote": {
+    "object/main-branch": {
       "x": 330,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/roadmap": {
+    "object/marker": {
       "x": 363,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/rubber-duck": {
+    "object/mug": {
       "x": 396,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/yoghurt": {
+    "object/note": {
       "x": 429,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/parcel": {
+      "x": 462,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/press-release": {
+      "x": 495,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/production": {
+      "x": 528,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/remote": {
+      "x": 561,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/roadmap": {
+      "x": 594,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/rubber-duck": {
+      "x": 627,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/scissors": {
+      "x": 660,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/suggestion-box": {
+      "x": 693,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/t-shirt": {
+      "x": 726,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/toaster": {
+      "x": 759,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/umbrella": {
+      "x": 792,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/web-address": {
+      "x": 825,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/yoghurt": {
+      "x": 858,
       "y": 0,
       "width": 32,
       "height": 32
@@ -682,164 +790,242 @@
       "width": 14,
       "height": 14
     },
-    "mark/birthday-cake": {
+    "mark/assistant": {
       "x": 15,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/boss": {
+    "mark/birthday-cake": {
       "x": 30,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/clock": {
+    "mark/boss": {
       "x": 45,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/coffee-pot": {
+    "mark/budget": {
       "x": 60,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/designer-ines": {
+    "mark/clock": {
       "x": 75,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/designer-rosa": {
+    "mark/coffee-pot": {
       "x": 90,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/designer-theo": {
+    "mark/designer-ines": {
       "x": 105,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-bo": {
+    "mark/designer-rosa": {
       "x": 120,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-lena": {
+    "mark/designer-theo": {
       "x": 135,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-sam": {
+    "mark/dev-bo": {
       "x": 150,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/inbox": {
+    "mark/dev-lena": {
       "x": 165,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/intern": {
+    "mark/dev-sam": {
       "x": 180,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/it": {
+    "mark/farewell-card": {
       "x": 195,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/label-maker": {
+    "mark/fruit-bowl": {
       "x": 210,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/laptop": {
+    "mark/inbox": {
       "x": 225,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/leni": {
+    "mark/intern": {
       "x": 240,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/main-branch": {
+    "mark/it": {
       "x": 255,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/marker": {
+    "mark/label-maker": {
       "x": 270,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/parcel": {
+    "mark/laptop": {
       "x": 285,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-jo": {
+    "mark/leni": {
       "x": 300,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-nadia": {
+    "mark/main-branch": {
       "x": 315,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-piet": {
+    "mark/marker": {
       "x": 330,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/production": {
+    "mark/mug": {
       "x": 345,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/remote": {
+    "mark/note": {
       "x": 360,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/roadmap": {
+    "mark/parcel": {
       "x": 375,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/rubber-duck": {
+    "mark/pm-jo": {
       "x": 390,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/yoghurt": {
+    "mark/pm-nadia": {
       "x": 405,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/pm-piet": {
+      "x": 420,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/press-release": {
+      "x": 435,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/production": {
+      "x": 450,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/remote": {
+      "x": 465,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/roadmap": {
+      "x": 480,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/rubber-duck": {
+      "x": 495,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/scissors": {
+      "x": 510,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/suggestion-box": {
+      "x": 525,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/t-shirt": {
+      "x": 540,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/toaster": {
+      "x": 555,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/umbrella": {
+      "x": 570,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/web-address": {
+      "x": 585,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/yoghurt": {
+      "x": 600,
       "y": 0,
       "width": 14,
       "height": 14

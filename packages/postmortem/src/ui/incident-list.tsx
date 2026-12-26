@@ -31,12 +31,20 @@ import { Page, Stage } from './stage';
 const SHOW = ['All', 'Open', 'Resolved'] as const;
 type Show = (typeof SHOW)[number];
 
+/** Where an incident was opened from, to come back to */
+export interface ListPlace {
+  show: Show;
+  id: IncidentId;
+}
+
 interface IncidentListProps {
   incidents: readonly Incident[];
   save: Save;
   /** The drafts: named so, and none of them locked */
   drafts: boolean;
-  onOpen: (id: IncidentId) => void;
+  /** Where it stands when it opens: at the next one, unless the player comes back from an incident */
+  place?: ListPlace;
+  onOpen: (place: ListPlace) => void;
   /** Shows the closing screen again, once every incident is resolved */
   onClosing?: () => void;
   onBack: () => void;
@@ -51,8 +59,14 @@ const lockedNote = (incident: Incident) =>
     ? 'Opens once Day One is resolved or skipped.'
     : `Opens once ${FIRST} is resolved.`;
 
-interface QueueProps extends Omit<IncidentListProps, 'incidents'> {
+interface QueueProps extends Omit<
+  IncidentListProps,
+  'incidents' | 'place' | 'onOpen'
+> {
   incidents: readonly Incident[];
+  /** The row it opens on */
+  initial: IncidentId | undefined;
+  onOpen: (id: IncidentId) => void;
   next: IncidentId | undefined;
   /** Why there is none to list */
   why: string;
@@ -66,6 +80,7 @@ const severityIn = ({ severity }: Incident, tall: boolean) => {
 
 const Queue = ({
   incidents,
+  initial,
   next,
   why,
   save,
@@ -136,7 +151,7 @@ const Queue = ({
         // At its end the wheel stays in the list, the page never moves under it
         className="overscroll-contain"
         columns={['Incident', tall ? 'SEV' : 'Severity']}
-        initial={next}
+        initial={initial}
       >
         {incidents.map(incident => {
           const status = statusOf(save, incident.id, drafts);
@@ -176,16 +191,30 @@ const Queue = ({
   );
 };
 
+/** Its row, or once it is solved and gone from the open ones the one now in its place */
+const rowAt = (
+  id: IncidentId,
+  all: readonly Incident[],
+  shown: readonly Incident[],
+) => {
+  const at = all.findIndex(incident => incident.id === id);
+  const row =
+    shown.find(incident => all.indexOf(incident) >= at) ?? shown.at(-1);
+  return row?.id;
+};
+
 /** The ticket queue: every incident by severity, next up marked */
 export const IncidentList = ({
   incidents,
   save,
   drafts,
+  place,
   onOpen,
   onClosing,
   onBack,
 }: IncidentListProps) => {
-  const [show, setShow] = useState<Show>('All');
+  const [show, setShow] = useState<Show>(place?.show ?? 'All');
+  const [back, setBack] = useState(place?.id);
   useKeys(useMemo(() => ({ Escape: onBack }), [onBack]));
 
   const all = listed(incidents);
@@ -207,7 +236,10 @@ export const IncidentList = ({
         <Tabs
           keys="arrows"
           value={show}
-          onValueChange={value => setShow(value as Show)}
+          onValueChange={value => {
+            setShow(value as Show);
+            setBack(undefined);
+          }}
         >
           <TabList aria-label="Show">
             {SHOW.map(value => (
@@ -221,6 +253,7 @@ export const IncidentList = ({
             <Queue
               incidents={shown}
               next={next?.id}
+              initial={back ? rowAt(back, all, shown) : next?.id}
               why={
                 show === 'Open'
                   ? 'Every incident is resolved.'
@@ -228,7 +261,7 @@ export const IncidentList = ({
               }
               save={save}
               drafts={drafts}
-              onOpen={onOpen}
+              onOpen={id => onOpen({ show, id })}
               onClosing={onClosing}
               onBack={onBack}
             />

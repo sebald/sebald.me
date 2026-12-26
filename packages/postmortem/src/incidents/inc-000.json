@@ -3,7 +3,7 @@
   "title": "Day One",
   "severity": "onboarding",
   "intro": "Your first day. Your laptop is not on your desk. Nobody knows why.",
-  "reveal": "It's not missing. It's being imaged. Since Tuesday.",
+  "reveal": "It’s not missing. It’s being imaged. Since Tuesday.",
   "revealScene": "floor",
   "board": {
     "rooms": ["KKII", "KKII", "RRRR", "RRRR"],
