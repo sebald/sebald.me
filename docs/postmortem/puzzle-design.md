@@ -64,6 +64,7 @@ Hard rules, to be checked by the validator:
 Wishes, to be used for choosing between drafts:
 
 - One statement per person is enough for most; a second only where the solve needs it.
+- At most one statement the solution doesn’t need (`spareClues`): without it the board is still certain. The easy severities can rarely do without any, because a solve with simple techniques takes more statements than the logic does.
 - Statements that leave 2 to 5 cells, best in one row or column, are the best openers. Prefer places that exist once or twice: a window, the sofa, a small room.
 - “Not” statements are weak openers. At most one per incident, and only where it finishes something.
 - The culprit falls late, so the ending has something to say.
