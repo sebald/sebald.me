@@ -60,6 +60,13 @@ describe('artPixel', () => {
     assert.equal(artPixel({ ...face, space: 28, crop: 1 / 16 }), 2 / 3);
   });
 
+  it('takes a step more where `crop` allows it, though the one below just fits', () => {
+    // 71.5 CSS pixels at 2x hold 48 art pixels of 2.98 device pixels
+    const face = { space: 71.5, art: 24, scale: 1, dpr: 2, density: 2 };
+    assert.equal(artPixel({ ...face, crop: 0.25 }), 3);
+    assert.equal(artPixel({ ...face, crop: 0.26 }), 4);
+  });
+
   it('is never under one device pixel an art pixel', () => {
     assert.equal(
       artPixel({ space: 4, art: 24, scale: 1, dpr: 2, density: 2 }),

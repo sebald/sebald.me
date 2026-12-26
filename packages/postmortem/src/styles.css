@@ -88,6 +88,34 @@
   animation: none;
 }
 
+/* Its scripts failed or never came: after a while (`LATE_MS`) a way out in
+   place of the picture, by CSS alone, since nothing else may ever run. A
+   clock and no movement, so reduced motion keeps it: hence `!important` */
+[data-opening] [data-opening-until-late] {
+  animation: opening-gone 1ms var(--late) forwards !important;
+}
+
+[data-opening-late] {
+  visibility: hidden;
+  animation: opening-late 1ms var(--late) forwards !important;
+}
+
+/* Half way: after so long a delay Chrome rounds the end to just under 1,
+   and what goes would never be gone */
+@keyframes opening-gone {
+  50%,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes opening-late {
+  50%,
+  to {
+    visibility: visible;
+  }
+}
+
 /* 100vw counts a scrollbar that takes room */
 html:has([data-opening]) {
   overflow-x: hidden;

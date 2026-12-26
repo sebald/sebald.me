@@ -129,7 +129,6 @@ export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {
   'dev-bo': '#a84c1a',
   'designer-ines': '#2c3c5c',
   'designer-theo': '#8a2a3c',
-  'designer-kim': '#e9e7ee',
   'designer-rosa': '#ec3c6c',
   boss: '#8a9098',
   intern: '#7a8450',
@@ -283,7 +282,6 @@ export const TURN_PHONE_ROUNDS = 3;
 /** Who is a person target somewhere, and how they are found */
 export const TARGET_POSES = {
   boss: 'dozing',
-  'designer-kim': 'snowed under',
   'designer-rosa': 'snowed under',
   'agile-coach': 'slumped over sticky notes',
   'pm-piet': 'ready for his holiday',
