@@ -16,6 +16,7 @@ import {
   solveByMarking,
   stepsFor,
 } from './marking';
+import { heldAtOnce } from './playable';
 import { samePosition } from './rules';
 
 const id = (name: string) => name as CastId;
@@ -128,6 +129,15 @@ describe('the marking solver', () => {
     const { solved, steps } = solveByMarking(on005([BO], EXAMPLE_SOLUTION));
     assert.ok(!solved);
     assert.ok(!steps.some(step => step.marks.kind === 'place'));
+  });
+
+  it('gives up on a step that takes more facts than it may hold', () => {
+    const file = new URL('../incidents/inc-020.json', import.meta.url);
+    const twoFacts = parse(JSON.parse(readFileSync(file, 'utf8')));
+    assert.ok(solveByMarking(twoFacts).solved);
+    const { solved, steps } = solveByMarking(twoFacts, 'whatIf', Infinity, 1);
+    assert.ok(!solved);
+    assert.ok(heldAtOnce(steps) <= 1);
   });
 
   it('only takes steps that agree with the solution, on every shipped incident', () => {
