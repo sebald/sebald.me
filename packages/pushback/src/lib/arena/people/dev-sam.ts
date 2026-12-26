@@ -4,6 +4,7 @@ import { type Actor, ARENA } from '../cast';
 import type { Of } from '../effects';
 import {
   ahead,
+  apart,
   breathe,
   driven,
   dust,
@@ -58,19 +59,20 @@ function* whirled(arena: Arena, f: Fighter): Act {
 /** Sam rides past in front and comes back behind, without getting up */
 function* ride(arena: Arena, f: Fighter): Act {
   const foe = arena.foe(f);
+  const way = apart(arena, f);
   show(f, 'a1');
   yield* hold(20);
   show(f, 'a2');
   dust(arena, ahead(f, -40), -f.dir, 2);
   arena.front = f;
-  yield* glide(f, 215, 22, easeIn);
+  yield* glide(f, way - 85, 22, easeIn);
   arena.add({ kind: 'pop', x: foe.base, y: FLOOR - 60, life: 8 });
   arena.hit(f, whirled, 5);
-  yield* glide(f, 340, 11, linear);
+  yield* glide(f, way + 40, 11, linear);
   arena.front = foe;
   const from = f.x;
   for (let i = 0; i < 28; i++) {
-    f.x = Math.round(from + (46 - from) * easeInOut((i + 1) / 28));
+    f.x = Math.round(from + (22 - from) * easeInOut((i + 1) / 28));
     const turn = (i >> 2) & 3;
     show(f, turn % 2 ? 'a3' : 'a4', turn === 1 || turn === 2);
     yield;
@@ -230,10 +232,11 @@ function* forcePush(arena: Arena, f: Fighter): Act {
   strings.drawing = 'h5';
   strings.y = 0;
   let up = -1;
+  const near = apart(arena, f) + 120;
   for (let i = 1; i <= 74; i++) {
     strings.x = 470 * (1 - easeOut(i / 74));
     if (i % 5 === 0) dust(arena, middle(foe) + d * 20, -d);
-    if (up < 0 && strings.x < 420) up = 0;
+    if (up < 0 && strings.x < near) up = 0;
     if (up >= 0 && up < 24) {
       up++;
       const q = up / 24;
@@ -262,6 +265,8 @@ export const actor: Actor = {
   face: [21, 16],
   nape: [35, 16],
   bust: [17, 13, 17, 15],
+  // Leans back in the chair: at the others' place its back is at the edge
+  nearer: 36,
   seated: true,
   heavy: false,
   attack: ride,

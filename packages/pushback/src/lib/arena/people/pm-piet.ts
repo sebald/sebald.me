@@ -102,6 +102,8 @@ function* milestone(arena: Arena, f: Fighter): Act {
   const d = f.dir;
   const edge = d > 0 ? 0 : WIDTH;
   const at = (run: number) => edge + d * run;
+  // The other one's place, as far from that edge
+  const there = Math.abs(foe.base - edge);
 
   // The call
   yield* breathe(f, [1], 4);
@@ -175,7 +177,7 @@ function* milestone(arena: Arena, f: Fighter): Act {
   f.sink = 2;
   land(arena, f);
   roller.behind = false;
-  for (let i = 0; roller.run < 318; i++) {
+  for (let i = 0; roller.run < there - 72; i++) {
     roll(6);
     if (i === 4) f.sink = 0;
     yield;

@@ -154,6 +154,8 @@ function* backlog(arena: Arena, f: Fighter): Act {
   const d = f.dir;
   const edge = d > 0 ? 0 : WIDTH;
   const at = (run: number) => edge + d * run;
+  // The other one's place, as far from that edge
+  const there = Math.abs(foe.base - edge);
 
   // The call: notes creep up out of the floor
   yield* breathe(f, [2], 4);
@@ -239,14 +241,14 @@ function* backlog(arena: Arena, f: Fighter): Act {
   f.sink = 2;
   let broken = false;
   for (let i = 0; surge.run < 940; i++) {
-    roll(surge.run < 386 ? 6.5 : 10.5);
+    roll(surge.run < there - 4 ? 6.5 : 10.5);
     f.x = Math.round(surge.run - CREST.behind);
     f.y = CREST.height + [0, 1, 2, 1][(i >> 2) & 3]!;
     if (i === 4) f.sink = 0;
-    if (!broken && surge.run >= 386) {
+    if (!broken && surge.run >= there - 4) {
       broken = true;
       arena.dark = 0;
-      const x = at(352);
+      const x = at(there - 38);
       const y = FLOOR - 58;
       arena.add({ kind: 'pop', x, y, big: true, life: 14 });
       arena.add({ kind: 'pop', x, y, life: 9 });
