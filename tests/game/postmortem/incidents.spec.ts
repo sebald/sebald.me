@@ -54,7 +54,8 @@ test.describe('the incident list', () => {
       list.getByRole('button', { name: /^INC-000 Day One Next/ }),
     ).toBeVisible();
     await expect(
-      list.getByText(`0 of ${INCIDENT_FILES.length} resolved.`),
+      // Day One only teaches: it is not counted
+      list.getByText(`0 of ${INCIDENT_FILES.length - 1} resolved.`),
     ).toBeVisible();
   });
 
@@ -72,6 +73,34 @@ test.describe('the incident list', () => {
     await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
   });
 
+  test('names every board in progress, also of one resolved before', async ({
+    page,
+  }) => {
+    await openWith(
+      page,
+      saveWith(
+        dayOneResolved,
+        firstResolved,
+        save => startIncident(save, 'INC-001'),
+        save => startIncident(save, 'INC-003'),
+      ),
+    );
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    await expect(
+      list.getByRole('button', { name: / In progress/ }),
+    ).toHaveCount(2);
+    await expect(
+      list.getByRole('button', { name: /^INC-001 .* Resolved In progress/ }),
+    ).toBeVisible();
+    await expect(
+      list.getByRole('button', { name: /^INC-003 .* In progress/ }),
+    ).toBeVisible();
+    await expect(
+      list.getByRole('button', { name: /^INC-002 .* Next/ }),
+    ).toBeVisible();
+  });
+
   test('says why a tab has no incident', async ({ page }) => {
     await openWith(page, saveWith());
     await choose(page, 'Incidents');
@@ -82,21 +111,146 @@ test.describe('the incident list', () => {
     await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
   });
 
-  test('keeps the word Resolved in one piece beside a long title', async ({
+  test('says beside each resolved title that it is, in one piece', async ({
+    page,
+  }, { project }) => {
+    const solved = INCIDENTS.map(({ id }) => id);
+    await openWith(
+      page,
+      saveWith(
+        ...solved.map(
+          id => (save: Save) =>
+            resolveIncident(startIncident(save, id), id)?.save ?? save,
+        ),
+        everyBoardInProgress,
+      ),
+    );
+    const phone = project.name === 'phone';
+    if (phone) await page.setViewportSize({ width: 320, height: 640 });
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    // Heard the same everywhere, whatever is seen
+    await expect(
+      list.getByRole('button', {
+        name: /^INC-\d{3} .* Resolved In progress/,
+      }),
+    ).toHaveCount(INCIDENTS.length);
+    const faults = await list
+      .getByRole('button', { name: /^INC-/ })
+      .evaluateAll(
+        (rows, word) =>
+          rows.flatMap(row => {
+            const boxes = (text: Node) => {
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              return [...range.getClientRects()];
+            };
+            const texts = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+            let title: DOMRect[] = [];
+            let said: DOMRect[] = [];
+            for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+              if (text.textContent!.startsWith('INC-')) title = boxes(text);
+              if (text.textContent === word && !said.length) said = boxes(text);
+            }
+            const name = row.textContent;
+            if (said.length !== 1 || !title.length)
+              return [`${name}: ${said.length} pieces`];
+            const [sign] = said as [DOMRect];
+            if (
+              title.some(
+                line =>
+                  line.right > sign.left &&
+                  line.left < sign.right &&
+                  line.bottom > sign.top &&
+                  line.top < sign.bottom,
+              )
+            )
+              return [`${name}: over the title`];
+            if (word !== 'Done') return [];
+            // Upright it stands in one column, under the heading's count
+            const count = row
+              .closest('[data-slot=picker-group]')!
+              .querySelector('h3 > span')
+              ?.getBoundingClientRect();
+            const [first] = title as [DOMRect];
+            if (count && Math.abs(count.right - sign.right) > 1)
+              return [`${name}: not under the count`];
+            return Math.abs(first.bottom - sign.bottom) > 6
+              ? [`${name}: not on the first line`]
+              : [];
+          }),
+        phone ? 'Done' : 'Resolved',
+      );
+    expect(faults).toEqual([]);
+  });
+
+  test('heads each severity with how many of it are resolved', async ({
     page,
   }) => {
     await openWith(page, saveWith(dayOneResolved, firstResolved));
     await choose(page, 'Incidents');
-    const word = screen(page, 'Incidents')
-      .getByRole('button', { name: /^INC-001/ })
-      .getByText('Resolved');
-    const lines = await word.evaluate(element => {
-      const text = [...element.childNodes].at(-1)!;
-      const range = document.createRange();
-      range.selectNodeContents(text);
-      return range.getClientRects().length;
-    });
-    expect(lines).toBe(1);
+    const list = screen(page, 'Incidents');
+    const of = (level: string) =>
+      INCIDENTS.filter(({ severity }) => severity === level).length;
+    const headings = list.getByRole('heading', { name: /^(SEV|Onboarding)/ });
+    await expect(headings).toHaveText([
+      'Onboarding',
+      `SEV-41 of ${of('SEV-4')} resolved`,
+      `SEV-30 of ${of('SEV-3')} resolved`,
+      `SEV-20 of ${of('SEV-2')} resolved`,
+      `SEV-10 of ${of('SEV-1')} resolved`,
+    ]);
+    // The count stays the severity's own, whichever of it the tab shows
+    await showTab(page, 'Resolved');
+    await expect(headings).toHaveText([
+      'Onboarding',
+      `SEV-41 of ${of('SEV-4')} resolved`,
+    ]);
+  });
+
+  test('goes to the first and the last incident by Home and End', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone has no keys');
+    await openWith(page, saveWith(dayOneResolved, firstResolved));
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    const rows = list.getByRole('button', { name: /^INC-/ });
+    await page.keyboard.press('End');
+    await expect(rows.last()).toHaveAttribute('aria-current', 'true');
+    await expect(rows.last()).toBeFocused();
+    await expect(rows.last()).toBeInViewport({ ratio: 0.95 });
+    await page.keyboard.press('ArrowUp');
+    await expect(rows.nth(-2)).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('Home');
+    await expect(rows.first()).toHaveAttribute('aria-current', 'true');
+    await expect(
+      list.getByRole('heading', { name: 'Onboarding' }),
+    ).toBeInViewport({ ratio: 0.95 });
+  });
+
+  test('keeps the row of the cursor clear of the heading over it', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone has no keys');
+    await openWith(page, saveWith(dayOneResolved, firstResolved));
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    const rows = list.getByRole('button', { name: /^INC-/ });
+    await page.keyboard.press('End');
+    for (let at = (await rows.count()) - 2; at >= 0; at -= 1) {
+      await page.keyboard.press('ArrowUp');
+      await expect(rows.nth(at)).toHaveAttribute('aria-current', 'true');
+      // What lies on top at the row's upper edge is the row, not a heading
+      await expect
+        .poll(() =>
+          rows.nth(at).evaluate(row => {
+            const { left, top } = row.getBoundingClientRect();
+            return row.contains(document.elementFromPoint(left + 20, top + 2));
+          }),
+        )
+        .toBe(true);
+    }
   });
 
   test('opens an incident on its briefing and goes back', async ({ page }) => {
@@ -285,7 +439,7 @@ test.describe('the incident list', () => {
       const line = lines.nth(at);
       await expect(line).toBeFocused();
       await expect(line).toBeInViewport({ ratio: 0.95 });
-      const id = (await line.textContent())!.slice(0, 7);
+      const [id] = (await line.textContent())!.match(/INC-\d{3}/)!;
       const { intro } = INCIDENTS.find(incident => incident.id === id)!;
       const note = list.getByText(`Board in progress. ${intro}`).last();
       const box = (await note.boundingBox())!;
