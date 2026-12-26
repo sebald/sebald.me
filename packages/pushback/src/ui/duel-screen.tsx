@@ -466,17 +466,17 @@ export const DuelScreen = ({
   const at = `${key}:${cursor.index}`;
   const [landedAt, setLandedAt] = useState<string | null>(null);
   const struck = landedAt === at;
-  const [heldAt, setHeldAt] = useState<string | null>(null);
-  const held = heldAt === at;
-  const [flooredAt, setFlooredAt] = useState<string | null>(null);
-  const floored = flooredAt === at;
+  const [quietAt, setQuietAt] = useState<string | null>(null);
+  const quiet = !demo && quietAt === at;
+  const [landing, setLanding] = useState({ at: '', jolt: false });
+  const floored = landing.at === at;
   const stage = useEffectEvent(() => {
     if (!arena || !fought || !step) return;
     if (step.kind === 'strike') {
       arena.listen({
         onHit: () => setLandedAt(at),
-        onHold: () => setHeldAt(at),
-        onLand: () => setFlooredAt(at),
+        onQuiet: () => setQuietAt(at),
+        onLand: jolt => setLanding({ at, jolt }),
       });
       arena.strike(
         step.by === 'player' ? 0 : 1,
@@ -831,6 +831,11 @@ export const DuelScreen = ({
           boss: state.boss,
           exchangesWon: state.stats.exchangesWon,
         }),
+    // Back, but low, under the reply that would have saved the duel: it is
+    // read for seconds, and in silence that sounds broken
+    state.winner !== null &&
+      state.phase === 'resolve' &&
+      (step?.kind === 'reveal' || step?.kind === 'beat'),
   );
   useEffect(() => {
     if (!demo) layers(state.momentum.player);
@@ -858,12 +863,9 @@ export const DuelScreen = ({
     state.phase === 'resolve' &&
     state.outcome !== null &&
     (fought ? struck : step?.kind === 'reveal' || step?.kind === 'beat');
-  // The last blow stops the music and the fall is heard alone. A finishing
-  // move plays on until it lands
-  const stopped = !demo && (held || floored);
   useEffect(() => {
-    if (stopped) cut();
-  }, [stopped, cut]);
+    if (quiet) cut();
+  }, [quiet, cut]);
   useEffect(() => {
     if (floored && !demo) effect('thud');
   }, [floored, demo, effect]);
@@ -1024,7 +1026,9 @@ export const DuelScreen = ({
       // The stage jolts as the loser lands, and only a little as the call
       // does: YOU WIN's slam (160 ms), YOU LOSE's drop (380 ms)
       className={cn(
-        floored && 'animate-floor-jolt motion-reduce:animate-none',
+        floored &&
+          landing.jolt &&
+          'animate-floor-jolt motion-reduce:animate-none',
         called &&
           (won
             ? 'animate-bui-thud [animation-delay:160ms]'

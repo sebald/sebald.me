@@ -126,10 +126,13 @@ interface Strike {
 
 export interface ArenaEvents {
   onHit?: () => void;
-  /** The picture holds on the everyday attack that ends the duel */
-  onHold?: () => void;
-  /** The loser of the deciding strike comes down on the floor */
-  onLand?: () => void;
+  /** The music stops: what is left of the last blow is heard alone */
+  onQuiet?: () => void;
+  /**
+   * The loser of the deciding strike comes down on the floor; `jolt` when
+   * nothing else shakes the room
+   */
+  onLand?: (jolt: boolean) => void;
   onTitle?: (title: string | null) => void;
 }
 
@@ -153,6 +156,7 @@ export class Arena {
   down: number | null = null;
   private striker: Fighter | null = null;
   private epic = false;
+  private quieted = false;
   /** Nothing hurries it, for a moment */
   steady = false;
   private title: { text: string; ticks: number } | null = null;
@@ -192,19 +196,40 @@ export class Arena {
 
   /** They come down on it with all their weight: once, on the first bounce */
   thud() {
-    if (this.deciding) this.events.onLand?.();
+    if (!this.deciding) return;
+    this.quiet();
+    this.events.onLand?.(true);
   }
 
-  /** How long a blow holds the picture: longer when it is the last */
-  weigh(ticks: number): number {
+  /**
+   * Flattened by something with a quake of its own, long before a finishing
+   * move is over: the music plays on until they are left lying
+   */
+  slam() {
+    if (this.deciding) this.events.onLand?.(false);
+  }
+
+  /** From here on the last blow is heard alone */
+  quiet() {
+    if (!this.deciding || this.quieted) return;
+    this.quieted = true;
+    this.events.onQuiet?.();
+  }
+
+  /**
+   * How long a blow holds the picture: longer when it is the last. That
+   * stops the music too, unless the fall is still too far off (`quiet`)
+   */
+  weigh(ticks: number, quiet = true): number {
     if (!this.deciding || this.epic) return ticks;
-    this.events.onHold?.();
+    if (quiet) this.quiet();
     return HOLD;
   }
 
   /** The loser of the deciding strike is on the floor, from here on */
   floored() {
     if (this.deciding) this.down ??= 0;
+    this.quiet();
   }
 
   /** Even, repeatable: only the blinking uses it */
@@ -239,20 +264,21 @@ export class Arena {
 
   /**
    * The other one is hit: from this very tick it does what the move does to
-   * it. `last`: no harder blow of the same attack comes after it
+   * it. `last`: no harder blow of the same attack comes after it;
+   * `quiet`: it stops the music when it ends the duel
    */
   hit(
     by: Fighter,
     reaction: (arena: Arena, f: Fighter) => Act,
     ticks: number,
-    last = true,
+    { last = true, quiet = true }: { last?: boolean; quiet?: boolean } = {},
   ) {
     const f = this.foe(by);
     f.y = 0;
     this.run(f, reaction(this, f), 'hit');
     f.act?.next();
     rollChair(f, this.deciding);
-    const held = last ? this.weigh(ticks) : ticks;
+    const held = last ? this.weigh(ticks, quiet) : ticks;
     if (held) this.freeze(held, f);
     if (this.strikeNow && this.strikeNow.hitAt === null)
       this.strikeNow.hitAt = this.strikeNow.ticks;
@@ -320,6 +346,7 @@ export class Arena {
     this.down = null;
     this.striker = null;
     this.epic = false;
+    this.quieted = false;
     this.steady = false;
     this.strikeNow = null;
     this.rushed = false;

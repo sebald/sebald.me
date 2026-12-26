@@ -95,7 +95,7 @@ function* stomp(arena: Arena, f: Fighter): Act {
   beat(80, 8);
   chord();
   yield* hold(7);
-  arena.hit(f, bounced(36), 4, false);
+  arena.hit(f, bounced(36), 4, { last: false });
   yield* hold(13);
   for (const height of [24, 15]) {
     show(f, 'a5');

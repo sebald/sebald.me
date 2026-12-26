@@ -204,6 +204,7 @@ function* milestone(arena: Arena, f: Fighter): Act {
   yield* hold(12);
   const wall = d > 0 ? WIDTH - 2 : 2;
   quake(arena, wall, 26);
+  arena.slam();
   arena.add({ kind: 'burst', x: wall, life: 20 });
   arena.add({ kind: 'chips', x: wall, life: 50 });
   yield;

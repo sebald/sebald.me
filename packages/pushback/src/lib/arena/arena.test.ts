@@ -226,22 +226,64 @@ describe('the deciding strike', () => {
     }
   });
 
-  it('holds on the blow itself, felt already, and says so once', () => {
+  it('holds on the blow itself, felt already', () => {
     for (const cast of CASTS) {
       const arena = new Arena(cast);
       const loser = arena.fighters[1];
-      const who = `${loser.actor.id} after ${cast.left.id}`;
-      let holds = 0;
-      arena.listen({ onHold: () => holds++ });
       arena.strike(0, 'attack', false, true);
       while (arena.busy) {
         arena.tick();
-        if (arena.frozen > 10) {
-          assert.equal(holds, 1, who);
-          assert.notEqual(loser.drawing, 'k1', who);
-        }
+        if (arena.frozen > 10)
+          assert.notEqual(
+            loser.drawing,
+            'k1',
+            `${loser.actor.id} after ${cast.left.id}`,
+          );
       }
-      assert.equal(holds, 1, who);
+    }
+  });
+
+  it('stops the music once, and never long before what is heard next', () => {
+    for (const cast of CASTS)
+      for (const kind of KINDS) {
+        // The Stakeholder's duel always ends on a finishing move
+        if (cast.left.id === 'boss' && kind === 'attack') continue;
+        const arena = new Arena(cast);
+        const who = `${cast.right.id} after ${cast.left.id}, ${kind}`;
+        const at = { quiet: [] as number[], land: 0, call: 0 };
+        let ticks = 0;
+        arena.listen({
+          onQuiet: () => at.quiet.push(ticks),
+          onLand: () => (at.land = ticks),
+        });
+        arena.strike(0, kind, false, true);
+        while (!arena.settled) {
+          ticks++;
+          arena.tick();
+        }
+        assert.equal(at.quiet.length, 1, who);
+        const [quiet] = at.quiet as [number];
+        const next = at.land >= quiet ? at.land : ticks;
+        assert.ok(next - quiet <= 100, `${who}: ${next - quiet}`);
+      }
+  });
+
+  it('tells a slam that shakes the room by itself from a landing', () => {
+    // A wave and a slide end Jo's and Sam's: nobody comes down in them
+    const silent = ['pm-jo', 'dev-sam'];
+    const slams = ['pm-piet', 'pm-nadia'];
+    for (const cast of CASTS) {
+      const { id } = cast.left;
+      const jolts: boolean[] = [];
+      const arena = new Arena(cast);
+      arena.listen({ onLand: jolt => jolts.push(jolt) });
+      arena.strike(0, 'epic', false, true);
+      while (arena.busy) arena.tick();
+      assert.deepEqual(
+        jolts,
+        silent.includes(id) ? [] : [!slams.includes(id)],
+        id,
+      );
     }
   });
 
