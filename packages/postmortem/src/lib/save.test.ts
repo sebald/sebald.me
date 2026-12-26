@@ -146,6 +146,35 @@ describe('the save', () => {
     assert.equal(parseSave(written('INC-000')).last, 'INC-000');
   });
 
+  it('starts the incidents with new statements over, and nothing else', () => {
+    const run = { timeMs: 9, hints: 1, rejected: 2, misses: 0 };
+    const current = { ...run, board: toSaved(emptyBoard()) };
+    const written = (last: string) => ({
+      ...emptySave(),
+      version: 3,
+      onboarding: { skipped: false, beats: 4 },
+      incidents: {
+        'INC-000': { current: null, best: run },
+        'INC-009': { current, best: run },
+        'INC-010': { current, best: null },
+        'INC-011': { current: null, best: run },
+        'INC-021': { current, best: run },
+        'INC-045': { current, best: run },
+      },
+      last,
+      said: ['countedHint'],
+    });
+    const save = parseSave(JSON.stringify(written('INC-010')));
+    assert.deepEqual(Object.keys(save.incidents), ['INC-000', 'INC-009']);
+    assert.deepEqual(save.incidents['INC-009']!.best, run);
+    assert.equal(save.incidents['INC-009']!.current!.timeMs, 9);
+    assert.deepEqual(save.onboarding, { skipped: false, beats: 4 });
+    assert.deepEqual(save.said, ['countedHint']);
+    assert.equal(save.last, null);
+    const other = parseSave(JSON.stringify(written('INC-009')));
+    assert.equal(other.last, 'INC-009');
+  });
+
   it('has a migration for every older version', () => {
     for (let version = 1; version < SAVE_VERSION; version++)
       assert.ok(MIGRATIONS[version], `no migration from version ${version}`);

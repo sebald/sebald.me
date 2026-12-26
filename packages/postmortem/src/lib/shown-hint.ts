@@ -43,6 +43,8 @@ export interface Picture {
   could: readonly Figure[];
   /** Cells the step rules out, for one person or (null) for everyone; without those already crossed */
   out: { member: CastId | null; cells: readonly Position[] } | null;
+  /** A question: the next picture answers it */
+  asks?: true;
 }
 
 /**
@@ -53,8 +55,11 @@ export interface Picture {
 export interface ShownHint extends Picture {
   /** Which step it is: two that read the same can be about different lines or cells */
   about: string;
-  /** Where the step rests on facts, those come first and this is the step itself, shown in their place. Both are one hint */
-  next: Picture | null;
+  /**
+   * What the ghost shows after it, one in place of the other: where the step
+   * rests on facts, those come first and the step itself last. All are one hint
+   */
+  next: readonly Picture[];
   /** Where the people of a broken statement stand: which of them is wrong, nobody can tell */
   amiss: readonly Position[];
   /** The step itself, for the player to ask for. Null where the ghost only points: it never undoes the player's moves */
@@ -283,6 +288,12 @@ const personPicture = (
   };
 };
 
+/** The statements that make the target's room certain; once it is placed, everyone can see it */
+const placesTarget = (incident: Incident, state: MarkingState) =>
+  state.placed.has(incident.target)
+    ? []
+    : cellsFor(incident, state, incident.target, 'relation').clues;
+
 const cluesOf = (because: Because): readonly number[] => {
   switch (because.kind) {
     case 'person':
@@ -293,6 +304,7 @@ const cluesOf = (because: Because): readonly number[] => {
     case 'room':
       return because.clue === null ? [] : [because.clue];
     case 'line':
+    case 'company':
     case 'whatIf':
       return [];
   }
@@ -343,6 +355,21 @@ const seenPicture = (
         clues: because.clue === null ? [] : [because.clue],
         lit: roomCells(incident, because.room),
         could: [],
+        out,
+      };
+    }
+    case 'company': {
+      const { member, room, cells } = because;
+      const who = name(member);
+      const so =
+        marks.kind === 'cross'
+          ? 'nobody else fits where the X goes'
+          : `${who} was in here`;
+      return {
+        text: `Someone was alone with ${name(incident.target)}, and only ${who} still fits in this room. So ${so}.`,
+        clues: placesTarget(incident, state),
+        lit: roomCells(incident, room),
+        could: [{ member, cells }],
         out,
       };
     }
@@ -472,6 +499,23 @@ const factsPicture = (
   };
 };
 
+/**
+ * Naming who was with the target all but names the culprit, so the ghost
+ * asks first and a player can still find them alone
+ */
+const questionOf = (
+  incident: Incident,
+  state: MarkingState,
+  room: string,
+): Picture => ({
+  text: `Someone was alone with ${nameOf(incident, incident.target)}. Who still fits in this room?`,
+  clues: placesTarget(incident, state),
+  lit: roomCells(incident, room),
+  could: [],
+  out: null,
+  asks: true,
+});
+
 /** The fact leaves the one cell the step places on: a second picture would repeat it */
 const saysItAll = ({ because, deduction, facts }: Step) => {
   const fact = facts.at(-1);
@@ -485,16 +529,48 @@ const saysItAll = ({ because, deduction, facts }: Step) => {
   );
 };
 
-const stepPicture = (
+/** Everything the ghost shows for a step, in order. Facts share a picture, but who was with the target gets a question and an answer */
+const picturesOf = (
   incident: Incident,
   start: MarkingState,
   step: Step,
+): readonly Picture[] => {
+  const pictures: Picture[] = [];
+  let state = start;
+  let shared: MarkingStep[] = [];
+  let sharedFrom = start;
+  const share = () => {
+    const picture = factsPicture(incident, sharedFrom, shared);
+    if (picture) pictures.push(picture);
+    shared = [];
+  };
+  for (const fact of step.facts) {
+    const { because } = fact;
+    if (because.kind === 'company') {
+      share();
+      pictures.push(
+        questionOf(incident, state, because.room),
+        seenPicture(incident, state, fact),
+      );
+    } else {
+      if (shared.length === 0) sharedFrom = state;
+      shared.push(fact);
+    }
+    state = applyMarks(state, fact.marks);
+  }
+  share();
+  if (step.because.kind === 'company')
+    pictures.push(questionOf(incident, state, step.because.room));
+  return saysItAll(step)
+    ? pictures
+    : [...pictures, stepPicture(incident, state, step)];
+};
+
+const stepPicture = (
+  incident: Incident,
+  state: MarkingState,
+  { because, deduction }: Step,
 ): Picture => {
-  const { because, deduction, facts } = step;
-  const state = facts.reduce(
-    (held, fact) => applyMarks(held, fact.marks),
-    start,
-  );
   const marks: Marks =
     deduction.kind === 'exclude'
       ? { kind: 'cross', cells: deduction.cells }
@@ -512,6 +588,7 @@ const aboutOf = ({ because, deduction }: Step): string => {
       case 'line':
         return [because.axis, because.index];
       case 'room':
+      case 'company':
         return [because.room];
       case 'pair':
         return [because.clue];
@@ -566,7 +643,7 @@ const pointing = (
   lit,
   could: [],
   out: null,
-  next: null,
+  next: [],
   amiss: [],
   action: null,
 });
@@ -626,13 +703,13 @@ export const showHint = (
       return pointing('file', 'Everything fits. Now name the culprit.');
     case 'step': {
       const { step } = hint;
-      const start = onBoard(board);
-      const facts = factsPicture(incident, start, step.facts);
-      const shown = onto(board, stepPicture(incident, start, step));
+      const [first, ...next] = picturesOf(incident, onBoard(board), step).map(
+        picture => onto(board, picture),
+      );
       return {
         about: aboutOf(step),
-        ...(facts ? onto(board, facts) : shown),
-        next: facts && !saysItAll(step) ? shown : null,
+        ...first!,
+        next,
         amiss: [],
         action: stepAction(step),
       };
@@ -657,5 +734,6 @@ export const shownHintKey = (
     [...placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
     about,
     text,
-    next?.text,
+    // Saves keep these: a hint of one picture has always had an empty place here
+    ...(next.length > 0 ? next.map(picture => picture.text) : [null]),
   ]);

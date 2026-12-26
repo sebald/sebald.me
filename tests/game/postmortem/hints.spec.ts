@@ -66,8 +66,10 @@ const ghost = (page: Page) =>
 const current = async (page: Page) =>
   (await storedSave(page)).incidents['INC-000']?.current;
 
-/** The first hint that takes a fact and then an X, with the board its incident's hints lead to */
-const beforeFact = (() => {
+type Found = Pick<ReturnType<typeof showHint>, 'next' | 'action' | 'asks'>;
+
+/** The first hint like this, with the board its incident's hints lead to */
+const beforeHint = (what: string, isIt: (hint: Found) => boolean) => {
   for (const file of INCIDENT_FILES) {
     const parsed = parseIncident(file);
     if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
@@ -76,16 +78,27 @@ const beforeFact = (() => {
     for (;;) {
       const found = hint({ incident, board });
       if (found.kind !== 'step') break;
-      const { text, next, action } = showHint(incident, board, found);
-      if (next && action && action.kind !== 'place')
-        return { incident, board, fact: text, step: next.text };
+      const shown = showHint(incident, board, found);
+      if (isIt(shown))
+        return { incident, board, first: shown.text, next: shown.next };
       board = act(board, stepAction(found.step));
     }
   }
-  throw new Error('No hint takes a fact and then an X');
-})();
+  throw new Error(`No hint ${what}`);
+};
 
-const { fact, step } = beforeFact;
+const beforeFact = beforeHint(
+  'takes a fact and then an X',
+  ({ next, action, asks }) =>
+    !asks && next.length === 1 && action !== null && action.kind !== 'place',
+);
+const fact = beforeFact.first;
+const step = beforeFact.next[0]!.text;
+
+const beforeQuestion = beforeHint(
+  'asks who was with the target',
+  ({ next, asks }) => asks === true && next.length === 1,
+);
 
 /** Where an incident's hints lead to the only cell left for someone: the first such board, and the one before the last placement */
 const beforePlacing = (which: 'first' | 'last') => {
@@ -109,16 +122,18 @@ const atPlacing =
   (save: Save) =>
     keepBoard(startIncident(save, incident.id, true), incident.id, board);
 
-/** Through a fact, if the step needs one */
+/** Through a fact or a question, if the step needs one */
 const goToStep = async (page: Page) => {
-  const then = button(page, /^What then\?/);
-  if (await then.isVisible()) await press(page, then);
+  const then = button(page, /^(What then|Who)\?/);
+  while (await then.isVisible()) await press(page, then);
 };
 
-const atFact = (save: Save) => {
-  const { incident, board } = beforeFact;
-  return keepBoard(startIncident(save, incident.id, true), incident.id, board);
-};
+const at =
+  ({ incident, board }: ReturnType<typeof beforeHint>) =>
+  (save: Save) =>
+    keepBoard(startIncident(save, incident.id, true), incident.id, board);
+
+const atFact = at(beforeFact);
 
 const button = (page: Page, name: RegExp) =>
   ghost(page).getByRole('button', { name });
@@ -184,6 +199,24 @@ test.describe('hints', () => {
       screen(page, 'Board').getByRole('button', { name: /^Undo/ }),
     );
     await expect.poll(boardNow).toEqual(before);
+  });
+
+  test('asks who was with the target, and names them only when asked again', async ({
+    page,
+  }) => {
+    const { incident, first, next } = beforeQuestion;
+    await onBoard(page, saveWith(skipOnboarding, at(beforeQuestion)));
+    await ask(page);
+    await expect(ghost(page)).toContainText(first);
+    await expect(ghost(page)).not.toContainText(next[0]!.text);
+    await expect(button(page, /^Got it/)).toBeVisible();
+
+    await press(page, button(page, /^Who\?/));
+    await expect(ghost(page)).toContainText(next[0]!.text);
+    await expect(button(page, /^I’ll do it myself/)).toBeVisible();
+    await expect(button(page, /^Who\?/)).toBeHidden();
+    const saved = await storedSave(page);
+    expect(saved.incidents[incident.id]?.current?.hints).toBe(1);
   });
 
   test('places someone on their only cell when asked, as the player would, and one Undo takes it back', async ({

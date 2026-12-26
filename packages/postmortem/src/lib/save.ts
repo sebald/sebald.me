@@ -18,7 +18,7 @@ export const SAVE_KEY = 'postmortem';
 /** Drafts are played before they ship, so their progress is kept apart */
 export const DRAFTS_SAVE_KEY = 'postmortem:drafts';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 const PositionSchema = z.readonly(
   z.tuple([z.int().check(z.minimum(1)), z.int().check(z.minimum(1))]),
@@ -125,6 +125,18 @@ const incidentsAnew =
     last: last === 'INC-000' ? last : null,
   });
 
+/** These incidents got new statements, so what was played there is over; the rest stays */
+const statementsAnew =
+  (version: number, anew: readonly string[]) =>
+  ({ incidents, last, ...save }: NumberedAnew) => ({
+    ...save,
+    version,
+    incidents: Object.fromEntries(
+      Object.entries(incidents ?? {}).filter(([id]) => !anew.includes(id)),
+    ),
+    last: typeof last === 'string' && anew.includes(last) ? null : last,
+  });
+
 /**
  * Lifts a save of version `n` to `n + 1`. Every new version adds one
  * with a test: what still holds is carried over, never the whole save dropped
@@ -134,6 +146,10 @@ export type Migration = (previous: unknown) => unknown;
 export const MIGRATIONS: Partial<Record<number, Migration>> = {
   1: previous => dayOneOver(previous as VersionOne),
   2: previous => incidentsAnew(3)(previous as NumberedAnew),
+  3: previous =>
+    statementsAnew(4, ['INC-010', 'INC-011', 'INC-021', 'INC-045'])(
+      previous as NumberedAnew,
+    ),
 };
 
 export type SaveStorage = KeyValueStorage;
