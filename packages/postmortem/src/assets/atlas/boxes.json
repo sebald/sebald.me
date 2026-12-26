@@ -102,6 +102,12 @@
       "width": 40,
       "height": 64
     },
+    "target/dev-lena": {
+      "x": 246,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
     "token/dev-sam/standing": {
       "x": 287,
       "y": 0,
@@ -668,8 +674,14 @@
       "width": 32,
       "height": 32
     },
-    "object/yoghurt": {
+    "object/scissors": {
       "x": 429,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/yoghurt": {
+      "x": 462,
       "y": 0,
       "width": 32,
       "height": 32
@@ -838,8 +850,14 @@
       "width": 14,
       "height": 14
     },
-    "mark/yoghurt": {
+    "mark/scissors": {
       "x": 405,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/yoghurt": {
+      "x": 420,
       "y": 0,
       "width": 14,
       "height": 14
