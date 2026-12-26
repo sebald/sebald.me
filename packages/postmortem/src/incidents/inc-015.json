@@ -87,8 +87,8 @@
       "character": "dev-lena"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
       "id": "intern",
@@ -122,9 +122,9 @@
       "text": "Lena was beside the meeting table."
     },
     {
-      "subject": "kim",
+      "subject": "rosa",
       "type": "byWindow",
-      "text": "Kim was by a window."
+      "text": "Rosa was by a window."
     },
     {
       "subject": "intern",
@@ -154,7 +154,7 @@
     "jo": [5, 2],
     "nadia": [3, 6],
     "lena": [2, 5],
-    "kim": [1, 3]
+    "rosa": [1, 3]
   },
   "generator": {
     "seed": 95,
