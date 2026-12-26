@@ -131,13 +131,17 @@ const CARD_NAMES: Partial<Record<CharacterId, string>> = {
   'main-branch': 'Main',
 };
 
-/** One word for a card of the cast row: "Yoghurt", not whose it is */
-export const cardName = ({ character, name }: CastMember, tall: boolean) => {
-  if (tall && character === 'production') return 'Prod';
-  return (
-    CARD_NAMES[character] ?? lineStart(name.slice(name.lastIndexOf(' ') + 1))
-  );
+/** On a phone's card, where eight letters already come out too small to read */
+const TALL_CARD_NAMES: Partial<Record<CharacterId, string>> = {
+  production: 'Prod',
+  scissors: 'Snips',
 };
+
+/** One word for a card of the cast row: "Yoghurt", not whose it is */
+export const cardName = ({ character, name }: CastMember, tall: boolean) =>
+  (tall ? TALL_CARD_NAMES[character] : undefined) ??
+  CARD_NAMES[character] ??
+  lineStart(name.slice(name.lastIndexOf(' ') + 1));
 
 /**
  * Each member's tag on the board and in the notes: the first letter of
