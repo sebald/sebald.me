@@ -226,6 +226,38 @@ const onMute = (muted: boolean) => (sheet: Sheet) => {
 
 const NOTES = ['#ff7fb0', '#b9e34b', '#5fb4f0', '#ff7fb0'];
 
+/** Rosa's swatches in the order she deals them: the colour, and where each comes to lie, how far from her and how far up the floor */
+const SWATCHES = [
+  ['#ff6c4a', 22, 1.5],
+  ['#94d8d0', 17.5, 0],
+  ['#ff5e87', 12, 1],
+] as const;
+
+/** Where a swatch shows between her sheets, and the row of plain paper that takes its place */
+const SHEETS = [
+  { x: 24, y: 41, width: 7, height: 2, plain: 43 },
+  { x: 11, y: 44, width: 18, height: 1, plain: 43 },
+  { x: 20, y: 48, width: 5, height: 2, plain: 47 },
+] as const;
+
+/** The first at step 1, the next every two steps */
+const dealtAt = (swatch: number) => 1 + 2 * swatch;
+
+/** Rosa, her nose `up` art pixels and then both eyes shut, the swatches she has dealt gone from the stack */
+const unimpressed = (up: number, step: number) => (sheet: Sheet) => {
+  whole(sheet);
+  const { g, copy } = sheet;
+  for (const [i, { plain, ...swatch }] of SHEETS.entries())
+    if (step >= dealtAt(i))
+      for (let row = 0; row < swatch.height; row++)
+        copy({ ...swatch, y: plain, height: 1 }, { y: swatch.y + row });
+  if (up === 0) return;
+  const head = { x: 8, y: 9, width: 24, height: 25 };
+  copy(head, { y: head.y - up });
+  g.fillStyle = '#7a2a2e';
+  g.fillRect(24, 24 - up, 1, 1);
+};
+
 export const ANSWERS: Record<TargetId, Answer> = {
   laptop: {
     at: step => ({
@@ -600,6 +632,39 @@ export const ANSWERS: Record<TargetId, Answer> = {
       ],
     },
     peak: 3,
+  },
+  // Three times no, and she doesn't even look
+  'designer-rosa': {
+    at: step => ({
+      paint: unimpressed(held([1, 2, 1, 2, 1, 2, 2], step), step),
+    }),
+    around: (g, step, side) => {
+      for (const [i, [colour, far, back]] of SWATCHES.entries()) {
+        const flies = step - dealtAt(i);
+        if (flies < 0) continue;
+        const x =
+          side * held([7.5, Math.round(far + 6) / 2, far - 2, far], flies);
+        const y = held([-13, -15, -9, -3 - back], flies);
+        g.fillStyle = '#1d2036';
+        g.fillRect(x - 2.5, y - 1, 5, 4);
+        g.fillStyle = '#fdfdf6';
+        g.fillRect(x - 2, y - 0.5, 4, 3);
+        g.fillStyle = colour;
+        g.fillRect(x - 2, y - 0.5, 4, 2);
+      }
+    },
+    // A flick and a note for each, every one lower
+    sound: {
+      notes: [
+        noise(0.125, 0.03, 0.12, 0.9),
+        pulse(0.155, 75, 0.09, 0.13, 0.25, { slideTo: 72 }),
+        noise(0.375, 0.03, 0.12, 0.9),
+        pulse(0.405, 72, 0.09, 0.13, 0.25, { slideTo: 68 }),
+        noise(0.625, 0.03, 0.12, 0.9),
+        pulse(0.655, 68, 0.2, 0.13, 0.25, { slideTo: 60 }),
+      ],
+    },
+    peak: 6,
   },
   'agile-coach': {
     at: (step, side) => ({

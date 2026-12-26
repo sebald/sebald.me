@@ -117,7 +117,8 @@ export type MarkerHeight = (typeof MARKER_HEIGHTS)[number];
  * Each person's main clothing colour, the tile behind their `MARK`: at
  * this size it carries the recognition. It is what covers most of them,
  * not their signature colour (Walter's suit, not his tie), and never a
- * yellow, the UI's "look here". Filled together with the art
+ * yellow, the UI's "look here". Rosa's is her hair: her cape is as dark as
+ * Uwe's hoodie. Filled together with the art
  */
 export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {
   'pm-jo': '#48b8a4',
@@ -129,6 +130,7 @@ export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {
   'designer-ines': '#2c3c5c',
   'designer-theo': '#8a2a3c',
   'designer-kim': '#e9e7ee',
+  'designer-rosa': '#ec3c6c',
   boss: '#8a9098',
   intern: '#7a8450',
   'agile-coach': '#f0682a',
@@ -282,6 +284,7 @@ export const TURN_PHONE_ROUNDS = 3;
 export const TARGET_POSES = {
   boss: 'dozing',
   'designer-kim': 'snowed under',
+  'designer-rosa': 'snowed under',
   'agile-coach': 'slumped over sticky notes',
   'pm-piet': 'ready for his holiday',
   'pm-nadia': 'presenting on mute',

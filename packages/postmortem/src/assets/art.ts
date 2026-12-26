@@ -19,6 +19,7 @@ import agileCoach from './endings/agile-coach.webp';
 import boss from './endings/boss.webp';
 import ines from './endings/designer-ines.webp';
 import kim from './endings/designer-kim.webp';
+import rosa from './endings/designer-rosa.webp';
 import theo from './endings/designer-theo.webp';
 import bo from './endings/dev-bo.webp';
 import lena from './endings/dev-lena.webp';
@@ -110,6 +111,7 @@ const REVEALS: Record<PersonId, StaticImageData> = {
   boss,
   'designer-ines': ines,
   'designer-kim': kim,
+  'designer-rosa': rosa,
   'designer-theo': theo,
   'dev-bo': bo,
   'dev-lena': lena,
