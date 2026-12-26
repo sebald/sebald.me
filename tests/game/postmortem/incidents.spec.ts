@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
+import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
+  keepBoard,
   listed,
   resolveIncident,
   skipOnboarding,
@@ -13,8 +15,10 @@ import {
   choose,
   expect,
   goBack,
+  nameCulprit,
   open,
   openWith,
+  press,
   saveWith,
   screen,
   test,
@@ -104,6 +108,89 @@ test.describe('the incident list', () => {
     await expect(screen(page, 'Incidents')).toBeVisible();
     await goBack(page);
     await expect(screen(page, 'Title')).toBeVisible();
+  });
+
+  test.describe('coming back from an incident', () => {
+    const all = listed(INCIDENTS).map(({ id }) => id);
+    const last = INCIDENTS.find(({ id }) => id === all.at(-2))!;
+    const after = INCIDENTS.find(({ id }) => id === all.at(-1))!;
+    const line = (page: Page, { id }: { id: string }) =>
+      screen(page, 'Incidents').getByRole('button', {
+        name: new RegExp(`^${id}`),
+      });
+    const tab = (page: Page, name: string) =>
+      screen(page, 'Incidents').getByRole('tab', { name });
+
+    test('stands on its row and the tab it was opened from', async ({
+      page,
+    }) => {
+      await openWith(page, saveWith(dayOneResolved, firstResolved));
+      await choose(page, 'Incidents');
+      await showTab(page, 'Open');
+      await choose(page, new RegExp(`^${last.id}`));
+      await choose(page, 'Back to incidents');
+      await expect(tab(page, 'Open')).toHaveAttribute('aria-selected', 'true');
+      await expect(line(page, last)).toHaveAttribute('aria-current', 'true');
+      await expect(line(page, last)).toBeInViewport({ ratio: 0.99 });
+    });
+
+    /** Everyone placed: only the culprit is left to name */
+    const allPlaced = (save: Save) =>
+      keepBoard(
+        startIncident(save, last.id),
+        last.id,
+        [...last.solution]
+          .map(([member, position]): Action => ({
+            kind: 'place',
+            member,
+            position,
+          }))
+          .reduce(act, emptyBoard()),
+      );
+
+    for (const { from, row } of [
+      { from: 'All', row: last },
+      // It is no longer among the open ones: the one after it is in its place
+      { from: 'Open', row: after },
+    ])
+      test(`stands there after it is solved too, from ${from}`, async ({
+        page,
+      }) => {
+        await openWith(
+          page,
+          saveWith(dayOneResolved, firstResolved, allPlaced),
+        );
+        await choose(page, 'Incidents');
+        await showTab(page, from);
+        await choose(page, new RegExp(`^${last.id}`));
+        await choose(page, 'Continue');
+        const { name } = last.cast.find(({ id }) => id === last.culprit)!;
+        await nameCulprit(page, name);
+        await expect(screen(page, 'Result')).toBeVisible();
+        await press(
+          page,
+          screen(page, 'Result').getByRole('button', {
+            name: 'Back to incidents',
+          }),
+        );
+        await expect(tab(page, from)).toHaveAttribute('aria-selected', 'true');
+        await expect(line(page, row)).toHaveAttribute('aria-current', 'true');
+        await expect(line(page, row)).toBeInViewport({ ratio: 0.99 });
+      });
+
+    test('starts at the next one again from the title', async ({ page }) => {
+      await openWith(page, saveWith(dayOneResolved, firstResolved));
+      await choose(page, 'Incidents');
+      await showTab(page, 'Open');
+      await choose(page, new RegExp(`^${last.id}`));
+      await choose(page, 'Back to incidents');
+      await goBack(page);
+      await choose(page, 'Incidents');
+      await expect(tab(page, 'All')).toHaveAttribute('aria-selected', 'true');
+      await expect(
+        screen(page, 'Incidents').getByRole('button', { name: / Next/ }),
+      ).toHaveAttribute('aria-current', 'true');
+    });
   });
 
   test('grows with a very large window', async ({ page }, { project }) => {

@@ -1,0 +1,170 @@
+{
+  "id": "INC-024",
+  "title": "Left Unlocked",
+  "severity": "SEV-3",
+  "intro": "A laptop was left unlocked for two minutes. It has promised cake to the whole office.",
+  "reveal": "Security training needs a good example. And cake.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["LLLKKK", "LLLKKK", "OOOOII", "OOOOII", "PPOODD", "PPOODD"],
+    "furniture": ["s.bFK.", ".p.c..", "do...R", ".d.od.", "c.o..d", "d..dbo"],
+    "roomLegend": {
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 6],
+      [3, 1],
+      [5, 6],
+      [6, 2]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [3, 3]
+      ],
+      [
+        [2, 5],
+        [3, 5]
+      ],
+      [
+        [3, 4],
+        [3, 5]
+      ],
+      [
+        [6, 2],
+        [6, 3]
+      ],
+      [
+        [5, 4],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "laptop",
+      "character": "laptop"
+    }
+  ],
+  "target": "laptop",
+  "culprit": "nadia",
+  "clues": [
+    {
+      "subject": "piet",
+      "type": "aloneWith",
+      "other": "intern",
+      "text": "Piet was alone with Finn."
+    },
+    {
+      "subject": "nadia",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Nadia was beside an office chair, bringing a fork."
+    },
+    {
+      "subject": "theo",
+      "type": "besideFurniture",
+      "furniture": "beanbag",
+      "text": "Theo was beside a beanbag, hoping for lemon cake."
+    },
+    {
+      "subject": "rosa",
+      "type": "besideFurniture",
+      "furniture": "sofa",
+      "text": "Rosa was beside the sofa."
+    },
+    {
+      "subject": "intern",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Finn was in the last column."
+    },
+    {
+      "subject": "intern",
+      "type": "notInRoom",
+      "room": "K",
+      "text": "Finn was not in the kitchen."
+    },
+    {
+      "subject": "laptop",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 6,
+      "text": "The laptop was in the bottom row, taking cake orders."
+    }
+  ],
+  "solution": {
+    "laptop": [6, 3],
+    "nadia": [5, 4],
+    "piet": [3, 5],
+    "theo": [1, 2],
+    "rosa": [2, 1],
+    "intern": [4, 6]
+  },
+  "generator": {
+    "seed": 310,
+    "template": "inc-024"
+  }
+}
