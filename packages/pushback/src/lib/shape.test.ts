@@ -50,6 +50,21 @@ describe('the stage in the window’s shape', () => {
     });
   });
 
+  it('keeps whoever is down in the picture, lying and beaten', () => {
+    everyShape(({ room, feet, frame }, { name }) => {
+      for (const { id, drawings, back = 0 } of people)
+        for (const [drawing, by] of [
+          [drawings.h5, 0],
+          [drawings.k6, back],
+        ] as const) {
+          const from = room.left + 90 - by - drawing.anchor;
+          assert.ok(from >= frame.left - 20, `${id} on ${name}: ${from}`);
+          const top = feet - (drawing.height - drawing.down);
+          assert.ok(top > LAYOUT.names.y + LAYOUT.names.height, id);
+        }
+    });
+  });
+
   it('leaves the replies room under the feet, inside the frame', () => {
     everyShape(({ feet, reply, frame }, { rows, name }) => {
       assert.ok(reply.height >= 62, `${name}: ${reply.height}`);

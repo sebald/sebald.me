@@ -16,6 +16,7 @@ import { useArtPixels } from './art-pixels';
 import { px } from './stage';
 import { cn } from './styles.utils';
 import { runTicks } from './ticks';
+import { useShape } from './window-shape';
 
 /**
  * The fight of this cast, null until it is there. `failed` when it could
@@ -49,6 +50,10 @@ const STILL: Record<Pose, DrawingId> = {
   lose: 'k6',
 };
 
+/** How fast the picture leans back, in rows a tick, and the air it leaves */
+const LEAN = 2;
+const ABOVE = 4;
+
 interface ArenaBandProps {
   fight: Fight | null;
   /** Reduced motion: these poses, held */
@@ -63,6 +68,11 @@ interface ArenaBandProps {
  */
 export const ArenaBand = ({ fight, still, paused = false }: ArenaBandProps) => {
   const { backing, crisp } = useArtPixels();
+  const shape = useShape();
+  // Rows the ceiling is out of the picture, and what is seen over the floor
+  const cut = shape ? -shape.room.top : 0;
+  const seen = shape?.feet ?? Infinity;
+  const leanRef = useRef(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [title, setTitle] = useState<string | null>(null);
 
@@ -89,6 +99,16 @@ export const ArenaBand = ({ fight, still, paused = false }: ArenaBandProps) => {
         ARENA.width * backing,
         ARENA.height * backing,
       );
+      ctx.canvas
+        .closest<HTMLElement>('[data-room]')
+        ?.style.setProperty('--lean', String(leanRef.current));
+    };
+    // Back a little for what goes over the picture's top, a whole pixel at a
+    // time, and down again: the floor goes behind the reply box meanwhile
+    const lean = () => {
+      const wanted = Math.min(cut, Math.max(0, arena.reach + ABOVE - seen));
+      const by = wanted - leanRef.current;
+      leanRef.current += Math.sign(by) * Math.min(LEAN, Math.abs(by));
     };
     if (player && opponent) {
       arena.pose(0, STILL[player]);
@@ -98,8 +118,15 @@ export const ArenaBand = ({ fight, still, paused = false }: ArenaBandProps) => {
     }
     draw();
     if (paused) return;
-    return runTicks(TICKS, () => arena.step(), draw);
-  }, [fight, backing, paused, player, opponent]);
+    return runTicks(
+      TICKS,
+      () => {
+        arena.step();
+        lean();
+      },
+      draw,
+    );
+  }, [fight, backing, paused, player, opponent, cut, seen]);
 
   return (
     <>
@@ -114,17 +141,20 @@ export const ArenaBand = ({ fight, still, paused = false }: ArenaBandProps) => {
           fight ? 'opacity-100' : 'opacity-0',
         )}
       />
-      {title && <MoveTitle>{title}</MoveTitle>}
+      {title && <MoveTitle top={31 + cut}>{title}</MoveTitle>}
     </>
   );
 };
 
 /** A finishing move's name, on a strip across the room under the bars */
-const MoveTitle = ({ children }: { children: string }) => (
+const MoveTitle = ({ top, children }: { top: number; children: string }) => (
   <div
     aria-hidden
     className="pointer-events-none absolute inset-x-0 flex animate-move-title items-center justify-center border-y-(length:--px) border-(--pb-ember) bg-(--pb-ink)"
-    style={{ top: px(31), height: px(21) }}
+    style={{
+      top: `calc(${px(top)} - var(--px) * var(--lean, 0))`,
+      height: px(21),
+    }}
   >
     <BitmapText variant="spark">{children.toUpperCase()}</BitmapText>
   </div>

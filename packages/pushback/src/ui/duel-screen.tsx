@@ -24,7 +24,6 @@ import {
   useFeedback,
   useFullscreen,
   useKeys,
-  useScale,
   useSound,
 } from '@sebald/blip-ui';
 import {
@@ -70,6 +69,7 @@ import {
   pairById,
 } from '../lib/lines';
 import { playerName } from '../lib/save';
+import type { Shape } from '../lib/shape';
 import { PLAYER_SHEETS } from '../lib/sprites';
 import {
   type Step,
@@ -103,6 +103,7 @@ import { TALL_BAR, px } from './stage';
 import { cn, cva } from './styles.utils';
 import { useTrack } from './tracking';
 import { useMusic, useSfx } from './use-sound';
+import { shapeOf, useStageScale } from './window-shape';
 
 const DEMO_LABEL_Y = 44;
 
@@ -131,6 +132,25 @@ const WINDOW_HEIGHT = LAYOUT.panel.y + LAYOUT.panel.height - (LAYOUT.feet + 2);
  * columns, enough to read as the floor fading out, not a ragged edge
  */
 const WINDOW_X = LAYOUT.panel.x + 2;
+
+/** Where the wide stage's window stands, and the most it grows to */
+const replyOn = (
+  shape: Shape | null,
+  { rows, crop }: { rows: number; crop: number },
+) => {
+  const stands = shape
+    ? { ...shape.reply, bottom: LAYOUT.panel.x }
+    : {
+        left: WINDOW_X,
+        width: STAGE.width - 2 * WINDOW_X,
+        height: WINDOW_HEIGHT,
+        bottom: STAGE.height - (LAYOUT.panel.y + LAYOUT.panel.height),
+      };
+  return {
+    ...stands,
+    most: (shape ? rows : STAGE.height) - LAYOUT.panel.x - crop - LAYOUT.hud,
+  };
+};
 
 /**
  * Held upright: the window's top, a little air under the room, and the
@@ -241,7 +261,11 @@ export const DuelScreen = ({
     leaving: boolean;
   } | null>(null);
   const reduced = useReducedMotion();
-  const { crop, tall, rows, scale: shownScale } = useScale();
+  const measure = useStageScale();
+  const { crop, tall, columns, rows, scale: shownScale } = measure;
+  const shape = shapeOf(measure);
+  const feet = shape?.feet ?? LAYOUT.feet;
+  const reply = replyOn(shape, { rows, crop });
   const {
     settings: sound,
     music,
@@ -576,7 +600,13 @@ export const DuelScreen = ({
         : -2
       : 0;
   const flash = !reduced && throwing && cursor.elapsed < 125;
-  const steady = viewFor(stands);
+  const near = viewFor(stands);
+  const steady = shape
+    ? {
+        x: near.x + Math.round((STAGE.width - columns) / 2),
+        y: near.y + LAYOUT.feet - shape.feet,
+      }
+    : near;
   const view = { x: steady.x + shake, y: steady.y };
   const standX: Record<Side, number> = {
     player: stands.left - view.x,
@@ -609,7 +639,7 @@ export const DuelScreen = ({
           x={Math.round(
             (standX.player + standX.opponent + LAYOUT.cell.width) / 2 - 48,
           )}
-          y={LAYOUT.feet - LAYOUT.cell.height + 8}
+          y={feet - LAYOUT.cell.height + 8}
           cell={popped ? 2 : 0}
           pulse={pulse}
         />
@@ -621,6 +651,7 @@ export const DuelScreen = ({
         typing={!typingDone}
         micDrop={micDropBy('player')}
         x={standX.player}
+        feet={feet}
         still={reduced}
         light={AMBIENT[scene]}
       />
@@ -631,6 +662,7 @@ export const DuelScreen = ({
         micDrop={micDropBy('opponent')}
         facing="left"
         x={standX.opponent}
+        feet={feet}
         still={reduced}
         light={AMBIENT[scene]}
       />
@@ -1036,7 +1068,10 @@ export const DuelScreen = ({
       {called && (
         <div
           className="pointer-events-none absolute -translate-x-1/2"
-          style={{ left: px(STAGE.width / 2), top: px(crop + LAYOUT.call.y) }}
+          style={{
+            left: px((shape ? columns : STAGE.width) / 2),
+            top: px(crop + LAYOUT.call.y),
+          }}
         >
           <RoundCall call={call} />
         </div>
@@ -1074,19 +1109,15 @@ export const DuelScreen = ({
                 maxHeight: `calc(100% - ${px(TALL_TOP + 3)} - var(--bui-bar))`,
               }
             : {
-                left: px(WINDOW_X),
-                right: px(WINDOW_X),
-                bottom: px(
-                  STAGE.height - (LAYOUT.panel.y + LAYOUT.panel.height),
-                ),
+                left: px(reply.left),
+                width: px(reply.width),
+                bottom: px(reply.bottom),
                 height: room
-                  ? `max(${px(WINDOW_HEIGHT)}, ${room.need}px)`
-                  : px(WINDOW_HEIGHT),
+                  ? `max(${px(reply.height)}, ${room.need}px)`
+                  : px(reply.height),
                 // A long menu grows the window up over the room, never
                 // over the bars: past that the list scrolls
-                maxHeight: px(
-                  STAGE.height - LAYOUT.panel.x - crop - LAYOUT.hud,
-                ),
+                maxHeight: px(reply.most),
               }
         }
       >
@@ -1115,7 +1146,7 @@ export const DuelScreen = ({
           <span
             ref={heightRef}
             className="absolute"
-            style={{ height: px(WINDOW_HEIGHT) }}
+            style={{ height: px(reply.height) }}
           />
           <Window className="w-full">
             {contents(true)}

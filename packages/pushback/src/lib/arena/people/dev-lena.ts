@@ -178,6 +178,7 @@ function* monolith(arena: Arena, f: Fighter): Act {
   arena.add({ kind: 'crack', x, life: 130 });
   let caught: Strings | null = null;
   for (const up of [22, 52, 84]) {
+    arena.reach = up + foe.actor.drawings.h2.height;
     const from = rack.up;
     chord(78, 10);
     quake(arena, x, 18);
@@ -235,6 +236,7 @@ function* monolith(arena: Arena, f: Fighter): Act {
   arena.dark = 1;
   yield* hold(8);
   rack.brokenAt = rack.t;
+  arena.reach = 0;
   for (let i = 0; i < 6; i++)
     arena.add({
       kind: 'pop',

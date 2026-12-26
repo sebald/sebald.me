@@ -16,6 +16,7 @@ import { type FrameModel, drawFrame } from './draw';
 import { SCENE_ASSETS, loopFor } from './scenes';
 import { Stage } from './stage';
 import { cn } from './styles.utils';
+import { useShape } from './window-shape';
 
 const sceneLoop = (scene: SceneId, crisp: boolean) => {
   const assets = SCENE_ASSETS[scene];
@@ -123,6 +124,7 @@ export const Reflection = ({
   style,
 }: ReflectionProps) => {
   const mask = fadeMask(rows);
+  const shape = useShape();
   return (
     <div
       aria-hidden
@@ -141,15 +143,25 @@ export const Reflection = ({
       <div className="absolute inset-0 -scale-y-100">
         {room ? (
           <div
-            className="absolute inset-x-0 bottom-0"
-            style={{ height: `calc(var(--px) * ${LAYOUT.band})` }}
+            className="absolute bottom-0"
+            style={{
+              left: `calc(var(--px) * ${shape ? shape.room.left : 0})`,
+              width: shape ? `calc(var(--px) * ${shape.room.width})` : '100%',
+              height: `calc(var(--px) * ${shape ? shape.room.height : LAYOUT.band})`,
+            }}
           >
             <StillRoom image={room} />
           </div>
         ) : (
           <Room
             scene={scene}
-            view={{ x: view.x + x, y: view.y + LAYOUT.band - rows }}
+            view={{
+              x: view.x + x,
+              y:
+                view.y +
+                (shape ? shape.room.top + shape.room.height : LAYOUT.band) -
+                rows,
+            }}
           />
         )}
       </div>
@@ -183,6 +195,8 @@ const FrameBody = ({
   children,
 }: FrameBodyProps) => {
   const { backing } = usePixels();
+  const shape = useShape();
+  const bottom = shape ? shape.room.top + shape.room.height : LAYOUT.band;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stepRef = useRef(onStep);
   const backingRef = useRef(backing);
@@ -227,14 +241,30 @@ const FrameBody = ({
     <>
       <div
         className="absolute inset-x-0 top-0 overflow-hidden"
-        style={{ height: `calc(var(--px) * ${LAYOUT.band})` }}
+        style={{ height: `calc(var(--px) * ${bottom})` }}
       >
-        {model.room ? (
-          <StillRoom image={model.room} />
-        ) : (
-          <Room scene={model.scene} view={model.view} />
-        )}
-        {band}
+        <div
+          // The arena leans it back for what goes high (`ArenaBand`)
+          data-room
+          className="absolute"
+          style={
+            shape && model.room
+              ? {
+                  left: `calc(var(--px) * ${shape.room.left})`,
+                  top: `calc(var(--px) * (${shape.room.top} + var(--lean, 0)))`,
+                  width: `calc(var(--px) * ${shape.room.width})`,
+                  height: `calc(var(--px) * ${shape.room.height})`,
+                }
+              : { inset: 0 }
+          }
+        >
+          {model.room ? (
+            <StillRoom image={model.room} />
+          ) : (
+            <Room scene={model.scene} view={model.view} />
+          )}
+          {band}
+        </div>
       </div>
       {/* `pixelated` would round the art's pixels to uneven widths */}
       {/*
@@ -251,13 +281,17 @@ const FrameBody = ({
         height={STAGE.height * backing}
         // The stage's own 214 rows: a tall stage's extra rows are its ground
         className="pointer-events-none absolute inset-x-0 top-0 w-full"
-        style={{ height: `calc(var(--px) * ${STAGE.height})` }}
+        style={{
+          height: `calc(var(--px) * ${STAGE.height})`,
+          // The ground under the room is the stage's own there
+          display: shape ? 'none' : undefined,
+        }}
       />
       <Reflection
         scene={model.scene}
         view={model.view}
         room={model.room}
-        style={{ top: `calc(var(--px) * ${LAYOUT.band})` }}
+        style={{ top: `calc(var(--px) * ${bottom})` }}
       />
       <div className="absolute inset-0">{children}</div>
     </>

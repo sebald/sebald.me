@@ -10,6 +10,7 @@ import { PALETTE } from './palette';
 import { ArenaPortrait, Portrait } from './portrait';
 import { px } from './stage';
 import { cn, cva } from './styles.utils';
+import { useShape } from './window-shape';
 
 const styles = {
   name: cva({
@@ -103,10 +104,12 @@ const SLIDE =
 
 const ScaleBeam = ({
   beam,
+  across,
   heads,
   arena,
 }: {
   beam: ReturnType<typeof scaleBeam>;
+  across: number;
   heads?: Record<Side, SheetId>;
   arena?: ArenaCast | null;
 }) => {
@@ -119,7 +122,7 @@ const ScaleBeam = ({
       <span
         className="absolute bg-(--pb-frame-inner)"
         style={{
-          left: px(side === 'player' ? inset : STAGE.width - inset - size),
+          left: px(side === 'player' ? inset : across - inset - size),
           top: px(top),
           boxShadow: `0 0 0 var(--px) ${SIDE[side].mid}, 0 0 0 ${px(2)} ${PALETTE.ink}`,
         }}
@@ -231,7 +234,10 @@ export const Hud = ({
 }: HudProps) => {
   const clock = useClock(!still);
   const blinkOn = !still && bob(clock) === 0;
+  const frame = useShape()?.frame ?? { left: 0, width: STAGE.width };
+  const across = frame.width;
   const beam = scaleBeam({
+    across,
     scale,
     toWin,
     toLose,
@@ -260,7 +266,7 @@ export const Hud = ({
           gap: px(gap * 2),
           ...(side === 'player'
             ? { left: px(beam.x) }
-            : { right: px(STAGE.width - beam.x - beam.width) }),
+            : { right: px(across - beam.x - beam.width) }),
         }}
       >
         <span
@@ -282,13 +288,18 @@ export const Hud = ({
   return (
     <div
       aria-hidden
-      className={cn('pointer-events-none absolute inset-x-0', className)}
-      style={{ top: px(crop), height: px(LAYOUT.hud) }}
+      className={cn('pointer-events-none absolute', className)}
+      style={{
+        left: px(frame.left),
+        width: px(across),
+        top: px(crop),
+        height: px(LAYOUT.hud),
+      }}
     >
       {plate('player')}
       {plate('opponent')}
 
-      <ScaleBeam beam={beam} heads={heads} arena={arena} />
+      <ScaleBeam beam={beam} across={across} heads={heads} arena={arena} />
     </div>
   );
 };

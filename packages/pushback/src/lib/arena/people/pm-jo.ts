@@ -220,6 +220,7 @@ function* backlog(arena: Arena, f: Fighter): Act {
   // Up onto it, and off
   showHere(f, 'e3');
   arena.front = f;
+  arena.reach = CREST.height + drawings.e4.height;
   const from = surge.run;
   for (let i = 1; i <= 27; i++) {
     const q = i / 27;
@@ -259,6 +260,7 @@ function* backlog(arena: Arena, f: Fighter): Act {
   // An empty stage, a few notes, and the other one is washed back in
   f.x = -420;
   f.y = 0;
+  arena.reach = 0;
   wave.life = 0;
   for (let i = 0; i < 40; i++) {
     if (i % 3 === 0) {

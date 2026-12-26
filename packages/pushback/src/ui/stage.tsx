@@ -13,12 +13,14 @@ import {
 } from '@sebald/blip-ui';
 
 import { paletteVars } from './palette';
+import { IN_WINDOW, WINDOW_STAGE } from './window-shape';
 
 export { TALL_BAR };
 
 export { px };
 
-const offersFullscreen = () => canFullscreen() && fullscreenFits();
+const offersFullscreen = () =>
+  canFullscreen() && fullscreenFits(IN_WINDOW ? WINDOW_STAGE.wide : undefined);
 
 const Ask = ({ ask, or }: { ask: string; or: string }) => (
   <>
@@ -60,6 +62,7 @@ export const Stage = ({ label = 'Pushback', ...props }: StageProps) => {
       // In the page it stays a part of it, at 3x; with the screen to itself it
       // takes what fits: 10 is a 4K screen's
       fill={full ? 10 : undefined}
+      {...(IN_WINDOW && WINDOW_STAGE)}
       {...props}
     />
   );

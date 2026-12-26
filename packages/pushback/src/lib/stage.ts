@@ -137,15 +137,18 @@ export const scaleBeam = (options: {
   toLose: number;
   /** The faces' size at its ends */
   heads?: number;
+  /** The width from face to face, both included; the stage's by default */
+  across?: number;
 }): Beam => {
+  const { across = STAGE.width } = options;
   const { y, height } = LAYOUT.beam;
   const { x: inset, gap } = LAYOUT.heads;
   const size = options.heads ?? LAYOUT.heads.size;
   const steps = options.toWin + options.toLose;
-  const room = STAGE.width - 2 * (inset + size + gap);
+  const room = across - 2 * (inset + size + gap);
   const step = Math.floor(room / steps);
   const width = steps * step;
-  const x = Math.round(STAGE.width / 2 - width / 2);
+  const x = Math.round(across / 2 - width / 2);
   const at = Math.max(0, Math.min(steps, options.toLose + options.scale));
   return {
     x,

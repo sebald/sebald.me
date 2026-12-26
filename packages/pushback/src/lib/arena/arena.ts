@@ -126,6 +126,8 @@ export class Arena {
   front: Fighter | null = null;
   /** The room's light: 0 as it is, 3 the darkest */
   dark = 0;
+  /** Rows over the floor a move wants seen, more than anybody jumps */
+  reach = 0;
   spot: Fighter | null = null;
   /** The strike now is the duel's last */
   deciding = false;
@@ -247,6 +249,7 @@ export class Arena {
     this.shaken = null;
     this.front = null;
     this.dark = 0;
+    this.reach = 0;
     this.spot = null;
     this.deciding = false;
     this.steady = false;
@@ -307,6 +310,7 @@ export class Arena {
     this.effects = this.effects.filter(e => e.t < e.life);
     if (!this.busy) {
       this.dark = 0;
+      this.reach = 0;
       this.spot = null;
     }
   }
