@@ -138,3 +138,31 @@
   --bui-spark: var(--pb-spark);
   --bui-paper-foreground: var(--pb-ink);
 }
+
+/* The game's code is late (`LATE_MS`): a way out in place of "Loading…", by
+   CSS alone, since in the server's page nothing else may ever run. A clock
+   and no movement, so reduced motion keeps it: hence `!important` */
+[data-until-late] {
+  animation: late-gone 1ms var(--late) forwards !important;
+}
+
+[data-late] {
+  visibility: hidden;
+  animation: late-shown 1ms var(--late) forwards !important;
+}
+
+/* Half way: after so long a delay Chrome rounds the end to just under 1,
+   and what goes would never be gone */
+@keyframes late-gone {
+  50%,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes late-shown {
+  50%,
+  to {
+    visibility: visible;
+  }
+}
