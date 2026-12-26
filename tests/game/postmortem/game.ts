@@ -96,6 +96,14 @@ export { expect };
 
 export const PATH = '/lab/postmortem';
 
+/** What a player waits for a screen before the game says something */
+export const LATE_MS = 15_000;
+
+export const LATE = 'The game is taking too long to load.';
+
+export const tryAgain = (page: Page) =>
+  screen(page, 'Loading').getByRole('button', { name: 'Try again' });
+
 /** The stage of the screen on show, by its region's name */
 export const screen = (page: Page, name?: string) =>
   page.getByRole('region', {

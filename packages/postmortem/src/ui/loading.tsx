@@ -7,7 +7,12 @@ import {
   FULL_WEEK,
   Text,
 } from '@sebald/blip-ui';
-import { type CSSProperties, useSyncExternalStore } from 'react';
+import {
+  type CSSProperties,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { OPENING_ART } from '../assets/opening';
 import { Stage } from './stage';
@@ -124,19 +129,31 @@ export const Loading = () => {
   );
 };
 
+/** `missing` says what became of what the player waits for, if it did not come */
+const LoadingStage = ({ missing }: { missing: 'late' | 'failed' | null }) => (
+  <Stage name="Loading" wholeWindow>
+    {missing === 'failed' && (
+      <TryAgain onClick={loadScreens}>The game could not be loaded.</TryAgain>
+    )}
+    {missing === 'late' && (
+      // Asked for again, a file still under way is not fetched anew
+      <TryAgain onClick={() => location.reload()}>{LATE}</TryAgain>
+    )}
+    {!missing && <BlipLoading picture={FULL_WEEK} />}
+  </Stage>
+);
+
 /** Someone was faster than the screens behind the title, or those never came */
-export const LoadingScreens = () => {
-  const missing = useScreensMissing();
-  return (
-    <Stage name="Loading" wholeWindow>
-      {missing === 'failed' && (
-        <TryAgain onClick={loadScreens}>The game could not be loaded.</TryAgain>
-      )}
-      {missing === 'late' && (
-        // Asked for again, a file still under way is not fetched anew
-        <TryAgain onClick={() => location.reload()}>{LATE}</TryAgain>
-      )}
-      {!missing && <BlipLoading picture={FULL_WEEK} />}
-    </Stage>
-  );
+export const LoadingScreens = () => (
+  <LoadingStage missing={useScreensMissing()} />
+);
+
+/** The closing has a file of its own. Where that fails, the list takes its place */
+export const LoadingClosing = () => {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(setLate, LATE_MS, true);
+    return () => clearTimeout(timer);
+  }, []);
+  return <LoadingStage missing={late ? 'late' : null} />;
 };

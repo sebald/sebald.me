@@ -2,6 +2,8 @@ import type { Page, Route } from '@playwright/test';
 
 import { BUILT } from '../server';
 import {
+  LATE,
+  LATE_MS,
   PATH,
   arrive,
   callToPlay,
@@ -13,10 +15,8 @@ import {
   startDayOne,
   storedSave,
   test,
+  tryAgain,
 } from './game';
-
-/** What a player waits before the game says something */
-const LATE_MS = 15_000;
 
 const CODE = /\/_next\/static\/chunks\/.*\.js/;
 
@@ -96,9 +96,6 @@ test.describe('the game while it loads', () => {
 
   test.describe('a player with a save', () => {
     const save = saveWith(startDayOne);
-    const LATE = 'taking too long to load';
-    const tryAgain = (page: Page) =>
-      screen(page, 'Loading').getByRole('button', { name: 'Try again' });
     const press = async (page: Page, name: string) => {
       await callToPlay(page).click();
       await screen(page, 'Title').getByRole('button', { name }).click();

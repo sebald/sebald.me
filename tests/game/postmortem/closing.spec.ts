@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import { type Incident, parseIncident } from '@sebald/postmortem/lib/incident';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
@@ -11,6 +11,9 @@ import type { Save } from '@sebald/postmortem/lib/save';
 
 import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
 import {
+  LATE,
+  LATE_MS,
+  callToPlay,
   choose,
   expect,
   nameCulprit,
@@ -19,7 +22,9 @@ import {
   recordEvents,
   saveWith,
   screen,
+  storedSave,
   test,
+  tryAgain,
 } from './game';
 
 const incidents = INCIDENT_FILES.map((file): Incident => {
@@ -266,5 +271,48 @@ test.describe('the closing screen', () => {
     await expect(fridge(page)).toBeVisible();
     // The browser reports the request itself, which is meant to fail
     errors.length = 0;
+  });
+
+  test.describe('that never answers', () => {
+    const JS = /\.js(\?|$)/;
+
+    const openHeld = async (page: Page) => {
+      const held: Route[] = [];
+      await page.clock.install();
+      await openWith(page, complete);
+      await choose(page, 'Incidents');
+      await expect(screen(page, 'Incidents')).toBeVisible();
+      await page.route(JS, route => void held.push(route));
+      await choose(page, 'Check the fridge');
+      await expect(screen(page, 'Loading')).toBeVisible();
+      await expect.poll(() => held.length).toBeGreaterThan(0);
+      await expect(tryAgain(page)).toHaveCount(0);
+      await page.clock.fastForward(LATE_MS);
+      return async () => {
+        await page.unroute(JS);
+        await Promise.all(held.map(route => route.continue()));
+      };
+    };
+
+    test('says so and can be tried again, with the save as it was', async ({
+      page,
+    }) => {
+      await openHeld(page);
+      await expect(screen(page, 'Loading')).toContainText(LATE);
+      expect(await storedSave(page)).toEqual(complete);
+      await page.unroute(JS);
+      await tryAgain(page).click();
+      await callToPlay(page).click();
+      await choose(page, 'Incidents');
+      await choose(page, 'Check the fridge');
+      await expect(fridge(page)).toBeVisible();
+    });
+
+    test('opens all the same when the answer comes late', async ({ page }) => {
+      const release = await openHeld(page);
+      await expect(tryAgain(page)).toBeVisible();
+      await release();
+      await expect(fridge(page)).toBeVisible();
+    });
   });
 });
