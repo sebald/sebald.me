@@ -82,13 +82,60 @@ describe('the incident list', () => {
     assert.equal(statusOf(skipped, 'INC-002'), 'locked');
   });
 
-  it('marks the easiest open incident not yet resolved as next up', () => {
+  it('marks the easiest open incident as next up until one is solved', () => {
     assert.equal(nextUp(emptySave(), LIST)?.id, 'INC-000');
     assert.equal(nextUp(skipOnboarding(emptySave()), LIST)?.id, 'INC-001');
     const past = resolved(emptySave(), 'INC-000', 'INC-001', 'INC-002');
     assert.equal(nextUp(past, LIST)?.id, 'INC-004');
     const all = resolved(past, 'INC-004', 'INC-010');
     assert.equal(nextUp(all, LIST), null);
+  });
+
+  it('goes on at the severity solved last, by number, then at a harder one', () => {
+    const list: Listed[] = [...LIST, { id: 'INC-005', severity: 'SEV-3' }];
+    const begun = resolved(emptySave(), 'INC-000', 'INC-001');
+    assert.equal(
+      nextUp(resolved(begun, 'INC-005'), list)?.id,
+      'INC-004',
+      'one of the same severity, also with a lower number',
+    );
+    assert.equal(
+      nextUp(resolved(begun, 'INC-005', 'INC-004'), list)?.id,
+      'INC-010',
+      'then a harder one, past an easier one still open',
+    );
+  });
+
+  it('goes back to the easiest one with nothing as hard left', () => {
+    const save = resolved(emptySave(), 'INC-000', 'INC-001', 'INC-010');
+    assert.equal(nextUp(save, LIST)?.id, 'INC-002');
+    assert.equal(isComplete(save, LIST), false);
+  });
+
+  it('follows only the first solve of an incident, and never Day One', () => {
+    const save = resolved(emptySave(), 'INC-000', 'INC-001', 'INC-004');
+    assert.equal(nextUp(save, LIST)?.id, 'INC-010');
+    assert.equal(nextUp(resolved(save, 'INC-001'), LIST)?.id, 'INC-010');
+    assert.equal(nextUp(startIncident(save, 'INC-002'), LIST)?.id, 'INC-010');
+    const late = resolved(
+      skipOnboarding(emptySave()),
+      'INC-001',
+      'INC-004',
+      'INC-000',
+    );
+    assert.equal(nextUp(late, LIST)?.id, 'INC-010');
+  });
+
+  it('starts at the easiest one in a save from before it was kept', () => {
+    const { solvedLast: _, ...before } = resolved(
+      emptySave(),
+      'INC-000',
+      'INC-001',
+      'INC-004',
+    );
+    const save = parseSave(JSON.stringify(before));
+    assert.equal(statusOf(save, 'INC-004'), 'resolved');
+    assert.equal(nextUp(save, LIST)?.id, 'INC-002');
   });
 
   it('is complete with every incident resolved, Day One resolved or skipped', () => {
@@ -120,11 +167,6 @@ describe('the incident list', () => {
     const save = skipOnboarding(emptySave());
     assert.equal(statusOf(save, 'INC-010'), 'locked');
     assert.equal(startIncident(save, 'INC-010'), save);
-  });
-
-  it('never stalls behind one hard incident', () => {
-    const save = resolved(emptySave(), 'INC-000', 'INC-001', 'INC-004');
-    assert.equal(nextUp(save, LIST)?.id, 'INC-002');
   });
 });
 

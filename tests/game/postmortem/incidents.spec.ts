@@ -72,6 +72,31 @@ test.describe('the incident list', () => {
     await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
   });
 
+  test('marks the next one at the severity solved last, past easier ones', async ({
+    page,
+  }) => {
+    const [solved, next] = listed(INCIDENTS).filter(
+      ({ severity }) => severity === 'SEV-3',
+    );
+    await openWith(
+      page,
+      saveWith(
+        dayOneResolved,
+        firstResolved,
+        save =>
+          resolveIncident(startIncident(save, solved!.id), solved!.id)?.save ??
+          save,
+      ),
+    );
+    await choose(page, 'Incidents');
+    const marked = screen(page, 'Incidents').getByRole('button', {
+      name: / Next/,
+    });
+    await expect(marked).toHaveCount(1);
+    await expect(marked).toHaveAccessibleName(new RegExp(`^${next!.id}`));
+    await expect(marked).toHaveAttribute('aria-current', 'true');
+  });
+
   test('says why a tab has no incident', async ({ page }) => {
     await openWith(page, saveWith());
     await choose(page, 'Incidents');
