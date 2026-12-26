@@ -117,9 +117,9 @@ const Heading = ({ severity, all, save }: HeadingProps) => {
  * floats on its first line
  */
 const Done = () => (
-  <Tag variant="done" className="float-right pt-[0.3em] pl-regular">
-    <span aria-hidden>Done</span>
-  </Tag>
+  <span aria-hidden className="float-right pl-regular">
+    <Tag variant="done">Done</Tag>
+  </span>
 );
 
 const headingOver = (row: Element) =>

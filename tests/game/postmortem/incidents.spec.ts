@@ -439,7 +439,7 @@ test.describe('the incident list', () => {
       const line = lines.nth(at);
       await expect(line).toBeFocused();
       await expect(line).toBeInViewport({ ratio: 0.95 });
-      const id = (await line.textContent())!.slice(0, 7);
+      const [id] = (await line.textContent())!.match(/INC-\d{3}/)!;
       const { intro } = INCIDENTS.find(incident => incident.id === id)!;
       const note = list.getByText(`Board in progress. ${intro}`).last();
       const box = (await note.boundingBox())!;
