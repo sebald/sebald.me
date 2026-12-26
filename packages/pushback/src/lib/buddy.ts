@@ -9,6 +9,7 @@
  * for the whisper is never free. Presentation only; the reducer knows
  * nothing about it.
  */
+import { bayer } from './bayer';
 import { BUDDY_BARKS } from './lines';
 
 export const BUDDY_STEPS = 3;
@@ -27,12 +28,46 @@ export const buddyStep = (elapsed: number, limit: number | null): number => {
   return BUDDY_MARKS.filter(fraction => elapsed >= fraction * window).length;
 };
 
-export const GHOST_ANIM_MS = 450;
+/** One picture of the ghost's way in or out; faster than the fight's own clock, which would leave three */
+export const GHOST_STEP_MS = 50;
 
-export const ghostEnter = (elapsed: number): number => {
-  const t = Math.max(0, Math.min(1, elapsed / GHOST_ANIM_MS));
-  return 1 - (1 - t) ** 2;
+/** Its face stays alone for a little longer than a step, or nobody sees it */
+const GHOST_FACE_MS = 80;
+
+/** How much of the ghost is there: nothing, the face alone, the face and more of the body from the head down, all of it */
+export const GHOST_THERE = 6;
+const GHOST_FACE = 1;
+const GHOST_FRAYED = GHOST_THERE - 1;
+
+export const GHOST_WAY_MS =
+  GHOST_FACE_MS + (GHOST_FRAYED - GHOST_FACE) * GHOST_STEP_MS;
+
+/**
+ * The part of the ghost to draw `into` milliseconds into its way in; its
+ * way out is the same run backwards, so a turn halfway goes on from there.
+ */
+export const ghostPart = (into: number, leaving: boolean): number => {
+  if (into <= 0) return 0;
+  if (into <= GHOST_FACE_MS) return GHOST_FACE;
+  if (into >= GHOST_WAY_MS && !leaving) return GHOST_THERE;
+  return Math.min(
+    GHOST_FRAYED,
+    GHOST_FACE + Math.ceil((into - GHOST_FACE_MS) / GHOST_STEP_MS),
+  );
 };
+
+/** Up to where each part is gone, from the tail (0) to the top of the head (1), and how far its edge frays */
+const GHOST_GONE = [Infinity, Infinity, 0.82, 0.52, 0.24, 0.04] as const;
+const GHOST_FRAY = 0.2;
+
+/** Whether a pixel of the body, `up` from the tail to the head, is there in this part; the face always is */
+export const ghostKeeps = (
+  part: number,
+  up: number,
+  x: number,
+  y: number,
+): boolean =>
+  part >= GHOST_THERE || up - GHOST_GONE[part]! > GHOST_FRAY * bayer(x, y);
 
 export const buddyRuledOut = (step: number): number =>
   Math.max(0, Math.min(BUDDY_STEPS, step)) / BUDDY_STEPS;

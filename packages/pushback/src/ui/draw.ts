@@ -7,8 +7,6 @@ import { type Ambient, BREATH, LAYOUT, STAGE } from '../lib/stage';
 import { PALETTE } from './palette';
 import type { Sprite } from './sheets';
 
-export const GHOST_ALPHA = 1;
-
 export interface FrameModel {
   scene: SceneId;
   view: { x: number; y: number };

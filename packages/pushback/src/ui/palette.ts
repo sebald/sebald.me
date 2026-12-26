@@ -48,8 +48,6 @@ export const PALETTE = {
 
   ghost: '#e4f0f6',
   ghostLight: '#f6fcfc',
-  ghostRim: '#4e5484',
-  ghostHole: '#05060a',
 
   paper: '#f6f3e8',
   paperShade: '#cfc9b6',
