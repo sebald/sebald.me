@@ -105,54 +105,57 @@
     {
       "subject": "jo",
       "type": "besideFurniture",
-      "furniture": "copier",
-      "text": "Jo was beside the copier."
+      "furniture": "beanbag",
+      "text": "Jo was beside a beanbag."
+    },
+    {
+      "subject": "jo",
+      "type": "besideFurniture",
+      "furniture": "desk",
+      "text": "Jo was beside a desk."
     },
     {
       "subject": "piet",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 1,
-      "text": "Piet was in the first column, drafting a rain plan."
+      "type": "notBesideFurniture",
+      "furniture": "beanbag",
+      "text": "Piet was not beside any beanbag."
     },
     {
       "subject": "lena",
-      "type": "alone",
-      "room": "M",
-      "text": "Lena had the meeting room to themselves."
+      "type": "besideFurniture",
+      "furniture": "copier",
+      "text": "Lena was beside the copier."
     },
     {
       "subject": "it",
       "type": "relativePosition",
-      "other": "piet",
-      "direction": "below",
-      "text": "Uwe was in the row just below Piet’s, against bunting on principle."
+      "other": "jo",
+      "direction": "left",
+      "text": "Uwe was in the column just left of Jo’s, firmly against bunting."
     },
     {
       "subject": "coach",
-      "type": "relativePosition",
-      "other": "theo",
-      "direction": "right",
-      "text": "Arne was in the column just right of Theo’s."
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 5,
+      "text": "Arne was in the fifth row, drafting a rain plan."
     },
     {
       "subject": "theo",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 2,
-      "text": "Theo was in the second row, already pricing balloons."
+      "type": "byWindow",
+      "text": "Theo was by a window, already pricing balloons."
     }
   ],
   "solution": {
-    "theo": [2, 4],
-    "coach": [4, 5],
-    "jo": [1, 3],
-    "piet": [5, 1],
-    "lena": [3, 2],
-    "it": [6, 6]
+    "theo": [2, 6],
+    "coach": [5, 4],
+    "jo": [6, 2],
+    "piet": [4, 3],
+    "lena": [1, 5],
+    "it": [3, 1]
   },
   "generator": {
-    "seed": 1117,
+    "seed": 200176,
     "template": "inc-039"
   }
 }
