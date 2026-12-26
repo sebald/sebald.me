@@ -102,12 +102,14 @@
   "culprit": "it",
   "crimeRoom": "I",
   "tails": {
-    "piet": [
+    "jo": [
       {
-        "text": "suitcase packed"
-      },
+        "text": "booking a follow-up"
+      }
+    ],
+    "intern": [
       {
-        "text": "auto-reply still on"
+        "text": "saying thanks again"
       }
     ]
   }

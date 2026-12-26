@@ -154,9 +154,12 @@ interface OpenHint {
   hint: ShownHint;
   /** A step to make, not a mistake on the board */
   isStep: boolean;
-  /** A “what if” on its second picture */
-  further: boolean;
+  /** How many pictures on from its first */
+  on: number;
 }
+
+const pictureOf = ({ hint, on }: OpenHint): Picture =>
+  hint.next[on - 1] ?? hint;
 
 /** What the last move left on the floor for a moment */
 interface Left {
@@ -737,7 +740,7 @@ const Play = ({
     if (landing || fits || !canHint) return;
     setKeptLookingAt(placements);
     if (ghost) {
-      if (ghost.hint.next && !ghost.further) goFurther();
+      if (answersTo(ghost).goesOn) goFurther();
       else closeHint();
       return;
     }
@@ -753,26 +756,28 @@ const Play = ({
     setLine(first);
     if (first) return;
     onHint(key);
-    const shown = { hint: view, isStep: found.kind === 'step', further: false };
+    const shown = { hint: view, isStep: found.kind === 'step', on: 0 };
     setGhost(shown);
     setWalked(false);
     setLooking(null);
     sound.effect(SOUNDS.hint);
-    tellHint(shown, view);
+    tellHint(shown);
   };
   const closeHint = () => {
     leaveGhost();
     setGhost(null);
   };
   const goFurther = () => {
-    if (!ghost?.hint.next) return;
-    const shown = { ...ghost, further: true };
+    if (!ghost) return;
+    const shown = { ...ghost, on: ghost.on + 1 };
     setGhost(shown);
-    tellHint(shown, ghost.hint.next);
+    tellHint(shown);
   };
   /** What the open hint can be answered with; its step comes with the last picture */
-  const answersTo = ({ hint, isStep, further }: OpenHint) => {
-    const goesOn = hint.next !== null && !further;
+  const answersTo = (open: OpenHint) => {
+    const { hint, isStep, on } = open;
+    const goesOn =
+      on < hint.next.length && (pictureOf(open).asks ? 'Who?' : 'What then?');
     return {
       goesOn,
       action: goesOn ? null : hint.action,
@@ -780,12 +785,12 @@ const Play = ({
       close: isStep && !goesOn ? 'I’ll do it myself' : 'Got it',
     };
   };
-  const tellHint = (shown: OpenHint, picture: Picture) => {
+  const tellHint = (shown: OpenHint) => {
     const { goesOn, action, close } = answersTo(shown);
     announce(
       [
-        pictureText(incident, shown.hint, picture),
-        !touch && goesOn && 'H: What then?',
+        pictureText(incident, shown.hint, pictureOf(shown)),
+        !touch && goesOn && `H: ${goesOn}`,
         !touch && action && `A: ${labelOf(action)}.`,
         !touch && `Escape: ${close}.`,
       ]
@@ -1138,7 +1143,7 @@ const Play = ({
     setLooking(member ? { members: [member], from } : null);
 
   const answers = ghost && answersTo(ghost);
-  const picture = ghost && ((ghost.further && ghost.hint.next) || ghost.hint);
+  const picture = ghost && pictureOf(ghost);
   const shown = useMemo(
     () =>
       ghost &&
@@ -1381,13 +1386,14 @@ const Play = ({
         ...picture.could.flatMap(({ cells }) => cells),
         ...(picture.out?.cells ?? []),
         ...shown.amiss,
+        ...(picture.asks ? picture.lit : []),
       ].map(pointAt.cell)}
       lit={picture.lit.map(pointAt.cell)}
       reading={picture.clues.map(pointAt.clue)}
       controls={
         <>
           {answers.goesOn ? (
-            <Choice main label="What then?" keys="H" onClick={goFurther} />
+            <Choice main label={answers.goesOn} keys="H" onClick={goFurther} />
           ) : (
             answers.action && (
               <Choice
@@ -1481,7 +1487,7 @@ const Play = ({
   // What the ghost says comes into sight when it is new: on a stage higher
   // than its window (a page zoomed to 200%) it may be below the edge
   const said = ghost
-    ? `${ghost.hint.about} ${ghost.further}`
+    ? `${ghost.hint.about} ${ghost.on}`
     : `${doubted} ${ending ?? ''} ${answered ?? ''}`;
   const heard = useRef('');
   useEffect(() => {

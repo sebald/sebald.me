@@ -22,6 +22,7 @@ export const MARKING_TECHNIQUES = [
   'seenByAll',
   'lastCells',
   'relation',
+  'company',
   'pairRelation',
   'groupLock',
   'whatIf',
@@ -58,6 +59,13 @@ export type Because =
       member: CastId;
       clue: number;
       partner: { member: CastId } & Reading;
+    }
+  /** The target's room is certain and only `member` of the suspects still fits in it, on `cells` */
+  | {
+      kind: 'company';
+      member: CastId;
+      room: RoomId;
+      cells: readonly Position[];
     }
   /** As many people as lines: they use up all of them */
   | {
@@ -426,6 +434,45 @@ const fullRooms = (incident: Incident, state: MarkingState): MarkingStep[] => {
   });
 };
 
+/** Someone was with the target: when only one suspect still fits in that room, it was them */
+const companies = (incident: Incident, state: MarkingState): MarkingStep[] => {
+  const { board, target, cast } = incident;
+  const scene = state.placed.get(target);
+  const where = scene
+    ? [scene]
+    : cellsFor(incident, state, target, 'relation').cells;
+  const rooms = new Set(where.map(cell => roomAt(board, cell)));
+  if (rooms.size !== 1) return [];
+  const [room] = rooms as Set<RoomId>;
+  const suspects = cast.map(({ id }) => id).filter(id => id !== target);
+  const isInside = (cell: Position) => roomAt(board, cell) === room;
+  const able = suspects.flatMap(member => {
+    const at = state.placed.get(member);
+    const all = at ? [at] : cellsFor(incident, state, member, 'relation').cells;
+    return all.some(isInside) ? [{ member, all }] : [];
+  });
+  const [only] = able;
+  if (!only || able.length > 1) return [];
+  const { member, all } = only;
+  const cells = all.filter(isInside);
+  if (cells.length === all.length) return [];
+  const step = (marks: Marks): MarkingStep => ({
+    technique: 'company',
+    move: 'company',
+    because: { kind: 'company', member, room: room!, cells },
+    marks,
+  });
+  if (cells.length === 1)
+    return [step({ kind: 'place', member, position: cells[0]! })];
+  const out = freeCells(incident, state).filter(
+    cell => !has(cells, cell) && cells.every(from => sameLine(from, cell)),
+  );
+  return [
+    ...(out.length > 0 ? [step({ kind: 'cross', cells: out })] : []),
+    step({ kind: 'narrow', member, cells }),
+  ];
+};
+
 const pairRelations = (
   incident: Incident,
   state: MarkingState,
@@ -607,6 +654,8 @@ export const stepsFor = (
         ...fullRooms(incident, state),
       ];
     }
+    case 'company':
+      return companies(incident, state);
     case 'pairRelation':
       return pairRelations(incident, state);
     case 'groupLock':
@@ -654,7 +703,7 @@ const factSteps = (
   state: MarkingState,
   limit: MarkingTechnique,
 ): MarkingStep[] =>
-  upTo(limit)
+  upTo(reaches(limit, 'pairRelation') ? limit : 'relation')
     .filter(technique => markingRank(technique) > markingRank('relation'))
     .flatMap(technique =>
       stepsFor(incident, state, technique).filter(step => !isVisible(step)),

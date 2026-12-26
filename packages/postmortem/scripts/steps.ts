@@ -14,6 +14,7 @@ const MOVES: Record<MarkingStep['move'], string> = {
   seenByAll: 'seen by all',
   lastCells: "line's last cell",
   relation: 'room is full',
+  company: 'only one fits with the target',
   pairRelation: 'two unplaced people',
   groupLock: 'group lock',
   whatIf: 'what if',
@@ -34,6 +35,8 @@ export const stepList = (incident: Incident): string => {
         return `${name(because.member)} can only be at ${at(because.cells)}${said(because.clues)}${because.culpritRule ? ' (culprit rule)' : ''}`;
       case 'line':
         return `${because.axis} ${because.index} has only ${at(because.cells)} left`;
+      case 'company':
+        return `only ${name(because.member)} still fits with the target in room ${because.room}`;
       case 'room':
         return `nobody else fits in room ${because.room}${because.clue === null ? ' (culprit rule)' : said([because.clue])}`;
       case 'pair':

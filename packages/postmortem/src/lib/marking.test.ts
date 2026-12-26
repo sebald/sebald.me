@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import lastCoffee from '../incidents/inc-006.json' with { type: 'json' };
 import type { Position } from './board';
 import { countSolutions } from './engine';
+import oneFits from './fixtures/one-fits.json' with { type: 'json' };
 import { type CastId, type Incident, parseIncident } from './incident';
 import {
   type MarkingState,
@@ -132,12 +133,13 @@ describe('the marking solver', () => {
   });
 
   it('gives up on a step that takes more facts than it may hold', () => {
-    const file = new URL('../incidents/inc-020.json', import.meta.url);
-    const twoFacts = parse(JSON.parse(readFileSync(file, 'utf8')));
-    assert.ok(solveByMarking(twoFacts).solved);
-    const { solved, steps } = solveByMarking(twoFacts, 'whatIf', Infinity, 1);
-    assert.ok(!solved);
-    assert.ok(heldAtOnce(steps) <= 1);
+    const file = new URL('../incidents/inc-007.json', import.meta.url);
+    const oneFact = parse(JSON.parse(readFileSync(file, 'utf8')));
+    const holding = (facts: number) =>
+      solveByMarking(oneFact, 'groupLock', Infinity, facts);
+    assert.ok(holding(1).solved);
+    assert.ok(!holding(0).solved);
+    assert.equal(heldAtOnce(holding(0).steps), 0);
   });
 
   it('only takes steps that agree with the solution, on every shipped incident', () => {
@@ -249,6 +251,37 @@ describe('the marking techniques', () => {
     ).find(({ because }) => because.kind === 'room');
     assert.deepEqual(step!.because, { kind: 'room', room: 'O', clue: 0 });
     assert.ok(crossed(step).includes('2,1'));
+  });
+
+  it('someone was with the target: the only one who still fits in that room', () => {
+    const incident = parse(oneFits);
+    const { steps, solved } = solveByMarking(incident, 'company');
+    assert.ok(!solveByMarking(incident, 'relation').solved);
+    assert.ok(solved);
+    assertSound(incident, steps);
+    const step = steps.find(({ technique }) => technique === 'company');
+    assert.ok(step?.because.kind === 'company');
+    assert.equal(step.because.member, 'jo');
+    assert.equal(step.because.room, 'L');
+  });
+
+  it('nobody is named while another suspect fits, the room is open or someone is there', () => {
+    const named = (clues: readonly object[], placed = {}) => {
+      const incident = parse({ ...oneFits, clues });
+      return stepsFor(incident, withPlaced(incident, placed), 'company');
+    };
+    const [jo, sam, walter, laptop] = oneFits.clues;
+    const all = [jo!, sam!, walter!, laptop!];
+    assert.ok(named(all).length > 0);
+    assert.deepEqual(named([jo!, sam!, laptop!]), []);
+    assert.deepEqual(named([jo!, sam!, walter!]), []);
+    assert.deepEqual(named(all, { jo: [2, 2] }), []);
+  });
+
+  it('who was with the target is no fact to hold where a severity holds none', () => {
+    const incident = parse(oneFits);
+    const { steps } = solveByMarking(incident, 'company');
+    assert.ok(steps.every(({ marks }) => marks.kind !== 'narrow'));
   });
 
   it('two unplaced people narrow each other, on person marks only', () => {

@@ -22,7 +22,7 @@ import { type Support, supportsOf, traceBack } from './trace';
 export const HARDEST: Record<Severity, MarkingTechnique> = {
   onboarding: 'lineLock',
   'SEV-4': 'seenByAll',
-  'SEV-3': 'relation',
+  'SEV-3': 'company',
   'SEV-2': 'groupLock',
   'SEV-1': 'whatIf',
 };

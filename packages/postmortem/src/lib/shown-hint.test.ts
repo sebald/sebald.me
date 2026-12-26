@@ -7,10 +7,17 @@ import { FURNITURE, type Position } from './board';
 import { isPerson } from './cast';
 import { type Step, hint, stepAction } from './engine';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
+import oneFits from './fixtures/one-fits.json' with { type: 'json' };
 import { type CastId, type Incident, parseIncident } from './incident';
 import { type BoardState, act, emptyBoard } from './play';
 import { clueStatus, furnitureAt, refusingAt, samePosition } from './rules';
-import { type ShownHint, isWhatIf, shownHintKey, showHint } from './shown-hint';
+import {
+  type Picture,
+  type ShownHint,
+  isWhatIf,
+  shownHintKey,
+  showHint,
+} from './shown-hint';
 
 const read = (file: unknown): Incident => {
   const result = parseIncident(file);
@@ -19,6 +26,7 @@ const read = (file: unknown): Incident => {
 };
 
 const dayOne = read(inc000);
+const alone = read(oneFits);
 const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(read);
 
 const show = (incident: Incident, board: BoardState) =>
@@ -62,21 +70,23 @@ const turnsOf = (incident: Incident): Turn[] => {
   }
 };
 
-const all = incidents.flatMap(turnsOf);
+const all = [alone, ...incidents].flatMap(turnsOf);
 
 /** What the ghost shows one after the other */
-const picturesOf = (view: ShownHint) =>
-  view.next ? [view, view.next] : [view];
+const picturesOf = (view: ShownHint): readonly Picture[] => [
+  view,
+  ...view.next,
+];
 
 /** The picture of the step itself, after those of its facts */
-const last = (view: ShownHint) => view.next ?? view;
+const last = (view: ShownHint) => picturesOf(view).at(-1)!;
 
 /** Steps for this reason; one that follows from a single fact can be told by the fact alone */
 const because = (kind: string) =>
   all.filter(
     ({ step, view }) =>
       step.because.kind === kind &&
-      (view.next !== null || step.facts.length === 0),
+      (view.next.length > 0 || step.facts.length === 0),
   );
 
 const withFact = (kind: string) =>
@@ -89,10 +99,10 @@ describe('showHint, on every step of every incident', () => {
   it('says at most two short sentences, and leaves the pointing to the ghost', () => {
     for (const { incident, view } of all) {
       const lines = [...incident.board.rowNames, ...incident.board.columnNames];
-      for (const { text } of picturesOf(view)) {
+      for (const { text, asks } of picturesOf(view)) {
         assert.ok(text.split(/[.!?](?:\s|$)/).length - 1 <= 2, text);
         assert.ok(text.length <= 130, `${text.length}: ${text}`);
-        assert.match(text, /^[A-Z].*\.$/);
+        assert.match(text, asks ? /^[A-Z].*\?$/ : /^[A-Z].*\.$/);
         assert.doesNotMatch(text, /undefined|\s\s/);
         for (const line of lines) assert.ok(!text.includes(line), text);
       }
@@ -109,10 +119,10 @@ describe('showHint, on every step of every incident', () => {
     for (const { incident, step, view } of all) {
       if (step.deduction.kind !== 'place') continue;
       const { member, position } = step.deduction;
-      const { could, text } = view.next ?? view;
+      const { could, text } = last(view);
       assert.deepEqual(could, [{ member, cells: [position] }]);
       const name = incident.cast.find(({ id }) => id === member)!.name;
-      if (/still/.test(text))
+      if (/still (missing|needs)/.test(text))
         assert.equal(
           / is still missing\./.test(text),
           isPerson(incident.cast.find(({ id }) => id === member)!.character),
@@ -121,7 +131,7 @@ describe('showHint, on every step of every incident', () => {
         assert.match(
           text,
           new RegExp(
-            `${name} (is still missing|still needs a place)\\.|So ${name} fits only on`,
+            `${name} (is still missing|still needs a place)\\.|So ${name} (fits only on|was in here)`,
             'i',
           ),
         );
@@ -332,12 +342,54 @@ describe('showHint, by the reason', () => {
     }
   });
 
+  it('asks who was with the target before it names them', () => {
+    const asked = all.filter(({ step }) =>
+      [step, ...step.facts].some(({ because }) => because.kind === 'company'),
+    );
+    const isFact = ({ step }: Turn) => step.because.kind !== 'company';
+    assert.ok(asked.some(isFact) && !asked.every(isFact));
+    for (const { incident, step, view } of asked) {
+      const { because } = [step, ...step.facts].find(
+        ({ because }) => because.kind === 'company',
+      )!;
+      assert.ok(because.kind === 'company');
+      const { member, room } = because;
+      const name = incident.cast.find(({ id }) => id === member)!.name;
+      const pictures = picturesOf(view);
+      const question = pictures.findIndex(({ asks }) => asks);
+      const { text, could, out, lit } = pictures[question]!;
+      assert.match(text, /^Someone was alone with .+\. Who still fits in /);
+      assert.deepEqual([could, out], [[], null]);
+      assert.deepEqual(
+        lit,
+        incident.board.rooms.find(({ id }) => id === room)!.cells,
+      );
+      assert.ok(!text.includes(name), text);
+      for (const picture of pictures.slice(0, question))
+        assert.doesNotMatch(picture.text, /alone with/);
+      assert.ok(
+        pictures[question + 1]!.text.includes(
+          `only ${name} still fits in this room. So `,
+        ),
+      );
+    }
+  });
+
+  it('asks nothing else', () => {
+    for (const { step, view } of all)
+      if (
+        ![step, ...step.facts].some(({ because }) => because.kind === 'company')
+      )
+        assert.ok(picturesOf(view).every(({ asks }) => !asks));
+  });
+
   it('has a second picture only after a fact, unless the fact says it all', () => {
     let alone = 0;
     for (const { step, view } of all) {
       const facts = step.facts.length;
-      if (facts === 0) assert.equal(view.next, null);
-      else if (view.next === null) {
+      const told = picturesOf(view).filter(({ asks }) => !asks);
+      if (facts === 0) assert.equal(told.length, 1);
+      else if (told.length === 1) {
         assert.match(view.text, /fits only on this |is the only free /);
         alone++;
       }
@@ -446,8 +498,8 @@ describe('shownHintKey', () => {
   });
 
   it('is another one once its second picture says something else', () => {
-    const { before, view } = all.find(turn => turn.view.next)!;
-    const next = { ...view.next!, text: 'Something else.' };
+    const { before, view } = all.find(turn => turn.view.next.length > 0)!;
+    const next = [{ ...view.next[0]!, text: 'Something else.' }];
     assert.notEqual(
       shownHintKey(before, { ...view, next }),
       shownHintKey(before, view),
