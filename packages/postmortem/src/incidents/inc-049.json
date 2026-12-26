@@ -1,0 +1,154 @@
+{
+  "id": "INC-049",
+  "title": "Hot Desk",
+  "severity": "SEV-2",
+  "intro": "Ines booked a desk for today. The app says it is free. The desk says otherwise.",
+  "reveal": "Leni is asleep on the chair. Leni does not use the app.",
+  "revealScene": "studio",
+  "board": {
+    "rooms": ["OOOODD", "OOOODD", "KKOODD", "KKOOLL", "RRRLLL", "RRRLLL"],
+    "furniture": ["do.dBb", ".o.p..", "FK..od", ".cdos.", "s.d.p.", ".po.sb"],
+    "roomLegend": {
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 5],
+      [3, 1],
+      [3, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [5, 3],
+        [5, 4]
+      ],
+      [
+        [4, 2],
+        [5, 2]
+      ],
+      [
+        [3, 2],
+        [3, 3]
+      ],
+      [
+        [3, 6],
+        [4, 6]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    }
+  ],
+  "target": "ines",
+  "culprit": "leni",
+  "clues": [
+    {
+      "subject": "piet",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 5,
+      "text": "Piet was in the fifth column, asking for a form."
+    },
+    {
+      "subject": "nadia",
+      "type": "byWindow",
+      "text": "Nadia was by a window."
+    },
+    {
+      "subject": "theo",
+      "type": "besideFurniture",
+      "furniture": "sofa",
+      "text": "Theo was beside a sofa, pitching an upgrade."
+    },
+    {
+      "subject": "coach",
+      "type": "relativePosition",
+      "other": "ines",
+      "direction": "below",
+      "text": "Arne was in the row just below Ines’s."
+    },
+    {
+      "subject": "leni",
+      "type": "besideFurniture",
+      "furniture": "desk",
+      "text": "Leni was beside a desk."
+    },
+    {
+      "subject": "ines",
+      "type": "byWindow",
+      "text": "Ines was by a window, holding a reservation."
+    }
+  ],
+  "solution": {
+    "ines": [1, 3],
+    "leni": [4, 4],
+    "piet": [3, 5],
+    "nadia": [6, 1],
+    "theo": [5, 2],
+    "coach": [2, 6]
+  },
+  "generator": {
+    "seed": 707,
+    "template": "inc-049"
+  }
+}
