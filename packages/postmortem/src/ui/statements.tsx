@@ -20,8 +20,9 @@ import {
 } from 'react';
 
 import type { CastId, CastMember, Clue, Incident } from '../lib/incident';
+import { namedIn } from '../lib/named';
 import type { BoardState } from '../lib/play';
-import { namedIn, statementsFor } from '../lib/press';
+import { statementsFor } from '../lib/press';
 import { lineStart } from './cast';
 import { pointAt } from './floating-ghost';
 import { cn } from './styles.utils';
@@ -75,7 +76,9 @@ export const StatementText = ({
   /** Ticked off */
   struck?: boolean;
 }) => {
-  const named = namedIn(incident, clue);
+  const named = namedIn(clue).map(id =>
+    incident.cast.find(member => member.id === id)!,
+  );
   if (named.length === 0) return <Words struck={struck}>{clue.text}</Words>;
   const pattern = new RegExp(
     `(${named
@@ -346,9 +349,7 @@ export const StatementLines = ({
             const looked = at === index;
             const hidden =
               (n < fitting.from || n >= fitting.to) && focused !== index;
-            const people = looked
-              ? namedIn(incident, clue).map(({ id }) => id)
-              : [];
+            const people = looked ? namedIn(clue) : [];
             return (
               // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is for a mouse or a finger
               <li

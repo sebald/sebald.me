@@ -11,6 +11,7 @@ import {
   markingStart,
   sheetOf,
 } from './marking';
+import { namedIn } from './named';
 import {
   allCells,
   clueStatus,
@@ -111,11 +112,10 @@ const reasonsAgainst = (
     if (direct && clueStatus(incident, clue, alone) === 'broken')
       return [{ clues: [i], steps: [] }];
     if (clueStatus(incident, clue, at) !== 'broken') return [];
-    const named = 'other' in clue ? [clue.subject, clue.other] : [clue.subject];
     return [
       {
         clues: [i],
-        steps: placementsOf(past, new Set([...named, ...roommates])),
+        steps: placementsOf(past, new Set([...namedIn(clue), ...roommates])),
       },
     ];
   });

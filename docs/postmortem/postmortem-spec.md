@@ -31,7 +31,7 @@ The game needs 33 parts in five areas; 32 are in the first playable version (MVP
 | Puzzle logic      | Clue vocabulary               | The clue types the game supports (room, object, neighbour, row or column, negation, relative position) and how each is phrased | MVP      |
 | Puzzle logic      | Rules checker                 | Tests a placement against the row and column rule, blocked cells and every clue                                                | MVP      |
 | Puzzle logic      | Solver                        | Proves each incident has exactly one solution and exactly one culprit                                                          | MVP      |
-| Puzzle logic      | Difficulty rating             | Rates an incident’s severity by the deduction steps needed to solve it                                                         | MVP      |
+| Puzzle logic      | Difficulty rating             | Ties an incident’s severity to the techniques needed to solve it                                                               | MVP      |
 | Puzzle logic      | Incident file format          | One JSON file per incident: board, cast, clues, story text, solution                                                           | MVP      |
 | Content           | Incident authoring            | How incidents are made: by hand, generated, or generated and then edited                                                       | MVP      |
 | Content           | Incident editor               | Internal tool to build an incident and run the solver on it                                                                    | Later    |
@@ -163,13 +163,13 @@ The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.t
 10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.
 11. **Reveal,** and a word about a missing yoghurt: INC-001 unlocks.
 
-Undo is explained when something goes wrong. Ticking statements off comes in INC-001, in other words where the game does it itself. A maybe comes in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
+Undo is explained when something goes wrong. Ticking statements off comes in INC-001, in other words where the game does it itself: then once the first statement has ticked itself, and the ghost points at that one. A maybe comes in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
 
 **INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. A line goes when the player closes it, places someone, asks for a hint or does what it says. Five more come later: what “beside” means, that sitting there counts too, the first time someone whose statement says it is picked, by the player or the game, with that statement lit; on opening the first SEV-2 or SEV-1, unless the player has already made a maybe; instead of the first hint that would be counted, so that press costs nothing; and how to move someone, after an Undo of the next person’s placement right after another, which usually was meant to move the first; and that the numbers are keys, the fourth time in one incident the mouse picks someone by their face and no number was pressed there. All are in `src/incidents/ghost-lines.ts`. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
 
 ## Puzzle logic
 
-The puzzle is a pure TypeScript library inside the game’s package (`packages/postmortem/src/lib`), with no UI and tested with the Node test runner, the same way Pushback keeps its rules in `src/lib`. One deduction engine checks, solves, rates, generates and explains incidents, so hints and difficulty always agree with the rules.
+The puzzle is a pure TypeScript library inside the game’s package (`packages/postmortem/src/lib`), with no UI and tested with the Node test runner, the same way Pushback keeps its rules in `src/lib`. One deduction engine checks, solves and generates incidents and gives the hints, so hints and difficulty always agree with the rules.
 
 ### Rules
 
@@ -250,35 +250,16 @@ Row and column clues count from the picture: “in the top row”, “in the sec
 
 ### Deduction engine
 
-> **How an incident should solve is in [puzzle-design.md](puzzle-design.md)**: the marking techniques, the rules every incident has to pass, and wording without ambiguity. It is newer than the technique list, the rating and the generator steps below, which follow it once the engine does.
+> **How an incident should solve is in [puzzle-design.md](puzzle-design.md)**: the marking techniques, the rules every incident has to pass, and wording without ambiguity. Where it disagrees with this file, it is newer.
 
 The engine has two solvers that share the board model and clue types.
 
-- **Exhaustive solver.** Backtracking with constraint propagation counts the solutions of an incident and stops at two. It answers one question: is the solution unique? Propagation is the usual way to keep this fast on grid puzzles ([Hitori and Binairo study](https://arxiv.org/pdf/2608.00768)); 6×6 has at most 720 placements per cast member, so speed is no concern before 9×9.
-- **Step solver.** Solves like a person: it applies named techniques, simplest first, and records every step with the clue and cells it used. Puzzles solved this way never need guessing, and each recorded step is a ready-made hint.
-
-A third one, the **marking solver** (`src/lib/marking.ts`), knows only what a player can see: the X marks and the people placed. The harder techniques give it a fact about one person, which it keeps only until the next X or placement. Its nine techniques and the hard rules checked with it (`src/lib/playable.ts`) are in [How a good incident solves](puzzle-design.md). The generator and the hints build on it. It replaces the step solver for the rating and the validation below, once the ten new incidents are in; until then the shipped incidents are checked and rated as described here.
-
-Techniques of the step solver, simplest first:
-
-1. **Direct clue:** a tier 1 clue removes cells (“Jo was in the meeting room” rules out every other room).
-2. **Blocked cells:** furniture and taken rows and columns remove cells.
-3. **Last cell:** a cast member has one possible cell left, or a row, column or room has only one person who can still go there; room counts limit who still fits.
-4. **Combined clue:** a tier 2 or 3 clue removes cells once other placements are known.
-5. **Locked pair:** two people share the same two rows (or columns), so nobody else can use them.
-6. **What if:** assuming a cell leads to a contradiction within a few steps. Allowed only at SEV-1.
+- **Exhaustive solver** (`src/lib/solutions.ts`). Backtracking with constraint propagation counts the solutions of an incident and stops at two. It answers one question: is the solution unique? Propagation is the usual way to keep this fast on grid puzzles ([Hitori and Binairo study](https://arxiv.org/pdf/2608.00768)); 6×6 has at most 720 placements per cast member, so speed is no concern before 9×9.
+- **Marking solver** (`src/lib/marking.ts`). Solves like a person and knows only what a player can see: the X marks and the people placed. The harder techniques give it a fact about one person, which it keeps only until the next X or placement. Its nine techniques and the hard rules checked with it (`src/lib/playable.ts`) are in [How a good incident solves](puzzle-design.md). The generator, the validation below and the hints build on it: each of its steps is a ready-made hint.
 
 ### Difficulty rating
 
-The severity of an incident follows from the step solver’s record: the hardest technique it needed, the number of steps, and how often only one step was available (a narrow path is harder). This mirrors how Sudoku difficulty is rated: by the complexity of individual steps and by how the steps depend on each other ([Pelánek](https://arxiv.org/abs/1403.7373)). Exact thresholds per severity are set by playtesting. With the marking solver, the severity is the easiest one whose techniques finish the incident; on SEV-4 and SEV-3 never more than two steps in a row have only one way on.
-
-| Severity   | Techniques allowed         |
-| ---------- | -------------------------- |
-| Onboarding | 1 to 3, tier 1 clues only  |
-| SEV-4      | 1 to 4, tier 1 and 2 clues |
-| SEV-3      | 1 to 4                     |
-| SEV-2      | 1 to 5                     |
-| SEV-1      | 1 to 6                     |
+An incident states its severity, and the marking solver has to finish it with that severity’s techniques; the table is in [How a good incident solves](puzzle-design.md). On SEV-4 and SEV-3 never more than two steps in a row have only one way on. This mirrors how Sudoku difficulty is rated: by the complexity of individual steps and by how the steps depend on each other ([Pelánek](https://arxiv.org/abs/1403.7373)).
 
 ### Generator
 
@@ -422,7 +403,7 @@ A test (`pnpm test`, which CI already runs) loads every incident file and fails 
 - The stored solution follows all rules and makes every clue true.
 - The exhaustive solver finds exactly one solution.
 - Exactly one suspect is alone with the target, and it is the stored culprit.
-- The step solver solves it without guessing, and its rating matches the stated severity.
+- The marking solver finishes it with the techniques of the stated severity, and it keeps the other hard rules of [How a good incident solves](puzzle-design.md).
 - The cast has exactly as many members as the board has rows, the target is not a suspect, and Leni is never the target.
 - Every cast member has 1 or 2 statements, at least one of which names them (a room count does not, so it is never someone’s only statement), every statement uses one of its type’s fixed phrases, and no clue gives the culprit rule away.
 
@@ -1010,7 +991,7 @@ The work runs in three phases: a short contract step done in sequence, five trac
 **Phase 1: contracts (sequential, short).** Everything the tracks build against is fixed first, as code with no behaviour behind it. What was fixed, where it lives and what changed on the way is in [contracts.md](contracts.md):
 
 - The incident schema as TypeScript types, plus INC-000 as the reference file.
-- The engine’s interface: check a board, count solutions, solve step by step, rate.
+- The engine’s interface: check a board, count solutions, give the next hint.
 - The save’s shape and the event types.
 - The art manifest: every sprite’s name, size and pose, and the 24 pixel cell grid.
 - The Blip UI component interfaces: sound provider, keyboard grid, action bar, Stamp letters.
@@ -1020,7 +1001,7 @@ The work runs in three phases: a short contract step done in sequence, five trac
 
 | Track        | Owns                                                    | Delivers                                                                                                                                                              | Needs        |
 | ------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| A Engine     | `packages/postmortem/src/lib` (puzzle)                  | Rules checker, both solvers, rating, incident validation, then the generator                                                                                          | Contracts    |
+| A Engine     | `packages/postmortem/src/lib` (puzzle)                  | Rules checker, both solvers, incident validation, then the generator                                                                                                  | Contracts    |
 | B Blip UI    | `packages/blip-ui`                                      | Sound engine with sounds attached to components, Pushback switched over; keyboard grid; action bar and icons; Stamp letters. Each its own pull request against `main` | Contracts    |
 | C Art        | `packages/postmortem/src/assets`                        | All the game’s art: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                                   | Art manifest |
 | D Game shell | `packages/postmortem/src/ui` (screens)                  | Title, incident list, briefing, More, options, saving, progression, against INC-000 and placeholder art                                                               | Contracts    |

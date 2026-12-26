@@ -1,6 +1,7 @@
 import { FURNITURE, type Position } from './board';
 import { byRoster } from './cast';
 import type { CastId, Clue, ClueType, Incident } from './incident';
+import { isTheirOwn } from './named';
 import { statementFault } from './phrases';
 import {
   clueStatus,
@@ -49,10 +50,6 @@ const solutionFaults = (incident: Incident): string[] => {
   return faults;
 };
 
-/** A room count's statement leaves its subject unnamed ("None of the cast was in the kitchen") */
-export const namesSubject = (clue: Clue, id: CastId) =>
-  clue.subject === id && clue.type !== 'roomCount';
-
 /** One order for every incident, so the cast row gives nothing away */
 const inRosterOrder = ({ cast, target }: Incident) =>
   cast.every(
@@ -97,7 +94,7 @@ export const soundness = (incident: Incident): readonly string[] => {
     if (count === 0) faults.push(`clues: ${id} has no statement`);
     if (count > 2)
       faults.push(`clues: ${id} has ${count} statements, at most 2`);
-    if (count > 0 && !incident.clues.some(clue => namesSubject(clue, id)))
+    if (count > 0 && !incident.clues.some(clue => isTheirOwn(clue, id)))
       faults.push(
         `clues: ${id}'s only statement is a room count, which does not name them`,
       );

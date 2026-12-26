@@ -1,5 +1,6 @@
 import { FURNITURE, type FurnitureType } from './board';
 import type { CastId, Clue, Incident } from './incident';
+import { namesSubject } from './named';
 
 /** The spec: one sentence, under 70 characters */
 export const STATEMENT_LENGTH = 70;
@@ -28,7 +29,7 @@ const roomName = (incident: Incident, id: string) =>
   incident.board.rooms.find(room => room.id === id)!.name;
 
 /** A row or column name as it reads after "was": "in the back row", "by the left wall" */
-export const linePhrase = (name: string) =>
+const linePhrase = (name: string) =>
   PREPOSITION.test(name) ? name : `in ${name}`;
 
 /**
@@ -116,9 +117,6 @@ export const phrasesOf = (incident: Incident, clue: Clue): string[] => {
       return [`was alone with ${nameOf(incident, clue.other)}`];
   }
 };
-
-/** Whether the statement is about someone, or about a room (a room count) */
-const namesSubject = (clue: Clue) => clue.type !== 'roomCount';
 
 export const draftStatement = (incident: Incident, clue: Clue): string => {
   const [phrase] = phrasesOf(incident, clue);
