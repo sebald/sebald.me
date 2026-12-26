@@ -226,7 +226,7 @@ Every clue is one of a fixed set of types, each with parameters and a sentence t
 | -------------------- | ---------------------------------------------- | ---- |
 | In room              | “Jo was in the meeting room.”                  | 1    |
 | Not in room          | “Bo was not in the kitchen.”                   | 1    |
-| On furniture         | “Kim was sitting on a chair.”                  | 1    |
+| On furniture         | “Rosa was sitting on a chair.”                 | 1    |
 | Row or column        | “Lena was in the top row.”                     | 1    |
 | By the window        | “Theo was by the window.”                      | 1    |
 | Beside furniture     | “Ines was beside a plant.”                     | 2    |
@@ -235,7 +235,7 @@ Every clue is one of a fixed set of types, each with parameters and a sentence t
 | Alone                | “Finn had a room to themselves.”               | 2    |
 | Same room as         | “Nadia was in the same room as Piet.”          | 3    |
 | Different room from  | “Bo was not in the same room as Lena.”         | 3    |
-| Beside person        | “Kim was beside Theo.”                         | 3    |
+| Beside person        | “Rosa was beside Theo.”                        | 3    |
 | Relative position    | “Jo was in the row just above Sam’s.”          | 3    |
 | Alone with           | “Piet was alone with Walter.”                  | 3    |
 
@@ -508,7 +508,7 @@ A hint is one picture. The board goes dark but for the cells the step needs, and
 
 A step that first needs **a fact about one person** comes in two pictures, never more. The first has the fact: “Walter was in the column just right of Nadia’s. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left, so Piet wasn’t.”, with a yellow line round what would end up empty and a thin, pale dashed one round everyone the picture only assumes, so nobody takes them for placed. “What then?” (H) goes on to the X or the only cell it leads to, “Got it” (Esc) closes it. Two facts at once share the first picture. Beside a “what if”, the other fact only lights its statement. Where the fact itself leaves one cell, there is no second picture.
 
-If the board holds a wrong placement, the next hint says so first (“This doesn’t fit yet. Kim was beside a desk.”), with a red frame on whoever the statement is about, before any new deduction. Then there is only “Got it”: the ghost never moves a person back.
+If the board holds a wrong placement, the next hint says so first (“This doesn’t fit yet. Rosa was beside a desk.”), with a red frame on whoever the statement is about, before any new deduction. Then there is only “Got it”: the ghost never moves a person back.
 
 Hint details:
 
@@ -605,7 +605,7 @@ Each kind of information has its own place in a cell, so several can show at onc
 
 ### Cast
 
-The cast takes Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo, Kim; Walter, the boss) and adds four: Finn, the intern; Uwe from IT; Arne, the agile coach; and Leni, the office dog (a pug lady). Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new; Pushback’s sheets serve only as reference for how each character looks. The Gemini mockup already drew Jo from her Pushback sheet without being asked, so new poses for existing characters look feasible.
+The cast takes Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo, Kim; Walter, the boss) and adds four: Finn, the intern; Uwe from IT; Arne, the agile coach; and Leni, the office dog (a pug lady). Rosa, the grande dame of design, has taken Kim’s place in the incidents. Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new; Pushback’s sheets serve only as reference for how each character looks. The Gemini mockup already drew Jo from her Pushback sheet without being asked, so new poses for existing characters look feasible.
 
 ### Look
 
@@ -619,19 +619,20 @@ The art looks like a polished 16-bit game: clean sprites with real shading, not 
 
 **People first.** Figures are the strongest thing on the board. Floors stay between 0.66 and 0.86 in OKLCH lightness, their pattern within 0.02 of the base and their seams within 0.08; wall textures are as quiet. No signature colour is yellow, Blip UI’s “look here” colour.
 
-**Told apart without the face.** On a phone a face is a few millimetres wide, so each character has a silhouette and one large area of colour of their own, on the figure and in the portrait. Where two outlines are close, as with Walter, Bo and Uwe, their colours differ in lightness too, so they hold for colour-blind players. A new or changed character is checked beside the other 13 at phone size, as black shapes and in simulated deuteranopia and protanopia.
+**Told apart without the face.** On a phone a face is a few millimetres wide, so each character has a silhouette and one large area of colour of their own, on the figure and in the portrait. Where two outlines are close, as with Walter, Bo and Uwe, their colours differ in lightness too, so they hold for colour-blind players. A new or changed character is checked beside all the others at phone size, as black shapes and in simulated deuteranopia and protanopia.
 
 | Character | Main colour                     | Shape                                                   | Standing pose                                             |
 | --------- | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
 | Jo        | teal and cream stripes          | short sides, hair high on top with a pink streak        | chops the air while talking                               |
 | Piet      | brown vest over a checked shirt | grey hair at the sides, moustache, glasses              | a short white roll of paper under one arm, a finger up    |
-| Nadia     | purple blazer                   | silver bob with a full fringe, gold earring             | hand on the hip, phone held up                            |
+| Nadia     | purple blazer                   | long silver waves over one shoulder, gold earring       | hand on the hip, phone held up                            |
 | Sam       | grey-blue hoodie                | tousled black hair, orange headphones round the neck    | both hands in the pouch                                   |
 | Lena      | olive jacket over a black shirt | red ponytail swinging out to one side                   | a laptop under one arm                                    |
 | Bo        | rust jacket over a green check  | very wide, high grey wave of hair, pointed grey beard   | a mug in one hand                                         |
 | Ines      | navy polo neck, cream trousers  | high black bun, round white glasses, wide trousers      | holds up a steel tape measure                             |
 | Theo      | wine-red coat                   | the tallest and thinnest, flat-top hair, knee-long coat | hand on the chin                                          |
 | Kim       | white dungarees                 | high bun with a pencil through it, long blue paper roll | walking, the roll under one arm                           |
+| Rosa      | raspberry pink hair, black cape | smooth pink helmet bob, huge ruffled white collar       | dangles colour swatches at arm’s length, unimpressed      |
 | Walter    | light grey suit, dark red tie   | full grey hair, broad double-breasted suit              | on the phone                                              |
 | Finn      | cream shirt, olive backpack     | a backpack wider than the shoulders                     | carries a tray of coffee cups                             |
 | Uwe       | black hoodie, bright blue cable | hood up, reddish-brown beard, a coil over the shoulder  | holds the cable                                           |
@@ -645,11 +646,11 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 
 | Asset                        | How many                         | Size                                                                                                   | Notes                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32                                                                                               | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                                                                                                                                                                                                                    |
-| Landing picture              | 14 × 2 poses, Leni 2 each        | 20 by 32                                                                                               | The moment a figure touches down: same head, body squashed, hair, ears and hems flying up. In Leni’s second one her ears are still settling. How they are played is in contracts.md                                                                                                                                                                                                                                   |
-| Target pose                  | 8 characters                     | 20 by 32                                                                                               | Sitting, and fit for a floor cell too: Walter dozing, Kim behind a paper stack, Arne asleep under sticky notes, Piet with a suitcase on his knees, Nadia presenting with a mute sign beside her, Uwe with a padlock on his laptop, Finn behind a very thick handbook, Sam with a progress bar on his laptop; never hurt                                                                                               |
-| Portrait                     | 15 (14 characters and the ghost) | 24 by 24                                                                                               | Head and shoulders, 48 by 48 art pixels, filling a tile in the cast row; elsewhere through Blip’s `Portrait`: at 24 in the medium frame (briefing), at 48 in the large frame (result). The small frame shows no game art                                                                                                                                                                                              |
-| Person and object mark       | 14 characters and 14 objects     | 7 by 7                                                                                                 | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                                                                                                                                                                                                                            |
+| Figure, standing and sitting | 15 characters × 2 poses          | 20 by 32                                                                                               | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                                                                                                                                                                                                                    |
+| Landing picture              | 15 × 2 poses, Leni 2 each        | 20 by 32                                                                                               | The moment a figure touches down: same head, body squashed, hair, ears and hems flying up. In Leni’s second one her ears are still settling. How they are played is in contracts.md                                                                                                                                                                                                                                   |
+| Target pose                  | 9 characters                     | 20 by 32                                                                                               | Sitting, and fit for a floor cell too: Walter dozing, Kim and Rosa behind a paper stack, Arne asleep under sticky notes, Piet with a suitcase on his knees, Nadia presenting with a mute sign beside her, Uwe with a padlock on his laptop, Finn behind a very thick handbook, Sam with a progress bar on his laptop; never hurt                                                                                      |
+| Portrait                     | 16 (15 characters and the ghost) | 24 by 24                                                                                               | Head and shoulders, 48 by 48 art pixels, filling a tile in the cast row; elsewhere through Blip’s `Portrait`: at 24 in the medium frame (briefing), at 48 in the large frame (result). The small frame shows no game art                                                                                                                                                                                              |
+| Person and object mark       | 15 characters and 14 objects     | 7 by 7                                                                                                 | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                                                                                                                                                                                                                            |
 | Floor marker                 | 2, 3 heights each                | 24 by 22, 13, 10                                                                                       | The keyboard cursor as corners of yellow tape and a hint as a pale blue sheet. Each has a light and a dark line: one of them has 3:1 on every floor, open or taken                                                                                                                                                                                                                                                    |
 | Target object                | 14                               | 16 by 16                                                                                               | Yoghurt, laptop, production (a box with three green lamps and a red button, not a rack), inbox, coffee pot, roadmap, main branch (a branch in a pot), rubber duck, birthday cake (whole, no candles), remote (one button missing), parcel (closed, an arrow up), label maker (its slot empty), clock (round, stands on the floor), marker (thick, without its cap). One shape and one strong colour each, calm inside |
 | Furniture                    | 15 types and the upright table   | a box per type                                                                                         | From the furniture table; the meeting table covers 2 cells and has a second drawing for a table whose two cells run down a column. All wood shares one honey-to-brown family                                                                                                                                                                                                                                          |
@@ -759,7 +760,7 @@ The words for places, and the ones to avoid, are in the [glossary](glossary.md).
 | -------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | In room              | was in the {room}                                                                                   | Jo was in the meeting room.                  |
 | Not in room          | was not in the {room}                                                                               | Bo was not in the kitchen.                   |
-| On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}                  | Kim was sitting on a chair.                  |
+| On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}                  | Rosa was sitting on a chair.                 |
 | Row or column        | was in {row name}; was {column name}                                                                | Lena was in the top row.                     |
 | By the window        | was by the window; was by a window (several window cells)                                           | Theo was by the window.                      |
 | Beside furniture     | was beside {furniture}                                                                              | Ines was beside a plant.                     |
@@ -768,7 +769,7 @@ The words for places, and the ones to avoid, are in the [glossary](glossary.md).
 | Alone                | had the {room} to themselves; was alone in a room                                                   | Finn had the phone booth to themselves.      |
 | Same room as         | was in the same room as {person}                                                                    | Nadia was in the same room as Piet.          |
 | Different room from  | was not in the same room as {person}                                                                | Bo was not in the same room as Lena.         |
-| Beside person        | was beside {person}                                                                                 | Kim was beside Theo.                         |
+| Beside person        | was beside {person}                                                                                 | Rosa was beside Theo.                        |
 | Relative position    | was in the row just {above, below} {person}’s; was in the column just {left, right} of {person}’s   | Jo was in the row just above Sam’s.          |
 | Alone with           | was alone with {person}                                                                             | Piet was alone with Walter.                  |
 
@@ -788,7 +789,7 @@ The tails that carry a trait live in `src/incidents/tails.json`, by character, a
 | Bo (Dev)           | Always somewhere near the snacks              |
 | Ines (Designer)    | Moves things one pixel to the left            |
 | Theo (Designer)    | Needs a mood board first                      |
-| Kim (Designer)     | In feedback round seven                       |
+| Rosa (Designer)    | The reason there is a round seven             |
 | Walter (Boss)      | Has “one small thing”                         |
 | Finn (Intern)      | Thanks everyone for everything                |
 | Uwe (IT)           | Asks if you tried turning it off and on again |
@@ -814,7 +815,7 @@ Each incident is briefed by hand before the generator runs: the floor plan templ
 | INC-004 Reply All                | Open space, reception, phone booth, kitchen, meeting room                | The company inbox           | Finn    | “Everyone else said thanks too. Eventually.”                |
 | INC-005 Slide 97                 | Meeting room, kitchen, open space, Boss office, hallway                  | Walter (dozing)             | Nadia   | “There were only 97 slides. The appendix was optional.”     |
 | INC-006 The Last Coffee          | Kitchen, lounge, open space, meeting room, phone booth                   | The coffee pot              | Arne    | “Oat milk is a valid descaling strategy. I iterated.”       |
-| INC-007 Scope Creep              | Design studio, meeting room, open space, kitchen, Boss office            | Kim (snowed under)          | Walter  | “It was one small thing. Then one more. Then a few.”        |
+| INC-007 Scope Creep              | Design studio, meeting room, open space, kitchen, Boss office            | Rosa (snowed under)         | Walter  | “It was one small thing. Then one more. Then a few.”        |
 | INC-008 Force Push               | Open space, server room, kitchen, meeting room, lounge                   | The main branch             | Sam     | “My version was more up to date. Mine was the main one.”    |
 | INC-009 Could Have Been an Email | Meeting room, hallway, kitchen, open space, phone booth                  | Arne (stuck in the meeting) | Jo      | “I only added a follow-up to align on the follow-ups.”      |
 | INC-010 The Roadmap Heist        | Meeting room, design studio, open space, Boss office, kitchen            | The Q3 roadmap              | Theo    | “I didn’t steal it. I redesigned it. It’s on a mood board.” |
@@ -832,12 +833,12 @@ Every incident has as many cast members as its board has rows: 5 suspects plus t
 | INC-001 | Nadia’s yoghurt   | Leni, Nadia, Bo, Jo, Walter     | Floor        |
 | INC-002 | Production        | Piet, Sam, Lena, Theo, Uwe      | Floor        |
 | INC-004 | The company inbox | Finn, Nadia, Bo, Ines, Arne     | Floor        |
-| INC-005 | Walter            | Nadia, Jo, Piet, Kim, Sam       | Meeting room |
+| INC-005 | Walter            | Nadia, Jo, Piet, Rosa, Sam      | Meeting room |
 | INC-006 | The coffee pot    | Arne, Leni, Bo, Ines, Theo      | Floor        |
-| INC-007 | Kim               | Walter, Theo, Ines, Nadia, Lena | Studio       |
+| INC-007 | Rosa              | Walter, Theo, Ines, Nadia, Lena | Studio       |
 | INC-008 | The main branch   | Sam, Bo, Lena, Piet, Uwe        | Floor        |
-| INC-009 | Arne              | Jo, Nadia, Kim, Finn, Walter    | Meeting room |
-| INC-010 | The Q3 roadmap    | Theo, Piet, Walter, Kim, Leni   | Meeting room |
+| INC-009 | Arne              | Jo, Nadia, Rosa, Finn, Walter   | Meeting room |
+| INC-010 | The Q3 roadmap    | Theo, Piet, Walter, Rosa, Leni  | Meeting room |
 | INC-011 | Piet              | Uwe, Jo, Walter, Finn, Bo       | Office       |
 
 Every character appears at least twice, Leni three times and never as the target, and nobody is both target and suspect in the same incident. Nadia is a suspect in her own yoghurt’s disappearance, on purpose. Lena (the Dev) and Leni (the dog) never appear in the same incident, since their names are easy to mix up.

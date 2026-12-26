@@ -38,6 +38,8 @@ export const VOICES: Record<Exclude<PersonId, 'leni'>, Voice> = {
   'designer-theo': pulsed(62, 0.05, 0.25, [0, -1, 2, -3, 1, 0]),
   // Sharp and lively
   'designer-kim': pulsed(74, 0.035, 0.125, [0, 5, 0, 3, 7, 2]),
+  // From high above, always falling
+  'designer-rosa': pulsed(70, 0.055, 0.25, [0, -2, -5, 0, -3, -7]),
   // Low and slow
   boss: pulsed(55, 0.07, 0.5, [0, 1, 2, 0, -2, 0], 0.2),
   // High and quick

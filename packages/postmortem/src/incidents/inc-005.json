@@ -91,8 +91,8 @@
       "character": "dev-sam"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
       "id": "boss",
@@ -128,10 +128,10 @@
       "text": "Sam was sitting on an office chair."
     },
     {
-      "subject": "kim",
+      "subject": "rosa",
       "type": "alone",
       "room": "B",
-      "text": "Kim had the Boss’s office to themselves, exporting final_final."
+      "text": "Rosa had the Boss’s office to themselves, rejecting final_final."
     },
     {
       "subject": "boss",
@@ -144,7 +144,7 @@
     "nadia": [3, 1],
     "jo": [4, 4],
     "piet": [6, 5],
-    "kim": [2, 6],
+    "rosa": [2, 6],
     "sam": [5, 2]
   },
   "generator": {
