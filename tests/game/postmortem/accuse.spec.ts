@@ -740,13 +740,16 @@ test.describe('the ending', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await openWith(page, saveWith(placedAt(SOLVED)));
-    // As in a tab in the background, which draws nothing
+    // Its way back takes longer than anyone waits, as in a tab in the
+    // background, which draws nothing
     await page.addStyleTag({
       content:
-        '[data-plan] > [data-slot=ghost] * { animation-play-state: paused !important; }',
+        '[data-plan] > [data-slot=ghost] { transition-duration: 100s !important; }',
     });
     await choose(page, 'Continue');
     await says(page, QUESTION);
+    await press(page, at(page, 'jo'));
+    await says(page, 'Not Jo.');
   });
 
   test('a quick player names someone before the ghost is there', async ({

@@ -43,8 +43,8 @@ export interface GhostFrame extends Spot {
 }
 
 const LIGHTS = 3;
-/** `animate-ghost-comes` and a breath: its words never open on the way */
-const ENTER = 6;
+/** Its words open with the last dots of its tail (`ENTERS`) */
+const ENTER = 2;
 const FLY = 5;
 const POINT = 1;
 /** Its finger is out as it slows down */
