@@ -76,6 +76,37 @@ export const canPlay = (state: RunState, index: number): boolean =>
   index < state.run.slots.length &&
   (Boolean(state.beaten[index]) || index === nextSlot(state));
 
+/** Where a finished duel can lead */
+export type Ending =
+  | { kind: 'next'; index: number }
+  | { kind: 'retry' }
+  | { kind: 'result' }
+  | { kind: 'roster' };
+
+/**
+ * What the card at a duel's end offers, the way on first. `state` is the run
+ * with that duel recorded
+ */
+export const endingsFor = (
+  state: RunState,
+  index: number,
+  won: boolean,
+): readonly Ending[] => {
+  const boss = index === bossIndex(state.run);
+  if (won && boss) return [{ kind: 'result' }];
+  if (!won)
+    return [
+      { kind: 'retry' },
+      ...(boss ? [{ kind: 'result' } as const] : []),
+      { kind: 'roster' },
+    ];
+  const next = nextSlot(state);
+  return [
+    ...(next >= 0 ? [{ kind: 'next', index: next } as const] : []),
+    { kind: 'roster' },
+  ];
+};
+
 export const attemptFor = (state: RunState, index: number): Attempt => {
   if (state.beaten[index]) return 'replay';
   if (state.lost.includes(index)) return 'retry';

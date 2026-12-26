@@ -11,7 +11,6 @@ import {
   saveWith,
   screen,
   sharedWith,
-  takenOffline,
   test,
   toBossDuel,
   withShareSheet,
@@ -42,6 +41,7 @@ test.describe('a save to come back to', () => {
   }) => {
     await toBossDuel(page);
     await playDuel(page);
+    await choose(page, 'See the result');
     await expect(screen(page)).toHaveAccessibleName('Pushback, result');
     await expect(screen(page)).toContainText('Stakeholder beaten');
   });
@@ -50,11 +50,12 @@ test.describe('a save to come back to', () => {
     page,
   }) => {
     await toBossDuel(page);
-    await playDuel(page, { wrong: true, until: () => takenOffline(page) });
+    await playDuel(page, { wrong: true });
     await expect(said(page)).toHaveText(
       /You lost\. The Stakeholder took it offline/,
     );
-    await playDuel(page, { wrong: true });
+    await expect(current(page)).toHaveText('Try again');
+    await choose(page, 'See the result');
     await expect(screen(page)).toHaveAccessibleName('Pushback, result');
     await expect(screen(page)).toContainText('Stakeholder took it offline');
   });
@@ -64,6 +65,7 @@ test.describe('a save to come back to', () => {
   }) => {
     await toBossDuel(page);
     await playDuel(page);
+    await choose(page, 'See the result');
     await expect(screen(page)).toHaveAccessibleName('Pushback, result');
     await expect(
       screen(page).getByRole('button', { name: 'Copy result' }),
@@ -86,6 +88,7 @@ test.describe('a save to come back to', () => {
     await withShareSheet(page);
     await toBossDuel(page);
     await playDuel(page);
+    await choose(page, 'See the result');
     await expect(screen(page)).toHaveAccessibleName('Pushback, result');
     // The sheet can copy too: no Copy result beside it
     await expect(

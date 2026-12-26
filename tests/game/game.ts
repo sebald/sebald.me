@@ -393,8 +393,12 @@ const answer = async (page: Page) => {
   return null;
 };
 
+/** What the card at a duel's end offers */
+export const afterDuel = (page: Page): Locator =>
+  screen(page).getByRole('list', { name: 'After the duel' });
+
 /**
- * Play the duel on screen to its end: on defence the counter that
+ * Play the duel on screen to the card at its end: on defence the counter that
  * answers the phrase (from the game's own lines), otherwise Enter
  * (continue, or the first phrase to throw); the time runs on between
  * presses, as it would while a player reads. `wrong` replies with
@@ -409,8 +413,7 @@ export const playDuel = async (
   }: { wrong?: boolean; until?: () => Promise<boolean> } = {},
 ) => {
   for (let i = 0; i < 300; i++) {
-    const name = (await screen(page).getAttribute('aria-label')) ?? '';
-    if (!name.includes('duel against')) return;
+    if (await afterDuel(page).isVisible()) return;
     if (until && (await until())) return;
     const counter = await answer(page);
     if (counter) {

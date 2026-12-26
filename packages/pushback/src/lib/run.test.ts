@@ -10,6 +10,7 @@ import {
   canPlay,
   createRunState,
   duelSetupFor,
+  endingsFor,
   nextSlot,
   recordDuel,
 } from './run';
@@ -111,6 +112,46 @@ describe('a run', () => {
     run = playSlot(run, bossIndex(run.run), true);
     assert.ok(run.finished);
     assert.equal(run.beaten[bossIndex(run.run)]?.flawless, true);
+  });
+});
+
+describe('what a finished duel offers', () => {
+  const kinds = (
+    run: ReturnType<typeof createRunState>,
+    index: number,
+    won: boolean,
+  ) => endingsFor(run, index, won).map(ending => ending.kind);
+
+  it('goes on to the next colleague, then to the Stakeholder', () => {
+    let run = createRunState('pm', 'a', 2);
+    const boss = bossIndex(run.run);
+    for (let index = 0; index < boss; index++) {
+      run = playSlot(run, index, true);
+      assert.deepEqual(endingsFor(run, index, true), [
+        { kind: 'next', index: index + 1 },
+        { kind: 'roster' },
+      ]);
+    }
+    run = playSlot(run, boss, true);
+    assert.deepEqual(kinds(run, boss, true), ['result']);
+    // Everyone beaten: a replay has nobody to go on to
+    assert.deepEqual(kinds(run, 0, true), ['roster']);
+  });
+
+  it('goes on to who is still to beat after a replay', () => {
+    let run = createRunState('pm', 'a', 2);
+    run = playSlot(run, 0, true);
+    run = playSlot(run, 1, true);
+    run = playSlot(run, 0, true);
+    assert.deepEqual(endingsFor(run, 0, true)[0], { kind: 'next', index: 2 });
+  });
+
+  it('offers another try after a loss, and the result after the last', () => {
+    let run = createRunState('pm', 'a', 2);
+    run = playSlot(run, 0, false);
+    assert.deepEqual(kinds(run, 0, false), ['retry', 'roster']);
+    const boss = bossIndex(run.run);
+    assert.deepEqual(kinds(run, boss, false), ['retry', 'result', 'roster']);
   });
 });
 

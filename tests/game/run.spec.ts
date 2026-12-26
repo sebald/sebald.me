@@ -1,6 +1,7 @@
 import { PAIRS } from '@sebald/pushback/lib/lines';
 
 import {
+  afterDuel,
   choose,
   current,
   eventsOf,
@@ -63,6 +64,7 @@ test.describe('a run', () => {
       `Pushback, duel against ${name}`,
     );
     await playDuel(page);
+    await choose(page, 'Back to the roster');
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await expect(
       screen(page).getByRole('button', {
@@ -95,6 +97,7 @@ test.describe('a run', () => {
     await page.keyboard.press('Enter');
     await expect(screen(page)).toHaveAccessibleName(/duel against/);
     await playDuel(page, { wrong: true });
+    await choose(page, 'Back to the roster');
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await expect(current(page)).toHaveText(/Tier 1/);
     await expect(
@@ -143,7 +146,11 @@ test.describe('a run', () => {
       expect(ends).toHaveLength(1);
       if (way === 'left from the pause') {
         await press(page, 'Escape');
-        await choose(page, 'Back to the roster');
+        // The card under the pause offers it too
+        await screen(page)
+          .getByRole('list', { name: 'Pause' })
+          .getByRole('button', { name: 'Back to the roster' })
+          .click();
         const after = (await eventsOf(page)).map(e => e.type);
         expect(after.filter(type => type === 'duel:end')).toHaveLength(1);
         expect(after).not.toContain('duel:leave');
@@ -156,6 +163,79 @@ test.describe('a run', () => {
       await expect(
         screen(page).getByRole('button', { name: /^beaten/ }),
       ).toHaveCount(1);
+    });
+
+  test('after a win the next colleague is one Enter away', async ({ page }) => {
+    await recordEvents(page);
+    await toRoster(page);
+    await press(page, 'Enter');
+    await playDuel(page);
+    const label = (await current(page).textContent())!.trim();
+    expect(label).toMatch(/^Next: /);
+    await settle(page, 1000);
+    await press(page, 'Enter');
+    await expect(screen(page)).toHaveAccessibleName(
+      `Pushback, duel against ${label.replace('Next: ', '')}`,
+    );
+    await expect(afterDuel(page)).toBeHidden();
+    // It counts as one started from the roster does
+    const events = await eventsOf(page);
+    expect(events.slice(-3).map(e => e.type)).toEqual([
+      'duel:end',
+      'duel:start',
+      'screen',
+    ]);
+    expect(events.at(-2)).toMatchObject({ tier: 2, attempt: 'first' });
+    expect(events.at(-1)).toEqual({ type: 'screen', name: 'duel' });
+  });
+
+  test('after a loss the same colleague is one Enter away', async ({
+    page,
+  }) => {
+    await recordEvents(page);
+    await toRoster(page);
+    await press(page, 'Enter');
+    const name = await screen(page).getAttribute('aria-label');
+    await playDuel(page, { wrong: true });
+    await expect(current(page)).toHaveText('Try again');
+    await settle(page, 1000);
+    await press(page, 'Enter');
+    await expect(afterDuel(page)).toBeHidden();
+    await expect(screen(page)).toHaveAccessibleName(name!);
+    const start = (await eventsOf(page)).findLast(e => e.type === 'duel:start');
+    expect(start).toMatchObject({ tier: 1, attempt: 'retry', tutorial: false });
+    // A fresh duel, not the old one: it plays to an end of its own
+    await playDuel(page);
+    await expect(current(page)).toHaveText(/^Next: /);
+  });
+
+  for (const way of ['pressed again and again', 'held down'])
+    test(`Enter ${way} to skip the end starts no other duel`, async ({
+      page,
+    }) => {
+      await toRoster(page);
+      await holdClock(page);
+      await press(page, 'Enter');
+      await playDuel(page, {
+        until: async () =>
+          /(You|They) lead, (\d) of \2/.test(
+            (await said(page).textContent()) ?? '',
+          ),
+      });
+      const name = await screen(page).getAttribute('aria-label');
+      for (let i = 0; i < 40; i++) {
+        if (way === 'held down') await page.keyboard.down('Enter');
+        else await page.keyboard.press('Enter');
+        // Slower than a line is skipped, as a player who reads along
+        await settle(page, way === 'held down' ? 110 : 500);
+        if (await afterDuel(page).isVisible()) break;
+      }
+      await expect(afterDuel(page)).toBeVisible();
+      if (way === 'held down') await page.keyboard.down('Enter');
+      else await page.keyboard.press('Enter');
+      await settle(page, 110);
+      await expect(afterDuel(page)).toBeVisible();
+      await expect(screen(page)).toHaveAccessibleName(name!);
     });
 
   test('leaving fullscreen pauses a duel', async ({ page }) => {
@@ -294,6 +374,7 @@ test.describe('a run', () => {
     await toRoster(page);
     await press(page, 'Enter');
     await playDuel(page);
+    await choose(page, 'Back to the roster');
     await press(page, 'Escape');
     await press(page, 'Enter');
     await choose(page, /^Glossary/);

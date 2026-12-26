@@ -148,6 +148,12 @@ const tallLift = (rows: number, scale: number, height: number) =>
     Math.floor((rows - (TALL_BAR + height) / scale - TALL_TOP - 3) / 2),
   );
 
+/**
+ * The same at the duel's end, for longer: who hurries through its last
+ * lines, even at two presses a second, must not start the next duel
+ */
+const END_REST_MS = 750;
+
 const styles = {
   pause: cva({
     base: [
@@ -156,13 +162,21 @@ const styles = {
   }),
 };
 
+export interface EndingItem {
+  id: string;
+  label: string;
+  onSelect: () => void;
+}
+
 export interface DuelScreenProps {
   initial: DuelState;
   look: Look;
   /** The duel has a winner: once, as the deciding blow is struck */
   onDecided?: (duel: DuelState) => void;
-  /** The card at its end is closed, or the decided duel left */
-  onEnd: () => void;
+  /** What the card at its end offers, the way on first */
+  endings?: (won: boolean) => readonly EndingItem[];
+  /** The demo has shown its end for a while */
+  onEnd?: () => void;
   onBack: () => void;
   play?: 'player' | 'demo';
   className?: string;
@@ -212,6 +226,7 @@ export const DuelScreen = ({
   initial,
   look,
   onDecided,
+  endings,
   onEnd,
   onBack,
   play = 'player',
@@ -367,7 +382,7 @@ export const DuelScreen = ({
           break;
         }
         case 'wait':
-          if (demo && elapsed >= DEMO_END_MS) onEnd();
+          if (demo && elapsed >= DEMO_END_MS) onEnd?.();
           else setCursor({ ...cursor, elapsed });
       }
     },
@@ -391,10 +406,8 @@ export const DuelScreen = ({
       step.kind === 'beat'
     ) {
       advance();
-    } else if (step.kind === 'wait') {
-      onEnd();
     }
-  }, [step, typingDone, cursor, advance, onEnd, arena]);
+  }, [step, typingDone, cursor, advance, arena]);
 
   useKeys(
     useMemo(
@@ -404,7 +417,7 @@ export const DuelScreen = ({
           if (!paused) track(duelPaused(stateRef.current));
           setPause(paused ? 'off' : 'menu');
         },
-        ...(paused || step?.kind === 'menu'
+        ...(paused || step?.kind === 'menu' || step?.kind === 'wait'
           ? {}
           : { Enter: confirm, ' ': confirm }),
       }),
@@ -431,8 +444,11 @@ export const DuelScreen = ({
   // Ahead of the menu's own listener (a layout effect of the screen's mount,
   // long before a menu opens), so a press too early isn't heard at all, not
   // even as a sound. The arrows work at once
-  const choosing = step?.kind === 'menu' && !paused && !demo;
-  const fresh = choosing && cursor.elapsed < REST_MS;
+  const offering = step?.kind === 'menu' || step?.kind === 'wait';
+  const choosing = offering && !paused && !demo;
+  const fresh =
+    choosing &&
+    cursor.elapsed < (step?.kind === 'wait' ? END_REST_MS : REST_MS);
   const enteredAt = useRef(-REST_MS);
   const guardEnter = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -725,7 +741,7 @@ export const DuelScreen = ({
           : state.boss
             ? 'You lost. The Stakeholder took it offline'
             : 'You lost';
-      return `${result}. ${barsLabel(state, 'player')}. Press Enter to continue.`;
+      return `${result}. ${barsLabel(state, 'player')}. Choose where to go next.`;
     }
     return barsLabel(state, 'player');
   }, [step, state, character.name]);
@@ -774,7 +790,7 @@ export const DuelScreen = ({
 
   const legend = demo ? (
     <Legend keys={[['Any key', 'menu']]} touch="Tap for the menu" />
-  ) : step?.kind === 'menu' ? (
+  ) : offering ? (
     <Legend
       keys={[
         ['↑↓', 'choose'],
@@ -784,8 +800,7 @@ export const DuelScreen = ({
     />
   ) : step?.kind === 'line' ||
     step?.kind === 'strike' ||
-    step?.kind === 'reveal' ||
-    step?.kind === 'wait' ? (
+    step?.kind === 'reveal' ? (
     <Legend keys={[['Enter', 'continue']]} touch="Tap to continue" />
   ) : null;
 
@@ -990,14 +1005,31 @@ export const DuelScreen = ({
           >
             {verdict}
           </Heading>
-          <div className="mt-[calc(var(--px)*3)] flex gap-[calc(var(--px)*10)] tall:mt-[calc(var(--px)*6)] tall:flex-col">
-            <Ledger className="w-[15em] shrink-0 self-start tall:w-full">
+          {/* The choices under the numbers, beside the lines learned: under
+              both, the card would cover the room */}
+          <div className="mt-[calc(var(--px)*3)] grid grid-cols-[15em_1fr] grid-rows-[auto_1fr] gap-x-[calc(var(--px)*10)] gap-y-[calc(var(--px)*3)] tall:mt-[calc(var(--px)*6)] tall:grid-cols-1 tall:grid-rows-none tall:gap-y-[calc(var(--px)*8)]">
+            <Ledger className="self-start">
               <LedgerRow label="Exchanges won">
                 {`${exchangesWon}/${exchangesWon + exchangesLost}`}
               </LedgerRow>
               <LedgerRow label="Mic drops">{micDrops}</LedgerRow>
             </Ledger>
-            <Learned pairs={learned.map(pairById)} won={won} />
+            <div className="row-span-2 flex min-w-0 tall:row-span-1">
+              <Learned pairs={learned.map(pairById)} won={won} />
+            </div>
+            {!demo && endings && (
+              <Picker
+                label="After the duel"
+                active={!sizing && !paused}
+                className="gap-0"
+              >
+                {endings(won).map(({ id, label, onSelect }) => (
+                  <PickerItem key={id} id={id} onSelect={onSelect}>
+                    {label}
+                  </PickerItem>
+                ))}
+              </Picker>
+            )}
           </div>
         </>
       )}
@@ -1081,19 +1113,18 @@ export const DuelScreen = ({
         aria-label="Continue"
         tabIndex={-1}
         className="absolute inset-0 cursor-default"
-        onClick={() => !paused && step?.kind !== 'menu' && confirm()}
+        onClick={() => !paused && !offering && confirm()}
       />
 
       {/* The window and the ghost perched on its corner, which moves
           up with it when a long menu grows the window: its height, as
           an accordion's, the one size a transform can't stand in for.
-          Only a menu is tapped in it, once it has been up for a moment;
-          otherwise a tap goes through to the stage's Continue under it,
-          on the card as anywhere */}
+          Only a choice is tapped in it, once it has been up for a moment;
+          otherwise a tap goes through to the stage's Continue under it */}
       <div
         className={cn(
           'absolute flex flex-col transition-[height] duration-200 ease-bui-out motion-reduce:transition-none',
-          (step?.kind !== 'menu' || fresh) && 'pointer-events-none',
+          (!offering || fresh) && 'pointer-events-none',
         )}
         style={
           shape
@@ -1233,7 +1264,7 @@ export const DuelScreen = ({
               {!tall && <FullscreenSetting />}
               <PickerItem
                 id="back"
-                onSelect={() => (decided ? onEnd() : setPause('leave'))}
+                onSelect={() => (decided ? onBack() : setPause('leave'))}
               >
                 Back to the roster
               </PickerItem>

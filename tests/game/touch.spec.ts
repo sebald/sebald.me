@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import {
+  afterDuel,
   expect,
   holdClock,
   open,
@@ -93,7 +94,7 @@ test.describe('on a phone, by touch', () => {
     await expect(screen(page)).toHaveAccessibleName('Pushback, title');
   });
 
-  test("a tap on the duel's card, its numbers too, goes on", async ({
+  test("the duel's card goes on by a tap on a line, not beside it", async ({
     page,
   }) => {
     await toRoster(page);
@@ -101,12 +102,13 @@ test.describe('on a phone, by touch', () => {
     const card = screen(page)
       .getByText('Exchanges won')
       .filter({ visible: true });
-    await playDuel(page, { until: () => card.isVisible() });
-    await expect(card).toBeVisible();
-    // On the window's text, not the scene above it: the window is laid
-    // over the stage's Continue and must let the tap through
+    await playDuel(page);
+    await settle(page, 1000);
     const box = (await card.boundingBox())!;
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await settle(page);
+    await expect(afterDuel(page)).toBeVisible();
+    await tap(page, 'Back to the roster');
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
   });
 
@@ -116,6 +118,8 @@ test.describe('on a phone, by touch', () => {
     test("the run's result keeps every line in reach", async ({ page }) => {
       await toBossDuel(page);
       await playDuel(page);
+      await settle(page, 1000);
+      await tap(page, 'See the result');
       await expect(screen(page)).toHaveAccessibleName('Pushback, result');
       // Its last line, under the controls bar before: the list scrolls it
       // into reach, and a tap lands on it, not on the bar

@@ -86,6 +86,8 @@ test.describe('screens', { tag: '@screens' }, () => {
     await press(page, 'Escape');
 
     await playDuel(page);
+    await shot(page, 'duel-won');
+    await choose(page, 'Back to the roster');
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await shot(page, 'roster-after-a-win');
   });
@@ -105,6 +107,7 @@ test.describe('screens', { tag: '@screens' }, () => {
     await toRoster(page);
     await press(page, 'Enter');
     await playDuel(page);
+    await choose(page, 'Back to the roster');
     await press(page, 'Escape');
     await press(page, 'Enter');
     await choose(page, /^Glossary/);
@@ -129,6 +132,7 @@ test.describe('screens', { tag: '@screens' }, () => {
     await expect(screen(page)).toHaveAccessibleName(/Stakeholder/);
     await shot(page, 'duel-boss');
     await playDuel(page);
+    await choose(page, 'See the result');
     await expect(screen(page)).toHaveAccessibleName('Pushback, result');
     await shot(page, 'result');
     // The card as the picture a player saves: the same on every device,
