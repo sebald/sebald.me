@@ -37,6 +37,11 @@ export const OBJECTS = [
   'toaster',
   't-shirt',
   'budget',
+  'note',
+  'mug',
+  'farewell-card',
+  'assistant',
+  'press-release',
 ] as const;
 
 export type ObjectId = (typeof OBJECTS)[number];
@@ -93,6 +98,11 @@ export const NAMES: Record<CharacterId, string> = {
   // "T-shirt" breaks after its hyphen at a line's end, and Fira Code has no non-breaking one
   't-shirt': 'the shirt',
   budget: 'the budget',
+  note: 'the note',
+  mug: 'the mug',
+  'farewell-card': 'the farewell card',
+  assistant: 'the assistant',
+  'press-release': 'the press release',
 };
 
 /** What a person does in the office, for the small line under their name. Statements never use it */

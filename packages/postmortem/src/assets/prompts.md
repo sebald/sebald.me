@@ -107,7 +107,7 @@ Corrected on the grid afterwards: the cake’s plate was wider than the 32 pixel
 
 The label maker, the clock and the marker were asked for the same way. The first two came out with half as many pixels again as fit, the marker too thin beside the others, so all three and their marks are drawn pixel by pixel after the renders: the same shapes, light and colours. The marker is violet because no other object is.
 
-Without any render, drawn as shapes on the pixel grid, each lit from the top left in three tones with an outline of one pixel: the scissors, the fruit bowl, the toaster, the T-shirt and the budget. Their marks are drawn at their own size, not scaled.
+Without any render, drawn as shapes on the pixel grid, each lit from the top left in three tones with an outline of one pixel: the scissors, the fruit bowl, the toaster, the T-shirt, the budget, the note, the mug, the farewell card, the assistant and the press release. Their marks are drawn at their own size, not scaled.
 
 ## Person marks
 
