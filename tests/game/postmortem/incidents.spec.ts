@@ -196,6 +196,31 @@ test.describe('the incident list', () => {
     });
   });
 
+  test('marks the next one at the severity solved last, past easier ones', async ({
+    page,
+  }) => {
+    const [solved, next] = listed(INCIDENTS).filter(
+      ({ severity }) => severity === 'SEV-3',
+    );
+    await openWith(
+      page,
+      saveWith(
+        dayOneResolved,
+        firstResolved,
+        save =>
+          resolveIncident(startIncident(save, solved!.id), solved!.id)?.save ??
+          save,
+      ),
+    );
+    await choose(page, 'Incidents');
+    const marked = screen(page, 'Incidents').getByRole('button', {
+      name: / Next/,
+    });
+    await expect(marked).toHaveCount(1);
+    await expect(marked).toHaveAccessibleName(new RegExp(`^${next!.id}`));
+    await expect(marked).toHaveAttribute('aria-current', 'true');
+  });
+
   test('grows with a very large window', async ({ page }, { project }) => {
     test.skip(project.name === 'phone', 'a phone is never that large');
     await page.setViewportSize({ width: 1920, height: 1080 });
