@@ -1,5 +1,5 @@
 import type { Position } from './board';
-import type { CastId, Incident } from './incident';
+import type { CastId, Clue, Incident } from './incident';
 import {
   type Placements,
   allCells,
@@ -76,3 +76,10 @@ export const findSolutions = (
   if (consistent(incident, start)) search(start);
   return found;
 };
+
+/** Statements the one solution doesn't need: without any one of them the board is still certain, though the way there may be harder */
+export const spareClues = (incident: Incident): readonly Clue[] =>
+  incident.clues.filter(clue => {
+    const without = incident.clues.filter(other => other !== clue);
+    return findSolutions({ ...incident, clues: without }, 2).length === 1;
+  });
