@@ -38,6 +38,12 @@ import inc036 from './inc-036.json' with { type: 'json' };
 import inc037 from './inc-037.json' with { type: 'json' };
 import inc038 from './inc-038.json' with { type: 'json' };
 import inc039 from './inc-039.json' with { type: 'json' };
+import inc040 from './inc-040.json' with { type: 'json' };
+import inc041 from './inc-041.json' with { type: 'json' };
+import inc042 from './inc-042.json' with { type: 'json' };
+import inc043 from './inc-043.json' with { type: 'json' };
+import inc044 from './inc-044.json' with { type: 'json' };
+import inc045 from './inc-045.json' with { type: 'json' };
 import tails from './tails.json' with { type: 'json' };
 import template001 from './templates/inc-001.json' with { type: 'json' };
 import template002 from './templates/inc-002.json' with { type: 'json' };
@@ -78,6 +84,12 @@ import template036 from './templates/inc-036.json' with { type: 'json' };
 import template037 from './templates/inc-037.json' with { type: 'json' };
 import template038 from './templates/inc-038.json' with { type: 'json' };
 import template039 from './templates/inc-039.json' with { type: 'json' };
+import template040 from './templates/inc-040.json' with { type: 'json' };
+import template041 from './templates/inc-041.json' with { type: 'json' };
+import template042 from './templates/inc-042.json' with { type: 'json' };
+import template043 from './templates/inc-043.json' with { type: 'json' };
+import template044 from './templates/inc-044.json' with { type: 'json' };
+import template045 from './templates/inc-045.json' with { type: 'json' };
 
 /** Every incident file in the game, in order; read with `parseIncident` */
 export const INCIDENT_FILES: readonly unknown[] = [
@@ -121,6 +133,12 @@ export const INCIDENT_FILES: readonly unknown[] = [
   inc037,
   inc038,
   inc039,
+  inc040,
+  inc041,
+  inc042,
+  inc043,
+  inc044,
+  inc045,
 ];
 
 /** The generator's floor plan templates, in order; read with `parseTemplate` */
@@ -164,6 +182,12 @@ export const TEMPLATE_FILES: readonly unknown[] = [
   template037,
   template038,
   template039,
+  template040,
+  template041,
+  template042,
+  template043,
+  template044,
+  template045,
 ];
 
 /** The characters' running gags; read with `parseTails` */
