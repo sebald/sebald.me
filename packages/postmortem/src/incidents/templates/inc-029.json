@@ -1,0 +1,122 @@
+{
+  "id": "INC-029",
+  "title": "Decaf",
+  "severity": "SEV-3",
+  "intro": "The coffee pot has been on decaf for three weeks. Nobody noticed until somebody read the tin.",
+  "reveal": "The three o’clock meetings got shorter. I call that a result.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["MMMKKK", "MMMKKK", "HHHKKK", "SSHHHH", "SSOOOO", "SSOOOO"],
+    "furniture": ["mm.FK.", "c.B..c", "f..p.W", "R....C", ".odo.d", "R..dpo"],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 6],
+      [2, 6],
+      [3, 1],
+      [5, 6]
+    ],
+    "doors": [
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [3, 5],
+        [4, 5]
+      ],
+      [
+        [4, 2],
+        [4, 3]
+      ],
+      [
+        [4, 5],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "pot",
+      "character": "coffee-pot"
+    }
+  ],
+  "target": "pot",
+  "culprit": "jo",
+  "crimeRoom": "K",
+  "tails": {
+    "jo": [
+      {
+        "text": "yawning on mute"
+      }
+    ],
+    "theo": [
+      {
+        "text": "blaming the weather"
+      }
+    ],
+    "pot": [
+      {
+        "text": "still warm"
+      }
+    ]
+  }
+}
