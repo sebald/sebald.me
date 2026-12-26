@@ -195,6 +195,18 @@
 
   --animate-bui-appear: bui-appear 10ms steps(1) both;
 
+  /* A line's turn (`Loading`), as `bui-cue` does it: letters in HTML have no
+     `fill-opacity` */
+  @keyframes bui-line-to {
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  --animate-bui-line:
+    bui-cue-from 1s steps(1) infinite, bui-line-to 1s steps(1) infinite;
+
   @keyframes bui-shake {
     0% {
       translate: calc(var(--px, 2px) * -3) var(--px, 2px);
