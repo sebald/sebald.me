@@ -1,0 +1,163 @@
+{
+  "id": "INC-033",
+  "title": "Under Ten Euros",
+  "severity": "SEV-2",
+  "intro": "Rosa claimed 4.80 for a train ticket. The expense form now runs to eleven pages.",
+  "reveal": "Form B needs form A. Form A needs a signature. From form B.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["RRRRHH", "RRRRHH", "BBRRHH", "BBBMMM", "BBOMMM", "OOOOOO"],
+    "furniture": ["s.p.f.", ".od..W", "d.o..C", ".f.cB.", "o..cmm", "p.do.d"],
+    "roomLegend": {
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 4],
+      [2, 1],
+      [5, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [5, 2],
+        [5, 3]
+      ],
+      [
+        [5, 5],
+        [6, 5]
+      ],
+      [
+        [2, 1],
+        [3, 1]
+      ],
+      [
+        [3, 4],
+        [3, 5]
+      ]
+    ],
+    "entrance": [6, 2]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    }
+  ],
+  "target": "rosa",
+  "culprit": "piet",
+  "clues": [
+    {
+      "subject": "piet",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Piet was beside an office chair."
+    },
+    {
+      "subject": "lena",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 6,
+      "text": "Lena was in the bottom row."
+    },
+    {
+      "subject": "ines",
+      "type": "relativePosition",
+      "other": "lena",
+      "direction": "left",
+      "text": "Ines was in the column just left of Lena’s, choosing a better font."
+    },
+    {
+      "subject": "it",
+      "type": "byWindow",
+      "text": "Uwe was by a window."
+    },
+    {
+      "subject": "coach",
+      "type": "relativePosition",
+      "other": "it",
+      "direction": "above",
+      "text": "Arne was in the row just above Uwe’s, drawing a friendlier form."
+    },
+    {
+      "subject": "rosa",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 3,
+      "text": "Rosa was in the third column, signing with a flourish."
+    },
+    {
+      "subject": "rosa",
+      "type": "notInRoom",
+      "room": "R",
+      "text": "Rosa was not in the reception."
+    }
+  ],
+  "solution": {
+    "rosa": [4, 3],
+    "piet": [5, 2],
+    "lena": [6, 5],
+    "ines": [3, 4],
+    "it": [2, 1],
+    "coach": [1, 6]
+  },
+  "generator": {
+    "seed": 30294,
+    "template": "inc-033"
+  }
+}
