@@ -72,6 +72,7 @@ export const RoundCall = ({ call, className, style }: RoundCallProps) => {
   if (call === 'lose' || call === 'offline') {
     return (
       <div
+        data-slot="round-call"
         className={cn(
           'animate-call-drop motion-reduce:animate-none',
           className,
@@ -100,6 +101,7 @@ export const RoundCall = ({ call, className, style }: RoundCallProps) => {
   }
   return (
     <div
+      data-slot="round-call"
       className={cn('relative grid grid-flow-col items-end', className)}
       style={style}
     >

@@ -243,31 +243,6 @@ describe('the deciding strike', () => {
     }
   });
 
-  it('stops the music once, and never long before what is heard next', () => {
-    for (const cast of CASTS)
-      for (const kind of KINDS) {
-        // The Stakeholder's duel always ends on a finishing move
-        if (cast.left.id === 'boss' && kind === 'attack') continue;
-        const arena = new Arena(cast);
-        const who = `${cast.right.id} after ${cast.left.id}, ${kind}`;
-        const at = { quiet: [] as number[], land: 0, call: 0 };
-        let ticks = 0;
-        arena.listen({
-          onQuiet: () => at.quiet.push(ticks),
-          onLand: () => (at.land = ticks),
-        });
-        arena.strike(0, kind, false, true);
-        while (!arena.settled) {
-          ticks++;
-          arena.tick();
-        }
-        assert.equal(at.quiet.length, 1, who);
-        const [quiet] = at.quiet as [number];
-        const next = at.land >= quiet ? at.land : ticks;
-        assert.ok(next - quiet <= 100, `${who}: ${next - quiet}`);
-      }
-  });
-
   it('tells a slam that shakes the room by itself from a landing', () => {
     // A wave and a slide end Jo's and Sam's: nobody comes down in them
     const silent = ['pm-jo', 'dev-sam'];

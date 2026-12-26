@@ -42,8 +42,6 @@ function* buried(arena: Arena, f: Fighter): Act {
     yield* breathe(f, [2], 4);
     yield* breathe(f, [0], 18);
   }
-  // All of them down: the pile, and nothing
-  arena.quiet();
   yield* hold(18);
   yield* breathe(f, [2], 8);
   for (const e of arena.effects) {
@@ -113,8 +111,7 @@ function* invite(arena: Arena, f: Fighter): Act {
     }
   });
   yield* hold(18);
-  // The cards rain for two seconds: not in silence
-  arena.hit(f, buried, 5, { quiet: false });
+  arena.hit(f, buried, 5);
   yield* hold(30);
   show(f, 'k3');
   yield* hold(44);

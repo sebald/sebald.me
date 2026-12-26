@@ -82,10 +82,15 @@ export const EFFECTS: Record<EffectName, Effect> = {
     ],
     duck: { depth: 0.75, ms: 200 },
   },
-  // A body on the floor: under everything else, and short, so that the
-  // silence after it is heard
+  // A body on the floor, over music that plays on. The pulse is what a
+  // laptop's speakers have of it: measured above 110 Hz, the triangle alone
+  // is no louder than the rooms' music
   thud: {
-    notes: [triangle(0, 38, 0.24, 0.6, 21), noise(0, 0.14, 0.3, 0.1)],
+    notes: [
+      triangle(0, 38, 0.24, 0.6, 21),
+      pulse(0, 0.5, 55, 0.15, 0.36, { slideTo: 45 }),
+      noise(0, 0.14, 0.3, 0.1),
+    ],
   },
   micDrop: {
     notes: [

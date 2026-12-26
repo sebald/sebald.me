@@ -466,8 +466,6 @@ export const DuelScreen = ({
   const at = `${key}:${cursor.index}`;
   const [landedAt, setLandedAt] = useState<string | null>(null);
   const struck = landedAt === at;
-  const [quietAt, setQuietAt] = useState<string | null>(null);
-  const quiet = !demo && quietAt === at;
   const [landing, setLanding] = useState({ at: '', jolt: false });
   const floored = landing.at === at;
   const stage = useEffectEvent(() => {
@@ -475,7 +473,6 @@ export const DuelScreen = ({
     if (step.kind === 'strike') {
       arena.listen({
         onHit: () => setLandedAt(at),
-        onQuiet: () => setQuietAt(at),
         onLand: jolt => setLanding({ at, jolt }),
       });
       arena.strike(
@@ -831,11 +828,6 @@ export const DuelScreen = ({
           boss: state.boss,
           exchangesWon: state.stats.exchangesWon,
         }),
-    // Back, but low, under the reply that would have saved the duel: it is
-    // read for seconds, and in silence that sounds broken
-    state.winner !== null &&
-      state.phase === 'resolve' &&
-      (step?.kind === 'reveal' || step?.kind === 'beat'),
   );
   useEffect(() => {
     if (!demo) layers(state.momentum.player);
@@ -863,9 +855,6 @@ export const DuelScreen = ({
     state.phase === 'resolve' &&
     state.outcome !== null &&
     (fought ? struck : step?.kind === 'reveal' || step?.kind === 'beat');
-  useEffect(() => {
-    if (quiet) cut();
-  }, [quiet, cut]);
   useEffect(() => {
     if (floored && !demo) effect('thud');
   }, [floored, demo, effect]);
