@@ -43,6 +43,24 @@ const toResult = async (page: Page) => {
 const TEXT =
   /^Postmortem INC-000 Day One, onboarding, resolved in \d+:\d\d\nsebald\.me\/lab\/postmortem$/;
 
+test('the scene before the result is no wider than the window', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openWith(page, solved);
+  await choose(page, 'Continue');
+  await nameCulprit(page, 'Uwe');
+  await expect(
+    page.getByRole('button', { name: 'Go on to the result' }),
+    // The wave through the office comes first
+  ).toBeVisible({ timeout: 20_000 });
+  // By the wheel: a script moves even what a player cannot
+  await page.mouse.move(200, 200);
+  await page.mouse.wheel(100, 0);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.scrollX)).toBe(0);
+});
+
 test.describe('the result', () => {
   test('shows every line of its menu without scrolling', async ({ page }, {
     project,

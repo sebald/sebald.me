@@ -193,6 +193,7 @@ export const RevealScene = ({
       type="button"
       aria-label="Go on to the result"
       onClick={press}
+      data-reveal
       className="absolute inset-0 cursor-pointer text-left text-[1em] outline-none tall:overflow-hidden"
       style={artUnit(`${art}px`)}
     >
