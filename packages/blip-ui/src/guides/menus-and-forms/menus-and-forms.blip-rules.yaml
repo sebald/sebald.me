@@ -21,7 +21,7 @@ rules:
     text: Name keys in a Legend as the keyboard has them (↑↓, ←→, Enter, Esc); no controller buttons (A, B, ✕, ○), which the kit does not support yet.
     web: neutral
     markers: [review]
-    source: docs/open-questions.md (Q18)
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/open-questions.md#q18-gamepad-support
   - id: C-MENUS-AND-FORMS-4
     text: 'Name what leaves a screen "Back to" and the place it leads to, as that screen''s own title says it ("Back to incidents", "Back to main menu"), and lead there every time, by the button and by Escape. In a window over a screen say Close, or Cancel where leaving drops what was entered; a question names its safe choice ("Keep the board"). Never just "Back".'
     web: contradicts

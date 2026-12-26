@@ -10,7 +10,7 @@ const SPECS = readdirSync(join(PKG, 'tests', 'visual'))
 const args = process.argv.slice(2);
 const flag = name => args.includes(name);
 const names = args.filter(a => !a.startsWith('--'));
-const base = 'origin/blip-harness';
+const base = 'origin/main';
 
 const git = (...a) => {
   const { status, stdout } = spawnSync('git', ['-C', PKG, ...a], {
@@ -57,11 +57,7 @@ const DEPENDENTS = {
 let picked;
 if (flag('--changed')) {
   const top = git('rev-parse', '--show-toplevel').lines[0];
-  let against = git('diff', '--name-only', `${base}...HEAD`);
-  if (!against.ok) {
-    console.error(`Cannot diff against ${base}, trying origin/main`);
-    against = git('diff', '--name-only', 'origin/main...HEAD');
-  }
+  const against = git('diff', '--name-only', `${base}...HEAD`);
   let all = false;
   if (!against.ok) {
     console.error('Cannot diff against origin/main either: all specs');

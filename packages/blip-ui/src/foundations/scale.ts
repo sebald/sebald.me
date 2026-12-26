@@ -24,11 +24,32 @@ export const NATIVE: Native = { width: 320, height: 214 };
 export const MIN_SCALE = 2.25;
 
 /**
+ * `MIN_SCALE` for a stage with more columns: text keeps its floor of 14 px,
+ * so what holds the words is the stage's width on screen, not its scale, and
+ * 400 columns at 1.8x are as wide as 320 at 2.25x
+ */
+export const minScaleFor = (native: Native): number =>
+  Math.min(MIN_SCALE, (MIN_SCALE * NATIVE.width) / native.width);
+
+/**
  * Held upright the stage is as wide as the phone (a scale of about 1.25)
  * and its text is set by the reader, so the floor is only what snapping
  * may take it down to
  */
 export const TALL_MIN_SCALE = 1.1;
+
+/**
+ * Whether a screen has room for the stage in fullscreen. By its height too:
+ * at a wider stage's `minScaleFor` alone a phone on its side would do, too
+ * low for the menus' lines
+ */
+export const fitsScreen = (
+  width: number,
+  height: number,
+  native: Native = NATIVE,
+): boolean =>
+  width >= native.width * minScaleFor(native) &&
+  height >= native.height * MIN_SCALE;
 
 /**
  * A short window: before the stage shrinks to fit the height, up to this
@@ -95,8 +116,9 @@ export const fitFor = (
   dpr = 1,
   native: Native = NATIVE,
   maxCrop = MAX_CROP,
+  min = MIN_SCALE,
 ): { scale: number; crop: number } => {
-  const byWidth = crispScale(scaleFor(width, Infinity, max, native), dpr);
+  const byWidth = crispScale(scaleFor(width, Infinity, max, native), dpr, min);
   const deficit = native.height * byWidth - height;
   if (deficit <= 0) return { scale: byWidth, crop: 0 };
   const crop = Math.min(maxCrop, Math.ceil(deficit / byWidth));
@@ -105,6 +127,7 @@ export const fitFor = (
     scale: crispScale(
       Math.min(byWidth, height / (native.height - maxCrop)),
       dpr,
+      min,
     ),
     crop: maxCrop,
   };

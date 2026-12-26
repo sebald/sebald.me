@@ -15,6 +15,14 @@ rules:
     web: neutral
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/107
+  - id: C-TEXT-FIELD-4
+    text: Take what the player types through a TextField and what they set through a Stepper or a PickerSetting, never an `<input>` of your own.
+    web: contradicts
+    severity: warning
+    check: no-own-input
+    fix: |
+      // wrong: <input value={name} onChange={e => setName(e.target.value)} />
+      <TextField name="name" maxLength={10}>Name</TextField>
   - id: P-TEXT-FIELD-1
     text: Don't ask for a name to save, since a save has none and its slot and its time name it.
     web: neutral

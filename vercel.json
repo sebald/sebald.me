@@ -2,7 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "blip-harness": false,
       "pushback-2.0": false,
       "no-build/**": false
     }
