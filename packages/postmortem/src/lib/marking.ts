@@ -214,8 +214,33 @@ const isFree = (state: MarkingState, cell: Position) =>
   !has(state.crossed, cell) &&
   ![...state.placed.values()].some(at => sameLine(at, cell));
 
+interface Seen {
+  incident: Incident;
+  free?: readonly Position[];
+  readings: Map<string, Reading>;
+}
+
+const seenOn = new WeakMap<MarkingState, Seen>();
+
+/** Every technique asks the same of a board, thousands of times in a “what if”: a state never changes, so each answer is worked out once */
+const seenOf = (incident: Incident, state: MarkingState): Seen => {
+  const known = seenOn.get(state);
+  if (known?.incident === incident) return known;
+  const seen: Seen = { incident, readings: new Map() };
+  seenOn.set(state, seen);
+  return seen;
+};
+
 /** Cells without an X or a dark line where someone could still stand */
-const freeCells = (incident: Incident, state: MarkingState): Position[] => {
+const freeCells = (
+  incident: Incident,
+  state: MarkingState,
+): readonly Position[] => {
+  const seen = seenOf(incident, state);
+  return (seen.free ??= readFree(incident, state));
+};
+
+const readFree = (incident: Incident, state: MarkingState): Position[] => {
   const { standable } = sheetOf(incident);
   const open = unplacedOf(incident, state).map(id => standable.get(id)!);
   return allCells(incident.board).filter(
@@ -234,13 +259,29 @@ export const cellsFor = (
   member: CastId,
   limit: MarkingTechnique,
 ): Reading => {
+  const { readings } = seenOf(incident, state);
+  const isRelated = reaches(limit, 'relation');
+  const key = `${member} ${isRelated}`;
+  const known = readings.get(key);
+  if (known) return known;
+  const reading = readCells(incident, state, member, isRelated);
+  readings.set(key, reading);
+  return reading;
+};
+
+const readCells = (
+  incident: Incident,
+  state: MarkingState,
+  member: CastId,
+  isRelated: boolean,
+): Reading => {
   const direct = sheetOf(incident).direct.get(member)!;
   const fact = state.facts.get(member);
   let cells = direct.cells.filter(
     cell => isFree(state, cell) && (!fact || has(fact, cell)),
   );
   const clues = [...direct.clues];
-  if (!reaches(limit, 'relation') || state.placed.size === 0)
+  if (!isRelated || state.placed.size === 0)
     return { cells, clues, culpritRule: false };
   const at = (cell: Position) => new Map(state.placed).set(member, cell);
   incident.clues.forEach((clue, i) => {
@@ -624,12 +665,13 @@ const factsKey = ({ facts }: MarkingState) =>
 
 /**
  * The next X or placement, with as few facts as possible and the
- * simplest of those. Null when it takes more than `MAX_FACTS`
+ * simplest of those. Null when it takes more than `factLimit`
  */
 export const nextThought = (
   incident: Incident,
   start: MarkingState,
   limit: MarkingTechnique,
+  factLimit = MAX_FACTS,
 ): Thought | null => {
   const known = new Set([factsKey(start)]);
   let level: { state: MarkingState; facts: readonly MarkingStep[] }[] = [
@@ -640,7 +682,7 @@ export const nextThought = (
       const step = visibleStep(incident, state, limit);
       if (step) return { facts, step };
     }
-    if (held === MAX_FACTS) return null;
+    if (held === factLimit) return null;
     level = level.flatMap(({ state, facts }) =>
       factSteps(incident, state, limit).flatMap(fact => {
         const next = applyMarks(state, fact.marks);
@@ -668,12 +710,14 @@ export const openSteps = (
 /**
  * Solves as a player does: each step is read off the statements and the
  * board, with techniques up to `limit`, and few facts held in between. It
- * gives up once it needs more than `whatIfLimit` guesses
+ * gives up once it needs more than `whatIfLimit` guesses, or more than
+ * `factLimit` facts for one step
  */
 export const solveByMarking = (
   incident: Incident,
   limit: MarkingTechnique = 'whatIf',
   whatIfLimit = Infinity,
+  factLimit = MAX_FACTS,
 ): MarkingRecord => {
   let state = markingStart();
   let guesses = 0;
@@ -688,7 +732,7 @@ export const solveByMarking = (
             clue => clueStatus(incident, clue, state.placed) === 'holds',
           ),
       };
-    const thought = nextThought(incident, state, limit);
+    const thought = nextThought(incident, state, limit, factLimit);
     if (!thought) return { steps, solved: false };
     const { facts } = thought;
     guesses += facts.filter(fact => fact.technique === 'whatIf').length;
