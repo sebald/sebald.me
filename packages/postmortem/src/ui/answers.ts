@@ -442,25 +442,25 @@ const hatSlips = (down: number) => (sheet: Sheet) => {
 /** The note on its bottle, its lower edge `by` art pixels aside; the tape holds it at the top */
 const swinging = (by: number) => (sheet: Sheet) => {
   const { g, copy, size } = sheet;
-  const tape = 11;
-  const paper = 17;
+  const tape = 14;
+  const foot = 31;
   copy({ x: 0, y: 0, width: size.width, height: tape });
   // The bottle behind it, which the picture does not show
   for (const [x, width, colour] of [
     [5, 20, '#0f4a50'],
     [6, 1, '#86e6da'],
-    [7, 11, '#23a7a6'],
-    [18, 6, '#157a80'],
+    [7, 15, '#23a7a6'],
+    [22, 2, '#157a80'],
   ] as const) {
     g.fillStyle = colour;
-    g.fillRect(x, tape, width, paper);
+    g.fillRect(x, tape, width, foot - tape);
   }
-  for (let y = tape; y < tape + paper; y++)
+  for (let y = tape; y < foot; y++)
     copy(
-      { x: 5, y, width: 22, height: 1 },
-      { x: 5 + Math.round((by * (y - tape)) / paper) },
+      // In the last row the bottle shows beside the slanted sheet
+      { x: 0, y, width: y === foot - 1 ? 19 : size.width, height: 1 },
+      { x: Math.round((by * (y - tape)) / (foot - tape)) },
     );
-  const foot = tape + paper;
   copy({ x: 0, y: foot, width: size.width, height: size.height - foot });
 };
 

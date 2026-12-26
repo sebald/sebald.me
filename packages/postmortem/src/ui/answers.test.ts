@@ -56,7 +56,7 @@ const DRAWN_FOR: Record<string, string> = {
   laptop: '8c364b0eaeb7',
   marker: '2de3fdd3afc5',
   mug: '812c69289caa',
-  note: 'd615c04f591c',
+  note: '632c0d989a4b',
   parcel: 'ed83224ec638',
   production: '8a739fc68bce',
   remote: '3a7cfd1aaf96',
