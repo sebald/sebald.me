@@ -72,6 +72,16 @@ document.addEventListener('click', event => event.target.closest('[data-opening-
 document.addEventListener('keydown', event => event.key === 'Enter' && !event.repeat && !event.target.closest('a, button') && button() && getComputedStyle(button()).visibility === 'visible' && location.reload());
 }`;
 
+/** In this order each time, a new one every 4 seconds: most players see only the first */
+const LINES = [
+  'Loading. This could be an email.',
+  'Loading. Can everyone see this?',
+  'Finding a free slot to load',
+  'Loading. Nobody touch anything.',
+  'Loading. The printer says no.',
+  'Loading clashes with the standup',
+];
+
 const LATE = 'The game is taking too long to load.';
 
 const Missing = ({
@@ -163,7 +173,7 @@ export const Loading = () => {
           style={WALL}
         />
         <div data-opening-until-late style={LATE_DELAY}>
-          <BlipLoading picture={FULL_WEEK} />
+          <BlipLoading picture={FULL_WEEK} lines={LINES} />
         </div>
         {opening && (
           <div data-opening-late style={LATE_DELAY}>
@@ -193,7 +203,7 @@ const LoadingStage = ({ missing }: { missing: 'late' | 'failed' | null }) => (
         {LATE}
       </Missing>
     )}
-    {!missing && <BlipLoading picture={FULL_WEEK} />}
+    {!missing && <BlipLoading picture={FULL_WEEK} lines={LINES} />}
   </Stage>
 );
 
