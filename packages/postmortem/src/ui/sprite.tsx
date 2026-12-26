@@ -194,8 +194,9 @@ const FACE_CROP = 1 / 16;
 export const FILL_CROP = 1 / 6;
 
 // Beside a full cast, and where the art would halve, the heads keep their size and lose more of their edge:
-// hair, hats and shoulders, on none of the 15 portraits a face
-const TIGHT_CROP = 1 / 4;
+// hair, hats and shoulders, on none of the 15 portraits a face. A quarter and a
+// little: at 1280 by 800 on a 2x screen the room is half a CSS pixel short of it
+const TIGHT_CROP = 0.26;
 
 /** The room for the art in Blip UI's `Portrait` sizes, inside its padding, in stage pixels */
 export const PORTRAIT_SIZES = {

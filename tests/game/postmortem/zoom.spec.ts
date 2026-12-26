@@ -266,3 +266,24 @@ test.describe('zoomed to 125% on a 1x screen', () => {
       .toEqual(Array(5).fill(true));
   });
 });
+
+test.describe('a laptop’s 1280 by 800 on a 2x screen', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+
+  // Half a CSS pixel short of it, they were drawn a quarter smaller
+  test('six faces have four device pixels for each of the art’s', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a laptop');
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    );
+    const art = screen(page, 'Board')
+      .getByRole('group', { name: 'Cast', exact: true })
+      .locator('[data-slot=sprite] > *')
+      .first();
+    // 48 of them, two CSS pixels each
+    await expect.poll(async () => (await art.boundingBox())!.width).toBe(96);
+  });
+});

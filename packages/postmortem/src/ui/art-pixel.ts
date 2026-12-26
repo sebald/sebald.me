@@ -39,8 +39,7 @@ export const artPixel = ({
 }: Fit): number => {
   if (dpr <= 1) return (space * scale) / art;
   const devices = (space * scale * dpr) / (art * density);
-  const up = Math.ceil(devices - 1e-6);
-  const whole = devices >= up * (1 - crop) - 1e-6 ? up : Math.floor(devices);
+  const whole = Math.floor(devices / (1 - crop) + 1e-6);
   return (Math.max(1, whole) * density) / dpr;
 };
 
