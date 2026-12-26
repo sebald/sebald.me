@@ -1386,6 +1386,7 @@ const Play = ({
         ...picture.could.flatMap(({ cells }) => cells),
         ...(picture.out?.cells ?? []),
         ...shown.amiss,
+        ...(picture.asks ? picture.lit : []),
       ].map(pointAt.cell)}
       lit={picture.lit.map(pointAt.cell)}
       reading={picture.clues.map(pointAt.clue)}
