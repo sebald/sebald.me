@@ -80,6 +80,11 @@ export const SaveSchema = z.object({
   incidents: z.partialRecord(IncidentIdSchema, IncidentProgressSchema),
   /** The incident played last, which Continue opens while its board is in progress */
   last: z._default(z.nullable(IncidentIdSchema), null),
+  /**
+   * The incident solved last for the first time, never Day One: the next one
+   * is as hard, or harder (`nextUp`). Saves from before have none
+   */
+  solvedLast: z._default(z.nullable(IncidentIdSchema), null),
   /** The ghost's lines already said (`GHOST_LINES`): each comes once per player */
   said: z._default(z.array(z.string()), []),
 });
@@ -159,6 +164,7 @@ export const emptySave = (): Save => ({
   onboarding: { skipped: false, beats: 0 },
   incidents: {},
   last: null,
+  solvedLast: null,
   said: [],
 });
 

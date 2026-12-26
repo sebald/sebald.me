@@ -139,7 +139,7 @@ export const Form = ({
     if (!building()) return;
     if (ref.current?.querySelector('[data-slot=picker]'))
       console.error(
-        'Blip UI: a Picker inside a Form. A window is a menu or a form (`docs/blip-harness/research/forms-and-navigation.md`, decision 1): give the menu its own window, or make its choices fields.',
+        'Blip UI: a Picker inside a Form. A window is a menu or a form: give the menu its own window, or make its choices fields.',
       );
   }, []);
 

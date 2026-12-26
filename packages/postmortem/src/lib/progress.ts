@@ -57,17 +57,28 @@ export const listed = <T extends Listed>(incidents: readonly T[]): T[] =>
       (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   );
 
-/** The easiest open incident not yet resolved; Day One not once skipped */
+/**
+ * The first open incident as hard as the one solved last, or harder; with
+ * none left, or none solved, the easiest. Day One not once skipped
+ */
 export const nextUp = <T extends Listed>(
   save: Save,
   incidents: readonly T[],
   unlocked = false,
-): T | null =>
-  listed(incidents).find(
+): T | null => {
+  const open = listed(incidents).filter(
     ({ id }) =>
       statusOf(save, id, unlocked) === 'open' &&
       !(id === DAY_ONE && save.onboarding.skipped),
-  ) ?? null;
+  );
+  const level = ({ severity }: Listed) => SEVERITIES.indexOf(severity);
+  const solved = incidents.find(({ id }) => id === save.solvedLast);
+  return (
+    (solved && open.find(incident => level(incident) >= level(solved))) ??
+    open[0] ??
+    null
+  );
+};
 
 /** Every incident resolved; Day One may have been skipped instead */
 export const isComplete = (save: Save, incidents: readonly Listed[]) =>
@@ -275,7 +286,11 @@ export const resolveIncident = (
   const { board: _board, hinted: _hinted, missed: _missed, ...run } = current;
   const isBest = better(id, run, best);
   return {
-    save: withProgress(save, id, { current: null, best: isBest ? run : best }),
+    save: {
+      ...withProgress(save, id, { current: null, best: isBest ? run : best }),
+      // Day One only teaches: solved late, it does not lead back to the easiest
+      solvedLast: best === null && id !== DAY_ONE ? id : save.solvedLast,
+    },
     run,
     best: isBest,
   };
