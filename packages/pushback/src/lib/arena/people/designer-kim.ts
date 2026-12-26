@@ -50,7 +50,8 @@ const blown = (ticks: number) =>
         yield* hold(Math.floor(ticks / 5 - 8));
       }
     if (arena.deciding) {
-      yield* fall(arena, f);
+      // Out of a chair the fall comes early: down until the wind is over
+      yield* fall(arena, f, undefined, f.actor.seated ? 32 : undefined);
       return;
     }
     show(f, 'k1');

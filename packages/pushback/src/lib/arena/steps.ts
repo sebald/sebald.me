@@ -252,7 +252,12 @@ export const TOPPLED = { back: 3, height: 7, ticks: 14 } as const;
  * everyday attack ends that decides the duel. Hurried on, the landing is
  * still seen
  */
-export function* fall(arena: Arena, f: Fighter, how: Fall = THROWN): Act {
+export function* fall(
+  arena: Arena,
+  f: Fighter,
+  how: Fall = THROWN,
+  rest = 10,
+): Act {
   // Whoever sits only slips off the front of the seat as it rolls away
   const { back, height, ticks } = f.actor.seated ? TOPPLED : how;
   // Out of the chair already, or thrown out of it
@@ -263,7 +268,7 @@ export function* fall(arena: Arena, f: Fighter, how: Fall = THROWN): Act {
   yield* jump(f, f.x - BOUNCE, 6, 10);
   land(arena, f);
   yield* squash(f, 3, 1);
-  yield* hold(10);
+  yield* hold(rest);
   yield* rise(arena, f, 0, 14);
 }
 
