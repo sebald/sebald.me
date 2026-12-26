@@ -294,9 +294,9 @@ const snipped =
       );
     }
     if (shut === 1)
-      for (const [colour, ...box] of CLOSED_BLADE) {
+      for (const [colour, x, y, across, down] of CLOSED_BLADE) {
         g.fillStyle = colour;
-        g.fillRect(...box);
+        g.fillRect(x, y, across, down);
       }
     copy({ x: 0, y: pivot, width, height: rings - pivot });
   };
