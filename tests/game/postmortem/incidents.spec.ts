@@ -237,6 +237,9 @@ test.describe('the incident list', () => {
       });
     const tab = (page: Page, name: string) =>
       screen(page, 'Incidents').getByRole('tab', { name });
+    // Chrome scrolls a list to whole pixels: at its very end up to one pixel of
+    // the last row's padding stays under the edge, of a row 44 high
+    const WHOLE = { ratio: 0.97 };
 
     test('stands on its row and the tab it was opened from', async ({
       page,
@@ -248,7 +251,7 @@ test.describe('the incident list', () => {
       await choose(page, 'Back to incidents');
       await expect(tab(page, 'Open')).toHaveAttribute('aria-selected', 'true');
       await expect(line(page, last)).toHaveAttribute('aria-current', 'true');
-      await expect(line(page, last)).toBeInViewport({ ratio: 0.99 });
+      await expect(line(page, last)).toBeInViewport(WHOLE);
     });
 
     /** Everyone placed: only the culprit is left to name */
@@ -292,7 +295,7 @@ test.describe('the incident list', () => {
         );
         await expect(tab(page, from)).toHaveAttribute('aria-selected', 'true');
         await expect(line(page, row)).toHaveAttribute('aria-current', 'true');
-        await expect(line(page, row)).toBeInViewport({ ratio: 0.99 });
+        await expect(line(page, row)).toBeInViewport(WHOLE);
       });
 
     test('starts at the next one again from the title', async ({ page }) => {
