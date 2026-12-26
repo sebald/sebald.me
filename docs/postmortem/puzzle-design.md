@@ -59,10 +59,12 @@ Hard rules, to be checked by the validator:
 8. **The culprit isn't shown at once:** the culprit's own statement and the target's don't put both in the same room. Not checked for Day One.
 9. **“Alone” has one reading:** where the target is an object, the incident solves to the same board for a player who doesn't count it as company.
 10. “What if” is not allowed up to SEV-2. On SEV-1 at most two per incident, each found wrong within two steps.
+11. **Not too much like another one:** likeness, 0 to 1, is the average of the statements’ types, the order of the techniques and the walls, also with the plan turned over (`src/lib/alike.ts`, `pnpm postmortem:alike`). Above 0.6 the pair is worth a look, above 0.7 the new one needs another draft. Half of the first 21 incidents’ pairs are below 0.45; the three above 0.7 shipped before anyone compared them.
 
 Wishes, to be used for choosing between drafts:
 
 - One statement per person is enough for most; a second only where the solve needs it.
+- At most one statement the solution doesn’t need (`spareClues`): without it the board is still certain. The easy severities can rarely do without any, because a solve with simple techniques takes more statements than the logic does.
 - Statements that leave 2 to 5 cells, best in one row or column, are the best openers. Prefer places that exist once or twice: a window, the sofa, a small room.
 - “Not” statements are weak openers. At most one per incident, and only where it finishes something.
 - The culprit falls late, so the ending has something to say.

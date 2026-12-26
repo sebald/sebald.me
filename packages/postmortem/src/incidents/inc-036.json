@@ -1,0 +1,163 @@
+{
+  "id": "INC-036",
+  "title": "Your Call Is Important",
+  "severity": "SEV-3",
+  "intro": "Bo has been on hold to the support line since nine. By now Bo knows the tune by heart.",
+  "reveal": "All our agents are busy. I am all our agents.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["DDDDII", "DDDDII", "OOPPII", "OOPPII", "OOOMMM", "OOOMMM"],
+    "furniture": ["B.d.R.", ".b...o", "d.dcf.", ".o..do", "..pmm.", "d.oc.."],
+    "roomLegend": {
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 4],
+      [2, 1],
+      [2, 6],
+      [6, 1],
+      [6, 6]
+    ],
+    "doors": [
+      [
+        [4, 2],
+        [4, 3]
+      ],
+      [
+        [4, 4],
+        [5, 4]
+      ],
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [2, 4],
+        [2, 5]
+      ]
+    ],
+    "entrance": [6, 2]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    }
+  ],
+  "target": "bo",
+  "culprit": "it",
+  "clues": [
+    {
+      "subject": "nadia",
+      "type": "besideFurniture",
+      "furniture": "whiteboard",
+      "text": "Nadia was beside the whiteboard, naming the arrows."
+    },
+    {
+      "subject": "ines",
+      "type": "alone",
+      "room": "P",
+      "text": "Ines had the phone booth to themselves."
+    },
+    {
+      "subject": "ines",
+      "type": "roomCount",
+      "room": "M",
+      "count": 0,
+      "text": "None of the cast was in the meeting room."
+    },
+    {
+      "subject": "intern",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 1,
+      "text": "Finn was in the first column, promising to call back."
+    },
+    {
+      "subject": "it",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Uwe was sitting on an office chair."
+    },
+    {
+      "subject": "leni",
+      "type": "differentRoomFrom",
+      "other": "bo",
+      "text": "Leni was not in the same room as Bo."
+    },
+    {
+      "subject": "bo",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 2,
+      "text": "Bo was in the second row, still a valued customer."
+    }
+  ],
+  "solution": {
+    "bo": [2, 5],
+    "it": [4, 6],
+    "nadia": [1, 2],
+    "ines": [3, 4],
+    "intern": [5, 1],
+    "leni": [6, 3]
+  },
+  "generator": {
+    "seed": 53690,
+    "template": "inc-036"
+  }
+}

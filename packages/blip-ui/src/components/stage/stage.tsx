@@ -72,8 +72,9 @@ export interface StageProps extends PropsWithChildren {
   bar?: number;
   /**
    * What a phone held sideways sees instead of the stage: the game's ask
-   * to turn it upright, and a button for fullscreen if it has one. Without
-   * it the stage is shown whatever the orientation
+   * to turn it upright, and a button for fullscreen if it has one. In
+   * fullscreen only where the screen is too low for the stage. Without it
+   * the stage is shown whatever the orientation
    */
   turned?: ReactNode;
   /**

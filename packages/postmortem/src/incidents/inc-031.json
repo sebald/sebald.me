@@ -1,0 +1,158 @@
+{
+  "id": "INC-031",
+  "title": "Looks Good to Me",
+  "severity": "SEV-2",
+  "intro": "A change of 4,000 lines went into the main branch after a review of nine seconds. The only comment is a thumbs up.",
+  "reveal": "I read the title. It was a good title.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["OOOSSS", "OOOSSS", "OODDSS", "KKDDDD", "KKDDPP", "KKKDPP"],
+    "furniture": ["do.R.R", ".d...o", "op.BR.", "FKb..d", ".c.d.c", "W..o.d"],
+    "roomLegend": {
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 2],
+      [3, 1],
+      [4, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [2, 3],
+        [3, 3]
+      ],
+      [
+        [5, 3],
+        [6, 3]
+      ],
+      [
+        [4, 5],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "main",
+      "character": "main-branch"
+    }
+  ],
+  "target": "main",
+  "culprit": "bo",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "relativePosition",
+      "other": "sam",
+      "direction": "right",
+      "text": "Jo was in the column just right of Sam’s."
+    },
+    {
+      "subject": "piet",
+      "type": "relativePosition",
+      "other": "leni",
+      "direction": "above",
+      "text": "Piet was in the row just above Leni’s, asking what a branch is."
+    },
+    {
+      "subject": "sam",
+      "type": "relativePosition",
+      "other": "leni",
+      "direction": "below",
+      "text": "Sam was in the row just below Leni’s."
+    },
+    {
+      "subject": "bo",
+      "type": "notBesideFurniture",
+      "furniture": "officeChair",
+      "text": "Bo was not beside any office chair."
+    },
+    {
+      "subject": "leni",
+      "type": "besideFurniture",
+      "furniture": "waterCooler",
+      "text": "Leni was beside the water cooler, reviewing a biscuit."
+    },
+    {
+      "subject": "main",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "The main branch was in the top row, feeling rather full."
+    }
+  ],
+  "solution": {
+    "main": [1, 5],
+    "bo": [2, 6],
+    "jo": [3, 3],
+    "piet": [4, 4],
+    "sam": [6, 2],
+    "leni": [5, 1]
+  },
+  "generator": {
+    "seed": 323,
+    "template": "inc-031"
+  }
+}

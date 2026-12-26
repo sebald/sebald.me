@@ -1,0 +1,164 @@
+{
+  "id": "INC-032",
+  "title": "Quick Question",
+  "severity": "SEV-2",
+  "intro": "Lena needed one quiet hour. Nineteen people have asked whether this is a bad time.",
+  "reveal": "I only wanted to ask whether I may ask.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["PPOOOO", "PPOOOO", "MMOOOO", "MMMDDD", "BBMDDD", "BBBDDD"],
+    "furniture": ["d..do.", "c....d", "B..do.", "mmcbd.", "d...Bo", "op.d.."],
+    "roomLegend": {
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 5],
+      [2, 6],
+      [4, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [2, 2],
+        [2, 3]
+      ],
+      [
+        [3, 2],
+        [3, 3]
+      ],
+      [
+        [3, 6],
+        [4, 6]
+      ],
+      [
+        [5, 2],
+        [5, 3]
+      ]
+    ],
+    "entrance": [6, 5]
+  },
+  "cast": [
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    }
+  ],
+  "target": "lena",
+  "culprit": "intern",
+  "clues": [
+    {
+      "subject": "sam",
+      "type": "relativePosition",
+      "other": "lena",
+      "direction": "left",
+      "text": "Sam was in the column just left of Lena’s."
+    },
+    {
+      "subject": "theo",
+      "type": "besideFurniture",
+      "furniture": "plant",
+      "text": "Theo was beside the plant."
+    },
+    {
+      "subject": "boss",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Walter was sitting on an office chair, just thinking aloud."
+    },
+    {
+      "subject": "intern",
+      "type": "relativePosition",
+      "other": "it",
+      "direction": "above",
+      "text": "Finn was in the row just above Uwe’s."
+    },
+    {
+      "subject": "intern",
+      "type": "roomCount",
+      "room": "P",
+      "count": 0,
+      "text": "None of the cast was in the phone booth."
+    },
+    {
+      "subject": "it",
+      "type": "besideFurniture",
+      "furniture": "whiteboard",
+      "text": "Uwe was beside a whiteboard, answering with a link."
+    },
+    {
+      "subject": "lena",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Lena was in the top row, wearing headphones in vain."
+    }
+  ],
+  "solution": {
+    "lena": [1, 5],
+    "intern": [2, 3],
+    "sam": [4, 4],
+    "theo": [6, 1],
+    "boss": [5, 6],
+    "it": [3, 2]
+  },
+  "generator": {
+    "seed": 876,
+    "template": "inc-032"
+  }
+}

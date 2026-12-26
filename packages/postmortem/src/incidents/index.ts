@@ -20,6 +20,35 @@ import inc018 from './inc-018.json' with { type: 'json' };
 import inc019 from './inc-019.json' with { type: 'json' };
 import inc020 from './inc-020.json' with { type: 'json' };
 import inc021 from './inc-021.json' with { type: 'json' };
+import inc022 from './inc-022.json' with { type: 'json' };
+import inc023 from './inc-023.json' with { type: 'json' };
+import inc024 from './inc-024.json' with { type: 'json' };
+import inc025 from './inc-025.json' with { type: 'json' };
+import inc026 from './inc-026.json' with { type: 'json' };
+import inc027 from './inc-027.json' with { type: 'json' };
+import inc028 from './inc-028.json' with { type: 'json' };
+import inc029 from './inc-029.json' with { type: 'json' };
+import inc030 from './inc-030.json' with { type: 'json' };
+import inc031 from './inc-031.json' with { type: 'json' };
+import inc032 from './inc-032.json' with { type: 'json' };
+import inc033 from './inc-033.json' with { type: 'json' };
+import inc034 from './inc-034.json' with { type: 'json' };
+import inc035 from './inc-035.json' with { type: 'json' };
+import inc036 from './inc-036.json' with { type: 'json' };
+import inc037 from './inc-037.json' with { type: 'json' };
+import inc038 from './inc-038.json' with { type: 'json' };
+import inc039 from './inc-039.json' with { type: 'json' };
+import inc040 from './inc-040.json' with { type: 'json' };
+import inc041 from './inc-041.json' with { type: 'json' };
+import inc042 from './inc-042.json' with { type: 'json' };
+import inc043 from './inc-043.json' with { type: 'json' };
+import inc044 from './inc-044.json' with { type: 'json' };
+import inc045 from './inc-045.json' with { type: 'json' };
+import inc046 from './inc-046.json' with { type: 'json' };
+import inc047 from './inc-047.json' with { type: 'json' };
+import inc048 from './inc-048.json' with { type: 'json' };
+import inc049 from './inc-049.json' with { type: 'json' };
+import inc050 from './inc-050.json' with { type: 'json' };
 import tails from './tails.json' with { type: 'json' };
 import template001 from './templates/inc-001.json' with { type: 'json' };
 import template002 from './templates/inc-002.json' with { type: 'json' };
@@ -42,6 +71,35 @@ import template018 from './templates/inc-018.json' with { type: 'json' };
 import template019 from './templates/inc-019.json' with { type: 'json' };
 import template020 from './templates/inc-020.json' with { type: 'json' };
 import template021 from './templates/inc-021.json' with { type: 'json' };
+import template022 from './templates/inc-022.json' with { type: 'json' };
+import template023 from './templates/inc-023.json' with { type: 'json' };
+import template024 from './templates/inc-024.json' with { type: 'json' };
+import template025 from './templates/inc-025.json' with { type: 'json' };
+import template026 from './templates/inc-026.json' with { type: 'json' };
+import template027 from './templates/inc-027.json' with { type: 'json' };
+import template028 from './templates/inc-028.json' with { type: 'json' };
+import template029 from './templates/inc-029.json' with { type: 'json' };
+import template030 from './templates/inc-030.json' with { type: 'json' };
+import template031 from './templates/inc-031.json' with { type: 'json' };
+import template032 from './templates/inc-032.json' with { type: 'json' };
+import template033 from './templates/inc-033.json' with { type: 'json' };
+import template034 from './templates/inc-034.json' with { type: 'json' };
+import template035 from './templates/inc-035.json' with { type: 'json' };
+import template036 from './templates/inc-036.json' with { type: 'json' };
+import template037 from './templates/inc-037.json' with { type: 'json' };
+import template038 from './templates/inc-038.json' with { type: 'json' };
+import template039 from './templates/inc-039.json' with { type: 'json' };
+import template040 from './templates/inc-040.json' with { type: 'json' };
+import template041 from './templates/inc-041.json' with { type: 'json' };
+import template042 from './templates/inc-042.json' with { type: 'json' };
+import template043 from './templates/inc-043.json' with { type: 'json' };
+import template044 from './templates/inc-044.json' with { type: 'json' };
+import template045 from './templates/inc-045.json' with { type: 'json' };
+import template046 from './templates/inc-046.json' with { type: 'json' };
+import template047 from './templates/inc-047.json' with { type: 'json' };
+import template048 from './templates/inc-048.json' with { type: 'json' };
+import template049 from './templates/inc-049.json' with { type: 'json' };
+import template050 from './templates/inc-050.json' with { type: 'json' };
 
 /** Every incident file in the game, in order; read with `parseIncident` */
 export const INCIDENT_FILES: readonly unknown[] = [
@@ -67,6 +125,35 @@ export const INCIDENT_FILES: readonly unknown[] = [
   inc019,
   inc020,
   inc021,
+  inc022,
+  inc023,
+  inc024,
+  inc025,
+  inc026,
+  inc027,
+  inc028,
+  inc029,
+  inc030,
+  inc031,
+  inc032,
+  inc033,
+  inc034,
+  inc035,
+  inc036,
+  inc037,
+  inc038,
+  inc039,
+  inc040,
+  inc041,
+  inc042,
+  inc043,
+  inc044,
+  inc045,
+  inc046,
+  inc047,
+  inc048,
+  inc049,
+  inc050,
 ];
 
 /** The generator's floor plan templates, in order; read with `parseTemplate` */
@@ -92,6 +179,35 @@ export const TEMPLATE_FILES: readonly unknown[] = [
   template019,
   template020,
   template021,
+  template022,
+  template023,
+  template024,
+  template025,
+  template026,
+  template027,
+  template028,
+  template029,
+  template030,
+  template031,
+  template032,
+  template033,
+  template034,
+  template035,
+  template036,
+  template037,
+  template038,
+  template039,
+  template040,
+  template041,
+  template042,
+  template043,
+  template044,
+  template045,
+  template046,
+  template047,
+  template048,
+  template049,
+  template050,
 ];
 
 /** The characters' running gags; read with `parseTails` */

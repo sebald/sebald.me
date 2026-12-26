@@ -32,6 +32,19 @@ export const OBJECTS = [
   'label-maker',
   'clock',
   'marker',
+  'scissors',
+  'fruit-bowl',
+  'toaster',
+  't-shirt',
+  'budget',
+  'note',
+  'mug',
+  'farewell-card',
+  'assistant',
+  'press-release',
+  'umbrella',
+  'suggestion-box',
+  'web-address',
 ] as const;
 
 export type ObjectId = (typeof OBJECTS)[number];
@@ -81,6 +94,21 @@ export const NAMES: Record<CharacterId, string> = {
   'label-maker': 'the label maker',
   clock: 'the office clock',
   marker: 'the permanent marker',
+  // Statements say "was", so not "the scissors"
+  scissors: 'the pair of scissors',
+  'fruit-bowl': 'the fruit bowl',
+  toaster: 'the toaster',
+  // "T-shirt" breaks after its hyphen at a line's end, and Fira Code has no non-breaking one
+  't-shirt': 'the shirt',
+  budget: 'the budget',
+  note: 'the note',
+  mug: 'the mug',
+  'farewell-card': 'the farewell card',
+  assistant: 'the assistant',
+  'press-release': 'the press release',
+  umbrella: 'the umbrella',
+  'suggestion-box': 'the suggestion box',
+  'web-address': 'the web address',
 };
 
 /** What a person does in the office, for the small line under their name. Statements never use it */

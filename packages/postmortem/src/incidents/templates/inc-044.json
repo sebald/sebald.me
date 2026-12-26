@@ -1,0 +1,122 @@
+{
+  "id": "INC-044",
+  "title": "Inbox Zero",
+  "severity": "SEV-2",
+  "intro": "The company inbox had 48,000 unread emails last night. This morning it has none.",
+  "reveal": "I declined all of them. It was very freeing.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["DDRRRR", "DDRRRR", "DDDRRS", "LLLPSS", "LLLPSS", "LLLPPP"],
+    "furniture": ["do.d.s", ".b.o.p", "B.d..R", "s.b..R", "..pcR.", "b.s.d."],
+    "roomLegend": {
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 5],
+      [2, 6],
+      [3, 1],
+      [5, 1]
+    ],
+    "doors": [
+      [
+        [4, 4],
+        [4, 5]
+      ],
+      [
+        [3, 4],
+        [4, 4]
+      ],
+      [
+        [2, 3],
+        [3, 3]
+      ],
+      [
+        [3, 2],
+        [4, 2]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "inbox",
+      "character": "inbox"
+    }
+  ],
+  "target": "inbox",
+  "culprit": "jo",
+  "crimeRoom": "R",
+  "tails": {
+    "piet": [
+      {
+        "text": "fond of long signatures"
+      }
+    ],
+    "nadia": [
+      {
+        "text": "marking lunch as urgent"
+      }
+    ],
+    "inbox": [
+      {
+        "text": "echoing slightly"
+      }
+    ]
+  }
+}

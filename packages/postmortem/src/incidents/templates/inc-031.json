@@ -1,0 +1,122 @@
+{
+  "id": "INC-031",
+  "title": "Looks Good to Me",
+  "severity": "SEV-2",
+  "intro": "A change of 4,000 lines went into the main branch after a review of nine seconds. The only comment is a thumbs up.",
+  "reveal": "I read the title. It was a good title.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["OOOSSS", "OOOSSS", "OODDSS", "KKDDDD", "KKDDPP", "KKKDPP"],
+    "furniture": ["do.R.R", ".d...o", "op.BR.", "FKb..d", ".c.d.c", "W..o.d"],
+    "roomLegend": {
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 2],
+      [3, 1],
+      [4, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [2, 4]
+      ],
+      [
+        [2, 3],
+        [3, 3]
+      ],
+      [
+        [5, 3],
+        [6, 3]
+      ],
+      [
+        [4, 5],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "main",
+      "character": "main-branch"
+    }
+  ],
+  "target": "main",
+  "culprit": "bo",
+  "crimeRoom": "S",
+  "tails": {
+    "piet": [
+      {
+        "text": "asking what a branch is"
+      }
+    ],
+    "leni": [
+      {
+        "text": "reviewing a biscuit"
+      }
+    ],
+    "main": [
+      {
+        "text": "feeling rather full"
+      }
+    ]
+  }
+}
