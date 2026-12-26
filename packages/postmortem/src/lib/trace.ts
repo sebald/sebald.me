@@ -223,6 +223,26 @@ const directly = (
         steps: placementsOf(past, inside),
       };
     }
+    case 'company': {
+      const { member, room, cells } = because;
+      const isInside = (cell: Position) =>
+        roomAt(incident.board, cell) === room;
+      const { target, cast } = incident;
+      const others = cast
+        .map(({ id }) => id)
+        .filter(id => id !== target && id !== member);
+      return merged([
+        state.placed.has(target)
+          ? { clues: [], steps: placementsOf(past, [target]) }
+          : reading(target, cell => !isInside(cell)),
+        ...others.map(id =>
+          state.placed.has(id)
+            ? { clues: [], steps: placementsOf(past, [id]) }
+            : reading(id, isInside),
+        ),
+        readingRests(incident, past, member, cells, isInside),
+      ]);
+    }
     case 'pair':
       // Not what already ruled out cells of the member: that is no part of this step
       return merged([

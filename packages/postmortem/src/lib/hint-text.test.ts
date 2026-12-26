@@ -5,8 +5,9 @@ import { INCIDENT_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
 import { type Step, hint, stepAction } from './engine';
 import { emptiedIn, pictureText } from './hint-text';
+import { onBoard } from './hints';
 import { type Incident, parseIncident } from './incident';
-import { sheetOf } from './marking';
+import { sheetOf, stepsFor } from './marking';
 import { type BoardState, act, emptyBoard } from './play';
 import { samePosition } from './rules';
 import { type ShownHint, showHint } from './shown-hint';
@@ -18,13 +19,19 @@ const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(file => {
 });
 
 const all = incidents.flatMap(incident => {
-  const turns: { incident: Incident; view: ShownHint; step: Step }[] = [];
+  const turns: {
+    incident: Incident;
+    view: ShownHint;
+    step: Step;
+    board: BoardState;
+  }[] = [];
   let board: BoardState = emptyBoard();
   for (;;) {
     const found = hint({ incident, board });
     if (found.kind !== 'step') return turns;
     const { step } = found;
-    turns.push({ incident, view: showHint(incident, board, found), step });
+    const view = showHint(incident, board, found);
+    turns.push({ incident, view, step, board });
     board = act(board, stepAction(step));
   }
 });
@@ -60,11 +67,18 @@ describe('a hint for a screen reader', () => {
 describe('what a “what if” would leave empty', () => {
   it('is nothing in any other picture', () => {
     assert.ok(whatIfs.length > 0);
-    for (const { view } of whatIfs) assert.deepEqual(emptiedIn(view.next!), []);
+    for (const { view } of whatIfs)
+      assert.deepEqual(emptiedIn(view.next.at(-1)!), []);
   });
 
   it('is only what the “what if” is about, also beside another fact', () => {
-    const shared = whatIfs.filter(({ step }) => step.facts.length > 1);
+    const shared = whatIfs.flatMap(({ incident, step, board }) => {
+      const other = stepsFor(incident, onBoard(board), 'pairRelation')[0];
+      if (!other) return [];
+      const both = { ...step, facts: [other, ...step.facts] };
+      const view = showHint(incident, board, { kind: 'step', step: both });
+      return [{ incident, view, step: both }];
+    });
     assert.ok(shared.length > 0);
     for (const { incident, view, step } of shared) {
       const guess = step.facts.at(-1)!.because;

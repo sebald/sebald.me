@@ -103,12 +103,19 @@
   "culprit": "coach",
   "crimeRoom": "M",
   "tails": {
+    "jo": [
+      {
+        "text": "polishing the backlog"
+      }
+    ],
+    "lena": [
+      {
+        "text": "sorting labels by colour"
+      }
+    ],
     "marker": [
       {
         "text": "cap missing"
-      },
-      {
-        "text": "smelling strongly"
       }
     ]
   }
