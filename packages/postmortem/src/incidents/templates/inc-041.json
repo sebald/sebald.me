@@ -1,0 +1,114 @@
+{
+  "id": "INC-041",
+  "title": "World’s Best Boss",
+  "severity": "SEV-4",
+  "intro": "Walter’s “World’s Best Boss” mug is gone. Walter had bought it himself.",
+  "reveal": "It was the last clean one.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["BBBBHH", "BBBBHH", "HHHHHH", "KKKMMM", "KKKMMM", "KKKMMM"],
+    "furniture": ["do..fC", ".p.s..", "..W..p", "FK.mm.", "..c..c", ".p.cB."],
+    "roomLegend": {
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 3],
+      [3, 6],
+      [4, 1],
+      [5, 6]
+    ],
+    "doors": [
+      [
+        [5, 3],
+        [5, 4]
+      ],
+      [
+        [3, 6],
+        [4, 6]
+      ],
+      [
+        [2, 1],
+        [3, 1]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "mug",
+      "character": "mug"
+    }
+  ],
+  "target": "mug",
+  "culprit": "bo",
+  "crimeRoom": "B",
+  "tails": {
+    "boss": [
+      {
+        "text": "accepting nominations"
+      }
+    ],
+    "intern": [
+      {
+        "text": "voting for Walter"
+      }
+    ],
+    "mug": [
+      {
+        "text": "self-awarded"
+      }
+    ]
+  }
+}

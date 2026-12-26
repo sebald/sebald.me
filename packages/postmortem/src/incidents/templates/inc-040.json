@@ -1,0 +1,122 @@
+{
+  "id": "INC-040",
+  "title": "Kindly",
+  "severity": "SEV-3",
+  "intro": "The note at the sink asked everyone, kindly, to wash up. By lunch it had been corrected in red.",
+  "reveal": "The message was fine. The font was not.",
+  "revealScene": "studio",
+  "board": {
+    "rooms": ["KKKOOO", "KKKOOO", "KKDDDD", "IIDDDD", "IIILLL", "IIILLL"],
+    "furniture": ["FK..do", "...o.p", "c.B..b", "R..d.o", ".od.s.", "d.C.bp"],
+    "roomLegend": {
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 6],
+      [2, 1],
+      [3, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [6, 3],
+        [6, 4]
+      ],
+      [
+        [3, 2],
+        [4, 2]
+      ],
+      [
+        [1, 3],
+        [1, 4]
+      ],
+      [
+        [4, 2],
+        [4, 3]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "note",
+      "character": "note"
+    }
+  ],
+  "target": "note",
+  "culprit": "rosa",
+  "crimeRoom": "K",
+  "tails": {
+    "nadia": [
+      {
+        "text": "proposing a rota"
+      }
+    ],
+    "boss": [
+      {
+        "text": "an authority on soaking"
+      }
+    ],
+    "note": [
+      {
+        "text": "kindly ignored"
+      }
+    ]
+  }
+}

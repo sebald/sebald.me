@@ -97,7 +97,7 @@ Both mockups were made with Gemini from Pushback art as style reference; they sh
 
 ## Incidents
 
-The game has 40 puzzles so far (an onboarding incident plus 39 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
+The game has 51 puzzles so far (an onboarding incident plus 50 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 | Word       | Difficulty scale          | Fit                                               |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -149,8 +149,19 @@ All incidents after Day One use the 6×6 board. About two targets in three are o
 | INC-037 | Inovation                | Three hundred company shirts arrived with “Inovation” on the front. The trade fair is tomorrow.                    | Object | SEV-2    |
 | INC-038 | Sort A to Z              | The budget is two million out. Somebody sorted one column, and only that one.                                      | Object | SEV-1    |
 | INC-039 | Volunteers               | Theo missed one meeting. Theo is now organising the summer party.                                                  | Person | SEV-2    |
+| INC-040 | Kindly                   | The note at the sink asked everyone, kindly, to wash up. By lunch it had been corrected in red.                    | Object | SEV-3    |
+| INC-041 | World’s Best Boss        | Walter’s “World’s Best Boss” mug is gone. Walter had bought it himself.                                            | Object | SEV-4    |
+| INC-042 | Sorry You’re Leaving     | The farewell card has been going round since March. The colleague has left and since come back.                    | Object | SEV-2    |
+| INC-043 | Any Other Business       | The new assistant took the minutes. It gave nine tasks to somebody called Um.                                      | Object | SEV-2    |
+| INC-044 | Inbox Zero               | The company inbox had 48,000 unread emails last night. This morning it has none.                                   | Object | SEV-2    |
+| INC-045 | Insert Quote Here        | The press release is out. Walter’s quote in it is “INSERT QUOTE HERE”.                                             | Object | SEV-1    |
+| INC-046 | Chance of Rain           | The office umbrella is gone from its stand. It started raining at five.                                            | Object | SEV-3    |
+| INC-047 | Suggestion Box           | The suggestion box was empty for a year. This morning it is full, with every note in the same handwriting.         | Object | SEV-3    |
+| INC-048 | Lunch Break              | Jo’s lunch break was booked over. So was the one Jo moved to three o’clock.                                        | Person | SEV-2    |
+| INC-049 | Hot Desk                 | Ines booked a desk for today. The app says it is free. The desk says otherwise.                                    | Person | SEV-2    |
+| INC-050 | Auto-Renew               | The company’s web address expired at midnight. The reminder went to somebody who left in 2019.                     | Object | SEV-1    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-039 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-050 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
@@ -885,7 +896,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 ### Progression
 
 - INC-000 Day One comes first (or is skipped), then INC-001 The Missing Yoghurt. After INC-001 every incident is open.
-- The incident list is sorted by severity and marks the easiest unresolved incident as next up, so nobody is stuck behind one hard puzzle.
+- The incident list is sorted by severity. Next up is the first unresolved incident as hard as the one solved last, or harder, so someone who starts with the hard ones is not sent back to the easy ones; with none of those left, the easiest. Only the first solve of an incident counts, and never Day One’s. Every incident stays open, so nobody is stuck behind one hard puzzle.
 - A resolved incident can be played again on a fresh board; its card keeps the best run (time, hints).
 - The incident that completes the list, whichever it is, has “Check the fridge” as the first line on its result card, where “Next” usually stands, with the cursor on it. It opens the closing screen, “All quiet”, which leads to the list. The screen never comes by itself: “Incidents” on that card leads to the list, as on every other. The line is there again if new incidents are added and resolved. While every incident is resolved the list has the line “Check the fridge” at its foot, on every tab, which opens it: also for a save that was complete before there was such a screen. Day One counts as resolved when it was skipped.
 

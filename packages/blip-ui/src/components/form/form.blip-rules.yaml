@@ -13,7 +13,7 @@ rules:
     text: Keep a Picker out of a Form; a window with a form is not also a menu.
     web: neutral
     markers: [review]
-    source: docs/blip-harness/research/forms-and-navigation.md
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/research/forms-and-navigation.md
   - id: C-FORM-4
     text: Name the form's keys in the window's Legend, the arrows for the rows and what Enter does.
     web: neutral

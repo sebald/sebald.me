@@ -4,17 +4,17 @@ rules:
     text: Show a single labelled number, a currency, a count or a total, with Readout, not a one-row Ledger, a Heading, a ScreenTitle's blurb or a bare span.
     web: neutral
     markers: [review]
-    source: evals/blip/results/2026-11-20-day-zero/invented.md
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/evals/blip/results/2026-11-20-day-zero/invented.md
   - id: C-READOUT-2
     text: Give a number out of a maximum, `HP 42/50` or `Energy 6/10`, a max on its Readout, not a value and a max written into the label, a text or a LedgerRow.
     web: neutral
     markers: [review]
-    source: evals/blip/results/2026-11-20-day-zero/invented.md
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/evals/blip/results/2026-11-20-day-zero/invented.md
   - id: C-READOUT-3
     text: Leave the live region to Readout, and add no aria-live of your own around it.
     web: contradicts
     markers: [review]
-    source: evals/blip/results/2026-11-20-day-zero/invented.md
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/evals/blip/results/2026-11-20-day-zero/invented.md
   - id: C-READOUT-4
     text: Put silent on a Readout whose value changes every few frames, so a screen reader is not told each change.
     web: neutral
