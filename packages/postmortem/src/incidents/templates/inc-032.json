@@ -1,0 +1,122 @@
+{
+  "id": "INC-032",
+  "title": "Quick Question",
+  "severity": "SEV-2",
+  "intro": "Lena needed one quiet hour. Nineteen people have asked whether this is a bad time.",
+  "reveal": "I only wanted to ask whether I may ask.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["PPOOOO", "PPOOOO", "MMOOOO", "MMMDDD", "BBMDDD", "BBBDDD"],
+    "furniture": ["d..do.", "c....d", "B..do.", "mmcbd.", "d...Bo", "op.d.."],
+    "roomLegend": {
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 5],
+      [2, 6],
+      [4, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [2, 2],
+        [2, 3]
+      ],
+      [
+        [3, 2],
+        [3, 3]
+      ],
+      [
+        [3, 6],
+        [4, 6]
+      ],
+      [
+        [5, 2],
+        [5, 3]
+      ]
+    ],
+    "entrance": [6, 5]
+  },
+  "cast": [
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    }
+  ],
+  "target": "lena",
+  "culprit": "intern",
+  "crimeRoom": "O",
+  "tails": {
+    "boss": [
+      {
+        "text": "just thinking aloud"
+      }
+    ],
+    "it": [
+      {
+        "text": "answering with a link"
+      }
+    ],
+    "lena": [
+      {
+        "text": "wearing headphones in vain"
+      }
+    ]
+  }
+}

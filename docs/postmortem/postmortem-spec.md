@@ -97,7 +97,7 @@ Both mockups were made with Gemini from Pushback art as style reference; they sh
 
 ## Incidents
 
-The game has 31 puzzles so far (an onboarding incident plus 30 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
+The game has 34 puzzles so far (an onboarding incident plus 33 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 | Word       | Difficulty scale          | Fit                                               |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -108,40 +108,43 @@ The game has 31 puzzles so far (an onboarding incident plus 30 regular ones, on 
 
 All incidents after Day One use the 6×6 board. About two targets in three are objects, the others people; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). The incident list runs by severity, easiest first, and within one by number, with INC-000 as the tutorial and INC-001 as the first real incident. A new case takes the next free number and keeps it, so the numbers don't follow the severity: progress is kept by number, and nobody loses theirs when cases are added. `pnpm postmortem:renumber` would give all of them new numbers and every mention of one would follow; the save then needs a new version.
 
-| ID      | Incident                 | What happened                                                                                           | Target | Severity |
-| ------- | ------------------------ | ------------------------------------------------------------------------------------------------------- | ------ | -------- |
-| INC-001 | The Missing Yoghurt      | A yoghurt with a name on it vanished from the office fridge.                                            | Object | SEV-4    |
-| INC-002 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                                        | Object | SEV-4    |
-| INC-003 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug.                                     | Object | SEV-4    |
-| INC-004 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.                              | Object | SEV-3    |
-| INC-005 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.                               | Person | SEV-3    |
-| INC-006 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk.                 | Object | SEV-3    |
-| INC-007 | Scope Creep              | A Designer got snowed under with change requests on launch day.                                         | Person | SEV-2    |
-| INC-008 | Force Push               | Two weeks of work disappeared from the main branch.                                                     | Object | SEV-2    |
-| INC-009 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                                           | Person | SEV-2    |
-| INC-010 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.                         | Object | SEV-1    |
-| INC-011 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.                        | Person | SEV-1    |
-| INC-012 | Piece of Cake            | The birthday cake is gone, an hour before the birthday. Only the candles are left.                      | Object | SEV-4    |
-| INC-013 | Nothing Else On          | The remote for the big screen is gone. The office has been watching a cooking show since Monday.        | Object | SEV-4    |
-| INC-014 | Signed For               | A parcel was delivered at nine and gone by ten. Nobody can read the signature.                          | Object | SEV-4    |
-| INC-015 | Mislabelled              | The label maker is gone. The last thing it printed was “label maker”.                                   | Object | SEV-3    |
-| INC-016 | Out of Sync              | The office clock is gone from the wall. Three meetings have not ended since.                            | Object | SEV-3    |
-| INC-017 | You’re on Mute           | Nadia presented for forty minutes on mute. Everyone nodded.                                             | Person | SEV-3    |
-| INC-018 | Invalid Password         | Uwe has been locked out since eight. The password is right, and it is wrong every time.                 | Person | SEV-2    |
-| INC-019 | Still Onboarding         | Finn has been in onboarding for six weeks. The office tour has been moved again.                        | Person | SEV-2    |
-| INC-020 | Update 3 of 94           | Sam’s laptop began its updates two minutes before the demo. It is on update 3 of 94.                    | Person | SEV-1    |
-| INC-021 | Permanent Marker         | This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.           | Object | SEV-1    |
-| INC-022 | Terms and Conditions     | Finn is reading the terms and conditions before accepting them. Nobody has ever done that before.       | Person | SEV-3    |
-| INC-023 | Minimum Order            | Somebody ordered paper clips for one desk. The parcel came on a lorry of its own.                       | Object | SEV-4    |
-| INC-024 | Left Unlocked            | A laptop was left unlocked for two minutes. It has promised cake to the whole office.                   | Object | SEV-3    |
-| INC-025 | Room Temperature         | The air conditioning is at 16 degrees and its remote is gone. The two o’clock meeting is wearing coats. | Object | SEV-3    |
-| INC-026 | Honest Feedback          | Arne asked for honest feedback and handed out sticky notes. By noon the wall was full.                  | Person | SEV-2    |
-| INC-027 | Do Not Touch             | Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.            | Object | SEV-1    |
-| INC-028 | The Good Scissors        | The good scissors are gone. All the bad scissors are still here.                                        | Object | SEV-4    |
-| INC-029 | Decaf                    | The coffee pot has been on decaf for three weeks. Nobody noticed until somebody read the tin.           | Object | SEV-3    |
-| INC-030 | In Person                | Piet travelled four hours to a meeting in person. Everyone else dialled in.                             | Person | SEV-3    |
+| ID      | Incident                 | What happened                                                                                                      | Target | Severity |
+| ------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------ | -------- |
+| INC-001 | The Missing Yoghurt      | A yoghurt with a name on it vanished from the office fridge.                                                       | Object | SEV-4    |
+| INC-002 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                                                   | Object | SEV-4    |
+| INC-003 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug.                                                | Object | SEV-4    |
+| INC-004 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.                                         | Object | SEV-3    |
+| INC-005 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.                                          | Person | SEV-3    |
+| INC-006 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk.                            | Object | SEV-3    |
+| INC-007 | Scope Creep              | A Designer got snowed under with change requests on launch day.                                                    | Person | SEV-2    |
+| INC-008 | Force Push               | Two weeks of work disappeared from the main branch.                                                                | Object | SEV-2    |
+| INC-009 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                                                      | Person | SEV-2    |
+| INC-010 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.                                    | Object | SEV-1    |
+| INC-011 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.                                   | Person | SEV-1    |
+| INC-012 | Piece of Cake            | The birthday cake is gone, an hour before the birthday. Only the candles are left.                                 | Object | SEV-4    |
+| INC-013 | Nothing Else On          | The remote for the big screen is gone. The office has been watching a cooking show since Monday.                   | Object | SEV-4    |
+| INC-014 | Signed For               | A parcel was delivered at nine and gone by ten. Nobody can read the signature.                                     | Object | SEV-4    |
+| INC-015 | Mislabelled              | The label maker is gone. The last thing it printed was “label maker”.                                              | Object | SEV-3    |
+| INC-016 | Out of Sync              | The office clock is gone from the wall. Three meetings have not ended since.                                       | Object | SEV-3    |
+| INC-017 | You’re on Mute           | Nadia presented for forty minutes on mute. Everyone nodded.                                                        | Person | SEV-3    |
+| INC-018 | Invalid Password         | Uwe has been locked out since eight. The password is right, and it is wrong every time.                            | Person | SEV-2    |
+| INC-019 | Still Onboarding         | Finn has been in onboarding for six weeks. The office tour has been moved again.                                   | Person | SEV-2    |
+| INC-020 | Update 3 of 94           | Sam’s laptop began its updates two minutes before the demo. It is on update 3 of 94.                               | Person | SEV-1    |
+| INC-021 | Permanent Marker         | This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.                      | Object | SEV-1    |
+| INC-022 | Terms and Conditions     | Finn is reading the terms and conditions before accepting them. Nobody has ever done that before.                  | Person | SEV-3    |
+| INC-023 | Minimum Order            | Somebody ordered paper clips for one desk. The parcel came on a lorry of its own.                                  | Object | SEV-4    |
+| INC-024 | Left Unlocked            | A laptop was left unlocked for two minutes. It has promised cake to the whole office.                              | Object | SEV-3    |
+| INC-025 | Room Temperature         | The air conditioning is at 16 degrees and its remote is gone. The two o’clock meeting is wearing coats.            | Object | SEV-3    |
+| INC-026 | Honest Feedback          | Arne asked for honest feedback and handed out sticky notes. By noon the wall was full.                             | Person | SEV-2    |
+| INC-027 | Do Not Touch             | Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.                       | Object | SEV-1    |
+| INC-028 | The Good Scissors        | The good scissors are gone. All the bad scissors are still here.                                                   | Object | SEV-4    |
+| INC-029 | Decaf                    | The coffee pot has been on decaf for three weeks. Nobody noticed until somebody read the tin.                      | Object | SEV-3    |
+| INC-030 | In Person                | Piet travelled four hours to a meeting in person. Everyone else dialled in.                                        | Person | SEV-3    |
+| INC-031 | Looks Good to Me         | A change of 4,000 lines went into the main branch after a review of nine seconds. The only comment is a thumbs up. | Object | SEV-2    |
+| INC-032 | Quick Question           | Lena needed one quiet hour. Nineteen people have asked whether this is a bad time.                                 | Person | SEV-2    |
+| INC-033 | Under Ten Euros          | Rosa claimed 4.80 for a train ticket. The expense form now runs to eleven pages.                                   | Person | SEV-2    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-030 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-033 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
