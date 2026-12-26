@@ -13,12 +13,12 @@ rules:
         </Actions>
         <Legend keys={[['↑↓', 'choose'], ['Enter', 'confirm']]} touch="Tap a line" />
       </Window>
-    source: docs/blip-harness/research/forms-and-navigation.md
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/research/forms-and-navigation.md
   - id: C-WINDOW-2
     text: Name a menu window by its Title, the list's name, and put a figure like the player's currency in a Readout, not in the Title (C-PICKER-3 has the Picker's label).
     web: neutral
     markers: [review]
-    source: docs/blip-harness/research/forms-and-navigation.md
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/research/forms-and-navigation.md
   - id: C-WINDOW-3
     text: Give a Window, its Actions or its Picker no height, max-height or overflow of your own to fit a screen; in a Screen the list takes the room that is left and scrolls.
     web: contradicts
@@ -62,7 +62,7 @@ rules:
     text: Put no IconButton, IconToggle or ActionBar in a Window, Dialog, TabPanel, Content or Actions; icons live only in Controls and an ActionBar.
     web: contradicts
     markers: [review]
-    source: docs/blip-harness/research/forms-and-navigation.md
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/research/forms-and-navigation.md
   - id: C-WINDOW-10
     text: Build a form window from a Title, a Form (its Actions inside) and a Legend.
     web: neutral

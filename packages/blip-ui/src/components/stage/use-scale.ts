@@ -29,7 +29,8 @@ const UPRIGHT = '(orientation: portrait)';
 
 /**
  * A phone on its side: too short for the menus with the browser's bars,
- * which a page cannot hide there, so the game asks to turn it upright
+ * which a page cannot hide there, so the game asks to turn it upright. In
+ * fullscreen there are none, and it asks only where the stage doesn't fit
  */
 const SIDEWAYS =
   '(orientation: landscape) and (pointer: coarse) and (max-height: 500px)';
@@ -168,8 +169,8 @@ export const useScale = (
         return;
       }
       // Fullscreen, the stage has the screen to itself: no gutter, and no
-      // page to scroll, so all of it fits, uncropped; a phone on its side
-      // can play
+      // page to scroll, so all of it fits, uncropped, down to the smallest
+      // scale: a phone on its side can play where the screen is high enough
       const full = document.fullscreenElement !== null;
       const free = full ? 0 : gutter;
       // Without the page's scrollbar, which `innerWidth` counts
@@ -218,7 +219,7 @@ export const useScale = (
       settle(scale, {
         ...wide(scale, fit.crop),
         tall: false,
-        turn: sideways.matches && !full,
+        turn: sideways.matches && (!full || small),
         small,
         scrolls: false,
       });
