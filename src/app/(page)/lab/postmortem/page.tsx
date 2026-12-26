@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 
 import { cheatsOn } from '@/lib/cheats.utils';
+import { labEntry } from '@/lib/lab';
+import { openGraphDefaults, twitterDefaults } from '@/lib/og';
 import { PageToolbar } from '@/ui/page-toolbar';
 
 import { APP } from './app';
@@ -9,12 +11,18 @@ import './postmortem.css';
 
 export const revalidate = false;
 
-// Not listed in the lab (`src/lib/lab.ts`) and not indexed until the game
-// is playable; the lab entry, its tiles and the link previews come with it
+const entry = labEntry('postmortem')!;
+
 export const metadata: Metadata = {
-  title: APP.name,
-  description: APP.description,
-  robots: { index: false },
+  title: entry.title,
+  description: entry.blurb,
+  openGraph: {
+    ...openGraphDefaults,
+    title: entry.title,
+    description: entry.blurb,
+    type: 'website',
+  },
+  twitter: twitterDefaults,
   manifest: `${APP.path}/manifest.webmanifest`,
   appleWebApp: { title: APP.name, statusBarStyle: 'black' },
 };
@@ -34,7 +42,7 @@ const PostmortemPage = async () => (
       className="pb-10 md:pb-16"
     >
       <h1 id="postmortem-title" className="sr-only">
-        {APP.name}
+        {entry.title}
       </h1>
       <TrackedGame
         cheats={cheatsOn()}

@@ -17,6 +17,7 @@ import {
   screen,
   startDayOne,
   test,
+  PATH,
 } from './game';
 
 const incident = dayOne();
@@ -163,6 +164,29 @@ test.describe('the page around the game', () => {
     const above = picture.y;
     const below = 360 - last.y - last.height;
     expect(Math.abs(above - below)).toBeLessThan(4);
+  });
+
+  test('can be found and shows its picture where it is shared', async ({
+    request,
+  }) => {
+    const html = await (await request.get(PATH)).text();
+    expect(html).not.toMatch(/<meta name="robots"[^>]*noindex/);
+    for (const [attribute, name] of [
+      ['property', 'og:image'],
+      ['name', 'twitter:image'],
+    ]) {
+      const url = html.match(
+        new RegExp(`<meta ${attribute}="${name}" content="([^"]+)"`),
+      )?.[1];
+      const picture = await request.get(
+        new URL(url!.replaceAll('&amp;', '&')).pathname,
+      );
+      expect(picture.headers()['content-type'], name).toBe('image/png');
+      expect(html).toContain(`${name}:alt" content="Postmortem, `);
+    }
+    expect(await (await request.get('/lab')).text()).toContain(
+      `href="${PATH}"`,
+    );
   });
 
   test('rests on the game, on its header and on its footer', async ({ page }, {

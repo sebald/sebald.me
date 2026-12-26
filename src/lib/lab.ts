@@ -10,6 +10,21 @@ export interface LabEntry {
 
 export const LAB_ENTRIES: readonly LabEntry[] = [
   {
+    slug: 'postmortem',
+    title: 'Postmortem',
+    blurb:
+      'A logic puzzle about small office crimes: read the statements, put everyone where they were and find out who was alone with the yoghurt. 50 incidents, from easy to properly hard.',
+    bento: {
+      layout: 'four-piece',
+      tiles: [
+        '/home/postmortem-tile-scene.webp',
+        '/home/postmortem-tile-wordmark.webp',
+        '/home/postmortem-tile-suspects.webp',
+        '/home/postmortem-tile-title-menu.webp',
+      ],
+    },
+  },
+  {
     slug: 'pushback',
     title: 'Pushback',
     blurb:
