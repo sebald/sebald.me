@@ -50,7 +50,7 @@ import {
 } from '../lib/save';
 import { INCIDENTS, parseIncidents } from './incidents';
 import { useLastPress } from './last-press';
-import { Loading, LoadingScreens } from './loading';
+import { Loading, LoadingClosing, LoadingScreens } from './loading';
 import type { RevealPace } from './reveal-parts';
 import { TitleScreen } from './title';
 import { Untracked, useTrack } from './tracking';
@@ -379,7 +379,7 @@ const Shelf = ({
       );
     }
     case 'closing':
-      return Closing ? <Closing onClose={toIncidents} /> : <LoadingScreens />;
+      return Closing ? <Closing onClose={toIncidents} /> : <LoadingClosing />;
   }
 };
 
