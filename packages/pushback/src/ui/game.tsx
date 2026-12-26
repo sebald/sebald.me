@@ -2,7 +2,7 @@
 
 import { Announcer, SoundProvider, Text } from '@sebald/blip-ui';
 import dynamic from 'next/dynamic';
-import { useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import type { PushbackEvent } from '../lib/events';
 import { PALETTE } from './palette';
@@ -20,6 +20,57 @@ const never = () => () => {};
  */
 const CENTRE = `matchMedia('(orientation: landscape) and (min-width: 720px) and (min-height: 385px)').matches && !matchMedia('(pointer: coarse) and (max-height: 500px)').matches && document.querySelector('[data-opening] [data-stage]').scrollIntoView({ block: 'center' })`;
 
+/** Nobody waits longer than this without a word. What comes after it still counts */
+const LATE_MS = 15_000;
+
+const LATE_DELAY = { ['--late' as string]: `${LATE_MS}ms` };
+
+/**
+ * The late page's line answers Enter as well as a tap once it has the focus,
+ * and `RETRY` does both in the server's page, whose React may never run. The
+ * click on the document: React puts a second copy of the stage in the
+ * first's place
+ */
+const focusRetry = (ms: number) => {
+  const timer = setTimeout(() => {
+    if (document.activeElement === document.body)
+      document
+        .querySelector<HTMLElement>('[data-retry]')
+        ?.focus({ preventScroll: true });
+  }, ms);
+  return () => clearTimeout(timer);
+};
+
+const RETRY = `document.addEventListener('click', event => event.target.closest('[data-opening] [data-retry]') && location.reload());setTimeout(() => document.activeElement === document.body && document.querySelector('[data-opening] [data-retry]')?.focus({ preventScroll: true }), ${LATE_MS + 50})`;
+
+const Retry = ({ children }: { children: string }) => (
+  <Stage.Center>
+    <div role="alert">
+      <Text>{children}</Text>
+    </div>
+    {/* A call like the title's, not a button's face. Asked for again, a file
+        still under way is not fetched anew: only a reload does that */}
+    <button
+      type="button"
+      data-retry
+      className="cursor-pointer px-4 py-2 outline-none [--blink-low:0]"
+      onClick={() => location.reload()}
+    >
+      <Text variant="call">Try again</Text>
+    </button>
+  </Stage.Center>
+);
+
+/** The game's code could not be fetched: thrown on, it would take the page with it */
+const Missing = () => {
+  useEffect(() => focusRetry(0), []);
+  return (
+    <Stage>
+      <Retry>The game could not be loaded.</Retry>
+    </Stage>
+  );
+};
+
 /**
  * The stage measures the window only in the browser. In the server's page
  * `data-opening` lets the page's CSS give it that size (`pushback.css`), so
@@ -31,16 +82,22 @@ const Loading = () => {
     () => false,
     () => true,
   );
+  useEffect(() => focusRetry(LATE_MS + 50), []);
   return (
     <div data-opening={opening || undefined}>
       <Stage>
-        <Stage.Center>
-          <Text>Loading…</Text>
-        </Stage.Center>
+        <div data-until-late style={LATE_DELAY}>
+          <Stage.Center>
+            <Text>Loading…</Text>
+          </Stage.Center>
+        </div>
+        <div data-late style={LATE_DELAY}>
+          <Retry>The game is taking too long to load.</Retry>
+        </div>
       </Stage>
       {opening && (
         // oxlint-disable-next-line react/no-danger -- runs as the page is read, before React; nothing in it comes from outside
-        <script dangerouslySetInnerHTML={{ __html: CENTRE }} />
+        <script dangerouslySetInnerHTML={{ __html: `${CENTRE};${RETRY}` }} />
       )}
     </div>
   );
@@ -50,7 +107,11 @@ const Loading = () => {
 // into a canvas, none of which exists on the server, so it is client-only.
 // `ssr: false` is only allowed in a Client Component, hence this wrapper.
 const Pushback = dynamic(
-  () => import('./pushback').then(module => module.Pushback),
+  () =>
+    import('./pushback').then(
+      module => module.Pushback,
+      () => Missing,
+    ),
   {
     ssr: false,
     loading: Loading,

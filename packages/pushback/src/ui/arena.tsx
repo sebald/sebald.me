@@ -14,9 +14,13 @@ import { cn } from './styles.utils';
 import { runTicks } from './ticks';
 import { useShape } from './window-shape';
 
+/** An empty room for longer than this, and the duel goes on without the arena */
+const FIGHT_LATE_MS = 5000;
+
 /**
  * The fight of this cast, null until it is there. `failed` when it could
- * not be fetched: the duel then goes on with the sheets the page has
+ * not be fetched, or not in time: the duel then goes on with the sheets the
+ * page has, to its end, also when the fight comes after all
  */
 export const useFight = (cast: ArenaCast | null) => {
   const [loaded, setLoaded] = useState<{
@@ -26,9 +30,15 @@ export const useFight = (cast: ArenaCast | null) => {
   useEffect(() => {
     if (!cast) return;
     let live = true;
-    const settle = (fight: Fight | null) => live && setLoaded({ cast, fight });
+    const settle = (fight: Fight | null) => {
+      clearTimeout(late);
+      if (live) setLoaded({ cast, fight });
+      live = false;
+    };
+    const late = setTimeout(settle, FIGHT_LATE_MS, null);
     loadFight(cast).then(settle, () => settle(null));
     return () => {
+      clearTimeout(late);
       live = false;
     };
   }, [cast]);

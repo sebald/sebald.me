@@ -251,12 +251,11 @@ export const saveWith = ({
 };
 
 /**
- * Open the game on a save, as a returning player would: it is in
- * storage before the page's first script, written once, so what the
- * test plays from there is saved as it would be
+ * A returning player's save: in storage before the page's first script,
+ * written once, so what the test plays from there is saved as it would be
  */
-export const openWith = async (page: Page, save: Save) => {
-  await page.addInitScript(
+export const returnWith = (page: Page, save: Save) =>
+  page.addInitScript(
     ([key, value]) => {
       if (sessionStorage.getItem('pushback-test-save')) return;
       sessionStorage.setItem('pushback-test-save', '1');
@@ -264,6 +263,10 @@ export const openWith = async (page: Page, save: Save) => {
     },
     [SAVE_KEY, JSON.stringify(save)] as const,
   );
+
+/** Open the game on a save, as a returning player would */
+export const openWith = async (page: Page, save: Save) => {
+  await returnWith(page, save);
   await open(page);
 };
 
