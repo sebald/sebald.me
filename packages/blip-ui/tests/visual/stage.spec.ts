@@ -305,3 +305,64 @@ test.describe('a stage as large as the window', () => {
     }
   });
 });
+
+test.describe("a stage up to the window's edges, 400 by 214 at least", () => {
+  for (const [name, viewport, dpr, scale, columns, rows] of [
+    ['1440 by 790 at 2x', { width: 1440, height: 790 }, 2, 3.5, 411, 225],
+    ['1920 by 970 at 1x', { width: 1920, height: 970 }, 1, 4, 480, 242],
+    ['1920 by 970 at 2x', { width: 1920, height: 970 }, 2, 4.5, 426, 215],
+    ['2560 by 1300', { width: 2560, height: 1300 }, 1, 6, 426, 216],
+    // Where a stage with a gutter keeps 3x and the page scrolls
+    ['a low window', { width: 1280, height: 600 }, 2, 2.5, 512, 240],
+    ['a narrow window', { width: 1024, height: 700 }, 2, 2.5, 409, 280],
+    // As narrow as a stage of 320 columns may be, not 900
+    ['880 by 700 at 2x', { width: 880, height: 700 }, 2, 2, 440, 350],
+    ['the narrowest', { width: 720, height: 700 }, 2, 1.8, 400, 388],
+  ] as const)
+    test(`${name}: ${columns} by ${rows} at ${scale}x`, async ({ browser }) => {
+      const page = await browser.newPage({ viewport, deviceScaleFactor: dpr });
+      const stage = await open(page, 'to-the-edges');
+      await expect(
+        page.getByText(`${scale}x, ${rows} rows, wide, crop 0`),
+      ).toBeVisible();
+      const box = (await stage.boundingBox())!;
+      expect(box.width).toBeCloseTo(columns * scale, 1);
+      expect(box.height).toBeCloseTo(rows * scale, 1);
+      expect(box.height).toBeLessThanOrEqual(viewport.height);
+      await page.close();
+    });
+
+  test('is no wider than a page with a scrollbar', async ({ page }) => {
+    // 3x is 1200 wide: not beside a scrollbar
+    await page.setViewportSize({ width: 1200, height: 800 });
+    const stage = await open(page, 'to-the-edges');
+    await expect
+      .poll(async () => (await stage.boundingBox())!.width)
+      .toBe(1200);
+    await page.evaluate(() => {
+      document.documentElement.style.borderRight = '16px solid';
+      Object.defineProperty(document.documentElement, 'clientWidth', {
+        get: () => window.innerWidth - 16,
+      });
+    });
+    await expect
+      .poll(async () => (await stage.boundingBox())!.width)
+      .toBeLessThanOrEqual(1184);
+  });
+
+  test("has the phone's layout as without them", async ({ browser }) => {
+    const page = await browser.newPage({
+      viewport: { width: 402, height: 714 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const sizes = [];
+    for (const story of ['filled', 'to-the-edges']) {
+      const stage = await open(page, story);
+      await expect(stage).toHaveAttribute('data-layout', 'tall');
+      sizes.push(await stage.boundingBox());
+    }
+    expect(sizes[1]).toEqual(sizes[0]);
+    await page.close();
+  });
+});

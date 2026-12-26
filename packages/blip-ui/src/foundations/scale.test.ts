@@ -9,7 +9,9 @@ import {
   crispScale,
   fitFor,
   fontSizeFor,
+  fitsScreen,
   grownFor,
+  minScaleFor,
   scaleFor,
   snapOffset,
   scrollToShow,
@@ -170,6 +172,39 @@ describe('native size', () => {
     assert.deepEqual(tallFor(480, 700, 3, 1, native), { scale: 3, rows: 233 });
     assert.equal(tallFor(480, 100, 3, 1, native).rows, 100);
     assert.deepEqual(fitFor(480, 270, 3, 1, native), { scale: 3, crop: 10 });
+  });
+});
+
+describe('minScaleFor', () => {
+  it('is reached in a window 720 wide, however many columns share it', () => {
+    assert.equal(minScaleFor({ width: 320, height: 214 }), MIN_SCALE);
+    assert.equal(minScaleFor({ width: 400, height: 214 }), 1.8);
+  });
+
+  it('is never more than for the usual stage', () => {
+    assert.equal(minScaleFor({ width: 160, height: 100 }), MIN_SCALE);
+  });
+
+  it('lets a wider stage snap to whole device pixels down to there', () => {
+    const native = { width: 400, height: 214 };
+    const min = minScaleFor(native);
+    assert.equal(fitFor(880, 700, 3, 2, native, 60, min).scale, 2);
+    // 1.5 is too small: at a fraction instead
+    assert.equal(fitFor(780, 700, 3, 2, native, 60, min).scale, 1.95);
+  });
+});
+
+describe('fitsScreen', () => {
+  const wide = { width: 400, height: 214 };
+
+  it('is true on a desktop, false on a phone on its side', () => {
+    for (const native of [undefined, wide]) {
+      assert.equal(fitsScreen(1280, 800, native), true);
+      assert.equal(fitsScreen(844, 390, native), false);
+      assert.equal(fitsScreen(932, 430, native), false);
+      assert.equal(fitsScreen(720, 482, native), true);
+      assert.equal(fitsScreen(719, 482, native), false);
+    }
   });
 });
 
