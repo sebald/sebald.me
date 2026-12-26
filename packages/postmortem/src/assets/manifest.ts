@@ -289,6 +289,7 @@ export const TARGET_POSES = {
   it: 'locked out of a laptop',
   intern: 'reading a very thick handbook',
   'dev-sam': 'waiting for an update',
+  'dev-lena': 'under big ear defenders',
 } as const satisfies Partial<Record<PersonId, string>>;
 
 export const FLOOR_STYLES = {
