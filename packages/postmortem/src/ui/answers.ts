@@ -609,30 +609,6 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 4,
   },
-  'designer-kim': {
-    at: (step, side) => ({
-      paint: lean(held([-3, 0, 4, 6, 3, 0], step) * side, 0.7),
-    }),
-    // A sheet of paper sails down
-    around: (g, step, side) => {
-      const falls = step - 2;
-      if (falls < 0) return;
-      const x = side * (9 + Math.min(falls, 3)) + (falls % 2 ? 1 : -1);
-      const y = Math.min(-1, -20 + falls * 5);
-      g.fillStyle = '#6b6f86';
-      g.fillRect(x - 3, y - 1.5, 6, 3);
-      g.fillStyle = '#fdfdf6';
-      g.fillRect(x - 2.5, y - 1, 5, 2);
-    },
-    sound: {
-      notes: [
-        triangle(0, 55, 0.062, 0.35),
-        pulse(0.25, 70, 0.188, 0.13, 0.25, { slideTo: 63 }),
-        noise(0.5, 0.062, 0.12, 0.9),
-      ],
-    },
-    peak: 3,
-  },
   // Three times no, and she doesn't even look
   'designer-rosa': {
     at: step => ({

@@ -96,6 +96,26 @@ export { expect };
 
 export const PATH = '/lab/postmortem';
 
+/** What a player waits for a screen before the game says something */
+export const LATE_MS = 15_000;
+
+export const LATE = 'The game is taking too long to load.';
+
+export const tryAgain = (page: Page) =>
+  screen(page, 'Loading').getByRole('button', {
+    name: /^(Press Enter|Tap) to try again$/,
+  });
+
+/** Enter wherever the focus is, on a phone a tap, not on the words themselves */
+export const pressTryAgain = async (page: Page) => {
+  await expect(tryAgain(page)).toHaveAccessibleName(
+    (await touching(page)) ? /^Tap/ : /^Press Enter/,
+  );
+  if (!(await touching(page))) return page.keyboard.press('Enter');
+  const { width, height } = page.viewportSize()!;
+  await page.touchscreen.tap(width / 2, height * 0.7);
+};
+
 /** The stage of the screen on show, by its region's name */
 export const screen = (page: Page, name?: string) =>
   page.getByRole('region', {
@@ -122,11 +142,11 @@ export const recordEvents = async (page: Page) => {
 let opened = 0;
 
 /**
- * The game opened on a save, as a returning player's: written before the page
- * loads, and only the first time, so a reload finds what the game has saved
+ * A returning player's save: written before the page loads, and only the
+ * first time, so a reload finds what the game has saved
  */
-export const openWith = async (page: Page, save: Save) => {
-  await page.addInitScript(
+export const returnWith = (page: Page, save: Save) =>
+  page.addInitScript(
     ([key, value, once]) => {
       if (sessionStorage.getItem(once)) return;
       sessionStorage.setItem(once, '1');
@@ -138,6 +158,10 @@ export const openWith = async (page: Page, save: Save) => {
       `postmortem-test-save-${++opened}`,
     ] as const,
   );
+
+/** The game opened on a save, on its title's menu */
+export const openWith = async (page: Page, save: Save) => {
+  await returnWith(page, save);
   await open(page);
 };
 
