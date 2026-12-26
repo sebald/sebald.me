@@ -95,7 +95,8 @@ export const NAMES: Record<CharacterId, string> = {
   scissors: 'the pair of scissors',
   'fruit-bowl': 'the fruit bowl',
   toaster: 'the toaster',
-  't-shirt': 'the T-shirt',
+  // "T-shirt" breaks after its hyphen at a line's end, and Fira Code has no non-breaking one
+  't-shirt': 'the shirt',
   budget: 'the budget',
   note: 'the note',
   mug: 'the mug',
