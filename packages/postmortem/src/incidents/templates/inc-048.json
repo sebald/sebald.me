@@ -1,0 +1,122 @@
+{
+  "id": "INC-048",
+  "title": "Lunch Break",
+  "severity": "SEV-2",
+  "intro": "Jo’s lunch break was booked over. So was the one Jo moved to three o’clock.",
+  "reveal": "It said lunch. I took it as a draft.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["KKKKLL", "KKKKLL", "HHKKLL", "HHHHPP", "MMMHPP", "MMMHHH"],
+    "furniture": ["FK.cs.", "c..W.b", "f..cp.", ".C...d", "Bc...c", "mm..p."],
+    "roomLegend": {
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 5],
+      [2, 6],
+      [4, 1],
+      [6, 6]
+    ],
+    "doors": [
+      [
+        [4, 3],
+        [5, 3]
+      ],
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [5, 4],
+        [5, 5]
+      ],
+      [
+        [2, 4],
+        [2, 5]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    }
+  ],
+  "target": "jo",
+  "culprit": "rosa",
+  "crimeRoom": "K",
+  "tails": {
+    "lena": [
+      {
+        "text": "colour-coding the clashes"
+      }
+    ],
+    "bo": [
+      {
+        "text": "fresh out of slots"
+      }
+    ],
+    "jo": [
+      {
+        "text": "hungry until further notice"
+      }
+    ]
+  }
+}
