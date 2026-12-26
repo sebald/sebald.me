@@ -87,6 +87,16 @@ const solvedBefore = (index: number) =>
         resolveIncident(startIncident(save, id), id)?.save ?? save,
   );
 
+/** The most letters a card of its cast row can show: a name's last word, or something shorter ("Prod") */
+const mostLetters = ({ cast }: (typeof incidents)[number]) =>
+  Math.max(...cast.map(({ name }) => name.split(' ').at(-1)!.length));
+
+/** By size of cast, in each the longest names first */
+const castRows = Map.groupBy(
+  incidents.toSorted((a, b) => mostLetters(b) - mostLetters(a)),
+  ({ cast }) => cast.length,
+);
+
 const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
   await openWith(page, save);
   await choose(page, 'Continue');
@@ -1173,64 +1183,78 @@ test.describe('the board', () => {
   });
 
   for (const width of [360, 375, 390])
-    test(`every name stays on its own card in the cast row, picked or not, and large enough to read, in any incident, ${width} wide`, async ({
+    test(`every name stays on its own card in the cast row, picked or not, and large enough to read, in the tightest rows of any incident, ${width} wide`, async ({
       browser,
     }, { project }) => {
       test.skip(project.name !== 'phone', 'phones have the least room');
-      test.setTimeout(120_000);
+      test.setTimeout(60_000);
       const page = await browser.newPage({
         viewport: { width, height: 760 },
         deviceScaleFactor: 2,
         isMobile: true,
         hasTouch: true,
       });
-      for (const [index, { id }] of incidents.entries()) {
-        await onBoard(
-          page,
-          saveWith(skipOnboarding, ...solvedBefore(index), save =>
-            startIncident(save, id),
-          ),
-        );
-        const row = screen(page, 'Board').getByRole('group', { name: 'Cast' });
-        const target = row.getByRole('button', { name: /, the target/ });
-        // On Day One its turn comes later
-        if (id !== 'INC-000') {
-          await press(page, target);
-          await expect(target).toHaveAttribute('aria-pressed', 'true');
+      // A row's longest name gives all of it their size, so a row with only
+      // shorter ones than those seen has more room
+      for (const rows of castRows.values()) {
+        let seen = 0;
+        for (const incident of rows) {
+          const most = mostLetters(incident);
+          if (most <= seen) break;
+          const { id } = incident;
+          const index = incidents.indexOf(incident);
+          await onBoard(
+            page,
+            saveWith(skipOnboarding, ...solvedBefore(index), save =>
+              startIncident(save, id),
+            ),
+          );
+          const row = screen(page, 'Board').getByRole('group', {
+            name: 'Cast',
+          });
+          const target = row.getByRole('button', { name: /, the target/ });
+          // On Day One its turn comes later
+          if (id !== 'INC-000') {
+            await press(page, target);
+            await expect(target).toHaveAttribute('aria-pressed', 'true');
+          }
+          const cards = await row.evaluate(row =>
+            [...row.children].map(card => {
+              const box = card.getBoundingClientRect();
+              const texts = document.createTreeWalker(card, 4);
+              const range = document.createRange();
+              let spare = Infinity;
+              while (texts.nextNode()) {
+                range.selectNodeContents(texts.currentNode);
+                for (const { left, right, width } of range.getClientRects())
+                  if (width > 0)
+                    spare = Math.min(spare, left - box.left, box.right - right);
+              }
+              const name = card.querySelector('[data-slot=face-name] > span')!;
+              return {
+                name: name.textContent,
+                spare,
+                size: parseFloat(getComputedStyle(name).fontSize),
+                left: box.left,
+                right: box.right,
+              };
+            }),
+          );
+          for (const [i, { name, spare, size, left }] of cards.entries()) {
+            const card = `${name}, ${id} at ${width}`;
+            expect(spare, card).toBeGreaterThanOrEqual(0);
+            expect(size, card).toBeGreaterThan(10.5);
+            expect(left, card).toBeGreaterThan(cards[i - 1]?.right ?? 0);
+          }
+          const x = (await crossTool(page).boundingBox())!;
+          const apart = x.x - cards.at(-1)!.right;
+          expect(apart).toBeGreaterThan(cards[1]!.left - cards[0]!.right);
+          expect(x.width).toBeGreaterThanOrEqual(44);
+          expect(x.x + x.width).toBeLessThanOrEqual(width);
+          const letters = Math.max(...cards.map(({ name }) => name!.length));
+          expect(letters, id).toBeLessThanOrEqual(most);
+          seen = Math.max(seen, letters);
         }
-        const cards = await row.evaluate(row =>
-          [...row.children].map(card => {
-            const box = card.getBoundingClientRect();
-            const texts = document.createTreeWalker(card, 4);
-            const range = document.createRange();
-            let spare = Infinity;
-            while (texts.nextNode()) {
-              range.selectNodeContents(texts.currentNode);
-              for (const { left, right, width } of range.getClientRects())
-                if (width > 0)
-                  spare = Math.min(spare, left - box.left, box.right - right);
-            }
-            const name = card.querySelector('[data-slot=face-name] > span')!;
-            return {
-              name: name.textContent,
-              spare,
-              size: parseFloat(getComputedStyle(name).fontSize),
-              left: box.left,
-              right: box.right,
-            };
-          }),
-        );
-        for (const [i, { name, spare, size, left }] of cards.entries()) {
-          const card = `${name}, ${id} at ${width}`;
-          expect(spare, card).toBeGreaterThanOrEqual(0);
-          expect(size, card).toBeGreaterThan(10.5);
-          expect(left, card).toBeGreaterThan(cards[i - 1]?.right ?? 0);
-        }
-        const x = (await crossTool(page).boundingBox())!;
-        const apart = x.x - cards.at(-1)!.right;
-        expect(apart).toBeGreaterThan(cards[1]!.left - cards[0]!.right);
-        expect(x.width).toBeGreaterThanOrEqual(44);
-        expect(x.x + x.width).toBeLessThanOrEqual(width);
       }
       await page.close();
     });

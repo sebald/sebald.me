@@ -116,8 +116,9 @@
   }
 }
 
-/* 100vw counts a scrollbar that takes room */
-html:has([data-opening]) {
+/* 100vw counts a scrollbar that takes room. The scene covers the window on
+   whole pixels of its art, a few past the edge */
+html:has([data-opening], [data-reveal]) {
   overflow-x: hidden;
 }
 

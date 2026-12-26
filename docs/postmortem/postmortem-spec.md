@@ -97,7 +97,7 @@ Both mockups were made with Gemini from Pushback art as style reference; they sh
 
 ## Incidents
 
-The MVP ships 22 puzzles (an onboarding incident plus 21 regular ones), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
+The game has 28 puzzles so far (an onboarding incident plus 27 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 | Word       | Difficulty scale          | Fit                                               |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -106,33 +106,39 @@ The MVP ships 22 puzzles (an onboarding incident plus 21 regular ones), called *
 | Escalation | Level 1 to 4              | Funny, but awkward in a list (“Escalation 7”)     |
 | Bug report | Severity                  | Narrow to software; a crime is not a bug          |
 
-All incidents after Day One use the 6×6 board. Objects and people alternate as targets; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). The incident list runs by severity, easiest first, and within one by number, with INC-000 as the tutorial and INC-001 as the first real incident. A new case takes the next free number and keeps it, so the numbers don't follow the severity: progress is kept by number, and nobody loses theirs when cases are added. `pnpm postmortem:renumber` would give all of them new numbers and every mention of one would follow; the save then needs a new version.
+All incidents after Day One use the 6×6 board. About two targets in three are objects, the others people; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). The incident list runs by severity, easiest first, and within one by number, with INC-000 as the tutorial and INC-001 as the first real incident. A new case takes the next free number and keeps it, so the numbers don't follow the severity: progress is kept by number, and nobody loses theirs when cases are added. `pnpm postmortem:renumber` would give all of them new numbers and every mention of one would follow; the save then needs a new version.
 
-| ID      | Incident                 | What happened                                                                                    | Target | Severity |
-| ------- | ------------------------ | ------------------------------------------------------------------------------------------------ | ------ | -------- |
-| INC-001 | The Missing Yoghurt      | A yoghurt with a name on it vanished from the office fridge.                                     | Object | SEV-4    |
-| INC-002 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                                 | Object | SEV-4    |
-| INC-003 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug.                              | Object | SEV-4    |
-| INC-004 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.                       | Object | SEV-3    |
-| INC-005 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.                        | Person | SEV-3    |
-| INC-006 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk.          | Object | SEV-3    |
-| INC-007 | Scope Creep              | A Designer got snowed under with change requests on launch day.                                  | Person | SEV-2    |
-| INC-008 | Force Push               | Two weeks of work disappeared from the main branch.                                              | Object | SEV-2    |
-| INC-009 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                                    | Person | SEV-2    |
-| INC-010 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.                  | Object | SEV-1    |
-| INC-011 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.                 | Person | SEV-1    |
-| INC-012 | Piece of Cake            | The birthday cake is gone, an hour before the birthday. Only the candles are left.               | Object | SEV-4    |
-| INC-013 | Nothing Else On          | The remote for the big screen is gone. The office has been watching a cooking show since Monday. | Object | SEV-4    |
-| INC-014 | Signed For               | A parcel was delivered at nine and gone by ten. Nobody can read the signature.                   | Object | SEV-4    |
-| INC-015 | Mislabelled              | The label maker is gone. The last thing it printed was “label maker”.                            | Object | SEV-3    |
-| INC-016 | Out of Sync              | The office clock is gone from the wall. Three meetings have not ended since.                     | Object | SEV-3    |
-| INC-017 | You’re on Mute           | Nadia presented for forty minutes on mute. Everyone nodded.                                      | Person | SEV-3    |
-| INC-018 | Invalid Password         | Uwe has been locked out since eight. The password is right, and it is wrong every time.          | Person | SEV-2    |
-| INC-019 | Still Onboarding         | Finn has been in onboarding for six weeks. The office tour has been moved again.                 | Person | SEV-2    |
-| INC-020 | Update 3 of 94           | Sam’s laptop began its updates two minutes before the demo. It is on update 3 of 94.             | Person | SEV-1    |
-| INC-021 | Permanent Marker         | This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.    | Object | SEV-1    |
+| ID      | Incident                 | What happened                                                                                           | Target | Severity |
+| ------- | ------------------------ | ------------------------------------------------------------------------------------------------------- | ------ | -------- |
+| INC-001 | The Missing Yoghurt      | A yoghurt with a name on it vanished from the office fridge.                                            | Object | SEV-4    |
+| INC-002 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                                        | Object | SEV-4    |
+| INC-003 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug.                                     | Object | SEV-4    |
+| INC-004 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.                              | Object | SEV-3    |
+| INC-005 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.                               | Person | SEV-3    |
+| INC-006 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk.                 | Object | SEV-3    |
+| INC-007 | Scope Creep              | A Designer got snowed under with change requests on launch day.                                         | Person | SEV-2    |
+| INC-008 | Force Push               | Two weeks of work disappeared from the main branch.                                                     | Object | SEV-2    |
+| INC-009 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                                           | Person | SEV-2    |
+| INC-010 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.                         | Object | SEV-1    |
+| INC-011 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.                        | Person | SEV-1    |
+| INC-012 | Piece of Cake            | The birthday cake is gone, an hour before the birthday. Only the candles are left.                      | Object | SEV-4    |
+| INC-013 | Nothing Else On          | The remote for the big screen is gone. The office has been watching a cooking show since Monday.        | Object | SEV-4    |
+| INC-014 | Signed For               | A parcel was delivered at nine and gone by ten. Nobody can read the signature.                          | Object | SEV-4    |
+| INC-015 | Mislabelled              | The label maker is gone. The last thing it printed was “label maker”.                                   | Object | SEV-3    |
+| INC-016 | Out of Sync              | The office clock is gone from the wall. Three meetings have not ended since.                            | Object | SEV-3    |
+| INC-017 | You’re on Mute           | Nadia presented for forty minutes on mute. Everyone nodded.                                             | Person | SEV-3    |
+| INC-018 | Invalid Password         | Uwe has been locked out since eight. The password is right, and it is wrong every time.                 | Person | SEV-2    |
+| INC-019 | Still Onboarding         | Finn has been in onboarding for six weeks. The office tour has been moved again.                        | Person | SEV-2    |
+| INC-020 | Update 3 of 94           | Sam’s laptop began its updates two minutes before the demo. It is on update 3 of 94.                    | Person | SEV-1    |
+| INC-021 | Permanent Marker         | This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.           | Object | SEV-1    |
+| INC-022 | Terms and Conditions     | Finn is reading the terms and conditions before accepting them. Nobody has ever done that before.       | Person | SEV-3    |
+| INC-023 | Minimum Order            | Somebody ordered paper clips for one desk. The parcel came on a lorry of its own.                       | Object | SEV-4    |
+| INC-024 | Left Unlocked            | A laptop was left unlocked for two minutes. It has promised cake to the whole office.                   | Object | SEV-3    |
+| INC-025 | Room Temperature         | The air conditioning is at 16 degrees and its remote is gone. The two o’clock meeting is wearing coats. | Object | SEV-3    |
+| INC-026 | Honest Feedback          | Arne asked for honest feedback and handed out sticky notes. By noon the wall was full.                  | Person | SEV-2    |
+| INC-027 | Do Not Touch             | Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.            | Object | SEV-1    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-021 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-027 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
@@ -289,7 +295,7 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
   "title": "Day One",
   "severity": "onboarding",
   "intro": "Your first day. Your laptop is not on your desk. Nobody knows why.",
-  "reveal": "It's not missing. It's being imaged. Since Tuesday.",
+  "reveal": "It’s not missing. It’s being imaged. Since Tuesday.",
   "revealScene": "floor",
   "board": {
     "rooms": ["KKII", "KKII", "RRRR", "RRRR"],
@@ -776,7 +782,7 @@ The words for places, and the ones to avoid, are in the [glossary](glossary.md).
 
 Every character has one trait that comes back across incidents, in statements, intros and reveals. A trait colours the wording but never decides guilt: Bo near the fridge is a joke, not evidence.
 
-The tails that carry a trait live in `src/incidents/tails.json`, by character, and a template adds tails for its own target. A tail can name the clue types, room kinds and furniture it fits, and goes on a “not” statement or a room count only when it names that type, so “Bo was not in the kitchen, as always” cannot happen. The generator offers the tails that fit, and the hand edit picks one. A tail must not sound like a clue: no place or piece of furniture, nobody else nearby, no direction, no number, nothing “on” or “under” something. “Label maker in hand” went for that reason, because it sends the player looking for a label maker.
+The tails that carry a trait live in `src/incidents/tails.json`, by character, and a template adds tails for its own target. From INC-022 on every incident has two or three jokes of its own, for its target and for others in its cast, and none is used in a second incident, so with 50 incidents they don’t wear out. A tail can name the clue types, room kinds and furniture it fits, and goes on a “not” statement or a room count only when it names that type, so “Bo was not in the kitchen, as always” cannot happen. The generator offers the tails that fit, and the hand edit picks one. A tail must not sound like a clue: no place or piece of furniture, nobody else nearby, no direction, no number, nothing “on” or “under” something. “Label maker in hand” went for that reason, because it sends the player looking for a label maker.
 
 | Character          | Trait                                         |
 | ------------------ | --------------------------------------------- |
@@ -872,6 +878,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - The incident that completes the list, whichever it is, has “Check the fridge” as the first line on its result card, where “Next” usually stands, with the cursor on it. It opens the closing screen, “All quiet”, which leads to the list. The screen never comes by itself: “Incidents” on that card leads to the list, as on every other. The line is there again if new incidents are added and resolved. While every incident is resolved the list has the line “Check the fridge” at its foot, on every tab, which opens it: also for a save that was complete before there was such a screen. Day One counts as resolved when it was skipped.
 
 * Continue opens the incident in progress, or else the next-up incident.
+* The list opens on the next-up incident. Back from an incident it stands on the tab and the row it was left on; on Open, where a solved one is gone, on the one now in its place.
 * INC-000 can be skipped from its first bubble and from More; after its result comes the briefing of INC-001.
 * Replaying an incident with a board in progress asks first, because it replaces that board.
 * The best run is the one with fewer hints; on a tie, the faster one.
@@ -1005,12 +1012,12 @@ The work runs in three phases: a short contract step done in sequence, five trac
 | B Blip UI    | `packages/blip-ui`                                      | Sound engine with sounds attached to components, Pushback switched over; keyboard grid; action bar and icons; Stamp letters. Each its own pull request against `main` | Contracts    |
 | C Art        | `packages/postmortem/src/assets`                        | All the game’s art: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                                   | Art manifest |
 | D Game shell | `packages/postmortem/src/ui` (screens)                  | Title, incident list, briefing, More, options, saving, progression, against INC-000 and placeholder art                                                               | Contracts    |
-| E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for INC-001 to INC-021, intros, reveal lines, running-gag tails                                                                                  | Contracts    |
+| E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for every incident from INC-001 on, intros, reveal lines, running-gag tails                                                                      | Contracts    |
 
 **Phase 3: joins.**
 
 1. **Playable board:** placing, notes, statements, hints with the ghost, accusation and the result, built on A’s solvers and B’s grid and action bar. Placeholder art is fine.
-2. **Incidents:** A’s generator turns E’s templates into INC-001 to INC-021, which are then edited by hand.
+2. **Incidents:** A’s generator turns E’s templates into the incidents from INC-001 on, which are then edited by hand.
 3. **Finish:** C’s art replaces the placeholders, then animation, the music, events, sharing, the accessibility pass, game flow tests and screenshots.
 
 The critical path runs through the engine: contracts, then solvers, then the generator and the playable board. Art (C) is the longest track but blocks nobody, so it starts on day one.
