@@ -276,7 +276,12 @@ const easierThan = (severity: Severity): MarkingTechnique | null => {
 const closeness = (incident: Incident, clues: readonly Clue[]): number => {
   const { severity, cast } = incident;
   const drafted = withClues(incident, clues);
-  const record = solveByMarking(drafted, HARDEST[severity], MAX_WHAT_IFS);
+  const record = solveByMarking(
+    drafted,
+    HARDEST[severity],
+    MAX_WHAT_IFS,
+    SEARCH_FACTS,
+  );
   const easier = easierThan(severity);
   const tooEasy =
     record.solved && easier && solveByMarking(drafted, easier).solved;
@@ -307,6 +312,13 @@ const closeness = (incident: Incident, clues: readonly Clue[]): number => {
     Math.max(0, clues.filter(isNegative).length - 1) * 10
   );
 };
+
+/**
+ * Facts the search holds at once. Every further one multiplies the "what if"s
+ * to try: with two, a SEV-1 seed took over 90 seconds, with one a few. No
+ * draft gets past the final check with more than its severity allows
+ */
+const SEARCH_FACTS = 1;
 
 /** Changes tried per draft */
 const CHANGES = 200;

@@ -10,9 +10,9 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import { DAY_ONE_BEATS } from '../incidents/day-one';
+import { LISTED } from '../incidents/listed';
 import { type ScreenName, saveErased } from '../lib/events';
-import type { Incident, IncidentId } from '../lib/incident';
+import type { IncidentId } from '../lib/incident';
 import {
   DAY_ONE,
   endsInFull,
@@ -48,7 +48,6 @@ import {
   loadSave,
   writeSave,
 } from '../lib/save';
-import { INCIDENTS, parseIncidents } from './incidents';
 import { useLastPress } from './last-press';
 import { Loading, LoadingClosing, LoadingScreens } from './loading';
 import type { RevealPace } from './reveal-parts';
@@ -84,7 +83,8 @@ type Screen =
   | { name: 'closing' };
 
 interface ShelfProps {
-  incidents: readonly Incident[];
+  /** The drafts' files, in place of the game's own incidents */
+  files?: readonly unknown[];
   saveKey: string;
   /** Back from the drafts: the host has been told already that the game opened */
   back?: boolean;
@@ -96,7 +96,7 @@ interface ShelfProps {
 
 /** A set of incidents with its screens and its save: every change is written at once */
 const Shelf = ({
-  incidents,
+  files,
   saveKey,
   back = false,
   onLeave,
@@ -104,6 +104,11 @@ const Shelf = ({
 }: ShelfProps) => {
   useLastPress();
   const drafts = onLeave !== undefined;
+  const screens = useScreens();
+  const incidents = useMemo(
+    () => (files ? screens?.parseIncidents(files) : screens?.INCIDENTS) ?? [],
+    [files, screens],
+  );
   const incidentById = (id: IncidentId) =>
     incidents.find(incident => incident.id === id);
   const [save, setSave] = useState<Save>(() => loadSave(undefined, saveKey));
@@ -123,7 +128,6 @@ const Shelf = ({
     drafts ? { name: 'incidents' } : { name: 'title' },
   );
   const [screen, setScreen] = useState(first);
-  const screens = useScreens();
   const opened = useRef(back);
   const [splash, setSplash] = useState(!back);
   const track = useTrack();
@@ -180,7 +184,7 @@ const Shelf = ({
   };
 
   if (screen.name === 'title') {
-    const target = continueTarget(save, incidents);
+    const target = continueTarget(save, LISTED);
     const title = (
       <TitleScreen
         splash={splash}
@@ -302,7 +306,10 @@ const Shelf = ({
               if (!assisted) {
                 update(() =>
                   id === DAY_ONE
-                    ? advanceBeats(resolution.save, DAY_ONE_BEATS.length)
+                    ? advanceBeats(
+                        resolution.save,
+                        screens.DAY_ONE_BEATS.length,
+                      )
                     : resolution.save,
                 );
                 track({
@@ -408,16 +415,12 @@ export const Postmortem = (props: PostmortemProps) => {
 const Shelves = ({ drafts: files }: PostmortemProps) => {
   const [drafting, setDrafting] = useState(false);
   const [back, setBack] = useState(false);
-  const drafts = useMemo(
-    () => (drafting && files ? parseIncidents(files) : null),
-    [drafting, files],
-  );
-  if (drafts)
+  if (drafting && files)
     return (
       <Untracked when>
         <Shelf
           key="drafts"
-          incidents={drafts}
+          files={files}
           saveKey={DRAFTS_SAVE_KEY}
           onLeave={() => {
             setBack(true);
@@ -429,7 +432,6 @@ const Shelves = ({ drafts: files }: PostmortemProps) => {
   return (
     <Shelf
       key="shipped"
-      incidents={INCIDENTS}
       saveKey={SAVE_KEY}
       back={back}
       onDrafts={files?.length ? () => setDrafting(true) : undefined}
