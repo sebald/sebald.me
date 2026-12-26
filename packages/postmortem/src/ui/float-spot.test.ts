@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { GHOST } from '../assets/manifest';
-import { floatSpot } from './float-spot';
+import { around, floatSpot } from './float-spot';
 import { area } from './room-signs';
 
 const stages = {
@@ -60,6 +60,38 @@ describe('where the floating ghost goes', () => {
       assert.ok(Math.abs(at.bubble.x + at.bubble.tail - middle) < 1e-6);
     });
   }
+
+  it('points at a whole room from outside it, wherever the room is on a small phone', () => {
+    // The stage of a phone 320 wide, its board from edge to edge
+    const stage = { width: 320, height: 568 };
+    const art = 2;
+    const cell = { width: 24 * art, height: 22 * art };
+    const bubble = { width: 262, height: 120 };
+    const ghostSize = { width: GHOST.width * art, height: GHOST.height * art };
+    for (let wide = 1; wide <= 4; wide++)
+      for (let high = 1; high <= 4; high++)
+        for (let left = 0; left + wide <= 6; left++)
+          for (let top = 0; top + high <= 6; top++) {
+            const cells = Array.from({ length: wide * high }, (_, i) => ({
+              x: 16 + (left + (i % wide)) * cell.width,
+              y: 58 + (top + Math.floor(i / wide)) * cell.height,
+              ...cell,
+            }));
+            const at = floatSpot({
+              stage,
+              art,
+              px: 1,
+              bubble,
+              targets: around(cells),
+              obstacles: cells.map(box => ({ box, weight: 500 })),
+            });
+            const place = `${wide} by ${high} at ${left} ${top}`;
+            assert.ok(at, place);
+            const body = { ...at.ghost, ...ghostSize };
+            for (const box of cells)
+              assert.ok(area(body, box) < area(box, box) * 0.1, place);
+          }
+  });
 
   it('keeps off what matters most', () => {
     const { stage, art, px } = stages.desktop;

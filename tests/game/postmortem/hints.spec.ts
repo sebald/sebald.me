@@ -66,7 +66,10 @@ const ghost = (page: Page) =>
 const current = async (page: Page) =>
   (await storedSave(page)).incidents['INC-000']?.current;
 
-type Found = Pick<ReturnType<typeof showHint>, 'next' | 'action' | 'asks'>;
+type Found = Pick<
+  ReturnType<typeof showHint>,
+  'next' | 'action' | 'asks' | 'lit'
+>;
 
 /** The first hint like this, with the board its incident's hints lead to */
 const beforeHint = (what: string, isIt: (hint: Found) => boolean) => {
@@ -80,7 +83,13 @@ const beforeHint = (what: string, isIt: (hint: Found) => boolean) => {
       if (found.kind !== 'step') break;
       const shown = showHint(incident, board, found);
       if (isIt(shown))
-        return { incident, board, first: shown.text, next: shown.next };
+        return {
+          incident,
+          board,
+          first: shown.text,
+          next: shown.next,
+          lit: shown.lit,
+        };
       board = act(board, stepAction(found.step));
     }
   }
@@ -217,6 +226,47 @@ test.describe('hints', () => {
     await expect(button(page, /^Who\?/)).toBeHidden();
     const saved = await storedSave(page);
     expect(saved.incidents[incident.id]?.current?.hints).toBe(1);
+  });
+
+  test.describe('on a phone of today', () => {
+    // The board snaps to whole device pixels: with a fraction of one it is smaller, and the ghost has room beside it
+    test.use({ deviceScaleFactor: 2 });
+    for (const [width, height] of [
+      [320, 568],
+      [360, 640],
+      [390, 844],
+    ] as const)
+      test(`the ghost stands on no cell of the room it asks about, at ${width} by ${height}`, async ({
+        page,
+      }, { project }) => {
+        test.skip(project.name === 'desktop', 'a phone has the least room');
+        await page.setViewportSize({ width, height });
+        const { incident, lit } = beforeQuestion;
+        await onBoard(page, saveWith(skipOnboarding, at(beforeQuestion)));
+        await ask(page);
+        await expect(button(page, /^Who\?/)).toBeVisible();
+        const figure = page.locator('[data-slot=ghost]');
+        const hidden = async () => {
+          const ghost = (await figure.boundingBox())!;
+          const shares = await Promise.all(
+            lit.map(async position => {
+              const box = (await cell(page, incident, position).boundingBox())!;
+              const across =
+                Math.min(box.x + box.width, ghost.x + ghost.width) -
+                Math.max(box.x, ghost.x);
+              const down =
+                Math.min(box.y + box.height, ghost.y + ghost.height) -
+                Math.max(box.y, ghost.y);
+              return (
+                (Math.max(0, across) * Math.max(0, down)) /
+                (box.width * box.height)
+              );
+            }),
+          );
+          return Math.max(...shares);
+        };
+        await expect.poll(hidden).toBeLessThan(0.1);
+      });
   });
 
   test('places someone on their only cell when asked, as the player would, and one Undo takes it back', async ({

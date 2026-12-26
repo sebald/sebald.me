@@ -67,6 +67,21 @@ const cover = (box: Box, obstacles: readonly Obstacle[]) =>
     return sum + area(box, other) * weight;
   }, 0);
 
+/** The one box all of them lie in, or none without any */
+export const around = (boxes: readonly Box[]): Box[] => {
+  if (boxes.length === 0) return [];
+  const x = Math.min(...boxes.map(box => box.x));
+  const y = Math.min(...boxes.map(box => box.y));
+  return [
+    {
+      x,
+      y,
+      width: Math.max(...boxes.map(box => box.x + box.width)) - x,
+      height: Math.max(...boxes.map(box => box.y + box.height)) - y,
+    },
+  ];
+};
+
 /** The room between two boxes, across and down */
 const gap = (a: Box, b: Box) =>
   Math.hypot(

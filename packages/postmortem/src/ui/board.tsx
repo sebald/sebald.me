@@ -1379,8 +1379,10 @@ const Play = ({
         ...shown.amiss,
         ...picture.lit,
       ]
-        .slice(0, 1)
+        .slice(0, picture.asks ? undefined : 1)
         .map(pointAt.cell)}
+      // Beside a single cell it would hide others, maybe the one that is asked for
+      asOne={picture.asks}
       needed={[
         ...shown.emptied,
         ...picture.could.flatMap(({ cells }) => cells),
