@@ -316,6 +316,22 @@ describe('the deciding strike', () => {
       }
   });
 
+  it('has nobody blink back on guard once they look pleased', () => {
+    for (const cast of CASTS)
+      for (const side of [0, 1] as const) {
+        const { arena, winner } = called(cast, side, 'attack');
+        const pleased = winner.actor.smug ?? 'k3';
+        arena.gesture(winner.side, 'win');
+        let seen = false;
+        while (arena.busy) {
+          arena.tick();
+          seen ||= winner.drawing === pleased;
+          if (seen) assert.equal(winner.drawing, pleased, winner.actor.id);
+        }
+        assert.ok(seen, winner.actor.id);
+      }
+  });
+
   it('takes its time once they are down, however hurried the blow', () => {
     for (const cast of CASTS)
       for (const side of [0, 1] as const) {

@@ -64,7 +64,9 @@ export function* hop(
 function* win(arena: Arena, f: Fighter): Act {
   yield* breathe(f, [2], 6);
   yield* f.actor.win(arena, f);
-  yield* home(arena, f);
+  // Home ends on guard, a blink between two pleased drawings
+  if (Math.abs(f.x) < 3) f.x = 0;
+  else yield* home(arena, f);
   yield* pleased(f);
 }
 
