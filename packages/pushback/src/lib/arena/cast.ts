@@ -69,6 +69,11 @@ export interface Actor {
   nape: readonly [number, number];
   /** The head in `h1`, an oval: its middle and how far it goes from there */
   bust: readonly [number, number, number, number];
+  /**
+   * How much nearer to the middle than the others they stand (`placeOf`),
+   * when the drawings reach far behind their anchor
+   */
+  nearer?: number;
   /** Sits in a chair: rolls instead of hopping, and `k4` stands for most hits */
   seated?: boolean;
   /** The drawing for being pleased with themselves, when it is not `k3` */
@@ -89,6 +94,9 @@ export interface Actor {
   /** Their own way to celebrate */
   win: Move;
 }
+
+/** Where somebody stands: this far from their own edge of the arena */
+export const placeOf = ({ nearer = 0 }: Actor): number => 90 + nearer;
 
 /** A face in the bars, in art pixels: 20 stage pixels */
 export const PORTRAIT = 30;

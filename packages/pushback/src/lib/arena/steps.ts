@@ -78,6 +78,10 @@ export const showHere = (f: Fighter, id: DrawingId, flip = false) => {
   f.from = 0;
 };
 
+/** How far apart the two stand */
+export const apart = (arena: Arena, f: Fighter): number =>
+  Math.abs(arena.foe(f).base - f.base);
+
 /** A place in the arena, `ahead` of where the fighter stands */
 export const ahead = (f: Fighter, by = 0): number =>
   f.base + f.dir * (f.x + by);
@@ -219,7 +223,7 @@ export function* rise(
   f.beaten = true;
 }
 
-/** The columns behind a fighter's place that the smallest stage shows (`LEAST`) */
+/** The columns behind a fighter's place that the smallest stage shows (`LEAST`), more for whoever stands `nearer` */
 export const BEHIND = 50;
 
 /** What the bounce after a fall takes them back by */

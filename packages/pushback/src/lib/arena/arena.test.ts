@@ -89,6 +89,65 @@ describe('a strike', () => {
   });
 });
 
+describe('at rest', () => {
+  /** From the drawing's back to the stage's edge, from its front to the middle */
+  const gaps = (cast: Actors, side: 0 | 1) => {
+    const f = new Arena(cast).fighters[side];
+    const { anchor, width } = drawingOf(f);
+    const place = side ? ARENA.width - f.base : f.base;
+    return {
+      edge: place - anchor,
+      middle: ARENA.width / 2 - (place - anchor + width),
+    };
+  };
+
+  it('has everybody clear of the edge and near the middle, on both sides', () => {
+    for (const who of people)
+      for (const side of [0, 1] as const) {
+        const { edge, middle } = gaps({ left: who, right: who }, side);
+        assert.ok(edge >= 50, `${who.id} to the edge: ${edge}`);
+        assert.ok(middle >= 50 && middle <= 90, `${who.id}: ${middle}`);
+      }
+  });
+});
+
+describe('what crosses the whole stage', () => {
+  /** How far short of the other one's place it is as it hits */
+  const short = (cast: Actors, side: 0 | 1, kind: StrikeKind) => {
+    const arena = new Arena(cast);
+    const f = arena.fighters[side];
+    const foe = arena.foe(f);
+    let gap: number | null = null;
+    arena.listen({
+      onHit: () => {
+        const thing = arena.effects.find(
+          e => e.kind === 'wave' || e.kind === 'roller',
+        ) as { x: number } | undefined;
+        gap ??= (foe.base - (thing?.x ?? f.base + f.dir * f.x)) * f.dir;
+      },
+    });
+    arena.start(side, kind);
+    while (arena.busy) arena.tick();
+    return gap!;
+  };
+
+  for (const [id, kind] of [
+    ['dev-sam', 'attack'],
+    ['pm-jo', 'epic'],
+    ['pm-piet', 'epic'],
+  ] as const)
+    it(`hits everybody where they stand: ${id}'s ${kind}`, () => {
+      const seen = CASTS.filter(({ left }) => left.id === id).flatMap(
+        ({ left, right }) => [
+          short({ left, right }, 0, kind),
+          short({ left: right, right: left }, 1, kind),
+        ],
+      );
+      // A step of the wave or the roller, no more
+      assert.ok(Math.max(...seen) - Math.min(...seen) <= 7, `${seen}`);
+    });
+});
+
 describe('the deciding strike', () => {
   /** The whole end: the blow, then the verdict; what the loser is seen as */
   const ending = (cast: Actors, side: 0 | 1, kind: StrikeKind) => {

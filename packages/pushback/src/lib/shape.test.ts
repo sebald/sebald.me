@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ARENA, type ArenaId, PORTRAITS } from './arena/cast';
+import { ARENA, type ArenaId, PORTRAITS, placeOf } from './arena/cast';
 import { loadActor } from './arena/load';
 import { LEAST, shapeFor } from './shape';
 import { LAYOUT } from './stage';
@@ -36,32 +36,36 @@ describe('the stage in the window’s shape', () => {
     });
   });
 
-  it('keeps both fighters in the picture, but for a chair’s back', () => {
+  it('keeps both fighters in the picture, a chair’s back too', () => {
     everyShape(({ room, frame }, { name }) => {
-      for (const { id, drawings } of people) {
-        const { anchor, width } = drawings.k1;
-        // The left one stands at 90, the right one, turned round, at 390
-        const back = room.left + 90 - anchor;
-        const front = room.left + 390 + anchor;
-        assert.ok(back >= frame.left - 10, `${id} on ${name}: ${back}`);
-        assert.ok(front <= frame.left + frame.width + 10, `${id} on ${name}`);
-        assert.ok(room.left + 90 + width < room.left + 390, id);
+      for (const who of people) {
+        const { id } = who;
+        const { anchor, width } = who.drawings.k1;
+        // The right one stands as far from its own edge, turned round
+        const back = placeOf(who) - anchor;
+        const left = room.left + back;
+        const right = room.left + ARENA.width - back;
+        assert.ok(left >= frame.left, `${id} on ${name}: ${left}`);
+        assert.ok(right <= frame.left + frame.width, `${id} on ${name}`);
+        assert.ok(back + width < ARENA.width / 2, id);
       }
     });
   });
 
   it('keeps whoever is down in the picture, lying and beaten', () => {
     everyShape(({ room, feet, frame }, { name }) => {
-      for (const { id, drawings, back = 0 } of people)
+      for (const who of people) {
+        const { id, drawings, back = 0 } = who;
         for (const [drawing, by] of [
           [drawings.h5, 0],
           [drawings.k6, back],
         ] as const) {
-          const from = room.left + 90 - by - drawing.anchor;
+          const from = room.left + placeOf(who) - by - drawing.anchor;
           assert.ok(from >= frame.left - 20, `${id} on ${name}: ${from}`);
           const top = feet - (drawing.height - drawing.down);
           assert.ok(top > LAYOUT.names.y + LAYOUT.names.height, id);
         }
+      }
     });
   });
 

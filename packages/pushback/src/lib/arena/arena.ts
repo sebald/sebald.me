@@ -1,4 +1,4 @@
-import type { Actor, DrawingId } from './cast';
+import { type Actor, ARENA, type DrawingId, placeOf } from './cast';
 import { rollChair } from './chair';
 import type { Effect, EffectInit } from './effects';
 import { type GestureId, GESTURES, beaten, idle } from './gestures';
@@ -56,7 +56,7 @@ const fighter = (actor: Actor, side: 0 | 1): Fighter => ({
   actor,
   side,
   dir: side ? -1 : 1,
-  base: side ? 390 : 90,
+  base: side ? ARENA.width - placeOf(actor) : placeOf(actor),
   x: 0,
   y: 0,
   drawing: 'k1',
