@@ -1,0 +1,122 @@
+{
+  "id": "INC-047",
+  "title": "Suggestion Box",
+  "severity": "SEV-3",
+  "intro": "The suggestion box was empty for a year. This morning it is full, with every note in the same handwriting.",
+  "reveal": "They all say the same. Have you tried a restart?",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["SSHHLL", "SSHHLL", "SSHHHH", "DDDHBB", "DDDHBB", "DDDHHH"],
+    "furniture": ["R...sb", ".RC...", "R..f.W", "do..p.", ".dB.do", "b...f."],
+    "roomLegend": {
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 4],
+      [2, 6],
+      [4, 1],
+      [4, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [3, 3],
+        [4, 3]
+      ],
+      [
+        [3, 2],
+        [3, 3]
+      ],
+      [
+        [2, 5],
+        [3, 5]
+      ],
+      [
+        [5, 6],
+        [6, 6]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "box",
+      "character": "suggestion-box"
+    }
+  ],
+  "target": "box",
+  "culprit": "it",
+  "crimeRoom": "H",
+  "tails": {
+    "jo": [
+      {
+        "text": "opposed to anonymity"
+      }
+    ],
+    "sam": [
+      {
+        "text": "in favour of a survey"
+      }
+    ],
+    "box": [
+      {
+        "text": "open to ideas"
+      }
+    ]
+  }
+}
