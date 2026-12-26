@@ -68,6 +68,34 @@ test.describe('the incident list', () => {
     await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
   });
 
+  test('names every board in progress, also of one resolved before', async ({
+    page,
+  }) => {
+    await openWith(
+      page,
+      saveWith(
+        dayOneResolved,
+        firstResolved,
+        save => startIncident(save, 'INC-001'),
+        save => startIncident(save, 'INC-003'),
+      ),
+    );
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    await expect(
+      list.getByRole('button', { name: / In progress/ }),
+    ).toHaveCount(2);
+    await expect(
+      list.getByRole('button', { name: /^INC-001 .* Resolved In progress/ }),
+    ).toBeVisible();
+    await expect(
+      list.getByRole('button', { name: /^INC-003 .* In progress/ }),
+    ).toBeVisible();
+    await expect(
+      list.getByRole('button', { name: /^INC-002 .* Next/ }),
+    ).toBeVisible();
+  });
+
   test('says why a tab has no incident', async ({ page }) => {
     await openWith(page, saveWith());
     await choose(page, 'Incidents');

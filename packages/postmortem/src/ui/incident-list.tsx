@@ -161,7 +161,11 @@ const Queue = ({
                   Resolved
                 </Tag>
               )}
-              {incident.id === next && <Tag>Next</Tag>}
+              {playing ? (
+                <Tag className="inline-block">In progress</Tag>
+              ) : (
+                incident.id === next && <Tag>Next</Tag>
+              )}
               <PickerItemValue>{severityIn(incident, tall)}</PickerItemValue>
             </PickerItem>
           );
