@@ -97,7 +97,7 @@ Both mockups were made with Gemini from Pushback art as style reference; they sh
 
 ## Incidents
 
-The game has 28 puzzles so far (an onboarding incident plus 27 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
+The game has 31 puzzles so far (an onboarding incident plus 30 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 | Word       | Difficulty scale          | Fit                                               |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -137,8 +137,11 @@ All incidents after Day One use the 6×6 board. About two targets in three are o
 | INC-025 | Room Temperature         | The air conditioning is at 16 degrees and its remote is gone. The two o’clock meeting is wearing coats. | Object | SEV-3    |
 | INC-026 | Honest Feedback          | Arne asked for honest feedback and handed out sticky notes. By noon the wall was full.                  | Person | SEV-2    |
 | INC-027 | Do Not Touch             | Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.            | Object | SEV-1    |
+| INC-028 | The Good Scissors        | The good scissors are gone. All the bad scissors are still here.                                        | Object | SEV-4    |
+| INC-029 | Decaf                    | The coffee pot has been on decaf for three weeks. Nobody noticed until somebody read the tin.           | Object | SEV-3    |
+| INC-030 | In Person                | Piet travelled four hours to a meeting in person. Everyone else dialled in.                             | Person | SEV-3    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-027 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-030 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
