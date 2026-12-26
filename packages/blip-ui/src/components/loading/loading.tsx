@@ -12,6 +12,9 @@ const PICTURE_MS = 100;
 /** A fast load never shows it: that would only be a flash */
 const WAIT_MS = 500;
 
+/** Long enough to read a line twice */
+const LINE_MS = 4000;
+
 export interface LoadingProps {
   /**
    * What moves, such as `FULL_WEEK` or a game's own. Without one, three dots.
@@ -23,6 +26,11 @@ export interface LoadingProps {
    * @default 'Loading'
    */
   children?: string;
+  /**
+   * Short lines under the picture, 32 letters at most, that take turns. The
+   * best one first: many see no other. A screen reader hears `children` instead
+   */
+  lines?: readonly string[];
   className?: string;
 }
 
@@ -35,9 +43,11 @@ export interface LoadingProps {
 export const Loading = ({
   picture = DOTS,
   children = 'Loading',
+  lines = [],
   className,
 }: LoadingProps) => {
   const { width, height, length, start = 0, still } = picture;
+  const round = lines.length * LINE_MS;
   const cues = useMemo(() => cuesOf(picture), [picture]);
   /**
    * When picture `t` has its turn, with `start` as the first one seen after the
@@ -95,6 +105,26 @@ export const Loading = ({
           );
         })}
       </svg>
+      {lines.length > 0 && (
+        <div aria-hidden className={loading.lines()}>
+          {lines.map((line, i) => (
+            <span
+              key={line}
+              className={loading.line({
+                turns: lines.length > 1,
+                still: i === 0,
+              })}
+              // Two half rounds that overlap for its turn, as for the picture
+              style={{
+                animationDuration: `${round}ms`,
+                animationDelay: `${WAIT_MS + i * LINE_MS - round}ms, ${WAIT_MS + (i + 1) * LINE_MS - 1.5 * round}ms`,
+              }}
+            >
+              {line}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

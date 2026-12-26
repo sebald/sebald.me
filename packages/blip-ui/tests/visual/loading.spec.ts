@@ -127,3 +127,91 @@ for (const [scale, layout, width, height, share] of [
     expect(own!.height).toBeLessThanOrEqual(room!.height);
     expect(await escapes(page)).toEqual([]);
   });
+
+test.describe('lines', () => {
+  const LINES = 'components-loading--lines';
+  const TEXTS = [
+    'Loading. This could be an email.',
+    'Loading. Can everyone see this?',
+    'Finding a free slot to load',
+  ];
+  const lines = (page: Page) => loading(page).locator('div[aria-hidden] span');
+  /** The lines that show `ms` after the first paint, and where */
+  const seen = async (page: Page, ms: number) => {
+    await showing(page, ms);
+    return lines(page).evaluateAll(all =>
+      all
+        .filter(line => {
+          const { visibility, opacity } = getComputedStyle(line);
+          return visibility === 'visible' && opacity === '1';
+        })
+        .map(line => ({
+          text: line.textContent,
+          top: line.getBoundingClientRect().top,
+        })),
+    );
+  };
+
+  test('take turns in one place, the first one first', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(story(LINES, 3, 'wide'));
+    await loading(page).waitFor();
+    const [first] = await seen(page, 550);
+    for (const [ms, text] of [
+      [550, TEXTS[0]],
+      [4450, TEXTS[0]],
+      [4550, TEXTS[1]],
+      [8450, TEXTS[1]],
+      [8550, TEXTS[2]],
+      [12450, TEXTS[2]],
+      [12550, TEXTS[0]],
+    ] as const)
+      expect(await seen(page, ms), `${ms} ms`).toEqual([
+        { text, top: first!.top },
+      ]);
+  });
+
+  test('stay at the first one under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(story(LINES, 3, 'wide'));
+    await loading(page).waitFor();
+    for (const ms of [550, 4550, 8550])
+      expect((await seen(page, ms)).map(({ text }) => text)).toEqual([
+        TEXTS[0],
+      ]);
+  });
+
+  test('are not heard', async ({ page }) => {
+    await page.goto(story(LINES, 3, 'wide'));
+    await expect(page.getByRole('status')).toMatchAriaSnapshot(
+      '- status: Loading',
+    );
+  });
+
+  for (const [scale, layout, width, height] of [
+    [3, 'wide', 1000, 700],
+    [1, 'wide', 400, 300],
+    [1.256, 'tall', 402, 714],
+    [1, 'tall', 320, 568],
+  ] as const)
+    test(`fit under the picture at ${scale}x ${layout}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(story(LINES, scale, layout));
+      const picture = loading(page).locator('svg');
+      await picture.waitFor();
+      const [room, above, line] = await Promise.all([
+        loading(page).boundingBox(),
+        picture.boundingBox(),
+        lines(page).first().boundingBox(),
+      ]);
+      // 32 letters, the most a line may have
+      expect(TEXTS[0]).toHaveLength(32);
+      expect(line!.x).toBeGreaterThanOrEqual(room!.x);
+      expect(line!.x + line!.width).toBeLessThanOrEqual(room!.x + room!.width);
+      expect(line!.y).toBeGreaterThanOrEqual(above!.y + above!.height);
+      expect(line!.y + line!.height).toBeLessThanOrEqual(
+        room!.y + room!.height,
+      );
+      expect(await escapes(page)).toEqual([]);
+    });
+});

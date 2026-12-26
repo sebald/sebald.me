@@ -12,6 +12,10 @@ rules:
     text: Start a picture's first round (`start`) at most a second before its best part; it is often gone after two.
     web: neutral
     markers: [review]
+  - id: C-LOADING-4
+    text: Keep each of a Loading's `lines` to 32 letters, and let the first one say that it is loading; many see no other.
+    web: neutral
+    markers: [review]
   - id: A-LOADING-1
     text: Keep a picture of your own under three flashes a second, and give it a `still` that says as much without moving.
     web: aligns
