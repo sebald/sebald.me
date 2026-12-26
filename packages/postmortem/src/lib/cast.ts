@@ -33,6 +33,10 @@ export const OBJECTS = [
   'clock',
   'marker',
   'scissors',
+  'fruit-bowl',
+  'toaster',
+  't-shirt',
+  'budget',
 ] as const;
 
 export type ObjectId = (typeof OBJECTS)[number];
@@ -84,6 +88,10 @@ export const NAMES: Record<CharacterId, string> = {
   marker: 'the permanent marker',
   // Statements say "was", so not "the scissors"
   scissors: 'the pair of scissors',
+  'fruit-bowl': 'the fruit bowl',
+  toaster: 'the toaster',
+  't-shirt': 'the T-shirt',
+  budget: 'the budget',
 };
 
 /** What a person does in the office, for the small line under their name. Statements never use it */

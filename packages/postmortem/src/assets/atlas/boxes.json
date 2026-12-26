@@ -78,6 +78,12 @@
       "width": 40,
       "height": 64
     },
+    "target/designer-theo": {
+      "x": 164,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
     "token/dev-bo/standing": {
       "x": 205,
       "y": 0,
@@ -87,6 +93,12 @@
     "token/dev-bo/sitting": {
       "x": 205,
       "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "target/dev-bo": {
+      "x": 205,
+      "y": 130,
       "width": 40,
       "height": 64
     },
@@ -602,86 +614,110 @@
       "width": 32,
       "height": 32
     },
-    "object/clock": {
+    "object/budget": {
       "x": 33,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/coffee-pot": {
+    "object/clock": {
       "x": 66,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/inbox": {
+    "object/coffee-pot": {
       "x": 99,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/label-maker": {
+    "object/fruit-bowl": {
       "x": 132,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/laptop": {
+    "object/inbox": {
       "x": 165,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/main-branch": {
+    "object/label-maker": {
       "x": 198,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/marker": {
+    "object/laptop": {
       "x": 231,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/parcel": {
+    "object/main-branch": {
       "x": 264,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/production": {
+    "object/marker": {
       "x": 297,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/remote": {
+    "object/parcel": {
       "x": 330,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/roadmap": {
+    "object/production": {
       "x": 363,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/rubber-duck": {
+    "object/remote": {
       "x": 396,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/scissors": {
+    "object/roadmap": {
       "x": 429,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/yoghurt": {
+    "object/rubber-duck": {
       "x": 462,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/scissors": {
+      "x": 495,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/t-shirt": {
+      "x": 528,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/toaster": {
+      "x": 561,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/yoghurt": {
+      "x": 594,
       "y": 0,
       "width": 32,
       "height": 32
@@ -706,158 +742,182 @@
       "width": 14,
       "height": 14
     },
-    "mark/clock": {
+    "mark/budget": {
       "x": 45,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/coffee-pot": {
+    "mark/clock": {
       "x": 60,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/designer-ines": {
+    "mark/coffee-pot": {
       "x": 75,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/designer-rosa": {
+    "mark/designer-ines": {
       "x": 90,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/designer-theo": {
+    "mark/designer-rosa": {
       "x": 105,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-bo": {
+    "mark/designer-theo": {
       "x": 120,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-lena": {
+    "mark/dev-bo": {
       "x": 135,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-sam": {
+    "mark/dev-lena": {
       "x": 150,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/inbox": {
+    "mark/dev-sam": {
       "x": 165,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/intern": {
+    "mark/fruit-bowl": {
       "x": 180,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/it": {
+    "mark/inbox": {
       "x": 195,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/label-maker": {
+    "mark/intern": {
       "x": 210,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/laptop": {
+    "mark/it": {
       "x": 225,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/leni": {
+    "mark/label-maker": {
       "x": 240,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/main-branch": {
+    "mark/laptop": {
       "x": 255,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/marker": {
+    "mark/leni": {
       "x": 270,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/parcel": {
+    "mark/main-branch": {
       "x": 285,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-jo": {
+    "mark/marker": {
       "x": 300,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-nadia": {
+    "mark/parcel": {
       "x": 315,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-piet": {
+    "mark/pm-jo": {
       "x": 330,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/production": {
+    "mark/pm-nadia": {
       "x": 345,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/remote": {
+    "mark/pm-piet": {
       "x": 360,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/roadmap": {
+    "mark/production": {
       "x": 375,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/rubber-duck": {
+    "mark/remote": {
       "x": 390,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/scissors": {
+    "mark/roadmap": {
       "x": 405,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/yoghurt": {
+    "mark/rubber-duck": {
       "x": 420,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/scissors": {
+      "x": 435,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/t-shirt": {
+      "x": 450,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/toaster": {
+      "x": 465,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/yoghurt": {
+      "x": 480,
       "y": 0,
       "width": 14,
       "height": 14
