@@ -128,6 +128,7 @@ export const shortName = (name: string) => lineStart(bare(name));
 /** Where the last word alone says nothing, or something else */
 const CARD_NAMES: Partial<Record<CharacterId, string>> = {
   'label-maker': 'Label',
+  'fruit-bowl': 'Fruit',
   'main-branch': 'Main',
 };
 
