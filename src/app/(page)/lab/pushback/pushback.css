@@ -14,7 +14,7 @@
 
 /* Kit components the game doesn't use. `kit-styles.test.ts` fails when it
    starts to use one: then take it off here, or it has no styles */
-@source not '../../../../../packages/blip-ui/src/components/{action-bar,empty,faces,field,form,form-pages,grid,key-cap,loading,menu,readout,screen,stepper,tabs,tag,text-field}/**';
+@source not '../../../../../packages/blip-ui/src/components/{action-bar,empty,faces,field,form,form-pages,grid,key-cap,menu,readout,screen,stepper,tabs,tag,text-field}/**';
 
 /* The stage measures the window before it has its size. Its room is kept
    until then, so the footer doesn't jump, and in the server's page

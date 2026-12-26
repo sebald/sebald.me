@@ -46,6 +46,15 @@ job, and the keys on every screen.
   never by hand, nothing is italic, and a word inside a sentence stays plain. Anything that can't be used right now looks the same everywhere
   (`bui-disabled`: faded and grey). A test
   (`foundations/uniformity.test.ts`) fails on a style from outside them.
+- **Words to read may stop growing.** Text grows with the stage, 21 px at 4x,
+  which is more than a sentence needs. A game with much to read sets
+  `--bui-reading-max` on its stage (`1rem` is 16 px, or what the player has
+  set in the browser): a `SpeechBubble`'s words and a `FaceName` then grow no
+  further. Its own sentences take the same limit with
+  `text-[length:min(1em,var(--bui-reading))]`. Titles, menus and buttons go on
+  growing, and the tall stage, whose text is the reader's size, has no limit.
+  A size of the game's own on a `SpeechBubble` replaces the limit too, unless
+  it is written the same way.
 - **Intent, not colour.** Components ask for roles (a Button's `primary`, `secondary` or
   `destructive`, a BitmapText's `neutral`); a game's theme decides what colour a role is.
 - **Yellow says "look here", and one mark says "you are here".** The primary
