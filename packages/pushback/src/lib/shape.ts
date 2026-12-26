@@ -10,8 +10,8 @@ import { TITLE_PICTURES } from './title-scene';
  */
 
 /**
- * The least a stage is laid out for. The two fighters stand 300 apart and
- * reach 50 further on either side; fewer rows leave no room for the replies
+ * The least a stage is laid out for. The two fighters stand up to 300 apart
+ * and reach 50 further on either side; fewer rows leave no room for the replies
  */
 export const LEAST = { width: 400, height: 214 } as const;
 

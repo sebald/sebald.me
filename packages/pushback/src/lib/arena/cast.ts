@@ -69,6 +69,11 @@ export interface Actor {
   nape: readonly [number, number];
   /** The head in `h1`, an oval: its middle and how far it goes from there */
   bust: readonly [number, number, number, number];
+  /**
+   * How much nearer to the middle than the others they stand (`placeOf`),
+   * when the drawings reach far behind their anchor
+   */
+  nearer?: number;
   /** Sits in a chair: rolls instead of hopping, and `k4` stands for most hits */
   seated?: boolean;
   /** The drawing for being pleased with themselves, when it is not `k3` */
@@ -90,6 +95,9 @@ export interface Actor {
   win: Move;
 }
 
+/** Where somebody stands: this far from their own edge of the arena */
+export const placeOf = ({ nearer = 0 }: Actor): number => 90 + nearer;
+
 /** A face in the bars, in art pixels: 20 stage pixels */
 export const PORTRAIT = 30;
 
@@ -105,9 +113,9 @@ export const PORTRAITS: Record<ArenaId, readonly [number, number]> = {
   'dev-sam': [34, 3],
   'dev-lena': [34, 6],
   'dev-bo': [28, 11],
-  'designer-ines': [30, 6],
+  'designer-ines': [30, 4],
   'designer-theo': [38, 6],
-  'designer-kim': [18, 9],
+  'designer-kim': [12, 9],
   boss: [22, 4],
 };
 

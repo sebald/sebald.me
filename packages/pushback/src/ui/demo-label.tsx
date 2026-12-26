@@ -22,9 +22,12 @@ export const DemoLabel = ({ y, className }: DemoLabelProps) => {
       style={{ top: px(y), animationDuration: '1.6s' }}
     >
       <BitmapText size="large">DEMO</BitmapText>
-      <BitmapText className="mt-[calc(var(--px)*4)]">
-        {kind === 'touch' ? 'TAP TO PLAY' : 'PRESS ENTER TO PLAY'}
-      </BitmapText>
+      {/* Two lines, as on the title: in one they cover faces */}
+      {[kind === 'touch' ? 'TAP' : 'PRESS ENTER', 'TO PLAY'].map(line => (
+        <BitmapText key={line} className="mt-[calc(var(--px)*4)]">
+          {line}
+        </BitmapText>
+      ))}
     </div>
   );
 };
