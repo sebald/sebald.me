@@ -111,37 +111,16 @@ const Heading = ({ severity, all, save }: HeadingProps) => {
   );
 };
 
-/** Upright, where the word would take a line of its own under most titles */
-const Tick = () => (
-  <span className="ml-related inline-block text-(--bui-muted)">
-    <span className="sr-only"> Resolved</span>
-    <svg
-      aria-hidden
-      viewBox="0 0 5 5"
-      shapeRendering="crispEdges"
-      className="inline-block size-[calc(var(--bui-px)*5)]"
-    >
-      <path
-        fill="currentColor"
-        d="M0 2h1v2h-1zM1 3h1v2h-1zM2 2h1v2h-1zM3 1h1v2h-1zM4 0h1v2h-1z"
-      />
-    </svg>
-  </span>
+/**
+ * Upright "Resolved" would take a line of its own under most titles: a shorter
+ * word at the row's end, under the heading's count. Before the title, so it
+ * floats on its first line
+ */
+const Done = () => (
+  <Tag variant="done" className="float-right pt-[0.3em] pl-regular">
+    <span aria-hidden>Done</span>
+  </Tag>
 );
-
-/** The tick stays on the line of the title's last word */
-const Ticked = ({ children }: { children: string }) => {
-  const last = children.lastIndexOf(' ') + 1;
-  return (
-    <>
-      {children.slice(0, last)}
-      <span className="whitespace-nowrap">
-        {children.slice(last)}
-        <Tick />
-      </span>
-    </>
-  );
-};
 
 const headingOver = (row: Element) =>
   row
@@ -297,7 +276,11 @@ const Queue = ({
                     }
                     onSelect={() => onOpen(incident.id)}
                   >
-                    {resolved && tall ? <Ticked>{name}</Ticked> : name}
+                    {resolved && tall && <Done />}
+                    {name}
+                    {resolved && tall && (
+                      <span className="sr-only"> Resolved</span>
+                    )}
                     {resolved && !tall && (
                       <Tag variant="done" className="inline-block">
                         Resolved

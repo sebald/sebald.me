@@ -111,40 +111,77 @@ test.describe('the incident list', () => {
     await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
   });
 
-  test('keeps what says resolved in one piece with a long title', async ({
+  test('says beside each resolved title that it is, in one piece', async ({
     page,
   }, { project }) => {
-    await openWith(page, saveWith(dayOneResolved, firstResolved));
+    const solved = INCIDENTS.map(({ id }) => id);
+    await openWith(
+      page,
+      saveWith(
+        ...solved.map(
+          id => (save: Save) =>
+            resolveIncident(startIncident(save, id), id)?.save ?? save,
+        ),
+        everyBoardInProgress,
+      ),
+    );
+    const phone = project.name === 'phone';
+    if (phone) await page.setViewportSize({ width: 320, height: 640 });
     await choose(page, 'Incidents');
-    const row = screen(page, 'Incidents').getByRole('button', {
-      name: /^INC-001 .* Resolved/,
-    });
-    if (project.name !== 'phone') {
-      const lines = await row.getByText('Resolved').evaluate(element => {
-        const range = document.createRange();
-        range.selectNodeContents([...element.childNodes].at(-1)!);
-        return range.getClientRects().length;
-      });
-      expect(lines).toBe(1);
-      return;
-    }
-    // A tick on the line of the title's last word, never on one of its own
-    const tick = (await row.locator('svg').boundingBox())!;
-    const word = await row
-      .getByText('Yoghurt', { exact: false })
-      .last()
-      .evaluate(element => {
-        const text = document
-          .createTreeWalker(element, NodeFilter.SHOW_TEXT)
-          .nextNode()!;
-        const range = document.createRange();
-        range.selectNodeContents(text);
-        const { top, bottom } = [...range.getClientRects()].at(-1)!;
-        return { top, bottom };
-      });
-    const middle = tick.y + tick.height / 2;
-    expect(middle).toBeGreaterThan(word.top);
-    expect(middle).toBeLessThan(word.bottom);
+    const list = screen(page, 'Incidents');
+    // Heard the same everywhere, whatever is seen
+    await expect(
+      list.getByRole('button', {
+        name: /^INC-\d{3} .* Resolved In progress/,
+      }),
+    ).toHaveCount(INCIDENTS.length);
+    const faults = await list
+      .getByRole('button', { name: /^INC-/ })
+      .evaluateAll(
+        (rows, word) =>
+          rows.flatMap(row => {
+            const boxes = (text: Node) => {
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              return [...range.getClientRects()];
+            };
+            const texts = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+            let title: DOMRect[] = [];
+            let said: DOMRect[] = [];
+            for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+              if (text.textContent!.startsWith('INC-')) title = boxes(text);
+              if (text.textContent === word && !said.length) said = boxes(text);
+            }
+            const name = row.textContent;
+            if (said.length !== 1 || !title.length)
+              return [`${name}: ${said.length} pieces`];
+            const [sign] = said as [DOMRect];
+            if (
+              title.some(
+                line =>
+                  line.right > sign.left &&
+                  line.left < sign.right &&
+                  line.bottom > sign.top &&
+                  line.top < sign.bottom,
+              )
+            )
+              return [`${name}: over the title`];
+            if (word !== 'Done') return [];
+            // Upright it stands in one column, under the heading's count
+            const count = row
+              .closest('[data-slot=picker-group]')!
+              .querySelector('h3 > span')
+              ?.getBoundingClientRect();
+            const [first] = title as [DOMRect];
+            if (count && Math.abs(count.right - sign.right) > 1)
+              return [`${name}: not under the count`];
+            return Math.abs(first.bottom - sign.bottom) > 6
+              ? [`${name}: not on the first line`]
+              : [];
+          }),
+        phone ? 'Done' : 'Resolved',
+      );
+    expect(faults).toEqual([]);
   });
 
   test('heads each severity with how many of it are resolved', async ({
