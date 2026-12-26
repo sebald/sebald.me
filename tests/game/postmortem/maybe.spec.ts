@@ -46,7 +46,7 @@ const EASY = byId('INC-001');
 
 const memberOf = (incident: typeof HARD, name: string) =>
   incident.cast.find(member => member.name === name)!;
-const kim = memberOf(HARD, 'Kim');
+const rosa = memberOf(HARD, 'Rosa');
 const lena = memberOf(HARD, 'Lena');
 
 /** Cells where anyone may be, none in another's row or column */
@@ -104,43 +104,43 @@ test.describe('maybe', () => {
     page,
   }) => {
     await onBoard(page, HARD);
-    const face = castMember(page, 'Kim');
+    const face = castMember(page, 'Rosa');
     await press(page, face);
-    await isCertain(page, 'Kim');
+    await isCertain(page, 'Rosa');
     await press(page, face);
-    await isMaybe(page, 'Kim');
+    await isMaybe(page, 'Rosa');
     await expect(face).toHaveAttribute('aria-pressed', 'true');
-    await says(page, 'Maybe Kim');
+    await says(page, 'Maybe Rosa');
 
-    // Each stays Kim's turn, and a second press takes one back
+    // Each stays Rosa's turn, and a second press takes one back
     await press(page, at(page, HERE));
     await press(page, at(page, THERE));
-    await expect(at(page, HERE)).toHaveAccessibleName(/, maybe Kim$/);
-    expect(await marksIn(page)).toEqual({ [kim.id]: [HERE, THERE] });
+    await expect(at(page, HERE)).toHaveAccessibleName(/, maybe Rosa$/);
+    expect(await marksIn(page)).toEqual({ [rosa.id]: [HERE, THERE] });
     await press(page, at(page, THERE));
-    expect(await marksIn(page)).toEqual({ [kim.id]: [HERE] });
+    expect(await marksIn(page)).toEqual({ [rosa.id]: [HERE] });
 
     await press(page, face);
-    await isCertain(page, 'Kim');
-    await says(page, 'Place Kim');
+    await isCertain(page, 'Rosa');
+    await says(page, 'Place Rosa');
     await press(page, at(page, THERE));
-    await expect(at(page, THERE)).toHaveAccessibleName(/, Kim$/);
+    await expect(at(page, THERE)).toHaveAccessibleName(/, Rosa$/);
   });
 
   test('whoever is picked next is certain again', async ({ page }) => {
     await onBoard(page, HARD);
     for (const other of ['Lena', 'X']) {
-      await press(page, castMember(page, 'Kim'));
-      await press(page, castMember(page, 'Kim'));
-      await isMaybe(page, 'Kim');
+      await press(page, castMember(page, 'Rosa'));
+      await press(page, castMember(page, 'Rosa'));
+      await isMaybe(page, 'Rosa');
       await press(
         page,
         other === 'X' ? crossTool(page) : castMember(page, other),
       );
-      await isCertain(page, 'Kim');
+      await isCertain(page, 'Rosa');
       await isCertain(page, 'Lena');
-      await press(page, castMember(page, 'Kim'));
-      await isCertain(page, 'Kim');
+      await press(page, castMember(page, 'Rosa'));
+      await isCertain(page, 'Rosa');
       await press(page, castMember(page, 'Lena'));
     }
   });
@@ -148,7 +148,7 @@ test.describe('maybe', () => {
   test('placing someone clears their maybes, and one Undo brings them back', async ({
     page,
   }) => {
-    const mark = (member: typeof kim, position: Position): Action => ({
+    const mark = (member: typeof rosa, position: Position): Action => ({
       kind: 'mark',
       member: member.id,
       position,
@@ -156,20 +156,20 @@ test.describe('maybe', () => {
     await onBoard(
       page,
       HARD,
-      [mark(kim, HERE), mark(kim, THERE), mark(lena, THERE)].reduce(
+      [mark(rosa, HERE), mark(rosa, THERE), mark(lena, THERE)].reduce(
         act,
         emptyBoard(),
       ),
     );
-    await press(page, castMember(page, 'Kim'));
+    await press(page, castMember(page, 'Rosa'));
     await press(page, at(page, HERE));
-    await expect(at(page, HERE)).toHaveAccessibleName(/, Kim$/);
+    await expect(at(page, HERE)).toHaveAccessibleName(/, Rosa$/);
     await expect(at(page, THERE)).toHaveAccessibleName(/, maybe Lena$/);
 
     // Placed, their face only picks them
-    await press(page, castMember(page, 'Kim'));
-    await press(page, castMember(page, 'Kim'));
-    await expect(castMember(page, 'Kim')).toHaveAccessibleName(
+    await press(page, castMember(page, 'Rosa'));
+    await press(page, castMember(page, 'Rosa'));
+    await expect(castMember(page, 'Rosa')).toHaveAccessibleName(
       /^(?!.*maybe).*, placed$/,
     );
 
@@ -177,24 +177,24 @@ test.describe('maybe', () => {
       page,
       screen(page, 'Board').getByRole('button', { name: /^Undo/ }),
     );
-    await expect(at(page, HERE)).toHaveAccessibleName(/, maybe Kim$/);
-    await expect(at(page, THERE)).toHaveAccessibleName(/, maybe Lena, Kim$/);
+    await expect(at(page, HERE)).toHaveAccessibleName(/, maybe Rosa$/);
+    await expect(at(page, THERE)).toHaveAccessibleName(/, maybe Lena, Rosa$/);
   });
 
   test('the number keys and N do the same', async ({ page }) => {
     await onBoard(page, HARD);
-    const number = String(HARD.cast.indexOf(kim) + 1);
+    const number = String(HARD.cast.indexOf(rosa) + 1);
     await page.keyboard.press(number);
-    await isCertain(page, 'Kim');
+    await isCertain(page, 'Rosa');
     await page.keyboard.press(number);
-    await isMaybe(page, 'Kim');
+    await isMaybe(page, 'Rosa');
     await page.keyboard.press('n');
-    await isCertain(page, 'Kim');
+    await isCertain(page, 'Rosa');
     await page.keyboard.press('n');
-    await isMaybe(page, 'Kim');
+    await isMaybe(page, 'Rosa');
     await at(page, HERE).focus();
     await page.keyboard.press('Enter');
-    await expect(at(page, HERE)).toHaveAccessibleName(/, maybe Kim$/);
+    await expect(at(page, HERE)).toHaveAccessibleName(/, maybe Rosa$/);
   });
 
   test('an easier incident has none', async ({ page }) => {
@@ -230,12 +230,12 @@ test.describe('maybe', () => {
   test('the line above the bar says what a tap does', async ({ page }) => {
     await onBoard(page, HARD);
     test.skip(!(await touching(page)), 'the keys stand there instead');
-    await press(page, castMember(page, 'Kim'));
+    await press(page, castMember(page, 'Rosa'));
     const board = screen(page, 'Board');
     await expect(
-      board.getByText('Tap to place Kim. Not sure? Tap the ?'),
+      board.getByText('Tap to place Rosa. Not sure? Tap the ?'),
     ).toBeVisible();
-    await press(page, castMember(page, 'Kim'));
-    await expect(board.getByText('Tap where Kim might be')).toBeVisible();
+    await press(page, castMember(page, 'Rosa'));
+    await expect(board.getByText('Tap where Rosa might be')).toBeVisible();
   });
 });
