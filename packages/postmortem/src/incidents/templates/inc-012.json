@@ -3,7 +3,7 @@
   "title": "Piece of Cake",
   "severity": "SEV-4",
   "intro": "The birthday cake is gone, an hour before the birthday. Only the candles are left.",
-  "reveal": "It needed feedback. I was on slice seven.",
+  "reveal": "I sent it back. The pink was wrong.",
   "revealScene": "studio",
   "board": {
     "rooms": ["KKKDDD", "KKKDDD", "KKOODD", "OOOOBB", "MMMOBB", "MMMOBB"],
@@ -87,8 +87,8 @@
       "character": "dev-sam"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
       "id": "boss",
@@ -104,7 +104,7 @@
     }
   ],
   "target": "cake",
-  "culprit": "kim",
+  "culprit": "rosa",
   "crimeRoom": "D",
   "tails": {
     "cake": [

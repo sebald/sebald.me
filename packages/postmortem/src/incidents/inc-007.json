@@ -2,7 +2,7 @@
   "id": "INC-007",
   "title": "Scope Creep",
   "severity": "SEV-2",
-  "intro": "Kim was found under a stack of change requests on launch day. The stack is still growing.",
+  "intro": "Rosa was found under a stack of change requests on launch day. The stack is still growing.",
   "reveal": "It was one small thing. Then one more. Then a few.",
   "revealScene": "studio",
   "board": {
@@ -94,11 +94,11 @@
       "character": "boss"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "rosa",
+      "character": "designer-rosa"
     }
   ],
-  "target": "kim",
+  "target": "rosa",
   "culprit": "boss",
   "clues": [
     {
@@ -141,15 +141,15 @@
       "text": "Walter was in the column just right of Nadia’s."
     },
     {
-      "subject": "kim",
+      "subject": "rosa",
       "type": "rowOrColumn",
       "axis": "row",
       "index": 2,
-      "text": "Kim was in the second row, awaiting more feedback."
+      "text": "Rosa was in the second row, still not impressed."
     }
   ],
   "solution": {
-    "kim": [2, 4],
+    "rosa": [2, 4],
     "boss": [3, 6],
     "theo": [4, 1],
     "ines": [1, 2],
