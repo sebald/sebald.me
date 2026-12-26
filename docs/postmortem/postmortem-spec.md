@@ -625,7 +625,7 @@ The art looks like a polished 16-bit game: clean sprites with real shading, not 
 | --------- | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
 | Jo        | teal and cream stripes          | short sides, hair high on top with a pink streak        | chops the air while talking                               |
 | Piet      | brown vest over a checked shirt | grey hair at the sides, moustache, glasses              | a short white roll of paper under one arm, a finger up    |
-| Nadia     | purple blazer                   | silver bob with a full fringe, gold earring             | hand on the hip, phone held up                            |
+| Nadia     | purple blazer                   | long silver waves over one shoulder, gold earring       | hand on the hip, phone held up                            |
 | Sam       | grey-blue hoodie                | tousled black hair, orange headphones round the neck    | both hands in the pouch                                   |
 | Lena      | olive jacket over a black shirt | red ponytail swinging out to one side                   | a laptop under one arm                                    |
 | Bo        | rust jacket over a green check  | very wide, high grey wave of hair, pointed grey beard   | a mug in one hand                                         |
