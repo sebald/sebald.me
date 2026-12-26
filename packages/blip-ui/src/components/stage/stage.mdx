@@ -37,7 +37,7 @@ others pin the scale so they do not fight Storybook's frame):
 | Short                      | `crop="fit"` takes up to 60 rows of ceiling off the top before it shrinks                    |
 | Held upright (portrait)    | Tall: the window's width, the height of the small viewport, `rows` rows                      |
 | Fullscreen                 | No gutter, all of it fits                                                                    |
-| Phone on its side          | `turned`, if given, else the stage                                                           |
+| Phone on its side          | `turned`, if given, else the stage; in fullscreen only where the stage is too small          |
 | Too small (under 2.25x)    | `small`, if given, else the stage at 2.25x, wider than the window                            |
 | Too small, `tallWhenSmall` | Tall, 640 rows or more, 1.25x or more: the page scrolls if it must                           |
 | Large, `fill={4}`          | Past 3x up to 4x, in whole device pixels, while all of it fits                               |
