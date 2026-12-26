@@ -69,7 +69,6 @@ import {
   pairById,
 } from '../lib/lines';
 import { playerName } from '../lib/save';
-import type { Shape } from '../lib/shape';
 import { PLAYER_SHEETS } from '../lib/sprites';
 import {
   type Step,
@@ -121,36 +120,11 @@ const HOLD_MS = 250;
 const REST_MS = 375;
 
 /**
- * The window's height in stage pixels, from the stage's bottom: its top
- * two rows under the duellists' feet, a few rows more than the panel
- */
-const WINDOW_HEIGHT = LAYOUT.panel.y + LAYOUT.panel.height - (LAYOUT.feet + 2);
-
-/**
- * The window's sides, two columns in from the panel's: the room's
+ * Held upright, the window's sides, two columns in from the panel's: the room's
  * reflection on the ground (`Reflection`) shows beside it over five
  * columns, enough to read as the floor fading out, not a ragged edge
  */
 const WINDOW_X = LAYOUT.panel.x + 2;
-
-/** Where the wide stage's window stands, and the most it grows to */
-const replyOn = (
-  shape: Shape | null,
-  { rows, crop }: { rows: number; crop: number },
-) => {
-  const stands = shape
-    ? { ...shape.reply, bottom: LAYOUT.panel.x }
-    : {
-        left: WINDOW_X,
-        width: STAGE.width - 2 * WINDOW_X,
-        height: WINDOW_HEIGHT,
-        bottom: STAGE.height - (LAYOUT.panel.y + LAYOUT.panel.height),
-      };
-  return {
-    ...stands,
-    most: (shape ? rows : STAGE.height) - LAYOUT.panel.x - crop - LAYOUT.hud,
-  };
-};
 
 /**
  * Held upright: the window's top, a little air under the room, and the
@@ -159,6 +133,9 @@ const replyOn = (
  */
 const TALL_TOP = LAYOUT.band + 6;
 const TALL_WINDOW = 380;
+
+/** Held upright, what a menu higher than counts as growing the window, in stage pixels */
+const LINES_HEIGHT = 82;
 
 /**
  * Held upright, the rows the room and the window move down by: the two
@@ -265,7 +242,6 @@ export const DuelScreen = ({
   const { crop, tall, columns, rows, scale: shownScale } = measure;
   const shape = shapeOf(measure);
   const feet = shape?.feet ?? LAYOUT.feet;
-  const reply = replyOn(shape, { rows, crop });
   const {
     settings: sound,
     music,
@@ -1098,8 +1074,19 @@ export const DuelScreen = ({
           (step?.kind !== 'menu' || fresh) && 'pointer-events-none',
         )}
         style={
-          tall
+          shape
             ? {
+                left: px(shape.reply.left),
+                width: px(shape.reply.width),
+                bottom: px(LAYOUT.panel.x),
+                height: room
+                  ? `max(${px(shape.reply.height)}, ${room.need}px)`
+                  : px(shape.reply.height),
+                // A long menu grows the window up over the room, never
+                // over the bars: past that the list scrolls
+                maxHeight: px(rows - LAYOUT.panel.x - crop - LAYOUT.hud),
+              }
+            : {
                 left: px(WINDOW_X),
                 right: px(WINDOW_X),
                 top: px(TALL_TOP),
@@ -1107,17 +1094,6 @@ export const DuelScreen = ({
                   ? `max(${tallest}px, ${room.need}px)`
                   : TALL_WINDOW,
                 maxHeight: `calc(100% - ${px(TALL_TOP + 3)} - var(--bui-bar))`,
-              }
-            : {
-                left: px(reply.left),
-                width: px(reply.width),
-                bottom: px(reply.bottom),
-                height: room
-                  ? `max(${px(reply.height)}, ${room.need}px)`
-                  : px(reply.height),
-                // A long menu grows the window up over the room, never
-                // over the bars: past that the list scrolls
-                maxHeight: px(reply.most),
               }
         }
       >
@@ -1146,7 +1122,7 @@ export const DuelScreen = ({
           <span
             ref={heightRef}
             className="absolute"
-            style={{ height: px(reply.height) }}
+            style={{ height: px(shape?.reply.height ?? LINES_HEIGHT) }}
           />
           <Window className="w-full">
             {contents(true)}

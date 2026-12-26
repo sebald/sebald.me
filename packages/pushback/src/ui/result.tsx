@@ -273,13 +273,12 @@ export const ResultScreen = ({
             </dl>
           </div>
 
-          {/* Bottom right beside the glossary; held upright, across the
-            window, its rows in line with the ledger's. On a stage too
-            short for everything the list takes the cut and scrolls
-            (`min-h-0` down to the Picker; a phone only, the wide list fits), the readout above keeps its
-            size */}
+          {/* Held upright, across the window, its rows in line with the
+            ledger's. On a stage too short for everything the list takes
+            the cut and scrolls (`min-h-0` down to the Picker), the readout
+            above keeps its size */}
           {!shape && (
-            <div className="mt-auto flex justify-end px-[calc(var(--px)*2)] pt-[calc(var(--px)*4)] tall:min-h-0 tall:flex-col">
+            <div className="mt-auto flex min-h-0 flex-col px-[calc(var(--px)*2)] pt-[calc(var(--px)*4)]">
               {menu}
             </div>
           )}

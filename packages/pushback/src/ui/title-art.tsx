@@ -13,7 +13,6 @@ import {
   type TitleShape,
   createTitleScene,
 } from '../lib/title-scene';
-import { useArtPixels } from './art-pixels';
 import { loadImage } from './sheets';
 import { px } from './stage';
 import { cn } from './styles.utils';
@@ -149,10 +148,7 @@ interface TitleArtProps {
 /** The main screen's picture, on one canvas: the office at night, in the rain */
 export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
   const still = useReducedMotion();
-  // The wide picture has the arena's pixels, the tall one the stage's own
-  const stagePixels = usePixels();
-  const artPixels = useArtPixels();
-  const { backing, crisp } = shape === 'wide' ? artPixels : stagePixels;
+  const { backing, crisp } = usePixels();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [painter, setPainter] = useState<Painter | null>(null);
   const [scene] = useState(() => createTitleScene(shape, shift));
@@ -203,7 +199,6 @@ export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
       className="absolute inset-0 overflow-hidden"
       style={{
         background: ART[shape].under,
-        // The whole picture then, a pixel to the stage pixel
         ...(onWindow && {
           inset: 'auto',
           left: px(onWindow.left),
@@ -222,7 +217,7 @@ export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
           crisp && '[image-rendering:pixelated]',
         )}
         style={{
-          height: px(shape === 'wide' && !onWindow ? (height * 2) / 3 : height),
+          height: px(height),
         }}
       />
     </div>

@@ -60,7 +60,7 @@ export interface Shape {
   picture: Box;
   /** The rows the title's logo starts at */
   logo: number;
-  /** Today's stage, in the middle: for a screen that needs no more */
+  /** 320 by 214 in the middle, for a screen that needs no more */
   middle: Box;
 }
 

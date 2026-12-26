@@ -121,17 +121,6 @@ const Call = ({ words }: { words: readonly [string, string] }) => {
 const LOGO_NATIVE = { width: 226, height: 77 } as const;
 
 /**
- * Where the parts stand on the picture, in stage pixels: the logo on the
- * roof's sign, the call on the dark floors, the menu under the boss's
- * window, which stays in sight
- */
-const WIDE = {
-  logo: { top: 1, ...LOGO_NATIVE },
-  call: { top: 130, height: 28 },
-  menu: 106,
-} as const;
-
-/**
  * Held upright the logo is a quarter larger than its render, nine tenths
  * of the stage's width: a drawn mark, on which the eye does not catch
  * uneven pixels the way it would on a sprite
@@ -142,10 +131,14 @@ const TALL = {
   menu: 213,
 } as const;
 
-/** The same on the whole picture, whose top may be out of the window */
+/**
+ * Where the parts stand on the wide picture, whose top may be out of the
+ * window: the logo on the roof's sign, the call on the dark floors, the menu
+ * under the boss's window, which stays in sight
+ */
 const onPicture = ({ picture, logo }: Shape) => ({
-  logo: { ...WIDE.logo, top: logo },
-  call: { ...WIDE.call, top: picture.top + 195 },
+  logo: { top: logo, ...LOGO_NATIVE },
+  call: { top: picture.top + 195, height: 28 },
   menu: picture.top + 158,
 });
 
@@ -197,7 +190,7 @@ export const TitleScreen = ({
   const measure = useStageScale();
   const { tall, rows } = measure;
   const shape = shapeOf(measure);
-  const at = tall ? TALL : shape ? onPicture(shape) : WIDE;
+  const at = shape ? onPicture(shape) : TALL;
   const shift = tall ? tallShift(rows) : 0;
   const partsRef = useRef<HTMLDivElement>(null);
   const { entering, enter } = useEnterMenu(partsRef);
@@ -363,7 +356,7 @@ export const TitleScreen = ({
           style={{
             bottom: tall
               ? `calc(${TALL_BAR}px + var(--px) * ${shift < 0 ? 0 : 6})`
-              : px(shape ? 0 : 4),
+              : 0,
           }}
         >
           {FICTION}

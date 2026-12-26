@@ -19,11 +19,10 @@ import {
 import { FRAME_MS, type Pose } from './sprites';
 
 /**
- * The stage is one pixel grid, 320 by 214, shown at 3x (960 by 642) and
- * shrunk as a whole below that. The room band on top shows a window of
- * the scene render at the scene's own pixels, with the duellists at the
- * sheets' pixels; the text panel below is drawn on the same grid, so the
- * chrome is pixel art like the room. Only the letters are smooth.
+ * The stage is one pixel grid. 320 by 214 is what a phone held upright and
+ * the screens that need no more are laid out for; a wide stage has the
+ * window's shape (`shapeFor`). The chrome is on the same grid, so it is
+ * pixel art like the room. Only the letters are smooth.
  */
 export const STAGE = { width: 320, height: 214 } as const;
 

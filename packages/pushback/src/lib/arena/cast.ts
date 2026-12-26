@@ -3,9 +3,9 @@ import type { SheetId } from '../sprites';
 import type { Act, Arena, Fighter } from './arena';
 
 /**
- * The arena: the strip of room two fighters stand in, in art pixels. An
- * art pixel is two thirds of a stage pixel, so the strip is exactly the
- * room band (320 by 134), and two screen pixels at the stage's 3x.
+ * The arena: the strip of room two fighters stand in, in art pixels. On a
+ * wide stage an art pixel is a stage pixel; held upright it is two thirds
+ * of one, so the strip is exactly the room band (320 by 134).
  */
 export const ARENA = { width: 480, height: 201, floor: 192 } as const;
 
