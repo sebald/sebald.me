@@ -302,6 +302,20 @@ describe('the deciding strike', () => {
         }
   });
 
+  it('leaves the winner pleased after the dance, not on guard again', () => {
+    for (const cast of CASTS)
+      for (const side of [0, 1] as const) {
+        const { arena, winner, loser } = called(cast, side, 'attack');
+        arena.gesture(winner.side, 'win');
+        arena.gesture(loser.side, 'lose');
+        while (arena.busy) arena.tick();
+        for (let i = 0; i < 300; i++) {
+          assert.equal(winner.drawing, winner.actor.smug ?? 'k3');
+          arena.tick();
+        }
+      }
+  });
+
   it('takes its time once they are down, however hurried the blow', () => {
     for (const cast of CASTS)
       for (const side of [0, 1] as const) {

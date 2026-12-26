@@ -65,6 +65,14 @@ function* win(arena: Arena, f: Fighter): Act {
   yield* breathe(f, [2], 6);
   yield* f.actor.win(arena, f);
   yield* home(arena, f);
+  yield* pleased(f);
+}
+
+/** The duel is won: nobody left to be on guard against */
+function* pleased(f: Fighter): Act {
+  f.busy = false;
+  show(f, f.actor.smug ?? 'k3');
+  for (;;) for (const [sink, ticks] of BREATH) yield* breathe(f, [sink], ticks);
 }
 
 /** Sitting where they fell, for as long as it takes */
