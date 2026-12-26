@@ -3,7 +3,7 @@
   "title": "Update 3 of 94",
   "severity": "SEV-1",
   "intro": "Sam’s laptop began its updates two minutes before the demo. It is on update 3 of 94.",
-  "reveal": "I clicked ‘Later’ for you. It was the other button.",
+  "reveal": "Updates come before the demo. It’s in the plan.",
   "revealScene": "office",
   "board": {
     "rooms": ["OOOOSS", "OOOOSS", "OOOMMM", "LLLMMM", "LLKKMM", "LLKKKK"],
