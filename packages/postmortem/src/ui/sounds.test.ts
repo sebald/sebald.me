@@ -33,7 +33,10 @@ describe('sounds', () => {
   it('gives everyone who can talk a voice of their own', () => {
     const voices = PEOPLE.filter(person => person !== 'leni').map(voiceOf);
     assert.ok(voices.every(Boolean));
-    assert.equal(new Set(voices.map(v => JSON.stringify(v))).size, 13);
+    assert.equal(
+      new Set(voices.map(v => JSON.stringify(v))).size,
+      voices.length,
+    );
     assert.equal(voiceOf('leni'), undefined);
   });
 });
