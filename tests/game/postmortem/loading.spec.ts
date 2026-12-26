@@ -1,7 +1,22 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 
 import { BUILT } from '../server';
-import { PATH, arrive, callToPlay, expect, screen, test } from './game';
+import {
+  PATH,
+  arrive,
+  callToPlay,
+  choose,
+  expect,
+  returnWith,
+  saveWith,
+  screen,
+  startDayOne,
+  storedSave,
+  test,
+} from './game';
+
+/** What a player waits before the game says something */
+const LATE_MS = 15_000;
 
 const CODE = /\/_next\/static\/chunks\/.*\.js/;
 
@@ -77,6 +92,133 @@ test.describe('the game while it loads', () => {
     offline = false;
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(screen(page, 'Briefing')).toBeVisible();
+  });
+
+  test.describe('a player with a save', () => {
+    const save = saveWith(startDayOne);
+    const LATE = 'taking too long to load';
+    const tryAgain = (page: Page) =>
+      screen(page, 'Loading').getByRole('button', { name: 'Try again' });
+    const press = async (page: Page, name: string) => {
+      await callToPlay(page).click();
+      await screen(page, 'Title').getByRole('button', { name }).click();
+    };
+
+    test('continues after the screens failed, with the save as it was', async ({
+      page,
+    }) => {
+      test.skip(!BUILT, 'the dev server names its scripts another way');
+      await returnWith(page, save);
+      const scripts = await named(page);
+      let offline = true;
+      await page.route(CODE, route =>
+        offline && !isNamed(scripts, route.request().url())
+          ? route.abort()
+          : route.continue(),
+      );
+      await arrive(page);
+      await press(page, 'Continue');
+      await expect(tryAgain(page)).toBeVisible();
+      expect(await storedSave(page)).toEqual(save);
+      offline = false;
+      await tryAgain(page).click();
+      await expect(screen(page, 'Board')).toBeVisible();
+    });
+
+    test.describe('whose screens never answer', () => {
+      const arriveHeld = async (page: Page) => {
+        const held: Route[] = [];
+        let hold = true;
+        const scripts = await named(page);
+        await page.clock.install();
+        await page.route(CODE, route => {
+          if (!hold || isNamed(scripts, route.request().url()))
+            return route.continue();
+          held.push(route);
+        });
+        await page.goto(PATH, { waitUntil: 'commit' });
+        await expect(callToPlay(page)).toBeVisible();
+        await expect.poll(() => held.length).toBeGreaterThan(0);
+        return async () => {
+          hold = false;
+          await Promise.all(held.map(route => route.continue()));
+        };
+      };
+
+      test('is told so and can try again', async ({ page }) => {
+        test.skip(!BUILT, 'the dev server names its scripts another way');
+        await returnWith(page, save);
+        await arriveHeld(page);
+        await press(page, 'Continue');
+        await expect(screen(page, 'Loading')).toBeVisible();
+        await expect(tryAgain(page)).toHaveCount(0);
+        await page.clock.fastForward(LATE_MS);
+        await expect(screen(page, 'Loading')).toContainText(LATE);
+        expect(await storedSave(page)).toEqual(save);
+        await page.unroute(CODE);
+        await tryAgain(page).click();
+        await expect(callToPlay(page)).toBeVisible();
+        await press(page, 'Continue');
+        await expect(screen(page, 'Board')).toBeVisible();
+      });
+
+      test('gets there all the same when the answer comes late', async ({
+        page,
+      }) => {
+        test.skip(!BUILT, 'the dev server names its scripts another way');
+        await returnWith(page, save);
+        const release = await arriveHeld(page);
+        await press(page, 'Continue');
+        await page.clock.fastForward(LATE_MS);
+        await expect(tryAgain(page)).toBeVisible();
+        await release();
+        await expect(screen(page, 'Board')).toBeVisible();
+      });
+
+      test('gets the menu back from a dialog that does not come', async ({
+        page,
+      }) => {
+        test.skip(!BUILT, 'the dev server names its scripts another way');
+        await returnWith(page, save);
+        await arriveHeld(page);
+        await press(page, 'Options');
+        await page.clock.fastForward(LATE_MS);
+        await choose(page, 'Continue');
+        await expect(screen(page, 'Loading')).toContainText(LATE);
+      });
+    });
+
+    for (const [how, answer] of [
+      ['fail', (route: Route) => route.abort()],
+      ['never answer', () => {}],
+    ] as const)
+      test(`can reload when the page’s own scripts ${how}`, async ({
+        page,
+      }) => {
+        await returnWith(page, save);
+        await page.route(CODE, answer);
+        await page.goto(PATH, { waitUntil: 'commit' });
+        await expect(page.locator('[data-opening-wall]')).toHaveCount(1);
+        await expect(screen(page, 'Loading')).toBeVisible();
+        await expect(tryAgain(page)).toHaveCount(0);
+        // The page's clock does not move what only CSS times
+        const waitedFor = (ms: number) =>
+          page.evaluate(time => {
+            for (const animation of document.getAnimations())
+              animation.currentTime = time;
+          }, ms);
+        await waitedFor(LATE_MS - 100);
+        await expect(tryAgain(page)).toHaveCount(0);
+        await waitedFor(LATE_MS + 1);
+        await expect(tryAgain(page)).toBeVisible();
+        await expect(page.getByRole('alert')).toContainText(LATE);
+        await expect(page.getByRole('status')).toHaveCount(0);
+        expect(await storedSave(page)).toEqual(save);
+        await page.unroute(CODE);
+        await tryAgain(page).click();
+        await press(page, 'Continue');
+        await expect(screen(page, 'Board')).toBeVisible();
+      });
   });
 
   test.describe('the light of the title’s lamp', () => {

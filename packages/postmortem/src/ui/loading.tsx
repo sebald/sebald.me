@@ -11,7 +11,7 @@ import { type CSSProperties, useSyncExternalStore } from 'react';
 
 import { OPENING_ART } from '../assets/opening';
 import { Stage } from './stage';
-import { loadScreens, useScreensFailed } from './use-screens';
+import { LATE_MS, loadScreens, useScreensMissing } from './use-screens';
 
 const never = () => () => {};
 
@@ -53,12 +53,37 @@ const OpeningPreload = () =>
  */
 const CENTRE = `matchMedia('(min-width: 768px) and (min-height: 530px), (orientation: portrait) and (pointer: coarse)').matches && document.querySelector('[data-opening] [data-stage]').scrollIntoView({ block: 'center' })`;
 
+/**
+ * "Try again" in the server's page, whose React may never run. On the
+ * document: React puts a second copy of the page's stage in the first's place
+ */
+const RELOAD = `document.addEventListener('click', event => event.target.closest('[data-opening] button') && location.reload())`;
+
+const LATE = 'The game is taking too long to load.';
+
+const TryAgain = ({
+  children,
+  onClick,
+}: {
+  children: string;
+  onClick?: () => void;
+}) => (
+  <BlipStage.Center>
+    <div role="alert">
+      <Text>{children}</Text>
+    </div>
+    <Button onClick={onClick}>Try again</Button>
+  </BlipStage.Center>
+);
+
 /** Which of them shows is the style sheet's to say: it is the one that knows the window */
 const WALL = {
   '--wall-wide': url(wide),
   '--wall-tall': url(tall),
   '--wall-photos': url(photos),
 } as CSSProperties;
+
+const LATE_DELAY = { '--late': `${LATE_MS}ms` } as CSSProperties;
 
 /**
  * The title's wall before the game's code is there. The stage measures the
@@ -82,11 +107,18 @@ export const Loading = () => {
           className="absolute inset-0"
           style={WALL}
         />
-        <BlipLoading picture={FULL_WEEK} />
+        <div data-opening-until-late style={LATE_DELAY}>
+          <BlipLoading picture={FULL_WEEK} />
+        </div>
+        {opening && (
+          <div data-opening-late style={LATE_DELAY}>
+            <TryAgain>{LATE}</TryAgain>
+          </div>
+        )}
       </Stage>
       {opening && (
         // oxlint-disable-next-line react/no-danger -- runs as the page is read, before React; nothing in it comes from outside
-        <script dangerouslySetInnerHTML={{ __html: CENTRE }} />
+        <script dangerouslySetInnerHTML={{ __html: `${CENTRE};${RELOAD}` }} />
       )}
     </div>
   );
@@ -94,17 +126,17 @@ export const Loading = () => {
 
 /** Someone was faster than the screens behind the title, or those never came */
 export const LoadingScreens = () => {
-  const failed = useScreensFailed();
+  const missing = useScreensMissing();
   return (
     <Stage name="Loading" wholeWindow>
-      {failed ? (
-        <BlipStage.Center>
-          <Text>The game could not be loaded.</Text>
-          <Button onClick={loadScreens}>Try again</Button>
-        </BlipStage.Center>
-      ) : (
-        <BlipLoading picture={FULL_WEEK} />
+      {missing === 'failed' && (
+        <TryAgain onClick={loadScreens}>The game could not be loaded.</TryAgain>
       )}
+      {missing === 'late' && (
+        // Asked for again, a file still under way is not fetched anew
+        <TryAgain onClick={() => location.reload()}>{LATE}</TryAgain>
+      )}
+      {!missing && <BlipLoading picture={FULL_WEEK} />}
     </Stage>
   );
 };

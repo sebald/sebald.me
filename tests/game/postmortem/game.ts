@@ -122,11 +122,11 @@ export const recordEvents = async (page: Page) => {
 let opened = 0;
 
 /**
- * The game opened on a save, as a returning player's: written before the page
- * loads, and only the first time, so a reload finds what the game has saved
+ * A returning player's save: written before the page loads, and only the
+ * first time, so a reload finds what the game has saved
  */
-export const openWith = async (page: Page, save: Save) => {
-  await page.addInitScript(
+export const returnWith = (page: Page, save: Save) =>
+  page.addInitScript(
     ([key, value, once]) => {
       if (sessionStorage.getItem(once)) return;
       sessionStorage.setItem(once, '1');
@@ -138,6 +138,10 @@ export const openWith = async (page: Page, save: Save) => {
       `postmortem-test-save-${++opened}`,
     ] as const,
   );
+
+/** The game opened on a save, on its title's menu */
+export const openWith = async (page: Page, save: Save) => {
+  await returnWith(page, save);
   await open(page);
 };
 
