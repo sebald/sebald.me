@@ -44,6 +44,11 @@ import inc042 from './inc-042.json' with { type: 'json' };
 import inc043 from './inc-043.json' with { type: 'json' };
 import inc044 from './inc-044.json' with { type: 'json' };
 import inc045 from './inc-045.json' with { type: 'json' };
+import inc046 from './inc-046.json' with { type: 'json' };
+import inc047 from './inc-047.json' with { type: 'json' };
+import inc048 from './inc-048.json' with { type: 'json' };
+import inc049 from './inc-049.json' with { type: 'json' };
+import inc050 from './inc-050.json' with { type: 'json' };
 import tails from './tails.json' with { type: 'json' };
 import template001 from './templates/inc-001.json' with { type: 'json' };
 import template002 from './templates/inc-002.json' with { type: 'json' };
@@ -90,6 +95,11 @@ import template042 from './templates/inc-042.json' with { type: 'json' };
 import template043 from './templates/inc-043.json' with { type: 'json' };
 import template044 from './templates/inc-044.json' with { type: 'json' };
 import template045 from './templates/inc-045.json' with { type: 'json' };
+import template046 from './templates/inc-046.json' with { type: 'json' };
+import template047 from './templates/inc-047.json' with { type: 'json' };
+import template048 from './templates/inc-048.json' with { type: 'json' };
+import template049 from './templates/inc-049.json' with { type: 'json' };
+import template050 from './templates/inc-050.json' with { type: 'json' };
 
 /** Every incident file in the game, in order; read with `parseIncident` */
 export const INCIDENT_FILES: readonly unknown[] = [
@@ -139,6 +149,11 @@ export const INCIDENT_FILES: readonly unknown[] = [
   inc043,
   inc044,
   inc045,
+  inc046,
+  inc047,
+  inc048,
+  inc049,
+  inc050,
 ];
 
 /** The generator's floor plan templates, in order; read with `parseTemplate` */
@@ -188,6 +203,11 @@ export const TEMPLATE_FILES: readonly unknown[] = [
   template043,
   template044,
   template045,
+  template046,
+  template047,
+  template048,
+  template049,
+  template050,
 ];
 
 /** The characters' running gags; read with `parseTails` */
