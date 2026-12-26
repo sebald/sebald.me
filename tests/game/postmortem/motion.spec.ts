@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
-import { parseIncident } from '@sebald/postmortem/lib/incident';
+import { type CastId, parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
   advanceBeats,
@@ -12,6 +12,7 @@ import type { Save } from '@sebald/postmortem/lib/save';
 
 import { DAY_ONE_BEATS } from '../../../packages/postmortem/src/incidents/day-one';
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
+import inc005 from '../../../packages/postmortem/src/incidents/inc-005.json' with { type: 'json' };
 import {
   atRest,
   castMember,
@@ -413,5 +414,38 @@ test.describe('the ghost at the question', () => {
     // At most the float's next step, a third of a pixel, falls between two looks
     for (const { before, after } of await floats())
       expect(Math.abs(height(after) - height(before))).toBeLessThan(art * 0.7);
+  });
+});
+
+test.describe('the late wave', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('a target keeps its own picture, where the others touch down in another', async ({
+    page,
+  }) => {
+    const parsed = parseIncident(inc005);
+    if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+    const { incident: inc } = parsed;
+    const nameOf = (id: string) =>
+      inc.cast.find(member => member.id === id)!.name;
+    const solved = saveWith(skipOnboarding, save =>
+      keepBoard(
+        startIncident(save, 'INC-005', true),
+        'INC-005',
+        [...inc.solution].reduce(
+          (board, [member, position]) =>
+            act(board, { kind: 'place', member, position }),
+          emptyBoard(),
+        ),
+      ),
+    );
+    await onBoard(page, solved);
+    await nameCulprit(page, nameOf(inc.culprit));
+    const figure = (id: CastId) =>
+      cell(page, inc, inc.solution.get(id)!).locator('[data-figure]');
+    // The culprit's hop, and the turns of both their pictures. One of the
+    // others, by chance, sits the wave out
+    await expect.poll(() => motion(figure(inc.culprit))).toHaveLength(3);
+    expect(await motion(figure(inc.target))).toHaveLength(1);
   });
 });

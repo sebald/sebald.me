@@ -271,19 +271,19 @@ const Figure = ({
   const name = figureName(character, isTarget, seat);
   const sprite = artFor(name);
   const pose = seat ? 'sitting' : 'standing';
-  const lands = landing && shake === null && !name.startsWith('target');
-  const touchdown =
-    lands && isPerson(character)
+  // Drawn for the ordinary poses: a target's own would lose what it wears and
+  // holds for a step
+  const onItsFeet =
+    isPerson(character) && !name.startsWith('target')
       ? artFor(`landing/${character}/${pose}/1`)
       : undefined;
+  const lands = landing && shake === null && onItsFeet !== undefined;
+  const touchdown = lands ? onItsFeet : undefined;
   const settling =
     lands && character === 'leni'
       ? artFor(`landing/${character}/${pose}/2`)
       : undefined;
-  const ducks =
-    (duckAfter !== null || rise) && isPerson(character)
-      ? artFor(`landing/${character}/${pose}/1`)
-      : undefined;
+  const ducks = duckAfter !== null || rise ? onItsFeet : undefined;
   const motion =
     shake !== null
       ? SHAKE
