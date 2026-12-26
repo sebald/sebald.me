@@ -29,6 +29,7 @@ const DRAWN_FOR: Record<string, string> = {
   'birthday-cake': 'efb8b2ec731a',
   'coffee-pot': '0d7eaf4613ec',
   'designer-kim': '9d58fc56911d',
+  'designer-rosa': 'bf291564425a',
   'dev-sam': 'ea544acc5565',
   'label-maker': '7fac7b3a438c',
   'main-branch': '2e2c0ce27282',
