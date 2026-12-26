@@ -109,6 +109,9 @@ const SHORT = { before: 42, hit: 26, after: 54, most: 2 } as const;
 /** From the fall that ends the duel to its call, in ticks: long enough to see it */
 const BREATHER = 22;
 
+/** The picture holds this long on the everyday attack that ends the duel, in ticks */
+const HOLD = 24;
+
 /** Confirm during an attack hurries it, rather than cutting it off */
 const RUSH = 5;
 
@@ -123,6 +126,8 @@ interface Strike {
 
 export interface ArenaEvents {
   onHit?: () => void;
+  /** The loser of the deciding strike comes down on the floor */
+  onLand?: () => void;
   onTitle?: (title: string | null) => void;
 }
 
@@ -145,6 +150,7 @@ export class Arena {
   /** Ticks since the deciding strike put the loser on the floor */
   down: number | null = null;
   private striker: Fighter | null = null;
+  private epic = false;
   /** Nothing hurries it, for a moment */
   steady = false;
   private title: { text: string; ticks: number } | null = null;
@@ -182,6 +188,16 @@ export class Arena {
     );
   }
 
+  /** They come down on it with all their weight: once, on the first bounce */
+  thud() {
+    if (this.deciding) this.events.onLand?.();
+  }
+
+  /** How long a blow holds the picture: longer when it is the last */
+  weigh(ticks: number): number {
+    return this.deciding && !this.epic ? HOLD : ticks;
+  }
+
   /** The loser of the deciding strike is on the floor, from here on */
   floored() {
     if (this.deciding) this.down ??= 0;
@@ -217,14 +233,23 @@ export class Arena {
     this.events.onTitle?.(text);
   }
 
-  /** The other one is hit: from this very tick it does what the move does to it */
-  hit(by: Fighter, reaction: (arena: Arena, f: Fighter) => Act, ticks: number) {
+  /**
+   * The other one is hit: from this very tick it does what the move does to
+   * it. `last`: no harder blow of the same attack comes after it
+   */
+  hit(
+    by: Fighter,
+    reaction: (arena: Arena, f: Fighter) => Act,
+    ticks: number,
+    last = true,
+  ) {
     const f = this.foe(by);
     f.y = 0;
     this.run(f, reaction(this, f), 'hit');
     f.act?.next();
     rollChair(f, this.deciding);
-    if (ticks) this.freeze(ticks, f);
+    const held = last ? this.weigh(ticks) : ticks;
+    if (held) this.freeze(held, f);
     if (this.strikeNow && this.strikeNow.hitAt === null)
       this.strikeNow.hitAt = this.strikeNow.ticks;
     this.events.onHit?.();
@@ -258,6 +283,7 @@ export class Arena {
     const { toHit, length } = lengthOf(this.actors, side, kind);
     this.strikeNow = { short, toHit, length, hitAt: null, ticks: 0 };
     this.striker = this.fighters[side];
+    this.epic = kind === 'epic';
     this.start(side, kind);
   }
 
@@ -289,6 +315,7 @@ export class Arena {
     this.deciding = false;
     this.down = null;
     this.striker = null;
+    this.epic = false;
     this.steady = false;
     this.strikeNow = null;
     this.rushed = false;

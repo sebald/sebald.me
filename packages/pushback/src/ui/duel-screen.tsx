@@ -466,10 +466,15 @@ export const DuelScreen = ({
   const at = `${key}:${cursor.index}`;
   const [landedAt, setLandedAt] = useState<string | null>(null);
   const struck = landedAt === at;
+  const [flooredAt, setFlooredAt] = useState<string | null>(null);
+  const floored = flooredAt === at;
   const stage = useEffectEvent(() => {
     if (!arena || !fought || !step) return;
     if (step.kind === 'strike') {
-      arena.listen({ onHit: () => setLandedAt(at) });
+      arena.listen({
+        onHit: () => setLandedAt(at),
+        onLand: () => setFlooredAt(at),
+      });
       arena.strike(
         step.by === 'player' ? 0 : 1,
         step.epic ? 'epic' : 'attack',
@@ -850,6 +855,19 @@ export const DuelScreen = ({
     state.phase === 'resolve' &&
     state.outcome !== null &&
     (fought ? struck : step?.kind === 'reveal' || step?.kind === 'beat');
+  // The last blow stops the music and the fall is heard alone. A finishing
+  // move plays on until it lands
+  const stopped =
+    !demo &&
+    decided &&
+    step?.kind === 'strike' &&
+    (floored || (struck && !step.epic));
+  useEffect(() => {
+    if (stopped) cut();
+  }, [stopped, cut]);
+  useEffect(() => {
+    if (floored && !demo) effect('thud');
+  }, [floored, demo, effect]);
   const fastCounter =
     state.outcome?.fast === true &&
     state.outcome.winner === 'player' &&
@@ -1004,12 +1022,13 @@ export const DuelScreen = ({
       paused={paused || holding}
       label={`Pushback, duel against ${character.name}`}
       lift={tall ? tallLift(rows, shownScale, tallest) : 0}
-      // The stage jolts as the call lands: YOU WIN's slam (160 ms), YOU
-      // LOSE's drop (380 ms)
+      // The stage jolts as the loser lands, and only a little as the call
+      // does: YOU WIN's slam (160 ms), YOU LOSE's drop (380 ms)
       className={cn(
+        floored && 'animate-floor-jolt motion-reduce:animate-none',
         called &&
           (won
-            ? 'animate-bui-shake [animation-delay:160ms]'
+            ? 'animate-bui-thud [animation-delay:160ms]'
             : 'animate-bui-thud [animation-delay:380ms]') +
             ' motion-reduce:animate-none',
         className,

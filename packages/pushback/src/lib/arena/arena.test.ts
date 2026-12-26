@@ -198,6 +198,51 @@ describe('the deciding strike', () => {
     return { arena, winner, loser, breath: ticks - down! };
   };
 
+  /** The longest the picture holds, and when the loser hits the floor */
+  const weight = (cast: Actors, kind: StrikeKind, deciding: boolean) => {
+    const arena = new Arena(cast);
+    let held = 0;
+    let thuds = 0;
+    arena.listen({
+      onLand: () => {
+        thuds++;
+        assert.equal(arena.fighters[1].y, 0);
+      },
+    });
+    arena.strike(0, kind, false, deciding);
+    while (arena.busy) {
+      held = Math.max(held, arena.frozen);
+      arena.tick();
+    }
+    return { held, thuds };
+  };
+
+  it('holds the picture on an everyday attack, and lands it once', () => {
+    for (const cast of CASTS) {
+      const { held, thuds } = weight(cast, 'attack', true);
+      const who = `${cast.right.id} after ${cast.left.id}`;
+      assert.equal(held, 24, who);
+      assert.equal(thuds, 1, who);
+    }
+  });
+
+  it('leaves a finishing move its own holds, and lands it once at most', () => {
+    for (const cast of CASTS) {
+      const last = weight(cast, 'epic', true);
+      assert.equal(last.held, weight(cast, 'epic', false).held);
+      assert.ok(last.thuds <= 1, `${cast.left.id} ${last.thuds}`);
+    }
+  });
+
+  it('gives no weight to a blow that decides nothing', () => {
+    for (const cast of CASTS)
+      for (const kind of KINDS) {
+        const { held, thuds } = weight(cast, kind, false);
+        assert.ok(held < 24);
+        assert.equal(thuds, 0);
+      }
+  });
+
   it('is called a breath after the fall, once the winner has finished', () => {
     for (const cast of CASTS)
       for (const side of [0, 1] as const)

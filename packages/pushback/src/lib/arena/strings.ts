@@ -79,6 +79,7 @@ export function* plump(
   strings.y = 0;
   strings.drawing = 'h5';
   yield;
+  arena.thud();
   land(arena, f);
   arena.add({ kind: 'ring', x: middle(f), life: 22 });
   arena.freeze(6, f);

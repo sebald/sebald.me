@@ -93,6 +93,7 @@ function* slammed(arena: Arena, f: Fighter): Act {
   showHere(f, reel(f, 'h4'));
   yield* jump(f, -20, 88, 44);
   showHere(f, 'h5');
+  arena.thud();
   land(arena, f);
   yield* squash(f, 4);
   yield* jump(f, -30, 16, 17);

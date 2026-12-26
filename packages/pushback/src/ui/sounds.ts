@@ -7,6 +7,7 @@ export type EffectName =
   | 'bump'
   | 'fast'
   | 'hit'
+  | 'thud'
   | 'micDrop'
   | 'tick'
   | 'flash'
@@ -80,6 +81,11 @@ export const EFFECTS: Record<EffectName, Effect> = {
       pulse(0, 0.5, 72, 0.17, 0.15, { slideTo: 40 }),
     ],
     duck: { depth: 0.75, ms: 200 },
+  },
+  // A body on the floor: under everything else, and short, so that the
+  // silence after it is heard
+  thud: {
+    notes: [triangle(0, 38, 0.24, 0.6, 21), noise(0, 0.14, 0.3, 0.1)],
   },
   micDrop: {
     notes: [

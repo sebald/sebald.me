@@ -95,7 +95,7 @@ function* stomp(arena: Arena, f: Fighter): Act {
   beat(80, 8);
   chord();
   yield* hold(7);
-  arena.hit(f, bounced(36), 4);
+  arena.hit(f, bounced(36), 4, false);
   yield* hold(13);
   for (const height of [24, 15]) {
     show(f, 'a5');
@@ -118,7 +118,7 @@ function* stomp(arena: Arena, f: Fighter): Act {
   arena.run(foe, toppled(arena, foe), 'hit');
   // The pause shows them thrown already, not the moment before
   foe.act?.next();
-  arena.freeze(10, foe);
+  arena.freeze(arena.weigh(10), foe);
   yield* hold(5);
   f.sink = 0;
   yield* hold(26);

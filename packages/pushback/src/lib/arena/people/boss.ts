@@ -53,6 +53,7 @@ function* blasted(arena: Arena, f: Fighter): Act {
   f.y = 0;
   showHere(f, 'h5');
   f.sink = 2;
+  arena.thud();
   land(arena, f);
   arena.add({ kind: 'ring', x: ahead(f, 20), life: 22 });
   yield;
@@ -176,6 +177,7 @@ const demoted = (over: { yet: boolean }) =>
     }
     f.y = 0;
     showHere(f, 'h5');
+    arena.thud();
     land(arena, f);
     arena.floored();
     yield* squash(f, 4);

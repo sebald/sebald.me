@@ -110,6 +110,7 @@ const rebranded = (over: { yet: boolean }) =>
     }
     showHere(f, 'h5');
     f.y = 0;
+    arena.thud();
     land(arena, f);
     yield* squash(f, 4);
     yield* jump(f, f.x - 5, 8, 12);

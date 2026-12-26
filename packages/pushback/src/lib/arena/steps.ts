@@ -272,6 +272,7 @@ export function* touchdown(arena: Arena, f: Fighter): Act {
   land(arena, f);
   if (arena.deciding) {
     arena.floored();
+    arena.thud();
     arena.unrush();
   }
   yield* squash(f, 3);
