@@ -97,7 +97,7 @@ Both mockups were made with Gemini from Pushback art as style reference; they sh
 
 ## Incidents
 
-The game has 28 puzzles so far (an onboarding incident plus 27 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
+The game has 31 puzzles so far (an onboarding incident plus 30 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 | Word       | Difficulty scale          | Fit                                               |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -137,8 +137,11 @@ All incidents after Day One use the 6×6 board. About two targets in three are o
 | INC-025 | Room Temperature         | The air conditioning is at 16 degrees and its remote is gone. The two o’clock meeting is wearing coats. | Object | SEV-3    |
 | INC-026 | Honest Feedback          | Arne asked for honest feedback and handed out sticky notes. By noon the wall was full.                  | Person | SEV-2    |
 | INC-027 | Do Not Touch             | Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.            | Object | SEV-1    |
+| INC-028 | The Good Scissors        | The good scissors are gone. All the bad scissors are still here.                                        | Object | SEV-4    |
+| INC-029 | Decaf                    | The coffee pot has been on decaf for three weeks. Nobody noticed until somebody read the tin.           | Object | SEV-3    |
+| INC-030 | In Person                | Piet travelled four hours to a meeting in person. Everyone else dialled in.                             | Person | SEV-3    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-027 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-030 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
@@ -274,7 +277,7 @@ The generator works offline as a command (`pnpm postmortem:generate`, like `pnpm
 1. **Floor plan.** Take the incident’s hand-made template (`src/incidents/templates/inc-001.json`): an incident file without clues, solution and generator, plus `crimeRoom` (where target and culprit meet) and the incident’s own running-gag `tails`. Every field an incident has is copied into the draft as it is.
 2. **Solution.** Take the brief’s cast, target and culprit. Place target and culprit together in one room, then the other suspects at random on free cells, one per row and column, none of them in that room. The random source is seeded, so a seed always gives the same draft.
 3. **Candidate clues.** List every true clue of every type for this solution.
-4. **Pick clues.** Start with one statement per person and change them one at a time (simulated annealing). For Day One and SEV-4, one of them places its person on the empty board and stays. A change is kept when the marking solver gets further with the severity's techniques, when the start has more ways in and more marks behind the first placement (on a SEV-4, behind any placement), and when an easier severity's techniques don't suffice. Left out: room counts other than “None of the cast was in …”, more than one “not” statement, and plain “chair” statements on a floor plan that has office chairs too.
+4. **Pick clues.** Start with one statement per person and change them one at a time (simulated annealing). For Day One and SEV-4, one of them places its person on the empty board and stays. A change is kept when the marking solver gets further with the severity's techniques, when the start has more ways in and more marks behind the first placement (on a SEV-4, behind any placement), when an easier severity's techniques don't suffice, and when fewer statements are spare, so that the board would be certain without them. Left out: room counts other than “None of the cast was in …”, more than one “not” statement, and plain “chair” statements on a floor plan that has office chairs too.
 5. **Trim.** Remove every second statement the solve can do without.
 6. **Check and choose.** A draft that isn't sound or breaks a hard rule of [How a good incident solves](puzzle-design.md) is thrown away. Of the sound drafts from all seeds tried, the one that meets the guide's wishes best wins. It names its seed; that seed with `--tries 1` gives it again. Drafts go to `src/incidents/drafts/`, and `--steps` prints a draft's solve step by step.
 7. **Edit.** A person rewrites clue sentences, intro and reveal in the incident’s voice. The checks run again on every change.

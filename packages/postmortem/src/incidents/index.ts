@@ -26,6 +26,9 @@ import inc024 from './inc-024.json' with { type: 'json' };
 import inc025 from './inc-025.json' with { type: 'json' };
 import inc026 from './inc-026.json' with { type: 'json' };
 import inc027 from './inc-027.json' with { type: 'json' };
+import inc028 from './inc-028.json' with { type: 'json' };
+import inc029 from './inc-029.json' with { type: 'json' };
+import inc030 from './inc-030.json' with { type: 'json' };
 import tails from './tails.json' with { type: 'json' };
 import template001 from './templates/inc-001.json' with { type: 'json' };
 import template002 from './templates/inc-002.json' with { type: 'json' };
@@ -54,6 +57,9 @@ import template024 from './templates/inc-024.json' with { type: 'json' };
 import template025 from './templates/inc-025.json' with { type: 'json' };
 import template026 from './templates/inc-026.json' with { type: 'json' };
 import template027 from './templates/inc-027.json' with { type: 'json' };
+import template028 from './templates/inc-028.json' with { type: 'json' };
+import template029 from './templates/inc-029.json' with { type: 'json' };
+import template030 from './templates/inc-030.json' with { type: 'json' };
 
 /** Every incident file in the game, in order; read with `parseIncident` */
 export const INCIDENT_FILES: readonly unknown[] = [
@@ -85,6 +91,9 @@ export const INCIDENT_FILES: readonly unknown[] = [
   inc025,
   inc026,
   inc027,
+  inc028,
+  inc029,
+  inc030,
 ];
 
 /** The generator's floor plan templates, in order; read with `parseTemplate` */
@@ -116,6 +125,9 @@ export const TEMPLATE_FILES: readonly unknown[] = [
   template025,
   template026,
   template027,
+  template028,
+  template029,
+  template030,
 ];
 
 /** The characters' running gags; read with `parseTails` */
