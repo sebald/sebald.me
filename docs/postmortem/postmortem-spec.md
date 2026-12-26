@@ -97,7 +97,7 @@ Both mockups were made with Gemini from Pushback art as style reference; they sh
 
 ## Incidents
 
-The game has 46 puzzles so far (an onboarding incident plus 45 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
+The game has 51 puzzles so far (an onboarding incident plus 50 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 | Word       | Difficulty scale          | Fit                                               |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -155,8 +155,13 @@ All incidents after Day One use the 6×6 board. About two targets in three are o
 | INC-043 | Any Other Business       | The new assistant took the minutes. It gave nine tasks to somebody called Um.                                      | Object | SEV-2    |
 | INC-044 | Inbox Zero               | The company inbox had 48,000 unread emails last night. This morning it has none.                                   | Object | SEV-2    |
 | INC-045 | Insert Quote Here        | The press release is out. Walter’s quote in it is “INSERT QUOTE HERE”.                                             | Object | SEV-1    |
+| INC-046 | Chance of Rain           | The office umbrella is gone from its stand. It started raining at five.                                            | Object | SEV-3    |
+| INC-047 | Suggestion Box           | The suggestion box was empty for a year. This morning it is full, with every note in the same handwriting.         | Object | SEV-3    |
+| INC-048 | Lunch Break              | Jo’s lunch break was booked over. So was the one Jo moved to three o’clock.                                        | Person | SEV-2    |
+| INC-049 | Hot Desk                 | Ines booked a desk for today. The app says it is free. The desk says otherwise.                                    | Person | SEV-2    |
+| INC-050 | Auto-Renew               | The company’s web address expired at midnight. The reminder went to somebody who left in 2019.                     | Object | SEV-1    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-045 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-050 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 

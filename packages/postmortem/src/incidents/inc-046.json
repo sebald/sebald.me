@@ -1,0 +1,156 @@
+{
+  "id": "INC-046",
+  "title": "Chance of Rain",
+  "severity": "SEV-3",
+  "intro": "The office umbrella is gone from its stand. It started raining at five.",
+  "reveal": "I was blocked by the weather. I removed the blocker.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["KKBBBB", "KKBBBB", "KKHHHH", "RRRRDD", "RRRRDD", "RRRDDD"],
+    "furniture": ["FK.do.", ".c.fp.", "W..f..", "s..pdo", ".do.B.", "..s.bd"],
+    "roomLegend": {
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 6],
+      [2, 1],
+      [2, 6],
+      [4, 1]
+    ],
+    "doors": [
+      [
+        [5, 4],
+        [6, 4]
+      ],
+      [
+        [3, 2],
+        [4, 2]
+      ],
+      [
+        [3, 3],
+        [4, 3]
+      ],
+      [
+        [2, 6],
+        [3, 6]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "umbrella",
+      "character": "umbrella"
+    }
+  ],
+  "target": "umbrella",
+  "culprit": "coach",
+  "clues": [
+    {
+      "subject": "ines",
+      "type": "inRoom",
+      "room": "K",
+      "text": "Ines was in the kitchen, sceptical of clouds."
+    },
+    {
+      "subject": "theo",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Theo was in the last column, blaming the forecast."
+    },
+    {
+      "subject": "rosa",
+      "type": "alone",
+      "room": "D",
+      "text": "Rosa had the design studio to themselves."
+    },
+    {
+      "subject": "coach",
+      "type": "notBesideFurniture",
+      "furniture": "plant",
+      "text": "Arne was not beside any plant."
+    },
+    {
+      "subject": "leni",
+      "type": "alone",
+      "room": "H",
+      "text": "Leni had the hallway to themselves."
+    },
+    {
+      "subject": "umbrella",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 2,
+      "text": "The umbrella was in the second column, closed for business."
+    }
+  ],
+  "solution": {
+    "umbrella": [4, 2],
+    "coach": [5, 3],
+    "ines": [2, 1],
+    "theo": [1, 6],
+    "rosa": [6, 4],
+    "leni": [3, 5]
+  },
+  "generator": {
+    "seed": 12,
+    "template": "inc-046"
+  }
+}
