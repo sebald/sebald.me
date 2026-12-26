@@ -442,25 +442,25 @@ const hatSlips = (down: number) => (sheet: Sheet) => {
 /** The note on its bottle, its lower edge `by` art pixels aside; the tape holds it at the top */
 const swinging = (by: number) => (sheet: Sheet) => {
   const { g, copy, size } = sheet;
-  const tape = 11;
-  const paper = 17;
+  const tape = 14;
+  const foot = 31;
   copy({ x: 0, y: 0, width: size.width, height: tape });
   // The bottle behind it, which the picture does not show
   for (const [x, width, colour] of [
     [5, 20, '#0f4a50'],
     [6, 1, '#86e6da'],
-    [7, 11, '#23a7a6'],
-    [18, 6, '#157a80'],
+    [7, 15, '#23a7a6'],
+    [22, 2, '#157a80'],
   ] as const) {
     g.fillStyle = colour;
-    g.fillRect(x, tape, width, paper);
+    g.fillRect(x, tape, width, foot - tape);
   }
-  for (let y = tape; y < tape + paper; y++)
+  for (let y = tape; y < foot; y++)
     copy(
-      { x: 5, y, width: 22, height: 1 },
-      { x: 5 + Math.round((by * (y - tape)) / paper) },
+      // In the last row the bottle shows beside the slanted sheet
+      { x: 0, y, width: y === foot - 1 ? 19 : size.width, height: 1 },
+      { x: Math.round((by * (y - tape)) / (foot - tape)) },
     );
-  const foot = tape + paper;
   copy({ x: 0, y: foot, width: size.width, height: size.height - foot });
 };
 
@@ -493,6 +493,130 @@ const looking = (x: number, shut: boolean, lit: boolean) => (sheet: Sheet) => {
   g.fillStyle = '#ffe27a';
   g.fillRect(15, 1, 3, 2);
 };
+
+/** The umbrella, its canopy from shut at 0 to `open` at 1, longer the narrower it is */
+const canopy = (open: number) => (sheet: Sheet) => {
+  if (open === 1) return whole(sheet);
+  const { copy, size } = sheet;
+  const edge = 17;
+  const stick = { x: 13, width: 10 };
+  copy({ ...stick, y: edge, height: size.height - edge });
+  const width = Math.round((6 + (size.width - 6) * open) / 2) * 2;
+  const height = Math.round(edge + (1 - open) * 8);
+  const left = 16 - width / 2;
+  for (let x = 0; x < width; x++)
+    copy(
+      {
+        x: Math.floor((x * size.width) / width),
+        y: 1,
+        width: 1,
+        height: edge - 1,
+      },
+      { x: left + x, y: 1, height: height - 1 },
+    );
+};
+
+/** The suggestion box, its paper `down` art pixels in the slot, chewing */
+const swallowed = (down: number, chews: boolean) => (sheet: Sheet) => {
+  const { copy, g, size } = sheet;
+  const slot = 11;
+  const paper = { x: 8, width: 16 };
+  const box = { x: 0, y: slot, width: size.width, height: size.height - slot };
+  const drop = chews ? 2 : 0;
+  // Its lid, on both sides of the paper
+  for (const x of [0, paper.x + paper.width])
+    copy({ x, y: 8, width: 8, height: 3 }, { y: 8 + drop });
+  g.fillStyle = '#b45ca4';
+  g.fillRect(paper.x, 9 + drop, paper.width, 2);
+  if (down < slot) copy({ ...paper, y: 0, height: slot - down }, { y: down });
+  copy(box, { y: slot + drop, height: box.height - drop });
+};
+
+/** The globe's rows inside its outline, from the third: where each starts, and how wide it is */
+const GLOBE = [
+  [8, 13],
+  [7, 15],
+  [6, 17],
+  [5, 19],
+  [5, 19],
+  [4, 21],
+  [4, 21],
+  [4, 21],
+  [4, 21],
+  [4, 21],
+  [4, 21],
+  [4, 21],
+  [4, 21],
+  [5, 19],
+  [5, 19],
+  [6, 17],
+  [7, 15],
+  [8, 13],
+] as const;
+
+/** The globe, `turned` from 0 to 1 once round in its frame */
+const turned = (turned: number) => (sheet: Sheet) => {
+  whole(sheet);
+  for (const [i, [x, width]] of GLOBE.entries()) {
+    const y = 3 + i;
+    const by = Math.round(turned * width) % width;
+    if (by === 0) continue;
+    sheet.copy({ x, y, width: width - by, height: 1 }, { x: x + by });
+    sheet.copy({ x: x + width - by, y, width: by, height: 1 }, { x });
+  }
+};
+
+/** Jo, the fist with the fork `up` art pixels */
+const forkUp = (up: number) => (sheet: Sheet) => {
+  const { copy, size } = sheet;
+  const fist = { x: 0, y: 14, width: 9, height: 27 };
+  const under = fist.y + fist.height;
+  copy({
+    x: fist.width,
+    y: 0,
+    width: size.width - fist.width,
+    height: size.height,
+  });
+  copy({ x: 0, y: under, width: fist.width, height: size.height - under });
+  // The wrist as far as the fist has left it
+  for (let y = under - up; y < under; y++)
+    copy({ ...fist, y: under - 1, height: 1 }, { y });
+  copy(fist, { y: fist.y - up });
+};
+
+/** Ines, the plant and the lamp in her box so many art pixels up, the lamp on or off */
+const packedUp =
+  (plant: number, lamp: number, lit: boolean) => (sheet: Sheet) => {
+    const { copy, g, size } = sheet;
+    const rim = 41;
+    const left = 9;
+    const right = 28;
+    copy({ x: left, y: 0, width: right - left, height: rim });
+    // The end of her sleeve, which is beside the lamp
+    copy({ x: right, y: 34, width: 2, height: rim - 34 });
+    copy({ x: 0, y: rim, width: size.width, height: size.height - rim });
+    for (const [x, width, up] of [
+      [0, left, plant],
+      [30, 10, lamp],
+    ] as const) {
+      copy({ x, y: 14, width, height: rim - 14 }, { y: 14 - up });
+      for (let y = rim - up; y < rim; y++)
+        copy({ x, y: rim - 1, width, height: 1 }, { y });
+    }
+    // Her bun and hair over the plant, the shade's left edge
+    copy({ x: 0, y: 0, width: left, height: 14 });
+    copy({ x: right, y: 14, width: 2, height: 20 }, { y: 14 - lamp });
+    if (!lit) return;
+    g.fillStyle = '#ffe27a';
+    for (let y = 0; y < 7; y++) {
+      const wide = 10 + 2 * Math.floor(y / 3);
+      for (const [x, width] of [
+        [33 - wide / 2, wide / 2 - 2],
+        [35, wide / 2 - 2],
+      ] as const)
+        g.fillRect(x, 33 - lamp + y, width, 1);
+    }
+  };
 
 export const ANSWERS: Record<TargetId, Answer> = {
   laptop: {
@@ -1008,6 +1132,90 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 3,
   },
+  // It shuts, opens with a jump, and is wet
+  umbrella: {
+    at: step => ({
+      paint: canopy(held([0.6, 0.15, 0, 0, 1], step)),
+      up: held([0, 0, 0, 0, 6, 4, 0], step),
+    }),
+    around: (g, step) => {
+      const age = step - 4;
+      if (age < 0) return;
+      for (let i = 0; i < 6; i++) {
+        const way = i % 2 ? 1 : -1;
+        const x = way * (6 + (i >> 1) * 3 + age * 2.5);
+        const y = -17 + (i >> 1) * 3 - age * 3 + age * age * 1.5;
+        if (y > -1) continue;
+        g.fillStyle = '#1d2036';
+        g.fillRect(x - 0.5, y - 0.5, 2, 3);
+        g.fillStyle = '#8fd4ff';
+        g.fillRect(x, y, 1, 2);
+      }
+    },
+    sound: {
+      notes: [
+        noise(0, 0.15, 0.08, 0.3),
+        noise(0.25, 0.02, 0.12, 1, true),
+        noise(0.5, 0.12, 0.14, 0.2),
+        pulse(0.5, 60, 0.1, 0.12, 0.5, { slideTo: 72 }),
+        noise(0.688, 0.03, 0.06, 0.9),
+        noise(0.813, 0.03, 0.06, 0.9),
+      ],
+    },
+    peak: 5,
+  },
+  // It takes the suggestion, chews, and returns it
+  'suggestion-box': {
+    at: step => ({
+      paint: swallowed(held([4, 11], step), [2, 4].includes(step)),
+      up: held([0, 0, 0, 0, 0, 3, 1, 0], step),
+    }),
+    around: (g, step, side) => {
+      const flies = step - 5;
+      if (flies < 0) return;
+      const x = side * held([2, 9, 15, 19], flies);
+      const y = held([-18, -22, -14, -2], flies);
+      g.fillStyle = '#6b7694';
+      g.fillRect(x - 2, y - 1.5, 4, 3);
+      g.fillRect(x - 1.5, y - 2, 3, 4);
+      g.fillStyle = '#ffffff';
+      g.fillRect(x - 1.5, y - 1.5, 3, 3);
+      g.fillStyle = '#cdd6e6';
+      g.fillRect(x - 0.5, y - 0.5, 1, 0.5);
+      g.fillRect(x + 0.5, y + 0.5, 1, 1);
+    },
+    sound: {
+      notes: [
+        noise(0, 0.12, 0.08, 0.7),
+        noise(0.25, 0.05, 0.12, 0.3),
+        noise(0.5, 0.05, 0.12, 0.25),
+        triangle(0.625, 60, 0.05, 0.35),
+        pulse(0.625, 64, 0.08, 0.13, 0.25, { slideTo: 52 }),
+        noise(1, 0.04, 0.08, 0.8),
+      ],
+    },
+    peak: 6,
+  },
+  // Once round, slower and slower
+  'web-address': {
+    at: step => ({
+      paint: turned(held([0.15, 0.35, 0.55, 0.7, 0.82, 0.9, 0.95, 1], step)),
+      x: held([0.5, -0.5, 0.5, -0.5, 0], step),
+    }),
+    sound: {
+      notes: [
+        noise(0, 0.02, 0.1, 0.9, true),
+        noise(0.07, 0.02, 0.1, 0.85, true),
+        noise(0.15, 0.02, 0.1, 0.8, true),
+        noise(0.25, 0.02, 0.1, 0.75, true),
+        noise(0.38, 0.02, 0.1, 0.7, true),
+        noise(0.55, 0.02, 0.1, 0.65, true),
+        noise(0.77, 0.02, 0.1, 0.6, true),
+        pulse(0.875, 84, 0.2, 0.1),
+      ],
+    },
+    peak: 2,
+  },
   boss: {
     at: (step, side) => ({
       paint: lean(held([1, 3, 5, 6, 6, 5], step) * side, 0.6),
@@ -1124,6 +1332,45 @@ export const ANSWERS: Record<TargetId, Answer> = {
         pulse(0.125, 74, 0.1, 0.11, 0.5, { slideTo: 71 }),
         pulse(0.375, 70, 0.1, 0.11, 0.5, { slideTo: 67 }),
         pulse(0.625, 65, 0.35, 0.11, 0.5, { slideTo: 55 }),
+      ],
+    },
+    peak: 5,
+  },
+  // It is past twelve: three knocks with the fork
+  'pm-jo': {
+    at: step => ({
+      paint: forkUp(held([4, 0, 4, 0, 6, 0], step)),
+    }),
+    sound: {
+      notes: [
+        triangle(0.125, 43, 0.06, 0.4),
+        noise(0.125, 0.04, 0.08, 1, true),
+        triangle(0.375, 43, 0.06, 0.4),
+        noise(0.375, 0.04, 0.08, 1, true),
+        triangle(0.625, 40, 0.1, 0.45),
+        noise(0.625, 0.08, 0.1, 1, true),
+      ],
+    },
+    peak: 4,
+  },
+  // Everything in the box jumps, and the lamp has no plug
+  'designer-ines': {
+    at: step => ({
+      paint: packedUp(
+        held([0, 3, 0, 0, 0, 3, 0], step),
+        held([0, 0, 0, 3, 0, 3, 0], step),
+        [3, 5, 6].includes(step) || step >= 8,
+      ),
+    }),
+    sound: {
+      notes: [
+        noise(0.125, 0.04, 0.08, 0.4),
+        noise(0.375, 0.02, 0.12, 1, true),
+        pulse(0.375, 88, 0.1, 0.08, 0.125),
+        noise(0.5, 0.02, 0.12, 0.7, true),
+        noise(0.625, 0.02, 0.12, 1, true),
+        pulse(0.625, 91, 0.2, 0.08, 0.125),
+        noise(0.875, 0.02, 0.12, 0.7, true),
       ],
     },
     peak: 5,

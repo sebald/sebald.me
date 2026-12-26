@@ -48,6 +48,12 @@
       "width": 40,
       "height": 64
     },
+    "target/designer-ines": {
+      "x": 82,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
     "token/designer-rosa/standing": {
       "x": 123,
       "y": 0,
@@ -195,6 +201,12 @@
     "token/pm-jo/sitting": {
       "x": 451,
       "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "target/pm-jo": {
+      "x": 451,
+      "y": 130,
       "width": 40,
       "height": 64
     },
@@ -734,20 +746,38 @@
       "width": 32,
       "height": 32
     },
-    "object/t-shirt": {
+    "object/suggestion-box": {
       "x": 693,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/toaster": {
+    "object/t-shirt": {
       "x": 726,
       "y": 0,
       "width": 32,
       "height": 32
     },
-    "object/yoghurt": {
+    "object/toaster": {
       "x": 759,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/umbrella": {
+      "x": 792,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/web-address": {
+      "x": 825,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/yoghurt": {
+      "x": 858,
       "y": 0,
       "width": 32,
       "height": 32
@@ -964,20 +994,38 @@
       "width": 14,
       "height": 14
     },
-    "mark/t-shirt": {
+    "mark/suggestion-box": {
       "x": 525,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/toaster": {
+    "mark/t-shirt": {
       "x": 540,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/yoghurt": {
+    "mark/toaster": {
       "x": 555,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/umbrella": {
+      "x": 570,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/web-address": {
+      "x": 585,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/yoghurt": {
+      "x": 600,
       "y": 0,
       "width": 14,
       "height": 14
