@@ -18,6 +18,7 @@ import { loadImage } from './sheets';
 import { px } from './stage';
 import { cn } from './styles.utils';
 import { runTicks } from './ticks';
+import { useShape } from './window-shape';
 
 /** Where a layer is cut from its sheet, and where it goes on the picture */
 interface Layer {
@@ -155,6 +156,7 @@ export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [painter, setPainter] = useState<Painter | null>(null);
   const [scene] = useState(() => createTitleScene(shape, shift));
+  const onWindow = useShape()?.picture;
   const { width } = TITLE_PICTURES[shape];
   const height = TITLE_PICTURES[shape].height + shift;
 
@@ -199,7 +201,17 @@ export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
     <div
       aria-hidden
       className="absolute inset-0 overflow-hidden"
-      style={{ background: ART[shape].under }}
+      style={{
+        background: ART[shape].under,
+        // The whole picture then, a pixel to the stage pixel
+        ...(onWindow && {
+          inset: 'auto',
+          left: px(onWindow.left),
+          top: px(onWindow.top),
+          width: px(onWindow.width),
+          height: px(onWindow.height),
+        }),
+      }}
     >
       <canvas
         ref={canvasRef}
@@ -209,7 +221,9 @@ export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
           'pointer-events-none absolute top-0 left-0 w-full',
           crisp && '[image-rendering:pixelated]',
         )}
-        style={{ height: px(shape === 'wide' ? (height * 2) / 3 : height) }}
+        style={{
+          height: px(shape === 'wide' && !onWindow ? (height * 2) / 3 : height),
+        }}
       />
     </div>
   );

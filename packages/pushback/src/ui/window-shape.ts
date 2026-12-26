@@ -34,5 +34,8 @@ type Measure = Pick<ReturnType<typeof usePixels>, 'tall' | 'columns' | 'rows'>;
 export const shapeOf = ({ tall, columns, rows }: Measure) =>
   IN_WINDOW && !tall ? shapeFor(columns, rows) : null;
 
+/** The same for a screen, before it renders its stage */
+export const useWindowShape = () => shapeOf(useStageScale());
+
 /** The same inside a stage */
 export const useShape = () => shapeOf(usePixels());

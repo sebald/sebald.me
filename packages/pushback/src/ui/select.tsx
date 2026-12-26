@@ -10,7 +10,6 @@ import {
   useReducedMotion,
   useClock,
   useKeys,
-  useScale,
 } from '@sebald/blip-ui';
 import { useMemo, useState } from 'react';
 
@@ -20,11 +19,13 @@ import { PLAYER_SHEETS } from '../lib/sprites';
 import { Controls, useBack } from './controls';
 import { Backdrop } from './frame';
 import { Guard } from './guard';
+import { Middle } from './middle';
 import { PALETTE } from './palette';
 import { ArenaPortrait } from './portrait';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn, cva } from './styles.utils';
 import { useSfx } from './use-sound';
+import { useStageScale } from './window-shape';
 
 const FACE = { wide: 48, tall: 72 } as const;
 
@@ -137,7 +138,7 @@ export const SelectScreen = ({
   );
   const back = useBack(onBack);
 
-  const { tall, rows, scale } = useScale();
+  const { tall, rows, scale } = useStageScale();
   const place = tall
     ? {
         ...TALL_PLACE,
@@ -157,122 +158,126 @@ export const SelectScreen = ({
 
       <ScreenTitle>Pick a role</ScreenTitle>
 
-      <div>
-        {ROLES.map((r, column) => (
-          <span key={r}>
-            <span
-              className={styles.role({ active: r === role })}
-              style={{
-                left: px(place.grid.x + column * step.x),
-                width: px(tile),
-                top: px(place.grid.y + 2 * step.y + 2),
+      <Middle>
+        <div>
+          {ROLES.map((r, column) => (
+            <span key={r}>
+              <span
+                className={styles.role({ active: r === role })}
+                style={{
+                  left: px(place.grid.x + column * step.x),
+                  width: px(tile),
+                  top: px(place.grid.y + 2 * step.y + 2),
+                }}
+              >
+                {ROLE_LABELS[r]}
+              </span>
+              {(['a', 'b'] as const).map((l, row) => {
+                const active = column === cursor.column && row === cursor.row;
+                const stamped = shipped[r] === l;
+                const frame = active
+                  ? lit
+                    ? PALETTE.goldLight
+                    : PALETTE.gold
+                  : PALETTE.frameDim;
+                return (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={[
+                      ROLE_LABELS[r],
+                      LOOKS[r][l].name,
+                      stamped && 'shipped',
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                    className={cn(styles.tile(), 'absolute')}
+                    style={{
+                      left: px(place.grid.x + column * step.x + place.frame),
+                      top: px(place.grid.y + row * step.y + place.frame),
+                      boxShadow: `0 0 0 ${px(place.frame)} ${frame}, 0 0 0 ${px(place.frame + 1)} ${PALETTE.ink}`,
+                    }}
+                    onClick={() => {
+                      effect(active ? 'confirm' : 'cursor');
+                      if (active) onConfirm(r, l);
+                      else setCursor({ column, row });
+                    }}
+                  >
+                    <span className={styles.face({ active })}>
+                      <ArenaPortrait
+                        who={PLAYER_SHEETS[r][l]}
+                        size={face}
+                        cut="head"
+                      />
+                    </span>
+                    {stamped && (
+                      <Stamp
+                        word="SHIPPED"
+                        size="large"
+                        className="absolute"
+                        style={{
+                          left: px(
+                            (tile -
+                              place.frame * 2 -
+                              stampSize('SHIPPED', 'large').width) /
+                              2,
+                          ),
+                          bottom: px(STAMP_BOTTOM),
+                        }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </span>
+          ))}
+        </div>
+
+        {!tall && (
+          <Guard
+            key={sheet}
+            who={sheet}
+            x={place.column.x + place.column.width / 2}
+            feet={place.grid.y + place.feet}
+            still={reduced}
+          />
+        )}
+        <div
+          className="absolute text-center"
+          style={{
+            left: px(place.column.x),
+            width: px(place.column.width),
+            top: px(
+              place.grid.y + (tall ? TALL_PLACE.caption : 2 * step.y + 2),
+            ),
+          }}
+        >
+          <Heading level={3} className="text-[0.85em]">
+            {LOOKS[role][look].name}
+            <span className="font-normal text-(--pb-muted)">
+              {' · '}
+              {ROLE_LABELS[role]}
+            </span>
+          </Heading>
+          <p className="m-0 mt-[calc(var(--px)*2)] text-[0.75em] leading-snug text-balance text-(--pb-text)">
+            {LOOKS[role][look].quip}
+          </p>
+          {/* Held upright a tap only chooses a face: this plays it, where a
+            second tap on the face would not be found */}
+          {tall && (
+            <Button
+              className="mx-auto mt-[calc(var(--px)*8)] block w-fit"
+              onClick={() => {
+                effect('confirm');
+                onConfirm(role, look);
               }}
             >
-              {ROLE_LABELS[r]}
-            </span>
-            {(['a', 'b'] as const).map((l, row) => {
-              const active = column === cursor.column && row === cursor.row;
-              const stamped = shipped[r] === l;
-              const frame = active
-                ? lit
-                  ? PALETTE.goldLight
-                  : PALETTE.gold
-                : PALETTE.frameDim;
-              return (
-                <button
-                  key={l}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={[
-                    ROLE_LABELS[r],
-                    LOOKS[r][l].name,
-                    stamped && 'shipped',
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
-                  className={cn(styles.tile(), 'absolute')}
-                  style={{
-                    left: px(place.grid.x + column * step.x + place.frame),
-                    top: px(place.grid.y + row * step.y + place.frame),
-                    boxShadow: `0 0 0 ${px(place.frame)} ${frame}, 0 0 0 ${px(place.frame + 1)} ${PALETTE.ink}`,
-                  }}
-                  onClick={() => {
-                    effect(active ? 'confirm' : 'cursor');
-                    if (active) onConfirm(r, l);
-                    else setCursor({ column, row });
-                  }}
-                >
-                  <span className={styles.face({ active })}>
-                    <ArenaPortrait
-                      who={PLAYER_SHEETS[r][l]}
-                      size={face}
-                      cut="head"
-                    />
-                  </span>
-                  {stamped && (
-                    <Stamp
-                      word="SHIPPED"
-                      size="large"
-                      className="absolute"
-                      style={{
-                        left: px(
-                          (tile -
-                            place.frame * 2 -
-                            stampSize('SHIPPED', 'large').width) /
-                            2,
-                        ),
-                        bottom: px(STAMP_BOTTOM),
-                      }}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </span>
-        ))}
-      </div>
-
-      {!tall && (
-        <Guard
-          key={sheet}
-          who={sheet}
-          x={place.column.x + place.column.width / 2}
-          feet={place.grid.y + place.feet}
-          still={reduced}
-        />
-      )}
-      <div
-        className="absolute text-center"
-        style={{
-          left: px(place.column.x),
-          width: px(place.column.width),
-          top: px(place.grid.y + (tall ? TALL_PLACE.caption : 2 * step.y + 2)),
-        }}
-      >
-        <Heading level={3} className="text-[0.85em]">
-          {LOOKS[role][look].name}
-          <span className="font-normal text-(--pb-muted)">
-            {' · '}
-            {ROLE_LABELS[role]}
-          </span>
-        </Heading>
-        <p className="m-0 mt-[calc(var(--px)*2)] text-[0.75em] leading-snug text-balance text-(--pb-text)">
-          {LOOKS[role][look].quip}
-        </p>
-        {/* Held upright a tap only chooses a face: this plays it, where a
-            second tap on the face would not be found */}
-        {tall && (
-          <Button
-            className="mx-auto mt-[calc(var(--px)*8)] block w-fit"
-            onClick={() => {
-              effect('confirm');
-              onConfirm(role, look);
-            }}
-          >
-            Start
-          </Button>
-        )}
-      </div>
+              Start
+            </Button>
+          )}
+        </div>
+      </Middle>
 
       <Legend
         keys={[

@@ -1,5 +1,5 @@
 import { ARENA } from './arena/cast';
-import { LAYOUT } from './stage';
+import { LAYOUT, STAGE } from './stage';
 import { TITLE_PICTURES } from './title-scene';
 
 /**
@@ -34,8 +34,12 @@ const REPLY = {
   usual: 82,
 } as const;
 
-/** The title's logo needs this much sky over the lit window; the rest may go */
+/**
+ * The sky over the title's logo that may go in a low window, and then the
+ * steam over the logo's cup with it: the lit window stays right under it
+ */
 const SKY = 56;
+const STEAM = 6;
 
 export interface Box {
   left: number;
@@ -54,6 +58,10 @@ export interface Shape {
   reply: Box;
   /** The title's whole picture, cropped alike */
   picture: Box;
+  /** The rows the title's logo starts at */
+  logo: number;
+  /** Today's stage, in the middle: for a screen that needs no more */
+  middle: Box;
 }
 
 const clamp = (value: number, least: number, most: number) =>
@@ -73,6 +81,7 @@ export const shapeFor = (columns: number, rows: number): Shape => {
   );
   const top = feet + REPLY.under;
   const { width: across, height: down } = TITLE_PICTURES.wide;
+  const sky = clamp(rows - down, -SKY - STEAM, 0);
   return {
     frame: { left, width },
     feet,
@@ -91,9 +100,15 @@ export const shapeFor = (columns: number, rows: number): Shape => {
     },
     picture: {
       left: middle(columns, across),
-      top: clamp(rows - down, -SKY, 0),
+      top: sky,
       width: across,
       height: down,
+    },
+    logo: 1 + Math.min(0, sky + SKY),
+    middle: {
+      left: middle(columns, STAGE.width),
+      top: middle(rows, STAGE.height),
+      ...STAGE,
     },
   };
 };

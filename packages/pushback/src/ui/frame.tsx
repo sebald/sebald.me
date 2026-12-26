@@ -299,18 +299,21 @@ const FrameBody = ({
 };
 
 /** The top floor, dimmed, an art pixel to the stage pixel on a wide stage */
-export const Backdrop = () => (
-  <div
-    aria-hidden
-    className="[container-type:size] absolute inset-0 overflow-hidden brightness-[0.35] tall:brightness-[0.22]"
-  >
+export const Backdrop = () => {
+  const shape = useShape();
+  return (
     <div
-      className="absolute top-1/2 left-1/2 -translate-1/2 bg-size-[100%_100%] [image-rendering:pixelated]"
-      style={{
-        width: `max(150cqw, 100cqh * ${ARENA.width / ARENA.height})`,
-        aspectRatio: `${ARENA.width} / ${ARENA.height}`,
-        backgroundImage: `url(${ARENA_ROOMS.office.src})`,
-      }}
-    />
-  </div>
-);
+      aria-hidden
+      className="[container-type:size] absolute inset-0 overflow-hidden brightness-[0.35] tall:brightness-[0.22]"
+    >
+      <div
+        className="absolute top-1/2 left-1/2 -translate-1/2 bg-size-[100%_100%] [image-rendering:pixelated]"
+        style={{
+          width: `max(${shape ? 100 : 150}cqw, 100cqh * ${ARENA.width / ARENA.height})`,
+          aspectRatio: `${ARENA.width} / ${ARENA.height}`,
+          backgroundImage: `url(${ARENA_ROOMS.office.src})`,
+        }}
+      />
+    </div>
+  );
+};

@@ -146,7 +146,7 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
         className="absolute m-0 h-auto max-h-none w-auto max-w-none border-0 bg-transparent p-0 text-inherit outline-none"
         style={{ left: px(12), right: px(12), top: px(10), bottom: px(10) }}
       >
-        <Window className="h-full w-full">
+        <Window className="mx-auto h-full w-full max-w-[calc(var(--px)*400)]">
           <div
             role="tablist"
             aria-label="Pools"

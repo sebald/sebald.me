@@ -15,7 +15,6 @@ import {
   useIdle,
   useInputKind,
   usePixels,
-  useScale,
 } from '@sebald/blip-ui';
 import NextImage from 'next/image';
 import {
@@ -37,6 +36,7 @@ import {
   type Role,
   poolPairs,
 } from '../lib/lines';
+import type { Shape } from '../lib/shape';
 import { PLAYER_IDS } from '../lib/sprites';
 import { tallShift } from '../lib/title-scene';
 import { VERSION } from '../lib/version';
@@ -50,6 +50,7 @@ import { cn } from './styles.utils';
 import { TitleArt } from './title-art';
 import { useTrack } from './tracking';
 import { useSfx } from './use-sound';
+import { shapeOf, useStageScale } from './window-shape';
 
 interface TitleScreenProps {
   start?: 'splash' | 'menu';
@@ -78,7 +79,7 @@ const FICTION =
 
 const HowTo = ({ legend }: { legend: ReactNode }) => (
   <div className="absolute inset-x-0 top-0 bottom-(--bui-bar) flex items-center justify-center bg-(--pb-bg)/60 p-[calc(var(--px)*6)]">
-    <Window className="w-full">
+    <Window className="w-full max-w-[calc(var(--px)*320)]">
       <Heading>How it works</Heading>
       <ol className="m-0 mt-[calc(var(--px)*3)] grid list-none gap-[calc(var(--px)*2.5)] p-0 leading-[1.4]">
         {HOW_TO.map((line, i) => (
@@ -141,6 +142,13 @@ const TALL = {
   menu: 213,
 } as const;
 
+/** The same on the whole picture, whose top may be out of the window */
+const onPicture = ({ picture, logo }: Shape) => ({
+  logo: { ...WIDE.logo, top: logo },
+  call: { ...WIDE.call, top: picture.top + 195 },
+  menu: picture.top + 158,
+});
+
 type TitleView = 'splash' | 'menu' | 'how' | 'options' | 'glossary' | 'confirm';
 
 export const TitleScreen = ({
@@ -186,8 +194,10 @@ export const TitleScreen = ({
   useEffect(() => {
     if (!open) say(call);
   }, [open, call, say]);
-  const { tall, rows } = useScale();
-  const at = tall ? TALL : WIDE;
+  const measure = useStageScale();
+  const { tall, rows } = measure;
+  const shape = shapeOf(measure);
+  const at = tall ? TALL : shape ? onPicture(shape) : WIDE;
   const shift = tall ? tallShift(rows) : 0;
   const partsRef = useRef<HTMLDivElement>(null);
   const { entering, enter } = useEnterMenu(partsRef);
@@ -346,12 +356,14 @@ export const TitleScreen = ({
           className={cn(
             'absolute left-1/2 m-0 w-full max-w-[42em] -translate-x-1/2 px-[calc(var(--px)*6)] text-center text-[0.7em] text-balance text-(--pb-text)',
             // On a low phone the words stand on the street, not under it
-            shift < 0 && 'bg-(--pb-ink)/75 py-[calc(var(--px)*3)]',
+            (shift < 0 || shape) && 'bg-(--pb-ink)/75 py-[calc(var(--px)*3)]',
+            // One line across the window, the street stays free
+            shape && 'max-w-none',
           )}
           style={{
             bottom: tall
               ? `calc(${TALL_BAR}px + var(--px) * ${shift < 0 ? 0 : 6})`
-              : px(4),
+              : px(shape ? 0 : 4),
           }}
         >
           {FICTION}

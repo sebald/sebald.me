@@ -27,10 +27,12 @@ import type { SavedRun } from '../lib/save';
 import { PLAYER_SHEETS, type SheetId } from '../lib/sprites';
 import { LAYOUT } from '../lib/stage';
 import { Controls, useBack } from './controls';
+import { Backdrop } from './frame';
 import { ArenaPortrait } from './portrait';
 import { canShareImage, resultImage, shareResult } from './share';
 import { Stage, px } from './stage';
 import { useTrack } from './tracking';
+import { useWindowShape } from './window-shape';
 
 interface ResultScreenProps {
   run: SavedRun;
@@ -126,6 +128,7 @@ export const ResultScreen = ({
   };
 
   const back = useBack(onBack);
+  const shape = useWindowShape();
 
   const { panel } = LAYOUT;
   const name = LOOKS[run.role][run.look].name;
@@ -136,14 +139,24 @@ export const ResultScreen = ({
 
   return (
     <Stage label="Pushback, result">
+      {shape && <Backdrop />}
       <Window
         className="absolute"
-        style={{
-          left: px(panel.x),
-          top: px(panel.x),
-          width: px(panel.width),
-          bottom: `calc(var(--bui-bar) + ${px(panel.x)})`,
-        }}
+        style={
+          shape
+            ? {
+                left: px(shape.middle.left + panel.x),
+                top: px(shape.middle.top + panel.x),
+                width: px(panel.width),
+                height: px(shape.middle.height - 2 * panel.x),
+              }
+            : {
+                left: px(panel.x),
+                top: px(panel.x),
+                width: px(panel.width),
+                bottom: `calc(var(--bui-bar) + ${px(panel.x)})`,
+              }
+        }
       >
         <div className="flex gap-[calc(var(--px)*10)] px-[calc(var(--px)*2)] pt-[calc(var(--px)*2)] tall:grid tall:grid-cols-[auto_1fr] tall:gap-x-[calc(var(--px)*14)] tall:gap-y-[calc(var(--px)*5)]">
           <div className="grid shrink-0 content-start justify-items-center gap-[calc(var(--px)*3)] tall:row-span-2">
