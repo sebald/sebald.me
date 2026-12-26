@@ -1,7 +1,10 @@
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 
 type Screens = typeof import('./screens');
-type State = Screens | 'loading' | 'failed';
+type State = Screens | 'loading' | 'late' | 'failed';
+
+/** Nobody waits longer than this without a word. What comes after it still counts */
+export const LATE_MS = 15_000;
 
 let state: State = 'loading';
 let asked = false;
@@ -24,12 +27,15 @@ export const loadScreens = () => {
   if (asked) return;
   asked = true;
   if (state === 'failed') become('loading');
+  const late = setTimeout(become, LATE_MS, 'late');
   import('./screens').then(
     screens => {
+      clearTimeout(late);
       become(screens);
       screens.loadBoardArt();
     },
     () => {
+      clearTimeout(late);
       asked = false;
       become('failed');
     },
@@ -53,9 +59,12 @@ export const useScreens = (onFail?: () => void): Screens | null => {
   const fail = useEffectEvent(() => onFail?.());
   useEffect(loadScreens, []);
   useEffect(() => {
-    if (now === 'failed') fail();
+    if (now === 'failed' || now === 'late') fail();
   }, [now]);
   return typeof now === 'string' ? null : now;
 };
 
-export const useScreensFailed = () => useLoading() === 'failed';
+export const useScreensMissing = () => {
+  const now = useLoading();
+  return now === 'failed' || now === 'late' ? now : null;
+};
