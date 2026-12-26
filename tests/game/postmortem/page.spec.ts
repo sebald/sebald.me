@@ -141,7 +141,16 @@ test.describe('the page around the game', () => {
     await expect
       .poll(() => page.evaluate(() => document.fullscreenElement !== null))
       .toBe(true);
-    await page.setViewportSize({ width: 800, height: 360 });
+    // `setViewportSize` resizes the window, which Chromium refuses in
+    // fullscreen. A phone turns without that
+    const device = await page.context().newCDPSession(page);
+    await device.send('Emulation.setDeviceMetricsOverride', {
+      width: 800,
+      height: 360,
+      deviceScaleFactor: 2,
+      mobile: true,
+      screenOrientation: { type: 'landscapePrimary', angle: 90 },
+    });
     const ask = screen(page, 'Title');
     const words = ask.getByText('Turn your phone upright.');
     await expect(words).toBeVisible();
