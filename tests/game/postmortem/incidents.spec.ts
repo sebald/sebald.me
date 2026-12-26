@@ -54,7 +54,8 @@ test.describe('the incident list', () => {
       list.getByRole('button', { name: /^INC-000 Day One Next/ }),
     ).toBeVisible();
     await expect(
-      list.getByText(`0 of ${INCIDENT_FILES.length} resolved.`),
+      // Day One only teaches: it is not counted
+      list.getByText(`0 of ${INCIDENT_FILES.length - 1} resolved.`),
     ).toBeVisible();
   });
 
@@ -110,21 +111,109 @@ test.describe('the incident list', () => {
     await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
   });
 
-  test('keeps the word Resolved in one piece beside a long title', async ({
+  test('keeps what says resolved in one piece with a long title', async ({
+    page,
+  }, { project }) => {
+    await openWith(page, saveWith(dayOneResolved, firstResolved));
+    await choose(page, 'Incidents');
+    const row = screen(page, 'Incidents').getByRole('button', {
+      name: /^INC-001 .* Resolved/,
+    });
+    if (project.name !== 'phone') {
+      const lines = await row.getByText('Resolved').evaluate(element => {
+        const range = document.createRange();
+        range.selectNodeContents([...element.childNodes].at(-1)!);
+        return range.getClientRects().length;
+      });
+      expect(lines).toBe(1);
+      return;
+    }
+    // A tick on the line of the title's last word, never on one of its own
+    const tick = (await row.locator('svg').boundingBox())!;
+    const word = await row
+      .getByText('Yoghurt', { exact: false })
+      .last()
+      .evaluate(element => {
+        const text = document
+          .createTreeWalker(element, NodeFilter.SHOW_TEXT)
+          .nextNode()!;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const { top, bottom } = [...range.getClientRects()].at(-1)!;
+        return { top, bottom };
+      });
+    const middle = tick.y + tick.height / 2;
+    expect(middle).toBeGreaterThan(word.top);
+    expect(middle).toBeLessThan(word.bottom);
+  });
+
+  test('heads each severity with how many of it are resolved', async ({
     page,
   }) => {
     await openWith(page, saveWith(dayOneResolved, firstResolved));
     await choose(page, 'Incidents');
-    const word = screen(page, 'Incidents')
-      .getByRole('button', { name: /^INC-001/ })
-      .getByText('Resolved');
-    const lines = await word.evaluate(element => {
-      const text = [...element.childNodes].at(-1)!;
-      const range = document.createRange();
-      range.selectNodeContents(text);
-      return range.getClientRects().length;
-    });
-    expect(lines).toBe(1);
+    const list = screen(page, 'Incidents');
+    const of = (level: string) =>
+      INCIDENTS.filter(({ severity }) => severity === level).length;
+    const headings = list.getByRole('heading', { name: /^(SEV|Onboarding)/ });
+    await expect(headings).toHaveText([
+      'Onboarding',
+      `SEV-41 of ${of('SEV-4')} resolved`,
+      `SEV-30 of ${of('SEV-3')} resolved`,
+      `SEV-20 of ${of('SEV-2')} resolved`,
+      `SEV-10 of ${of('SEV-1')} resolved`,
+    ]);
+    // The count stays the severity's own, whichever of it the tab shows
+    await showTab(page, 'Resolved');
+    await expect(headings).toHaveText([
+      'Onboarding',
+      `SEV-41 of ${of('SEV-4')} resolved`,
+    ]);
+  });
+
+  test('goes to the first and the last incident by Home and End', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone has no keys');
+    await openWith(page, saveWith(dayOneResolved, firstResolved));
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    const rows = list.getByRole('button', { name: /^INC-/ });
+    await page.keyboard.press('End');
+    await expect(rows.last()).toHaveAttribute('aria-current', 'true');
+    await expect(rows.last()).toBeFocused();
+    await expect(rows.last()).toBeInViewport({ ratio: 0.95 });
+    await page.keyboard.press('ArrowUp');
+    await expect(rows.nth(-2)).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('Home');
+    await expect(rows.first()).toHaveAttribute('aria-current', 'true');
+    await expect(
+      list.getByRole('heading', { name: 'Onboarding' }),
+    ).toBeInViewport({ ratio: 0.95 });
+  });
+
+  test('keeps the row of the cursor clear of the heading over it', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a phone has no keys');
+    await openWith(page, saveWith(dayOneResolved, firstResolved));
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    const rows = list.getByRole('button', { name: /^INC-/ });
+    await page.keyboard.press('End');
+    for (let at = (await rows.count()) - 2; at >= 0; at -= 1) {
+      await page.keyboard.press('ArrowUp');
+      await expect(rows.nth(at)).toHaveAttribute('aria-current', 'true');
+      // What lies on top at the row's upper edge is the row, not a heading
+      await expect
+        .poll(() =>
+          rows.nth(at).evaluate(row => {
+            const { left, top } = row.getBoundingClientRect();
+            return row.contains(document.elementFromPoint(left + 20, top + 2));
+          }),
+        )
+        .toBe(true);
+    }
   });
 
   test('opens an incident on its briefing and goes back', async ({ page }) => {

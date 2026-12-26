@@ -8,7 +8,6 @@ import {
   Picker,
   PickerGroup,
   PickerItem,
-  PickerItemValue,
   ScreenTitle,
   Tab,
   TabList,
@@ -16,13 +15,21 @@ import {
   Tabs,
   Tag,
   Title,
+  useFeedback,
   useKeys,
   usePixels,
 } from '@sebald/blip-ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { Incident, IncidentId } from '../lib/incident';
-import { FIRST, inProgress, listed, nextUp, statusOf } from '../lib/progress';
+import { type Incident, type IncidentId, SEVERITIES } from '../lib/incident';
+import {
+  DAY_ONE,
+  FIRST,
+  inProgress,
+  listed,
+  nextUp,
+  statusOf,
+} from '../lib/progress';
 import type { Save } from '../lib/save';
 import { Controls } from './controls';
 import { SEVERITY_LABELS } from './incidents';
@@ -64,6 +71,8 @@ interface QueueProps extends Omit<
   'incidents' | 'place' | 'onOpen'
 > {
   incidents: readonly Incident[];
+  /** Those the tab leaves out too, for the headings' counts */
+  all: readonly Incident[];
   /** The row it opens on */
   initial: IncidentId | undefined;
   onOpen: (id: IncidentId) => void;
@@ -72,14 +81,81 @@ interface QueueProps extends Omit<
   why: string;
 }
 
-/** Upright only the level, under `SEV`: a narrow column leaves the titles the width */
-const severityIn = ({ severity }: Incident, tall: boolean) => {
-  if (!tall) return SEVERITY_LABELS[severity];
-  return severity === 'onboarding' ? '–' : severity.replace('SEV-', '');
+interface HeadingProps {
+  severity: Incident['severity'];
+  /** Every incident of it, whichever the tab shows */
+  all: readonly Incident[];
+  save: Save;
+}
+
+/** Over its incidents, and at the list's top while they pass under it */
+const Heading = ({ severity, all, save }: HeadingProps) => {
+  const resolved = all.filter(({ id }) => statusOf(save, id) === 'resolved');
+  return (
+    <li
+      role="presentation"
+      data-heading
+      className="sticky top-0 z-1 bg-(--bui-surface) px-control pb-joined text-(--bui-muted)"
+    >
+      <h3 className="m-0 flex items-baseline justify-between font-normal">
+        {SEVERITY_LABELS[severity]}
+        {severity !== 'onboarding' && (
+          <span className="text-[0.85em] tabular-nums">
+            {`${resolved.length} of ${all.length}`}
+            <span className="sr-only"> resolved</span>
+          </span>
+        )}
+      </h3>
+    </li>
+  );
 };
+
+/** Upright, where the word would take a line of its own under most titles */
+const Tick = () => (
+  <span className="ml-related inline-block text-(--bui-muted)">
+    <span className="sr-only"> Resolved</span>
+    <svg
+      aria-hidden
+      viewBox="0 0 5 5"
+      shapeRendering="crispEdges"
+      className="inline-block size-[calc(var(--bui-px)*5)]"
+    >
+      <path
+        fill="currentColor"
+        d="M0 2h1v2h-1zM1 3h1v2h-1zM2 2h1v2h-1zM3 1h1v2h-1zM4 0h1v2h-1z"
+      />
+    </svg>
+  </span>
+);
+
+/** The tick stays on the line of the title's last word */
+const Ticked = ({ children }: { children: string }) => {
+  const last = children.lastIndexOf(' ') + 1;
+  return (
+    <>
+      {children.slice(0, last)}
+      <span className="whitespace-nowrap">
+        {children.slice(last)}
+        <Tick />
+      </span>
+    </>
+  );
+};
+
+const headingOver = (row: Element) =>
+  row
+    .closest('[data-slot=picker-group]')
+    ?.querySelector<HTMLElement>('[data-heading]');
+
+const rowsIn = (list: Element | null | undefined) => [
+  ...(list?.querySelectorAll<HTMLElement>(
+    '[data-slot=picker-group]:has([data-heading]) button',
+  ) ?? []),
+];
 
 const Queue = ({
   incidents,
+  all,
   initial,
   next,
   why,
@@ -112,11 +188,53 @@ const Queue = ({
       }
       const half = boxOf(at - 2);
       list.scrollTop =
-        half.top + half.height / 2 - top - Number(list.dataset.covered ?? 0);
+        half.top +
+        half.height / 2 -
+        top -
+        (headingOver(rows[at - 2]!)?.offsetHeight ?? 0);
     });
     sized.observe(list);
     return () => sized.disconnect();
   }, []);
+  // The picker brings its row to the list's top edge, where the heading lies
+  // over it. It gives the row the focus first and scrolls after, so this waits
+  // for the frame
+  useEffect(() => {
+    const list = root.current?.querySelector('ul');
+    if (!list) return;
+    let frame = 0;
+    const clear = ({ target }: FocusEvent) => {
+      if (!(target instanceof Element)) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const heading = headingOver(target);
+        if (!heading) return;
+        const hidden =
+          list.getBoundingClientRect().top +
+          heading.offsetHeight -
+          target.getBoundingClientRect().top;
+        if (hidden > 0) list.scrollTop -= hidden;
+      });
+    };
+    list.addEventListener('focusin', clear);
+    return () => {
+      list.removeEventListener('focusin', clear);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  const play = useFeedback();
+  useKeys(
+    useMemo(() => {
+      // The picker's cursor follows the focus
+      const goTo = (at: 0 | -1) => {
+        const row = rowsIn(root.current).at(at);
+        if (!row || row.ariaCurrent === 'true') return;
+        play('move');
+        row.focus({ preventScroll: true });
+      };
+      return { Home: () => goTo(0), End: () => goTo(-1) };
+    }, [play]),
+  );
   // Upright the bar of controls has Back, and the list its room
   const foot = (!tall || onClosing) && (
     <PickerGroup pinned="bottom">
@@ -150,39 +268,55 @@ const Queue = ({
         ref={root}
         // At its end the wheel stays in the list, the page never moves under it
         className="overscroll-contain"
-        columns={['Incident', tall ? 'SEV' : 'Severity']}
         initial={initial}
       >
-        {incidents.map(incident => {
-          const status = statusOf(save, incident.id, drafts);
-          const playing = inProgress(save, incident.id);
+        {SEVERITIES.map(severity => {
+          const ofIt = (incident: Incident) => incident.severity === severity;
+          const shown = incidents.filter(ofIt);
+          if (shown.length === 0) return null;
           return (
-            <PickerItem
-              key={incident.id}
-              id={incident.id}
-              disabled={status === 'locked'}
-              note={
-                status === 'locked'
-                  ? lockedNote(incident)
-                  : playing
-                    ? `Board in progress. ${incident.intro}`
-                    : incident.intro
-              }
-              onSelect={() => onOpen(incident.id)}
-            >
-              {`${incident.id} ${incident.title}`}
-              {status === 'resolved' && (
-                <Tag variant="done" className="inline-block">
-                  Resolved
-                </Tag>
-              )}
-              {playing ? (
-                <Tag className="inline-block">In progress</Tag>
-              ) : (
-                incident.id === next && <Tag>Next</Tag>
-              )}
-              <PickerItemValue>{severityIn(incident, tall)}</PickerItemValue>
-            </PickerItem>
+            <PickerGroup key={severity}>
+              <Heading severity={severity} all={all.filter(ofIt)} save={save} />
+              {shown.map(incident => {
+                const status = statusOf(save, incident.id, drafts);
+                const playing = inProgress(save, incident.id);
+                const name = `${incident.id} ${incident.title}`;
+                const resolved = status === 'resolved';
+                return (
+                  <PickerItem
+                    key={incident.id}
+                    id={incident.id}
+                    disabled={status === 'locked'}
+                    note={
+                      status === 'locked'
+                        ? lockedNote(incident)
+                        : playing
+                          ? `Board in progress. ${incident.intro}`
+                          : incident.intro
+                    }
+                    onSelect={() => onOpen(incident.id)}
+                  >
+                    {resolved && tall ? <Ticked>{name}</Ticked> : name}
+                    {resolved && !tall && (
+                      <Tag variant="done" className="inline-block">
+                        Resolved
+                      </Tag>
+                    )}
+                    {playing ? (
+                      <Tag className="inline-block">In progress</Tag>
+                    ) : (
+                      incident.id === next && <Tag>Next</Tag>
+                    )}
+                    {severity !== 'onboarding' && (
+                      <span className="sr-only">
+                        {' '}
+                        {SEVERITY_LABELS[severity]}
+                      </span>
+                    )}
+                  </PickerItem>
+                );
+              })}
+            </PickerGroup>
           );
         })}
         {foot}
@@ -219,7 +353,11 @@ export const IncidentList = ({
 
   const all = listed(incidents);
   const next = nextUp(save, incidents, drafts);
-  const resolved = all.filter(({ id }) => statusOf(save, id) === 'resolved');
+  // Day One only teaches
+  const counted = all.filter(({ id }) => id !== DAY_ONE);
+  const resolved = counted.filter(
+    ({ id }) => statusOf(save, id) === 'resolved',
+  );
   const shown = all.filter(({ id }) => {
     const status = statusOf(save, id, drafts);
     if (show === 'Open') return status === 'open';
@@ -230,7 +368,9 @@ export const IncidentList = ({
   return (
     <Stage name="Incidents" wholeWindow>
       <Page className={NOTE_ROOM}>
-        <ScreenTitle blurb={`${resolved.length} of ${all.length} resolved.`}>
+        <ScreenTitle
+          blurb={`${resolved.length} of ${counted.length} resolved.`}
+        >
           {drafts ? 'Draft incidents' : 'Incidents'}
         </ScreenTitle>
         <Tabs
@@ -252,6 +392,7 @@ export const IncidentList = ({
             <Title>Queue</Title>
             <Queue
               incidents={shown}
+              all={all}
               next={next?.id}
               initial={back ? rowAt(back, all, shown) : next?.id}
               why={
