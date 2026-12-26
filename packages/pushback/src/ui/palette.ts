@@ -1,3 +1,5 @@
+import { GROUND } from '../lib/ground';
+
 /**
  * Every colour of the chrome and the letters, in one place. The canvas
  * reads them as hex; the DOM reads them as CSS variables the stage sets
@@ -7,7 +9,7 @@
  * and the rooms keep their own colours: nothing here recolours a sheet.
  */
 export const PALETTE = {
-  bg: '#07080d',
+  bg: GROUND,
   ink: '#0b0d16',
 
   frame: '#b7b09d',
