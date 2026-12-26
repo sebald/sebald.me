@@ -138,6 +138,7 @@ const TALL_CARD_NAMES: Partial<Record<CharacterId, string>> = {
   production: 'Prod',
   scissors: 'Snips',
   assistant: 'Robot',
+  umbrella: 'Brolly',
 };
 
 /** One word for a card of the cast row: "Yoghurt", not whose it is */
