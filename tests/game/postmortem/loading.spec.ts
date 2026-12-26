@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 
+import { INCIDENTS } from '../../../packages/postmortem/src/ui/incidents';
 import { BUILT } from '../server';
 import {
   LATE,
@@ -73,6 +74,28 @@ test.describe('the game while it loads', () => {
     const phone = project.name === 'phone';
     expect(of('wide')).toBe(phone ? 0 : 1);
     expect(of('tall')).toBe(phone ? 1 : 0);
+  });
+
+  test('leaves the incidents to come after the title', async ({ page }) => {
+    test.skip(!BUILT, 'the dev server names its scripts another way');
+    const urls: string[] = [];
+    page.on('request', request => urls.push(request.url()));
+    await arrive(page);
+    const scripts = await named(page);
+    const holding = async (own: boolean) => {
+      const code = await Promise.all(
+        urls
+          .filter(url => CODE.test(url) && isNamed(scripts, url) === own)
+          .map(async url => (await page.request.get(url)).text()),
+      );
+      return INCIDENTS.filter(({ intro }) =>
+        code.some(text => text.includes(intro)),
+      ).map(({ id }) => id);
+    };
+    expect(await holding(true)).toEqual([]);
+    await expect
+      .poll(() => holding(false))
+      .toEqual(INCIDENTS.map(({ id }) => id));
   });
 
   test('says so when the screens behind the title do not come, and tries again', async ({
