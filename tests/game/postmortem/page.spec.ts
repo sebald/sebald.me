@@ -132,6 +132,30 @@ test.describe('the page around the game', () => {
     await expect(words).toBeHidden();
   });
 
+  test('asks it in fullscreen in the middle of the whole screen', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'only a phone is turned');
+    await open(page);
+    await page.getByRole('button', { name: 'Fullscreen' }).tap();
+    await expect
+      .poll(() => page.evaluate(() => document.fullscreenElement !== null))
+      .toBe(true);
+    await page.setViewportSize({ width: 800, height: 360 });
+    const ask = screen(page, 'Title');
+    const words = ask.getByText('Turn your phone upright.');
+    await expect(words).toBeVisible();
+    const box = (await ask.boundingBox())!;
+    expect(box).toEqual({ x: 0, y: 0, width: 800, height: 360 });
+    const picture = (await ask
+      .locator('[data-slot=turn-phone]')
+      .boundingBox())!;
+    const last = (await ask.locator('p').last().boundingBox())!;
+    const above = picture.y;
+    const below = 360 - last.y - last.height;
+    expect(Math.abs(above - below)).toBeLessThan(4);
+  });
+
   test('rests on the game, on its header and on its footer', async ({ page }, {
     project,
   }) => {
