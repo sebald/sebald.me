@@ -87,8 +87,8 @@
       "character": "dev-bo"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
       "id": "boss",
@@ -122,11 +122,11 @@
       "text": "Bo had the server room to themselves, a mug in one hand."
     },
     {
-      "subject": "kim",
+      "subject": "rosa",
       "type": "rowOrColumn",
       "axis": "row",
       "index": 6,
-      "text": "Kim was in the bottom row."
+      "text": "Rosa was in the bottom row."
     },
     {
       "subject": "boss",
@@ -146,7 +146,7 @@
     "lena": [3, 6],
     "nadia": [5, 3],
     "bo": [2, 2],
-    "kim": [6, 5],
+    "rosa": [6, 5],
     "boss": [4, 1]
   },
   "generator": {

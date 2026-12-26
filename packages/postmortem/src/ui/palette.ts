@@ -49,6 +49,8 @@ export const PALETTE = {
   '--bui-info-shade': '#3d8fc9',
   '--bui-spark': '#fffdf2',
   '--bui-paper-foreground': '#0b0d16',
+  // 16 px, or what the reader has set in the browser
+  '--bui-reading-max': '1rem',
 } as const satisfies Record<`--bui-${string}`, string>;
 
 export const paletteStyle = PALETTE as CSSProperties;

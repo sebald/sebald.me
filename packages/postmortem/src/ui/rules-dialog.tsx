@@ -15,6 +15,7 @@ import {
 
 import { RULES } from '../lib/office-guide';
 import { FurniturePage, WallsPage } from './office-guide';
+import { READING } from './reading';
 
 const RulesPage = () => (
   <ol className="m-0 grid list-none gap-related p-0">
@@ -52,7 +53,7 @@ export const RulesDialog = ({ onClose }: { onClose: () => void }) => (
       </TabList>
       {PAGES.map(({ name, Page }) => (
         <TabPanel key={name} value={name}>
-          <Content>
+          <Content className={READING}>
             <Page />
           </Content>
           <Actions>

@@ -25,6 +25,7 @@ import type { BoardState } from '../lib/play';
 import { statementsFor } from '../lib/press';
 import { lineStart } from './cast';
 import { pointAt } from './floating-ghost';
+import { READING } from './reading';
 import { cn } from './styles.utils';
 import { freeIn, STATEMENTS_ROOM } from './use-air';
 
@@ -156,7 +157,9 @@ export const StatementText = ({
 
 /**
  * A statement's box, empty or with a tick: told apart by shape, not by
- * colour. Drawn on a grid of nine, so its lines stay on whole pixels
+ * colour. Drawn on a grid of nine, so its lines stay on whole pixels, and
+ * beside text that stops growing (`READING`) it stops at two of them a line,
+ * in rem as the text is
  */
 const TickBox = ({ ticked }: { ticked: boolean }) => (
   <svg
@@ -164,7 +167,7 @@ const TickBox = ({ ticked }: { ticked: boolean }) => (
     viewBox="0 0 9 9"
     shapeRendering="crispEdges"
     data-ticked={ticked || undefined}
-    className="block size-[calc(var(--px)*6)] shrink-0 fill-current tall:size-[calc(var(--px)*18)]"
+    className="block size-[min(calc(var(--px)*6),1.125rem)] shrink-0 fill-current tall:size-[calc(var(--px)*18)]"
   >
     <path d="M0 0h9v9H0zM1 1v7h7V1z" fillRule="evenodd" />
     {ticked && (
@@ -327,7 +330,12 @@ export const StatementLines = ({
       {...{ [STATEMENTS_ROOM]: '' }}
       className={cn('flex min-h-0 flex-1 flex-col gap-related', className)}
     >
-      <div className="relative flex min-h-0 flex-col tall:-mx-window tall:flex-1">
+      <div
+        className={cn(
+          READING,
+          'relative flex min-h-0 flex-col tall:-mx-window tall:flex-1',
+        )}
+      >
         <ul
           ref={list}
           aria-label="Statements"
@@ -401,8 +409,8 @@ export const StatementLines = ({
                     setFocused(null);
                     onLook(null);
                   }}
-                  // The whole left end of the line, wider than the box in it
-                  className="absolute inset-y-0 left-0 w-[calc(var(--px)*10)] cursor-pointer outline-none tall:w-11"
+                  // The whole left end of the line, wider than the box in it, and over a name that starts there
+                  className="absolute inset-y-0 left-0 z-1 w-[calc(var(--px)*10)] cursor-pointer outline-none tall:w-11"
                 />
                 <span className="flex w-full">
                   <span className="flex h-lh shrink-0 items-center text-(--bui-muted) group-hover/line:text-(--bui-text-bright) group-data-looked/line:text-(--bui-text-bright) tall:h-[1.65em] tall:w-11 tall:justify-center">
@@ -498,6 +506,7 @@ export const StatementsDialog = ({
             >
               <span
                 className={cn(
+                  READING,
                   'flex gap-[1ch]',
                   board.ticked.has(index) && 'text-(--bui-muted)',
                 )}

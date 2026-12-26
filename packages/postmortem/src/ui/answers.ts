@@ -164,17 +164,54 @@ const padlock =
     g.fillRect(lock.x + 4, lock.y + 5, 1, 2);
   };
 
-/** Sam's updates, `done` of the bar's 15 art pixels */
+/** Sam's updates, `done` of the bar's 14 art pixels */
 const updated = (done: number) => (sheet: Sheet) => {
   whole(sheet);
   const { g } = sheet;
-  const bar = { x: 12, y: 39, width: 15 };
-  g.fillStyle = '#ffffff';
+  const bar = { x: 13, y: 43, width: 14 };
+  g.fillStyle = '#f5f1e9';
   g.fillRect(bar.x, bar.y, bar.width, 3);
-  g.fillStyle = '#7bd88a';
+  g.fillStyle = '#7fdc8c';
   g.fillRect(bar.x, bar.y, done, 1);
-  g.fillStyle = '#3fae5a';
+  g.fillStyle = '#3eaf60';
   g.fillRect(bar.x, bar.y + 1, done, 2);
+};
+
+/** What Piet has packed: its colour, and where and how far it sticks out */
+const PACKED = [
+  ['#ff7fb0', 12, 5, 4],
+  ['#f7d154', 16, 4, 2],
+  ['#5fb4f0', 20, 4, 4],
+  ['#ff7fb0', 24, 4, 3],
+] as const;
+
+/**
+ * Piet's suitcase, its lid `open` art pixels with his hands on it; a sleeve
+ * hangs out of it once it has been open
+ */
+const suitcase = (open: number, sleeve: boolean) => (sheet: Sheet) => {
+  whole(sheet);
+  const { g, copy } = sheet;
+  const lid = { x: 11, y: 43, width: 18, height: 6 };
+  const front = lid.y + lid.height;
+  if (open > 0) {
+    copy(lid, { y: lid.y - open });
+    // His forearms follow half the way
+    for (const x of [lid.x - 5, lid.x + lid.width])
+      copy({ ...lid, x, width: 5 }, { y: lid.y - Math.ceil(open / 2) });
+    g.fillStyle = '#1e352f';
+    g.fillRect(lid.x, front - open, lid.width, open);
+    for (const [colour, x, width, most] of PACKED) {
+      const height = Math.min(open - 1, most);
+      g.fillStyle = colour;
+      g.fillRect(x, front - height, width, height);
+    }
+  }
+  if (!sleeve) return;
+  g.fillStyle = '#ff7fb0';
+  g.fillRect(13, front, 3, 2);
+  g.fillStyle = '#fff3e4';
+  g.fillRect(13, front + 2, 3, 1);
 };
 
 /** Nadia, with or without the mute sign beside her hair */
@@ -188,6 +225,38 @@ const onMute = (muted: boolean) => (sheet: Sheet) => {
 };
 
 const NOTES = ['#ff7fb0', '#b9e34b', '#5fb4f0', '#ff7fb0'];
+
+/** Rosa's swatches in the order she deals them: the colour, and where each comes to lie, how far from her and how far up the floor */
+const SWATCHES = [
+  ['#ff6c4a', 22, 1.5],
+  ['#94d8d0', 17.5, 0],
+  ['#ff5e87', 12, 1],
+] as const;
+
+/** Where a swatch shows between her sheets, and the row of plain paper that takes its place */
+const SHEETS = [
+  { x: 24, y: 41, width: 7, height: 2, plain: 43 },
+  { x: 11, y: 44, width: 18, height: 1, plain: 43 },
+  { x: 20, y: 48, width: 5, height: 2, plain: 47 },
+] as const;
+
+/** The first at step 1, the next every two steps */
+const dealtAt = (swatch: number) => 1 + 2 * swatch;
+
+/** Rosa, her nose `up` art pixels and then both eyes shut, the swatches she has dealt gone from the stack */
+const unimpressed = (up: number, step: number) => (sheet: Sheet) => {
+  whole(sheet);
+  const { g, copy } = sheet;
+  for (const [i, { plain, ...swatch }] of SHEETS.entries())
+    if (step >= dealtAt(i))
+      for (let row = 0; row < swatch.height; row++)
+        copy({ ...swatch, y: plain, height: 1 }, { y: swatch.y + row });
+  if (up === 0) return;
+  const head = { x: 8, y: 9, width: 24, height: 25 };
+  copy(head, { y: head.y - up });
+  g.fillStyle = '#7a2a2e';
+  g.fillRect(24, 24 - up, 1, 1);
+};
 
 export const ANSWERS: Record<TargetId, Answer> = {
   laptop: {
@@ -507,7 +576,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
   // Nearly done, and then the next update
   'dev-sam': {
     at: step => ({
-      paint: updated(held([5, 8, 11, 14, 15, 15, 1, 2], step)),
+      paint: updated(held([5, 8, 11, 13, 14, 14, 1, 2], step)),
       up: held([0, 0, 0, 0, 2, 0], step),
     }),
     sound: {
@@ -564,6 +633,39 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 3,
   },
+  // Three times no, and she doesn't even look
+  'designer-rosa': {
+    at: step => ({
+      paint: unimpressed(held([1, 2, 1, 2, 1, 2, 2], step), step),
+    }),
+    around: (g, step, side) => {
+      for (const [i, [colour, far, back]] of SWATCHES.entries()) {
+        const flies = step - dealtAt(i);
+        if (flies < 0) continue;
+        const x =
+          side * held([7.5, Math.round(far + 6) / 2, far - 2, far], flies);
+        const y = held([-13, -15, -9, -3 - back], flies);
+        g.fillStyle = '#1d2036';
+        g.fillRect(x - 2.5, y - 1, 5, 4);
+        g.fillStyle = '#fdfdf6';
+        g.fillRect(x - 2, y - 0.5, 4, 3);
+        g.fillStyle = colour;
+        g.fillRect(x - 2, y - 0.5, 4, 2);
+      }
+    },
+    // A flick and a note for each, every one lower
+    sound: {
+      notes: [
+        noise(0.125, 0.03, 0.12, 0.9),
+        pulse(0.155, 75, 0.09, 0.13, 0.25, { slideTo: 72 }),
+        noise(0.375, 0.03, 0.12, 0.9),
+        pulse(0.405, 72, 0.09, 0.13, 0.25, { slideTo: 68 }),
+        noise(0.625, 0.03, 0.12, 0.9),
+        pulse(0.655, 68, 0.2, 0.13, 0.25, { slideTo: 60 }),
+      ],
+    },
+    peak: 6,
+  },
   'agile-coach': {
     at: (step, side) => ({
       paint: lean(held([0, 2, 4, 4, 2, 0], step) * side, 0.6),
@@ -592,24 +694,23 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 3,
   },
+  // It springs open, he presses it shut, it springs open again
   'pm-piet': {
-    at: step => ({ paint: whole, x: step < 4 ? (step % 2 ? 1 : -1) : 0 }),
-    // His phone, buzzing
-    around: (g, step) => {
-      if (step >= 4) return;
-      g.fillStyle = '#bfeaff';
-      for (const side of [-1, 1])
-        for (let i = 0; i <= step % 2; i++)
-          g.fillRect(side * (12 + i * 3) - 0.5, -21 - i, 1, 5 + i * 2);
-    },
+    at: step => ({
+      paint: suitcase(held([2, 5, 5, 2, 5, 3, 0], step), step >= 1),
+      up: held([0, 2, 0, 0, 1, 0], step),
+    }),
     sound: {
       notes: [
-        triangle(0, 45, 0.075, 0.35),
-        triangle(0.25, 45, 0.075, 0.35),
-        pulse(0.5, 88, 0.05, 0.13),
+        noise(0, 0.03, 0.12, 1, true),
+        pulse(0.063, 67, 0.15, 0.13, 0.25, { slideTo: 81 }),
+        triangle(0.375, 48, 0.075, 0.35),
+        pulse(0.5, 71, 0.125, 0.13, 0.25, { slideTo: 84 }),
+        triangle(0.75, 41, 0.1, 0.35),
+        noise(0.75, 0.04, 0.12, 0.6, true),
       ],
     },
-    peak: 1,
+    peak: 2,
   },
 };
 

@@ -82,8 +82,8 @@
       "character": "designer-theo"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
       "id": "boss",
@@ -106,7 +106,7 @@
       "type": "relativePosition",
       "other": "boss",
       "direction": "below",
-      "text": "Piet was in the row just below Walter’s, it being nearly Friday."
+      "text": "Piet was in the row just below Walter’s, waiting for sign-off."
     },
     {
       "subject": "theo",
@@ -116,11 +116,11 @@
       "text": "Theo was in the row just above Leni’s."
     },
     {
-      "subject": "kim",
+      "subject": "rosa",
       "type": "rowOrColumn",
       "axis": "row",
       "index": 6,
-      "text": "Kim was in the bottom row."
+      "text": "Rosa was in the bottom row."
     },
     {
       "subject": "boss",
@@ -154,7 +154,7 @@
     "theo": [3, 6],
     "piet": [2, 3],
     "boss": [1, 4],
-    "kim": [6, 1],
+    "rosa": [6, 1],
     "leni": [4, 2]
   },
   "generator": {

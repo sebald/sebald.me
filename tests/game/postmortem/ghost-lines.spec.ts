@@ -275,16 +275,16 @@ test.describe('what the ghost says after Day One', () => {
     await onBoard(page, 'INC-007', 'maybe');
     await press(page, castMember(page, 'Lena'));
     await says(page, 'Not sure? Tap Lena again.');
-    await press(page, castMember(page, 'Kim'));
-    await says(page, 'Not sure? Tap Kim again.');
+    await press(page, castMember(page, 'Rosa'));
+    await says(page, 'Not sure? Tap Rosa again.');
     // Nobody to tap again
     await press(page, crossTool(page));
     await quiet(page);
-    await press(page, castMember(page, 'Kim'));
-    await says(page, 'Not sure? Tap Kim again.');
+    await press(page, castMember(page, 'Rosa'));
+    await says(page, 'Not sure? Tap Rosa again.');
 
     // Neither the face nor its sign lies under the bubble
-    const face = (await castMember(page, 'Kim').boundingBox())!;
+    const face = (await castMember(page, 'Rosa').boundingBox())!;
     const bubble = (await ghost(page).boundingBox())!;
     expect(
       bubble.x + bubble.width <= face.x ||
@@ -293,8 +293,8 @@ test.describe('what the ghost says after Day One', () => {
         face.y + face.height <= bubble.y,
     ).toBe(true);
 
-    await press(page, castMember(page, 'Kim'));
-    await expect(castMember(page, 'Kim')).toHaveAccessibleName(/, maybe,/);
+    await press(page, castMember(page, 'Rosa'));
+    await expect(castMember(page, 'Rosa')).toHaveAccessibleName(/, maybe,/);
     await quiet(page);
   });
 

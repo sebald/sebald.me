@@ -394,7 +394,8 @@ export const FloatingGhost = ({
           // The kit always draws a tail: beside the ghost it lies outside the box
           className={cn(
             edge,
-            fit === 'large' && 'text-[0.95em] leading-snug',
+            fit === 'large' &&
+              'text-[length:min(0.95em,var(--bui-reading))] leading-snug',
             // From the room over a button's word, which is a thumb high
             fit === 'low' && '[&_[data-slot=actions]]:-mt-[0.9em]',
             side === null && '[clip-path:inset(0)]',
