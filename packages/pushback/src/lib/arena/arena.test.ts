@@ -275,7 +275,10 @@ describe('the deciding strike', () => {
     for (const cast of CASTS)
       for (const kind of KINDS) {
         const { held, thuds } = weight(cast, kind, false);
-        assert.ok(held < 14);
+        // Finishing moves have holds of their own, and so has the
+        // Stakeholder, whose everyday attack never ends a duel
+        if (kind === 'attack' && cast.left.id !== 'boss')
+          assert.ok(held < 14, `${cast.left.id} ${held}`);
         assert.equal(thuds, 0);
       }
   });

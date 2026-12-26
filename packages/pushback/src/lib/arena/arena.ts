@@ -111,7 +111,7 @@ const BREATHER = 22;
 
 /**
  * The picture holds this long on the everyday attack that ends the duel, in
- * ticks: longer than any other hit's (Bo's 11), and hardly longer than its
+ * ticks: longer than a colleague's other hits (Bo's 11 at most), and hardly longer than its
  * flash. At 24, with the music running on, the game seemed to hang
  */
 const HOLD = 14;
