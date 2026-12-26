@@ -42,6 +42,9 @@ export const OBJECTS = [
   'farewell-card',
   'assistant',
   'press-release',
+  'umbrella',
+  'suggestion-box',
+  'web-address',
 ] as const;
 
 export type ObjectId = (typeof OBJECTS)[number];
@@ -102,6 +105,9 @@ export const NAMES: Record<CharacterId, string> = {
   'farewell-card': 'the farewell card',
   assistant: 'the assistant',
   'press-release': 'the press release',
+  umbrella: 'the umbrella',
+  'suggestion-box': 'the suggestion box',
+  'web-address': 'the web address',
 };
 
 /** What a person does in the office, for the small line under their name. Statements never use it */
