@@ -33,7 +33,7 @@ export interface Answer {
 }
 
 /** The value for a step; the last one holds */
-const held = (values: readonly number[], step: number) =>
+const held = <T>(values: readonly T[], step: number): T =>
   values[Math.min(step, values.length - 1)]!;
 
 const whole = ({ size: { width, height }, copy }: Sheet) =>
@@ -257,6 +257,58 @@ const unimpressed = (up: number, step: number) => (sheet: Sheet) => {
   g.fillStyle = '#7a2a2e';
   g.fillRect(24, 24 - up, 1, 1);
 };
+
+/** The scissors, their blades `shut` from 0 to 1 about the pivot, the rings with them */
+const snipped =
+  (shut: number) =>
+  ({ copy, size: { width, height } }: Sheet) => {
+    const middle = 15;
+    const pivot = 16;
+    const rings = 19;
+    const sides = [
+      { x: 0, width: middle, way: 1 },
+      { x: middle, width: width - middle, way: -1 },
+    ];
+    for (const { way, ...side } of sides) {
+      for (let y = 0; y < pivot; y++)
+        copy(
+          { ...side, y, height: 1 },
+          { x: side.x + way * Math.round((shut * 9 * (pivot - y)) / pivot) },
+        );
+      copy(
+        { ...side, y: rings, height: height - rings },
+        { x: side.x + way * Math.round(shut) },
+      );
+    }
+    copy({ x: 0, y: pivot, width, height: rings - pivot });
+  };
+
+/** Lena's question marks, on her left and on her right */
+const QUESTIONS = [
+  { x: 0, y: 0, width: 8, height: 9 },
+  { x: 32, y: 0, width: 8, height: 10 },
+] as const;
+
+/** Lena, her head `by` art pixels aside, each question mark `up` or not there yet */
+const puzzled =
+  (by: number, ups: readonly (number | null)[]) => (sheet: Sheet) => {
+    const { copy } = sheet;
+    lean(
+      by,
+      0.6,
+    )({
+      ...sheet,
+      copy: (row, to) =>
+        copy(
+          row.y < 10 ? { ...row, x: 8, width: 24 } : row,
+          row.y < 10 ? { ...to, x: 8 + (to?.x ?? 0) } : to,
+        ),
+    });
+    for (const [i, mark] of QUESTIONS.entries()) {
+      const up = ups[i];
+      if (up != null) copy(mark, { y: mark.y - up });
+    }
+  };
 
 export const ANSWERS: Record<TargetId, Answer> = {
   laptop: {
@@ -500,6 +552,24 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 3,
   },
+  // Snip, snip
+  scissors: {
+    at: step => ({
+      paint: snipped(held([0.4, 1, 0.3, 0, 0.5, 1, 0.3, 0], step)),
+      up: held([0, 0, 3, 2, 0, 0, 3, 0], step),
+    }),
+    sound: {
+      notes: [
+        noise(0.063, 0.06, 0.1, 0.8),
+        pulse(0.125, 98, 0.04, 0.1, 0.125),
+        noise(0.125, 0.02, 0.12, 1, true),
+        noise(0.563, 0.06, 0.1, 0.8),
+        pulse(0.625, 101, 0.06, 0.1, 0.125),
+        noise(0.625, 0.02, 0.12, 1, true),
+      ],
+    },
+    peak: 1,
+  },
   boss: {
     at: (step, side) => ({
       paint: lean(held([1, 3, 5, 6, 6, 5], step) * side, 0.6),
@@ -590,6 +660,29 @@ export const ANSWERS: Record<TargetId, Answer> = {
       ],
     },
     peak: 4,
+  },
+  // Sorry? She leans in on one side, then on the other, and has not heard a word
+  'dev-lena': {
+    at: (step, side) => {
+      const first = held([null, -4, 0, 0, 0, 0, -1, 0], step);
+      const second = held([null, null, null, null, -4, 0, -1, 0], step);
+      return {
+        paint: puzzled(
+          held([0, 3, 4, 3, -3, -4, 0], step) * side,
+          side > 0 ? [second, first] : [first, second],
+        ),
+      };
+    },
+    // Two questions, the second one louder
+    sound: {
+      notes: [
+        triangle(0.125, 57, 0.08, 0.3),
+        pulse(0.205, 60, 0.17, 0.12, 0.5, { slideTo: 67 }),
+        triangle(0.5, 60, 0.08, 0.35),
+        pulse(0.58, 64, 0.22, 0.14, 0.5, { slideTo: 74 }),
+      ],
+    },
+    peak: 5,
   },
   'pm-nadia': {
     at: step => ({
