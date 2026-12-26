@@ -33,7 +33,7 @@ const DRAWN_FOR: Record<string, string> = {
   'dev-sam': 'ea544acc5565',
   'label-maker': '7fac7b3a438c',
   'main-branch': '2e2c0ce27282',
-  'pm-nadia': 'd1914a40719b',
+  'pm-nadia': '7eb710c4d674',
   'pm-piet': '97dfd07a941b',
   'rubber-duck': '27d14cefd59c',
   boss: 'e5f88b2037c3',
