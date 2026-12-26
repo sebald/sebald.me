@@ -104,7 +104,8 @@ import { useTrack } from './tracking';
 import { useMusic, useSfx } from './use-sound';
 import { shapeOf, useStageScale } from './window-shape';
 
-const DEMO_LABEL_Y = 44;
+/** Where the demo's words start. Held upright the two stand closer: over their heads */
+const DEMO_LABEL_Y = { wide: 44, tall: 23 } as const;
 
 /**
  * The hit-stop of the deciding blow: the stage holds its frame this long
@@ -1083,7 +1084,7 @@ export const DuelScreen = ({
         )}
       />
 
-      {demo && <DemoLabel y={DEMO_LABEL_Y} />}
+      {demo && <DemoLabel y={DEMO_LABEL_Y[tall ? 'tall' : 'wide']} />}
 
       {blow && !reduced && !fought && (
         <div
