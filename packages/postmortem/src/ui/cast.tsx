@@ -128,16 +128,23 @@ export const shortName = (name: string) => lineStart(bare(name));
 /** Where the last word alone says nothing, or something else */
 const CARD_NAMES: Partial<Record<CharacterId, string>> = {
   'label-maker': 'Label',
+  'fruit-bowl': 'Fruit',
   'main-branch': 'Main',
+  'press-release': 'Press',
+};
+
+/** On a phone's card, where eight letters already come out too small to read */
+const TALL_CARD_NAMES: Partial<Record<CharacterId, string>> = {
+  production: 'Prod',
+  scissors: 'Snips',
+  assistant: 'Robot',
 };
 
 /** One word for a card of the cast row: "Yoghurt", not whose it is */
-export const cardName = ({ character, name }: CastMember, tall: boolean) => {
-  if (tall && character === 'production') return 'Prod';
-  return (
-    CARD_NAMES[character] ?? lineStart(name.slice(name.lastIndexOf(' ') + 1))
-  );
-};
+export const cardName = ({ character, name }: CastMember, tall: boolean) =>
+  (tall ? TALL_CARD_NAMES[character] : undefined) ??
+  CARD_NAMES[character] ??
+  lineStart(name.slice(name.lastIndexOf(' ') + 1));
 
 /**
  * Each member's tag on the board and in the notes: the first letter of
