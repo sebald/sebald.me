@@ -48,6 +48,7 @@ import {
   loadSave,
   writeSave,
 } from '../lib/save';
+import type { ListPlace } from './incident-list';
 import { INCIDENTS, parseIncidents } from './incidents';
 import { useLastPress } from './last-press';
 import { Loading, LoadingClosing, LoadingScreens } from './loading';
@@ -127,6 +128,8 @@ const Shelf = ({
   const opened = useRef(back);
   const [splash, setSplash] = useState(!back);
   const track = useTrack();
+  /** Where the list was left for an incident; from the title it starts anew */
+  const [place, setPlace] = useState<ListPlace>();
   const [peeked, setPeeked] = useState<IncidentId | null>(null);
 
   const assistedResult = screen.name === 'result' && screen.assisted;
@@ -142,7 +145,10 @@ const Shelf = ({
     track({ type: 'screen', name: screen.name });
   }, [screen.name, assistedResult, track]);
 
-  const toTitle = useCallback(() => setScreen({ name: 'title' }), []);
+  const toTitle = useCallback(() => {
+    setPlace(undefined);
+    setScreen({ name: 'title' });
+  }, []);
   const toIncidents = useCallback(() => setScreen({ name: 'incidents' }), []);
 
   const [Closing, setClosing] = useState<ComponentType<{
@@ -152,6 +158,7 @@ const Shelf = ({
   const loadClosing = () =>
     import('./closing').then(module => setClosing(() => module.Closing));
   const toClosing = () => {
+    setPlace(undefined);
     setScreen({ name: 'closing' });
     // Nobody waits for it: without it the list it leads to
     loadClosing().catch(toIncidents);
@@ -216,7 +223,11 @@ const Shelf = ({
           incidents={incidents}
           save={save}
           drafts={drafts}
-          onOpen={brief}
+          place={place}
+          onOpen={from => {
+            setPlace(from);
+            brief(from.id);
+          }}
           onClosing={
             !drafts && isComplete(save, incidents) ? toClosing : undefined
           }
@@ -371,7 +382,11 @@ const Shelf = ({
             pace={screen.pace}
             skipped={screen.skipped}
             next={screen.assisted ? null : (next ?? null)}
-            onNext={() => next && brief(next.id)}
+            onNext={() => {
+              if (!next) return;
+              setPlace(from => from && { ...from, id: next.id });
+              brief(next.id);
+            }}
             onClosing={screen.completes ? toClosing : undefined}
             onIncidents={toIncidents}
           />

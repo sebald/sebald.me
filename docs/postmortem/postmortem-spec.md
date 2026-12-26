@@ -289,7 +289,7 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
   "title": "Day One",
   "severity": "onboarding",
   "intro": "Your first day. Your laptop is not on your desk. Nobody knows why.",
-  "reveal": "It's not missing. It's being imaged. Since Tuesday.",
+  "reveal": "It’s not missing. It’s being imaged. Since Tuesday.",
   "revealScene": "floor",
   "board": {
     "rooms": ["KKII", "KKII", "RRRR", "RRRR"],
@@ -872,6 +872,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - The incident that completes the list, whichever it is, has “Check the fridge” as the first line on its result card, where “Next” usually stands, with the cursor on it. It opens the closing screen, “All quiet”, which leads to the list. The screen never comes by itself: “Incidents” on that card leads to the list, as on every other. The line is there again if new incidents are added and resolved. While every incident is resolved the list has the line “Check the fridge” at its foot, on every tab, which opens it: also for a save that was complete before there was such a screen. Day One counts as resolved when it was skipped.
 
 * Continue opens the incident in progress, or else the next-up incident.
+* The list opens on the next-up incident. Back from an incident it stands on the tab and the row it was left on; on Open, where a solved one is gone, on the one now in its place.
 * INC-000 can be skipped from its first bubble and from More; after its result comes the briefing of INC-001.
 * Replaying an incident with a board in progress asks first, because it replaces that board.
 * The best run is the one with fewer hints; on a tie, the faster one.
