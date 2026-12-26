@@ -103,65 +103,54 @@
   "clues": [
     {
       "subject": "jo",
-      "type": "onFurniture",
-      "furniture": "officeChair",
-      "text": "Jo was sitting on an office chair, booking a follow-up."
+      "type": "relativePosition",
+      "other": "it",
+      "direction": "right",
+      "text": "Jo was in the column just right of Uwe’s, booking a follow-up."
     },
     {
       "subject": "bo",
-      "type": "alone",
-      "room": "K",
-      "text": "Bo had the kitchen to themselves."
+      "type": "besideFurniture",
+      "furniture": "waterCooler",
+      "text": "Bo was beside the water cooler."
     },
     {
       "subject": "boss",
       "type": "rowOrColumn",
-      "axis": "column",
-      "index": 4,
-      "text": "Walter was in the fourth column."
-    },
-    {
-      "subject": "boss",
-      "type": "inRoom",
-      "room": "O",
-      "text": "Walter was in the open space."
+      "axis": "row",
+      "index": 1,
+      "text": "Walter was in the top row."
     },
     {
       "subject": "intern",
-      "type": "inRoom",
-      "room": "R",
-      "text": "Finn was in the reception, saying thanks again."
+      "type": "relativePosition",
+      "other": "boss",
+      "direction": "right",
+      "text": "Finn was in the column just right of Walter’s, saying thanks again."
     },
     {
       "subject": "it",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 2,
-      "text": "Uwe was in the second row."
-    },
-    {
-      "subject": "it",
-      "type": "notBesideFurniture",
-      "furniture": "plant",
-      "text": "Uwe was not beside any plant."
+      "type": "besideFurniture",
+      "furniture": "serverRack",
+      "text": "Uwe was beside a server rack."
     },
     {
       "subject": "piet",
-      "type": "inRoom",
-      "room": "I",
-      "text": "Piet was in the IT corner, suitcase packed."
+      "type": "notInRoom",
+      "room": "O",
+      "text": "Piet was not in the open space."
     }
   ],
   "solution": {
-    "piet": [3, 2],
-    "it": [2, 1],
-    "jo": [1, 6],
-    "boss": [4, 4],
-    "intern": [6, 3],
-    "bo": [5, 5]
+    "piet": [2, 1],
+    "it": [3, 2],
+    "jo": [4, 3],
+    "bo": [6, 6],
+    "boss": [1, 4],
+    "intern": [5, 5]
   },
   "generator": {
-    "seed": 13,
+    "seed": 540333,
     "template": "inc-011"
   }
 }
