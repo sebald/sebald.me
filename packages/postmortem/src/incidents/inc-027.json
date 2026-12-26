@@ -1,0 +1,157 @@
+{
+  "id": "INC-027",
+  "title": "Do Not Touch",
+  "severity": "SEV-1",
+  "intro": "Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.",
+  "reveal": "I unplugged it and plugged it in again. Was that wrong?",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["SSSIII", "SSSIII", "SSSHHH", "HHHHMM", "KKHMMM", "KKHMMM"],
+    "furniture": ["R.R.d.", "R...o.", "..f..W", "C...mm", "FK.p.c", "c...Bc"],
+    "roomLegend": {
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 4],
+      [2, 6],
+      [4, 6],
+      [5, 1],
+      [6, 5]
+    ],
+    "doors": [
+      [
+        [3, 2],
+        [4, 2]
+      ],
+      [
+        [2, 4],
+        [3, 4]
+      ],
+      [
+        [6, 3],
+        [6, 4]
+      ],
+      [
+        [6, 2],
+        [6, 3]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "production",
+      "character": "production"
+    }
+  ],
+  "target": "production",
+  "culprit": "intern",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "sameRoomAs",
+      "other": "boss",
+      "text": "Jo was in the same room as Walter."
+    },
+    {
+      "subject": "ines",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 4,
+      "text": "Ines was in the fourth column, whispering."
+    },
+    {
+      "subject": "boss",
+      "type": "besideFurniture",
+      "furniture": "meetingTable",
+      "text": "Walter was beside the meeting table, hands in both pockets."
+    },
+    {
+      "subject": "intern",
+      "type": "relativePosition",
+      "other": "production",
+      "direction": "below",
+      "text": "Finn was in the row just below production’s."
+    },
+    {
+      "subject": "it",
+      "type": "notBesideFurniture",
+      "furniture": "copier",
+      "text": "Uwe was not beside the copier."
+    },
+    {
+      "subject": "production",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 2,
+      "text": "Production was in the second row, purring."
+    }
+  ],
+  "solution": {
+    "production": [2, 2],
+    "intern": [3, 1],
+    "jo": [6, 6],
+    "ines": [1, 4],
+    "boss": [5, 5],
+    "it": [4, 3]
+  },
+  "generator": {
+    "seed": 1049,
+    "template": "inc-027"
+  }
+}
