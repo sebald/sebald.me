@@ -69,6 +69,62 @@ test.describe('a stage in a window too small for it', () => {
   });
 });
 
+test.describe('a phone on its side', () => {
+  const enterFullscreen = (page: Page) =>
+    page.evaluate(() => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        value: document.body,
+        configurable: true,
+      });
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+
+  for (const [story, width, height, fits] of [
+    ['small', 844, 390, false],
+    ['small', 915, 412, false],
+    ['small', 800, 360, false],
+    // 2.25x is 481.5 high
+    ['small', 900, 490, true],
+    // A wide stage of 400 may be as small as 1.8x, 385.2 high
+    ['to-the-edges', 844, 390, true],
+    ['to-the-edges', 915, 412, true],
+    ['to-the-edges', 800, 360, false],
+  ] as const)
+    test(`${story} at ${width} by ${height}: fullscreen it ${fits ? 'can play' : 'is asked to turn as well'}`, async ({
+      browser,
+    }) => {
+      const page = await browser.newPage({
+        viewport: { width: height, height: width },
+        hasTouch: true,
+        isMobile: true,
+      });
+      const stage = await open(page, story);
+      const ask = page.getByText('Turn your phone upright.');
+      const start = page.getByRole('button', { name: 'Start' });
+      await page.setViewportSize({ width, height });
+      await expect(ask).toBeVisible();
+
+      await enterFullscreen(page);
+      if (fits) {
+        await expect(start).toBeVisible();
+        await expect(ask).toBeHidden();
+        const box = (await stage.boundingBox())!;
+        expect(box.width).toBeLessThanOrEqual(width);
+        expect(box.height).toBeLessThanOrEqual(height);
+      } else {
+        // Past the change to fullscreen, which measures the stage again
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+        await expect(ask).toBeVisible();
+        await expect(start).toBeHidden();
+      }
+
+      await page.setViewportSize({ width: height, height: width });
+      await expect(stage).toHaveAttribute('data-layout', 'tall');
+      await expect(start).toBeVisible();
+      await page.close();
+    });
+});
+
 test.describe('a stage that fills the window', () => {
   for (const [name, viewport, dpr, touch, today, filled] of [
     ['1920 by 1080', { width: 1920, height: 1080 }, 1, false, 960, 1280],
