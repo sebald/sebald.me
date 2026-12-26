@@ -4,7 +4,7 @@ rules:
     text: Put every form control a player fills in or sets in a Field, with a FieldLabel, so its label lines up with the others and is tied to it.
     web: aligns
     markers: [review]
-    source: docs/blip-harness/research/forms-and-navigation.md
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/research/forms-and-navigation.md
   - id: C-FIELD-2
     text: Say what is wrong in a FieldError, a sentence that says what to do, rendered only while it is true; never by the red line alone.
     web: aligns

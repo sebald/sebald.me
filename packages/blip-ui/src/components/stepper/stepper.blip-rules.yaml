@@ -4,7 +4,7 @@ rules:
     text: Use a Stepper for every choice in a form, two values or more; in a Picker the same row is a PickerSetting.
     web: contradicts
     markers: [review]
-    source: docs/blip-harness/research/forms-and-navigation.md
+    source: https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/research/forms-and-navigation.md
   - id: C-STEPPER-2
     text: Write a setting that is on or off as ['Off', 'On'], never Yes and No, Enabled and Disabled or a tick, the only values read as a switch; name a row of two other values for the choice (Difficulty), not for one of them.
     web: contradicts
