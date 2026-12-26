@@ -97,7 +97,7 @@ Both mockups were made with Gemini from Pushback art as style reference; they sh
 
 ## Incidents
 
-The game has 34 puzzles so far (an onboarding incident plus 33 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
+The game has 40 puzzles so far (an onboarding incident plus 39 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 | Word       | Difficulty scale          | Fit                                               |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -143,8 +143,14 @@ All incidents after Day One use the 6×6 board. About two targets in three are o
 | INC-031 | Looks Good to Me         | A change of 4,000 lines went into the main branch after a review of nine seconds. The only comment is a thumbs up. | Object | SEV-2    |
 | INC-032 | Quick Question           | Lena needed one quiet hour. Nineteen people have asked whether this is a bad time.                                 | Person | SEV-2    |
 | INC-033 | Under Ten Euros          | Rosa claimed 4.80 for a train ticket. The expense form now runs to eleven pages.                                   | Person | SEV-2    |
+| INC-034 | Fruit Day                | The fruit bowl was filled at eight. By nine only one pear was left. It is last week’s pear.                        | Object | SEV-4    |
+| INC-035 | Fire Drill               | The toaster set off the alarm at 12:04. The whole office stood in the car park because of one slice.               | Object | SEV-3    |
+| INC-036 | Your Call Is Important   | Bo has been on hold to the support line since nine. By now Bo knows the tune by heart.                             | Person | SEV-3    |
+| INC-037 | Inovation                | Three hundred company shirts arrived with “Inovation” on the front. The trade fair is tomorrow.                    | Object | SEV-2    |
+| INC-038 | Sort A to Z              | The budget is two million out. Somebody sorted one column, and only that one.                                      | Object | SEV-1    |
+| INC-039 | Volunteers               | Theo missed one meeting. Theo is now organising the summer party.                                                  | Person | SEV-2    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-033 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-039 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
