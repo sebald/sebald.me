@@ -103,43 +103,34 @@
   "clues": [
     {
       "subject": "piet",
-      "type": "relativePosition",
-      "other": "boss",
-      "direction": "below",
-      "text": "Piet was in the row just below Walter’s, waiting for sign-off."
+      "type": "notBesideFurniture",
+      "furniture": "plant",
+      "text": "Piet was not beside any plant."
     },
     {
       "subject": "theo",
-      "type": "relativePosition",
-      "other": "leni",
-      "direction": "above",
-      "text": "Theo was in the row just above Leni’s."
+      "type": "byWindow",
+      "text": "Theo was by a window."
     },
     {
       "subject": "rosa",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 6,
-      "text": "Rosa was in the bottom row."
+      "type": "relativePosition",
+      "other": "boss",
+      "direction": "above",
+      "text": "Rosa was in the row just above Walter’s."
     },
     {
       "subject": "boss",
       "type": "rowOrColumn",
       "axis": "row",
-      "index": 1,
-      "text": "Walter was in the top row."
+      "index": 6,
+      "text": "Walter was in the bottom row, rehearsing a vision."
     },
     {
       "subject": "leni",
-      "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Leni was beside an office chair, wagging politely."
-    },
-    {
-      "subject": "leni",
-      "type": "besideFurniture",
-      "furniture": "desk",
-      "text": "Leni was beside a desk."
+      "type": "inRoom",
+      "room": "B",
+      "text": "Leni was in the Boss’s office, wagging politely."
     },
     {
       "subject": "roadmap",
@@ -150,15 +141,15 @@
     }
   ],
   "solution": {
-    "roadmap": [5, 5],
-    "theo": [3, 6],
-    "piet": [2, 3],
-    "boss": [1, 4],
-    "rosa": [6, 1],
-    "leni": [4, 2]
+    "roadmap": [3, 5],
+    "theo": [4, 6],
+    "piet": [1, 4],
+    "rosa": [5, 3],
+    "boss": [6, 1],
+    "leni": [2, 2]
   },
   "generator": {
-    "seed": 37,
+    "seed": 300244,
     "template": "inc-010"
   }
 }

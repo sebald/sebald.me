@@ -102,12 +102,19 @@
   "culprit": "theo",
   "crimeRoom": "D",
   "tails": {
+    "boss": [
+      {
+        "text": "rehearsing a vision"
+      }
+    ],
+    "leni": [
+      {
+        "text": "wagging politely"
+      }
+    ],
     "roadmap": [
       {
         "text": "no dates on it"
-      },
-      {
-        "text": "subject to change"
       }
     ]
   }
