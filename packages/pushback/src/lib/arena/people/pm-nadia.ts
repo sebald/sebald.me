@@ -111,7 +111,7 @@ function* invite(arena: Arena, f: Fighter): Act {
     }
   });
   yield* hold(18);
-  arena.hit(f, buried, 5);
+  arena.hit(f, buried, 5, false);
   yield* hold(30);
   show(f, 'k3');
   yield* hold(44);

@@ -221,7 +221,8 @@ describe('the deciding strike', () => {
     for (const cast of CASTS) {
       const { held, thuds } = weight(cast, 'attack', true);
       const who = `${cast.right.id} after ${cast.left.id}`;
-      assert.equal(held, 24, who);
+      // Nadia's weight is in the pile and the fall, not in the first card
+      assert.equal(held, cast.left.id === 'pm-nadia' ? 5 : 14, who);
       assert.equal(thuds, 1, who);
     }
   });
@@ -274,7 +275,7 @@ describe('the deciding strike', () => {
     for (const cast of CASTS)
       for (const kind of KINDS) {
         const { held, thuds } = weight(cast, kind, false);
-        assert.ok(held < 24);
+        assert.ok(held < 14);
         assert.equal(thuds, 0);
       }
   });

@@ -109,8 +109,12 @@ const SHORT = { before: 42, hit: 26, after: 54, most: 2 } as const;
 /** From the fall that ends the duel to its call, in ticks: long enough to see it */
 const BREATHER = 22;
 
-/** The picture holds this long on the everyday attack that ends the duel, in ticks */
-const HOLD = 24;
+/**
+ * The picture holds this long on the everyday attack that ends the duel, in
+ * ticks: longer than any other hit's (Bo's 11), and hardly longer than its
+ * flash. At 24, with the music running on, the game seemed to hang
+ */
+const HOLD = 14;
 
 /** Confirm during an attack hurries it, rather than cutting it off */
 const RUSH = 5;
@@ -243,7 +247,7 @@ export class Arena {
 
   /**
    * The other one is hit: from this very tick it does what the move does to
-   * it. `last`: no harder blow of the same attack comes after it
+   * it. `last`: the attack's weight is in this blow, not in what follows
    */
   hit(
     by: Fighter,
