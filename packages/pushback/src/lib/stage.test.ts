@@ -295,6 +295,23 @@ describe('scriptFor', () => {
     });
   });
 
+  it('keeps it up without a fight to watch, too', () => {
+    const s = decided(true);
+    const steps = scriptFor(s);
+    const said = steps.at(-2) as Extract<Step, { kind: 'line' }>;
+    const line = { speaker: said.speaker, text: said.text };
+    assert.deepEqual(steps.at(-1), {
+      kind: 'beat',
+      ms: PACE.resolveBeat,
+      line,
+    });
+    assert.deepEqual(scriptFor(reduce(s, { type: 'continue' }))[0], {
+      kind: 'beat',
+      ms: PACE.endBeat,
+      line,
+    });
+  });
+
   it('shows the right answer before a lost duel is called, and no line under it', () => {
     const s = decided(false);
     assert.deepEqual(
