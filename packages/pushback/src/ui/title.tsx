@@ -339,7 +339,7 @@ export const TitleScreen = ({
                   disabled={collected === 0}
                   note={
                     collected === 0
-                      ? 'Nothing collected yet. Counter a phrase in a duel and it lands here, for every run after.'
+                      ? 'Nothing collected yet. Every phrase thrown at you in a duel lands here, for every run after.'
                       : undefined
                   }
                   onSelect={() => show('glossary')}
