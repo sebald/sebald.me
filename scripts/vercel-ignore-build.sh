@@ -4,8 +4,8 @@
 # site renders: Blip UI's stories, docs, tests and baselines, the harness's
 # docs, the evals, CI and scripts never reach a page. `main` always builds,
 # and so does a push whose base can't be found (better a build too many).
-# A branch's first push is compared with where it split off. `blip-harness`,
-# `postmortem` and branches named `no-build/...` never deploy (vercel.json
+# A branch's first push is compared with where it split off. `postmortem` and
+# branches named `no-build/...` never deploy (vercel.json
 # `git.deploymentEnabled`), so this never runs for them.
 set -u
 
@@ -22,16 +22,11 @@ if [ -n "$base" ] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then
 fi
 
 # None (a branch's first push, or after a force push): compare with where
-# it split off `blip-harness` or `main`, whichever is later; neither: build
+# it split off `main`; unknown: build
 if [ -z "$base" ]; then
   git fetch -q --filter=blob:none --depth=100 origin "${VERCEL_GIT_COMMIT_REF:-HEAD}" 2>/dev/null
-  for parent in main blip-harness; do
-    # One fetch each, so a parent that is gone doesn't fail the other
-    git fetch -q --filter=blob:none --depth=100 origin "+refs/heads/$parent:refs/ignore-build/$parent" 2>/dev/null
-    fork=$(git merge-base "$head" "refs/ignore-build/$parent" 2>/dev/null) || continue
-    if [ -z "$base" ] || git merge-base --is-ancestor "$base" "$fork"; then base=$fork; fi
-  done
-  [ -z "$base" ] && exit 1
+  git fetch -q --filter=blob:none --depth=100 origin "+refs/heads/main:refs/ignore-build/main" 2>/dev/null
+  base=$(git merge-base "$head" refs/ignore-build/main 2>/dev/null) || exit 1
 fi
 
 # This script decides for its own change too

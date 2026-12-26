@@ -1,4 +1,8 @@
-import { TEXT_SIZES, offScaleText } from '../../../src/foundations/classes.ts';
+import {
+  TEXT_SIZES,
+  offScaleText,
+  unlimited,
+} from '../../../src/foundations/classes.ts';
 import type { Check } from '../check.ts';
 import { classFaults, styleFaults } from '../helpers.ts';
 
@@ -19,7 +23,7 @@ export default {
       (key, value) =>
         key === 'fontSize' &&
         !(TEXT_SIZES as readonly string[]).includes(
-          String(value).replace(/em$/, ''),
+          unlimited(String(value)).replace(/em$/, ''),
         ),
       (_, value) =>
         `fontSize: ${JSON.stringify(value)} is off the text scale: ${SCALE}.`,

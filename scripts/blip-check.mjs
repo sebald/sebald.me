@@ -12,7 +12,7 @@ import { spawn, spawnSync } from 'node:child_process';
 const args = process.argv.slice(2);
 let all = args.includes('--all');
 const baseAt = args.indexOf('--base');
-const base = baseAt === -1 ? 'origin/blip-harness' : args[baseAt + 1];
+const base = baseAt === -1 ? 'origin/main' : args[baseAt + 1];
 
 const git = (...a) => {
   const { status, stdout } = spawnSync('git', a, { encoding: 'utf8' });

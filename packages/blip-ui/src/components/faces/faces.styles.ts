@@ -66,13 +66,13 @@ export const faces = {
   name: cva({ base: [FITTED, 'pt-related leading-[1.1] tall:pt-joined'] }),
   /**
    * As large as the longest name of the row fits, so they all have one size and
-   * what is under them lines up; at most the readouts' size. The stage's letters are
+   * what is under them lines up; at most the readouts' size, and the game's limit for words to read. The stage's letters are
    * 0.6 of their size wide; a little more, so the word stays clear of the edge
    */
   word: cva({
     base: [
       EXACT,
-      'text-[length:min(var(--most),calc(100cqi/(var(--longest,var(--letters))*0.615)))] [--most:0.85em] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
+      'text-[length:min(var(--most),calc(100cqi/(var(--longest,var(--letters))*0.615)))] [--most:min(0.85em,var(--bui-reading))] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
     ],
   }),
   /** Far enough below the name that its focus line doesn't run through a key */

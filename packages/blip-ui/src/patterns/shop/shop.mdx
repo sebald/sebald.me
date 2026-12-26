@@ -7,12 +7,13 @@ import * as ShopStories from './shop.stories';
 
 # Shop
 
-A screen where the player spends gold and sells what the pack holds: a
-town's shop, a merchant on the road. The gold is in sight the whole time
-and changes as soon as they buy or sell. Buy and Sell are the two tabs of
-one window, each a list of items in columns (Item, Price, Held), so the
-player sees what each costs, what they own, and what they can't afford at a
-glance, without leaving the screen.
+A screen where the player spends a currency and sells what they hold: a town's
+shop, a merchant on the road, an office's supply desk. The currency is whatever
+the game calls it, gold here or a budget there. It is in sight the whole time
+and changes as soon as they buy or sell. Buy and Sell are the two tabs of one
+window, each a list of items in columns (Item, Price, Held), so the player sees
+what each costs, what they own, and what they can't afford at a glance, without
+leaving the screen.
 
 How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
 
@@ -29,7 +30,7 @@ Selling with nothing to sell:
 ## When to use
 
 - Buying and selling over one stock: a shop, a trader, an inventory vendor,
-  where each item has a price and the player has gold to spend and a pack
+  where each item has a price and the player has a currency to spend and a pack
   to sell from.
 - Not for a list the player narrows by a kind or a name (a long catalogue
   of wares): the [filtered list](?path=/docs/patterns-filtered-list--docs),
@@ -44,24 +45,24 @@ Selling with nothing to sell:
 | Part                    | What it does here                                                                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Screen`, `ScreenTitle` | The screen and its title                                                                                                                                           |
-| `Readout`               | The gold, under the title, the whole time; `silent`, as the notification says the gold left                                                                        |
+| `Readout`               | The currency, under the title, the whole time; `silent`, as the notification says what is left                                                                     |
 | `Tabs`, `Tab`           | Buy and Sell, switched by Left and Right from any row (`keys="arrows"`) or a tap; a `TabPanel` each, all there at once, so the window takes the size of the larger |
 | `Title`                 | The list's name: `Wares`, `Your pack`                                                                                                                              |
 | `Picker`                | `columns` for Item, Price and Held, `position` for its place; each tab's rows are its own                                                                          |
 | `PickerItem`            | A ware or an item: the name, its price and how many are held as `PickerItemValue`s; its `note` says what it does                                                   |
-| `PickerItemValue`       | The price; `variant="short"` (red) on a price over the gold in hand                                                                                                |
+| `PickerItemValue`       | The price; `variant="short"` (red) on a price the player can't afford                                                                                              |
 | `PickerGroup pinned`    | The way back, written last, under the rows                                                                                                                         |
 | `Empty`, `Text`         | An empty list's lines, with the way back that stays as its action                                                                                                  |
 | `Confirm`               | Before an item that can't be bought back is sold                                                                                                                   |
 | `Notification`          | What the buy or the sale did (`Bought a Rope for 45g. 15g left.`): a toast out of the stage's bottom edge, said once to a screen reader, gone with the next key    |
 | `Legend`                | The keys, or the one line a touch screen shows                                                                                                                     |
 
-The gold has no component of its own: a single number with its label is a
+The currency has no component of its own: a single number with its label is a
 `Readout`, which is not a one-row `Ledger`. What a buy did is a
 [Notification](?path=/docs/components-notification--docs): `notify` from the
 handler, a `Notification` right after the `Screen`: a toast on the stage's
-bottom edge, over whatever is there but never the cursor's row. It says the gold left, so
-the readout stays `silent`.
+bottom edge, over whatever is there but never the cursor's row. It says what is
+left, so the readout stays `silent`.
 
 - <Rule id="C-READOUT-1" />
 - <Rule id="C-PICKER-7" />
@@ -71,18 +72,18 @@ the readout stays `silent`.
 
 ## States a ticket does not mention
 
-- **Out of reach.** A ware the player can't afford stays in the list and
-  reads as any other, its price red with the words `short` for a screen
-  reader. Picked, it bumps and its refusal says how much is missing in red
-  (`Not enough gold: 15g short.`), where the eye already is: the refusal
-  takes the note's place on the bump, so the amount is in the refusal. It is
-  never `disabled`, hidden, or dimmed: that is for what the shop does not
-  have (a sold-out tent), which is dimmed, reachable, and says why in its
-  note.
+- **Out of reach.** A ware the player can't afford stays in the list and reads
+  as any other, its price red with the words `short` for a screen reader.
+  Picked, it bumps and its refusal says how much is missing in red
+  (`Not enough gold: 15g short.`, or `Not enough budget: 15 short.`), where the
+  eye already is: the refusal takes the note's place on the bump, so the amount
+  is in the refusal. It is never `disabled`, hidden, or dimmed: that is for what
+  the shop does not have (a sold-out tent), which is dimmed, reachable, and says
+  why in its note.
 - **Full.** A pack that holds no more refuses every buy the same way, with
   its reason (`Your pack is full: sell something first.`), even for a
-  player with gold to spare. The prices stay as they are: the gold is not
-  what is missing.
+  player with currency to spare. The prices stay as they are: the currency is
+  not what is missing.
 - **Empty.** With nothing in the pack the Sell tab shows an
   [`Empty`](?path=/docs/components-empty--docs) in the list's place: a line
   that says why (`Nothing to sell. Your pack is empty.`), never a window with no rows or a cursor on nothing. The way back row
@@ -100,7 +101,7 @@ the readout stays `silent`.
 
 ## Layout
 
-No layout of its own. The `Screen` places the title, the gold, the tabs and
+No layout of its own. The `Screen` places the title, the currency, the tabs and
 their window, in that order, and gives the window the
 stage's height; a longer list scrolls inside it, the columns' names staying
 at its top and the way back at its bottom. The window keeps its size as the tab

@@ -94,6 +94,16 @@
   text-box: normal;
 }
 
+/* The limit a part reads (`min(0.85em, var(--bui-reading))`), an `em` being the
+   part's own. Not the token itself: the tall stage's text is the reader's
+   size, so the limit is off there, whatever a game sets on its stage */
+[data-stage] {
+  --bui-reading: var(--bui-reading-max);
+}
+[data-stage][data-layout='tall'] {
+  --bui-reading: 1em;
+}
+
 /* Not `screen`, which would take over `h-screen` */
 /* The spacing roles (`foundations/pixel.ts` SPACING, `spacing.mdx`), in
    stage pixels: `gap-related`, `p-window`, `--theme(--spacing-cursor)`. Inline,
