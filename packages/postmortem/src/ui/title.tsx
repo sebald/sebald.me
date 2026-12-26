@@ -14,6 +14,7 @@ import {
 } from '@sebald/blip-ui';
 import { useEffect, useRef, useState } from 'react';
 
+import { VERSION } from '../lib/version';
 import { CaseWall } from './case-wall';
 import { Controls } from './controls';
 import { useEnterMenu } from './enter-menu';
@@ -108,6 +109,7 @@ const TitleView = ({
   };
   const close = () => setView('menu');
   const { logo, call, lines } = useLayout(splash);
+  const { tall } = usePixels();
   const kind = useInputKind();
   const touch = kind === 'touch';
   const stage = useRef<HTMLDivElement>(null);
@@ -177,6 +179,16 @@ const TitleView = ({
       <p className="absolute inset-x-0 bottom-[calc(var(--px)*6)] m-0 px-edge text-center text-[0.85em] text-balance text-(--bui-text-bright) tall:bottom-[calc(var(--bui-bar)+var(--px)*8)] tall:px-[calc(var(--px)*13)] tall:text-[0.7em]">
         {FICTION}
       </p>
+      {view === 'menu' && (
+        <p
+          className="absolute m-0 text-[0.7em] leading-none text-(--bui-muted)"
+          style={{ left: px(6), top: px(tall ? 10 : 6) }}
+        >
+          <span className="sr-only">Version </span>
+          <span aria-hidden>v</span>
+          {VERSION}
+        </p>
+      )}
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- no control: it keeps a press on Sound from starting the game too (`useAnyKey` hears the window's clicks) */}
       <div onClick={event => event.stopPropagation()}>
         <Controls bare />

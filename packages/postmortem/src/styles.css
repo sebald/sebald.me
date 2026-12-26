@@ -10,6 +10,12 @@
   text-box: normal;
 }
 
+/* What stands in for the stage, the ask to turn the phone, leaves room for
+   the page around it. In fullscreen there is none */
+:fullscreen [data-stage]:not([data-slot='stage']) {
+  min-height: 100dvh;
+}
+
 /* The page comes to rest with the stage filling the window, where the stage
    cannot be higher than that (`data-scrolls`). Only for a mouse: on an
    iPhone a swipe up from the stage always ended back on it, and nobody
