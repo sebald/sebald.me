@@ -47,6 +47,7 @@ import {
   playability,
 } from './playable';
 import { allCells, clueStatus, refusingAt, roomAt } from './rules';
+import { spareClues } from './solutions';
 import { givesCulpritAway, soundness } from './validate';
 
 export type Generated =
@@ -299,6 +300,7 @@ const closeness = (incident: Incident, clues: readonly Clue[]): number => {
   const unused = record.solved
     ? clues.length - neededFor(drafted, record.steps).clues.size
     : 0;
+  const spare = record.solved ? spareClues(drafted).length : 0;
   return (
     placedIn(record) * 10 +
     crossedIn(record) / 2 +
@@ -308,6 +310,7 @@ const closeness = (incident: Incident, clues: readonly Clue[]): number => {
     (foothold ? 16 : 0) -
     tooMany * 16 -
     unused * 8 -
+    spare * SPARE_COST -
     (clues.length - cast.length) * 2 -
     Math.max(0, clues.filter(isNegative).length - 1) * 10
   );
@@ -319,6 +322,13 @@ const closeness = (incident: Incident, clues: readonly Clue[]): number => {
  * draft gets past the final check with more than its severity allows
  */
 const SEARCH_FACTS = 1;
+
+/**
+ * Tried on four floor plans each: of 2000 SEV-4 seeds 37 instead of 23 give
+ * a draft with at most one spare statement, of 1600 SEV-3 seeds 18 instead
+ * of 5. A higher cost finds no more of those, and far fewer drafts at all
+ */
+const SPARE_COST = 2;
 
 /** Changes tried per draft */
 const CHANGES = 200;

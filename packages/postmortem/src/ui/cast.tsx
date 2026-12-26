@@ -130,12 +130,14 @@ const CARD_NAMES: Partial<Record<CharacterId, string>> = {
   'label-maker': 'Label',
   'fruit-bowl': 'Fruit',
   'main-branch': 'Main',
+  'press-release': 'Press',
 };
 
 /** On a phone's card, where eight letters already come out too small to read */
 const TALL_CARD_NAMES: Partial<Record<CharacterId, string>> = {
   production: 'Prod',
   scissors: 'Snips',
+  assistant: 'Robot',
 };
 
 /** One word for a card of the cast row: "Yoghurt", not whose it is */

@@ -439,6 +439,61 @@ const hatSlips = (down: number) => (sheet: Sheet) => {
     );
 };
 
+/** The note on its bottle, its lower edge `by` art pixels aside; the tape holds it at the top */
+const swinging = (by: number) => (sheet: Sheet) => {
+  const { g, copy, size } = sheet;
+  const tape = 11;
+  const paper = 17;
+  copy({ x: 0, y: 0, width: size.width, height: tape });
+  // The bottle behind it, which the picture does not show
+  for (const [x, width, colour] of [
+    [5, 20, '#0f4a50'],
+    [6, 1, '#86e6da'],
+    [7, 11, '#23a7a6'],
+    [18, 6, '#157a80'],
+  ] as const) {
+    g.fillStyle = colour;
+    g.fillRect(x, tape, width, paper);
+  }
+  for (let y = tape; y < tape + paper; y++)
+    copy(
+      { x: 5, y, width: 22, height: 1 },
+      { x: 5 + Math.round((by * (y - tape)) / paper) },
+    );
+  const foot = tape + paper;
+  copy({ x: 0, y: foot, width: size.width, height: size.height - foot });
+};
+
+/** The heart of the farewell card, `by` art pixels larger on every side */
+const beating = (by: number) => (sheet: Sheet) => {
+  whole(sheet);
+  if (by === 0) return;
+  const heart = { x: 9, y: 10, width: 17, height: 17 };
+  sheet.copy(heart, {
+    x: heart.x - by,
+    y: heart.y - by,
+    width: heart.width + 2 * by,
+    height: heart.height + 2 * by,
+  });
+};
+
+/** The assistant, its eyes `x` art pixels aside or shut, and the lamp on its head */
+const looking = (x: number, shut: boolean, lit: boolean) => (sheet: Sheet) => {
+  whole(sheet);
+  const { g, copy } = sheet;
+  const eyes = [10, 18].map(at => ({ x: at, y: 12, width: 3, height: 5 }));
+  g.fillStyle = '#1d2440';
+  for (const eye of eyes) g.fillRect(eye.x, eye.y, eye.width, eye.height);
+  for (const eye of eyes)
+    if (shut) {
+      g.fillStyle = '#7ff0ff';
+      g.fillRect(eye.x, eye.y + 3, eye.width, 1);
+    } else copy(eye, { x: eye.x + x });
+  if (!lit) return;
+  g.fillStyle = '#ffe27a';
+  g.fillRect(15, 1, 3, 2);
+};
+
 export const ANSWERS: Record<TargetId, Answer> = {
   laptop: {
     at: step => ({
@@ -784,6 +839,174 @@ export const ANSWERS: Record<TargetId, Answer> = {
       ],
     },
     peak: 5,
+  },
+  // A draught lifts it, and the bottle has something to say as well
+  note: {
+    at: (step, side) => ({
+      paint: swinging(held([2, 5, 2, -3, -5, -2, 2, 0], step) * side),
+    }),
+    around: (g, step) => {
+      for (let i = 0; i < 3; i++) {
+        const age = step - 1 - 2 * i;
+        if (age < 0 || age > 4) continue;
+        const wide = [3, 2, 4][i]!;
+        const x = -2 + [-1, 1, 0][i]! * (1 + age) - wide / 2;
+        const y = -19 - age * 3 - wide;
+        g.fillStyle = '#157a80';
+        g.fillRect(x + 0.5, y - 0.5, wide - 1, wide + 1);
+        g.fillRect(x - 0.5, y + 0.5, wide + 1, wide - 1);
+        g.fillStyle = '#c9f7f2';
+        g.fillRect(x + 0.5, y + 0.5, wide - 1, wide - 1);
+        g.fillStyle = '#ffffff';
+        g.fillRect(x + 0.5, y + 0.5, 0.5, 0.5);
+      }
+    },
+    sound: {
+      notes: [
+        pulse(0.125, 72, 0.06, 0.12, 0.5, { slideTo: 84 }),
+        noise(0.25, 0.12, 0.05, 0.7),
+        pulse(0.375, 76, 0.05, 0.12, 0.5, { slideTo: 88 }),
+        noise(0.5, 0.12, 0.05, 0.7),
+        pulse(0.625, 69, 0.07, 0.12, 0.5, { slideTo: 81 }),
+      ],
+    },
+    peak: 4,
+  },
+  // Its star shines twice, the second time more
+  mug: {
+    at: (step, side) => ({
+      paint: lean(held([0, 0, 0, 1, 2, 2, 1, 0], step) * side),
+      up: held([0, 1, 0, 0, 2, 2, 0], step),
+    }),
+    around: (g, step) => {
+      const long = held([0, 2, 0, 0, 2, 4, 3, 0], step);
+      if (long === 0) return;
+      const up = held([0, 1, 0, 0, 2, 2, 0], step);
+      const x = -2.5;
+      const y = -8.5 - up;
+      g.fillStyle = '#fff3b0';
+      for (const [dx, dy] of [
+        [0, -1],
+        [0, 1],
+        [-1, 0],
+        [1, 0],
+      ] as const)
+        for (let i = 0; i < long; i++) {
+          const far = 4 + i;
+          const thick = i < long / 2 ? 1 : 0.5;
+          g.fillRect(
+            x + dx * far - thick / 2,
+            y + dy * far - thick / 2,
+            dx ? 1 : thick,
+            dy ? 1 : thick,
+          );
+        }
+    },
+    sound: {
+      notes: [
+        pulse(0.125, 88, 0.08, 0.1, 0.125),
+        pulse(0.5, 79, 0.05, 0.12),
+        pulse(0.563, 84, 0.05, 0.12),
+        pulse(0.625, 88, 0.05, 0.12),
+        pulse(0.688, 91, 0.25, 0.12),
+      ],
+    },
+    peak: 5,
+  },
+  // Two heartbeats, and what they let go of
+  'farewell-card': {
+    at: step => ({ paint: beating(held([1, 0, 1, 0, 1, 2, 0], step)) }),
+    around: (g, step) => {
+      for (let i = 0; i < 3; i++) {
+        const age = step - 2 * i;
+        if (age < 0) continue;
+        const x = [0, 5, -4][i]! + (age % 2) * 0.5;
+        const y = -19 - age * 2.5;
+        g.fillStyle = '#5a1020';
+        g.fillRect(x - 0.5, y - 0.5, 4.5, 2.5);
+        g.fillRect(x + 0.5, y + 1, 2.5, 2.5);
+        g.fillStyle = i % 2 ? '#ff8a90' : '#e8364a';
+        g.fillRect(x, y, 1.5, 1.5);
+        g.fillRect(x + 2, y, 1.5, 1.5);
+        g.fillRect(x + 0.5, y + 1, 2.5, 1);
+        g.fillRect(x + 1, y + 2, 1.5, 0.5);
+        g.fillRect(x + 1.5, y + 2.5, 0.5, 0.5);
+      }
+    },
+    sound: {
+      notes: [
+        triangle(0, 45, 0.08, 0.4),
+        triangle(0.125, 41, 0.1, 0.3),
+        triangle(0.5, 45, 0.08, 0.4),
+        triangle(0.625, 41, 0.1, 0.3),
+        pulse(0.75, 79, 0.25, 0.08, 0.125),
+      ],
+    },
+    peak: 5,
+  },
+  // It looks away, at the culprit, blinks, and has understood nothing
+  assistant: {
+    at: (step, side) => ({
+      paint: looking(
+        held([-2, -2, 2, 2, 0, 2, 0, 0], step) * side,
+        [4, 6].includes(step),
+        step % 2 === 1 && step < 8,
+      ),
+      up: held([0, 0, 0, 0, 0, 2, 0], step),
+    }),
+    sound: {
+      notes: [
+        pulse(0.125, 84, 0.05, 0.1, 0.5),
+        pulse(0.188, 79, 0.05, 0.1, 0.5),
+        pulse(0.375, 86, 0.05, 0.1, 0.5),
+        pulse(0.438, 91, 0.05, 0.1, 0.5),
+        pulse(0.625, 81, 0.05, 0.1, 0.5),
+        pulse(0.688, 81, 0.05, 0.1, 0.5),
+        pulse(0.75, 74, 0.15, 0.1, 0.5),
+      ],
+    },
+    peak: 3,
+  },
+  // Out of its right side, where it is open, whoever it was
+  'press-release': {
+    at: step => ({
+      paint: whole,
+      x: held([1, -1.5, -0.5, -1.5, -0.5, -1.5, 0], step),
+      up: held([0, 1, 0, 1, 0, 1, 0], step),
+    }),
+    around: (g, step) => {
+      for (let i = 0; i < 3; i++) {
+        const age = step - 1 - 2 * i;
+        if (age < 0 || age > 2) continue;
+        const x = 9 + age * 3.5;
+        const tall = 6 + age * 4;
+        for (const [grow, colour] of [
+          [0.5, '#1d2036'],
+          [0, '#ffe27a'],
+        ] as const) {
+          g.fillStyle = colour;
+          g.fillRect(
+            x - grow,
+            -10 - tall / 2 + 1 - grow,
+            1 + 2 * grow,
+            tall - 2 + 2 * grow,
+          );
+          for (const y of [-10 - tall / 2 - 0.5, -10 + tall / 2 - 0.5])
+            g.fillRect(x - 1 - grow, y - grow, 1.5 + 2 * grow, 1.5 + 2 * grow);
+        }
+      }
+    },
+    // It whistles, then says the same thing three times
+    sound: {
+      notes: [
+        pulse(0, 98, 0.1, 0.06, 0.125, { slideTo: 103 }),
+        pulse(0.125, 65, 0.1, 0.13, 0.5),
+        pulse(0.375, 65, 0.1, 0.13, 0.5),
+        pulse(0.625, 65, 0.06, 0.13, 0.5),
+        pulse(0.688, 72, 0.2, 0.13, 0.5),
+      ],
+    },
+    peak: 3,
   },
   boss: {
     at: (step, side) => ({
