@@ -7,13 +7,14 @@ import {
   ahead,
   bit,
   breathe,
+  driven,
   dust,
   easeOut,
+  fall,
   hold,
   home,
   jump,
   land,
-  landing,
   light,
   middle,
   nod,
@@ -24,7 +25,6 @@ import {
   scare,
   show,
   showHere,
-  touchdown,
 } from '../steps';
 import { type Strings, grab, plump } from '../strings';
 
@@ -38,7 +38,12 @@ const bounced = (height: number) =>
       yield* hold(3);
     }
     show(f, reel(f, 'h2'));
-    yield* jump(f, f.x - 6, height, Math.round(8 + height / 3));
+    yield* jump(
+      f,
+      driven(arena, f, f.x - 6),
+      height,
+      Math.round(8 + height / 3),
+    );
     show(f, reel(f, 'h6'));
     f.sink = 2;
     land(arena, f);
@@ -49,13 +54,19 @@ const bounced = (height: number) =>
 
 /** The last beat: over they go */
 function* toppled(arena: Arena, f: Fighter): Act {
+  if (arena.deciding) {
+    yield* fall(arena, f);
+    return;
+  }
   show(f, reel(f, 'h4'));
-  const x = f.x - 6;
-  yield* jump(f, arena.deciding ? landing(f, x) : x, 18, 17);
-  if (!f.actor.seated || arena.deciding) show(f, 'h5');
-  yield* touchdown(arena, f);
+  yield* jump(f, f.x - 6, 18, 17);
+  if (!f.actor.seated) show(f, 'h5');
+  f.sink = 2;
+  land(arena, f);
+  yield* hold(4);
+  f.sink = 0;
   yield* hold(38);
-  yield* rise(arena, f, 0, 10);
+  yield* rise(arena, f, 0);
 }
 
 /** Lena stomps the floor, and it answers: three beats and a last one */

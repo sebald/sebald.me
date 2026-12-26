@@ -159,6 +159,29 @@ describe('the deciding strike', () => {
     }
   });
 
+  it('throws nobody towards the one who hit them', () => {
+    // Piet's rug and Ines's tape pull the loser forward, on purpose
+    const pulls = ['pm-piet', 'designer-ines', 'boss'];
+    for (const cast of CASTS.filter(({ left }) => !pulls.includes(left.id))) {
+      const arena = new Arena(cast);
+      const [, loser] = arena.fighters;
+      arena.strike(0, 'attack', false, true);
+      let from: number | null = null;
+      while (arena.down === null) {
+        arena.tick();
+        if (!/^[hk]4$/.test(loser.drawing)) from = null;
+        else from ??= loser.x;
+        // Out of a chair one slips off the front of the seat
+        const most = loser.actor.seated ? 12 : 0;
+        if (from !== null)
+          assert.ok(
+            loser.x - from <= most,
+            `${loser.actor.id} after ${cast.left.id}: ${from} to ${loser.x}`,
+          );
+      }
+    }
+  });
+
   /** The blow up to where it is called, and what is seen there */
   const called = (cast: Actors, side: 0 | 1, kind: StrikeKind) => {
     const arena = new Arena(cast);

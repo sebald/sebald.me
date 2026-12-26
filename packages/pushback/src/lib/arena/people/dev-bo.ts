@@ -7,6 +7,7 @@ import {
   ahead,
   breathe,
   drawing,
+  driven,
   dust,
   easeOut,
   fall,
@@ -35,10 +36,12 @@ const { floor: FLOOR } = ARENA;
 function* shoved(arena: Arena, f: Fighter): Act {
   show(f, reel(f, 'h1'));
   const start = f.x;
-  const far = arena.deciding ? (f.actor.seated ? 8 : 16) : 46;
-  for (let i = 0; i < 26; i++) {
+  const far = -driven(arena, f, arena.deciding ? -16 : -46);
+  // Nowhere to slide to: straight out of the chair
+  const ticks = far ? 26 : 8;
+  for (let i = 0; i < ticks; i++) {
     if (i % 6 === 0) dust(arena, ahead(f, 60), f.dir);
-    f.x = Math.round(start - far * easeOut((i + 1) / 26));
+    f.x = Math.round(start - far * easeOut((i + 1) / ticks));
     yield;
   }
   if (arena.deciding) {

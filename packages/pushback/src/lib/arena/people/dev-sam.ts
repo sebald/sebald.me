@@ -5,6 +5,7 @@ import type { Of } from '../effects';
 import {
   ahead,
   breathe,
+  driven,
   dust,
   easeIn,
   easeInOut,
@@ -44,7 +45,7 @@ function* whirled(arena: Arena, f: Fighter): Act {
     ['h1', -4],
   ] as const) {
     show(f, drawing);
-    yield* jump(f, x, 3, 8);
+    yield* jump(f, driven(arena, f, x), 3, 8);
     yield* hold(11);
     if (arena.deciding) {
       yield* fall(arena, f, TOPPLED);

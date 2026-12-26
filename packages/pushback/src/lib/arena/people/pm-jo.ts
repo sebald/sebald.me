@@ -7,6 +7,7 @@ import {
   ahead,
   bit,
   breathe,
+  driven,
   dust,
   easeIn,
   easeOut,
@@ -31,16 +32,16 @@ const { floor: FLOOR, width: WIDTH } = ARENA;
 /** A note in the face: snaps back, one hop, shakes it off */
 function* slapped(arena: Arena, f: Fighter): Act {
   show(f, 'h1');
-  f.x = -5;
+  f.x = driven(arena, f, -5);
   f.stuck = true;
   yield;
-  f.x = -9;
-  yield* glide(f, -20, 12);
+  f.x = driven(arena, f, -9);
+  yield* glide(f, driven(arena, f, -20), 12);
   f.stuck = false;
   const [x, y] = pointOf(f, ...f.actor.face);
   arena.add({ kind: 'leaf', x, y, d: -f.dir, life: 110 });
   show(f, 'h2');
-  yield* jump(f, arena.deciding ? -18 : -34, 8, 13);
+  yield* jump(f, arena.deciding ? f.x : -34, 8, 13);
   if (arena.deciding) {
     yield* fall(arena, f);
     return;

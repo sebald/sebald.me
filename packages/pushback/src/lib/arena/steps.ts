@@ -225,14 +225,23 @@ export const BEHIND = 50;
 /** What the bounce after a fall takes them back by */
 const BOUNCE = 4;
 
-/** Where a fall to `x` ends, so that whoever lies and then sits there is in the picture */
-export const landing = (f: Fighter, x: number): number => {
-  const reach = Math.max(
-    drawing(f, 'h5').anchor + BOUNCE,
-    drawing(f, 'k6').anchor + BOUNCE + (f.actor.back ?? 0),
-  );
-  return Math.max(reach - BEHIND, x);
-};
+/** The furthest back anybody may land, to lie and then sit inside the picture */
+const limit = (f: Fighter): number =>
+  Math.max(
+    drawing(f, 'h5').anchor,
+    drawing(f, 'k6').anchor + (f.actor.back ?? 0),
+  ) +
+  BOUNCE -
+  BEHIND;
+
+/**
+ * Where a hit drives somebody back to. Before the fall that ends a duel no
+ * further than they may land: the fall would carry them forward again
+ */
+export const driven = (arena: Arena, f: Fighter, x: number): number =>
+  arena.deciding ? Math.max(Math.min(0, limit(f)), x) : x;
+
+type Fall = Record<'back' | 'height' | 'ticks', number>;
 
 /** Thrown off their feet, or only out of balance: these go down on the spot */
 const THROWN = { back: 14, height: 24, ticks: 20 } as const;
@@ -243,14 +252,12 @@ export const TOPPLED = { back: 3, height: 7, ticks: 14 } as const;
  * everyday attack ends that decides the duel. Hurried on, the landing is
  * still seen
  */
-export function* fall(
-  arena: Arena,
-  f: Fighter,
-  { back, height, ticks }: Record<'back' | 'height' | 'ticks', number> = THROWN,
-): Act {
+export function* fall(arena: Arena, f: Fighter, how: Fall = THROWN): Act {
+  // Whoever sits only slips off the front of the seat as it rolls away
+  const { back, height, ticks } = f.actor.seated ? TOPPLED : how;
   // Out of the chair already, or thrown out of it
   show(f, f.chair ? 'h4' : reel(f, 'h4'));
-  yield* jump(f, landing(f, f.x - back), height, ticks);
+  yield* jump(f, Math.max(limit(f), f.x - back), height, ticks);
   show(f, 'h5');
   yield* touchdown(arena, f);
   yield* jump(f, f.x - BOUNCE, 6, 10);

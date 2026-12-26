@@ -6,6 +6,7 @@ import {
   ahead,
   bit,
   breathe,
+  driven,
   dust,
   easeIn,
   easeInOut,
@@ -32,21 +33,19 @@ const blown = (ticks: number) =>
     // Three hops of five, and the wind takes both feet
     const hops = arena.deciding ? 3 : 5;
     const by = arena.deciding ? 6 : 9;
-    const time = (ticks * hops) / 5;
     show(f, reel(f, 'h1'));
     if (f.actor.seated) {
+      const time = arena.deciding ? 22 : ticks;
       for (let i = 0; i < time; i++) {
         if (i % 9 === 0) dust(arena, ahead(f, 40), -f.dir);
-        f.x = Math.round(
-          (arena.deciding ? -8 : -40) * easeInOut(Math.min(1, (i + 1) / time)),
-        );
+        f.x = Math.round(driven(arena, f, -40) * easeInOut((i + 1) / time));
         yield;
       }
       if (!arena.deciding) yield* hold(12);
     } else
       for (let i = 0; i < hops; i++) {
         show(f, i % 2 ? 'h2' : 'h1');
-        yield* jump(f, f.x - by, 3 + (i % 2) * 3, 8);
+        yield* jump(f, driven(arena, f, f.x - by), 3 + (i % 2) * 3, 8);
         dust(arena, ahead(f, 30), -f.dir);
         yield* hold(Math.floor(ticks / 5 - 8));
       }
