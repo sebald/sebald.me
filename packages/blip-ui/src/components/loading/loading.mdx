@@ -17,7 +17,8 @@ it, the `Stage`, and stands in the middle, as large as there is room for.
 
 1. **Picture**, drawn in the kit's colours and in whole pixels: three dots, or
    the `picture` a game gives it
-2. **Words**, for a screen reader only: `Loading`, or its `children`
+2. **Lines**, optional: a short text under the picture
+3. **Words**, for a screen reader only: `Loading`, or its `children`
 
 ## Usage
 
@@ -42,6 +43,20 @@ const Game = dynamic(() => import('./my-game'), {
 
 For a list with nothing in it there is `Empty`. When loading failed, take the
 `Loading` away and say so in a `Text`, with a `Button` to try again.
+
+## Lines
+
+`lines` says under the picture that something is loading, in the game's own
+voice.
+
+<Canvas of={LoadingStories.Lines} />
+
+- **The best one first.** Each stays for four seconds and they always come in
+  the same order, so a load of two seconds shows only the first
+- **32 letters at most.** A line never wraps, and that many fit on the
+  narrowest phone
+- They take turns without a script, so also in the server's page
+- Say in the first line that it is loading. A joke alone may look like the game
 
 ## A picture
 
@@ -83,6 +98,8 @@ const BLINK: LoadingPicture = {
 ## Accessibility
 
 - A `role="status"` with the words in it; the picture is `aria-hidden`
-- Under reduced motion one picture stands still
+- The lines are `aria-hidden` too: read out every four seconds they would only
+  be in the way
+- Under reduced motion one picture stands still, with the first line
 - Nothing in it flashes more than three times a second, and a picture of your
   own must not either (WCAG 2.3.1)
