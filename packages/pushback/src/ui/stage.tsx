@@ -9,18 +9,19 @@ import {
   fullscreenFits,
   px,
   toggleFullscreen,
-  useFullscreen,
+  usePixels,
 } from '@sebald/blip-ui';
+import { useEffect, useRef } from 'react';
 
+import { LEAST } from '../lib/shape';
 import { paletteVars } from './palette';
-import { IN_WINDOW, WINDOW_STAGE } from './window-shape';
+import { useWindowStage } from './window-shape';
 
 export { TALL_BAR };
 
 export { px };
 
-const offersFullscreen = () =>
-  canFullscreen() && fullscreenFits(IN_WINDOW ? WINDOW_STAGE.wide : undefined);
+const offersFullscreen = () => canFullscreen() && fullscreenFits(LEAST);
 
 const Ask = ({ ask, or }: { ask: string; or: string }) => (
   <>
@@ -41,8 +42,28 @@ type StageProps = Pick<
   'children' | 'className' | 'label' | 'scale' | 'crop' | 'lift'
 >;
 
-export const Stage = ({ label = 'Pushback', ...props }: StageProps) => {
-  const full = useFullscreen();
+/**
+ * The stage in the middle of the window, at once: it starts under the page's
+ * header, and glides there by itself only when it takes the focus, where a
+ * second press meanwhile would hit another line. A phone keeps the page as
+ * it is, and so does a stage that may be higher than the window (`scrolls`)
+ */
+const InView = () => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const { tall, scrolls, scale, rows } = usePixels();
+  useEffect(() => {
+    if (!tall && !scrolls)
+      ref.current?.closest('[data-stage]')?.scrollIntoView({ block: 'center' });
+  }, [tall, scrolls, scale, rows]);
+  return <span ref={ref} hidden />;
+};
+
+export const Stage = ({
+  label = 'Pushback',
+  children,
+  ...props
+}: StageProps) => {
+  const stage = useWindowStage();
   return (
     <BlipStage
       label={label}
@@ -59,12 +80,12 @@ export const Stage = ({ label = 'Pushback', ...props }: StageProps) => {
           or="Or have the screen to itself."
         />
       }
-      // In the page it stays a part of it, at 3x; with the screen to itself it
-      // takes what fits: 10 is a 4K screen's
-      fill={full ? 10 : undefined}
-      {...(IN_WINDOW && WINDOW_STAGE)}
+      {...stage}
       {...props}
-    />
+    >
+      {children}
+      <InView />
+    </BlipStage>
   );
 };
 

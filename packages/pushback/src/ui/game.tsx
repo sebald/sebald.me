@@ -13,6 +13,14 @@ import { SILENCED, SOUND_KEY } from './use-sound';
 const never = () => () => {};
 
 /**
+ * The stage to the middle of the window before the first paint, where
+ * `InView` puts it: once the game was there, everything would jump up by the
+ * height of the page's header. Not on a phone, which keeps the page as it is,
+ * nor on one held sideways, which is asked to turn
+ */
+const CENTRE = `matchMedia('(orientation: landscape) and (min-width: 720px) and (min-height: 385px)').matches && !matchMedia('(pointer: coarse) and (max-height: 500px)').matches && document.querySelector('[data-opening] [data-stage]').scrollIntoView({ block: 'center' })`;
+
+/**
  * The stage measures the window only in the browser. In the server's page
  * `data-opening` lets the page's CSS give it that size (`pushback.css`), so
  * it doesn't start small and jump
@@ -30,6 +38,10 @@ const Loading = () => {
           <Text>Loading…</Text>
         </Stage.Center>
       </Stage>
+      {opening && (
+        // oxlint-disable-next-line react/no-danger -- runs as the page is read, before React; nothing in it comes from outside
+        <script dangerouslySetInnerHTML={{ __html: CENTRE }} />
+      )}
     </div>
   );
 };

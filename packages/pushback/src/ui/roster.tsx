@@ -156,7 +156,9 @@ export const RosterScreen = ({
 
       {/* The run, centred, the window as large as the list; 160 wide at most:
           that leaves 80 on each side, exactly a Picker note (72) and its gap
-          of 4 on either side, so a row's note sits beside it, not over it */}
+          of 4 on either side, so a row's note sits beside it, not over it.
+          In ems where the words are at their floor and a stage pixel small:
+          a wider stage has the room, and the names stay on one line */}
       <div
         className="absolute inset-x-0 flex items-center justify-center"
         style={{
@@ -164,7 +166,7 @@ export const RosterScreen = ({
           bottom: `calc(var(--bui-bar) + ${px(14)})`,
         }}
       >
-        <Window className="max-h-full w-[calc(var(--px)*160)] text-[1.15em] tall:w-[calc(var(--px)*296)] tall:text-[1em]">
+        <Window className="max-h-full w-[max(calc(var(--px)*160),24em)] text-[1.15em] tall:w-[calc(var(--px)*296)] tall:text-[1em]">
           <Picker
             label="Opponents in run order"
             initial={next >= 0 ? String(next) : 'result'}

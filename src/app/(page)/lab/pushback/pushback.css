@@ -18,34 +18,28 @@
 
 /* The stage measures the window before it has its size. Its room is kept
    until then, so the footer doesn't jump, and in the server's page
-   (`data-opening`) the stage already fills it: the sizes are those of the
-   kit's `useScale`, `fitFor` and `fontSizeFor`, uncropped, but for the
-   snapping to device pixels */
+   (`data-opening`) the stage already fills it. Held upright and wide it is
+   the window's own size; only the text's needs the scale (the kit's
+   `useScale` and `fontSizeFor`, for 400 by 214, but for the snapping) */
 @layer components {
   .stage-room {
     --opening-width: 100vw;
     --opening-height: 100svh;
     --opening-text: 17px;
 
-    /* 320 x 214 at up to 3x, 24px clear of the window's edges. A short window
-       may cut 60 of the 214 rows before the stage shrinks */
     @media (orientation: landscape) {
-      --opening-width: min(960px, 100vw - 48px, (100svh - 48px) * 320 / 154);
-      --opening-height: calc(var(--opening-width) * 214 / 320);
-      --opening-text: max(14px, var(--opening-width) / 60);
+      --opening-text: max(14px, min(100vw / 400, 100svh / 214) * 16 / 3);
     }
 
-    /* Under 2.25x, or a phone on its side: the ask that stands in for it */
-    @media (orientation: landscape) and (max-width: 767.98px),
-      (orientation: landscape) and (max-height: 394px),
-      (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+    /* A phone on its side: the ask that stands in for the stage */
+    @media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
       --opening-width: 100%;
       --opening-height: 60svh;
       --opening-text: 14px;
     }
   }
 
-  .stage-room:not(:has([data-settled])) {
+  .stage-room:not(:has([data-settled], [data-whole-window])) {
     min-height: var(--opening-height);
   }
 
@@ -59,5 +53,10 @@
     > div {
       height: 100% !important;
     }
+  }
+
+  /* 100vw counts a scrollbar that takes room */
+  html:has([data-opening]) {
+    overflow-x: hidden;
   }
 }
