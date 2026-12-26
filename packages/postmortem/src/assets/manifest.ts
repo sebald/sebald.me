@@ -117,19 +117,21 @@ export type MarkerHeight = (typeof MARKER_HEIGHTS)[number];
  * Each person's main clothing colour, the tile behind their `MARK`: at
  * this size it carries the recognition. It is what covers most of them,
  * not their signature colour (Walter's suit, not his tie), and never a
- * yellow, the UI's "look here". Filled together with the art
+ * yellow, the UI's "look here". Rosa's is her hair: her cape is as dark as
+ * Uwe's hoodie. Filled together with the art
  */
 export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {
-  'pm-jo': '#3f8f8b',
-  'pm-piet': '#8fc63f',
+  'pm-jo': '#48b8a4',
+  'pm-piet': '#b06c38',
   'pm-nadia': '#8a4a9e',
-  'dev-sam': '#2f6fd6',
-  'dev-lena': '#2f6650',
+  'dev-sam': '#507890',
+  'dev-lena': '#6c7844',
   'dev-bo': '#a84c1a',
-  'designer-ines': '#e87f9a',
+  'designer-ines': '#2c3c5c',
   'designer-theo': '#8a2a3c',
   'designer-kim': '#e9e7ee',
-  boss: '#40424b',
+  'designer-rosa': '#ec3c6c',
+  boss: '#8a9098',
   intern: '#7a8450',
   'agile-coach': '#f0682a',
   it: '#5d6270',
@@ -282,8 +284,9 @@ export const TURN_PHONE_ROUNDS = 3;
 export const TARGET_POSES = {
   boss: 'dozing',
   'designer-kim': 'snowed under',
+  'designer-rosa': 'snowed under',
   'agile-coach': 'slumped over sticky notes',
-  'pm-piet': 'staring at his phone',
+  'pm-piet': 'ready for his holiday',
   'pm-nadia': 'presenting on mute',
   it: 'locked out of a laptop',
   intern: 'reading a very thick handbook',

@@ -232,8 +232,8 @@ export const RevealScene = ({
           <span
             aria-hidden
             className={cn(
-              // Larger than a screen's text: the whole window is the picture
-              'absolute block text-[1.5em] whitespace-pre',
+              // Larger than a screen's text, and with no limit: the whole window is the picture
+              'absolute block text-[1.5em] whitespace-pre [--bui-reading:1em]',
               isSaid ? FIRST_LETTER : 'invisible',
             )}
             style={{

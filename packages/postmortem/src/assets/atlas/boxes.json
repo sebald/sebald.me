@@ -66,152 +66,170 @@
       "width": 40,
       "height": 64
     },
-    "token/designer-theo/standing": {
+    "token/designer-rosa/standing": {
       "x": 164,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "token/designer-rosa/sitting": {
+      "x": 164,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "target/designer-rosa": {
+      "x": 164,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
+    "token/designer-theo/standing": {
+      "x": 205,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/designer-theo/sitting": {
-      "x": 164,
+      "x": 205,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "token/dev-bo/standing": {
-      "x": 205,
+      "x": 246,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/dev-bo/sitting": {
-      "x": 205,
+      "x": 246,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "token/dev-lena/standing": {
-      "x": 246,
+      "x": 287,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/dev-lena/sitting": {
-      "x": 246,
+      "x": 287,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "token/dev-sam/standing": {
-      "x": 287,
+      "x": 328,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/dev-sam/sitting": {
-      "x": 287,
+      "x": 328,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "target/dev-sam": {
-      "x": 287,
+      "x": 328,
       "y": 130,
       "width": 40,
       "height": 64
     },
     "token/intern/standing": {
-      "x": 328,
+      "x": 369,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/intern/sitting": {
-      "x": 328,
+      "x": 369,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "target/intern": {
-      "x": 328,
+      "x": 369,
       "y": 130,
       "width": 40,
       "height": 64
     },
     "token/it/standing": {
-      "x": 369,
+      "x": 410,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/it/sitting": {
-      "x": 369,
+      "x": 410,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "target/it": {
-      "x": 369,
+      "x": 410,
       "y": 130,
       "width": 40,
       "height": 64
     },
     "token/leni/standing": {
-      "x": 410,
+      "x": 451,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/leni/sitting": {
-      "x": 410,
+      "x": 451,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "token/pm-jo/standing": {
-      "x": 451,
+      "x": 492,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/pm-jo/sitting": {
-      "x": 451,
+      "x": 492,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "token/pm-nadia/standing": {
-      "x": 492,
+      "x": 533,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/pm-nadia/sitting": {
-      "x": 492,
+      "x": 533,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "target/pm-nadia": {
-      "x": 492,
+      "x": 533,
       "y": 130,
       "width": 40,
       "height": 64
     },
     "token/pm-piet/standing": {
-      "x": 533,
+      "x": 574,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/pm-piet/sitting": {
-      "x": 533,
+      "x": 574,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "target/pm-piet": {
-      "x": 533,
+      "x": 574,
       "y": 130,
       "width": 40,
       "height": 64
@@ -266,134 +284,146 @@
       "width": 40,
       "height": 64
     },
-    "landing/designer-theo/standing/1": {
+    "landing/designer-rosa/standing/1": {
       "x": 164,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/designer-rosa/sitting/1": {
+      "x": 164,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/designer-theo/standing/1": {
+      "x": 205,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/designer-theo/sitting/1": {
-      "x": 164,
+      "x": 205,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "landing/dev-bo/standing/1": {
-      "x": 205,
+      "x": 246,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/dev-bo/sitting/1": {
-      "x": 205,
+      "x": 246,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "landing/dev-lena/standing/1": {
-      "x": 246,
+      "x": 287,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/dev-lena/sitting/1": {
-      "x": 246,
+      "x": 287,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "landing/dev-sam/standing/1": {
-      "x": 287,
+      "x": 328,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/dev-sam/sitting/1": {
-      "x": 287,
+      "x": 328,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "landing/intern/standing/1": {
-      "x": 328,
+      "x": 369,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/intern/sitting/1": {
-      "x": 328,
+      "x": 369,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "landing/it/standing/1": {
-      "x": 369,
+      "x": 410,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/it/sitting/1": {
-      "x": 369,
+      "x": 410,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "landing/leni/standing/1": {
-      "x": 410,
+      "x": 451,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/leni/standing/2": {
-      "x": 410,
+      "x": 451,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "landing/leni/sitting/1": {
-      "x": 410,
+      "x": 451,
       "y": 130,
       "width": 40,
       "height": 64
     },
     "landing/leni/sitting/2": {
-      "x": 410,
+      "x": 451,
       "y": 195,
       "width": 40,
       "height": 64
     },
     "landing/pm-jo/standing/1": {
-      "x": 451,
+      "x": 492,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/pm-jo/sitting/1": {
-      "x": 451,
+      "x": 492,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "landing/pm-nadia/standing/1": {
-      "x": 492,
+      "x": 533,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/pm-nadia/sitting/1": {
-      "x": 492,
+      "x": 533,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "landing/pm-piet/standing/1": {
-      "x": 533,
+      "x": 574,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "landing/pm-piet/sitting/1": {
-      "x": 533,
+      "x": 574,
       "y": 65,
       "width": 40,
       "height": 64
@@ -424,68 +454,74 @@
       "width": 48,
       "height": 48
     },
-    "portrait/designer-theo": {
+    "portrait/designer-rosa": {
       "x": 196,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/dev-bo": {
+    "portrait/designer-theo": {
       "x": 245,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/dev-lena": {
+    "portrait/dev-bo": {
       "x": 294,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/dev-sam": {
+    "portrait/dev-lena": {
       "x": 343,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/ghost": {
+    "portrait/dev-sam": {
       "x": 392,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/intern": {
+    "portrait/ghost": {
       "x": 441,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/it": {
+    "portrait/intern": {
       "x": 490,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/leni": {
+    "portrait/it": {
       "x": 539,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/pm-jo": {
+    "portrait/leni": {
       "x": 588,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/pm-nadia": {
+    "portrait/pm-jo": {
       "x": 637,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/pm-piet": {
+    "portrait/pm-nadia": {
       "x": 686,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "portrait/pm-piet": {
+      "x": 735,
       "y": 0,
       "width": 48,
       "height": 48
@@ -718,128 +754,134 @@
       "width": 14,
       "height": 14
     },
-    "mark/designer-theo": {
+    "mark/designer-rosa": {
       "x": 105,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-bo": {
+    "mark/designer-theo": {
       "x": 120,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-lena": {
+    "mark/dev-bo": {
       "x": 135,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/dev-sam": {
+    "mark/dev-lena": {
       "x": 150,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/inbox": {
+    "mark/dev-sam": {
       "x": 165,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/intern": {
+    "mark/inbox": {
       "x": 180,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/it": {
+    "mark/intern": {
       "x": 195,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/label-maker": {
+    "mark/it": {
       "x": 210,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/laptop": {
+    "mark/label-maker": {
       "x": 225,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/leni": {
+    "mark/laptop": {
       "x": 240,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/main-branch": {
+    "mark/leni": {
       "x": 255,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/marker": {
+    "mark/main-branch": {
       "x": 270,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/parcel": {
+    "mark/marker": {
       "x": 285,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-jo": {
+    "mark/parcel": {
       "x": 300,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-nadia": {
+    "mark/pm-jo": {
       "x": 315,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-piet": {
+    "mark/pm-nadia": {
       "x": 330,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/production": {
+    "mark/pm-piet": {
       "x": 345,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/remote": {
+    "mark/production": {
       "x": 360,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/roadmap": {
+    "mark/remote": {
       "x": 375,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/rubber-duck": {
+    "mark/roadmap": {
       "x": 390,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/yoghurt": {
+    "mark/rubber-duck": {
       "x": 405,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/yoghurt": {
+      "x": 420,
       "y": 0,
       "width": 14,
       "height": 14
