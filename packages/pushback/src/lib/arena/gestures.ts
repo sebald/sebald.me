@@ -4,6 +4,7 @@ import { BREATH } from './guard';
 import { LIPS } from './mouths';
 import { LEAD, speechFor } from './speech';
 import { breathe, hold, home, jump, land, show } from './steps';
+import { pleasedOf } from './still';
 
 /** Breathing and, now and then, a blink: what a fighter does between things */
 export function* idle(arena: Arena, f: Fighter): Act {
@@ -73,7 +74,7 @@ function* win(arena: Arena, f: Fighter): Act {
 /** The duel is won: nobody left to be on guard against */
 function* pleased(f: Fighter): Act {
   f.busy = false;
-  show(f, f.actor.smug ?? 'k3');
+  show(f, pleasedOf(f.actor));
   for (;;) for (const [sink, ticks] of BREATH) yield* breathe(f, [sink], ticks);
 }
 

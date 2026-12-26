@@ -3,12 +3,8 @@
 import { BitmapText } from '@sebald/blip-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import {
-  ARENA,
-  type ArenaCast,
-  type DrawingId,
-  TICKS,
-} from '../lib/arena/cast';
+import { ARENA, type ArenaCast, TICKS } from '../lib/arena/cast';
+import { stillFor } from '../lib/arena/still';
 import type { Side } from '../lib/duel';
 import type { Pose } from '../lib/sprites';
 import { type Fight, loadFight } from './arena-load';
@@ -38,16 +34,6 @@ export const useFight = (cast: ArenaCast | null) => {
   }, [cast]);
   const mine = loaded?.cast === cast ? loaded : null;
   return { fight: mine?.fight ?? null, failed: mine?.fight === null };
-};
-
-/** The drawing that stands for a pose when nothing moves */
-const STILL: Record<Pose, DrawingId> = {
-  idle: 'k1',
-  talk: 'k2',
-  taunt: 'k3',
-  flinch: 'h1',
-  win: 'k5',
-  lose: 'k6',
 };
 
 /** How fast the picture leans back, in rows a tick, and the air it leaves */
@@ -111,8 +97,8 @@ export const ArenaBand = ({ fight, still, paused = false }: ArenaBandProps) => {
       leanRef.current += Math.sign(by) * Math.min(LEAN, Math.abs(by));
     };
     if (player && opponent) {
-      arena.pose(0, STILL[player]);
-      arena.pose(1, STILL[opponent]);
+      arena.pose(0, stillFor(arena.fighters[0].actor, player));
+      arena.pose(1, stillFor(arena.fighters[1].actor, opponent));
       draw();
       return;
     }

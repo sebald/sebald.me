@@ -12,6 +12,7 @@ import { ARENA, type ArenaId, PORTRAIT, PORTRAITS } from './cast';
 import { loadActor } from './load';
 import { LIPS } from './mouths';
 import { BEHIND } from './steps';
+import { stillFor } from './still';
 
 const people = await Promise.all(
   (Object.keys(PORTRAITS) as ArenaId[]).map(loadActor),
@@ -508,6 +509,16 @@ describe('who fights in the arena', () => {
       const { k1 } = drawings;
       assert.ok(x >= k1.x && x + PORTRAIT <= k1.x + k1.width, id);
       assert.ok(y >= k1.y && y + PORTRAIT <= k1.y + k1.height, id);
+    }
+  });
+});
+
+describe('without movement', () => {
+  it('leaves the winner as the dance would: pleased, and not in mid-jump', () => {
+    for (const { left } of CASTS) {
+      const drawing = stillFor(left, 'win');
+      assert.equal(drawing, left.id === 'boss' ? 'a6' : 'k3');
+      assert.ok(left.drawings[drawing], left.id);
     }
   });
 });

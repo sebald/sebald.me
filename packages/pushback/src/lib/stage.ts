@@ -430,13 +430,14 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
       steps.push({
         kind: 'beat',
         ms: strikes ? PACE.afterStrike : PACE.resolveBeat,
+        ...(calledNext && { line: replyOf(exchange, outcome) }),
       });
       return steps;
     }
     case 'end': {
       const won = state.winner === 'player';
       const line =
-        arena && exchange && outcome && !missed(exchange, outcome)
+        exchange && outcome && !missed(exchange, outcome)
           ? replyOf(exchange, outcome)
           : undefined;
       const steps: Step[] = [
