@@ -82,9 +82,10 @@ export const Goodbye = ({ says, size }: { says: string; size: number }) => {
             side="right"
             offset={tall ? TAIL.middle : TAIL.head}
             className={cn(
-              'mb-[calc(var(--px)*2)] w-fit max-w-[calc(var(--px)*82)] tall:mb-0 tall:max-w-none tall:flex-1',
+              'mb-[calc(var(--px)*2)] w-fit max-w-[calc(var(--px)*82)] not-tall:text-pretty tall:mb-0 tall:max-w-none tall:flex-1',
               'animate-goodbye-words motion-reduce:animate-none',
-              !(tall && rows < SHORT_ROWS) && 'text-[0.95em] leading-snug',
+              !(tall && rows < SHORT_ROWS) &&
+                'text-[length:min(0.95em,var(--bui-reading))] leading-snug',
             )}
           >
             {says}
