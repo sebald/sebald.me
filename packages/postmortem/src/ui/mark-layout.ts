@@ -22,7 +22,7 @@ export interface Slot {
 /**
  * Where a cell's notes go, in stage pixels: rows of three, one row in the
  * middle of the cell, two from its far edge. In the middle, the second row
- * hid the eyes of a tall figure in the cell below (Theo, Kim). More than
+ * hid the eyes of a tall figure in the cell below (Theo, Rosa). More than
  * six (an X beside six marks, a cast of nine) still take two rows, whose
  * tiles then overlap, the lower row first, so the X keeps a place of its
  * own: a third row would cover that figure's face

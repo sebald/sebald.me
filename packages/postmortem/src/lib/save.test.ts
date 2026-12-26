@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import inc003 from '../incidents/inc-003.json' with { type: 'json' };
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type Incident, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
@@ -189,6 +190,45 @@ describe('the save', () => {
     });
     assert.deepEqual([...kept.ticked], [0, 2]);
     assert.deepEqual([...kept.selfTicked], [0]);
+  });
+
+  it('opens a save from when Kim stood in Rosa’s place, without Kim', () => {
+    const result = parseIncident(inc003);
+    assert.ok(result.ok);
+    const best = { timeMs: 90_000, hints: 1, rejected: 0, misses: 0 };
+    const old: unknown = {
+      ...emptySave(),
+      incidents: {
+        'INC-001': { current: null, best },
+        'INC-003': {
+          current: {
+            ...best,
+            board: {
+              placements: { boss: [4, 2], kim: [1, 6] },
+              crossed: [[2, 1]],
+              marks: { kim: [[5, 3]], lena: [[5, 3]] },
+              ticked: [2, 3],
+              selfTicked: [2, 3],
+            },
+            hinted: ['place kim'],
+            missed: ['[["boss",[4,2]],["kim",[1,6]]]'],
+          },
+          best: null,
+        },
+      },
+      last: 'INC-003',
+    };
+    const save = parseSave(JSON.stringify(old));
+    assert.deepEqual(save, old);
+    const kept = fromSaved(
+      result.incident,
+      save.incidents['INC-003']!.current!.board,
+    );
+    assert.deepEqual([...kept.placements], [['boss', [4, 2]]]);
+    assert.deepEqual([...kept.marks], [['lena', [[5, 3]]]]);
+    assert.deepEqual([...kept.crossed], [[2, 1]]);
+    assert.deepEqual([...kept.ticked], [3]);
+    assert.deepEqual([...kept.selfTicked], [3]);
   });
 
   it('drops what the board no longer allows and keeps the rest', () => {
