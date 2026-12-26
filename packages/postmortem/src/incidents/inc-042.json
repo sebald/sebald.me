@@ -1,0 +1,154 @@
+{
+  "id": "INC-042",
+  "title": "Sorry You’re Leaving",
+  "severity": "SEV-2",
+  "intro": "The farewell card has been going round since March. The colleague has left and since come back.",
+  "reveal": "I was still thinking about what to write.",
+  "revealScene": "studio",
+  "board": {
+    "rooms": ["LLLRRR", "LLLRRR", "LLLLRR", "IIOLRR", "IIOOOO", "IIIOOO"],
+    "furniture": ["sb.s.p", "..B.do", "p.s.C.", "R.d..f", ".odo..", "d..d.p"],
+    "roomLegend": {
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 5],
+      [2, 1],
+      [3, 1],
+      [6, 6]
+    ],
+    "doors": [
+      [
+        [3, 2],
+        [4, 2]
+      ],
+      [
+        [4, 4],
+        [4, 5]
+      ],
+      [
+        [4, 5],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "card",
+      "character": "farewell-card"
+    }
+  ],
+  "target": "card",
+  "culprit": "lena",
+  "clues": [
+    {
+      "subject": "nadia",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Nadia was in the last column, collecting for another cake."
+    },
+    {
+      "subject": "lena",
+      "type": "notBesideFurniture",
+      "furniture": "whiteboard",
+      "text": "Lena was not beside the whiteboard."
+    },
+    {
+      "subject": "rosa",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 5,
+      "text": "Rosa was in the fifth column."
+    },
+    {
+      "subject": "it",
+      "type": "relativePosition",
+      "other": "card",
+      "direction": "above",
+      "text": "Uwe was in the row just above the farewell card’s."
+    },
+    {
+      "subject": "it",
+      "type": "onFurniture",
+      "furniture": "sofa",
+      "text": "Uwe was sitting on a sofa."
+    },
+    {
+      "subject": "coach",
+      "type": "alone",
+      "room": "I",
+      "text": "Arne had the IT corner to themselves, saying goodbye again."
+    },
+    {
+      "subject": "card",
+      "type": "byWindow",
+      "text": "The farewell card was by a window, somewhat out of date."
+    }
+  ],
+  "solution": {
+    "card": [2, 1],
+    "lena": [3, 2],
+    "nadia": [5, 6],
+    "rosa": [4, 5],
+    "it": [1, 4],
+    "coach": [6, 3]
+  },
+  "generator": {
+    "seed": 180,
+    "template": "inc-042"
+  }
+}

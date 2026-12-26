@@ -1,0 +1,156 @@
+{
+  "id": "INC-045",
+  "title": "Insert Quote Here",
+  "severity": "SEV-1",
+  "intro": "The press release is out. Walter’s quote in it is “INSERT QUOTE HERE”.",
+  "reveal": "The quote is still waiting for sign-off. The rest was approved.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["BBBBPP", "BBBBPP", "LLLBSS", "LLLOSS", "OOOOSS", "OOOOOO"],
+    "furniture": ["do.f.d", "..p.c.", "s.b.R.", ".s...R", "d.do.R", "o.p.d."],
+    "roomLegend": {
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 3],
+      [3, 1],
+      [5, 1],
+      [6, 6]
+    ],
+    "doors": [
+      [
+        [4, 3],
+        [4, 4]
+      ],
+      [
+        [4, 4],
+        [4, 5]
+      ],
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [2, 6],
+        [3, 6]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "press",
+      "character": "press-release"
+    }
+  ],
+  "target": "press",
+  "culprit": "piet",
+  "clues": [
+    {
+      "subject": "piet",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Piet was beside an office chair."
+    },
+    {
+      "subject": "bo",
+      "type": "differentRoomFrom",
+      "other": "press",
+      "text": "Bo was not in the same room as the press release."
+    },
+    {
+      "subject": "boss",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 5,
+      "text": "Walter was in the fifth column, quotable as ever."
+    },
+    {
+      "subject": "coach",
+      "type": "inRoom",
+      "room": "S",
+      "text": "Arne was in the server room, suggesting air quotes."
+    },
+    {
+      "subject": "leni",
+      "type": "besideFurniture",
+      "furniture": "sofa",
+      "text": "Leni was beside a sofa."
+    },
+    {
+      "subject": "press",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 3,
+      "text": "The press release was in the third column, for immediate release."
+    }
+  ],
+  "solution": {
+    "press": [1, 3],
+    "piet": [2, 2],
+    "bo": [6, 4],
+    "boss": [5, 5],
+    "coach": [3, 6],
+    "leni": [4, 1]
+  },
+  "generator": {
+    "seed": 52,
+    "template": "inc-045"
+  }
+}

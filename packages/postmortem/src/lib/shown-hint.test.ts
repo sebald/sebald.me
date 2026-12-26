@@ -162,9 +162,11 @@ describe('showHint, on every step of every incident', () => {
         [];
       if (!noun || step.deduction.kind !== 'place') continue;
       const { member, position } = step.deduction;
-      const clue = incident.clues.find(
+      const own = incident.clues.filter(
         c => c.subject === member && c.type !== 'roomCount',
       );
+      const clue =
+        own.find(({ text }) => where && text.includes(where.trim())) ?? own[0];
       const placed = [...before.placements.values()];
       const free = incident.board.cells
         .flat()

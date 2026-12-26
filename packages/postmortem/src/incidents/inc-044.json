@@ -1,0 +1,164 @@
+{
+  "id": "INC-044",
+  "title": "Inbox Zero",
+  "severity": "SEV-2",
+  "intro": "The company inbox had 48,000 unread emails last night. This morning it has none.",
+  "reveal": "I declined all of them. It was very freeing.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["DDRRRR", "DDRRRR", "DDDRRS", "LLLPSS", "LLLPSS", "LLLPPP"],
+    "furniture": ["do.d.s", ".b.o.p", "B.d..R", "s.b..R", "..pcR.", "b.s.d."],
+    "roomLegend": {
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 5],
+      [2, 6],
+      [3, 1],
+      [5, 1]
+    ],
+    "doors": [
+      [
+        [4, 4],
+        [4, 5]
+      ],
+      [
+        [3, 4],
+        [4, 4]
+      ],
+      [
+        [2, 3],
+        [3, 3]
+      ],
+      [
+        [3, 2],
+        [4, 2]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "inbox",
+      "character": "inbox"
+    }
+  ],
+  "target": "inbox",
+  "culprit": "jo",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "notBesideFurniture",
+      "furniture": "desk",
+      "text": "Jo was not beside any desk."
+    },
+    {
+      "subject": "piet",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 3,
+      "text": "Piet was in the third column, fond of long signatures."
+    },
+    {
+      "subject": "nadia",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Nadia was beside an office chair, marking lunch as urgent."
+    },
+    {
+      "subject": "lena",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 4,
+      "text": "Lena was in the fourth row."
+    },
+    {
+      "subject": "it",
+      "type": "relativePosition",
+      "other": "nadia",
+      "direction": "left",
+      "text": "Uwe was in the column just left of Nadia’s."
+    },
+    {
+      "subject": "it",
+      "type": "besideFurniture",
+      "furniture": "beanbag",
+      "text": "Uwe was beside a beanbag."
+    },
+    {
+      "subject": "inbox",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 4,
+      "text": "The company inbox was in the fourth column, echoing slightly."
+    }
+  ],
+  "solution": {
+    "inbox": [3, 4],
+    "jo": [1, 6],
+    "piet": [6, 3],
+    "nadia": [2, 2],
+    "lena": [4, 5],
+    "it": [5, 1]
+  },
+  "generator": {
+    "seed": 205,
+    "template": "inc-044"
+  }
+}
