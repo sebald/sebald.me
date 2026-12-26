@@ -60,6 +60,8 @@ const ALLOWED: Record<string, string> = {
   'faces/faces.styles.ts [--line:max(1px,calc(var(--px)*0.5))]': 'on the text',
   // Art on the grid: neighbouring window tabs share their ink column
   'tabs/tabs.styles.ts -ml-(--px)': 'art',
+  // The box a tab's label stands in: a height, not a space
+  'tabs/tabs.styles.ts [--t-label:calc(var(--bui-px)*9)]': 'a size',
 };
 
 const allowed = ({ file, utility }: { file: string; utility: string }) =>
