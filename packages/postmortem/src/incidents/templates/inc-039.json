@@ -103,14 +103,14 @@
   "culprit": "coach",
   "crimeRoom": "L",
   "tails": {
-    "piet": [
-      {
-        "text": "drafting a rain plan"
-      }
-    ],
     "it": [
       {
-        "text": "against bunting on principle"
+        "text": "firmly against bunting"
+      }
+    ],
+    "coach": [
+      {
+        "text": "drafting a rain plan"
       }
     ],
     "theo": [

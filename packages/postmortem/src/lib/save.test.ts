@@ -178,6 +178,26 @@ describe('the save', () => {
     assert.equal(other.last, 'INC-009');
   });
 
+  it('starts the two after them over too, from version 4', () => {
+    const best = { timeMs: 9, hints: 1, rejected: 2, misses: 0 };
+    const played = { current: null, best };
+    const save = parseSave(
+      JSON.stringify({
+        ...emptySave(),
+        version: 4,
+        incidents: {
+          'INC-010': played,
+          'INC-039': played,
+          'INC-049': played,
+          'INC-050': played,
+        },
+        last: 'INC-050',
+      }),
+    );
+    assert.deepEqual(Object.keys(save.incidents), ['INC-010', 'INC-049']);
+    assert.equal(save.last, null);
+  });
+
   it('has a migration for every older version', () => {
     for (let version = 1; version < SAVE_VERSION; version++)
       assert.ok(MIGRATIONS[version], `no migration from version ${version}`);

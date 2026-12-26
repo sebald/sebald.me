@@ -8,6 +8,7 @@ import { isPerson } from './cast';
 import { type Step, hint, stepAction } from './engine';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import oneFits from './fixtures/one-fits.json' with { type: 'json' };
+import oneFitsLater from './fixtures/only-one-fits-later.json' with { type: 'json' };
 import { type CastId, type Incident, parseIncident } from './incident';
 import { type BoardState, act, emptyBoard } from './play';
 import { clueStatus, furnitureAt, refusingAt, samePosition } from './rules';
@@ -27,6 +28,8 @@ const read = (file: unknown): Incident => {
 
 const dayOne = read(inc000);
 const alone = read(oneFits);
+/** Who was with the target is a fact on the way here, which no shipped incident has */
+const onTheWay = read(oneFitsLater);
 const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(read);
 
 const show = (incident: Incident, board: BoardState) =>
@@ -70,7 +73,7 @@ const turnsOf = (incident: Incident): Turn[] => {
   }
 };
 
-const all = [alone, ...incidents].flatMap(turnsOf);
+const all = [alone, onTheWay, ...incidents].flatMap(turnsOf);
 
 /** What the ghost shows one after the other */
 const picturesOf = (view: ShownHint): readonly Picture[] => [

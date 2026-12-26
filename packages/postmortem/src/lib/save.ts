@@ -18,7 +18,7 @@ export const SAVE_KEY = 'postmortem';
 /** Drafts are played before they ship, so their progress is kept apart */
 export const DRAFTS_SAVE_KEY = 'postmortem:drafts';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 const PositionSchema = z.readonly(
   z.tuple([z.int().check(z.minimum(1)), z.int().check(z.minimum(1))]),
@@ -155,6 +155,8 @@ export const MIGRATIONS: Partial<Record<number, Migration>> = {
     statementsAnew(4, ['INC-010', 'INC-011', 'INC-021', 'INC-045'])(
       previous as NumberedAnew,
     ),
+  4: previous =>
+    statementsAnew(5, ['INC-039', 'INC-050'])(previous as NumberedAnew),
 };
 
 export type SaveStorage = KeyValueStorage;

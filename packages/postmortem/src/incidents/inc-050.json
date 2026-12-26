@@ -104,52 +104,59 @@
   "clues": [
     {
       "subject": "nadia",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 2,
-      "text": "Nadia was in the second row."
+      "type": "relativePosition",
+      "other": "boss",
+      "direction": "above",
+      "text": "Nadia was in the row just above Walter’s."
+    },
+    {
+      "subject": "nadia",
+      "type": "alone",
+      "room": null,
+      "text": "Nadia was alone in a room."
     },
     {
       "subject": "sam",
-      "type": "besideFurniture",
+      "type": "notBesideFurniture",
       "furniture": "serverRack",
-      "text": "Sam was beside a server rack."
+      "text": "Sam was not beside any server rack."
     },
     {
       "subject": "lena",
       "type": "besideFurniture",
-      "furniture": "plant",
-      "text": "Lena was beside a plant."
+      "furniture": "serverRack",
+      "text": "Lena was beside a server rack."
     },
     {
       "subject": "boss",
-      "type": "besideFurniture",
-      "furniture": "fridge",
-      "text": "Walter was beside the fridge, asking who runs the internet."
+      "type": "alone",
+      "room": "P",
+      "text": "Walter had the phone booth to themselves, asking who runs the web."
     },
     {
       "subject": "coach",
-      "type": "byWindow",
-      "text": "Arne was by a window, calling it a digital detox."
+      "type": "besideFurniture",
+      "furniture": "plant",
+      "text": "Arne was beside a plant, calling it a digital detox."
     },
     {
       "subject": "domain",
       "type": "rowOrColumn",
-      "axis": "row",
-      "index": 3,
-      "text": "The web address was in the third row, newly available."
+      "axis": "column",
+      "index": 2,
+      "text": "The web address was in the second column, newly available."
     }
   ],
   "solution": {
-    "domain": [3, 4],
-    "sam": [1, 2],
-    "nadia": [2, 6],
-    "lena": [6, 3],
-    "boss": [5, 5],
+    "domain": [1, 2],
+    "sam": [3, 3],
+    "nadia": [5, 4],
+    "lena": [2, 5],
+    "boss": [6, 6],
     "coach": [4, 1]
   },
   "generator": {
-    "seed": 1051,
+    "seed": 300080,
     "template": "inc-050"
   }
 }

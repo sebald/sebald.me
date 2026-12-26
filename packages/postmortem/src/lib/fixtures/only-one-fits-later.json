@@ -1,0 +1,158 @@
+{
+  "id": "INC-039",
+  "title": "Volunteers",
+  "severity": "SEV-2",
+  "intro": "Theo missed one meeting. Theo is now organising the summer party.",
+  "reveal": "Whoever isn’t there volunteers. That is self-organisation.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["HHHHHH", "MMMLLL", "MMMLLL", "DDDLLB", "DDDLBB", "DDDDBB"],
+    "furniture": ["f..C.W", "Bmm.sb", "c.c.p.", "do..bp", ".do..d", "b..p.o"],
+    "roomLegend": {
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 5],
+      [2, 1],
+      [2, 6],
+      [5, 6],
+      [6, 1]
+    ],
+    "doors": [
+      [
+        [4, 3],
+        [4, 4]
+      ],
+      [
+        [5, 4],
+        [5, 5]
+      ],
+      [
+        [1, 5],
+        [2, 5]
+      ],
+      [
+        [3, 3],
+        [3, 4]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    }
+  ],
+  "target": "theo",
+  "culprit": "coach",
+  "clues": [
+    {
+      "subject": "jo",
+      "type": "besideFurniture",
+      "furniture": "copier",
+      "text": "Jo was beside the copier."
+    },
+    {
+      "subject": "piet",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 1,
+      "text": "Piet was in the first column, drafting a rain plan."
+    },
+    {
+      "subject": "lena",
+      "type": "alone",
+      "room": "M",
+      "text": "Lena had the meeting room to themselves."
+    },
+    {
+      "subject": "it",
+      "type": "relativePosition",
+      "other": "piet",
+      "direction": "below",
+      "text": "Uwe was in the row just below Piet’s, against bunting on principle."
+    },
+    {
+      "subject": "coach",
+      "type": "relativePosition",
+      "other": "theo",
+      "direction": "right",
+      "text": "Arne was in the column just right of Theo’s."
+    },
+    {
+      "subject": "theo",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 2,
+      "text": "Theo was in the second row, already pricing balloons."
+    }
+  ],
+  "solution": {
+    "theo": [2, 4],
+    "coach": [4, 5],
+    "jo": [1, 3],
+    "piet": [5, 1],
+    "lena": [3, 2],
+    "it": [6, 6]
+  },
+  "generator": {
+    "seed": 1117,
+    "template": "inc-039"
+  }
+}
