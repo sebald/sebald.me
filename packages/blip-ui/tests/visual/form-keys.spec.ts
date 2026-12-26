@@ -2,7 +2,7 @@ import { type Page, expect, test } from '@playwright/test';
 
 /**
  * A form window's keys, the research's table
- * (`docs/blip-harness/research/forms-and-navigation.md`, section 5) run
+ * (https://github.com/sebald/sebald.me/blob/blip-harness-final/docs/blip-harness/research/forms-and-navigation.md, section 5) run
  * against the `Form` example: no key code of the example's own, the form
  * moves its rows. No screenshots, so it runs on any system
  */
