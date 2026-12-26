@@ -29,6 +29,7 @@ const DRAWN_FOR: Record<string, string> = {
   'birthday-cake': 'efb8b2ec731a',
   'coffee-pot': '0d7eaf4613ec',
   'designer-rosa': 'bf291564425a',
+  'dev-lena': '01af3ce51970',
   'dev-sam': 'ea544acc5565',
   'label-maker': '7fac7b3a438c',
   'main-branch': '2e2c0ce27282',
@@ -46,6 +47,7 @@ const DRAWN_FOR: Record<string, string> = {
   production: '8a739fc68bce',
   remote: '3a7cfd1aaf96',
   roadmap: '140cdd4659ec',
+  scissors: '4aeb5026414e',
   yoghurt: 'a246b5b15b0d',
 };
 
