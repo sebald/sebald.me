@@ -82,7 +82,7 @@ function* invite(arena: Arena, f: Fighter): Act {
   show(f, 'a2');
   yield* hold(18);
   show(f, 'a3');
-  const [x, y] = pointOf(f, 44, 38);
+  const [x, y] = pointOf(f, 44, 39);
   arena.add({ kind: 'beep', x, y, life: 18 });
   yield* hold(14);
   show(f, 'a5');
@@ -301,9 +301,9 @@ export const actor: Actor = {
   id: 'pm-nadia',
   // Hers is told in five
   drawings: { ...drawings, e6: drawings.e5 },
-  face: [35, 17],
-  nape: [11, 16],
-  bust: [25, 18, 23, 17],
+  face: [46, 17],
+  nape: [11, 17],
+  bust: [36, 18, 23, 17],
   back: 8,
   heavy: false,
   attack: invite,
