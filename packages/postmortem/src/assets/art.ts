@@ -2,7 +2,7 @@ import type { StaticImageData } from 'next/image';
 
 import type { PersonId } from '../lib/cast';
 import type { RevealScene } from '../lib/incident';
-import { ATLAS_BOXES, type AtlasName, type AtlasSprite } from './atlas';
+import { ATLAS_BOXES, type AtlasName, type SpriteIn } from './atlas';
 import pixelFigures from './atlas/pixel-figures.webp';
 import pixelFloors from './atlas/pixel-floors.webp';
 import pixelFurniture from './atlas/pixel-furniture.webp';
@@ -76,13 +76,14 @@ const IMAGES: Record<AtlasName, StaticImageData> = {
   'pixel-walls': pixelWalls,
 };
 
-const sprites = (atlas: AtlasName): Partial<Record<AtlasSprite, Sprite>> =>
+/** Typed by the names the atlas really has, so `ART` finds a missing one */
+const sprites = <A extends AtlasName>(atlas: A) =>
   Object.fromEntries(
     Object.entries(ATLAS_BOXES[atlas]).map(([name, box]) => [
       name,
       { image: IMAGES[atlas], box },
     ]),
-  );
+  ) as Record<SpriteIn<A>, Sprite>;
 
 const SCENES: Record<RevealScene, StaticImageData> = {
   floor: floorScene,
@@ -113,27 +114,32 @@ const scenes = Object.fromEntries(
     `scene/${room}`,
     picture(image),
   ]),
-);
+) as Record<`scene/${RevealScene}`, Sprite>;
 
 const reveals = Object.fromEntries(
   Object.entries(REVEALS).map(([id, image]) => [
     `reveal/${id}`,
-    { image, meta: { cell: imagePixels(REVEAL) } } satisfies Sheet,
+    { image, meta: { cell: imagePixels(REVEAL) } },
   ]),
-);
+) as Record<`reveal/${PersonId}`, Sheet>;
 
-/** The art there is, by name. A name missing here is drawn as a placeholder */
-export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
-  {},
-  ...(Object.keys(IMAGES) as AtlasName[]).map(sprites),
-  scenes,
-  reveals,
-  {
-    'closing/wide': picture(closingWide),
-    'closing/tall': picture(closingTall),
-  },
-  OPENING_ART,
-);
+/** The art by name. A sprite without a picture is a type error here */
+export const ART: { readonly [N in SpriteName]: ArtFor<N> } = {
+  ...sprites('pixel-figures'),
+  ...sprites('pixel-floors'),
+  ...sprites('pixel-furniture'),
+  ...sprites('pixel-ghost'),
+  ...sprites('pixel-landing'),
+  ...sprites('pixel-markers'),
+  ...sprites('pixel-marks'),
+  ...sprites('pixel-objects'),
+  ...sprites('pixel-portraits'),
+  ...sprites('pixel-walls'),
+  ...scenes,
+  ...reveals,
+  'closing/wide': picture(closingWide),
+  'closing/tall': picture(closingTall),
+  ...OPENING_ART,
+};
 
-export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>
-  ART[name];
+export const artFor = <N extends SpriteName>(name: N): ArtFor<N> => ART[name];
