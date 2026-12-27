@@ -115,11 +115,11 @@ test.describe('a run', () => {
   }) => {
     await toRoster(page);
     await press(page, 'Enter');
-    const news = screen(page).getByText('New up your sleeve.').first();
+    const news = screen(page).getByText('New phrase learned.').first();
     await playDuel(page, { wrong: true, until: () => news.isVisible() });
     // Said once, with the comeback
     await expect(said(page)).toHaveText(
-      /^Should have said: .+ New up your sleeve\.$/,
+      /^Should have said: .+ New phrase learned\.$/,
     );
     const line = (await said(page).textContent())!;
     const { counter } = PAIRS.find(pair => line.includes(pair.counter))!;
@@ -138,8 +138,8 @@ test.describe('a run', () => {
     const missed = screen(page).getByText('Should have said').first();
     await playDuel(page, { wrong: true, until: () => missed.isVisible() });
     await expect(missed).toBeVisible();
-    await expect(screen(page).getByText('New up your sleeve')).toHaveCount(0);
-    await expect(said(page)).not.toContainText('New up your sleeve');
+    await expect(screen(page).getByText('New phrase learned')).toHaveCount(0);
+    await expect(said(page)).not.toContainText('New phrase learned');
   });
 
   test('what should have been said stays until Enter', async ({ page }) => {
