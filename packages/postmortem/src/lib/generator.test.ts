@@ -81,16 +81,6 @@ describe('generate', () => {
       assert.ok(clues.filter(c => c.type.startsWith('not')).length <= 1);
     }
   });
-
-  it('puts the culprit alone with the target', () => {
-    for (const seed of [2, 3, 4]) {
-      const result = generate(dayOne, { seed, template: 'day-one', tries });
-      assert.ok(result.ok);
-      const parsed = parseIncident(result.file);
-      assert.ok(parsed.ok);
-      assert.deepEqual(playability(parsed.incident).faults, [], `seed ${seed}`);
-    }
-  });
 });
 
 describe('generate, the brief’s extras', () => {

@@ -782,7 +782,7 @@ const Play = ({
     const { goesOn, action, close } = answersTo(shown);
     announce(
       [
-        pictureText(incident, shown.hint, pictureOf(shown)),
+        pictureText(incident, pictureOf(shown)),
         !touch && goesOn && `H: ${goesOn}`,
         !touch && action && `A: ${labelOf(action)}.`,
         !touch && `Escape: ${close}.`,

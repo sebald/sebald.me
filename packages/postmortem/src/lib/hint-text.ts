@@ -2,7 +2,7 @@ import type { Position } from './board';
 import type { Incident } from './incident';
 import { hasCell } from './position';
 import { litText } from './press';
-import { type Picture, type ShownHint, isWhatIf } from './shown-hint';
+import { type Picture, isWhatIf } from './shown-hint';
 
 /** What would end up empty in the picture of a “what if”: the lit cells nobody stands on in it */
 export const emptiedIn = (picture: Picture): readonly Position[] =>
@@ -13,11 +13,7 @@ export const emptiedIn = (picture: Picture): readonly Position[] =>
     : [];
 
 /** The picture for a screen reader, whose “here” and “these cells” nobody sees: who could be where, and where the X goes */
-export const pictureText = (
-  incident: Incident,
-  hint: ShownHint,
-  picture: Picture,
-): string => {
+export const pictureText = (incident: Incident, picture: Picture): string => {
   const { rowNames, columnNames } = incident.board;
   const nameOf = (id: string) =>
     incident.cast.find(member => member.id === id)!.name;

@@ -77,10 +77,7 @@ const about = (steps: readonly MarkingStep[], member: string) =>
     ({ because }) => because.kind === 'person' && because.member === id(member),
   );
 
-const withPlaced = (
-  incident: Incident,
-  placed: Record<string, Position>,
-): MarkingState => {
+const withPlaced = (placed: Record<string, Position>): MarkingState => {
   let state = markingStart();
   for (const [member, position] of Object.entries(placed))
     state = applyMarks(state, { kind: 'place', member: id(member), position });
@@ -221,7 +218,7 @@ describe('the marking techniques', () => {
     );
     const before = cellsFor(incident, markingStart(), id('theo'), 'relation');
     assert.deepEqual(before.clues, []);
-    const state = withPlaced(incident, { ines: [3, 5] });
+    const state = withPlaced({ ines: [3, 5] });
     const read = cellsFor(incident, state, id('theo'), 'relation');
     assert.deepEqual(read.clues, [0]);
     assert.ok(read.cells.every(([, column]) => column === 4));
@@ -233,7 +230,7 @@ describe('the marking techniques', () => {
   });
 
   it('a room with everyone it may hold is crossed for the rest', () => {
-    const scene = withPlaced(example, { pot: [1, 2], coach: [2, 1] });
+    const scene = withPlaced({ pot: [1, 2], coach: [2, 1] });
     const closed = stepsFor(example, scene, 'relation').find(
       ({ because }) => because.kind === 'room',
     );
@@ -244,11 +241,9 @@ describe('the marking techniques', () => {
       [{ subject: 'bo', type: 'alone', room: null }],
       EXAMPLE_SOLUTION,
     );
-    const step = stepsFor(
-      alone,
-      withPlaced(alone, { bo: [1, 4] }),
-      'relation',
-    ).find(({ because }) => because.kind === 'room');
+    const step = stepsFor(alone, withPlaced({ bo: [1, 4] }), 'relation').find(
+      ({ because }) => because.kind === 'room',
+    );
     assert.deepEqual(step!.because, { kind: 'room', room: 'O', clue: 0 });
     assert.ok(crossed(step).includes('2,1'));
   });
@@ -268,7 +263,7 @@ describe('the marking techniques', () => {
   it('nobody is named while another suspect fits, the room is open or someone is there', () => {
     const named = (clues: readonly object[], placed = {}) => {
       const incident = parse({ ...oneFits, clues });
-      return stepsFor(incident, withPlaced(incident, placed), 'company');
+      return stepsFor(incident, withPlaced(placed), 'company');
     };
     const [jo, sam, walter, laptop] = oneFits.clues;
     const all = [jo!, sam!, walter!, laptop!];
