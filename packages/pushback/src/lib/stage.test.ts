@@ -23,6 +23,7 @@ import {
   breathFrame,
   poseOffset,
   posesFor,
+  readingTime,
   scriptFor,
   typedChars,
   typingDuration,
@@ -192,12 +193,20 @@ describe('scriptFor', () => {
       kind: 'reveal',
       phrase,
       text,
-      ms: holdFor(`${phrase} ${text}`),
+      ms: readingTime(`${phrase} ${text}`),
     });
     assert.deepEqual(posesFor(s, steps[2]), {
       player: 'flinch',
       opponent: 'taunt',
     });
+  });
+
+  it('gives the longest pair of all the time it takes to read', () => {
+    const longest = PAIRS.map(pair => `${pair.phrase} ${pair.counter}`).reduce(
+      (a, b) => (b.length > a.length ? b : a),
+    );
+    assert.ok(readingTime(longest) > PACE.holdMax);
+    assert.equal(holdFor(longest), PACE.holdMax);
   });
 
   it('types the thrown phrase and the answer on attack', () => {

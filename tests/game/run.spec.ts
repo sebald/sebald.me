@@ -105,6 +105,36 @@ test.describe('a run', () => {
     ).toHaveCount(0);
   });
 
+  test('what should have been said stays until Enter', async ({ page }) => {
+    await toRoster(page);
+    await holdClock(page);
+    await press(page, 'Enter');
+    const missed = screen(page).getByText('Should have said');
+    const offer = screen(page).getByRole('list').getByRole('button');
+    // To the wrong reply, just picked
+    let offered = false;
+    await playDuel(page, {
+      wrong: true,
+      until: async () => {
+        const before = offered;
+        offered = (await offer.count()) > 0;
+        return before && !offered;
+      },
+    });
+    const skip = async () => {
+      await page.keyboard.press('Enter');
+      await settle(page, 110);
+    };
+    for (let i = 0; i < 60 && (await missed.count()) === 0; i++) await skip();
+    // Presses meant for the line before it
+    for (let i = 0; i < 5; i++) await skip();
+    await expect(missed.first()).toBeVisible();
+    await settle(page, 10_000);
+    await expect(missed.first()).toBeVisible();
+    await press(page, 'Enter');
+    await expect(missed).toHaveCount(0);
+  });
+
   for (const way of ['pressed again and again', 'held down'])
     test(`Enter ${way} to skip a line picks no reply`, async ({ page }) => {
       await toRoster(page);
