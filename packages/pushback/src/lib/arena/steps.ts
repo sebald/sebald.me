@@ -78,7 +78,6 @@ export const showHere = (f: Fighter, id: DrawingId, flip = false) => {
   f.from = 0;
 };
 
-/** How far apart the two stand */
 export const apart = (arena: Arena, f: Fighter): number =>
   Math.abs(arena.foe(f).base - f.base);
 
@@ -151,7 +150,6 @@ export function* nod(
 export const reel = (f: Fighter, id: DrawingId): DrawingId =>
   f.actor.seated ? 'k4' : id;
 
-/** The middle of the body, whatever is shown */
 export const middle = (f: Fighter): number =>
   pointOf(f, drawing(f, f.drawing).width >> 1, 0)[0];
 
@@ -311,7 +309,6 @@ function* tremble(f: Fighter): Act {
   }
 }
 
-/** One sticky note in the air */
 export const bit = (
   arena: Arena,
   x: number,

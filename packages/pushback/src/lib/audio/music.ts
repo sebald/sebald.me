@@ -1,12 +1,10 @@
 /**
- * The soundtrack: six pieces in one key family and on one tempo grid,
- * chosen from two rounds of playable proposals. The title, YOU WIN and
- * YOU LOSE from Night Shift FM, the duel, the boss and the result from
- * Nine to Nine. C minor throughout: the title and the result in C minor,
- * the duel in C dorian (the same tonic, lighter), the boss in F minor
- * (darker), YOU WIN in E flat major. 96 beats a minute, the boss and
- * YOU WIN at 144, half as fast again. The duel has a loop per room, one
- * groove in four moods: the open-plan floor's is the original.
+ * The soundtrack: six pieces in one key family and on one tempo grid. C
+ * minor throughout: the title and the result in C minor, the duel in C
+ * dorian (the same tonic, lighter), the boss in F minor (darker), YOU WIN
+ * in E flat major. 96 beats a minute, the boss and YOU WIN at 144, half as
+ * fast again. The duel has a loop per room, one groove in four moods: the
+ * open-plan floor's is the original.
  */
 import { type BarChord, PATTERNS, type Piece } from '@sebald/blip-ui/sound';
 

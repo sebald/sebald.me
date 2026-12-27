@@ -32,10 +32,9 @@ export interface Character {
   /** A colleague's; the Stakeholder's goes by the player's role (`BOSS_LOSE_BARKS`) */
   lastWord?: { beaten: string; won: string };
   /**
-   * The sheet the character is drawn from, as Gemini drew it: one of its
-   * role's looks, or the Stakeholder's own. Nothing is recoloured (a
-   * tint broke the figure too easily) and nothing is pasted on (the
-   * hand-held items looked wrong).
+   * Whose pictures: the arena's, and the sheet it falls back to. Nobody is
+   * another one recoloured (a tint broke the figure too easily) or with
+   * something pasted on (the hand-held items looked wrong).
    */
   sheet: SheetId;
   /**
@@ -403,8 +402,9 @@ export const RULES: Rules = {
 };
 
 /**
- * The three ways to play, one switch on the title screen. Easy has the
- * ghost of the player's predecessor whisper along and no silence bar.
+ * The three ways to play, one switch on the title screen. Easy has no
+ * silence bar, and the ghost of the player's predecessor, who helps a
+ * player in trouble once a duel.
  * Normal has neither the ghost nor a hurry: the bar runs from the second
  * colleague on, at 1.1 of the time a median reader needs. Hard has a bar
  * at 0.7 of it, two more options on every menu, colleagues who tire

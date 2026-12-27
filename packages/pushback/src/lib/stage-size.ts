@@ -17,10 +17,11 @@ export const LAYOUT = {
    */
   beam: { y: 4, height: 5 },
   /**
-   * The duellists' faces in the corners, the beam's top on their
-   * frame's (the spark's two pixels above it stay clear of the stage's
-   * edge): the 24 px head square at two thirds, 16 px, this far in from
-   * the stage's edge, the beam this far from the faces.
+   * The duellists' faces in the corners when the arena is missing (its own
+   * are `arenaHeads`), the beam's top on their frame's (the spark's two
+   * pixels above it stay clear of the stage's edge): the 24 px head square
+   * at two thirds, 16 px, this far in from the stage's edge, the beam this
+   * far from the faces.
    *
    * Two thirds is even only where a stage pixel is a multiple of three
    * device pixels: 3x on a 1x screen (two a face pixel) or on a 2x one
