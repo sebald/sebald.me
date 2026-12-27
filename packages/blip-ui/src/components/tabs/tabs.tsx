@@ -4,7 +4,7 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { useRef } from 'react';
 
 import { CORNERS, rounded } from '../../foundations/corners';
-import { ReachContext, useKeyScope, useKeydown } from '../../hooks/key-layer';
+import { useKeyScope, useKeydown } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
 import { allStops } from '../../utils/stops';
 import { cn } from '../../utils/styles';
