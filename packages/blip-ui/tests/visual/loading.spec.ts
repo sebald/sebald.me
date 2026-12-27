@@ -34,20 +34,43 @@ test('waits half a second, so a fast load never shows it', async ({ page }) => {
 test.describe('moving', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('begins just before the squeeze, then tells it all, again and again', async ({
+  test('shows a whole fall and its row go in the first two seconds, then the rest, again and again', async ({
     page,
   }) => {
     await page.goto(story(WEEK, 3, 'wide'));
     await loading(page).waitFor();
+    // A full row is one black bar, all five days wide
+    const full = 'M0 0h69v8h-69z';
+    const first = await showing(page, 550);
+    expect(first).not.toContain(full);
+    expect(await showing(page, 1550)).toContain(full);
+    expect(await showing(page, 1750)).not.toContain(full);
+
     const red = 'var(--bui-danger)';
-    // Picture 22 is the first: the red one comes, and is in at 32
-    expect(await showing(page, 550)).toContain(red);
-    const squeezed = await showing(page, 1550);
-    // Then the round's own beginning, with no red one in it
-    const first = await showing(page, 2950);
+    const squeezed = await showing(page, 550 + FULL_WEEK.still * 100);
     expect(first).not.toContain(red);
-    expect(await showing(page, 1550 + 4600)).toBe(squeezed);
-    expect(await showing(page, 2950 + 4600)).toBe(first);
+    expect(squeezed).toContain(red);
+    const round = FULL_WEEK.length * 100;
+    expect(await showing(page, 550 + round)).toBe(first);
+    expect(await showing(page, 550 + FULL_WEEK.still * 100 + round)).toBe(
+      squeezed,
+    );
+  });
+
+  test('a meeting falls an hour at a time', async ({ page }) => {
+    await page.goto(story(WEEK, 3, 'wide'));
+    await loading(page).waitFor();
+    const places = [];
+    for (let t = 1; t <= 8; t++) {
+      const shown = await showing(page, 550 + t * 100);
+      // The only one of its colour and size in the third column
+      const [, y] =
+        /translate\(40 (-?\d+)\)"[^>]*><path d="M0 0h13v8h-13z" style="fill: var\(--bui-info\)/.exec(
+          shown,
+        ) ?? [];
+      places.push(Number(y));
+    }
+    expect(places).toEqual([11, 20, 29, 38, 47, 56, 65, 74]);
   });
 });
 

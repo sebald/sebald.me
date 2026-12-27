@@ -160,32 +160,41 @@ const START: readonly Meeting[] = [
   [3, 2, 2, 1, 'neutral'],
 ];
 
-/** What falls in, and when. Each row but the full ones keeps a gap, so none of them had to go */
+/**
+ * What falls in, and when it is first seen. The first two come alone, so it is
+ * clear what happens; then more and more at once. Each row but the full ones
+ * keeps a gap, so none of them had to go
+ */
 const FALLS: readonly (readonly [at: number, Meeting])[] = [
-  [0, [2, 5, 1, 1, 'info']],
-  [5, [2, 4, 1, 2, 'secondary']],
-  [11, [2, 4, 1, 2, 'secondary']],
-  [12, [0, 4, 2, 1, 'neutral']],
-  [14, [4, 3, 1, 2, 'info']],
-  [15, [2, 3, 2, 1, 'neutral']],
-  [16, [0, 3, 1, 1, 'secondary']],
-  [18, [0, 2, 2, 1, 'info']],
-  [18, [3, 1, 2, 2, 'secondary']],
-  [20, [0, 0, 1, 2, 'neutral']],
-  [21, [1, 0, 1, 2, 'secondary']],
-  [21, [3, 0, 2, 1, 'info']],
+  [1, [2, 5, 1, 1, 'info']],
+  [13, [2, 4, 1, 2, 'secondary']],
+  [24, [2, 4, 1, 2, 'secondary']],
+  [26, [0, 4, 2, 1, 'neutral']],
+  [28, [4, 3, 1, 2, 'info']],
+  [30, [2, 3, 2, 1, 'neutral']],
+  [31, [0, 3, 1, 1, 'secondary']],
+  [33, [0, 2, 2, 1, 'info']],
+  [33, [3, 1, 2, 2, 'secondary']],
+  [34, [0, 0, 1, 2, 'neutral']],
+  [35, [1, 0, 1, 2, 'secondary']],
+  [36, [3, 0, 2, 1, 'info']],
 ];
-/** Pictures from the first sight of a meeting to its place */
-const FALL = 2;
 
-/** Full rows: black for two pictures, then gone */
+/** Where a meeting is first seen: its foot an hour above the first one */
+const above = (hours: number) => -1 - hours;
+
+/** An hour a picture, as in Tetris: any faster and nobody sees what it is */
+const landsAt = (at: number, [, hour, , hours]: Meeting) =>
+  at + hour - above(hours);
+
+/** Full rows, two pictures after the last one fell in: black for two, then gone */
 const FULL: readonly (readonly [at: number, rows: readonly number[]])[] = [
-  [3, [5]],
-  [9, [4, 5]],
+  [10, [5]],
+  [22, [4, 5]],
 ];
 
-const SQUEEZE = 30;
-const TORN = 42;
+const SQUEEZE = 46;
+const TORN = 58;
 const BULGE = [1, 3, 7, 5, 7, 6, 7, 7, 7, 7, 7, 7];
 /** How far the old page is up, in the last pictures */
 const UP = [6, 20, 40, 56];
@@ -203,7 +212,7 @@ const TRIES = [
   [17, 27, 7],
   [18, 26, 17],
 ] as const;
-const FIRST_TRY = 22;
+const FIRST_TRY = 38;
 
 interface Lying {
   meeting: Meeting;
@@ -214,7 +223,7 @@ const lying = (t: number): Lying[] => {
   let all: Lying[] = START.map((meeting, title) => ({ meeting, title }));
   for (let now = 0; now <= t; now++) {
     FALLS.forEach(([at, meeting], title) => {
-      if (at + FALL === now) all.push({ meeting, title });
+      if (landsAt(at, meeting) === now) all.push({ meeting, title });
     });
     const full = FULL.find(([at]) => at + 2 === now)?.[1];
     if (full)
@@ -257,7 +266,7 @@ const at = (t: number): PlacedShape[] => {
     z = 1,
   ) => {
     const height = hours * HOUR - 1;
-    const y = Math.round(Y + hour * HOUR) - up;
+    const y = Y + hour * HOUR - up;
     // What is over the page's upper edge is torn off with it
     const cut = up ? Math.max(0, TOP + HEAD - y) : 0;
     if (cut >= height) return;
@@ -297,11 +306,11 @@ const at = (t: number): PlacedShape[] => {
   }
 
   lying(t).forEach(one => put(one));
-  FALLS.forEach(([from, [day, hour, days, hours, colour]], title) => {
-    const falling = t - from;
-    if (falling < 0 || falling >= FALL) return;
-    const above = falling ? (hour - 1 - hours) / 2 : -1 - hours;
-    put({ meeting: [day, above, days, hours, colour], title }, 0, 6);
+  FALLS.forEach(([from, meeting], title) => {
+    if (t < from || t >= landsAt(from, meeting)) return;
+    const [day, , days, hours, colour] = meeting;
+    const hour = above(hours) + t - from;
+    put({ meeting: [day, hour, days, hours, colour], title }, 0, 6);
   });
   for (const [from, rows] of FULL)
     if (t === from || t === from + 1)
@@ -330,7 +339,8 @@ const at = (t: number): PlacedShape[] => {
       y: Y,
       z: 7,
     });
-    if (t < 38 && t % 2 === 0) placed.push({ shape: STRAIN, x: 0, y: 0, z: 7 });
+    if (t < SQUEEZE + 8 && t % 2 === 0)
+      placed.push({ shape: STRAIN, x: 0, y: 0, z: 7 });
   }
   return placed;
 };
@@ -344,9 +354,7 @@ export const FULL_WEEK: LoadingPicture = {
   width: 93,
   // Room above for what falls in, and as much below as sets the page a little over the middle
   height: 98,
-  length: 46,
-  // A slow phone shows it for about two seconds, and the squeeze is the point
-  start: FIRST_TRY,
-  still: 34,
+  length: 62,
+  still: SQUEEZE + 4,
   at,
 };
