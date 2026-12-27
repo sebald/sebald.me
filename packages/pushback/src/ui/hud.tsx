@@ -89,26 +89,76 @@ const Box = ({ width, height, side, bright }: BoxProps) => (
 const SLIDE =
   'transition-[left,width] duration-250 ease-bui-out motion-reduce:transition-none';
 
+/** Before the bars come in, and as they do */
+type Entrance = 'before' | 'now';
+
+/**
+ * When each part comes in, in ms: the faces from their sides, one after the
+ * other, the two colours until they meet at the spark, then the names
+ */
+const COMES = {
+  player: 0,
+  opponent: 80,
+  beam: 160,
+  names: 280,
+  spark: 340,
+} as const;
+
+/** On the phone a long first menu moves the stage up at the same time (200 ms): the bars wait for that */
+const LATE = '[--pb-late:0ms] tall:[--pb-late:200ms]';
+
+const FADE = 'transition-opacity duration-200 ease-bui-out';
+
+const FROM_SIDE =
+  'transition-[opacity,translate] duration-250 ease-bui-out motion-reduce:transition-opacity';
+
+const ASIDE = {
+  player:
+    '-translate-x-[calc(var(--px)*12)] opacity-0 motion-reduce:translate-x-0',
+  opponent:
+    'translate-x-[calc(var(--px)*12)] opacity-0 motion-reduce:translate-x-0',
+} as const;
+
+const comes = (
+  part: keyof typeof COMES,
+  entrance: Entrance | undefined,
+  still: boolean,
+) =>
+  entrance === 'now' && !still
+    ? { transitionDelay: `calc(var(--pb-late) + ${COMES[part]}ms)` }
+    : undefined;
+
 const ScaleBeam = ({
   beam,
   across,
   heads,
   arena,
+  entrance,
+  still,
 }: {
   beam: ReturnType<typeof scaleBeam>;
   across: number;
   heads: Record<Side, SheetId>;
   arena?: ArenaCast | null;
+  entrance?: Entrance;
+  still: boolean;
 }) => {
   const { x, y, width, height, spark, notches } = beam;
+  const away = entrance === 'before';
+  const shut = away && !still;
   const head = (side: Side, sheet: SheetId) => {
     const { x: inset, y: top } = LAYOUT.heads;
     const size = arena ? LAYOUT.arenaHeads : LAYOUT.heads.size;
     const facing = side === 'opponent' ? 'left' : 'right';
     return (
       <span
-        className="absolute bg-(--pb-frame-inner)"
+        className={cn(
+          'absolute bg-(--pb-frame-inner)',
+          FROM_SIDE,
+          away && ASIDE[side],
+        )}
         style={{
+          ...comes(side, entrance, still),
           left: px(side === 'player' ? inset : across - inset - size),
           top: px(top),
           boxShadow: `0 0 0 var(--px) ${SIDE[side].mid}, 0 0 0 ${px(2)} ${PALETTE.ink}`,
@@ -128,53 +178,64 @@ const ScaleBeam = ({
   return (
     <>
       <span
-        className="absolute"
-        style={{
-          left: px(x - 1),
-          top: px(y - 1),
-          width: px(width + 2),
-          height: px(height + 2),
-          background: PALETTE.ink,
-        }}
-      />
-      <span
-        className={cn('absolute', SLIDE)}
-        style={{
-          left: px(x),
-          top: px(y),
-          width: px(spark - x),
-          height: px(height),
-          background: lit('player'),
-        }}
-      />
-      <span
-        className={cn('absolute', SLIDE)}
-        style={{
-          left: px(spark),
-          top: px(y),
-          width: px(x + width - spark),
-          height: px(height),
-          background: lit('opponent'),
-        }}
-      />
-      {notches.map(notch => (
+        className={cn('absolute inset-0', FADE, away && 'opacity-0')}
+        style={comes('beam', entrance, still)}
+      >
         <span
-          key={notch}
           className="absolute"
           style={{
-            left: px(notch),
-            top: px(y + 1),
-            width: px(1),
-            height: px(height - 2),
-            background: `color-mix(in srgb, ${PALETTE.ink} 45%, transparent)`,
+            left: px(x - 1),
+            top: px(y - 1),
+            width: px(width + 2),
+            height: px(height + 2),
+            background: PALETTE.ink,
           }}
         />
-      ))}
+        <span
+          className={cn('absolute', SLIDE)}
+          style={{
+            left: px(x),
+            top: px(y),
+            width: px(shut ? 0 : spark - x),
+            height: px(height),
+            background: lit('player'),
+            ...comes('beam', entrance, still),
+          }}
+        />
+        <span
+          className={cn('absolute', SLIDE)}
+          style={{
+            left: px(shut ? x + width : spark),
+            top: px(y),
+            width: px(shut ? 0 : x + width - spark),
+            height: px(height),
+            background: lit('opponent'),
+            ...comes('beam', entrance, still),
+          }}
+        />
+        {notches.map(notch => (
+          <span
+            key={notch}
+            className="absolute"
+            style={{
+              left: px(notch),
+              top: px(y + 1),
+              width: px(1),
+              height: px(height - 2),
+              background: `color-mix(in srgb, ${PALETTE.ink} 45%, transparent)`,
+            }}
+          />
+        ))}
+      </span>
       {head('player', heads.player)}
       {head('opponent', heads.opponent)}
       <span
-        className={cn('absolute', SLIDE)}
+        className={cn(
+          'absolute transition-[left,opacity] duration-250 ease-bui-out motion-reduce:transition-opacity',
+          away && 'opacity-0',
+        )}
         style={{
+          ...comes('spark', entrance, still),
           left: px(spark - 1),
           top: px(y - 2),
           width: px(2),
@@ -198,6 +259,8 @@ interface HudProps {
   /** The arena's cast: its own faces instead of the sheets' */
   arena?: ArenaCast | null;
   crop?: number;
+  /** After an opening they come in part by part; without it they are there */
+  entrance?: Entrance;
   still?: boolean;
   className?: string;
 }
@@ -212,6 +275,7 @@ export const Hud = ({
   heads,
   arena,
   crop = 0,
+  entrance,
   still = false,
   className,
 }: HudProps) => {
@@ -243,8 +307,11 @@ export const Hud = ({
         className={cn(
           'absolute flex items-start',
           side === 'opponent' && 'flex-row-reverse',
+          FADE,
+          entrance === 'before' && 'opacity-0',
         )}
         style={{
+          ...comes('names', entrance, still),
           top: px(LAYOUT.names.y),
           gap: px(gap * 2),
           ...(side === 'player'
@@ -271,7 +338,7 @@ export const Hud = ({
   return (
     <div
       aria-hidden
-      className={cn('pointer-events-none absolute', className)}
+      className={cn('pointer-events-none absolute', LATE, className)}
       style={{
         left: px(frame.left),
         width: px(across),
@@ -282,7 +349,14 @@ export const Hud = ({
       {plate('player')}
       {plate('opponent')}
 
-      <ScaleBeam beam={beam} across={across} heads={heads} arena={arena} />
+      <ScaleBeam
+        beam={beam}
+        across={across}
+        heads={heads}
+        arena={arena}
+        entrance={entrance}
+        still={still}
+      />
     </div>
   );
 };
