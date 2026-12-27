@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { ROOM_KINDS } from '../lib/board';
+import { SHEET_TONES } from '../ui/sheet-tones';
 import { MARKER_HEIGHTS, MARKERS } from './manifest';
 import { contrast, linear, readPicture } from './read-picture';
 
@@ -52,21 +54,60 @@ const seenLuminance = (colour: Rgb, sight: readonly [Rgb, Rgb, Rgb]) => {
 /** `TAKEN` in ui/building.tsx, multiplied onto the floor of a taken cell */
 const TAKEN: Rgb = [172, 174, 191];
 
+const TOKENS = readFileSync(
+  new URL('../../../blip-ui/src/tokens.css', import.meta.url),
+  'utf8',
+);
+
+/** A token, or a mix of two */
+const rgbOf = (colour: string): Rgb => {
+  const mix = colour.match(
+    /^color-mix\(in srgb, (var\(.+?\)) (\d+)%, (var\(.+?\))\)$/,
+  );
+  if (mix) {
+    const [a, b] = [rgbOf(mix[1]!), rgbOf(mix[3]!)];
+    const share = Number(mix[2]) / 100;
+    return a.map((v, i) => v * share + b[i]! * (1 - share)) as unknown as Rgb;
+  }
+  const token = colour.match(/^var\((.+)\)$/)![1]!;
+  const hex = TOKENS.match(new RegExp(`${token}: #([0-9a-f]{6});`))![1]!;
+  return [0, 2, 4].map(i =>
+    Number.parseInt(hex.slice(i, i + 2), 16),
+  ) as unknown as Rgb;
+};
+
+const floors = await Promise.all(
+  ROOM_KINDS.map(async room => {
+    const pixels = await read(`floors/${room}`);
+    const mean = [0, 1, 2].map(
+      i => pixels.reduce((sum, { rgb }) => sum + rgb[i]!, 0) / pixels.length,
+    ) as unknown as Rgb;
+    const taken = mean.map((v, i) => (v * TAKEN[i]!) / 255);
+    return { room, open: mean, taken: taken as unknown as Rgb };
+  }),
+);
+
+/**
+ * WCAG 1.4.11: 3:1 for what is needed to understand a graphic. One of a
+ * marker's lines has to reach it on each floor
+ */
+const assertSeen = (name: string, lines: readonly Rgb[]) => {
+  for (const { room, open, taken } of floors)
+    for (const [state, floor] of Object.entries({ open, taken }))
+      for (const [sightName, sight] of Object.entries(SIGHT)) {
+        const under = seenLuminance(floor, sight);
+        const best = Math.max(
+          ...lines.map(line => contrast(seenLuminance(line, sight), under)),
+        );
+        assert.ok(
+          best >= 3,
+          `${name} on ${state} ${room}, ${sightName}: ${best.toFixed(2)}`,
+        );
+      }
+};
+
 describe('floor markers', () => {
-  // WCAG 1.4.11: 3:1 for what is needed to understand a graphic. One of a
-  // marker's lines has to reach it on each floor
   it('stand out on every floor, open and taken, however colours are seen', async () => {
-    const floors = await Promise.all(
-      ROOM_KINDS.map(async room => {
-        const pixels = await read(`floors/${room}`);
-        const mean = [0, 1, 2].map(
-          i =>
-            pixels.reduce((sum, { rgb }) => sum + rgb[i]!, 0) / pixels.length,
-        ) as unknown as Rgb;
-        const taken = mean.map((v, i) => (v * TAKEN[i]!) / 255);
-        return { room, open: mean, taken: taken as unknown as Rgb };
-      }),
-    );
     for (const marker of MARKERS)
       for (const height of MARKER_HEIGHTS) {
         const pixels = await read(`markers/${marker}-${height}`);
@@ -77,20 +118,12 @@ describe('floor markers', () => {
               .map(({ rgb }) => rgb.join()),
           ),
         ].map(key => key.split(',').map(Number) as unknown as Rgb);
-        for (const { room, open, taken } of floors)
-          for (const [state, floor] of Object.entries({ open, taken }))
-            for (const [name, sight] of Object.entries(SIGHT)) {
-              const under = seenLuminance(floor, sight);
-              const best = Math.max(
-                ...lines.map(line =>
-                  contrast(seenLuminance(line, sight), under),
-                ),
-              );
-              assert.ok(
-                best >= 3,
-                `${marker} ${height} on ${state} ${room}, ${name}: ${best.toFixed(2)}`,
-              );
-            }
+        assertSeen(`${marker} ${height}`, lines);
       }
   });
+
+  for (const [tone, { rim, line }] of Object.entries(SHEET_TONES))
+    it(`the ${tone} sheet stands out on them too`, () => {
+      assertSeen(tone, [rgbOf(rim), rgbOf(line)]);
+    });
 });

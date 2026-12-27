@@ -41,6 +41,7 @@ import {
 import { FigureLine } from './figure-line';
 import { figureName } from './figure-name';
 import { pointAt } from './floating-ghost';
+import { FloorSheet } from './floor-sheet';
 import { GhostFigure } from './ghost-figure';
 import type { GhostMove } from './ghost-moves';
 import {
@@ -57,20 +58,16 @@ import {
   AssumedFrame,
   CellNotes,
   FAINT,
-  FloorLight,
   FloorMark,
   NoSign,
   LIGHTS_DOWN_FILTER,
-  NAMED_FILTER,
   POINTED_COLOUR,
   SELECTED_COLOUR,
-  SET_BACK_FILTER,
   TAKEN_FILTER,
 } from './marks';
 import { riseStyle, touchdownStyle } from './rise';
 import {
   ROOM_SIGNS,
-  type Box,
   type RoomSign,
   SIGN_FONT,
   SIGN_RIM,
@@ -88,13 +85,7 @@ import {
   useSignScales,
 } from './sprite';
 import { isSeat, standOf } from './stand';
-import {
-  cellBoxes,
-  keepsColour,
-  litBoxes,
-  type StatementLight,
-  useCalmLight,
-} from './statement-light';
+import { useCalmLight } from './statement-light';
 import { cn } from './styles.utils';
 import { AnswerAround, TargetAnswer } from './target-answer';
 import { buildingSize, CELLS_AT, floorDepth } from './walls';
@@ -105,8 +96,8 @@ export interface FloorPlanProps {
   selected: CastId | null;
   /** Cells the ghost points at in Day One */
   lit: readonly Position[];
-  /** The place the statement looked at names; the same object as long as it is the same statement */
-  light: StatementLight | null;
+  /** The cells the statement looked at is about; the same array as long as it is the same statement */
+  light: readonly Position[] | null;
   /** Figures a name in a statement or a face in the cast row points at */
   pointed: readonly CastId[];
   /** Everything fits: the lights are down, and once someone is named only their room is lit */
@@ -165,8 +156,16 @@ const NONE_TAKEN: readonly Position[] = [];
 const LIGHTS_FADE =
   'transition-[filter] duration-[375ms] ease-[steps(3)] motion-reduce:transition-none';
 
-const STATEMENT_FADE =
-  'duration-150 ease-[steps(3)] motion-reduce:transition-none';
+/**
+ * Smooth, not in the steps of the game's art: many cells change at once,
+ * and every step was a jump. A gentle curve, since `ease-bui-out` does so
+ * much in its first frame that it jumps too
+ */
+const sheetFade = (isOn: boolean) =>
+  cn(
+    'transition-opacity ease-[ease] motion-reduce:transition-none',
+    isOn ? 'duration-250' : 'opacity-0 duration-200',
+  );
 
 const SHAKE = 'animate-refuse motion-reduce:animate-none';
 
@@ -179,7 +178,7 @@ const FurnitureArt = ({
   piece,
   position,
   dim,
-  fade,
+  fades,
   rise,
   shake,
 }: {
@@ -187,8 +186,8 @@ const FurnitureArt = ({
   position: Position;
   /** How its floor is darkened */
   dim: string | undefined;
-  /** How that comes, if not at once */
-  fade: string | false;
+  /** Whether that comes slowly, as the lights go down */
+  fades: boolean;
   /** Its part in the late wave */
   rise: Rise | null;
   /** The press it refuses, or null */
@@ -211,7 +210,11 @@ const FurnitureArt = ({
       <ContactShadow stand={stand} />
       <span
         key={shake}
-        className={cn('absolute', fade, shake !== null && SHAKE)}
+        className={cn(
+          'absolute',
+          fades && LIGHTS_FADE,
+          shake !== null && SHAKE,
+        )}
         style={{
           left: centred(width),
           width: artPx(width),
@@ -382,8 +385,7 @@ interface DrawnHint extends Picture {
   emptied: readonly Position[];
 }
 
-const AMISS = '#e0483a';
-/** The frames' line, in stage pixels of art */
+/** In stage pixels of art */
 const LINE_WIDTH = 1;
 
 /** A line round the cells as one shape: on the sides where the next cell is not among them */
@@ -403,14 +405,18 @@ const outlineOf = (
     .join(', ');
 };
 
-/** A frame in the cell, a line of ink inside it for the light floors */
-const frameOf = (colour: string) =>
-  `inset 0 0 0 ${artPx(LINE_WIDTH)} ${colour}, inset 0 0 0 ${artPx(LINE_WIDTH * 1.5)} ${SIGN_RIM}`;
+/**
+ * Not in a “what if”, where only what ends up empty is marked, or the
+ * people in it would look like the answer
+ */
+const isPointedAt = (hint: DrawnHint, position: Position) =>
+  !isWhatIf(hint) &&
+  !hasCell(hint.amiss, position) &&
+  hint.could.some(({ cells }) => hasCell(cells, position));
 
 /**
- * In a “what if” only what ends up empty is framed, or the people in it
- * would look like the answer; a dashed line says that they aren't placed
- * either
+ * What a hint draws over a cell. In a “what if” a dashed line says that the
+ * people in it aren't placed either
  */
 const HintCell = ({
   hint,
@@ -425,7 +431,6 @@ const HintCell = ({
 }) => {
   const here = hint.could.filter(({ cells }) => hasCell(cells, position));
   const isGuess = isWhatIf(hint);
-  const isAmiss = hasCell(hint.amiss, position);
   const isAssumed = here.some(({ assumed }) => assumed);
   const out =
     !isAssumed && hint.out && hasCell(hint.out.cells, position)
@@ -437,12 +442,9 @@ const HintCell = ({
       ? castById.get(out.member)!
       : null;
   const faint = out && !other && out.member !== null ? out.member : null;
-  const isFramed = isAmiss || (here.length > 0 && !isGuess);
-  const frame = isFramed
-    ? frameOf(isAmiss ? AMISS : 'var(--bui-primary)')
-    : hasCell(hint.emptied, position)
-      ? outlineOf(hint.emptied, position)
-      : null;
+  const frame = hasCell(hint.emptied, position)
+    ? outlineOf(hint.emptied, position)
+    : null;
   if (!frame && here.length === 0 && !out) return null;
   return (
     <span
@@ -553,25 +555,30 @@ const Sign = ({ sign, out }: { sign: RoomSign; out: boolean }) => {
 };
 
 /**
- * Boxes as one shape on the building. Every one is drawn the same way
+ * The cells of a room as one shape on the building, those along its edge
+ * reaching out over the wall there. Every cell is drawn the same way
  * round and starts from the same corner, so the lines between them
  * enclose nothing
  */
-const shapeOf = (boxes: readonly Box[]) => {
-  const points = boxes.flatMap(({ x, y, width, height }) => [
-    [0, 0],
-    [x, y],
-    [x + width, y],
-    [x + width, y + height],
-    [x, y + height],
-    [x, y],
-    [0, 0],
-  ]);
+const roomShape = (cells: readonly Position[], size: number) => {
+  const { width, height } = buildingSize(size);
+  const points = cells.flatMap(([row, column]) => {
+    const left = column === 1 ? 0 : CELLS_AT.x + (column - 1) * CELL;
+    const right = column === size ? width : CELLS_AT.x + column * CELL;
+    const top = row === 1 ? 0 : CELLS_AT.y + (row - 1) * CELL_HEIGHT;
+    const bottom = row === size ? height : CELLS_AT.y + row * CELL_HEIGHT;
+    return [
+      [0, 0],
+      [left, top],
+      [right, top],
+      [right, bottom],
+      [left, bottom],
+      [left, top],
+      [0, 0],
+    ];
+  });
   return `polygon(${points.map(([x, y]) => `${artPx(x!)} ${artPx(y!)}`).join(', ')})`;
 };
-
-const roomShape = (cells: readonly Position[], size: number) =>
-  shapeOf(cellBoxes(cells, size));
 
 /** Each mark has its own place on the board (the spec's "Marks on the board") */
 export const FloorPlan = ({
@@ -606,11 +613,8 @@ export const FloorPlan = ({
 }: FloorPlanProps) => {
   const { size, cells } = incident.board;
   const calm = useCalmLight(light);
-  // The hint and the ending darken the board themselves
-  const setBack = hint || ending ? null : calm.light;
-  const isSetBack = setBack !== null && calm.isOn;
-  // Still there while the board holds its grey between two statements
-  const floorLight = light ?? (isSetBack ? setBack : null);
+  // The hint and the ending darken the board, and say something else with it
+  const marked = hint || ending ? null : calm;
   const building = buildingSize(size);
   const art = useBoardPixel(size);
   const signScales = useSignScales(size);
@@ -724,29 +728,6 @@ export const FloorPlan = ({
           taken={lights === 'all' ? NONE_TAKEN : taken}
         />
       </div>
-      {/* Always there, so that their pictures are drawn and only fade */}
-      {[
-        { slot: 'set-back', filter: SET_BACK_FILTER },
-        {
-          slot: 'named',
-          clipPath: setBack
-            ? shapeOf(litBoxes(setBack, incident.board))
-            : undefined,
-        },
-      ].map(({ slot, ...style }) => (
-        <div
-          key={slot}
-          data-slot={slot}
-          className={cn(
-            'pointer-events-none absolute inset-0',
-            setBack && ['transition-opacity', STATEMENT_FADE],
-            !isSetBack && 'opacity-0',
-          )}
-          style={style}
-        >
-          <Building incident={incident} taken={NONE_TAKEN} />
-        </div>
-      ))}
       {hint && hint.lit.length > 0 && (
         <div
           className="absolute inset-0"
@@ -863,11 +844,18 @@ export const FloorPlan = ({
                     height: artPx(CELL_HEIGHT),
                   }}
                 >
-                  {floorLight && hasCell(floorLight.cells, position) && (
-                    <FloorLight depth={depth} />
-                  )}
-                  {hasCell(lit, position) && (
-                    <FloorMark kind="hint" depth={depth} />
+                  {/* In every cell from the start, so that it only fades */}
+                  <FloorSheet
+                    depth={depth}
+                    className={sheetFade(
+                      hasCell(lit, position) ||
+                        (hint
+                          ? isPointedAt(hint, position)
+                          : marked !== null && hasCell(marked, position)),
+                    )}
+                  />
+                  {hint && hasCell(hint.amiss, position) && (
+                    <FloorSheet tone="danger" depth={depth} />
                   )}
                   {/* In front of the furniture, which would hide its
                       corners; behind notes, names and the figure here */}
@@ -894,23 +882,13 @@ export const FloorPlan = ({
                       position={position}
                       dim={
                         lightsDown(piece.cells) ??
-                        (isSetBack
-                          ? keepsColour(setBack, piece.cells)
-                            ? NAMED_FILTER
-                            : SET_BACK_FILTER
-                          : undefined) ??
                         (ending === null &&
                         !hint &&
                         piece.cells.every(at => hasCell(taken, at))
                           ? TAKEN_FILTER
                           : undefined)
                       }
-                      fade={
-                        !wave &&
-                        (setBack
-                          ? cn('transition-[filter]', STATEMENT_FADE)
-                          : LIGHTS_FADE)
-                      }
+                      fades={!wave}
                       rise={riseOf(piece.cells)}
                       shake={
                         shaking?.kind === 'furniture' &&

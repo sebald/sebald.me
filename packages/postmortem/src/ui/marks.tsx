@@ -321,9 +321,8 @@ export const CellNotes = ({
 };
 
 /**
- * Tape on a cell's floor: yellow corners for the cursor, a blue sheet
- * where the ghost points in Day One. As deep as the floor that shows, so none of it
- * lies on a wall
+ * Yellow corners of tape on a cell's floor, for the cursor. As deep as the
+ * floor that shows, so none of it lies on a wall
  */
 export const FloorMark = ({
   kind,
@@ -386,29 +385,12 @@ export const AssumedFrame = () => (
   />
 );
 
-/** Light on the floor a statement names: softer than the tape, which is for the cursor and hints */
-export const FloorLight = ({ depth }: { depth: MarkerHeight }) => (
-  <span
-    aria-hidden
-    className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#fff3c4]/42"
-    style={{ height: artPx(depth) }}
-  />
-);
-
 /** The line around who is selected or pointed at (`FigureLine`) */
 export const SELECTED_COLOUR = 'var(--bui-primary)';
 export const POINTED_COLOUR = '#ffffff';
 
 /** Furniture on a taken cell, dimmed as its floor is */
 export const TAKEN_FILTER = 'grayscale(0.3) brightness(0.68)';
-
-/**
- * What a statement doesn't name while it is looked at, and the furniture it
- * does. The same functions in the same order as `TAKEN_FILTER`, or the
- * browser can't fade from one to the other
- */
-export const SET_BACK_FILTER = 'grayscale(0.75) brightness(0.68)';
-export const NAMED_FILTER = 'grayscale(0) brightness(1.1)';
 
 /** The building, its furniture and figures with the lights down: under an open hint and in the ending */
 export const LIGHTS_DOWN_FILTER = 'brightness(0.42) saturate(0.7)';

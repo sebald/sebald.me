@@ -236,7 +236,7 @@ const floorOf = ({ floor: [pattern, lightness, chroma, hue] }, index) => {
 };
 
 // What lies on the floor is foreshortened as the floor is: strips running
-// side to side are thinner than those running away. Both markers carry a
+// side to side are thinner than those running away. The cursor carries a
 // light and a dark line, since no single colour reaches 3:1 on every floor
 // (markers.test.ts).
 const TAPE = {
@@ -244,11 +244,6 @@ const TAPE = {
   base: [242, 193, 78],
   dark: [196, 138, 46],
   rim: [42, 24, 18],
-};
-const SHEET = {
-  fill: [92, 170, 224],
-  line: [214, 242, 255],
-  rim: [22, 44, 84],
 };
 
 const cursor = height => {
@@ -271,14 +266,6 @@ const cursor = height => {
         rect(image, x, y, 1, 1, TAPE.rim);
     }
   }
-  return image;
-};
-
-const hint = height => {
-  const image = blank(CELL, height);
-  rect(image, 2, 1, CELL - 4, height - 2, SHEET.rim);
-  rect(image, 3, 2, CELL - 6, height - 4, SHEET.line);
-  rect(image, 5, 3, CELL - 10, height - 6, SHEET.fill, 0.42);
   return image;
 };
 
@@ -634,7 +621,6 @@ const pictures = {
 };
 for (const height of MARKER_HEIGHTS) {
   pictures[`markers/cursor-${height}`] = cursor(height * MIN_DENSITY);
-  pictures[`markers/hint-${height}`] = hint(height * MIN_DENSITY);
 }
 Object.entries(ROOMS).forEach(([name, room], index) => {
   pictures[`floors/${name}`] = floorOf(room, index);
