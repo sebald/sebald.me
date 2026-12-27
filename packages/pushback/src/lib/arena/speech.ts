@@ -3,7 +3,7 @@ import { TICKS } from './cast';
 import type { Mouth } from './mouths';
 
 /** What the mouth does, for how many ticks, and how many rows the body is down */
-export type Beat = readonly [mouth: Mouth, ticks: number, sink: 0 | 1];
+type Beat = readonly [mouth: Mouth, ticks: number, sink: 0 | 1];
 
 /**
  * The least and the most ticks of each, which comes to three openings a

@@ -1,10 +1,10 @@
 import type { Act, Arena, Fighter } from './arena';
 import type { DrawingId } from './cast';
-import { asks, busy, caught, enter, outside, waits } from './entrances';
+import { asks, busy, caught, enter, outside, stay, waits } from './entrances';
 import { BREATH } from './guard';
 import { LIPS } from './mouths';
 import { LEAD, speechFor } from './speech';
-import { breathe, hold, home, jump, land, show } from './steps';
+import { breathe, hold, home, jump, land, show, squash } from './steps';
 import { pleasedOf } from './still';
 
 /** Breathing and, now and then, a blink: what a fighter does between things */
@@ -56,10 +56,8 @@ export function* hop(
   const { drop } = f.actor.drawings.k5;
   yield* jump(f, 0, height, ticks, Math.round(drop * 0.6));
   show(f, then);
-  f.sink = 2;
   land(arena, f, -10);
-  yield* hold(6);
-  f.sink = 0;
+  yield* squash(f, 6);
 }
 
 function* win(arena: Arena, f: Fighter): Act {
@@ -68,14 +66,8 @@ function* win(arena: Arena, f: Fighter): Act {
   // Home ends on guard, a blink between two pleased drawings
   if (Math.abs(f.x) < 3) f.x = 0;
   else yield* home(arena, f);
-  yield* pleased(f);
-}
-
-/** The duel is won: nobody left to be on guard against */
-function* pleased(f: Fighter): Act {
-  f.busy = false;
-  show(f, pleasedOf(f.actor));
-  for (;;) for (const [sink, ticks] of BREATH) yield* breathe(f, [sink], ticks);
+  // Nobody left to be on guard against
+  yield* stay(f, pleasedOf(f.actor));
 }
 
 /** Sitting where they fell, for as long as it takes */

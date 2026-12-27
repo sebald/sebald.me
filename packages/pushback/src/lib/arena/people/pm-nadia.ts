@@ -197,7 +197,7 @@ function* allHands(arena: Arena, f: Fighter): Act {
       colour: i,
       behind: side === d,
       life: Infinity,
-    }) as Of<'hand'>;
+    });
     const touch = middle(foe) - side * 17;
     yield* move(hand, away, touch, ticks, easeIn);
     arena.add({ kind: 'pop', x: touch, y: hand.y, big: true, life: 10 });
@@ -250,7 +250,7 @@ function* allHands(arena: Arena, f: Fighter): Act {
     colour: 0,
     down: true,
     life: Infinity,
-  }) as Of<'hand'>;
+  });
   arena.front = f;
   for (let i = 1; i <= 7; i++) {
     hand.y = Math.round(-20 + (FLOOR + 20) * easeIn(i / 7));
@@ -287,7 +287,6 @@ function* allHands(arena: Arena, f: Fighter): Act {
   arena.dark = 0;
   arena.add({ kind: 'stars', over: foe, life: 70 });
   strings.rest = 40;
-  strings.cut = true;
   yield* nod(f, [0, 1, 0, 1, 0], 17);
   yield* home(arena, f);
 }

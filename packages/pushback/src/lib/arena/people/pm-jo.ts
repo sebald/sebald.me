@@ -1,7 +1,6 @@
 import drawings from '../../../assets/arena/pm-jo.json';
 import type { Act, Arena, Fighter } from '../arena';
 import { type Actor, ARENA } from '../cast';
-import type { Wave } from '../effects';
 import { hop } from '../gestures';
 import {
   ahead,
@@ -71,7 +70,7 @@ function* pitch(arena: Arena, f: Fighter): Act {
   const x1 = ahead(foe, face[0] - drawings.h1.anchor + 6);
   const y1 = FLOOR - drawings.h1.height + face[1];
   arena.add({ kind: 'swing', x: ahead(f, 52), y: y0 + 14, d: f.dir, life: 6 });
-  arena.add({ kind: 'note', x0, y0, x1, y1, ticks: 7, d: f.dir, life: 7 });
+  arena.add({ kind: 'note', x0, y0, x1, y1, d: f.dir, life: 7 });
   yield* hold(7);
   arena.add({ kind: 'pop', x: x1, y: y1, life: 9 });
   arena.hit(f, slapped, 9);
@@ -119,7 +118,7 @@ const swamped = (surge: Surge) =>
       d: f.dir,
       small: true,
       life: Infinity,
-    }) as Wave;
+    });
     for (let i = 1; i <= 34; i++) {
       small.x = Math.round(edge + (shore - edge) * easeOut(i / 34));
       f.x = Math.min(0, Math.round((small.x - shore) * f.dir));
@@ -199,7 +198,7 @@ function* backlog(arena: Arena, f: Fighter): Act {
     d,
     small: false,
     life: Infinity,
-  }) as Wave;
+  });
   const spray = () => {
     const q = (wave.t * 7919) % 97;
     const z = (wave.t * 5) % 7;

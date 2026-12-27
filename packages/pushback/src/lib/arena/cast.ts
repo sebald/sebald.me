@@ -28,8 +28,6 @@ export interface Drawing {
   chest: number;
   /** The column it is mirrored about when the fighter turns round */
   turn: number;
-  /** The foremost column of the body */
-  front: number;
   /** The foot in front: its column, and how high it is above the lowest row */
   foot: readonly number[];
   /** How far it is set into the floor (lying, sitting) */
@@ -56,7 +54,7 @@ export type DrawingId = SharedId | DriveId | WrapId;
 
 export type ArenaId = SheetId;
 
-export type Move = (arena: Arena, f: Fighter) => Act;
+type Move = (arena: Arena, f: Fighter) => Act;
 
 /** Everything about one person in the arena: a file each in `people/` */
 export interface Actor {

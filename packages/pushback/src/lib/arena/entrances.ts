@@ -47,7 +47,7 @@ const LEAP = TICKS * 0.3;
 const OUTSIDE = 80;
 
 /** Held for as long as the script takes */
-function* stay(f: Fighter, id: DrawingId): Act {
+export function* stay(f: Fighter, id: DrawingId): Act {
   f.busy = false;
   show(f, id);
   for (;;) for (const [sink, ticks] of BREATH) yield* breathe(f, [sink], ticks);

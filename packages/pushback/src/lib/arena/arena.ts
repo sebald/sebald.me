@@ -1,6 +1,6 @@
 import { type Actor, ARENA, type DrawingId, placeOf } from './cast';
 import { rollChair } from './chair';
-import type { Effect, EffectInit } from './effects';
+import type { Effect, EffectInit, Of } from './effects';
 import { type GestureId, GESTURES, beaten, idle } from './gestures';
 import { DUSK_TICKS, type Dark } from './light';
 import type { Mouth } from './mouths';
@@ -121,6 +121,8 @@ const HOLD = 14;
 const RUSH = 5;
 
 interface Strike {
+  by: Fighter;
+  epic: boolean;
   short: boolean;
   /** Ticks to the hit and to the end, from a run without a picture */
   toHit: number;
@@ -129,7 +131,7 @@ interface Strike {
   ticks: number;
 }
 
-export interface ArenaEvents {
+interface ArenaEvents {
   onHit?: () => void;
   /**
    * The loser of the deciding strike comes down on the floor; `jolt` when
@@ -161,11 +163,10 @@ export class Arena {
   deciding = false;
   /** Ticks since the deciding strike put the loser on the floor */
   down: number | null = null;
-  private striker: Fighter | null = null;
-  private epic = false;
   /** Nothing hurries it, for a moment */
   steady = false;
-  private title: { text: string; ticks: number } | null = null;
+  /** Ticks since a finishing move's name came up, while it is there */
+  private titled: number | null = null;
   private strikeNow: Strike | null = null;
   private rushed = false;
   private rate = 0;
@@ -195,7 +196,8 @@ export class Arena {
    * the loser is down and the winner has finished the move to its last joke
    */
   get settled(): boolean {
-    const { striker, down } = this;
+    const { down } = this;
+    const striker = this.strikeNow?.by;
     if (!this.deciding || !striker) return !this.busy;
     return (
       down !== null && down >= BREATHER && (!striker.busy || striker.homeward)
@@ -214,7 +216,7 @@ export class Arena {
 
   /** How long a blow holds the picture: longer when it is the last */
   weigh(ticks: number): number {
-    return this.deciding && !this.epic ? HOLD : ticks;
+    return this.deciding && !this.strikeNow?.epic ? HOLD : ticks;
   }
 
   /** The loser of the deciding strike is on the floor, from here on */
@@ -228,8 +230,8 @@ export class Arena {
     return this.seed / 2_147_483_647;
   }
 
-  add(effect: EffectInit): Effect {
-    const added = { t: 0, ...effect } as Effect;
+  add<E extends EffectInit>(effect: E): Of<E['kind']> {
+    const added = { t: 0, ...effect } as unknown as Of<E['kind']>;
     this.effects.push(added);
     return added;
   }
@@ -248,7 +250,7 @@ export class Arena {
   }
 
   call(text: string) {
-    this.title = { text, ticks: 0 };
+    this.titled = 0;
     this.events.onTitle?.(text);
   }
 
@@ -302,9 +304,15 @@ export class Arena {
     this.reset();
     this.deciding = deciding;
     const { toHit, length } = lengthOf(this.actors, side, kind);
-    this.strikeNow = { short, toHit, length, hitAt: null, ticks: 0 };
-    this.striker = this.fighters[side];
-    this.epic = kind === 'epic';
+    this.strikeNow = {
+      by: this.fighters[side],
+      epic: kind === 'epic',
+      short,
+      toHit,
+      length,
+      hitAt: null,
+      ticks: 0,
+    };
     this.start(side, kind);
   }
 
@@ -365,14 +373,12 @@ export class Arena {
     this.spot = null;
     this.deciding = false;
     this.down = null;
-    this.striker = null;
-    this.epic = false;
     this.steady = false;
     this.strikeNow = null;
     this.rushed = false;
     this.rate = 0;
-    if (this.title) {
-      this.title = null;
+    if (this.titled !== null) {
+      this.titled = null;
       this.events.onTitle?.(null);
     }
   }
@@ -418,8 +424,8 @@ export class Arena {
       for (const e of this.effects) if (THROUGH_FREEZE.has(e.kind)) e.t++;
       return;
     }
-    if (this.title && ++this.title.ticks > TITLE_TICKS) {
-      this.title = null;
+    if (this.titled !== null && ++this.titled > TITLE_TICKS) {
+      this.titled = null;
       this.events.onTitle?.(null);
     }
     if (this.down !== null) this.down++;

@@ -1,7 +1,6 @@
 import drawings from '../../../assets/arena/designer-theo.json';
 import type { Act, Arena, Fighter } from '../arena';
 import { type Actor, ARENA } from '../cast';
-import type { Of } from '../effects';
 import {
   ahead,
   bit,
@@ -109,7 +108,7 @@ function* paperPlane(arena: Arena, f: Fighter): Act {
     vx: d,
     vy: 0,
     life: Infinity,
-  }) as Of<'plane'>;
+  });
   for (let i = 0; i < 64; i++) {
     const [nextX, nextY] = along(way, i / 63);
     plane.vx = nextX - plane.x;
@@ -153,7 +152,7 @@ function* paperJet(arena: Arena, f: Fighter): Act {
     shape: 'sheet',
     d,
     life: Infinity,
-  }) as Of<'fold'>;
+  });
   scare(arena, foe);
   f.sink = 2;
   for (let i = 1; i <= 26; i++) {
@@ -226,7 +225,7 @@ function* paperJet(arena: Arena, f: Fighter): Act {
     d,
     out: 0,
     life: Infinity,
-  }) as Of<'jet'>;
+  });
   yield* squash(f, 5, 1);
   yield* hold(13);
   for (let i = 1; i <= 7; i++) {
@@ -336,7 +335,7 @@ function* paperJet(arena: Arena, f: Fighter): Act {
     out: 14,
     crashed: true,
     life: Infinity,
-  }) as Of<'jet'>;
+  });
   arena.dark = 0;
   quake(arena, x, 30);
   arena.add({ kind: 'burst', x, life: 20 });
@@ -375,7 +374,6 @@ function* paperJet(arena: Arena, f: Fighter): Act {
   }
   yield* plump(arena, foe, strings, 14);
   strings.rest = 26;
-  strings.cut = true;
   yield* nod(f, [0, 1, 0], 14);
   yield* home(arena, f);
 }
