@@ -1013,10 +1013,10 @@ export const DuelScreen = ({
             <Picker
               label={state.phase === 'attack' ? 'Your phrases' : 'Counters'}
               active={!sizing && step?.kind === 'menu' && !paused && !demo}
-              // Tighter than the menus' rows, so six fit the window; held
-              // upright a row is a thumb's height or more, and a longer
-              // list scrolls, with the rail beside it
-              className="gap-0 tall:gap-1 [&_button]:py-[0.1em] tall:[&_button]:py-[0.25em] tall:[&_button]:leading-[1.2]"
+              // Tighter than the menus' rows, so five fit the window before
+              // it grows; held upright a row is a thumb's height or more,
+              // and a longer list scrolls, with the rail beside it
+              className="gap-0 tall:gap-1 [&_button]:py-[0.16em] tall:[&_button]:py-[0.25em] tall:[&_button]:leading-[1.2]"
             >
               {menu}
             </Picker>
