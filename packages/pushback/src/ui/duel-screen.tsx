@@ -43,10 +43,10 @@ import { duelCue } from '../lib/audio/music';
 import { MUSIC } from '../lib/audio/music';
 import {
   GHOST,
+  GHOST_THERE,
   buddyLine,
   buddyRuledOut,
   buddyStep,
-  ghostEnter,
 } from '../lib/buddy';
 import { type Look, SCENE_OF, STANDS } from '../lib/characters';
 import {
@@ -93,7 +93,7 @@ import { DemoLabel } from './demo-label';
 import type { FrameModel } from './draw';
 import { Frame } from './frame';
 import { FullscreenSetting } from './fullscreen-setting';
-import { Ghost } from './ghost';
+import { Ghost, useGhostPart } from './ghost';
 import { Hud } from './hud';
 import { Learned } from './learned';
 import { type Call, RoundCall } from './round-call';
@@ -249,10 +249,6 @@ export const DuelScreen = ({
   const track = useTrack();
   const [clock, setClock] = useState(0);
   const [whisperedOn, setWhisperedOn] = useState<number | null>(null);
-  const [ghostAnim, setGhostAnim] = useState<{
-    since: number;
-    leaving: boolean;
-  } | null>(null);
   const reduced = useReducedMotion();
   const measure = useStageScale();
   const { crop, tall, columns, rows, scale: shownScale } = measure;
@@ -546,29 +542,7 @@ export const DuelScreen = ({
       ? BUDDY_MISS_BARK
       : null;
   const ghostWanted = ghostLine !== null;
-  useEffect(() => {
-    setGhostAnim(previous => {
-      if (ghostWanted) {
-        return previous && !previous.leaving
-          ? previous
-          : { since: clockRef.current, leaving: false };
-      }
-      return previous && !previous.leaving
-        ? { since: clockRef.current, leaving: true }
-        : previous;
-    });
-  }, [ghostWanted]);
-  let enter = 1;
-  let ghostShown = ghostWanted;
-  if (ghostAnim && !reduced) {
-    const progress = ghostEnter(clock - ghostAnim.since);
-    if (ghostAnim.leaving) {
-      enter = 1 - progress;
-      ghostShown = progress < 1;
-    } else {
-      enter = progress;
-    }
-  }
+  const ghostThere = useGhostPart(ghostWanted, { reduced, paused });
 
   const stands = STANDS[scene];
   const thrower = state.exchange?.micDrop === true ? state.exchange.by : null;
@@ -614,7 +588,7 @@ export const DuelScreen = ({
     opponent: stands.right - view.x,
   };
   const poses = posesFor(state, step);
-  const bubble = ghostShown && ghostLine && enter >= 1;
+  const bubble = ghostLine && ghostThere === GHOST_THERE;
   const shown =
     state.phase === 'resolve' &&
     (step?.kind === 'line' || (step?.kind === 'strike' && !struck))
@@ -1183,7 +1157,7 @@ export const DuelScreen = ({
             {legend}
           </Window>
         </div>
-        {ghostShown && (
+        {ghostThere > 0 && (
           <span
             className="pointer-events-none absolute"
             style={{
@@ -1194,7 +1168,13 @@ export const DuelScreen = ({
               bottom: `calc(100% - ${px(GHOST.corner.overlap)})`,
             }}
           >
-            <Ghost step={whisper} enter={enter} still={reduced} facing="left" />
+            <Ghost
+              step={whisper}
+              part={ghostThere}
+              leaving={!ghostWanted}
+              still={reduced}
+              facing="left"
+            />
           </span>
         )}
         {bubble && (

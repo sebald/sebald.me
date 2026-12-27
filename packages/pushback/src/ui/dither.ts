@@ -1,15 +1,10 @@
-const BAYER = [
-  [0, 8, 2, 10],
-  [12, 4, 14, 6],
-  [3, 11, 1, 9],
-  [15, 7, 13, 5],
-] as const;
+import { bayer } from '../lib/bayer';
 
 const mask = (levels: number[]) => {
   const rects: string[] = [];
   levels.forEach((level, y) => {
     for (let x = 0; x < 4; x++)
-      if (BAYER[y % 4]![x]! < level * 16)
+      if (bayer(x, y) < level)
         rects.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
   });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="4" height="${levels.length}" shape-rendering="crispEdges" fill="white">${rects.join('')}</svg>`;
