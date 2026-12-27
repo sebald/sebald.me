@@ -6,6 +6,7 @@ import type { CSSProperties, PropsWithChildren, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { ARENA } from '../lib/arena/cast';
+import { type Dark, toneOf } from '../lib/arena/light';
 import type { SceneId } from '../lib/characters';
 import { FRAME_MS } from '../lib/sprites';
 import { LAYOUT, SCENE, STAGE } from '../lib/stage';
@@ -110,6 +111,7 @@ interface ReflectionProps {
   room?: StaticImageData;
   x?: number;
   rows?: number;
+  night?: Dark;
   className?: string;
   style?: CSSProperties;
 }
@@ -120,6 +122,7 @@ export const Reflection = ({
   room,
   x = 0,
   rows = 30,
+  night = 0,
   className,
   style,
 }: ReflectionProps) => {
@@ -165,6 +168,7 @@ export const Reflection = ({
           />
         )}
       </div>
+      <Night dark={night} />
     </div>
   );
 };
@@ -176,8 +180,20 @@ interface FrameProps extends PropsWithChildren {
   paused?: boolean;
   label: string;
   lift?: number;
+  /** How dark the room is: its floor under the band, and the room itself without an arena */
+  night?: Dark;
   className?: string;
 }
+
+/** The room's darker tone over what is no canvas of the arena's */
+const Night = ({ dark }: { dark: Dark }) =>
+  dark > 0 && (
+    <div
+      aria-hidden
+      className="absolute inset-0 animate-night-falls mix-blend-multiply motion-reduce:animate-none"
+      style={{ backgroundColor: toneOf(dark) }}
+    />
+  );
 
 export const Frame = ({ label, lift, className, ...body }: FrameProps) => (
   <Stage label={label} crop="fit" lift={lift} className={className}>
@@ -192,6 +208,7 @@ const FrameBody = ({
   band,
   onStep,
   paused = false,
+  night = 0,
   children,
 }: FrameBodyProps) => {
   const { backing } = usePixels();
@@ -261,7 +278,10 @@ const FrameBody = ({
           {model.room ? (
             <StillRoom image={model.room} />
           ) : (
-            <Room scene={model.scene} view={model.view} />
+            <>
+              <Room scene={model.scene} view={model.view} />
+              <Night dark={night} />
+            </>
           )}
           {band}
         </div>
@@ -291,6 +311,7 @@ const FrameBody = ({
         scene={model.scene}
         view={model.view}
         room={model.room}
+        night={night}
         style={{ top: `calc(var(--px) * ${bottom})` }}
       />
       <div className="absolute inset-0">{children}</div>

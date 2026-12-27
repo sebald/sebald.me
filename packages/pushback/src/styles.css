@@ -15,7 +15,7 @@
      steps, so it lands in near-whole pixels */
   @keyframes call-slam {
     from {
-      scale: 3;
+      scale: 2;
     }
     to {
       scale: 1;
@@ -68,6 +68,15 @@
   }
 
   --animate-move-title: move-title 130ms steps(4) both;
+
+  /* The room's floor gets dark with the room, in its three steps */
+  @keyframes night-falls {
+    from {
+      background-color: #fff;
+    }
+  }
+
+  --animate-night-falls: night-falls 200ms steps(3) both;
 
   @keyframes call-sag {
     to {

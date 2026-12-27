@@ -1,6 +1,7 @@
 import { type Arena, type Fighter, drawingOf } from '../lib/arena/arena';
 import { ARENA, type ArenaId } from '../lib/arena/cast';
 import type { Effect } from '../lib/arena/effects';
+import { DIM } from '../lib/arena/light';
 import { LIPS, mouthOf } from '../lib/arena/mouths';
 import { easeOut, pointOf } from '../lib/arena/steps';
 import type { SceneId } from '../lib/characters';
@@ -90,14 +91,6 @@ const OVAL = [
   [-1, 0.97],
   [-2, 0.85],
   [-3, 0.62],
-] as const;
-
-/** The room's three darker tones, each colour of it swapped for another */
-const DIM = [
-  [1, 1, 1],
-  [0.8, 0.78, 0.86],
-  [0.6, 0.57, 0.7],
-  [0.42, 0.39, 0.54],
 ] as const;
 
 const dimmed = (room: HTMLImageElement, tone: readonly number[]) => {
