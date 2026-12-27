@@ -5,7 +5,6 @@ import { createDuel, reduce } from './duel';
 import { duelSetupFor } from './run';
 import {
   SAVE_KEY,
-  type SaveStorage,
   emptySave,
   finishDuel,
   hasProgress,
@@ -18,8 +17,9 @@ import {
   startRun,
   writeSave,
 } from './save';
+import type { KeyValueStorage } from './storage';
 
-const fakeStorage = (initial: Record<string, string> = {}): SaveStorage => {
+const fakeStorage = (initial: Record<string, string> = {}): KeyValueStorage => {
   const data = new Map(Object.entries(initial));
   return {
     getItem: key => data.get(key) ?? null,

@@ -135,16 +135,9 @@ export const portraitBox = (who: ArenaId, cut: PortraitCut = 'face') => {
   return { x: x + by.x, y: y + by.y, size: by.size };
 };
 
-/** Who fights, and where */
+/** Who fights, and where: the player always on the left */
 export interface ArenaCast {
   left: ArenaId;
   right: ArenaId;
   scene: SceneId;
 }
-
-/** Who fights where: the player always on the left */
-export const arenaCast = (
-  left: ArenaId,
-  right: ArenaId,
-  scene: SceneId,
-): ArenaCast => ({ left, right, scene });

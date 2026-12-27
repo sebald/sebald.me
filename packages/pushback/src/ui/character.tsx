@@ -5,9 +5,9 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 import {
   type Facing,
+  POSE_CELL,
   type Pose,
   type SheetId,
-  cellFor,
   mouthOpen,
   cries,
   tearDrop,
@@ -54,13 +54,12 @@ export const Character = ({
     const { width, height } = LAYOUT.cell;
     resetCanvas(ctx, backing, width, height);
     const offset = still
-      ? { dx: 0, dy: 0, lighter: false, hidden: false }
+      ? { dx: 0, lighter: false, hidden: false }
       : poseOffset(pose, elapsed, facing === 'left' ? -1 : 1, micDrop);
     if (offset.hidden || !sprite) return;
-    const bottom = height + offset.dy;
-    const cell = cellFor(pose);
+    const cell = POSE_CELL[pose];
     const breath = still ? 0 : breathFrame(pose, clock);
-    const place = { x: offset.dx, bottom, facing };
+    const place = { x: offset.dx, bottom: height, facing };
     const draw = () =>
       drawCell(ctx, sprite, cell, place, {
         breath,

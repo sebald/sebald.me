@@ -3,7 +3,7 @@
 import { useClock, usePixels } from '@sebald/blip-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { GHOST, GHOST_THERE, GHOST_WAY_MS, ghostPart } from '../lib/buddy';
+import { GHOST_THERE, GHOST_WAY_MS, ghostPart } from '../lib/buddy';
 import { type Facing, ghostCell } from '../lib/sprites';
 import { LAYOUT, bob } from '../lib/stage';
 import { drawCell, resetCanvas } from './draw';
@@ -77,7 +77,7 @@ export const Ghost = ({
     if (!leaving)
       poseRef.current = {
         cell: ghostCell(step, still ? 0 : clock),
-        dy: GHOST.lift + (still ? 0 : bob(clock, 1200)),
+        dy: still ? 0 : bob(clock, 1200),
       };
     const { cell, dy } = poseRef.current;
     const bottom = height - dy;

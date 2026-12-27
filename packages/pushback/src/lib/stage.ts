@@ -226,20 +226,19 @@ export const poseOffset = (
   elapsed: number,
   towards: 1 | -1,
   micDrop = false,
-): { dx: number; dy: number; lighter: boolean; hidden: boolean } => {
+): { dx: number; lighter: boolean; hidden: boolean } => {
   switch (pose) {
     case 'idle':
     case 'talk':
     case 'win':
     case 'lose':
       // Breathing is `breathFrame`: the feet stay put
-      return { dx: 0, dy: 0, lighter: false, hidden: false };
+      return { dx: 0, lighter: false, hidden: false };
     case 'taunt': {
       const frames = Math.min(2, Math.floor(elapsed / FRAME_MS) + 1);
       const step = micDrop ? 4 : 2;
       return {
         dx: towards * Math.round((step * frames) / 2),
-        dy: 0,
         lighter: false,
         hidden: false,
       };
@@ -248,7 +247,6 @@ export const poseOffset = (
       const frame = Math.floor(elapsed / FRAME_MS);
       return {
         dx: -towards * 2,
-        dy: 0,
         lighter: frame === 0,
         hidden: frame > 0 && elapsed < FLINCH_FLICKER_MS && frame % 2 === 1,
       };

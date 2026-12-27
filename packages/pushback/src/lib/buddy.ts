@@ -101,5 +101,4 @@ export const GHOST = {
   figure: { left: 13, top: 55, width: 46 },
   corner: { right: 4, overlap: 29 },
   bubble: { gap: 2, right: 2 },
-  lift: 0,
 } as const;

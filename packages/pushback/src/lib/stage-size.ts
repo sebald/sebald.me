@@ -10,8 +10,7 @@ export const LAYOUT = {
   band: 134,
   feet: 128,
   cell: { width: 72, height: 112 },
-  panel: { x: 3, y: 136, width: 314, height: 76 },
-  panelPad: 6,
+  panel: { x: 3, width: 314 },
   /**
    * The shared scale across the top, from one face to the other: as many
    * whole pixels a step as fit between them, 5 px high
