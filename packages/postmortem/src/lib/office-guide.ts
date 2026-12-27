@@ -1,5 +1,6 @@
-import { FURNITURE, type FurnitureType } from './board';
+import { FURNITURE, FURNITURE_TYPES } from './board';
 import { NAMES, OBJECTS, type ObjectId } from './cast';
+import { capital } from './named';
 
 export const RULES = [
   'Place the whole cast and the target, which is who or what the case is about: exactly one in each row and each column.',
@@ -13,15 +14,10 @@ export const RULES = [
   'The culprit is the one person alone in a room with the target. Once everyone is in the right place, the ghost asks who it was: pick them.',
 ] as const;
 
-const captioned = (name: string) =>
-  name.charAt(0).toUpperCase() + name.slice(1);
-
-const TYPES = Object.keys(FURNITURE) as FurnitureType[];
-
 const furniture = (seat: boolean) =>
-  TYPES.filter(type => FURNITURE[type].seat === seat).map(type => ({
+  FURNITURE_TYPES.filter(type => FURNITURE[type].seat === seat).map(type => ({
     type,
-    caption: captioned(FURNITURE[type].name),
+    caption: capital(FURNITURE[type].name),
   }));
 
 export const SEATS = {
@@ -41,7 +37,7 @@ export const THINGS = {
   text: 'Some cases are about a thing. It has its own row and column like a person, but only goes on a cell without furniture. Nobody in a room with it is alone. Things are always on the floor, never on a chair or other furniture.',
   pieces: OBJECTS.map((id: ObjectId) => ({
     id,
-    caption: captioned(NAMES[id]),
+    caption: capital(NAMES[id]),
   })),
 };
 

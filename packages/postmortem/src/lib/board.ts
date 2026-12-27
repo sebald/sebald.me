@@ -38,6 +38,11 @@ export const FURNITURE = {
 
 export type FurnitureType = keyof typeof FURNITURE;
 
+export const FURNITURE_TYPES = Object.keys(FURNITURE) as [
+  FurnitureType,
+  ...FurnitureType[],
+];
+
 export type SeatType = {
   [T in FurnitureType]: (typeof FURNITURE)[T]['seat'] extends true ? T : never;
 }[FurnitureType];

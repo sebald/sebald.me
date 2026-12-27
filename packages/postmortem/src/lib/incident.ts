@@ -14,6 +14,7 @@ import {
   type Room,
   type RoomId,
   RoomIdSchema,
+  FURNITURE_TYPES,
 } from './board';
 import { type CharacterId, NAMES, OBJECTS, PEOPLE, isPerson } from './cast';
 
@@ -52,12 +53,7 @@ const PositionSchema = z.tuple([
   z.int().check(z.minimum(1)),
 ]);
 
-const furnitureTypes = Object.keys(FURNITURE) as [
-  FurnitureType,
-  ...FurnitureType[],
-];
-
-const seatTypes = furnitureTypes.filter(type => FURNITURE[type].seat);
+const seatTypes = FURNITURE_TYPES.filter(type => FURNITURE[type].seat);
 
 const clue = <T extends string, S extends z.core.$ZodShape>(
   type: T,
@@ -83,8 +79,8 @@ export const ClueSchema = z.discriminatedUnion('type', [
     index: z.int().check(z.minimum(1)),
   }),
   clue('byWindow', {}),
-  clue('besideFurniture', { furniture: z.enum(furnitureTypes) }),
-  clue('notBesideFurniture', { furniture: z.enum(furnitureTypes) }),
+  clue('besideFurniture', { furniture: z.enum(FURNITURE_TYPES) }),
+  clue('notBesideFurniture', { furniture: z.enum(FURNITURE_TYPES) }),
   clue('roomCount', {
     room: RoomIdSchema,
     count: z.int().check(z.minimum(0), z.maximum(3)),
@@ -306,7 +302,7 @@ const doorFaults = (
 };
 
 const LETTERS = new Map(
-  furnitureTypes.map(type => [FURNITURE[type].letter as string, type]),
+  FURNITURE_TYPES.map(type => [FURNITURE[type].letter as string, type]),
 );
 
 const buildBoard = (

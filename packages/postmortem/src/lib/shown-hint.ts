@@ -1,4 +1,4 @@
-import { FURNITURE, type Position } from './board';
+import { FURNITURE, type Position, type RoomId } from './board';
 import { isPerson } from './cast';
 import { type Hint, type Step, stepAction } from './engine';
 import { onBoard } from './hints';
@@ -12,9 +12,10 @@ import {
   applyMarks,
   cellsFor,
 } from './marking';
-import { namedIn } from './named';
+import { namedIn, nameOf, capital, isNegative } from './named';
 import { draftStatement } from './phrases';
 import type { Action, BoardState } from './play';
+import { hasCell, sameLine, AXES, samePosition } from './position';
 import { clueCells } from './press';
 import {
   allCells,
@@ -22,7 +23,7 @@ import {
   furnitureAt,
   refusingAt,
   roomAt,
-  samePosition,
+  roomOf,
 } from './rules';
 
 /** A person as a faded figure on every cell they could be on */
@@ -66,26 +67,10 @@ export interface ShownHint extends Picture {
   action: Action | null;
 }
 
-const has = (cells: readonly Position[], cell: Position) =>
-  cells.some(other => samePosition(other, cell));
-
 const distinct = (cells: readonly Position[]) =>
   cells.filter(
     (cell, i) => cells.findIndex(other => samePosition(other, cell)) === i,
   );
-
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-const nameOf = (incident: Incident, id: CastId) =>
-  incident.cast.find(member => member.id === id)!.name;
-
-const roomCells = (incident: Incident, room: string) =>
-  incident.board.rooms.find(({ id }) => id === room)!.cells;
-
-const AXES = [
-  ['row', 0],
-  ['column', 1],
-] as const;
 
 const lineCells = (
   { board }: Incident,
@@ -119,12 +104,6 @@ const these = (incident: Incident, cells: readonly Position[]) => {
     : `these ${COUNTS[cells.length] ?? ''}${noun}s`;
 };
 
-const NEGATIVE: readonly Clue['type'][] = [
-  'notInRoom',
-  'notBesideFurniture',
-  'differentRoomFrom',
-];
-
 /** What `member`'s own statements talk about; where they were not would light the wrong part of the board */
 const spokenOf = (
   incident: Incident,
@@ -137,14 +116,12 @@ const spokenOf = (
       clue =>
         clue.subject === member &&
         clue.type !== 'roomCount' &&
-        !NEGATIVE.includes(clue.type),
+        !isNegative(clue),
     )
     .flatMap(clue => clueCells(incident, clue));
 
 /** From here on, statements are shown as a set and not lit up cell by cell */
 const MANY = 3;
-
-const sameLine = (a: Position, b: Position) => a[0] === b[0] || a[1] === b[1];
 
 /** An object is often what went missing in the story, so “still missing” would say something else */
 const missing = (incident: Incident, id: CastId) => {
@@ -156,7 +133,7 @@ const missing = (incident: Incident, id: CastId) => {
 };
 
 const isTaken = ({ placed, crossed }: MarkingState, cell: Position) =>
-  has(crossed, cell) || [...placed.values()].some(by => sameLine(by, cell));
+  hasCell(crossed, cell) || [...placed.values()].some(by => sameLine(by, cell));
 
 const isStandable = (incident: Incident, cell: Position) =>
   incident.cast.some(({ id }) => refusingAt(incident, id, cell) === null);
@@ -325,7 +302,7 @@ const seenPicture = (
     if (marks.kind === 'cross') return { member: null, cells: marks.cells };
     return {
       member: marks.member,
-      cells: reading(marks.member).filter(cell => !has(marks.cells, cell)),
+      cells: reading(marks.member).filter(cell => !hasCell(marks.cells, cell)),
     };
   })();
   switch (because.kind) {
@@ -353,7 +330,7 @@ const seenPicture = (
       return {
         text: text(),
         clues: because.clue === null ? [] : [because.clue],
-        lit: roomCells(incident, because.room),
+        lit: roomOf(incident.board, because.room).cells,
         could: [],
         out,
       };
@@ -368,7 +345,7 @@ const seenPicture = (
       return {
         text: `Someone was alone with ${name(incident.target)}, and only ${who} still fits in this room. So ${so}.`,
         clues: placesTarget(incident, state),
-        lit: roomCells(incident, room),
+        lit: roomOf(incident.board, room).cells,
         could: [{ member, cells }],
         out,
       };
@@ -506,11 +483,11 @@ const factsPicture = (
 const questionOf = (
   incident: Incident,
   state: MarkingState,
-  room: string,
+  room: RoomId,
 ): Picture => ({
   text: `Someone was alone with ${nameOf(incident, incident.target)}. Who still fits in this room?`,
   clues: placesTarget(incident, state),
-  lit: roomCells(incident, room),
+  lit: roomOf(incident.board, room).cells,
   could: [],
   out: null,
   asks: true,
@@ -651,7 +628,7 @@ const pointing = (
 /** Everything it draws lit, and no X where the player already has one */
 const onto = (board: BoardState, picture: Picture): Picture => {
   const ruled = (picture.out?.cells ?? []).filter(
-    cell => !has(board.crossed, cell),
+    cell => !hasCell(board.crossed, cell),
   );
   const out =
     picture.out && ruled.length > 0 ? { ...picture.out, cells: ruled } : null;

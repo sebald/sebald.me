@@ -1,9 +1,15 @@
 import { FURNITURE, type FurnitureType, type Position } from './board';
 import { type Refusal, checkPlacement } from './engine';
 import type { CastId, Clue, Incident, Severity } from './incident';
-import { namedIn } from './named';
+import { namedIn, nameOf, capital } from './named';
 import type { Action, BoardState } from './play';
-import { blockingAt, furnitureAt, refusingAt, samePosition } from './rules';
+import {
+  blockingAt,
+  furnitureAt,
+  refusingAt,
+  samePosition,
+  roomOf,
+} from './rules';
 
 /** What a press on a cell comes to, before anything changes */
 export type Press =
@@ -141,13 +147,6 @@ export const crossCell = (
     ? null
     : { kind: 'cross', position };
 
-const nameOf = (incident: Incident, id: CastId) =>
-  incident.cast.find(member => member.id === id)!.name;
-
-/** "the laptop" at the start of a sentence: "The laptop" */
-export const sentenceName = (name: string) =>
-  name.charAt(0).toUpperCase() + name.slice(1);
-
 const article = (name: string) => (/^[aeiou]/.test(name) ? 'an' : 'a');
 
 /** A press on free floor with nobody selected, once there is nobody left to pick */
@@ -162,7 +161,7 @@ export const refusalText = (
     case 'nobody':
       return 'Pick someone from the cast first.';
     case 'person':
-      return `${sentenceName(nameOf(incident, refusal.by))} is here. Pick a face to move someone.`;
+      return `${capital(nameOf(incident, refusal.by))} is here. Pick a face to move someone.`;
     case 'blocked':
       return 'Nobody can be here anyway.';
     case 'furniture': {
@@ -172,11 +171,11 @@ export const refusalText = (
         : `Nobody sits on ${article(name)} ${name}.`;
     }
     case 'occupied':
-      return `${sentenceName(nameOf(incident, refusal.by))} is already there.`;
+      return `${capital(nameOf(incident, refusal.by))} is already there.`;
     case 'row':
-      return `${sentenceName(nameOf(incident, refusal.by))} is already in this row.`;
+      return `${capital(nameOf(incident, refusal.by))} is already in this row.`;
     case 'column':
-      return `${sentenceName(nameOf(incident, refusal.by))} is already in this column.`;
+      return `${capital(nameOf(incident, refusal.by))} is already in this column.`;
     default: {
       const unhandled: never = refusal;
       return unhandled;
@@ -186,13 +185,13 @@ export const refusalText = (
 
 /** Which cell, for a screen reader: its row and column as statements name them, its room, its furniture */
 export const placeLabel = (incident: Incident, position: Position): string => {
-  const { rowNames, columnNames, rooms } = incident.board;
+  const { rowNames, columnNames } = incident.board;
   const [row, column] = position;
   const cell = incident.board.cells[row - 1]![column - 1]!;
   const parts = [
     rowNames[row - 1]!,
     columnNames[column - 1]!,
-    rooms.find(room => room.id === cell.room)!.name,
+    roomOf(incident.board, cell.room).name,
   ];
   const piece = furnitureAt(incident.board, position);
   if (piece) parts.push(FURNITURE[piece.type].name);
@@ -261,9 +260,6 @@ export const litText = (
   return `Lit: ${[...whole.map(room => room.name), ...loose].join('; ')}.`;
 };
 
-const roomCells = (incident: Incident, room: string) =>
-  incident.board.rooms.find(r => r.id === room)?.cells ?? [];
-
 const furnitureCells = (incident: Incident, type: string) =>
   incident.board.furniture
     .filter(piece => piece.type === type)
@@ -282,9 +278,9 @@ export const clueCells = (
     case 'inRoom':
     case 'notInRoom':
     case 'roomCount':
-      return roomCells(incident, clue.room);
+      return roomOf(incident.board, clue.room).cells;
     case 'alone':
-      return clue.room === null ? [] : roomCells(incident, clue.room);
+      return clue.room === null ? [] : roomOf(incident.board, clue.room).cells;
     case 'onFurniture':
     case 'besideFurniture':
     case 'notBesideFurniture':

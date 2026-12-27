@@ -9,7 +9,8 @@ import {
 } from './marking';
 import type { BoardState } from './play';
 import { HARDEST } from './playable';
-import { clueStatus, culpritOf, roomAt, samePosition } from './rules';
+import { hasCell, samePosition } from './position';
+import { clueStatus, culpritOf, roomAt, roomOf } from './rules';
 
 const brokenOf = ({ incident, board }: Play) =>
   incident.clues.findIndex(
@@ -30,13 +31,8 @@ export const accuseOn = ({
   return { kind: 'resolved' };
 };
 
-const has = (cells: readonly Position[], cell: Position) =>
-  cells.some(other => samePosition(other, cell));
-
-const roomCellsAt = (incident: Incident, at: Position) => {
-  const room = roomAt(incident.board, at);
-  return incident.board.rooms.find(r => r.id === room)!.cells;
-};
+const roomCellsAt = ({ board }: Incident, at: Position) =>
+  roomOf(board, roomAt(board, at)).cells;
 
 const misplacedRoom = (incident: Incident, board: BoardState) => {
   for (const [id, at] of board.placements)
@@ -47,7 +43,7 @@ const misplacedRoom = (incident: Incident, board: BoardState) => {
 
 const wrongNoteRoom = (incident: Incident, board: BoardState) => {
   const at = [...incident.solution.values()].find(cell =>
-    has(board.crossed, cell),
+    hasCell(board.crossed, cell),
   );
   return at ? roomCellsAt(incident, at) : null;
 };

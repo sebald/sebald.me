@@ -12,13 +12,8 @@ import {
   sheetOf,
 } from './marking';
 import { namedIn } from './named';
-import {
-  allCells,
-  clueStatus,
-  culpritRuleStatus,
-  roomAt,
-  samePosition,
-} from './rules';
+import { hasCell, sameLine } from './position';
+import { allCells, clueStatus, culpritRuleStatus, roomAt } from './rules';
 
 /** What a step rests on: statements, and earlier steps by their index */
 export interface Support {
@@ -35,11 +30,6 @@ interface Moment {
 }
 
 type Reason = { clues: readonly number[]; steps: readonly number[] };
-
-const has = (cells: readonly Position[], cell: Position) =>
-  cells.some(other => samePosition(other, cell));
-
-const sameLine = (a: Position, b: Position) => a[0] === b[0] || a[1] === b[1];
 
 const timeline = (
   steps: readonly MarkingStep[],
@@ -76,7 +66,7 @@ const heldFrom = (past: readonly Moment[]) =>
 const closedBy = (past: readonly Moment[], cell: Position): Reason[] =>
   past.flatMap(({ step: { marks } }, i) =>
     (marks.kind === 'place' && sameLine(marks.position, cell)) ||
-    (marks.kind === 'cross' && has(marks.cells, cell))
+    (marks.kind === 'cross' && hasCell(marks.cells, cell))
       ? [{ clues: [], steps: [i] }]
       : [],
   );
@@ -100,8 +90,8 @@ const reasonsAgainst = (
     i >= from &&
     marks.kind === 'narrow' &&
     marks.member === member &&
-    !has(marks.cells, cell) &&
-    has(cellsFor(incident, before, member, 'relation').cells, cell)
+    !hasCell(marks.cells, cell) &&
+    hasCell(cellsFor(incident, before, member, 'relation').cells, cell)
       ? [{ clues: [], steps: [i] }]
       : [],
   );
@@ -170,7 +160,7 @@ const readingRests = (
   cover(
     sheetOf(incident)
       .standable.get(member)!
-      .filter(cell => !has(cells, cell) && matters(cell))
+      .filter(cell => !hasCell(cells, cell) && matters(cell))
       .map(cell => reasonsAgainst(incident, past, member, cell)),
   );
 
@@ -199,7 +189,7 @@ const directly = (
         because.cells,
         marks?.kind === 'cross'
           ? cell =>
-              has(marks.cells, cell) ||
+              hasCell(marks.cells, cell) ||
               !marks.cells.every(out => sameLine(out, cell))
           : undefined,
       );
@@ -208,7 +198,8 @@ const directly = (
       return cover(
         allCells(incident.board)
           .filter(
-            cell => cell[index] === because.index && !has(because.cells, cell),
+            cell =>
+              cell[index] === because.index && !hasCell(because.cells, cell),
           )
           .map(cell => closedBy(past, cell))
           .filter(reasons => reasons.length > 0),
@@ -256,7 +247,8 @@ const directly = (
         because.members.map(member =>
           reading(
             member,
-            cell => !because.lines.includes(cell[index]) || has(crossed, cell),
+            cell =>
+              !because.lines.includes(cell[index]) || hasCell(crossed, cell),
           ),
         ),
       );

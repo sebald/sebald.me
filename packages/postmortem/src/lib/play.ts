@@ -1,13 +1,9 @@
 import type { Position } from './board';
 import type { CastId } from './incident';
-
-const same = (a: Position, b: Position) => a[0] === b[0] && a[1] === b[1];
+import { hasCell, samePosition } from './position';
 
 const without = (cells: readonly Position[], cell: Position) =>
-  cells.filter(other => !same(other, cell));
-
-const has = (cells: readonly Position[], cell: Position) =>
-  cells.some(other => same(other, cell));
+  cells.filter(other => !samePosition(other, cell));
 
 /**
  * The board in progress: what the player placed and noted, and which
@@ -53,7 +49,7 @@ export type Action =
   | { kind: 'narrow'; member: CastId; cells: readonly Position[] };
 
 const toggle = (cells: readonly Position[], cell: Position) =>
-  has(cells, cell) ? without(cells, cell) : [...cells, cell];
+  hasCell(cells, cell) ? without(cells, cell) : [...cells, cell];
 
 export const act = (state: BoardState, action: Action): BoardState => {
   switch (action.kind) {
@@ -99,13 +95,13 @@ export const act = (state: BoardState, action: Action): BoardState => {
           ...state,
           crossed: [
             ...state.crossed,
-            ...cells.filter(cell => !has(state.crossed, cell)),
+            ...cells.filter(cell => !hasCell(state.crossed, cell)),
           ],
         };
       const marks = new Map(state.marks);
       marks.set(
         member,
-        (state.marks.get(member) ?? []).filter(cell => !has(cells, cell)),
+        (state.marks.get(member) ?? []).filter(cell => !hasCell(cells, cell)),
       );
       return { ...state, marks };
     }
