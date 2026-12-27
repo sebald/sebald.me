@@ -196,11 +196,12 @@ for (const [name, id, columns, pixel] of [
 test.describe('lines', () => {
   const LINES = 'components-loading--lines';
   const TEXTS = [
-    'Loading. This could be an email.',
-    'Loading. Can everyone see this?',
-    'Finding a free slot to load',
+    'This could be an email...',
+    'Can everyone see this...',
+    'Finding a free slot...',
   ];
-  const lines = (page: Page) => loading(page).locator('div[aria-hidden] span');
+  const lines = (page: Page) =>
+    loading(page).locator('div[aria-hidden] > span');
   /** The lines that show `ms` after the first paint, and where */
   const seen = async (page: Page, ms: number) => {
     await showing(page, ms);
@@ -246,6 +247,37 @@ test.describe('lines', () => {
       ]);
   });
 
+  test('end in dots that come one by one and do not move the line', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(story(LINES, 3, 'wide'));
+    await loading(page).waitFor();
+    const dots = lines(page).first().locator('span');
+    // The share of the dots' room that is cut off at its right
+    const hidden = async (ms: number) => {
+      await showing(page, ms);
+      const clip = await dots.evaluate(one => getComputedStyle(one).clipPath);
+      return Math.round(Number(/^inset\(0px (\S+)%/.exec(clip)?.[1] ?? 0));
+    };
+    const box = await lines(page).first().boundingBox();
+    // Again from none when the next line has its turn, at 4500
+    for (const [ms, share] of [
+      [550, 100],
+      [1050, 67],
+      [1550, 33],
+      [2050, 0],
+      [2550, 100],
+      [4450, 0],
+      [4550, 100],
+    ] as const) {
+      expect(await hidden(ms), `${ms} ms`).toBe(share);
+      expect(await lines(page).first().boundingBox()).toEqual(box);
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(dots).toHaveCSS('clip-path', 'none');
+  });
+
   test('are not heard', async ({ page }) => {
     await page.goto(story(LINES, 3, 'wide'));
     await expect(page.getByRole('status')).toMatchAriaSnapshot(
@@ -264,13 +296,15 @@ test.describe('lines', () => {
       await page.goto(story(LINES, scale, layout));
       const picture = loading(page).locator('svg');
       await picture.waitFor();
+      // The most a line may have: 29 letters and the dots
+      await lines(page)
+        .first()
+        .evaluate(one => one.firstChild!.replaceWith('m'.repeat(29)));
       const [room, above, line] = await Promise.all([
         loading(page).boundingBox(),
         picture.boundingBox(),
         lines(page).first().boundingBox(),
       ]);
-      // 32 letters, the most a line may have
-      expect(TEXTS[0]).toHaveLength(32);
       expect(line!.x).toBeGreaterThanOrEqual(room!.x);
       expect(line!.x + line!.width).toBeLessThanOrEqual(room!.x + room!.width);
       expect(line!.y).toBeGreaterThanOrEqual(above!.y + above!.height);

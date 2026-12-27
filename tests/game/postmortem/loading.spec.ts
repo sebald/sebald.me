@@ -229,10 +229,10 @@ test.describe('the game while it loads', () => {
               animation.currentTime = time;
           }, ms);
         const line = page
-          .getByText(/^(Loading\b.+|Finding a free slot.+)/)
+          .locator('[data-slot=loading] [aria-hidden] > span')
           .filter({ visible: true });
         await waitedFor(1000);
-        await expect(line).toHaveText('Loading. This could be an email.');
+        await expect(line).toHaveText('This could be an email...');
         await waitedFor(LATE_MS - 5000);
         await page.evaluate(() => Object.assign(window, { same: true }));
         await page.keyboard.press('Enter');

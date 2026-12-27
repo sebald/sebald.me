@@ -47,17 +47,18 @@ For a list with nothing in it there is `Empty`. When loading failed, take the
 
 ## Lines
 
-`lines` says under the picture that something is loading, in the game's own
-voice.
+`lines` puts a word in the game's own voice under the picture. Three dots that
+come one by one after each say that something is loading.
 
 <Canvas of={LoadingStories.Lines} />
 
 - **The best one first.** Each stays for four seconds and they always come in
   the same order, so a load of two seconds shows only the first
-- **32 letters at most.** A line never wraps, and that many fit on the
-  narrowest phone
+- **29 letters at most.** A line never wraps, and that many fit on the
+  narrowest phone with the dots
 - They take turns without a script, so also in the server's page
-- Say in the first line that it is loading. A joke alone may look like the game
+- No "Loading" in front and no full stop: the dots follow at once. They have
+  their room from the start, so the line does not move
 
 ## A picture
 
@@ -104,6 +105,7 @@ const BLINK: LoadingPicture = {
 - A `role="status"` with the words in it; the picture is `aria-hidden`
 - The lines are `aria-hidden` too: read out every four seconds they would only
   be in the way
-- Under reduced motion one picture stands still, with the first line
+- Under reduced motion one picture stands still, with the first line and all
+  three dots
 - Nothing in it flashes more than three times a second, and a picture of your
   own must not either (WCAG 2.3.1)

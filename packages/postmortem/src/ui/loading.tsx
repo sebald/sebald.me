@@ -82,12 +82,12 @@ document.addEventListener('keydown', event => event.key === 'Enter' && !event.re
 
 /** In this order each time, a new one every 4 seconds: most players see only the first */
 const LINES = [
-  'Loading. This could be an email.',
-  'Loading. Can everyone see this?',
-  'Finding a free slot to load',
-  'Loading. Nobody touch anything.',
-  'Loading. The printer says no.',
-  'Loading clashes with the standup',
+  'This could be an email',
+  'Can everyone see this',
+  'Finding a free slot',
+  'Nobody touch anything',
+  'The printer says no',
+  'Clashing with the standup',
 ];
 
 const LATE = 'The game is taking too long to load.';
