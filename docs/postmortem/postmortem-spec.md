@@ -2,6 +2,8 @@
 
 Dec 19, 2026 · @Sebastian
 
+What is planned or known to be wrong after the release is in [after-release.md](after-release.md).
+
 ## Purpose and constraints
 
 Postmortem is a browser logic puzzle: the player places a cast of office characters on a floor plan, using Sudoku placement rules and written clues, to find out who committed a small office crime. This document collects everything needed to build it; it is complete, and building can start from it.
@@ -303,10 +305,6 @@ The generator works offline as a command (`pnpm postmortem:generate`, like `pnpm
 7. **Edit.** A person rewrites clue sentences, intro and reveal in the incident’s voice. The checks run again on every change.
 
 The generator never runs in the browser in the MVP; players only get reviewed incidents. Endless or daily random incidents can come later on top of the same command.
-
-### After the MVP: room rules
-
-Harder Murdoku scenes add rules of their own, such as only zookeepers being allowed in habitats ([Murdoku explained](https://allthings.how/murdoku-explained-how-the-murder-mystery-sudoku-puzzle-works/)). Postmortem gets office versions after the MVP, together with 9×9: “only Uwe may enter the server room”, “nobody sits in Walter’s chair”. Each becomes a rule type in the engine, so the format leaves room for an optional `rules` list per incident.
 
 ### Incident file format
 
@@ -942,24 +940,6 @@ Today every test and check names Pushback only, so Postmortem adds: its own fold
 ### Sharing
 
 The postmortem card offers a share text without spoilers, in the style of Pushback’s result card: “Postmortem INC-005 Slide 97, SEV-3, resolved in 6:12 with 1 hint” and the link.
-
-### After the MVP: cloud save
-
-Once there are many incidents, progress can move between devices without an account on sebald.me. The local save stays the default; everything below is optional for the player. It comes in two steps.
-
-**Step 1: export and import.** Options offers “Export progress” (a file to download, or a short code to copy) and “Import progress”. Fully anonymous, no third party, about a day of work.
-
-**Step 2: Google Drive.** Options offers “Keep progress in Google Drive”.
-
-- The game signs in with Google in the browser and keeps one save file in Drive’s hidden app data folder, which only the game can read and which the player does not see among their files ([Google: app data](https://developers.google.com/workspace/drive/api/guides/appdata)).
-- It asks only for the `drive.appdata` scope, which Google rates non-sensitive and which needs only basic app verification ([Google: Drive scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)). It never asks for name, email or profile, so sebald.me never learns who the player is. No server is involved.
-- Needs before launch: a Google Cloud project, an OAuth consent screen and a privacy page on sebald.me.
-
-Rules for both steps:
-
-- **Merging, never overwriting:** when two saves meet (import, or local and Drive), a resolved incident stays resolved, the best run per incident wins, and the board in progress comes from the more recent save.
-- **Local first:** every change is saved locally at once and synced to Drive afterwards. An expired Google sign-in never blocks play; the game asks to sign in again and syncs then.
-- **Sign out** removes the link to Drive and keeps the local save; a separate “Delete cloud save” removes the file from Drive.
 
 ## Building
 
