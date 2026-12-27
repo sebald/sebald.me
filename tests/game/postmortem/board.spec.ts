@@ -308,7 +308,7 @@ test.describe('the board', () => {
     await expect(box).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('a statement looked at sets back what it does not name, but not under a hint', async ({
+  test('a statement looked at marks what it names with tiles, but not under a hint', async ({
     page,
   }) => {
     await onBoard(page, saveWith(placed));
@@ -318,26 +318,28 @@ test.describe('the board', () => {
         .getByText(text.split(' ').at(-1)!);
       await ((await touching(page)) ? words.tap() : words.hover());
     };
+    const seen = () =>
+      page
+        .locator('[data-slot=floor-tile]')
+        .evaluateAll(
+          tiles =>
+            tiles.filter(e => getComputedStyle(e).opacity === '1').length,
+        );
     await atRest(page);
-    await page.waitForLoadState('networkidle');
-    const fridge = cell(page, incident, FRIDGE);
-    const plain = await fridge.screenshot();
-    const isSetBack = async () =>
-      looksDifferent(page, plain, await fridge.screenshot());
+    expect(await seen()).toBe(0);
 
     await look('Jo was sitting on the sofa.');
-    await expect.poll(isSetBack).toBe(true);
+    await expect.poll(seen).toBe(1);
     if (await touching(page)) await look('Jo was sitting on the sofa.');
     else await page.mouse.move(0, 0);
-    await expect.poll(isSetBack).toBe(false);
+    await expect.poll(seen).toBe(0);
 
     await press(page, action(page, 'Hint'));
     await atRest(page);
-    const sets = page.locator('[data-slot=set-back]');
     await look('Jo was sitting on the sofa.');
     // Longer than it takes to come
     await page.waitForTimeout(500);
-    await expect(sets).toHaveCSS('opacity', '0');
+    expect(await seen()).toBe(0);
   });
 
   test('a tap on a statement shows its people, a tap on its box ticks it', async ({

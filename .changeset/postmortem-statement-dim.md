@@ -2,4 +2,4 @@
 '@sebald/postmortem': patch
 ---
 
-The place a statement names stands out while you look at it: the rest of the board goes grey
+What a statement names is marked with yellow tiles on the floor while you look at it, and a line around the furniture; “beside” marks the cells beside it too
