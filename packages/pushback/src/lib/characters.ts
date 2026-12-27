@@ -27,7 +27,8 @@ export interface Character {
   id: CharacterId;
   name: string;
   role: Role | 'boss';
-  intros: readonly string[];
+  /** A colleague's; the Stakeholder has a scene (`opening.ts`) */
+  intros?: readonly string[];
   /** A colleague's; the Stakeholder's goes by the player's role (`BOSS_LOSE_BARKS`) */
   lastWord?: { beaten: string; won: string };
   /**
@@ -197,11 +198,6 @@ export const CHARACTERS: readonly Character[] = [
     id: 'stakeholder',
     name: 'The Stakeholder',
     role: 'boss',
-    intros: [
-      "Keep it short, I've got a call in five.",
-      "I've read the summary of the summary.",
-      'Walk me through it. Quickly. Without slides.',
-    ],
     sheet: 'boss',
     knows: 0,
   },

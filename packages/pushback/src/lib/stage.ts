@@ -149,6 +149,9 @@ export const PACE = {
   holdBeforeMenu: 700,
   /** Their answer comes right after the question */
   holdBeforeAnswer: 300,
+  /** Between the lines of a longer talk, and around the one it is all for */
+  holdBeforeTurn: 800,
+  holdAroundPunch: 1700,
   /** The run's first scene, 7 s in all: its lines are read as they type */
   holdBeforeDuel: 1400,
   resolveBeat: 1500,
@@ -335,20 +338,20 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
   switch (state.phase) {
     case 'intro': {
       const { opening, character, encounter } = state.setup;
-      const intro: Step = {
-        kind: 'line',
-        speaker: 'opponent',
-        text: inTurn(character.intros, encounter),
-      };
-      if (!opening) return [intro];
-      const ask: Step = {
-        kind: 'line',
-        speaker: 'player',
-        text: opening.ask,
-      };
-      if (opening.again) return [ask];
+      if (!opening)
+        return (
+          character.intros ? [inTurn(character.intros, encounter)] : []
+        ).map(text => ({ kind: 'line', speaker: 'opponent', text }));
       // Without the arena nothing is typed (reduced motion): the usual time
-      const held = (hold: number) => (arena ? { hold } : {});
+      const held = (hold?: number) =>
+        arena && hold !== undefined ? { hold } : {};
+      const turns = opening.turns.map(({ by, text, hold }): Step => ({
+        kind: 'line',
+        speaker: by,
+        text,
+        ...held(hold),
+      }));
+      if (opening.again) return turns;
       const [wish, everybody] = opening.want?.lines ?? [];
       return [
         ...(wish && everybody
@@ -370,8 +373,7 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
             ] satisfies Step[])
           : []),
         ...(arena ? [{ kind: 'enter' } as const] : []),
-        { ...ask, ...held(PACE.holdBeforeAnswer) },
-        intro,
+        ...turns,
       ];
     }
     case 'defend':

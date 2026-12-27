@@ -153,7 +153,7 @@ describe('scriptFor', () => {
     assert.deepEqual(step, {
       kind: 'line',
       speaker: 'opponent',
-      text: characterById('junior').intros[0],
+      text: characterById('junior').intros?.[0],
     });
   });
 
@@ -162,7 +162,7 @@ describe('scriptFor', () => {
     const [step] = scriptFor(later);
     assert.equal(
       (step as { text: string }).text,
-      characterById('junior').intros[1],
+      characterById('junior').intros?.[1],
     );
   });
 
