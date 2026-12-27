@@ -3,11 +3,13 @@
 import {
   SpeechBubble,
   TAIL_REACH,
+  Text,
   Typewriter,
   useInputKind,
   useKeydown,
   usePixels,
   useSound,
+  Window,
 } from '@sebald/blip-ui';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
@@ -16,7 +18,6 @@ import { canTalk } from '../lib/cast';
 import { lastLine } from '../lib/ending';
 import type { Incident } from '../lib/incident';
 import { artPixel } from './art-pixel';
-import { CallLetters } from './call-letters';
 import { SKIP_AFTER_MS } from './ending';
 import { Tailless } from './ghost';
 import { STEP_MS } from './ghost-moves';
@@ -50,8 +51,8 @@ const OVER_HEAD = 2;
 /** Where the tail of a wide stage's bubble is, over the speaker, in stage pixels */
 const TAIL = 62;
 
-/** What a tall stage shows of the floor under the bubble, and between it and the feet, in stage and art pixels */
-const UNDER_BUBBLE = 36;
+/** What a tall stage shows of the floor under the bubble, with room for `SkipHint`, and between it and the feet, in stage and art pixels */
+const UNDER_BUBBLE = 58;
 const UNDER_FEET = 8;
 
 /** The bubble comes with its first letter, never empty */
@@ -63,18 +64,16 @@ const TALL_EDGE = 6;
 /**
  * That a press goes on, out of the joke's way: under the bubble on a tall
  * stage, on a wide one in the corner where the floor is empty, since what it
- * was about stands on their other side
+ * was about stands on their other side. In a window, as the yellow can't be
+ * read on the light floors
  */
-const SkipHint = () => {
-  const words =
-    useInputKind() === 'touch' ? 'Tap to skip' : 'Press any key to skip';
-  return (
-    <span className="absolute bottom-[calc(var(--px)*6)] left-[calc(var(--px)*6)] tall:inset-x-0 tall:bottom-[calc(var(--px)*9)] tall:mx-auto tall:w-max">
-      <CallLetters>{words}</CallLetters>
-      <span className="sr-only">{words}</span>
-    </span>
-  );
-};
+const SkipHint = () => (
+  <Window className="absolute bottom-[calc(var(--px)*6)] left-[calc(var(--px)*6)] tall:inset-x-0 tall:mx-auto">
+    <Text variant="call">
+      {useInputKind() === 'touch' ? 'Tap to skip' : 'Press any key to skip'}
+    </Text>
+  </Window>
+);
 
 interface RevealSceneProps {
   incident: Incident;

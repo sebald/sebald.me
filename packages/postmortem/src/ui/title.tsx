@@ -1,9 +1,11 @@
 'use client';
 
 import {
+  BitmapText,
   Legend,
   Picker,
   PickerItem,
+  Text,
   fontSizeFor,
   useAnnounce,
   useAnyKey,
@@ -16,7 +18,6 @@ import {
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 import { VERSION } from '../lib/version';
-import { CallLetters } from './call-letters';
 import { CaseWall } from './case-wall';
 import { Controls } from './controls';
 import { useEnterMenu } from './enter-menu';
@@ -55,8 +56,28 @@ const callFor = (kind: ReturnType<typeof useInputKind>) =>
 
 const CALL = 'absolute inset-x-0 mx-auto w-max';
 
-/** As on Pushback's title: nothing between on and off */
-const FULL_BLINK = '[--blink-low:0]';
+/**
+ * The words as Pushback's title draws them: bitmap letters in a full blink,
+ * nothing between on and off. The letters are hidden from a screen reader
+ */
+const CallLetters = ({
+  children,
+  still = false,
+}: {
+  children: string;
+  /** Without its own blink, which could be at its dark half through the answer's */
+  still?: boolean;
+}) => {
+  const { tall } = usePixels();
+  return (
+    <Text
+      variant="call"
+      className={cn('block [--blink-low:0]', still && 'animate-none')}
+    >
+      <BitmapText size={tall ? 'default' : 'small'}>{children}</BitmapText>
+    </Text>
+  );
+};
 
 interface CallProps {
   /** Where it stands and the size of its pixels */
@@ -80,7 +101,7 @@ const Call = ({ style, onPlay }: CallProps) => {
       className={cn(CALL, 'cursor-pointer outline-none')}
       style={style}
     >
-      <CallLetters className={FULL_BLINK}>{call}</CallLetters>
+      <CallLetters>{call}</CallLetters>
       <span className="sr-only">{call}</span>
     </button>
   );
@@ -211,8 +232,7 @@ const TitleView = ({
           className={cn(CALL, 'pointer-events-none my-0')}
           style={at(call)}
         >
-          {/* Its own blink could be at its dark half through the answer's */}
-          <CallLetters className="animate-none">{callFor(kind)}</CallLetters>
+          <CallLetters still>{callFor(kind)}</CallLetters>
         </p>
       )}
       <p className="absolute inset-x-0 bottom-[calc(var(--px)*6)] m-0 px-edge text-center text-[0.85em] text-balance text-(--bui-text-bright) tall:bottom-[calc(var(--bui-bar)+var(--px)*8)] tall:px-[calc(var(--px)*13)] tall:text-[0.7em]">
