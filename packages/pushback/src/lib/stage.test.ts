@@ -440,27 +440,23 @@ describe('barsLabel', () => {
 });
 
 describe('the round call', () => {
-  const MEDIUM = 3;
+  const LARGE = 5;
   const DEFAULT = 2;
 
-  it('keeps FLAWLESS on the line of the call, inside the stage', () => {
-    const line =
-      bitmapTextSize('YOU WIN', MEDIUM).width +
-      LAYOUT.call.line +
-      bitmapTextSize('FLAWLESS', DEFAULT).width;
-    const inside = STAGE.width - 2 * LAYOUT.heads.x;
-    assert.ok(line <= inside, `${line} px in ${inside}`);
+  it('fits the narrowest stage', () => {
+    for (const word of ['YOU WIN', 'YOU LOSE', 'OFFLINE']) {
+      const { width } = bitmapTextSize(word, LARGE);
+      assert.ok(width <= STAGE.width - 2 * LAYOUT.heads.x, `${word}: ${width}`);
+    }
   });
 
-  it("stays in the bars' rows, above the tallest head", () => {
-    const height = Math.max(
-      ...['YOU WIN', 'YOU LOSE', 'OFFLINE'].map(
-        word => bitmapTextSize(word, MEDIUM).height,
-      ),
-    );
-    const bottom = LAYOUT.call.y + height;
-    assert.ok(bottom <= LAYOUT.hud, `the call ends at row ${bottom}`);
-    assert.ok(bottom <= LAYOUT.feet - 96, `the call ends at row ${bottom}`);
+  it('is over with FLAWLESS under it before the fighters’ hands', () => {
+    const bottom =
+      LAYOUT.call.y +
+      bitmapTextSize('YOU WIN', LARGE).height +
+      LAYOUT.call.line +
+      bitmapTextSize('FLAWLESS', DEFAULT).height;
+    assert.ok(bottom <= LAYOUT.feet / 2, `the call ends at row ${bottom}`);
   });
 });
 

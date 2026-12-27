@@ -28,8 +28,11 @@ export const Learned = ({ pairs, won }: LearnedProps) => {
       <ul className="m-0 grid list-none gap-[calc(var(--px)*2)] p-0 leading-[1.3] tall:gap-[calc(var(--px)*8)]">
         {pairs.slice(0, SHOWN).map(pair => (
           <li key={pair.id}>
-            <Text size="small">{`“${pair.phrase}”`}</Text>
-            <p className="m-0">{pair.counter}</p>
+            <Text
+              size="small"
+              className="text-(--bui-text)"
+            >{`“${pair.phrase}”`}</Text>
+            <p className="m-0 text-(--bui-text-selected)">{pair.counter}</p>
           </li>
         ))}
       </ul>

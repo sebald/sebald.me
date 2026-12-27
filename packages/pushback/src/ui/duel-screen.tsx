@@ -9,6 +9,7 @@ import {
   Legend,
   Line,
   Picker,
+  PickerGroup,
   PickerItem,
   PickerSetting,
   SpeechBubble,
@@ -35,9 +36,11 @@ import {
   useReducer,
   useRef,
   useState,
+  type PropsWithChildren,
 } from 'react';
 
 import { arenaCast } from '../lib/arena/cast';
+import { nightOf } from '../lib/arena/light';
 import { DEMO_END_MS, DEMO_PICK_MS, demoAction } from '../lib/attract';
 import { duelCue } from '../lib/audio/music';
 import { MUSIC } from '../lib/audio/music';
@@ -183,6 +186,16 @@ export interface EndingItem {
   label: string;
   onSelect: () => void;
 }
+
+/**
+ * The way on after a win blinks while the cursor is on it, between two
+ * brightnesses as a title's call does; the words never go
+ */
+const NextUp = ({ children }: PropsWithChildren) => (
+  <span className="in-aria-[current=true]:animate-bui-blink motion-reduce:animate-none">
+    {children}
+  </span>
+);
 
 export interface DuelScreenProps {
   initial: DuelState;
@@ -619,49 +632,6 @@ export const DuelScreen = ({
   };
   const micDropBy = (side: Side) =>
     state.exchange?.micDrop === true && state.exchange.by === side;
-  const band = cast ? (
-    <ArenaBand
-      fight={fight}
-      still={reduced ? poses : undefined}
-      paused={paused}
-    />
-  ) : (
-    <>
-      {burstShown && (
-        <Burst
-          x={Math.round(
-            (standX.player + standX.opponent + LAYOUT.cell.width) / 2 - 48,
-          )}
-          y={feet - LAYOUT.cell.height + 8}
-          cell={popped ? 2 : 0}
-          pulse={pulse}
-        />
-      )}
-      {flash && <div aria-hidden className="absolute inset-0 bg-white/60" />}
-      <Character
-        sheet={playerSheet}
-        pose={poses.player}
-        typing={!typingDone}
-        micDrop={micDropBy('player')}
-        x={standX.player}
-        feet={feet}
-        still={reduced}
-        light={AMBIENT[scene]}
-      />
-      <Character
-        sheet={character.sheet}
-        pose={poses.opponent}
-        typing={!typingDone}
-        micDrop={micDropBy('opponent')}
-        facing="left"
-        x={standX.opponent}
-        feet={feet}
-        still={reduced}
-        light={AMBIENT[scene]}
-      />
-    </>
-  );
-
   const typedLength =
     step?.kind === 'line'
       ? typingDone
@@ -810,6 +780,8 @@ export const DuelScreen = ({
     VERDICTS[call === 'offline' ? 'lose' : call],
     state.setup.encounter,
   );
+  const ways = endings?.(won) ?? [];
+  const back = ways.filter(({ id }) => id === 'roster');
   const { exchangesWon, exchangesLost, micDrops } = state.stats;
   const learned = state.collected.slice(state.setup.collected.length);
 
@@ -827,6 +799,52 @@ export const DuelScreen = ({
     state.phase === 'end' &&
     !demo &&
     (step?.kind !== 'beat' || released || reduced || fought);
+
+  const night = called ? nightOf(scene) : 0;
+
+  const band = cast ? (
+    <ArenaBand
+      fight={fight}
+      still={reduced ? poses : undefined}
+      paused={paused}
+      night={night}
+    />
+  ) : (
+    <>
+      {burstShown && (
+        <Burst
+          x={Math.round(
+            (standX.player + standX.opponent + LAYOUT.cell.width) / 2 - 48,
+          )}
+          y={feet - LAYOUT.cell.height + 8}
+          cell={popped ? 2 : 0}
+          pulse={pulse}
+        />
+      )}
+      {flash && <div aria-hidden className="absolute inset-0 bg-white/60" />}
+      <Character
+        sheet={playerSheet}
+        pose={poses.player}
+        typing={!typingDone}
+        micDrop={micDropBy('player')}
+        x={standX.player}
+        feet={feet}
+        still={reduced}
+        light={AMBIENT[scene]}
+      />
+      <Character
+        sheet={character.sheet}
+        pose={poses.opponent}
+        typing={!typingDone}
+        micDrop={micDropBy('opponent')}
+        facing="left"
+        x={standX.opponent}
+        feet={feet}
+        still={reduced}
+        light={AMBIENT[scene]}
+      />
+    </>
+  );
 
   useMusic(
     demo || state.phase === 'end'
@@ -999,17 +1017,31 @@ export const DuelScreen = ({
             <div className="row-span-2 flex min-w-0 tall:row-span-1">
               <Learned pairs={learned.map(pairById)} won={won} />
             </div>
-            {!demo && endings && (
+            {!demo && ways.length > 0 && (
               <Picker
                 label="After the duel"
                 active={!sizing && !paused}
-                className="gap-0"
+                // On a short phone the card is full: there the room above
+                // the way back would push it out of sight
+                className="gap-0 tall:[@media(max-height:700px)]:*:data-[slot=picker-group]:mt-0!"
               >
-                {endings(won).map(({ id, label, onSelect }) => (
-                  <PickerItem key={id} id={id} onSelect={onSelect}>
-                    {label}
-                  </PickerItem>
-                ))}
+                {[ways.filter(way => !back.includes(way)), back].map(
+                  (group, i) =>
+                    group.length > 0 && (
+                      <PickerGroup key={i}>
+                        {group.map(({ id, label, onSelect }) => (
+                          <PickerItem
+                            key={id}
+                            id={id}
+                            variant={id === 'roster' ? 'back' : 'default'}
+                            onSelect={onSelect}
+                          >
+                            {id === 'next' ? <NextUp>{label}</NextUp> : label}
+                          </PickerItem>
+                        ))}
+                      </PickerGroup>
+                    ),
+                )}
               </Picker>
             )}
           </div>
@@ -1022,6 +1054,7 @@ export const DuelScreen = ({
     <Frame
       model={model}
       band={band}
+      night={night}
       onStep={onStep}
       paused={paused || holding}
       label={`Pushback, duel against ${character.name}`}

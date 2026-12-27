@@ -4,6 +4,7 @@ import { BitmapText } from '@sebald/blip-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { ARENA, type ArenaCast, TICKS } from '../lib/arena/cast';
+import type { Dark } from '../lib/arena/light';
 import { stillFor } from '../lib/arena/still';
 import type { Side } from '../lib/duel';
 import type { Pose } from '../lib/sprites';
@@ -58,6 +59,8 @@ interface ArenaBandProps {
   /** Reduced motion: these poses, held */
   still?: Record<Side, Pose>;
   paused?: boolean;
+  /** The duel is over: how dark the room gets, and stays */
+  night?: Dark;
 }
 
 /**
@@ -65,7 +68,12 @@ interface ArenaBandProps {
  * arena's ticks and shows each as whole pixels. The rules are elsewhere;
  * this only tells the time.
  */
-export const ArenaBand = ({ fight, still, paused = false }: ArenaBandProps) => {
+export const ArenaBand = ({
+  fight,
+  still,
+  paused = false,
+  night = 0,
+}: ArenaBandProps) => {
   const { backing, crisp } = useArtPixels();
   const shape = useShape();
   // Rows the ceiling is out of the picture, and what is seen over the floor
@@ -109,6 +117,7 @@ export const ArenaBand = ({ fight, still, paused = false }: ArenaBandProps) => {
       const by = wanted - leanRef.current;
       leanRef.current += Math.sign(by) * Math.min(LEAN, Math.abs(by));
     };
+    arena.fall(night, Boolean(player && opponent));
     if (player && opponent) {
       arena.pose(0, stillFor(arena.fighters[0].actor, player));
       arena.pose(1, stillFor(arena.fighters[1].actor, opponent));
@@ -125,7 +134,7 @@ export const ArenaBand = ({ fight, still, paused = false }: ArenaBandProps) => {
       },
       draw,
     );
-  }, [fight, backing, paused, player, opponent, cut, seen]);
+  }, [fight, backing, paused, player, opponent, cut, seen, night]);
 
   return (
     <>

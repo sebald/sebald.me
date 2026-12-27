@@ -507,6 +507,41 @@ describe('a finishing move', () => {
   });
 });
 
+describe('the end of a duel', () => {
+  it('darkens the room in steps, and it stays dark through a win of any length', () => {
+    for (const cast of CASTS) {
+      const arena = new Arena(cast);
+      arena.fall(3);
+      arena.gesture(0, 'win');
+      arena.gesture(1, 'lose');
+      const seen: number[] = [];
+      for (let i = 0; i < 900; i++) {
+        arena.tick();
+        if (seen.at(-1) !== arena.dark) seen.push(arena.dark);
+      }
+      assert.equal(arena.dark, 3);
+      assert.deepEqual(seen, [0, 1, 2, 3]);
+    }
+  });
+
+  it('is dark at once under reduced motion', () => {
+    const arena = new Arena(JO_BO);
+    arena.fall(3, true);
+    assert.equal(arena.dark, 3);
+  });
+
+  it('is light again for the next strike', () => {
+    const arena = new Arena(JO_BO);
+    arena.fall(2);
+    for (let i = 0; i < 60; i++) arena.tick();
+    assert.equal(arena.dark, 2);
+    arena.strike(0, 'attack', true);
+    assert.equal(arena.dark, 0);
+    while (arena.busy) arena.tick();
+    assert.equal(arena.dark, 0);
+  });
+});
+
 describe('a gesture', () => {
   it('talks until it is hushed', () => {
     const arena = new Arena(JO_BO);

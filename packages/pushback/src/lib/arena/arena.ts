@@ -2,6 +2,7 @@ import { type Actor, ARENA, type DrawingId, placeOf } from './cast';
 import { rollChair } from './chair';
 import type { Effect, EffectInit } from './effects';
 import { type GestureId, GESTURES, beaten, idle } from './gestures';
+import { DUSK_TICKS, type Dark } from './light';
 import type { Mouth } from './mouths';
 import { reel } from './steps';
 
@@ -149,6 +150,10 @@ export class Arena {
   front: Fighter | null = null;
   /** The room's light: 0 as it is, 3 the darkest */
   dark = 0;
+  /** How dark it stays once the duel is over, whatever a move does with it */
+  private night: Dark = 0;
+  /** Ticks since it got darker or lighter on the way there */
+  private dusk = 0;
   /** Rows over the floor a move wants seen, more than anybody jumps */
   reach = 0;
   spot: Fighter | null = null;
@@ -322,6 +327,8 @@ export class Arena {
     this.shaken = null;
     this.front = null;
     this.dark = 0;
+    this.night = 0;
+    this.dusk = 0;
     this.reach = 0;
     this.spot = null;
     this.deciding = false;
@@ -336,6 +343,12 @@ export class Arena {
       this.title = null;
       this.events.onTitle?.(null);
     }
+  }
+
+  /** The duel is over and its room gets dark, at once for reduced motion */
+  fall(night: Dark, still = false) {
+    this.night = night;
+    if (still) this.dark = night;
   }
 
   /** One drawing held still, for reduced motion */
@@ -385,8 +398,12 @@ export class Arena {
     if (!this.busy) this.front = null;
     for (const e of this.effects) e.t++;
     this.effects = this.effects.filter(e => e.t < e.life);
+    if (this.night) {
+      if (this.dark !== this.night && ++this.dusk % DUSK_TICKS === 0)
+        this.dark += Math.sign(this.night - this.dark);
+    }
     if (!this.busy) {
-      this.dark = 0;
+      if (!this.night) this.dark = 0;
       this.reach = 0;
       this.spot = null;
     }

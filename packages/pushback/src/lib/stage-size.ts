@@ -37,5 +37,5 @@ export const LAYOUT = {
   pips: { width: 8, height: 5, gap: 2 },
   names: { y: 12, height: 9 },
   hud: 30,
-  call: { y: 4, line: 4 },
+  call: { y: 6, line: 1 },
 } as const;
