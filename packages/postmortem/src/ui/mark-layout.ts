@@ -2,8 +2,8 @@ import { CELL, CELL_HEIGHT, MARK, MIN_DENSITY } from '../assets/manifest';
 import type { Board, Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import type { BoardState } from '../lib/play';
+import { hasCell, sameLine } from '../lib/position';
 import { type PressInput, type PressRefusal, pressCell } from '../lib/press';
-import { samePosition } from '../lib/rules';
 
 /** A person mark's tile: the head and a half stage pixel around it */
 export const TILE = MARK.width + 1;
@@ -52,8 +52,7 @@ export const takenCells = (
     .map(({ position }) => position)
     .filter(
       position =>
-        held.some(at => at[0] === position[0] || at[1] === position[1]) &&
-        !held.some(at => samePosition(at, position)),
+        held.some(at => sameLine(at, position)) && !hasCell(held, position),
     );
 };
 
@@ -79,8 +78,7 @@ export const previewOf = (input: PressInput): Preview | null => {
   if (press.kind === 'refuse')
     return hasSign(press.refusal) ? { kind: 'refuse', position } : null;
   const { action } = press;
-  const isIn = (cells: readonly Position[] = []) =>
-    cells.some(at => samePosition(at, position));
+  const isIn = (cells: readonly Position[] = []) => hasCell(cells, position);
   switch (action.kind) {
     case 'place':
       return { kind: 'place', member: action.member, position };

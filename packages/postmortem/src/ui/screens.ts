@@ -20,8 +20,6 @@ const BOARD_ART = [
 ] as const;
 
 export const loadBoardArt = () => {
-  for (const name of BOARD_ART) {
-    const art = artFor(name);
-    if (art) loadImage(art.image.src).catch(() => {});
-  }
+  for (const name of BOARD_ART)
+    loadImage(artFor(name).image.src).catch(() => {});
 };

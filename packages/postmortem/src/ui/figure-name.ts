@@ -1,4 +1,3 @@
-import { artFor } from '../assets/art';
 import { TARGET_POSES, type SpriteName } from '../assets/manifest';
 import type { SeatType } from '../lib/board';
 import { type CharacterId, isPerson } from '../lib/cast';
@@ -9,11 +8,8 @@ export const figureName = (
   isTarget: boolean,
   seat: SeatType | null,
 ) => {
-  const posed =
-    isTarget && character in TARGET_POSES
-      ? (`target/${character as keyof typeof TARGET_POSES}` as const)
-      : null;
-  if (posed && artFor(posed)) return posed;
+  if (isTarget && character in TARGET_POSES)
+    return `target/${character as keyof typeof TARGET_POSES}` as const;
   return (
     isPerson(character)
       ? `token/${character}/${seat ? 'sitting' : 'standing'}`

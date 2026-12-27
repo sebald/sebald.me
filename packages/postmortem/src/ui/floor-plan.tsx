@@ -13,7 +13,6 @@ import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
 import { BASELINE, CELL, CELL_HEIGHT } from '../assets/manifest';
 import {
-  FURNITURE,
   type Furniture,
   type Position,
   type RoomId,
@@ -24,8 +23,9 @@ import { solutionAt } from '../lib/cheats';
 import { crimeRoom } from '../lib/ending';
 import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
+import { hasCell, samePosition } from '../lib/position';
 import { cellLabel } from '../lib/press';
-import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
+import { furnitureAt } from '../lib/rules';
 import { isWhatIf, type Picture } from '../lib/shown-hint';
 import { answerOf } from './answers';
 import { Building } from './building';
@@ -60,7 +60,6 @@ import {
   FloorLight,
   FloorMark,
   NoSign,
-  INK,
   LIGHTS_DOWN_FILTER,
   POINTED_COLOUR,
   SELECTED_COLOUR,
@@ -93,7 +92,6 @@ import { buildingSize, CELLS_AT, floorDepth } from './walls';
 export interface FloorPlanProps {
   incident: Incident;
   board: BoardState;
-  tags: ReadonlyMap<string, string>;
   selected: CastId | null;
   /** Cells the ghost points at in Day One */
   lit: readonly Position[];
@@ -183,8 +181,8 @@ const FurnitureArt = ({
 }) => {
   const [first, last] = [piece.cells[0]!, piece.cells.at(-1)!];
   const name = furnitureName(piece);
+  if (!samePosition(position, last)) return null;
   const sprite = artFor(name);
-  if (!sprite || !samePosition(position, last)) return null;
   const stand = standOf(name, sprite.box);
   const { width, height, bottom } = stand;
   const span = first[0] !== last[0] ? 1 : piece.cells.length;
@@ -226,7 +224,6 @@ const FurnitureArt = ({
  */
 const Figure = ({
   member,
-  tag,
   isTarget,
   seat,
   selected = false,
@@ -240,7 +237,6 @@ const Figure = ({
   rise = null,
 }: {
   member: CastMember;
-  tag: string | undefined;
   /** A person target has a pose of its own, on a seat and on the floor */
   isTarget: boolean;
   /** What they sit on; standing without one */
@@ -290,27 +286,6 @@ const Figure = ({
     : selected
       ? SELECTED_COLOUR
       : undefined;
-  if (!sprite)
-    return (
-      <span
-        key={shake}
-        aria-hidden
-        data-figure={member.id}
-        className={cn(
-          motion,
-          'relative flex size-[calc(var(--px)*16)] items-center justify-center rounded-full bg-(--bui-paper) text-[length:calc(var(--px)*8)] text-(--bui-paper-foreground) tall:size-[calc(var(--px)*32)] tall:text-[length:calc(var(--px)*14)]',
-        )}
-        style={
-          colour
-            ? {
-                boxShadow: `0 0 0 ${artPx(1)} ${colour}, 0 0 0 ${artPx(1.5)} ${INK}`,
-              }
-            : undefined
-        }
-      >
-        {tag}
-      </span>
-    );
   const stand = standOf(name, sprite.box, seat);
   const ducksAt = rise
     ? touchdownStyle(rise)
@@ -412,7 +387,7 @@ const outlineOf = (
     [[row, column + 1], `${artPx(-LINE_WIDTH)} 0`],
   ];
   return sides
-    .filter(([next]) => !has(cells, next))
+    .filter(([next]) => !hasCell(cells, next))
     .map(([, offset]) => `inset ${offset} 0 0 var(--bui-primary)`)
     .join(', ');
 };
@@ -431,20 +406,20 @@ const HintCell = ({
   position,
   figureOf,
   castById,
-  tags,
 }: {
   hint: DrawnHint;
   position: Position;
   figureOf: (member: CastId) => ReactNode;
   castById: ReadonlyMap<CastId, CastMember>;
-  tags: ReadonlyMap<string, string>;
 }) => {
-  const here = hint.could.filter(({ cells }) => has(cells, position));
+  const here = hint.could.filter(({ cells }) => hasCell(cells, position));
   const isGuess = isWhatIf(hint);
-  const isAmiss = has(hint.amiss, position);
+  const isAmiss = hasCell(hint.amiss, position);
   const isAssumed = here.some(({ assumed }) => assumed);
   const out =
-    !isAssumed && hint.out && has(hint.out.cells, position) ? hint.out : null;
+    !isAssumed && hint.out && hasCell(hint.out.cells, position)
+      ? hint.out
+      : null;
   // Only their face beside the X: a plain one would rule out whoever else could be here
   const other =
     out?.member != null && !hint.could.some(c => c.member === out.member)
@@ -454,7 +429,7 @@ const HintCell = ({
   const isFramed = isAmiss || (here.length > 0 && !isGuess);
   const frame = isFramed
     ? frameOf(isAmiss ? AMISS : 'var(--bui-primary)')
-    : has(hint.emptied, position)
+    : hasCell(hint.emptied, position)
       ? outlineOf(hint.emptied, position)
       : null;
   if (!frame && here.length === 0 && !out) return null;
@@ -489,12 +464,7 @@ const HintCell = ({
       {out && (
         // Over the head of whoever could be in the cell below
         <span className="absolute inset-0 z-12">
-          <CellNotes
-            crossed
-            ruledOut
-            maybes={other ? [other] : []}
-            tags={tags}
-          />
+          <CellNotes crossed ruledOut maybes={other ? [other] : []} />
         </span>
       )}
     </span>
@@ -597,14 +567,10 @@ const roomShape = (cells: readonly Position[], size: number) => {
   return `polygon(${points.map(([x, y]) => `${artPx(x!)} ${artPx(y!)}`).join(', ')})`;
 };
 
-const has = (cells: readonly Position[], cell: Position) =>
-  cells.some(other => samePosition(other, cell));
-
 /** Each mark has its own place on the board (the spec's "Marks on the board") */
 export const FloorPlan = ({
   incident,
   board,
-  tags,
   selected,
   lit,
   light,
@@ -647,8 +613,7 @@ export const FloorPlan = ({
             artFor(`landing/${character}/standing/1`),
           ]
         : [artFor(`object/${character}`)];
-      for (const picture of art)
-        if (picture) loadImage(picture.image.src).catch(() => {});
+      for (const picture of art) loadImage(picture.image.src).catch(() => {});
     }
   }, [incident]);
   const castById = new Map(incident.cast.map(member => [member.id, member]));
@@ -682,16 +647,15 @@ export const FloorPlan = ({
   const still = (id: CastId, seat: SeatType | null) => (
     <Figure
       member={castById.get(id)!}
-      tag={tags.get(id)}
       isTarget={id === incident.target}
       seat={seat}
     />
   );
   const lightsDown = (cells: readonly Position[]) =>
-    (hint && !cells.some(at => has(hint.lit, at))) ||
+    (hint && !cells.some(at => hasCell(hint.lit, at))) ||
     (lights !== null &&
       lights !== 'all' &&
-      !cells.some(at => has(crimeScene, at)))
+      !cells.some(at => hasCell(crimeScene, at)))
       ? LIGHTS_DOWN_FILTER
       : undefined;
   const standing = new Map(
@@ -780,17 +744,16 @@ export const FloorPlan = ({
             const who = standing.get(`${row},${column}`) ?? null;
             const piece = furnitureAt(incident.board, position);
             const seat = piece && isSeat(piece.type) ? piece.type : null;
-            const blocking = blockingAt(incident.board, position) !== null;
             const depth = floorDepth(incident.board, position);
             const aimed =
               preview && samePosition(preview.position, position)
                 ? preview
                 : null;
             const crossed =
-              has(board.crossed, position) || aimed?.kind === 'cross';
+              hasCell(board.crossed, position) || aimed?.kind === 'cross';
             const maybes = incident.cast.filter(
               ({ id }) =>
-                has(board.marks.get(id) ?? [], position) ||
+                hasCell(board.marks.get(id) ?? [], position) ||
                 (aimed?.kind === 'mark' && aimed.member === id),
             );
             const answer = showSolution
@@ -801,7 +764,6 @@ export const FloorPlan = ({
             const figure = who !== null && (
               <Figure
                 member={castById.get(who)!}
-                tag={tags.get(who)}
                 isTarget={isTarget}
                 seat={seat}
                 selected={who === selected}
@@ -865,8 +827,8 @@ export const FloorPlan = ({
                     height: artPx(CELL_HEIGHT),
                   }}
                 >
-                  {has(light, position) && <FloorLight depth={depth} />}
-                  {has(lit, position) && (
+                  {hasCell(light, position) && <FloorLight depth={depth} />}
+                  {hasCell(lit, position) && (
                     <FloorMark kind="hint" depth={depth} />
                   )}
                   {/* In front of the furniture, which would hide its
@@ -888,43 +850,28 @@ export const FloorPlan = ({
                       )}
                     />
                   )}
-                  {piece &&
-                    (artFor(`furniture/${piece.type}`) ? (
-                      <FurnitureArt
-                        piece={piece}
-                        position={position}
-                        dim={
-                          lightsDown(piece.cells) ??
-                          (ending === null &&
-                          !hint &&
-                          piece.cells.every(at => has(taken, at))
-                            ? TAKEN_FILTER
-                            : undefined)
-                        }
-                        fades={!wave}
-                        rise={riseOf(piece.cells)}
-                        shake={
-                          shaking?.kind === 'furniture' &&
-                          has(piece.cells, shaking.position)
-                            ? shaking.press
-                            : null
-                        }
-                      />
-                    ) : (
-                      <span
-                        aria-hidden
-                        className={cn(
-                          'absolute flex items-center justify-center text-[length:calc(var(--px)*7)] tall:text-[length:calc(var(--px)*12)]',
-                          blocking
-                            ? 'inset-[calc(var(--px)*3)] bg-(--bui-frame-dim) text-(--bui-text)'
-                            : 'inset-x-[calc(var(--px)*5)] bottom-[calc(var(--px)*2)] h-[calc(var(--px)*6)] border-(length:--px) border-(--bui-frame-dim) tall:h-[calc(var(--px)*12)]',
-                        )}
-                      >
-                        {blocking
-                          ? FURNITURE[piece.type].letter.toUpperCase()
-                          : ''}
-                      </span>
-                    ))}
+                  {piece && (
+                    <FurnitureArt
+                      piece={piece}
+                      position={position}
+                      dim={
+                        lightsDown(piece.cells) ??
+                        (ending === null &&
+                        !hint &&
+                        piece.cells.every(at => hasCell(taken, at))
+                          ? TAKEN_FILTER
+                          : undefined)
+                      }
+                      fades={!wave}
+                      rise={riseOf(piece.cells)}
+                      shake={
+                        shaking?.kind === 'furniture' &&
+                        hasCell(piece.cells, shaking.position)
+                          ? shaking.press
+                          : null
+                      }
+                    />
+                  )}
                   {answer && (
                     <span
                       aria-hidden
@@ -969,7 +916,6 @@ export const FloorPlan = ({
                       hint={hint}
                       position={position}
                       castById={castById}
-                      tags={tags}
                       figureOf={member => still(member, seat)}
                     />
                   )}
@@ -985,10 +931,9 @@ export const FloorPlan = ({
                     (crossed || maybes.length > 0) && (
                       <CellNotes
                         dim={hint !== null}
-                        blinks={has(fresh, position)}
+                        blinks={hasCell(fresh, position)}
                         crossed={crossed}
                         maybes={maybes}
-                        tags={tags}
                         preview={aimed}
                       />
                     )}

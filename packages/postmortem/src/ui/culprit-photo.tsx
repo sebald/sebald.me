@@ -57,7 +57,7 @@ export const CulpritPhoto = ({
   const middle = close ? CLOSE.middle : MIDDLE[size];
   const thing = isPerson(target.character)
     ? undefined
-    : artFor(`object/${target.character}`)?.box;
+    : artFor(`object/${target.character}`).box;
   return (
     <Photo
       size={size}

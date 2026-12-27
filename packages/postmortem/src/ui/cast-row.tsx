@@ -25,7 +25,6 @@ import { cn } from './styles.utils';
 interface CastRowProps {
   incident: Incident;
   board: BoardState;
-  tags: ReadonlyMap<string, string>;
   selected: CastId | null;
   /** The X is picked: nobody in the row is */
   crossing: boolean;
@@ -66,7 +65,6 @@ const TALL_TILE = 'tall:[--tile:clamp(calc(42px-var(--px)*2),12.2vw,2.875rem)]';
 export const CastRow = ({
   incident,
   board,
-  tags,
   selected,
   crossing,
   maybe,
@@ -145,11 +143,7 @@ export const CastRow = ({
                 onBlur={() => onLook(null)}
               >
                 <Portrait className="size-(--tile)">
-                  <FaceTile
-                    member={member}
-                    initials={tags.get(member.id)}
-                    crop={crop}
-                  />
+                  <FaceTile member={member} crop={crop} />
                 </Portrait>
                 {/* At the question everyone is placed, and it would only cover faces */}
                 {placed && ending === null && (

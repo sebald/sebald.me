@@ -10,17 +10,17 @@ export const preloadReveal = ({
   target,
   revealScene,
 }: Incident) => {
-  const sources = [
+  const art = [
     artFor(`scene/${revealScene}`),
     ...cast.flatMap(({ id, character }) =>
       (id === culprit || id === target) && isPerson(character)
         ? [artFor(`reveal/${character}`)]
         : [],
     ),
-  ].flatMap(art => (art ? [art.image.src] : []));
-  for (const src of sources)
-    loadImage(src)
-      .then(image => image.decode())
+  ];
+  for (const { image } of art)
+    loadImage(image.src)
+      .then(loaded => loaded.decode())
       // Without it the scene loads them itself
       .catch(() => {});
 };

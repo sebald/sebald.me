@@ -185,43 +185,23 @@ const sizeOf = (rows: readonly string[]) => ({
   height: artPx(rows.length * LINE),
 });
 
-// The stage's letters are 0.6 of their size wide: three have to fit a tile
-const tagSize = (tag = '') => Math.min(5, TILE / (0.6 * tag.length + 0.2));
-
-const MarkTile = ({
-  member: { character },
-  tag,
-}: {
-  member: CastMember;
-  tag: string | undefined;
-}) => {
-  const sprite = artFor(`mark/${character}`);
-  return (
+const MarkTile = ({ member: { character } }: { member: CastMember }) => (
+  <span
+    className="flex size-full items-center justify-center"
+    style={{
+      backgroundColor: (isPerson(character) && CLOTHING[character]) || PAPER,
+      boxShadow: `0 0 0 ${artPx(LINE)} ${INK}`,
+    }}
+  >
     <span
-      className="flex size-full items-center justify-center leading-none"
       style={{
-        backgroundColor: sprite
-          ? (isPerson(character) && CLOTHING[character]) || PAPER
-          : PAPER,
-        boxShadow: `0 0 0 ${artPx(LINE)} ${INK}`,
-        color: INK,
-        fontSize: artPx(tagSize(tag)),
+        width: artPx(MARK.width),
+        height: artPx(MARK.height),
+        ...spriteBackground(artFor(`mark/${character}`), MARK.width),
       }}
-    >
-      {sprite ? (
-        <span
-          style={{
-            width: artPx(MARK.width),
-            height: artPx(MARK.height),
-            ...spriteBackground(sprite, MARK.width),
-          }}
-        />
-      ) : (
-        tag
-      )}
-    </span>
-  );
-};
+    />
+  </span>
+);
 
 /** The X to pick, the one the board shows, on a tile as large as a face's */
 export const CrossFace = () => (
@@ -247,7 +227,6 @@ export const FAINT = 'opacity-55';
 export const CellNotes = ({
   crossed,
   maybes,
-  tags,
   preview = null,
   dim = false,
   blinks = false,
@@ -261,7 +240,6 @@ export const CellNotes = ({
   ruledOut?: boolean;
   crossed: boolean;
   maybes: readonly CastMember[];
-  tags: ReadonlyMap<string, string>;
   /** Which of these a press would add */
   preview?: Preview | null;
 }) => {
@@ -308,7 +286,7 @@ export const CellNotes = ({
           className={cn('absolute', isFaint(member.id) && FAINT)}
           style={place(i + (crossed ? 1 : 0))}
         >
-          <MarkTile member={member} tag={tags.get(member.id)} />
+          <MarkTile member={member} />
         </span>
       ))}
       {/* After every tile, or the next one would lie on it */}
@@ -355,21 +333,16 @@ export const FloorMark = ({
   kind: Marker;
   depth: MarkerHeight;
   className?: string;
-}) => {
-  const sprite = artFor(`marker/${kind}/${depth}`);
-  return (
-    sprite && (
-      <span
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute inset-x-0 bottom-0',
-          className,
-        )}
-        style={{ height: artPx(depth), ...spriteBackground(sprite, CELL) }}
-      />
-    )
-  );
-};
+}) => (
+  <span
+    aria-hidden
+    className={cn('pointer-events-none absolute inset-x-0 bottom-0', className)}
+    style={{
+      height: artPx(depth),
+      ...spriteBackground(artFor(`marker/${kind}/${depth}`), CELL),
+    }}
+  />
+);
 
 /** In half stage pixels, so four dashes and three gaps come out even on both sides */
 const DASHES = { width: 2 * CELL, height: 2 * CELL_HEIGHT, gap: 8, thick: 2 };

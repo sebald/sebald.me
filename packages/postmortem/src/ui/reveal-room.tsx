@@ -43,11 +43,9 @@ const Figure = ({
   x?: number;
   y?: number;
 }) => {
-  const sheet = isPerson(member.character)
-    ? artFor(`reveal/${member.character}`)
-    : undefined;
-  if (!sheet) return null;
-  const { cell } = sheet.meta;
+  if (!isPerson(member.character)) return null;
+  const { image, meta } = artFor(`reveal/${member.character}`);
+  const { cell } = meta;
   return (
     <span
       aria-hidden
@@ -59,7 +57,7 @@ const Figure = ({
         height: artPx(REVEAL.height),
         ...spriteBackground(
           {
-            image: sheet.image,
+            image,
             box: { x: POSE_CELL[pose] * cell.width, y: 0, ...cell },
           },
           REVEAL.width,
@@ -80,7 +78,6 @@ const Thing = ({
 }) => {
   if (isPerson(member.character)) return null;
   const sprite = artFor(`object/${member.character}`);
-  if (!sprite) return null;
   const { width, height } = sprite.box;
   return (
     <>
@@ -131,7 +128,6 @@ export const RevealRoom = ({
   black = false,
 }: RevealRoomProps) => {
   const room = artFor(`scene/${incident.revealScene}`);
-  if (!room) return null;
   const culprit = castOf(incident, incident.culprit);
   const target = castOf(incident, incident.target);
   const targetAt = at ?? (isPerson(target.character) ? COLLEAGUE : THING);

@@ -23,7 +23,8 @@ import { type CSSProperties, useState } from 'react';
 import { isPerson, JOBS } from '../lib/cast';
 import { goalText } from '../lib/ending';
 import type { Incident } from '../lib/incident';
-import { Face, FaceTile, lineStart } from './cast';
+import { capital } from '../lib/named';
+import { Face, FaceTile } from './cast';
 import { Controls } from './controls';
 import { HUGS_ROWS } from './dialog-size';
 import { SEVERITY_LABELS } from './incidents';
@@ -145,7 +146,7 @@ const Ticket = ({
                       <FaceTile member={member} />
                     </Portrait>
                     <div className="min-w-0">
-                      {lineStart(member.name)}
+                      {capital(member.name)}
                       {isPerson(member.character) && (
                         <Text
                           size="small"

@@ -50,7 +50,7 @@ import {
 } from '../lib/guide';
 import { emptiedIn, pictureText } from '../lib/hint-text';
 import type { CastId, Incident } from '../lib/incident';
-import { namedIn } from '../lib/named';
+import { capital, namedIn } from '../lib/named';
 import {
   type Action,
   type BoardState,
@@ -93,7 +93,7 @@ import { BoardActions } from './board-actions';
 import { BoardGoal, BoardTitle } from './board-heading';
 import { BoardLayout } from './board-layout';
 import { BoardLegend } from './board-legend';
-import { cardName, lineStart, shortName, tagsOf } from './cast';
+import { cardName, shortName } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { useHiddenClock } from './clock';
@@ -347,7 +347,6 @@ const Play = ({
   const sound = useSound();
   const play = useFeedback();
   const touch = useInputKind() === 'touch';
-  const tags = useMemo(() => tagsOf(incident.cast), [incident.cast]);
 
   const [game, setGame] = useState<Game>(() => {
     const at = beatOf({ done: beats });
@@ -698,7 +697,7 @@ const Play = ({
         [
           `${cellLabel(incident, after, action.position)}.`,
           tickedText(before, after),
-          next && `${lineStart(nameOf(next))} is next.`,
+          next && `${capital(nameOf(next))} is next.`,
         ]
           .filter(Boolean)
           .join(' '),
@@ -1128,7 +1127,7 @@ const Play = ({
     whereIs,
     onPoint: member => {
       setLooking({ members: [member], from: 'statement' });
-      announce(`${lineStart(nameOf(member))}: ${whereIs(member)}`);
+      announce(`${capital(nameOf(member))}: ${whereIs(member)}`);
     },
   };
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
@@ -1251,11 +1250,10 @@ const Play = ({
     const character = people.find(({ id }) => id === culprit)!.character;
     const art = [
       artFor(`scene/${revealScene}`),
-      isPerson(character) ? artFor(`reveal/${character}`) : undefined,
+      ...(isPerson(character) ? [artFor(`reveal/${character}`)] : []),
     ];
     // One that fails is asked for again where it shows
-    for (const picture of art)
-      if (picture) loadImage(picture.image.src).catch(() => {});
+    for (const { image } of art) loadImage(image.src).catch(() => {});
   }, [people, culprit, revealScene]);
   const how = beat && !mistake ? beat.how : undefined;
   const goal = beat && goalCell(beat);
@@ -1525,7 +1523,6 @@ const Play = ({
       <WavingPlan
         incident={incident}
         board={board}
-        tags={tags}
         selected={picked}
         ending={ending}
         denied={denied}
@@ -1572,7 +1569,6 @@ const Play = ({
       nameless={covered}
       incident={incident}
       board={board}
-      tags={tags}
       selected={picked}
       crossing={crossing && ending === null}
       maybe={canMaybe && ending === null ? maybe : null}

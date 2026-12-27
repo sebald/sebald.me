@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 
-import { ART, artFor, type Sprite } from '../assets/art';
+import { ART, artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
 import {
   CELL,
@@ -10,7 +10,7 @@ import {
   type SpriteName,
   WALLS,
 } from '../assets/manifest';
-import type { Position, RoomKind } from '../lib/board';
+import type { Position } from '../lib/board';
 import type { Incident } from '../lib/incident';
 import type { Box } from './room-signs';
 import { artPx } from './sprite';
@@ -19,9 +19,6 @@ import { buildingSize, CELLS_AT, type Wall, wallsOf } from './walls';
 
 const EDGE = '#f4f0e6';
 const OUTLINE = '#5c5470';
-const BRICK = '#b5654a';
-const GLASS = '#a5dcf7';
-const WOOD = '#b06a38';
 const SHADOW = 'rgb(52 40 96 / 0.22)';
 const SIDE_SHADOW = 'rgb(52 40 96 / 0.16)';
 const SUN = 'rgb(255 250 214 / 0.3)';
@@ -40,24 +37,6 @@ const LINE = 1 / MIN_DENSITY;
 /** The taken floor's weave repeats after this many stage pixels, a part of `CELL` but not of `CELL_HEIGHT` */
 const PATTERN = 4;
 
-// A room's floor, plaster and panelling, for what has no sprite yet
-const TINTS: Record<
-  RoomKind,
-  readonly [floor: string, plaster: string, panel: string]
-> = {
-  meetingRoom: ['#4f6b85', '#cfd6e2', '#7f93b3'],
-  openSpace: ['#77797b', '#dcdcd6', '#8c8f99'],
-  lounge: ['#a7785e', '#e6d6c8', '#a7785e'],
-  kitchen: ['#ece9e0', '#ecdcb4', '#c89a5a'],
-  reception: ['#e6d6b4', '#efe3c9', '#b48a5a'],
-  bossOffice: ['#7a6249', '#d9cdb8', '#7a6249'],
-  designStudio: ['#c9a57a', '#e3d4e8', '#9a78a8'],
-  phoneBooth: ['#a06a3c', '#cfe0da', '#6f9c8c'],
-  hallway: ['#b8b4aa', '#e2e0da', '#9a958a'],
-  itCorner: ['#6c747c', '#d3d9de', '#5f6b78'],
-  serverRoom: ['#59616c', '#c9ced6', '#4f5866'],
-};
-
 type Images = ReadonlyMap<string, HTMLImageElement>;
 
 /** Draws in stage pixels; a sprite's image pixels land one to one on the canvas */
@@ -66,9 +45,13 @@ const pen = (context: CanvasRenderingContext2D, images: Images) => {
     context.fillStyle = fill;
     context.fillRect(x, y, width, height);
   };
-  const sprite = (art: Sprite, name: SpriteName, x: number, y: number) => {
-    const image = images.get(art.image.src);
-    const { box } = art;
+  const sprite = (
+    name: Extract<SpriteName, `${'floor' | 'wall'}/${string}`>,
+    x: number,
+    y: number,
+  ) => {
+    const { image: source, box } = artFor(name);
+    const image = images.get(source.src);
     const { width, height } = sizeOf(name);
     if (image)
       context.drawImage(
@@ -96,51 +79,6 @@ const pen = (context: CanvasRenderingContext2D, images: Images) => {
 
 type Pen = ReturnType<typeof pen>;
 
-/** A piece of wall drawn in code while its sprite is missing, `box` the whole piece */
-const plainWall = ({ block }: Pen, name: Wall['sprite'], box: Box) => {
-  const [, piece, room] = name.split('/');
-  const [, plaster, panel] = TINTS[(room as RoomKind) ?? 'hallway'];
-  const band = (fill: string, top: number, height: number) =>
-    block(fill, { ...box, y: box.y + top, height });
-  switch (piece) {
-    case 'back':
-      band(plaster, 0, 15);
-      band('#f6f2ea', 15, 1);
-      band(panel, 16, 13);
-      band('#8a7a66', 29, 3);
-      return;
-    case 'inside':
-      band(plaster, 0, 6);
-      band('#8a7a66', 6, 2);
-      return;
-    case 'back-window':
-      block('#e9edf2', { x: box.x + 5, y: box.y + 3, width: 14, height: 10 });
-      block(GLASS, { x: box.x + 6, y: box.y + 4, width: 5.5, height: 8 });
-      block(GLASS, { x: box.x + 12.5, y: box.y + 4, width: 5.5, height: 8 });
-      return;
-    case 'side-window':
-      block(GLASS, box);
-      return;
-    case 'door':
-      block(WOOD, { ...box, x: box.x + 9, width: 6 });
-      return;
-    case 'side-door':
-      block(WOOD, { ...box, x: box.x + 1.5, width: 3 });
-      return;
-    case 'front':
-    case 'front-window':
-    case 'front-entrance':
-      band(BRICK, 0, box.height);
-      band(EDGE, 0, WALLS.top);
-      if (piece === 'front-window') band(GLASS, WALLS.top + 1, 5);
-      if (piece === 'front-entrance')
-        block(WOOD, { ...box, x: box.x + 5, width: 14 });
-      return;
-    default:
-      block(EDGE, box);
-  }
-};
-
 const isDown = (name: Wall['sprite']) => name.startsWith('wall/side');
 
 const drawWall = (draw: Pen, wall: Wall) => {
@@ -151,11 +89,7 @@ const drawWall = (draw: Pen, wall: Wall) => {
     x: box.x - (down ? 0 : from),
     y: box.y - (down ? from : 0),
   };
-  const art = artFor(name);
-  draw.inside(box, () => {
-    if (art) draw.sprite(art, name, whole.x, whole.y);
-    else plainWall(draw, name, whole);
-  });
+  draw.inside(box, () => draw.sprite(name, whole.x, whole.y));
 };
 
 const isFace = ({ sprite }: Wall) => /^wall\/(back|inside)/.test(sprite);
@@ -213,13 +147,6 @@ const drawBuilding = (
   const draw = pen(context, images);
   const kinds = new Map(rooms.map(room => [room.id, room.kind]));
 
-  const floor = (kind: RoomKind, x: number, y: number) => {
-    const name = `floor/${kind}` as const;
-    const art = artFor(name);
-    if (art) draw.sprite(art, name, x, y);
-    else draw.block(TINTS[kind][0], { x, y, width: CELL, height: CELL_HEIGHT });
-  };
-
   context.setTransform(MIN_DENSITY, 0, 0, MIN_DENSITY, 0, 0);
   context.imageSmoothingEnabled = false;
   context.clearRect(0, 0, width, height);
@@ -232,7 +159,7 @@ const drawBuilding = (
   });
   for (const { position, room } of cells.flat()) {
     const { x, y } = floorOf(position);
-    floor(kinds.get(room)!, x, y);
+    draw.sprite(`floor/${kinds.get(room)!}`, x, y);
   }
 
   for (const { position, window } of cells.flat()) {
