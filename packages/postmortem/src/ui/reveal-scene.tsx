@@ -4,6 +4,7 @@ import {
   SpeechBubble,
   TAIL_REACH,
   Typewriter,
+  useInputKind,
   useKeydown,
   usePixels,
   useSound,
@@ -15,6 +16,7 @@ import { canTalk } from '../lib/cast';
 import { lastLine } from '../lib/ending';
 import type { Incident } from '../lib/incident';
 import { artPixel } from './art-pixel';
+import { CallLetters } from './call-letters';
 import { SKIP_AFTER_MS } from './ending';
 import { Tailless } from './ghost';
 import { STEP_MS } from './ghost-moves';
@@ -57,6 +59,22 @@ const FIRST_LETTER = 'animate-first-letter';
 
 /** Beside the bubble on a tall stage, in stage pixels */
 const TALL_EDGE = 6;
+
+/**
+ * That a press goes on, out of the joke's way: under the bubble on a tall
+ * stage, on a wide one in the corner where the floor is empty, since what it
+ * was about stands on their other side
+ */
+const SkipHint = () => {
+  const words =
+    useInputKind() === 'touch' ? 'Tap to skip' : 'Press any key to skip';
+  return (
+    <span className="absolute bottom-[calc(var(--px)*6)] left-[calc(var(--px)*6)] tall:inset-x-0 tall:bottom-[calc(var(--px)*9)] tall:mx-auto tall:w-max">
+      <CallLetters>{words}</CallLetters>
+      <span className="sr-only">{words}</span>
+    </span>
+  );
+};
 
 interface RevealSceneProps {
   incident: Incident;
@@ -242,6 +260,7 @@ export const RevealScene = ({
           </span>
         </span>
       )}
+      {(part === 'talk' || part === 'rest') && <SkipHint />}
       {flashAt(part) > 0 && (
         <span
           aria-hidden
