@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import inc001 from '../incidents/inc-001.json' with { type: 'json' };
-import type { FurnitureType, Position } from '../lib/board';
+import type { FurnitureType } from '../lib/board';
 import { type Clue, parseIncident } from '../lib/incident';
 import { hasCell } from '../lib/position';
 import { clueCells } from '../lib/press';
@@ -14,7 +14,7 @@ const { incident } = parsed;
 const [subject, other] = incident.cast.map(({ id }) => id);
 
 const about = (
-  type: 'besideFurniture' | 'notBesideFurniture' | 'onFurniture',
+  type: 'besideFurniture' | 'notBesideFurniture',
   furniture: FurnitureType,
 ) => lightOf(incident, { type, subject, furniture, text: '' } as Clue)!;
 
@@ -32,37 +32,33 @@ describe('lightOf', () => {
   });
 
   it('marks a table on two cells and those beside it, but not the whiteboard there', () => {
-    const { cells, furniture } = about('besideFurniture', 'meetingTable');
-    const table: Position[] = [
+    assert.deepEqual(about('besideFurniture', 'meetingTable'), [
       [1, 5],
       [1, 6],
-    ];
-    assert.deepEqual(furniture, table);
-    assert.deepEqual(cells, [...table, [2, 5], [2, 6]]);
+      [2, 5],
+      [2, 6],
+    ]);
   });
 
   it('never goes through a wall', () => {
-    const { cells } = about('besideFurniture', 'desk');
+    const cells = about('besideFurniture', 'desk');
     assert.ok(hasCell(cells, [3, 1]));
     assert.ok(hasCell(cells, [4, 1]));
     assert.ok(!hasCell(cells, [2, 1]));
   });
 
-  it('marks the furniture alone when someone was not beside it, or on it', () => {
-    for (const { cells, furniture } of [
-      about('notBesideFurniture', 'meetingTable'),
-      about('onFurniture', 'officeChair'),
-    ])
-      assert.deepEqual(cells, furniture);
+  it('marks the furniture alone when someone was not beside it', () => {
+    assert.deepEqual(about('notBesideFurniture', 'meetingTable'), [
+      [1, 5],
+      [1, 6],
+    ]);
   });
 
-  it('gives a room, a line or the windows no furniture', () => {
+  it('marks what every other statement names, no more', () => {
     for (const clue of incident.clues) {
-      if (clue.type.endsWith('Furniture')) continue;
       const light = lightOf(incident, clue);
-      if (!light) continue;
-      assert.deepEqual(light.cells, clueCells(incident, clue));
-      assert.deepEqual(light.furniture, []);
+      if (light && clue.type !== 'besideFurniture')
+        assert.deepEqual(light, clueCells(incident, clue));
     }
   });
 });
@@ -70,12 +66,8 @@ describe('lightOf', () => {
 describe('lightsOf', () => {
   it('has all that any statement marks', () => {
     const all = lightsOf(incident);
-    for (const clue of incident.clues) {
-      const light = lightOf(incident, clue);
-      assert.ok(light?.cells.every(at => hasCell(all.cells, at)) ?? true);
-      assert.ok(
-        light?.furniture.every(at => hasCell(all.furniture, at)) ?? true,
-      );
-    }
+    for (const clue of incident.clues)
+      for (const at of lightOf(incident, clue) ?? [])
+        assert.ok(hasCell(all, at));
   });
 });

@@ -389,8 +389,6 @@ export const AssumedFrame = () => (
 /** The line around who is selected or pointed at (`FigureLine`) */
 export const SELECTED_COLOUR = 'var(--bui-primary)';
 export const POINTED_COLOUR = '#ffffff';
-/** Around the furniture a statement names: its tile's edge, not the brighter yellow of who is selected */
-export const NAMED_COLOUR = 'var(--bui-primary-shade)';
 
 /** Furniture on a taken cell, dimmed as its floor is */
 export const TAKEN_FILTER = 'grayscale(0.3) brightness(0.68)';

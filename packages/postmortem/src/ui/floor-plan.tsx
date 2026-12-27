@@ -61,7 +61,6 @@ import {
   FloorMark,
   NoSign,
   LIGHTS_DOWN_FILTER,
-  NAMED_COLOUR,
   POINTED_COLOUR,
   SELECTED_COLOUR,
   TAKEN_FILTER,
@@ -86,7 +85,7 @@ import {
   useSignScales,
 } from './sprite';
 import { isSeat, standOf } from './stand';
-import { lightsOf, type StatementLight, useCalmLight } from './statement-light';
+import { lightsOf, useCalmLight } from './statement-light';
 import { cn } from './styles.utils';
 import { AnswerAround, TargetAnswer } from './target-answer';
 import { buildingSize, CELLS_AT, floorDepth } from './walls';
@@ -97,8 +96,8 @@ export interface FloorPlanProps {
   selected: CastId | null;
   /** Cells the ghost points at in Day One */
   lit: readonly Position[];
-  /** What the statement looked at names; the same object as long as it is the same statement */
-  light: StatementLight | null;
+  /** The cells the statement looked at is about; the same array as long as it is the same statement */
+  light: readonly Position[] | null;
   /** Figures a name in a statement or a face in the cast row points at */
   pointed: readonly CastId[];
   /** Everything fits: the lights are down, and once someone is named only their room is lit */
@@ -180,7 +179,6 @@ const FurnitureArt = ({
   position,
   dim,
   fades,
-  named,
   rise,
   shake,
 }: {
@@ -190,8 +188,6 @@ const FurnitureArt = ({
   dim: string | undefined;
   /** Whether that comes slowly, as the lights go down */
   fades: boolean;
-  /** Whether the statement looked at names it, or null where none ever does */
-  named: boolean | null;
   /** Its part in the late wave */
   rise: Rise | null;
   /** The press it refuses, or null */
@@ -214,25 +210,21 @@ const FurnitureArt = ({
       <ContactShadow stand={stand} />
       <span
         key={shake}
-        className={cn('absolute', shake !== null && SHAKE)}
+        className={cn(
+          'absolute',
+          fades && LIGHTS_FADE,
+          shake !== null && SHAKE,
+        )}
         style={{
           left: centred(width),
           width: artPx(width),
           height: artPx(height),
           bottom: artPx(bottom),
+          filter: dim,
           ...riseStyle(rise),
+          ...spriteBackground(sprite, width),
         }}
-      >
-        <span
-          className={cn('absolute inset-0', fades && LIGHTS_FADE)}
-          style={{ filter: dim, ...spriteBackground(sprite, width) }}
-        />
-        {named !== null && (
-          <span className={cn('absolute inset-0', tileFade(named))}>
-            <FigureLine sprite={sprite} colour={NAMED_COLOUR} />
-          </span>
-        )}
-      </span>
+      />
     </span>
   );
 };
@@ -854,11 +846,11 @@ export const FloorPlan = ({
                     height: artPx(CELL_HEIGHT),
                   }}
                 >
-                  {hasCell(markable.cells, position) && (
+                  {hasCell(markable, position) && (
                     <FloorTile
                       depth={depth}
                       className={tileFade(
-                        marked !== null && hasCell(marked.cells, position),
+                        marked !== null && hasCell(marked, position),
                       )}
                     />
                   )}
@@ -897,12 +889,6 @@ export const FloorPlan = ({
                           : undefined)
                       }
                       fades={!wave}
-                      named={
-                        hasCell(markable.furniture, position)
-                          ? marked !== null &&
-                            hasCell(marked.furniture, position)
-                          : null
-                      }
                       rise={riseOf(piece.cells)}
                       shake={
                         shaking?.kind === 'furniture' &&
