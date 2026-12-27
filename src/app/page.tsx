@@ -1,5 +1,3 @@
-import { ArrowRightIcon } from '@phosphor-icons/react/ssr';
-
 import { LAB_ENTRIES, labUrl } from '@/lib/lab';
 import { notesSource, sortByDate } from '@/lib/source';
 import { AppIcon, type AppIconProps } from '@/ui/app-icon';
@@ -81,45 +79,36 @@ const NotesList = () => {
 
 // The text column starts where the intro's does: its 82px logo and 32px gap
 // are the icon's 96px and 18px. On phones the text runs under the icon.
-// The icon repeats the title's link for the pointer, so it is hidden from
-// screen readers and skipped by the keyboard
+// The title's link covers the whole entry, the icon included
 const Entry = ({
   as: As = 'div',
   icon,
   name,
   href,
   text,
-  action,
 }: {
   as?: 'div' | 'li';
   icon: AppIconProps;
   name: string;
   href: string;
-  text: React.ReactNode;
-  action: string;
+  text: string;
 }) => (
-  <As className="grid grid-cols-[auto_1fr] items-center gap-4 sm:grid-cols-[6rem_1fr] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-x-4.5 sm:gap-y-3">
+  <As className="relative grid grid-cols-[auto_1fr] items-center gap-4 sm:grid-cols-[6rem_1fr] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-x-4.5 sm:gap-y-3">
+    <div className="sm:row-span-2">
+      <AppIcon {...icon} />
+    </div>
     <Link
       href={href}
-      variant="plain"
-      tabIndex={-1}
-      aria-hidden="true"
-      className="sm:row-span-2"
+      variant="stretched"
+      className="w-fit after:-inset-3 after:rounded-2xl"
     >
-      <AppIcon {...icon} />
-    </Link>
-    <Link href={href} variant="inherit" className="w-fit">
       <Headline level="2" as="h2">
         {name}
       </Headline>
     </Link>
-    <div className="col-span-2 grid gap-6 sm:col-span-1 sm:col-start-2">
-      <Text>{text}</Text>
-      <Link href={href} className="w-fit">
-        <ArrowRightIcon weight="bold" aria-hidden />
-        {action}
-      </Link>
-    </div>
+    <Text className="col-span-2 text-pretty sm:col-span-1 sm:col-start-2">
+      {text}
+    </Text>
   </As>
 );
 
@@ -137,8 +126,7 @@ const CurrentWork = () => (
       }}
       name="Marigold"
       href={MARIGOLD}
-      text="Reservix's open-source design system. One shared design language for all our products, and the way we're modernizing our oldest systems. Much of our work goes into guidelines, patterns and accessibility, so anyone can build good screens, even without design experience. AI tools read the same docs and support everyone in using it well."
-      action="Visit marigold-ui.io"
+      text="Reservix's open-source design system, one language for all our products and how we modernize the oldest ones. Guidelines, accessible patterns and AI tools that read the same docs help anyone build good screens without deep design experience."
     />
   </section>
 );
@@ -155,7 +143,6 @@ const LabList = () => (
           name={entry.title}
           href={labUrl(entry)}
           text={entry.blurb}
-          action={`Play ${entry.title}`}
         />
       ))}
     </ul>

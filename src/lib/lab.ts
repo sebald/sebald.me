@@ -12,14 +12,14 @@ export const LAB_ENTRIES: readonly LabEntry[] = [
     slug: 'postmortem',
     title: 'Postmortem',
     blurb:
-      'A logic puzzle about small office crimes: read the statements, put everyone where they were and find out who was alone with the yoghurt. 50 incidents, from easy to properly hard.',
+      'A spin on sudoku, with small office crimes. Read the statements, work out where everyone was and find out who did it. 50 incidents for your commute, or the wait for your coding agent.',
     icon: '/home/postmortem-icon.png',
   },
   {
     slug: 'pushback',
     title: 'Pushback',
     blurb:
-      'A duel of comebacks, inspired by the insult sword fights in Monkey Island. Play a PM, Dev or Designer, out-talk three colleagues and then the Stakeholder. An experiment in how far you get vibe coding a whole game with Claude, pixel art included.',
+      'The insult sword fights from Monkey Island, moved into the office. Pick PM, Dev or Designer, out-talk three colleagues and then try that on the Stakeholder.',
     icon: '/home/pushback-icon.png',
   },
 ];
