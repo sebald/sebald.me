@@ -8,26 +8,27 @@ import { RULES, STAKEHOLDER, type SceneId, characterById } from './characters';
 import { type DuelState, createDuel, reduce, toWin } from './duel';
 import { OFFLINE, PLAYER_BARKS, PAIRS, poolOf } from './lines';
 import {
-  type Step,
   AMBIENT,
-  LAYOUT,
-  STAGE,
-  roomBox,
   barsLabel,
   bob,
-  PACE,
-  counterText,
-  holdFor,
-  phraseText,
   BREATH,
   breathFrame,
+  counterText,
+  finishing,
+  holdFor,
+  LAYOUT,
+  PACE,
+  phraseText,
   poseOffset,
   posesFor,
   readingTime,
+  roomBox,
+  scaleBeam,
   scriptFor,
+  STAGE,
+  type Step,
   typedChars,
   typingDuration,
-  scaleBeam,
   viewFor,
 } from './stage';
 
@@ -343,6 +344,32 @@ describe('scriptFor', () => {
       } else s = reduce(s, { type: 'continue' });
     }
     assert.deepEqual(moves, [false, false, true]);
+  });
+
+  it('counts as finished from the finishing move on, to the end of its exchange', () => {
+    let s = reduce(start(true), { type: 'begin' });
+    const seen: string[] = [];
+    while (s.phase !== 'end') {
+      if (s.phase !== 'defend') {
+        s = reduce(s, { type: 'continue' });
+        continue;
+      }
+      const wrong = s.menu.find(id => id !== s.exchange!.answer)!;
+      s = reduce(s, { type: 'counter', phrase: wrong });
+      const steps = scriptFor(s, true);
+      seen.push(
+        steps
+          .map(({ kind }, i) =>
+            finishing(steps, i) ? kind.toUpperCase() : kind,
+          )
+          .join(' '),
+      );
+    }
+    assert.deepEqual(seen, [
+      'line strike reveal beat',
+      'line strike reveal beat',
+      'line STRIKE REVEAL BEAT',
+    ]);
   });
 
   /** A comeback or a throw that lands on the Stakeholder, from this score */

@@ -78,6 +78,7 @@ import {
   LAYOUT,
   STAGE,
   barsLabel,
+  finishing,
   holdFor,
   phraseText,
   posesFor,
@@ -566,6 +567,8 @@ export const DuelScreen = ({
   const missedAfterWhisper =
     state.phase === 'resolve' &&
     whisperedOn === state.exchanges - 1 &&
+    // It would stand in front of the finishing move
+    !finishing(steps, cursor.index) &&
     state.exchange?.by === 'opponent' &&
     state.outcome?.winner === 'opponent';
   const ghostLine: string | null = defending

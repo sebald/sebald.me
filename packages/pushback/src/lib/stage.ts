@@ -465,6 +465,10 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
   }
 };
 
+/** Whether the exchange's finishing move has begun by this step of its script */
+export const finishing = (steps: readonly Step[], index: number): boolean =>
+  steps.slice(0, index + 1).some(step => step.kind === 'strike' && step.epic);
+
 export const posesFor = (
   state: DuelState,
   step: Step | undefined,
