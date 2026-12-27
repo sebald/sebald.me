@@ -29,6 +29,6 @@ Preconditions: none, the flow starts from an empty save.
 
 ## Gotchas
 
-- INC-001 opens only after Day One is done or skipped, later incidents one after the other. `openWith` on a locked incident ends on another screen: resolve the earlier ones in the save (`resolveIncident`)
-- The question comes 700 ms after the last person lands, and no press counts before it: wait for `press to name them` in a person's name (`nameCulprit` does). The culprit's lit room gives way to the result after 2.6 seconds
+- INC-001 opens only after Day One is done or skipped, and all the others once INC-001 is resolved. `openWith` on a locked incident ends on another screen: resolve INC-001 in the save (`resolveIncident`)
+- The question comes 700 ms after the last person lands, and no press counts before it: wait for `press to name them` in a person's name (`nameCulprit` does). After the culprit the wave takes 4.5 seconds, about 1 from the third incident solved on, then the reveal scene plays; a press skips ahead
 - The time on the result is the game's hidden clock, so it differs between runs

@@ -23,9 +23,9 @@ const incidents = `${root}packages/postmortem/src/incidents/`;
 const FOLLOWING = [
   'packages/postmortem/src',
   'tests/game/postmortem',
-  // Not the research beside them, which measured the incidents of its day
   'docs/postmortem/postmortem-spec.md',
   'docs/postmortem/contracts.md',
+  'docs/postmortem/after-release.md',
   '.claude/skills/verify-postmortem',
 ];
 

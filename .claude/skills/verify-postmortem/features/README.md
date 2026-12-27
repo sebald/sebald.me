@@ -17,9 +17,9 @@ What a player can do, how to drive it, and what proves it. Read this first, then
 ## Features
 
 - [Play an incident](./play-an-incident.md): from the title to the result and back
-- [The board](./board.md): placing, refusals, notes, undo, statements
+- [The board](./board.md): placing, refusals, the X and maybes, undo, statements
 - [Day One](./day-one.md): the ghost shows a new player round
-- [Hints](./hints.md): the ghost's nudge, reason and step
+- [Hints](./hints.md): what the ghost shows, and the step it makes
 - [Options, sound and the save](./options-and-save.md): what is kept between visits
 
-Not mapped yet: the demo cheat (`cheats.spec.ts`), motion (`motion.spec.ts`), the axe checks on every screen (`accessibility.spec.ts`).
+Not mapped yet, each a spec file of its own: `accessibility` (axe on every screen), `app` (installed), `cheats`, `closing`, `erase`, `ghost-dissolve`, `ghost-lines`, `loading`, `motion`, `page`, `reading-size`, `tick-off`, `zoom`.
