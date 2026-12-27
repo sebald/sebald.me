@@ -28,8 +28,7 @@ const asksFor = (
   boss: boolean,
   before: string,
 ): readonly string[] => {
-  if (boss)
-    return ['Three people said yes.', "It's a small thing. It took all day."];
+  if (boss) return ['So the final boss is my actual boss.'];
   if (beaten === 0)
     return ['Got a minute?', 'Quick question.', "This won't take long."];
   if (beaten === 1)
