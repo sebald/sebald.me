@@ -129,7 +129,12 @@ const CurrentWork = () => (
   <section className="grid gap-10">
     <Label>Current work</Label>
     <Entry
-      icon={{ src: '/home/marigold-icon.svg' }}
+      icon={{
+        src: '/home/marigold-icon.svg',
+        // The panel's white light vanishes on a ground this light
+        className:
+          '[--ui-panel-edge:linear-gradient(135deg,rgb(14_10_8/0.03),rgb(14_10_8/0.16))]',
+      }}
       name="Marigold"
       href={MARIGOLD}
       text="Reservix's open-source design system. One shared design language for all our products, and the way we're modernizing our oldest systems. Much of our work goes into guidelines, patterns and accessibility, so anyone can build good screens, even without design experience. AI tools read the same docs and support everyone in using it well."
