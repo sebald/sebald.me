@@ -7,11 +7,13 @@ import {
   eventsOf,
   expect,
   holdClock,
+  openWith,
   opponents,
   playDuel,
   press,
   recordEvents,
   said,
+  saveWith,
   screen,
   settle,
   test,
@@ -423,4 +425,22 @@ test.describe('a run', () => {
       screen(page).getByRole('list', { name: 'Title menu' }),
     ).toBeVisible();
   });
+});
+
+test('a run says what it is about once, and one press goes on to the duel', async ({
+  page,
+}) => {
+  await openWith(page, saveWith());
+  await toContinue(page);
+  await press(page, 'Enter');
+  await expect(said(page)).toContainText('I want to cancel one meeting');
+  await press(page, 'Enter');
+  await expect(said(page)).toContainText(
+    /^You: (Got a minute|Quick question|This won't take long)/,
+  );
+  await playDuel(page, { wrong: true });
+  await choose(page, 'Try again');
+  await expect(said(page)).toContainText(
+    /^You: (Me again|Same question|About earlier)/,
+  );
 });

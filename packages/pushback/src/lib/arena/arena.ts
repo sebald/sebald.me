@@ -170,6 +170,8 @@ export class Arena {
   private rushed = false;
   private rate = 0;
   private seed = 7;
+  /** Only the left one, in the middle: the run's first scene */
+  private solo = false;
 
   /** Who is told of a hit and a title: one listener each, the last to ask */
   listen(events: ArenaEvents) {
@@ -278,6 +280,8 @@ export class Arena {
     // Down already, by the blow itself
     if (this.down !== null && id === 'lose') return;
     f.talking = id === 'talk' || id === 'boast';
+    // Cut short on the way in or by a start: at their place, on the floor
+    if (f.doing === 'enter' || f.doing === 'caught') f.x = f.y = f.from = 0;
     f.mouth = null;
     const act = GESTURES[id](this, f, line);
     // Called while still on the way home: that first, it may be in mid-hop
@@ -319,9 +323,37 @@ export class Arena {
     this.rushed = false;
   }
 
+  /** Nobody but the left one is there, in the middle of the room */
+  alone() {
+    this.solo = true;
+    for (const f of this.fighters) this.place(f);
+  }
+
+  /** The other one is busy with something, the left one not there yet */
+  expect() {
+    this.gesture(0, 'outside');
+    this.gesture(1, 'busy');
+    for (const f of this.fighters) f.act?.next();
+  }
+
+  /** The left one is there and the other one has noticed, however far that was */
+  arrive() {
+    const [left, right] = this.fighters;
+    if (left.doing === 'enter' || left.doing === 'outside')
+      Object.assign(left, fighter(left.actor, left.side));
+    if (right.doing === 'busy') this.gesture(1, 'caught');
+  }
+
+  private place(f: Fighter) {
+    Object.assign(f, fighter(f.actor, f.side));
+    if (!this.solo) return;
+    if (f.side) f.hidden = true;
+    else f.base = ARENA.width / 2;
+  }
+
   /** Everybody at their place, nothing in the air */
   reset() {
-    for (const f of this.fighters) Object.assign(f, fighter(f.actor, f.side));
+    for (const f of this.fighters) this.place(f);
     this.effects = [];
     this.frozen = 0;
     this.shaken = null;
@@ -354,7 +386,7 @@ export class Arena {
   /** One drawing held still, for reduced motion */
   pose(side: 0 | 1, drawing: DrawingId) {
     const f = this.fighters[side];
-    Object.assign(f, fighter(f.actor, side));
+    this.place(f);
     f.drawing = drawing.startsWith('h') ? reel(f, drawing) : drawing;
   }
 

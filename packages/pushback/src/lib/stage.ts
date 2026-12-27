@@ -147,6 +147,10 @@ export const PACE = {
   holdPerChar: 50,
   holdMax: 3200,
   holdBeforeMenu: 700,
+  /** Their answer comes right after the question */
+  holdBeforeAnswer: 300,
+  /** The run's first scene, 7 s in all: its lines are read as they type */
+  holdBeforeDuel: 1400,
   resolveBeat: 1500,
   /**
    * In the arena the attack comes after the line: a short breath between
@@ -258,7 +262,16 @@ export const poseOffset = (
 };
 
 export type Step =
-  | { kind: 'line'; speaker: Side; text: string; hold?: number }
+  | {
+      kind: 'line';
+      speaker: Side;
+      text: string;
+      hold?: number;
+      /** Said before the duel, in another room: what they want, and what it takes */
+      before?: 'asks' | 'waits';
+    }
+  /** The player walks in on the other one */
+  | { kind: 'enter' }
   /** Stays until the player goes on; only the demo goes on by itself, after `ms` */
   | { kind: 'reveal'; phrase: string; text: string; ms: number }
   /** `line`: what was said last, still on screen */
@@ -320,14 +333,47 @@ const missed = (exchange: Exchange, outcome: Outcome) =>
 export const scriptFor = (state: DuelState, arena = false): Step[] => {
   const { exchange, outcome } = state;
   switch (state.phase) {
-    case 'intro':
+    case 'intro': {
+      const { opening, character, encounter } = state.setup;
+      const intro: Step = {
+        kind: 'line',
+        speaker: 'opponent',
+        text: inTurn(character.intros, encounter),
+      };
+      if (!opening) return [intro];
+      const ask: Step = {
+        kind: 'line',
+        speaker: 'player',
+        text: opening.ask,
+      };
+      if (opening.again) return [ask];
+      // Without the arena nothing is typed (reduced motion): the usual time
+      const held = (hold: number) => (arena ? { hold } : {});
+      const [wish, everybody] = opening.want?.lines ?? [];
       return [
-        {
-          kind: 'line',
-          speaker: 'opponent',
-          text: inTurn(state.setup.character.intros, state.setup.encounter),
-        },
+        ...(wish && everybody
+          ? ([
+              {
+                kind: 'line',
+                speaker: 'player',
+                text: wish,
+                before: 'asks',
+                ...held(PACE.holdBeforeDuel),
+              },
+              {
+                kind: 'line',
+                speaker: 'player',
+                text: everybody,
+                before: 'waits',
+                ...held(PACE.holdBeforeDuel),
+              },
+            ] satisfies Step[])
+          : []),
+        ...(arena ? [{ kind: 'enter' } as const] : []),
+        { ...ask, ...held(PACE.holdBeforeAnswer) },
+        intro,
       ];
+    }
     case 'defend':
       return exchange
         ? [
