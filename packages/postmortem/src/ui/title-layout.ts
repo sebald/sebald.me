@@ -33,9 +33,8 @@ export const tallTitle = ({ rows }: Pick<Room, 'rows'>) => ({
 
 /**
  * Where the wide title's parts go, in stage pixels. A window larger than
- * the stage gives it more columns and rows, not a larger scale past 4x:
- * the logo and the distances grow with it, the text stays the size it has
- * on every other screen
+ * the stage gives it more columns and rows: the logo and the distances grow
+ * with them, the text stays the size it has on every other screen
  */
 export const wideTitle = ({ columns, rows }: Room) => {
   const { width, height } = TITLE.wide;

@@ -20,7 +20,8 @@ interface ControlsProps {
 
 /**
  * The stage's own buttons: on the tall stage the way back and fullscreen,
- * and the sound, at most three to a slot (spec, Board layout)
+ * and the sound, at most three to a slot (Blip UI's
+ * C-CONTROLS-3)
  */
 export const Controls = ({ back, bare = false }: ControlsProps) => {
   const { tall } = usePixels();

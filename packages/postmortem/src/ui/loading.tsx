@@ -23,6 +23,14 @@ import { LATE_MS, loadScreens, useScreensMissing } from './use-screens';
 
 const never = () => () => {};
 
+/** False in the server's page, and while it hydrates */
+export const useInBrowser = () =>
+  useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+
 const {
   logo,
   'title/wide': wide,
@@ -56,8 +64,8 @@ const OpeningPreload = () =>
 
 /**
  * The stage to the middle of the window before the first paint, where
- * `InView` puts it: once the game was there, everything jumped up by the
- * height of the page's header. In windows whose stage does not scroll
+ * `InView` puts it, or everything jumps up by the height of the page's
+ * header once the game is there. In windows whose stage does not scroll
  */
 const CENTRE = `matchMedia('(min-width: 768px) and (min-height: 530px), (orientation: portrait) and (pointer: coarse)').matches && document.querySelector('[data-opening] [data-stage]').scrollIntoView({ block: 'center' })`;
 
@@ -157,11 +165,7 @@ const LATE_DELAY = { '--late': `${LATE_MS}ms` } as CSSProperties;
  * large from the first paint as on every screen after it
  */
 export const Loading = () => {
-  const opening = useSyncExternalStore(
-    never,
-    () => false,
-    () => true,
-  );
+  const opening = !useInBrowser();
   return (
     <div data-first-screen data-opening={opening || undefined}>
       <OpeningPreload />

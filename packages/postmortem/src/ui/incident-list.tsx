@@ -19,7 +19,7 @@ import {
   useKeys,
   usePixels,
 } from '@sebald/blip-ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { type Incident, type IncidentId, SEVERITIES } from '../lib/incident';
 import {
@@ -73,13 +73,15 @@ interface QueueProps extends Omit<
   incidents: readonly Incident[];
   /** Those the tab leaves out too, for the headings' counts */
   all: readonly Incident[];
-  /** The row it opens on */
   initial: IncidentId | undefined;
   onOpen: (id: IncidentId) => void;
   next: IncidentId | undefined;
   /** Why there is none to list */
   why: string;
 }
+
+const resolvedIn = (incidents: readonly Incident[], save: Save) =>
+  incidents.filter(({ id }) => statusOf(save, id) === 'resolved').length;
 
 interface HeadingProps {
   severity: Incident['severity'];
@@ -88,9 +90,8 @@ interface HeadingProps {
   save: Save;
 }
 
-/** Over its incidents, and at the list's top while they pass under it */
 const Heading = ({ severity, all, save }: HeadingProps) => {
-  const resolved = all.filter(({ id }) => statusOf(save, id) === 'resolved');
+  const resolved = resolvedIn(all, save);
   return (
     <li
       data-heading
@@ -102,7 +103,7 @@ const Heading = ({ severity, all, save }: HeadingProps) => {
         {SEVERITY_LABELS[severity]}
         {severity !== 'onboarding' && (
           <span className="text-[0.85em] tabular-nums">
-            {`${resolved.length} of ${all.length}`}
+            {`${resolved} of ${all.length}`}
             <span className="sr-only"> resolved</span>
           </span>
         )}
@@ -203,18 +204,14 @@ const Queue = ({
     };
   }, []);
   const play = useFeedback();
-  useKeys(
-    useMemo(() => {
-      // The picker's cursor follows the focus
-      const goTo = (at: 0 | -1) => {
-        const row = rowsIn(root.current).at(at);
-        if (!row || row.ariaCurrent === 'true') return;
-        play('move');
-        row.focus({ preventScroll: true });
-      };
-      return { Home: () => goTo(0), End: () => goTo(-1) };
-    }, [play]),
-  );
+  // The picker's cursor follows the focus
+  const goTo = (at: 0 | -1) => {
+    const row = rowsIn(root.current).at(at);
+    if (!row || row.ariaCurrent === 'true') return;
+    play('move');
+    row.focus({ preventScroll: true });
+  };
+  useKeys({ Home: () => goTo(0), End: () => goTo(-1) });
   // Upright the bar of controls has Back, and the list its room
   const foot = (!tall || onClosing) && (
     <PickerGroup pinned="bottom">
@@ -333,28 +330,22 @@ export const IncidentList = ({
 }: IncidentListProps) => {
   const [show, setShow] = useState<Show>(place?.show ?? 'All');
   const [back, setBack] = useState(place?.id);
-  useKeys(useMemo(() => ({ Escape: onBack }), [onBack]));
+  useKeys({ Escape: onBack });
 
   const all = listed(incidents);
   const next = nextUp(save, incidents, drafts);
   // Day One only teaches
   const counted = all.filter(({ id }) => id !== DAY_ONE);
-  const resolved = counted.filter(
-    ({ id }) => statusOf(save, id) === 'resolved',
+  const resolved = resolvedIn(counted, save);
+  const shown = all.filter(
+    ({ id }) =>
+      show === 'All' || statusOf(save, id, drafts) === show.toLowerCase(),
   );
-  const shown = all.filter(({ id }) => {
-    const status = statusOf(save, id, drafts);
-    if (show === 'Open') return status === 'open';
-    if (show === 'Resolved') return status === 'resolved';
-    return true;
-  });
 
   return (
     <Stage name="Incidents" wholeWindow>
       <Page className={NOTE_ROOM}>
-        <ScreenTitle
-          blurb={`${resolved.length} of ${counted.length} resolved.`}
-        >
+        <ScreenTitle blurb={`${resolved} of ${counted.length} resolved.`}>
           {drafts ? 'Draft incidents' : 'Incidents'}
         </ScreenTitle>
         <Tabs

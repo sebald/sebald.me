@@ -16,7 +16,6 @@ type Track = (event: PostmortemEvent | null) => void;
 
 const TrackContext = createContext<Track>(() => {});
 
-// A state updater may be run twice by React
 /**
  * Tell the host about a moment (`PostmortemEvent`); `null` is nothing, so a
  * builder that finds nothing to say can be passed as it is. Call it from

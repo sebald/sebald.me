@@ -24,12 +24,11 @@ import {
   useEffectEvent,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react';
 
 import { DAY_ONE_GOODBYE } from '../incidents/day-one';
 import { lastLine, outcomeText, solvedText } from '../lib/ending';
-import type { CastMember, Incident } from '../lib/incident';
+import type { Incident } from '../lib/incident';
 import { DAY_ONE, hintsCount, missesCount } from '../lib/progress';
 import type { Run } from '../lib/save';
 import { shareText } from '../lib/share';
@@ -73,10 +72,7 @@ const PHOTO_HEIGHT = 135;
 const NAMED_EMS = 41;
 const KEYS_EMS = 39.5;
 
-const noChange = () => () => {};
-
-const canShareText = () =>
-  typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+const canShareText = () => typeof navigator.share === 'function';
 
 interface ResultProps {
   incident: Incident;
@@ -84,7 +80,7 @@ interface ResultProps {
   /** Whether this run is now the incident's best */
   best: boolean;
   /** Solved with the solution shown (`GameProps.cheats`): nothing was saved */
-  assisted?: boolean;
+  assisted: boolean;
   pace: RevealPace;
   /** The player cut the board's part of the ending short: the scene starts lit */
   skipped: boolean;
@@ -101,16 +97,12 @@ type CardProps = Omit<ResultProps, 'pace' | 'skipped'> & {
   lands: boolean;
 };
 
-/**
- * The incident's postmortem: how it went, then the scene's last picture
- * with who it was and why, and the numbers: the time, which the hidden
- * clock shows only here, the hints and what went wrong on the way
- */
+/** The incident's postmortem. The only place that shows the time: the board's clock is hidden */
 const Card = ({
   incident,
   run,
   best,
-  assisted = false,
+  assisted,
   lands,
   next,
   onNext,
@@ -120,7 +112,6 @@ const Card = ({
   const { tall, columns, rows, scale } = usePixels();
   const short = tall && rows < SHORT_ROWS;
   const tiny = tall && rows < FULL_ROWS;
-  const culprit = incident.cast.find(member => member.id === incident.culprit)!;
   const font = fontSizeFor(scale, tall);
   const ems = (rows * scale) / font;
   const roomy =
@@ -128,16 +119,13 @@ const Card = ({
     (columns * scale) / font >= LARGE_PHOTO_EMS.width;
   const unnamed = tall || ems < NAMED_EMS;
   const photo = {
-    scene: incident.revealScene,
-    culprit,
-    target: incident.cast.find(({ id }) => id === incident.target)!,
+    incident,
     size: (tall && !roomy ? 'small' : 'large') as PhotoSize,
     lands,
   };
   useKeys({ Escape: onIncidents });
   const track = useTrack();
-  // Read on the client only, so the server's render hydrates with the same menu
-  const sheet = useSyncExternalStore(noChange, canShareText, () => false);
+  const sheet = canShareText();
   const [sent, setSent] = useState<'shared' | 'copied' | null>(null);
   // One share at a time: a second press while a sheet is open would fail
   const busy = useRef(false);
@@ -296,11 +284,9 @@ const Card = ({
 /** Where the card has no room for the photo: on its own in the dark, until a press or for a moment */
 const PhotoAlone = ({
   incident,
-  culprit,
   onDone,
 }: {
   incident: Incident;
-  culprit: CastMember;
   onDone: () => void;
 }) => {
   const doneInTime = useEffectEvent(onDone);
@@ -315,13 +301,7 @@ const PhotoAlone = ({
       onClick={onDone}
       className="absolute inset-0 flex cursor-pointer items-center justify-center text-[1em] outline-none"
     >
-      <CulpritPhoto
-        scene={incident.revealScene}
-        culprit={culprit}
-        target={incident.cast.find(({ id }) => id === incident.target)!}
-        size="large"
-        lands
-      />
+      <CulpritPhoto incident={incident} size="large" lands />
     </button>
   );
 };
@@ -362,7 +342,6 @@ export const Result = ({ pace, skipped, ...props }: ResultProps) => {
       stop();
     };
   }, [isCaught, lands]);
-  const culprit = incident.cast.find(({ id }) => id === incident.culprit)!;
   return (
     <Stage
       name="Result"
@@ -377,7 +356,6 @@ export const Result = ({ pace, skipped, ...props }: ResultProps) => {
       {shown === 'scene' && (
         <RevealScene
           incident={incident}
-          culprit={culprit}
           pace={pace}
           lit={skipped}
           onDone={(flashed, alone) => {
@@ -389,7 +367,6 @@ export const Result = ({ pace, skipped, ...props }: ResultProps) => {
       {shown === 'photo' && (
         <PhotoAlone
           incident={incident}
-          culprit={culprit}
           onDone={() => isMeant() && show('card')}
         />
       )}

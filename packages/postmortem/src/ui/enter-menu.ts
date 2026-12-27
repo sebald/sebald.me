@@ -22,7 +22,6 @@ const placeOf = (logo: HTMLElement): Place => ({
   width: (logo.lastElementChild as HTMLElement).offsetWidth,
 });
 
-/** Off, on, off, on, and gone */
 const blinkOut = (call: HTMLElement) =>
   call.animate(
     [0, 1, 0, 1]

@@ -10,7 +10,7 @@ export { OptionsDialog } from './options-dialog';
 export { Result } from './result';
 export { RulesDialog } from './rules-dialog';
 
-/** What every board is drawn from, a picture of each atlas. Asked for only by the board, it opened without its floor */
+/** A picture from each atlas a board opens with. Asked for only by the board, it would open without its floor */
 const BOARD_ART = [
   'floor/openSpace',
   'wall/back/bossOffice',

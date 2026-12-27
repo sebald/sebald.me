@@ -3,12 +3,10 @@ import type { CSSProperties } from 'react';
 import { GROUND } from '../lib/ground';
 
 /**
- * Blip UI's roles, set on Postmortem's stage (spec, Site wiring). Every
- * one Pushback's stylesheet sets on any `[data-stage]` is set here too,
- * since its values come from Pushback's own palette, which only its
- * stage has. Blip UI's night palette until the game has colours of its own
+ * Blip UI's roles, set on Postmortem's stage (spec, Site wiring): Blip UI's
+ * night palette until the game has colours of its own
  */
-export const PALETTE = {
+const PALETTE = {
   '--bui-font': 'var(--font-mono), ui-monospace, monospace',
   '--bui-ground': GROUND,
   '--bui-ink': '#0b0d16',

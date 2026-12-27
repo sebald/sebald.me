@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react';
 
 import { LISTED } from '../incidents/listed';
@@ -50,7 +49,12 @@ import {
 } from '../lib/save';
 import type { ListPlace } from './incident-list';
 import { useLastPress } from './last-press';
-import { Loading, LoadingClosing, LoadingScreens } from './loading';
+import {
+  Loading,
+  LoadingClosing,
+  LoadingScreens,
+  useInBrowser,
+} from './loading';
 import type { RevealPace } from './reveal-parts';
 import { TitleScreen } from './title';
 import { Untracked, useTrack } from './tracking';
@@ -114,13 +118,15 @@ const Shelf = ({
     incidents.find(incident => incident.id === id);
   const [save, setSave] = useState<Save>(() => loadSave(undefined, saveKey));
   const saveRef = useRef(save);
+  /** Whether it changed anything */
   const update = useCallback(
     (change: (save: Save) => Save) => {
       const next = change(saveRef.current);
-      if (next === saveRef.current) return;
+      if (next === saveRef.current) return false;
       saveRef.current = next;
       writeSave(next, undefined, saveKey);
       setSave(next);
+      return true;
     },
     [saveKey],
   );
@@ -260,6 +266,7 @@ const Shelf = ({
       if (!incident || !board) return null;
       const id = incident.id;
       const assisted = peeked === id;
+      const about = { incident: id, severity: incident.severity };
       return (
         <Untracked when={assisted}>
           <screens.BoardScreen
@@ -268,13 +275,11 @@ const Shelf = ({
             board={fromSaved(incident, board)}
             onChange={board => update(saved => keepBoard(saved, id, board))}
             onHint={hint => {
-              const before = saveRef.current;
-              update(saved => countHint(saved, id, hint));
-              if (!assisted && saveRef.current !== before)
+              const counted = update(saved => countHint(saved, id, hint));
+              if (counted && !assisted)
                 track({
                   type: 'hint:use',
-                  incident: id,
-                  severity: incident.severity,
+                  ...about,
                   hints: saveRef.current.incidents[id]?.current?.hints ?? 0,
                 });
             }}
@@ -283,17 +288,15 @@ const Shelf = ({
             hasMadeMaybe={hasMadeMaybe(save)}
             onSaid={line => update(saved => keepSaid(saved, line))}
             onMiss={() => {
-              const before = saveRef.current;
-              const at = before.incidents[id]?.current;
+              const at = saveRef.current.incidents[id]?.current;
               if (!at) return;
-              update(saved =>
+              const counted = update(saved =>
                 countMiss(saved, id, fromSaved(incident, at.board)),
               );
-              if (!assisted && saveRef.current !== before)
+              if (counted && !assisted)
                 track({
                   type: 'board:miss',
-                  incident: id,
-                  severity: incident.severity,
+                  ...about,
                   misses: saveRef.current.incidents[id]?.current?.misses ?? 0,
                 });
             }}
@@ -302,8 +305,7 @@ const Shelf = ({
               if (!assisted)
                 track({
                   type: 'postmortem:reject',
-                  incident: id,
-                  severity: incident.severity,
+                  ...about,
                   reason: 'culprit',
                 });
             }}
@@ -325,8 +327,7 @@ const Shelf = ({
                 );
                 track({
                   type: 'incident:resolve',
-                  incident: id,
-                  severity: incident.severity,
+                  ...about,
                   timeMs: run.timeMs,
                   hints: run.hints,
                   rejected: run.rejected,
@@ -376,9 +377,8 @@ const Shelf = ({
       const incident = incidentById(screen.id);
       if (!incident) return null;
       const next =
-        screen.id === DAY_ONE && incidentById(FIRST)
-          ? incidentById(FIRST)!
-          : nextUp(save, incidents, drafts);
+        (screen.id === DAY_ONE && incidentById(FIRST)) ||
+        nextUp(save, incidents, drafts);
       return (
         <Untracked when={screen.assisted}>
           <screens.Result
@@ -410,19 +410,13 @@ interface PostmortemProps {
   drafts?: readonly unknown[];
 }
 
-const never = () => () => {};
-
 /**
  * The game, or in the server's page what shows until its code is there: the
  * save is only in the browser. Rendered by the server at all, so the page
  * names the game's code and the browser loads it along with the page's own
  */
 export const Postmortem = (props: PostmortemProps) => {
-  const inBrowser = useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
+  const inBrowser = useInBrowser();
   return inBrowser ? <Shelves {...props} /> : <Loading />;
 };
 

@@ -18,7 +18,7 @@ import {
   usePixels,
   Window,
 } from '@sebald/blip-ui';
-import { type CSSProperties, useMemo, useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 
 import { isPerson, JOBS } from '../lib/cast';
 import { goalText } from '../lib/ending';
@@ -80,10 +80,7 @@ const Ticket = ({
   const keys = tall ? !low : rows >= KEYS_ROWS;
   const jobs = !tall || (columns * scale) / font >= JOBS_EMS;
   const [asking, setAsking] = useState(false);
-  useKeys(
-    useMemo(() => ({ Escape: onBack }), [onBack]),
-    !asking,
-  );
+  useKeys({ Escape: onBack }, !asking);
   const target = incident.cast.find(member => member.id === incident.target);
 
   const tile = SUSPECT_TILE[tall ? 'tall' : 'wide'][low ? 'low' : 'usual'];

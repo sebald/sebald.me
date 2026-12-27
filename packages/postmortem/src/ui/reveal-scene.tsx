@@ -13,7 +13,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { SCENE } from '../assets/manifest';
 import { canTalk } from '../lib/cast';
 import { lastLine } from '../lib/ending';
-import type { CastMember, Incident } from '../lib/incident';
+import type { Incident } from '../lib/incident';
 import { artPixel } from './art-pixel';
 import { SKIP_AFTER_MS } from './ending';
 import { Tailless } from './ghost';
@@ -30,7 +30,7 @@ import {
   pressedAt,
   shadeAt,
 } from './reveal-parts';
-import { figureHeight, RevealRoom } from './reveal-room';
+import { castOf, figureHeight, RevealRoom } from './reveal-room';
 import { SOUNDS } from './sounds';
 import { artPx, artUnit, px, useDevicePixelRatio } from './sprite';
 import { FULL_ROWS } from './stage';
@@ -60,7 +60,6 @@ const TALL_EDGE = 6;
 
 interface RevealSceneProps {
   incident: Incident;
-  culprit: CastMember;
   pace: RevealPace;
   /** The way here was skipped: the lights are on, and the excuse starts */
   lit: boolean;
@@ -75,7 +74,6 @@ interface RevealSceneProps {
  */
 export const RevealScene = ({
   incident,
-  culprit,
   pace,
   lit,
   onDone,
@@ -131,6 +129,7 @@ export const RevealScene = ({
     if (scrolls) seen.current?.scrollIntoView({ block: 'end' });
   }, [scrolls, tall]);
 
+  const culprit = castOf(incident, incident.culprit);
   const talks = canTalk(culprit.character);
   const told = part === 'rest' || part === 'flash' || part === 'fading';
   // The font has one width for every letter, so the longer half says how
@@ -151,9 +150,9 @@ export const RevealScene = ({
       {line}
     </Typewriter>
   );
+  const isSaid = part === 'talk' || told;
   // From the start, so the feet stand over the whole line from the start
-  const saying =
-    part === 'talk' || told ? words : <span aria-hidden>{line}</span>;
+  const saying = isSaid ? words : <span aria-hidden>{line}</span>;
   const bubble = talks ? (
     <SpeechBubble
       side={tall ? 'top' : 'bottom'}
@@ -166,7 +165,6 @@ export const RevealScene = ({
   ) : (
     <Tailless style={{ width }}>{saying}</Tailless>
   );
-  const isSaid = part === 'talk' || told;
 
   const art = tall
     ? artPixel({ space: 2, art: 1, scale, dpr, density: 1 })
@@ -178,9 +176,7 @@ export const RevealScene = ({
       });
   const room = (
     <RevealRoom
-      scene={incident.revealScene}
-      culprit={culprit}
-      target={incident.cast.find(({ id }) => id === incident.target)!}
+      incident={incident}
       pose={
         told ? 'win' : part === 'talk' && mouthOpen && talks ? 'talk' : 'idle'
       }

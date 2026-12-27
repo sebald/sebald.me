@@ -176,7 +176,6 @@ html:has([data-opening], [data-reveal]) {
     }
   }
 
-  /* What refuses a press: a stage pixel left, one right, and still */
   @keyframes refuse {
     0% {
       translate: calc(var(--art) * -1) 0;
@@ -218,7 +217,7 @@ html:has([data-opening], [data-reveal]) {
     }
   }
 
-  /* A bubble in the reveal scene, hidden until it has something to show */
+  /* A bubble in the reveal scene, hidden until it has something to show: the typewriter's first letter comes after a sixteenth of a second */
   @keyframes first-letter {
     0% {
       opacity: 0;
@@ -245,8 +244,6 @@ html:has([data-opening], [data-reveal]) {
   }
 
   --animate-lights-out: lights-out 500ms step-end forwards;
-  /* The typewriter's first letter comes after a sixteenth of a second */
-  /* The photo falls onto the card, in three pictures */
   @keyframes photo-lands {
     0% {
       opacity: 0;

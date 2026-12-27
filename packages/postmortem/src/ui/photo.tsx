@@ -24,7 +24,7 @@ export const PHOTO = {
  */
 const TALL_ZOOM = 1.25;
 
-/** How large the photo is on this screen, for `Reveal`: its `zoom` and `height` */
+/** How large the photo is on this screen: its `zoom` and `height` */
 export const usePhotoFit = (size: keyof typeof PHOTO) => {
   const { scale, tall } = usePixels();
   const dpr = useDevicePixelRatio();

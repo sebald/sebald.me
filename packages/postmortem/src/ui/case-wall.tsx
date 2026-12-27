@@ -43,40 +43,31 @@ export const CaseWall = ({ lamp }: CaseWallProps) => {
         : undefined,
     };
   };
+  const picture = (...args: Parameters<typeof layer>) => (
+    <div className="absolute inset-0" style={layer(...args)} />
+  );
   // Until a stage has measured the window it is wide, at scale 1, which no
-  // wide one is. The browser loads a picture as soon as it is asked for: a
-  // phone got the wide one too
+  // wide one is. The browser loads a picture as soon as it is asked for, so
+  // a phone would load the wide one too
   if (!tall && scale <= 1) return null;
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden">
       {tall ? (
         <>
-          <div className="absolute inset-0" style={layer('tall', 'top')} />
-          <div
-            className="absolute inset-0"
-            style={layer('tall-photos', 'bottom')}
-          />
+          {picture('tall', 'top')}
+          {picture('tall-photos', 'bottom')}
           {lamp && (
             <div data-title="light" className={LIGHT}>
-              <div
-                className="absolute inset-0"
-                style={layer('tall', 'top', '-lit')}
-              />
+              {picture('tall', 'top', '-lit')}
               {/* The photos over the lit cork, lit where the lamp reaches them */}
-              <div
-                className="absolute inset-0"
-                style={layer('tall-photos', 'bottom')}
-              />
-              <div
-                className="absolute inset-0"
-                style={layer('tall-photos', 'bottom', '-lit')}
-              />
+              {picture('tall-photos', 'bottom')}
+              {picture('tall-photos', 'bottom', '-lit')}
             </div>
           )}
         </>
       ) : (
         <>
-          <div className="absolute inset-0" style={layer('wide', 'center')} />
+          {picture('wide', 'center')}
           {lamp && (
             <div
               data-title="light"
