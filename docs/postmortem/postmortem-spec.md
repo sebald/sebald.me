@@ -400,9 +400,9 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 | The X           | A figure                         | Refused: “Uwe is here. Pick a face to move someone.”                       |
 | The X           | Blocking furniture               | Refused: “Nobody can be here anyway.”                                      |
 
-- **The X stands apart from the cards,** by a gap wider than theirs, in their style: the X, “Cross out” and its key. On phones the words take two lines. For screen readers it is not in the cast’s group. It stays picked until the player picks a face; the game never switches away from it by itself. The statements stay with the person selected before, since an X usually comes from thinking about someone.
+- **The X stands apart from the cards,** by a gap wider than theirs, in their style: the X, “Cross out” and its key. A press on it and the X key do the same: they pick it and change no cell. On phones the words take two lines. For screen readers it is not in the cast’s group. It stays picked until the player picks a face; the game never switches away from it by itself. The statements stay with the person selected before, since an X usually comes from thinking about someone.
 - **After an X is set or cleared** with a finger or the mouse, the cursor’s yellow corners stay off that cell until the cursor moves or a key is pressed. With the keyboard they stay, or the player would not see where they are.
-- **When the mouse leaves the board,** the cursor goes out of sight: the corners, the “no” sign and what a press would do. Its cell is kept, and the arrows, Home, End and Tab show it again and work as always. Enter, Space and X only show it the first time and change nothing yet, since the player could not see which cell they would change. Whoever plays by keys keeps the cursor when the mouse is only nudged: it takes a press of the mouse to hide it.
+- **When the mouse leaves the board,** the cursor goes out of sight: the corners, the “no” sign and what a press would do. Its cell is kept, and the arrows, Home, End and Tab show it again and work as always. Enter and Space only show it the first time and change nothing yet, since the player could not see which cell they would change. The X key shows it too, and takes the focus to its cell, so the Enter after it counts. Whoever plays by keys keeps the cursor when the mouse is only nudged: it takes a press of the mouse to hide it.
 - **Everyone in the row is one card:** the face, the name and a quiet line under it with their number as a small drawn key (not on touch) and “Target”, on the ground the picked person’s statements have. All cards are as wide as each other. The key stays when someone is placed, since it is how to pick them again. A bare digit was read as a label, not a key, and a line round the face alone cut face and name in two; hence the drawn key and the one card.
 - **A face fills its tile,** the same dark blue behind everyone and behind the X, with no frame: 46 CSS pixels wide on a phone, 42 at 360. Its art grows in whole device pixels, so a phone’s tile cuts a little of the empty edge around a face.
 - **What is picked** has a thin yellow line, about 2 CSS pixels, right at its card’s edge, and its name in bold, so it does not depend on the colour alone. The card of someone a statement names has the same line in white, outside the yellow one when it is also picked. Someone placed has a map pin in the X’s cream enamel on the upper right corner of the dimmed face, its pixels no larger than the face’s, as is the question mark for a maybe; at the final question, where everyone is placed, the pins go. The keyboard’s focus is a line under the name.
@@ -413,7 +413,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 
 ### X and maybe
 
-- An **X** marks a cell as empty for everyone: pick the X, then tap cells. Doing it again removes it. Whatever is picked, holding a cell, a right click, or the X key on the cursor’s cell does the same.
+- An **X** marks a cell as empty for everyone: pick the X, by its tile or the X key, then tap or click cells, or press Enter or Space on them. Doing it again removes it. The X stays picked until the player picks a face, since players set several in a row; the X key used to set just one and leave the person picked, so the next click tried to place them. Whoever is picked, holding a cell or a right click sets or removes one quick X, and they stay picked.
 - A **maybe** says “perhaps this person”, only in SEV-2 and SEV-1: easier incidents are solved without one, so there it would only be one more thing to learn. Before, a Notes button far from the faces switched the mode while the frame stayed the same, and it was mixed up with the X; so now the frame and the face themselves say how sure a tap is. Tap the face of the picked person again (or press their number again, or N), and a tap on the board toggles a maybe for them; once more, and a tap places them. Picking anyone else, or the X, is certain again. The face of someone placed only picks them.
 - The picked face says which it is. Certain: a solid yellow frame, “Lena”, and a muted “?” in the corner of the tile. Maybe: a dashed frame, “Lena?”, and a bright “?”. A screen reader hears “Lena, maybe, not placed”, and “Maybe Lena” or “Place Lena” on the switch.
 - A maybe shows as a small face with a “?”, in a 3 by 2 slot layout inside the cell, each on a tile in the person’s main clothing colour (see Marks on the board).
@@ -440,20 +440,20 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 
 ### Controls
 
-| Action                                 | Touch                                 | Keys                                        |
-| -------------------------------------- | ------------------------------------- | ------------------------------------------- |
-| Select person                          | Tap portrait                          | 1 to 9                                      |
-| Move on the board                      | (tap directly)                        | Arrow keys                                  |
-| Place, pick up, or toggle a maybe      | Tap cell                              | Enter or Space                              |
-| Mark X                                 | Pick the X, tap cells; or hold a cell | X (a right click with the mouse)            |
-| Maybe on or off (SEV-2, SEV-1)         | Tap the picked portrait again         | Its number again, or N                      |
-| Undo, redo                             | Action bar                            | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
-| Hint                                   | Action bar                            | H                                           |
-| Take the hint’s step, while it is open | “Add the X” or “Place Uwe”            | A                                           |
-| Statements, tick one                   | Action bar, tap its box               | S, then T                                   |
-| Name the culprit, once everything fits | Tap them, or their portrait           | Enter on their cell, or 1 to 9              |
-| Sound on or off                        | Blip Controls                         | M (Blip’s mute key)                         |
-| Close window, then open More           | Close or More                         | Esc (closes the top window first)           |
+| Action                                 | Touch                                 | Keys                                                             |
+| -------------------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
+| Select person                          | Tap portrait                          | 1 to 9                                                           |
+| Move on the board                      | (tap directly)                        | Arrow keys                                                       |
+| Place, pick up, or toggle a maybe      | Tap cell                              | Enter or Space                                                   |
+| Mark X                                 | Pick the X, tap cells; or hold a cell | X, then Enter or Space (or click; a right click for one quick X) |
+| Maybe on or off (SEV-2, SEV-1)         | Tap the picked portrait again         | Its number again, or N                                           |
+| Undo, redo                             | Action bar                            | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R)                      |
+| Hint                                   | Action bar                            | H                                                                |
+| Take the hint’s step, while it is open | “Add the X” or “Place Uwe”            | A                                                                |
+| Statements, tick one                   | Action bar, tap its box               | S, then T                                                        |
+| Name the culprit, once everything fits | Tap them, or their portrait           | Enter on their cell, or 1 to 9                                   |
+| Sound on or off                        | Blip Controls                         | M (Blip’s mute key)                                              |
+| Close window, then open More           | Close or More                         | Esc (closes the top window first)                                |
 
 Blip UI covers the frame: `Controls` holds the touch buttons in the bottom bar of the tall stage and in the corners of the wide one, `Legend` lists the keys, `Picker` runs menus, `Confirm` guards the reset. The board itself is new and belongs to the game, like Pushback’s duel screen.
 
