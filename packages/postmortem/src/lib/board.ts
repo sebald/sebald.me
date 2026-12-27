@@ -111,9 +111,9 @@ export interface Board {
   cells: readonly (readonly Cell[])[];
   rooms: readonly Room[];
   furniture: readonly Furniture[];
-  /** Top to bottom, as "was in {row name}" reads: "the window row" */
+  /** Top to bottom, as "was in {row name}" reads: "the top row" */
   rowNames: readonly string[];
-  /** Left to right, as "was {column name}" reads: "by the left wall" */
+  /** Left to right, as "was {column name}" reads: "in the first column" */
   columnNames: readonly string[];
   /** Openings in the walls between rooms, each the two cells it joins; decoration only */
   doors: readonly (readonly [Position, Position])[];
