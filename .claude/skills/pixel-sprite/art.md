@@ -28,7 +28,7 @@ The archive's scripts hold absolute paths into temporary folders that may be gon
 - Nothing is drawn by hand. Gemini generates the image, `snap.mjs` pulls it onto its pixel grid, scripts do the cutting, the palette and the animation, and the result is reviewed by eye.
 - Gemini holds a character steady inside one image only, so all poses of a character come from one sheet, never one picture a pose.
 - Three to four shades per material, a dark outline on the silhouette only, one pixel size across people and room.
-- Sprites are never recoloured in code and nothing is pasted onto them: tints by hue caught skin and hair next to the garment, and pasted items looked wrong in the hand.
+- Nobody is another character recoloured or with something pasted on: tints by hue caught skin and hair next to the garment, and pasted items looked wrong in the hand. Only a move may swap colours for its joke (Kim's finishing move).
 - The figure on the right is the sheet mirrored, so no writing and nothing that looks wrong flipped.
 - No people in a room; the sprites are the people.
 
