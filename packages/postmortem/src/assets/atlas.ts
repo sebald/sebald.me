@@ -4,6 +4,9 @@ import type { SpriteName } from './manifest';
 
 export type AtlasName = keyof typeof boxes;
 
+/** The names an atlas has, as packed */
+export type SpriteIn<A extends AtlasName> = keyof (typeof boxes)[A];
+
 export type AtlasSprite = Extract<
   SpriteName,
   | `furniture/${string}`
