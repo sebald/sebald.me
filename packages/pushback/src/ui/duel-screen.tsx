@@ -28,7 +28,6 @@ import {
   useSound,
 } from '@sebald/blip-ui';
 import {
-  useCallback,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
@@ -42,8 +41,7 @@ import {
 import { arenaCast } from '../lib/arena/cast';
 import { nightOf } from '../lib/arena/light';
 import { DEMO_END_MS, DEMO_PICK_MS, demoAction } from '../lib/attract';
-import { duelCue } from '../lib/audio/music';
-import { MUSIC } from '../lib/audio/music';
+import { MUSIC, duelCue } from '../lib/audio/music';
 import {
   GHOST,
   GHOST_THERE,
@@ -89,7 +87,7 @@ import {
 } from '../lib/stage';
 import { ArenaBand, useFight } from './arena';
 import { ARENA_ROOMS } from './arena-sheets';
-import { Burst } from './burst';
+import { BURST_CELLS, Burst } from './burst';
 import { Character } from './character';
 import { Controls } from './controls';
 import { DemoLabel } from './demo-label';
@@ -101,9 +99,9 @@ import { Hud } from './hud';
 import { Learned } from './learned';
 import { Missed } from './missed';
 import { type Call, RoundCall } from './round-call';
-import { VOICES, type VoiceName } from './sounds';
+import { VOICES } from './sounds';
 import { TALL_BAR, px } from './stage';
-import { cn, cva } from './styles.utils';
+import { cn } from './styles.utils';
 import { useTrack } from './tracking';
 import { useMusic, useSfx } from './use-sound';
 import { shapeOf, useStageScale } from './window-shape';
@@ -176,15 +174,7 @@ const END_REST_MS = 750;
 /** The entrance waits this long for the arena to load, then the talk begins */
 const LATE_MS = 2000;
 
-const styles = {
-  pause: cva({
-    base: [
-      'absolute inset-x-0 top-0 bottom-(--bui-bar) flex items-center justify-center bg-(--pb-bg)/80',
-    ],
-  }),
-};
-
-export interface EndingItem {
+interface EndingItem {
   id: string;
   label: string;
   onSelect: () => void;
@@ -200,7 +190,7 @@ const NextUp = ({ children }: PropsWithChildren) => (
   </span>
 );
 
-export interface DuelScreenProps {
+interface DuelScreenProps {
   initial: DuelState;
   look: Look;
   /** The duel has a winner: once, as the deciding blow is struck */
@@ -278,7 +268,6 @@ export const DuelScreen = ({
   const [pause, setPause] = useState<'off' | 'menu' | 'leave'>('off');
   const paused = pause !== 'off';
   const track = useTrack();
-  const [clock, setClock] = useState(0);
   const [whisperedOn, setWhisperedOn] = useState<number | null>(null);
   const reduced = useReducedMotion();
   const measure = useStageScale();
@@ -319,13 +308,6 @@ export const DuelScreen = ({
   const { failed } = duelFight;
   const fought = !failed && !reduced;
 
-  const stateRef = useRef(state);
-  const clockRef = useRef(clock);
-  useLayoutEffect(() => {
-    stateRef.current = state;
-    clockRef.current = clock;
-  });
-
   // Centre the stage in the viewport when the player starts a duel, so the
   // panel is never below the fold; never for the demo, which starts by
   // itself and would pull a reader below the game back up
@@ -363,91 +345,80 @@ export const DuelScreen = ({
     cursor.skipped ||
     cursor.elapsed >= typingDuration(step.text);
 
-  const advance = useCallback(() => {
-    if (cursor.index + 1 < steps.length) {
+  const advance = () => {
+    if (cursor.index + 1 < steps.length)
       setCursor({ ...atStart(key), index: cursor.index + 1 });
-      return;
-    }
-    const { phase } = stateRef.current;
-    if (phase === 'intro') act({ type: 'begin' });
-    else if (phase === 'resolve') act({ type: 'continue' });
-  }, [steps.length, cursor.index, key, act]);
+    else if (state.phase === 'intro') act({ type: 'begin' });
+    else if (state.phase === 'resolve') act({ type: 'continue' });
+  };
 
-  const onStep = useCallback(
-    (ms: number) => {
-      setClock(c => c + ms);
-      const current = steps[Math.min(cursor.index, steps.length - 1)];
-      if (!current) return;
-      const elapsed = cursor.elapsed + ms;
-      switch (current.kind) {
-        case 'line': {
-          const typed = reduced ? 0 : typingDuration(current.text);
-          const done = cursor.skipped ? cursor.elapsed : typed;
-          if (elapsed >= done + holdFor(current.text, current.hold)) advance();
-          else setCursor({ ...cursor, elapsed });
-          break;
-        }
-        case 'enter':
-          // Slow to load, the duel goes on without waiting for the entrance
-          if (arena ? elapsed >= FRAME_MS && !arena.busy : elapsed >= LATE_MS)
-            advance();
-          else setCursor({ ...cursor, elapsed });
-          break;
-        case 'strike':
-          if (
-            (arena?.settled ?? true) &&
-            (cursor.skipped || elapsed >= current.ms)
-          )
-            advance();
-          else setCursor({ ...cursor, elapsed });
-          break;
-        case 'reveal':
-          if (demo && elapsed >= current.ms) advance();
-          else setCursor({ ...cursor, elapsed });
-          break;
-        case 'beat':
-          if (elapsed >= current.ms) advance();
-          else setCursor({ ...cursor, elapsed });
-          break;
-        case 'menu': {
-          const s = stateRef.current;
-          if (
-            demo &&
-            elapsed >= DEMO_PICK_MS &&
-            cursor.elapsed < DEMO_PICK_MS
-          ) {
-            const move = demoAction(s, Math.random);
-            if (move) act(move);
-          }
-          // Ticks run the silence bar and the answer time the score's
-          // speed points come from, timer or not
-          if (s.phase === 'defend') act({ type: 'tick', ms });
-          // The buddy's whisper has started on this exchange (the frame
-          // loop is the event, so the resolve can look it up)
-          if (
-            s.phase === 'defend' &&
-            s.setup.buddy === true &&
-            buddyStep(s.silence?.elapsed ?? elapsed, s.silence?.limit ?? null) >
-              0
-          ) {
-            setWhisperedOn(s.exchanges);
-          }
-          setCursor({ ...cursor, elapsed });
-          break;
-        }
-        case 'wait':
-          if (demo && elapsed >= DEMO_END_MS) onEnd?.();
-          else setCursor({ ...cursor, elapsed });
+  // The duel's own time, which stands still in a pause
+  const clock = useRef(0);
+
+  const onStep = (ms: number) => {
+    clock.current += ms;
+    if (!step) return;
+    const elapsed = cursor.elapsed + ms;
+    switch (step.kind) {
+      case 'line': {
+        const typed = reduced ? 0 : typingDuration(step.text);
+        const done = cursor.skipped ? cursor.elapsed : typed;
+        if (elapsed >= done + holdFor(step.text, step.hold)) advance();
+        else setCursor({ ...cursor, elapsed });
+        break;
       }
-    },
-    [steps, cursor, reduced, advance, act, demo, onEnd, arena],
-  );
+      case 'enter':
+        // Slow to load, the duel goes on without waiting for the entrance
+        if (arena ? elapsed >= FRAME_MS && !arena.busy : elapsed >= LATE_MS)
+          advance();
+        else setCursor({ ...cursor, elapsed });
+        break;
+      case 'strike':
+        if ((arena?.settled ?? true) && (cursor.skipped || elapsed >= step.ms))
+          advance();
+        else setCursor({ ...cursor, elapsed });
+        break;
+      case 'reveal':
+        if (demo && elapsed >= step.ms) advance();
+        else setCursor({ ...cursor, elapsed });
+        break;
+      case 'beat':
+        if (elapsed >= step.ms) advance();
+        else setCursor({ ...cursor, elapsed });
+        break;
+      case 'menu': {
+        if (demo && elapsed >= DEMO_PICK_MS && cursor.elapsed < DEMO_PICK_MS) {
+          const move = demoAction(state, Math.random);
+          if (move) act(move);
+        }
+        // Ticks run the silence bar and the answer time the score's
+        // speed points come from, timer or not
+        if (state.phase === 'defend') act({ type: 'tick', ms });
+        // The buddy's whisper has started on this exchange (the frame
+        // loop is the event, so the resolve can look it up)
+        if (
+          state.phase === 'defend' &&
+          state.setup.buddy === true &&
+          buddyStep(
+            state.silence?.elapsed ?? elapsed,
+            state.silence?.limit ?? null,
+          ) > 0
+        )
+          setWhisperedOn(state.exchanges);
+        setCursor({ ...cursor, elapsed });
+        break;
+      }
+      case 'wait':
+        if (demo && elapsed >= DEMO_END_MS) onEnd?.();
+        else setCursor({ ...cursor, elapsed });
+    }
+  };
 
   // Attract mode: any key or tap leaves the demo, for the title's menu;
   // a tap on its click, so the rest of it does not land on that menu
   useAnyKey(onBack, demo);
 
-  const confirm = useCallback(() => {
+  const confirm = () => {
     if (!step) return;
     if (step.kind === 'line' && step.before) {
       // One press leaves the whole scene, for the duel
@@ -468,22 +439,25 @@ export const DuelScreen = ({
     ) {
       advance();
     }
-  }, [step, steps, key, typingDone, cursor, advance, arena]);
+  };
+
+  const pauseDuel = () => {
+    track(duelPaused(state));
+    setPause('menu');
+  };
+
+  // The step waits for a choice, which its own menu takes
+  const offering = step?.kind === 'menu' || step?.kind === 'wait';
 
   useKeys(
-    useMemo(
-      () => ({
-        Escape: () => {
-          effect(paused ? 'cancel' : 'confirm');
-          if (!paused) track(duelPaused(stateRef.current));
-          setPause(paused ? 'off' : 'menu');
-        },
-        ...(paused || step?.kind === 'menu' || step?.kind === 'wait'
-          ? {}
-          : { Enter: confirm, ' ': confirm }),
-      }),
-      [paused, step?.kind, confirm, track, effect],
-    ),
+    {
+      Escape: () => {
+        effect(paused ? 'cancel' : 'confirm');
+        if (paused) setPause('off');
+        else pauseDuel();
+      },
+      ...(paused || offering ? {} : { Enter: confirm, ' ': confirm }),
+    },
     !demo && pause !== 'leave',
     true,
   );
@@ -493,9 +467,7 @@ export const DuelScreen = ({
   const full = useFullscreen();
   const wasFull = useRef(full);
   const onFullscreenLeft = useEffectEvent(() => {
-    if (demo || paused || state.winner !== null) return;
-    track(duelPaused(stateRef.current));
-    setPause('menu');
+    if (!demo && !paused && state.winner === null) pauseDuel();
   });
   useEffect(() => {
     if (wasFull.current && !full) onFullscreenLeft();
@@ -505,7 +477,6 @@ export const DuelScreen = ({
   // Ahead of the menu's own listener (a layout effect of the screen's mount,
   // long before a menu opens), so a press too early isn't heard at all, not
   // even as a sound. The arrows work at once
-  const offering = step?.kind === 'menu' || step?.kind === 'wait';
   // What waits for the player: a choice, and what they should have said
   const waiting = (offering || step?.kind === 'reveal') && !paused && !demo;
   const fresh =
@@ -513,8 +484,8 @@ export const DuelScreen = ({
   const enteredAt = useRef(-REST_MS);
   const guardEnter = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
-    const rested = clockRef.current - enteredAt.current >= REST_MS;
-    enteredAt.current = clockRef.current;
+    const rested = clock.current - enteredAt.current >= REST_MS;
+    enteredAt.current = clock.current;
     if (!waiting || (rested && !fresh && !event.repeat)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -545,6 +516,7 @@ export const DuelScreen = ({
   const struck = landedAt === at;
   const [landing, setLanding] = useState({ at: '', jolt: false });
   const floored = landing.at === at;
+  const thrower = state.exchange?.micDrop === true ? state.exchange.by : null;
   const stage = useEffectEvent(() => {
     if (!arena || !fought || !step) return;
     if (step.kind === 'strike') {
@@ -571,9 +543,7 @@ export const DuelScreen = ({
       if (entering && state.phase === 'intro' && step.speaker === 'player')
         arena.arrive();
       const closing =
-        state.exchange?.micDrop === true &&
-        state.exchange.by === step.speaker &&
-        steps[cursor.index + 1]?.kind !== 'strike';
+        thrower === step.speaker && steps[cursor.index + 1]?.kind !== 'strike';
       arena.gesture(
         step.speaker === 'player' ? 0 : 1,
         closing ? 'boast' : 'talk',
@@ -616,7 +586,6 @@ export const DuelScreen = ({
   const ghostThere = useGhostPart(ghostWanted, { reduced, paused });
 
   const stands = STANDS[scene];
-  const thrower = state.exchange?.micDrop === true ? state.exchange.by : null;
   const burstShown =
     thrower !== null &&
     !state.outcome?.offline &&
@@ -670,8 +639,6 @@ export const DuelScreen = ({
     view,
     room: cast ? ARENA_ROOMS[cast.scene] : undefined,
   };
-  const micDropBy = (side: Side) =>
-    state.exchange?.micDrop === true && state.exchange.by === side;
   const typedLength =
     step?.kind === 'line'
       ? typingDone
@@ -727,7 +694,7 @@ export const DuelScreen = ({
     return null;
   })();
 
-  const announce = useMemo(() => {
+  const announce = (() => {
     if (!step) return '';
     if (step.kind === 'line') {
       const who = step.speaker === 'player' ? 'You' : character.name;
@@ -747,7 +714,7 @@ export const DuelScreen = ({
       return `${result}. ${barsLabel(state, 'player')}. Choose where to go next.`;
     }
     return barsLabel(state, 'player');
-  }, [step, state, character.name]);
+  })();
   // Said through the stage's live region; again on resume, since the
   // pause menu spoke over it
   const say = useAnnounce();
@@ -755,11 +722,7 @@ export const DuelScreen = ({
     if (announce && !paused) say(announce);
   }, [announce, paused, say]);
 
-  const silenceWidth =
-    state.phase === 'defend' && state.silence && step?.kind === 'menu'
-      ? Math.min(100, (state.silence.elapsed / state.silence.limit) * 100)
-      : null;
-  const timing = silenceWidth !== null && state.silence ? state.silence : null;
+  const timing = defending ? state.silence : null;
 
   // The window's height: one for the lines and every menu that fits,
   // its top clear of the duellists' feet, so nothing jumps from line to
@@ -864,7 +827,7 @@ export const DuelScreen = ({
             (standX.player + standX.opponent + LAYOUT.cell.width) / 2 - 48,
           )}
           y={feet - LAYOUT.cell.height + 8}
-          cell={popped ? 2 : 0}
+          cell={popped ? BURST_CELLS.popped : BURST_CELLS.small}
           pulse={pulse}
         />
       )}
@@ -873,7 +836,7 @@ export const DuelScreen = ({
         sheet={playerSheet}
         pose={poses.player}
         typing={!typingDone}
-        micDrop={micDropBy('player')}
+        micDrop={thrower === 'player'}
         x={standX.player}
         feet={feet}
         still={reduced}
@@ -883,7 +846,7 @@ export const DuelScreen = ({
         sheet={character.sheet}
         pose={poses.opponent}
         typing={!typingDone}
-        micDrop={micDropBy('opponent')}
+        micDrop={thrower === 'opponent'}
         facing="left"
         x={standX.opponent}
         feet={feet}
@@ -946,20 +909,14 @@ export const DuelScreen = ({
   useEffect(() => {
     if (micDropSaid) effect('micDrop');
   }, [micDropSaid, state.exchanges, effect]);
-  const opponentVoice: VoiceName =
-    character.role === 'boss' ? 'boss' : character.role;
-  const voice: VoiceName | null =
-    step?.kind === 'line'
-      ? step.speaker === 'player'
-        ? state.setup.role
-        : opponentVoice
-      : null;
   const typed = (sizing: boolean) =>
     step?.kind === 'line' ? (
       <Typewriter
         typed={typedLength}
         sound={!demo && !sizing}
-        voice={voice ? VOICES[voice] : undefined}
+        voice={
+          VOICES[step.speaker === 'player' ? state.setup.role : character.role]
+        }
       >
         {step.text}
       </Typewriter>
@@ -1292,8 +1249,7 @@ export const DuelScreen = ({
                 kind: 'pause',
                 onPress: () => {
                   effect('confirm');
-                  track(duelPaused(stateRef.current));
-                  setPause('menu');
+                  pauseDuel();
                 },
               }
         }
@@ -1307,7 +1263,7 @@ export const DuelScreen = ({
           confirm="Leave"
           onCancel={() => setPause('menu')}
           onConfirm={() => {
-            track(duelLeft(stateRef.current));
+            track(duelLeft(state));
             onBack();
           }}
         >
@@ -1315,7 +1271,7 @@ export const DuelScreen = ({
         </Confirm>
       )}
       {pause === 'menu' && (
-        <div className={styles.pause()}>
+        <div className="absolute inset-x-0 top-0 bottom-(--bui-bar) flex items-center justify-center bg-(--pb-bg)/80">
           <Window className="w-[60%]">
             <Text className="mb-[calc(var(--px)*3)] text-center">Paused</Text>
             <Picker label="Pause">
