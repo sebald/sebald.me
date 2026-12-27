@@ -14,14 +14,13 @@ import { pointAt } from './floating-ghost';
 import type { Asked } from './more';
 import { setShowNames, useShowNames } from './switches';
 
-export interface BoardActionsProps {
+interface BoardActionsProps {
   short: boolean;
   canUndo: boolean;
   canRedo: boolean;
   canHint: boolean;
   /** How many statements there are to open: none yet at the start of Day One */
   statementCount: number;
-  /** Whether More is open */
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUndo: () => void;
@@ -33,7 +32,6 @@ export interface BoardActionsProps {
   canSkip: boolean;
 }
 
-/** The board's one bar of controls: Undo and Redo, Hint, Statements on a phone, More */
 export const BoardActions = ({
   short,
   canUndo,

@@ -16,7 +16,7 @@ const COLUMN_GAP =
 const FOOT_GAP =
   'gap-[calc(--theme(--spacing-related)_+_(--theme(--spacing-regular)_-_--theme(--spacing-related))_*_var(--air,1))]';
 
-export interface BoardLayoutProps {
+interface BoardLayoutProps {
   /** Cells a side */
   size: number;
   /** A low phone, where every line counts */
@@ -119,7 +119,7 @@ export const BoardLayout = ({
           ref={stageRef}
           className="absolute inset-0 grid justify-center gap-x-section p-edge"
           style={{
-            // Not `auto`, which shrinks below the board where the two don't fit at their most: it then ran under the faces
+            // Not `auto`, which shrinks below the board where the two don't fit at their most: the board would run under the faces
             gridTemplate: `${px(topHeight)} minmax(0, 1fr) / max-content minmax(0, ${px(COLUMN_MOST)})`,
           }}
         >

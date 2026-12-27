@@ -1,5 +1,5 @@
 import { useNotificationShown, useNotify } from '@sebald/blip-ui';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import type { Position } from '../lib/board';
 
@@ -23,12 +23,9 @@ export const useRefused = () => {
   // The board notifies of nothing else, so whatever shows is a refusal
   const showing = useNotificationShown();
   const [cell, setCell] = useState<Position | null>(null);
-  const refuse = useCallback(
-    ({ text, at, cell: on, avoid }: Refusal) => {
-      setCell(on);
-      notify(text, { variant: 'refusal', at, avoid });
-    },
-    [notify],
-  );
+  const refuse = ({ text, at, cell: on, avoid }: Refusal) => {
+    setCell(on);
+    notify(text, { variant: 'refusal', at, avoid });
+  };
   return { refuse, showing, cell: showing ? cell : null };
 };

@@ -60,7 +60,7 @@ const Words = ({ struck, children }: { struck: boolean; children: string }) =>
  * to the line, which ticks. Out of the Tab order: the statement's own button
  * points at everyone it names when it takes the focus
  */
-export const StatementText = ({
+const StatementText = ({
   incident,
   clue,
   pointing,
@@ -197,7 +197,7 @@ interface StatementLinesProps {
   selected: CastId | null;
   /** The statement looked at */
   at: number | null;
-  /** The statement an open hint talks about */
+  /** The statements an open hint or the ghost talks about */
   hinted: readonly number[];
   pointing: Pointing;
   onTick: (clue: number) => void;
@@ -475,7 +475,6 @@ const TickKey = ({ list }: { list: RefObject<HTMLDivElement | null> }) => {
   return null;
 };
 
-/** Every statement, ticked or not, over the board: S, then T or Enter ticks one */
 export const StatementsDialog = ({
   incident,
   board,

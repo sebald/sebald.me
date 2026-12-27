@@ -4,7 +4,6 @@ import type { useHold } from './cheats';
 import { SEVERITY_LABELS } from './incidents';
 import { cn } from './styles.utils';
 
-/** Which incident it is; on a low phone only for a screen reader */
 export const BoardTitle = ({
   incident,
   short,
@@ -31,7 +30,6 @@ export const BoardTitle = ({
   </h2>
 );
 
-/** What the player has to find out */
 export const BoardGoal = ({
   incident,
   short,
