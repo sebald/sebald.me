@@ -26,6 +26,7 @@ import {
 
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
+import { GHOST_POSES } from '../assets/manifest';
 import type { Beat, BeatMistake, BeatTarget } from '../incidents/day-one';
 import { type GhostLine, inWords, sayTo } from '../incidents/ghost-lines';
 import type { Position } from '../lib/board';
@@ -119,6 +120,7 @@ import {
 } from './ending';
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { Choice, GhostSays } from './ghost';
+import { GhostExits, LeavingGhost } from './ghost-exit';
 import {
   besideClue,
   type LineMoment,
@@ -127,6 +129,7 @@ import {
   toldClue,
 } from './ghost-line';
 import { FLIGHT_MS, type GhostMove, SAYS_MS, STEP_MS } from './ghost-moves';
+import { preloadGhost } from './ghost-picture';
 import { spotBeside, spotOff } from './ghost-spot';
 import {
   ANSWER_AT,
@@ -1254,10 +1257,10 @@ const Play = ({
       : null;
   const { culprit, revealScene, cast: people } = incident;
   useEffect(() => {
+    preloadGhost(GHOST_POSES);
     // Ahead of time, or the ghost's first steps and the scene's play unseen
     const character = people.find(({ id }) => id === culprit)!.character;
     const art = [
-      artFor('ghost/hover-1'),
       artFor(`scene/${revealScene}`),
       isPerson(character) ? artFor(`reveal/${character}`) : undefined,
     ];
@@ -1686,7 +1689,7 @@ const Play = ({
     );
 
   return (
-    <>
+    <GhostExits stage={stageRef}>
       {named !== null && (
         <div
           aria-hidden
@@ -1730,6 +1733,7 @@ const Play = ({
         {floating}
         {hintBubble}
         {lineBubble}
+        <LeavingGhost />
       </BoardLayout>
       {tall && resting}
       {overlay === 'statements' && (
@@ -1749,7 +1753,7 @@ const Play = ({
           onSkip={onSkip}
         />
       )}
-    </>
+    </GhostExits>
   );
 };
 

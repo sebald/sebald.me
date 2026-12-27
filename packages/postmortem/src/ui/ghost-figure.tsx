@@ -3,9 +3,10 @@
 import { useReducedMotion } from '@sebald/blip-ui';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
 import { FLOATS } from './floats';
+import { ENTERS } from './ghost-dissolve';
+import { useGhostExit } from './ghost-exit';
 import { EVEN } from './ghost-flight';
 import {
   COMES_MS,
@@ -15,8 +16,9 @@ import {
   ghostRise,
   STEP_MS,
 } from './ghost-moves';
+import { GhostPicture, useLevel } from './ghost-picture';
 import { riseStyle } from './rise';
-import { artPx, spriteBackground } from './sprite';
+import { artPx } from './sprite';
 import { cn } from './styles.utils';
 
 const sameFrame = (a: GhostFrame, b: GhostFrame) =>
@@ -96,8 +98,9 @@ export const GhostFigure = ({
       left = true;
     };
   }, [move, arrives]);
-  const sprite = artFor(`ghost/${frame.pose}`);
-  if (!sprite) return null;
+  // Goes on while a quick player already sends it somewhere
+  const level = useLevel(ENTERS, comesIn);
+  useGhostExit(ref, frame.pose, level);
   return (
     <span
       ref={ref}
@@ -128,14 +131,7 @@ export const GhostFigure = ({
               frame.floats && there === move ? 'running' : 'paused',
           }}
         >
-          {/* Goes on while a quick player already sends it somewhere */}
-          <span
-            className="block size-full animate-ghost-comes motion-reduce:animate-none"
-            style={{
-              ...spriteBackground(sprite, GHOST.width),
-              animationDelay: `${comesIn}ms`,
-            }}
-          />
+          <GhostPicture pose={frame.pose} level={level} />
         </span>
       </span>
     </span>

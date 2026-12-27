@@ -10,16 +10,18 @@ import {
   useState,
 } from 'react';
 
-import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
 import type { Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import { around, type Floating, type Obstacle, floatSpot } from './float-spot';
 import { FLOATS } from './floats';
 import { Answers, useAnswersEdge } from './ghost';
+import { ENTERS, RESTS } from './ghost-dissolve';
+import { useGhostExit } from './ghost-exit';
 import { EVEN, type Flight, flightTo } from './ghost-flight';
+import { GhostPicture, useLevel } from './ghost-picture';
 import type { Box } from './room-signs';
-import { artPx, artUnit, spriteBackground, useGhostPixel } from './sprite';
+import { artPx, artUnit, useGhostPixel } from './sprite';
 import { cn } from './styles.utils';
 
 /** What the ghost can point at says so in `data-point` */
@@ -354,11 +356,13 @@ export const FloatingGhost = ({
     else stage.current?.scrollIntoView({ block: 'center' });
   }, [stage, at, says, scrolls]);
 
-  const sprite = at && artFor(`ghost/${flight?.pose ?? at.ghost.pose}`);
+  const pose = flight?.pose ?? at?.ghost.pose;
+  const level = useLevel(ENTERS);
+  useGhostExit(figure, pose, level);
   const side = at?.bubble.side ?? null;
   return (
     <>
-      {at && sprite && (
+      {at && pose && (
         <span
           ref={figure}
           aria-hidden
@@ -372,10 +376,9 @@ export const FloatingGhost = ({
             height: artPx(GHOST.height),
           }}
         >
-          <span
-            className={cn('block size-full', FLOATS)}
-            style={spriteBackground(sprite, GHOST.width)}
-          />
+          <span className={cn('block size-full', FLOATS)}>
+            <GhostPicture pose={pose} level={level} />
+          </span>
         </span>
       )}
       <section
@@ -424,7 +427,7 @@ export const RestingGhost = ({
   className?: string;
 }) => {
   const art = useGhostPixel(size);
-  const sprite = artFor('ghost/hover-1');
+  const level = useLevel(RESTS);
   return (
     <button
       type="button"
@@ -444,9 +447,10 @@ export const RestingGhost = ({
           ...artUnit(art),
           width: artPx(GHOST.width / 2),
           height: artPx(GHOST.height / 2),
-          ...(sprite && spriteBackground(sprite, GHOST.width / 2)),
         }}
-      />
+      >
+        <GhostPicture pose="hover-1" level={level} width={GHOST.width / 2} />
+      </span>
     </button>
   );
 };
