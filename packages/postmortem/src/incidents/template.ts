@@ -3,7 +3,6 @@ import * as z from 'zod/mini';
 import {
   type Board,
   type Cell,
-  FURNITURE,
   ROOM_KINDS,
   RoomIdSchema,
   FURNITURE_TYPES,
@@ -18,6 +17,7 @@ import {
   checkCast,
   parseBoard,
 } from '../lib/incident';
+import { blockingAt } from '../lib/rules';
 
 const clueTypes = Object.keys(CLUE_TIERS) as [ClueType, ...ClueType[]];
 
@@ -119,12 +119,8 @@ const fail = (error: z.core.$ZodError) => ({
   errors: [z.prettifyError(error)],
 });
 
-const canHold = (board: Board, cell: Cell, object: boolean) => {
-  if (cell.furniture === null) return true;
-  if (object) return false;
-  const piece = board.furniture.find(({ id }) => id === cell.furniture);
-  return piece !== undefined && FURNITURE[piece.type].seat;
-};
+const canHold = (board: Board, cell: Cell, object: boolean) =>
+  object ? cell.furniture === null : !blockingAt(board, cell.position);
 
 /**
  * Whether the generator's second step can succeed: one cast member per row
