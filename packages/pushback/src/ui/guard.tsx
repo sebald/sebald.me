@@ -37,8 +37,8 @@ interface GuardProps {
 }
 
 /**
- * A fighter in their guard, breathing, an art pixel to the stage pixel:
- * half as large again as in a duel.
+ * A fighter in their guard, breathing, an art pixel to the stage pixel, also
+ * held upright, where a duel's is two thirds of one
  */
 export const Guard = ({ who, x, feet, still = false }: GuardProps) => {
   const [person, setPerson] = useState<Person | null>(null);

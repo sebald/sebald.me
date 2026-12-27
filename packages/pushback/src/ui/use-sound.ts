@@ -6,7 +6,7 @@ import { useCallback, useEffect } from 'react';
 import { type Cue, MUSIC } from '../lib/audio/music';
 import { EFFECTS, type EffectName } from './sounds';
 
-/** Whether this browser can play anything: without it the switches hide */
+/** Whether this browser can play anything */
 export const canPlay = () =>
   typeof window !== 'undefined' && 'AudioContext' in window;
 

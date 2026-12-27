@@ -18,12 +18,7 @@ import {
 } from './arena-props/kit';
 import { drawBreath } from './draw';
 
-/**
- * Paints the arena on a canvas of its own size, one canvas pixel an art
- * pixel: the room, the shadows, then who and what is in it. Whole
- * drawings and flat blocks at whole pixels only, so nothing is blended.
- */
-export interface ArenaArt {
+interface ArenaArt {
   scene: SceneId;
   room: HTMLImageElement;
   people: ReadonlyMap<ArenaId, { sheet: HTMLImageElement; props: MakeProps }>;
@@ -159,6 +154,11 @@ export interface ArenaPainter {
   paint: (arena: Arena) => void;
 }
 
+/**
+ * Paints the arena on a canvas of its own size, one canvas pixel an art
+ * pixel. Whole drawings and flat blocks at whole pixels only, so nothing
+ * is blended
+ */
 export const createArenaPainter = ({
   scene,
   room,

@@ -29,10 +29,9 @@ interface RoomProps {
   view: { x: number; y: number };
 }
 
-// `pixelated` would round the art's pixels to uneven widths
 /**
- * The room: a window of the scene loop at the stage's pixels, fading in
- * once it has loaded. On whole device pixels the 1x frames are blown up
+ * The room of a duel whose arena can't be loaded: a window of the scene
+ * loop at the stage's pixels, fading in once it has loaded. On whole device pixels the 1x frames are blown up
  * with hard edges, which lands exactly on the art's pixels; otherwise the
  * 8x export is scaled down smoothly, so every art pixel keeps the same
  * width (`pixelated` would round them to uneven widths). The poster
@@ -83,8 +82,8 @@ const Room = ({ scene, view }: RoomProps) => {
 };
 
 /**
- * The arena's room, still, over the whole band: the ground its canvas is
- * laid on, there before the fighters are, and what the floor mirrors
+ * The arena's room, still, over the whole band: the ground the fighters' canvas
+ * is laid on, there before the fighters are, and what the floor mirrors
  */
 const StillRoom = ({ image }: { image: StaticImageData }) => {
   const { crisp } = useArtPixels();

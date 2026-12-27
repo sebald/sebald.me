@@ -19,7 +19,6 @@ const PROPS: Record<ArenaId, () => Promise<{ props: MakeProps }>> = {
   boss: () => import('./arena-props/boss'),
 };
 
-/** One duel's arena: what happens in it, and what paints it */
 export interface Fight {
   arena: Arena;
   painter: ArenaPainter;

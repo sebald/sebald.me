@@ -255,8 +255,6 @@ export const TitleScreen = ({
     setView('menu');
   }, !open);
 
-  // Start always works; with a run in play it asks first. Continue is
-  // under it only with a run, and the cursor starts on it then.
   // The glossary is here and not in a run because it outlives the runs.
   const collected = poolPairs(glossary).length;
 

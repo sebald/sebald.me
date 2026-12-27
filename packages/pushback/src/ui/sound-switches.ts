@@ -5,7 +5,7 @@ export const SOUND_KEY = 'pushback-sound';
 
 /**
  * The kit's sounds Pushback has none of: its dialogs, notices and stamps
- * stay as quiet as they were, and a line plays only in a speaker's voice
+ * are silent, and a line plays only in a speaker's voice
  */
 export const SILENCED: SoundOverrides = {
   open: null,

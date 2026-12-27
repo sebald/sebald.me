@@ -238,9 +238,6 @@ const download = (blob: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 };
 
-// No text beside the picture: macOS's sheet copies the two as two files,
-// and Slack pastes the picture twice.
-// A share sheet only opens close to the press (Safari's is short).
 /**
  * Share the card: the picture alone through the share sheet where there
  * is one, otherwise downloaded. No text beside it: macOS's sheet copies
