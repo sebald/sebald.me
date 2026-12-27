@@ -46,22 +46,19 @@ export const buildMenu = (
 
 /**
  * Whether the opponent answers a phrase correctly: what is in its
- * repertoire (its own pool and what it knows; the boss knows it all) it
- * answers every time (or with `sure`, a slot's `sure`), the rest with
- * the slot's accuracy, and `fatigue`
- * (the rules' rate times the exchanges so far) comes off both.
+ * repertoire (its own pool and what it knows) it answers every time (or
+ * with `sure`, a slot's `sure`), the rest with the slot's accuracy, and
+ * `fatigue` (the rules' rate times the exchanges so far) comes off both.
  */
 export const aiAnswers = (
   phrase: PairId,
-  repertoire: readonly PairId[] | 'all',
+  repertoire: readonly PairId[],
   accuracy: number,
   rng: Rng,
   fatigue = 0,
   sure = 1,
-): boolean => {
-  const known = repertoire === 'all' || repertoire.includes(phrase);
-  return rng.chance((known ? sure : accuracy) - fatigue);
-};
+): boolean =>
+  rng.chance((repertoire.includes(phrase) ? sure : accuracy) - fatigue);
 
 /**
  * The opponent's next phrase. On a first attempt and a replay, pairs the

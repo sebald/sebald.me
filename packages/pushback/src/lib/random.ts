@@ -4,20 +4,10 @@
  * seed always plays the same duel, which is what the tests and the
  * simulation rely on.
  */
-export type RngState = number;
+type RngState = number;
 
 /** Turn any number into a usable state; a seed of 0 would stick at 0 */
 export const seedRng = (seed: number): RngState => seed >>> 0 || 0x9e3779b9;
-
-export const nextRandom = (
-  state: RngState,
-): [value: number, next: RngState] => {
-  const next = (state + 0x6d2b79f5) >>> 0;
-  let t = next;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return [((t ^ (t >>> 14)) >>> 0) / 4_294_967_296, next];
-};
 
 export class Rng {
   state: RngState;
@@ -27,9 +17,11 @@ export class Rng {
   }
 
   next() {
-    const [value, next] = nextRandom(this.state);
-    this.state = next;
-    return value;
+    this.state = (this.state + 0x6d2b79f5) >>> 0;
+    let t = this.state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   }
 
   int(n: number) {
