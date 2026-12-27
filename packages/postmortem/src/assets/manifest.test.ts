@@ -51,7 +51,6 @@ const ALL: SpriteName[] = [
   ),
   ...REVEAL_SCENES.map(scene => `scene/${scene}` as const),
   ...PEOPLE.map(id => `reveal/${id}` as const),
-  'ghost',
   'logo',
   'title/wide',
   'title/tall',
