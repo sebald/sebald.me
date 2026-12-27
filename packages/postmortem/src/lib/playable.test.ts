@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { INCIDENT_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
 import inc001 from '../incidents/inc-001.json' with { type: 'json' };
-import lastCoffee from '../incidents/inc-006.json' with { type: 'json' };
+import lastCoffee from '../incidents/inc-011.json' with { type: 'json' };
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type Incident, type Severity, parseIncident } from './incident';
 import { markingStart, solveByMarking, stepsFor } from './marking';

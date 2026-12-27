@@ -1,33 +1,33 @@
 {
   "id": "INC-021",
-  "title": "Permanent Marker",
-  "severity": "SEV-1",
-  "intro": "This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.",
-  "reveal": "Commitment is an agile value. I wrote it down.",
-  "revealScene": "meetingRoom",
+  "title": "Decaf",
+  "severity": "SEV-3",
+  "intro": "The coffee pot has been on decaf for three weeks. Nobody noticed until somebody read the tin.",
+  "reveal": "The three o’clock meetings got shorter. I call that a result.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["MMMBBB", "MMMBBB", "MMMHHH", "OOHHDD", "OOODDD", "OOODDD"],
-    "furniture": ["Bc.do.", "mm.f.p", "c.p..W", "do..d.", ".d.b.o", "op.dP."],
+    "rooms": ["MMMKKK", "MMMKKK", "HHHKKK", "SSHHHH", "SSOOOO", "SSOOOO"],
+    "furniture": ["mm.FK.", "c.B..c", "f..p.W", "R....C", ".odo.d", "R..dpo"],
     "roomLegend": {
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
       },
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       },
       "H": {
         "kind": "hallway",
         "name": "hallway"
       },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
       "O": {
         "kind": "openSpace",
         "name": "open space"
-      },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
       }
     },
     "rowNames": [
@@ -47,28 +47,28 @@
       "in the last column"
     ],
     "windows": [
-      [1, 2],
-      [1, 5],
+      [1, 1],
+      [1, 6],
+      [2, 6],
       [3, 1],
-      [5, 1],
-      [6, 6]
+      [5, 6]
     ],
     "doors": [
       [
-        [2, 3],
-        [2, 4]
+        [2, 2],
+        [3, 2]
       ],
       [
-        [3, 3],
-        [3, 4]
+        [3, 5],
+        [4, 5]
       ],
       [
         [4, 2],
         [4, 3]
       ],
       [
-        [4, 4],
-        [4, 5]
+        [4, 5],
+        [5, 5]
       ]
     ],
     "entrance": [6, 3]
@@ -79,43 +79,43 @@
       "character": "pm-jo"
     },
     {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
       "id": "lena",
       "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
     },
     {
       "id": "theo",
       "character": "designer-theo"
     },
     {
-      "id": "boss",
-      "character": "boss"
-    },
-    {
-      "id": "coach",
-      "character": "agile-coach"
-    },
-    {
-      "id": "marker",
-      "character": "marker"
+      "id": "pot",
+      "character": "coffee-pot"
     }
   ],
-  "target": "marker",
-  "culprit": "coach",
-  "crimeRoom": "M",
+  "target": "pot",
+  "culprit": "jo",
+  "crimeRoom": "K",
   "tails": {
     "jo": [
       {
-        "text": "polishing the backlog"
+        "text": "yawning on mute"
       }
     ],
-    "lena": [
+    "theo": [
       {
-        "text": "sorting labels by colour"
+        "text": "blaming the weather"
       }
     ],
-    "marker": [
+    "pot": [
       {
-        "text": "cap missing"
+        "text": "still warm"
       }
     ]
   }

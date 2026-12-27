@@ -1,33 +1,33 @@
 {
   "id": "INC-047",
-  "title": "Suggestion Box",
-  "severity": "SEV-3",
-  "intro": "The suggestion box was empty for a year. This morning it is full, with every note in the same handwriting.",
-  "reveal": "They all say the same. Have you tried a restart?",
-  "revealScene": "floor",
+  "title": "Permanent Marker",
+  "severity": "SEV-1",
+  "intro": "This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.",
+  "reveal": "Commitment is an agile value. I wrote it down.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["SSHHLL", "SSHHLL", "SSHHHH", "DDDHBB", "DDDHBB", "DDDHHH"],
-    "furniture": ["R...sb", ".RC...", "R..f.W", "do..p.", ".dB.do", "b...f."],
+    "rooms": ["MMMBBB", "MMMBBB", "MMMHHH", "OOHHDD", "OOODDD", "OOODDD"],
+    "furniture": ["Bc.do.", "mm.f.p", "c.p..W", "do..d.", ".d.b.o", "op.dP."],
     "roomLegend": {
-      "S": {
-        "kind": "serverRoom",
-        "name": "server room"
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
       },
       "H": {
         "kind": "hallway",
         "name": "hallway"
       },
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
       },
       "D": {
         "kind": "designStudio",
         "name": "design studio"
-      },
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
       }
     },
     "rowNames": [
@@ -47,28 +47,28 @@
       "in the last column"
     ],
     "windows": [
-      [1, 4],
-      [2, 6],
-      [4, 1],
-      [4, 6],
-      [6, 1]
+      [1, 2],
+      [1, 5],
+      [3, 1],
+      [5, 1],
+      [6, 6]
     ],
     "doors": [
       [
+        [2, 3],
+        [2, 4]
+      ],
+      [
         [3, 3],
+        [3, 4]
+      ],
+      [
+        [4, 2],
         [4, 3]
       ],
       [
-        [3, 2],
-        [3, 3]
-      ],
-      [
-        [2, 5],
-        [3, 5]
-      ],
-      [
-        [5, 6],
-        [6, 6]
+        [4, 4],
+        [4, 5]
       ]
     ],
     "entrance": [6, 3]
@@ -79,43 +79,43 @@
       "character": "pm-jo"
     },
     {
-      "id": "sam",
-      "character": "dev-sam"
+      "id": "lena",
+      "character": "dev-lena"
     },
     {
-      "id": "intern",
-      "character": "intern"
+      "id": "theo",
+      "character": "designer-theo"
     },
     {
-      "id": "it",
-      "character": "it"
+      "id": "boss",
+      "character": "boss"
     },
     {
-      "id": "leni",
-      "character": "leni"
+      "id": "coach",
+      "character": "agile-coach"
     },
     {
-      "id": "box",
-      "character": "suggestion-box"
+      "id": "marker",
+      "character": "marker"
     }
   ],
-  "target": "box",
-  "culprit": "it",
-  "crimeRoom": "H",
+  "target": "marker",
+  "culprit": "coach",
+  "crimeRoom": "M",
   "tails": {
     "jo": [
       {
-        "text": "opposed to anonymity"
+        "text": "polishing the backlog"
       }
     ],
-    "sam": [
+    "lena": [
       {
-        "text": "in favour of a survey"
+        "text": "sorting labels by colour"
       }
     ],
-    "box": [
+    "marker": [
       {
-        "text": "open to ideas"
+        "text": "cap missing"
       }
     ]
   }

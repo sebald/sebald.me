@@ -122,12 +122,12 @@ export const FurniturePage = () => {
 
 /** The building each piece shows in best, with no other kind of it in the picture */
 const SHOWN_IN: Record<GuideWall, IncidentId> = {
-  'back-window': 'INC-010',
-  'side-window': 'INC-010',
-  'front-window': 'INC-004',
-  door: 'INC-010',
-  'side-door': 'INC-006',
-  'front-entrance': 'INC-010',
+  'back-window': 'INC-044',
+  'side-window': 'INC-044',
+  'front-window': 'INC-026',
+  door: 'INC-044',
+  'side-door': 'INC-011',
+  'front-entrance': 'INC-044',
 };
 
 const VIEW: Size = { width: CELL * 1.75, height: CELL_HEIGHT * 1.75 };

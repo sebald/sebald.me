@@ -1,33 +1,33 @@
 {
   "id": "INC-031",
-  "title": "Looks Good to Me",
+  "title": "Force Push",
   "severity": "SEV-2",
-  "intro": "A change of 4,000 lines went into the main branch after a review of nine seconds. The only comment is a thumbs up.",
-  "reveal": "I read the title. It was a good title.",
+  "intro": "Two weeks of work vanished from the main branch overnight. Its history now starts this morning.",
+  "reveal": "My version was more up to date. Mine was the main one.",
   "revealScene": "floor",
   "board": {
-    "rooms": ["OOOSSS", "OOOSSS", "OODDSS", "KKDDDD", "KKDDPP", "KKKDPP"],
-    "furniture": ["do.R.R", ".d...o", "op.BR.", "FKb..d", ".c.d.c", "W..o.d"],
+    "rooms": ["SSOOOO", "SSOOOO", "KKOOOO", "KKLLMM", "KKLLMM", "LLLLMM"],
+    "furniture": ["RRd.do", ".....p", "F.dodo", "K.s.Bc", "c.bpmm", "s.b.cc"],
     "roomLegend": {
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
-      },
       "S": {
         "kind": "serverRoom",
         "name": "server room"
       },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
       },
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
       },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       }
     },
     "rowNames": [
@@ -47,37 +47,32 @@
       "in the last column"
     ],
     "windows": [
-      [1, 1],
-      [1, 2],
-      [3, 1],
-      [4, 6],
+      [1, 4],
+      [1, 6],
+      [3, 6],
       [6, 1]
     ],
     "doors": [
       [
-        [2, 3],
-        [2, 4]
+        [2, 2],
+        [2, 3]
       ],
       [
-        [2, 3],
-        [3, 3]
+        [3, 4],
+        [4, 4]
       ],
       [
-        [5, 3],
-        [6, 3]
+        [3, 6],
+        [4, 6]
       ],
       [
-        [4, 5],
-        [5, 5]
+        [2, 2],
+        [3, 2]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
-    {
-      "id": "jo",
-      "character": "pm-jo"
-    },
     {
       "id": "piet",
       "character": "pm-piet"
@@ -87,12 +82,16 @@
       "character": "dev-sam"
     },
     {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
       "id": "bo",
       "character": "dev-bo"
     },
     {
-      "id": "leni",
-      "character": "leni"
+      "id": "it",
+      "character": "it"
     },
     {
       "id": "main",
@@ -100,22 +99,15 @@
     }
   ],
   "target": "main",
-  "culprit": "bo",
-  "crimeRoom": "S",
+  "culprit": "sam",
+  "crimeRoom": "O",
   "tails": {
-    "piet": [
-      {
-        "text": "asking what a branch is"
-      }
-    ],
-    "leni": [
-      {
-        "text": "reviewing a biscuit"
-      }
-    ],
     "main": [
       {
-        "text": "feeling rather full"
+        "text": "two weeks lighter"
+      },
+      {
+        "text": "freshly rewritten"
       }
     ]
   }

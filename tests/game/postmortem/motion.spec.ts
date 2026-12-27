@@ -12,7 +12,7 @@ import type { Save } from '@sebald/postmortem/lib/save';
 
 import { DAY_ONE_BEATS } from '../../../packages/postmortem/src/incidents/day-one';
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
-import inc005 from '../../../packages/postmortem/src/incidents/inc-005.json' with { type: 'json' };
+import inc019 from '../../../packages/postmortem/src/incidents/inc-019.json' with { type: 'json' };
 import {
   atRest,
   castMember,
@@ -423,15 +423,15 @@ test.describe('the late wave', () => {
   test('a target keeps its own picture, where the others touch down in another', async ({
     page,
   }) => {
-    const parsed = parseIncident(inc005);
+    const parsed = parseIncident(inc019);
     if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
     const { incident: inc } = parsed;
     const nameOf = (id: string) =>
       inc.cast.find(member => member.id === id)!.name;
     const solved = saveWith(skipOnboarding, save =>
       keepBoard(
-        startIncident(save, 'INC-005', true),
-        'INC-005',
+        startIncident(save, 'INC-019', true),
+        'INC-019',
         [...inc.solution].reduce(
           (board, [member, position]) =>
             act(board, { kind: 'place', member, position }),

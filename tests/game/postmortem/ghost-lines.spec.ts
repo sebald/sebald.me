@@ -132,8 +132,8 @@ test.describe('what the ghost says after Day One', () => {
   test('of ticks only once a statement has ticked itself, and points at that one', async ({
     page,
   }) => {
-    await onBoard(page, 'INC-004', 'tick');
-    const incident = byId('INC-004');
+    await onBoard(page, 'INC-026', 'tick');
+    const incident = byId('INC-026');
     const { cast, clues, solution } = incident;
     const place = async ({ id, name }: (typeof cast)[number]) => {
       await press(page, castMember(page, name));
@@ -172,8 +172,8 @@ test.describe('what the ghost says after Day One', () => {
   test('what “beside” means, once someone it is said of is picked', async ({
     page,
   }) => {
-    await onBoard(page, 'INC-004', 'beside');
-    const { cast, clues } = byId('INC-004');
+    await onBoard(page, 'INC-026', 'beside');
+    const { cast, clues } = byId('INC-026');
     const isBeside = (id: string) =>
       clues.some(
         ({ subject, type }) =>
@@ -239,8 +239,8 @@ test.describe('what the ghost says after Day One', () => {
     page,
   }) => {
     const hints = async () =>
-      (await storedSave(page)).incidents['INC-002']?.current?.hints;
-    await onBoard(page, 'INC-002', 'hints-count');
+      (await storedSave(page)).incidents['INC-005']?.current?.hints;
+    await onBoard(page, 'INC-005', 'hints-count');
     await press(page, button(page, /^Hint/));
     await says(page, 'hints are counted');
     await expect(hint(page)).toHaveCount(0);
@@ -255,7 +255,7 @@ test.describe('what the ghost says after Day One', () => {
   });
 
   test('and shows that hint when asked to', async ({ page }) => {
-    await onBoard(page, 'INC-002', 'hints-count');
+    await onBoard(page, 'INC-005', 'hints-count');
     await press(page, button(page, /^Hint/));
     await press(page, ghost(page).getByRole('button', { name: /^Show me/ }));
     await expect(hint(page)).toBeVisible();
@@ -272,7 +272,7 @@ test.describe('what the ghost says after Day One', () => {
   test('about a maybe, by the name of whoever is picked, until there is one', async ({
     page,
   }) => {
-    await onBoard(page, 'INC-007', 'maybe');
+    await onBoard(page, 'INC-032', 'maybe');
     await press(page, castMember(page, 'Lena'));
     await says(page, 'Not sure? Tap Lena again.');
     await press(page, castMember(page, 'Rosa'));

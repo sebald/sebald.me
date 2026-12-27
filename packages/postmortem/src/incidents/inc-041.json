@@ -1,25 +1,29 @@
 {
   "id": "INC-041",
-  "title": "World’s Best Boss",
-  "severity": "SEV-4",
-  "intro": "Walter’s “World’s Best Boss” mug is gone. Walter had bought it himself.",
-  "reveal": "It was the last clean one.",
-  "revealScene": "office",
+  "title": "Lunch Break",
+  "severity": "SEV-2",
+  "intro": "Jo’s lunch break was booked over. So was the one Jo moved to three o’clock.",
+  "reveal": "It said lunch. I took it as a draft.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["BBBBHH", "BBBBHH", "HHHHHH", "KKKMMM", "KKKMMM", "KKKMMM"],
-    "furniture": ["do..fC", ".p.s..", "..W..p", "FK.mm.", "..c..c", ".p.cB."],
+    "rooms": ["KKKKLL", "KKKKLL", "HHKKLL", "HHHHPP", "MMMHPP", "MMMHHH"],
+    "furniture": ["FK.cs.", "c..W.b", "f..cp.", ".C...d", "Bc...c", "mm..p."],
     "roomLegend": {
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
       },
       "H": {
         "kind": "hallway",
         "name": "hallway"
       },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       },
       "M": {
         "kind": "meetingRoom",
@@ -43,29 +47,37 @@
       "in the last column"
     ],
     "windows": [
-      [1, 1],
-      [1, 3],
-      [3, 6],
+      [1, 2],
+      [1, 5],
+      [2, 6],
       [4, 1],
-      [5, 6]
+      [6, 6]
     ],
     "doors": [
       [
-        [5, 3],
-        [5, 4]
+        [4, 3],
+        [5, 3]
       ],
       [
-        [3, 6],
-        [4, 6]
+        [2, 2],
+        [3, 2]
       ],
       [
-        [2, 1],
-        [3, 1]
+        [5, 4],
+        [5, 5]
+      ],
+      [
+        [2, 4],
+        [2, 5]
       ]
     ],
-    "entrance": [6, 3]
+    "entrance": [6, 4]
   },
   "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
     {
       "id": "lena",
       "character": "dev-lena"
@@ -75,36 +87,45 @@
       "character": "dev-bo"
     },
     {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
       "id": "rosa",
       "character": "designer-rosa"
     },
     {
-      "id": "boss",
-      "character": "boss"
-    },
-    {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
-      "id": "mug",
-      "character": "mug"
+      "id": "jo",
+      "character": "pm-jo"
     }
   ],
-  "target": "mug",
-  "culprit": "bo",
+  "target": "jo",
+  "culprit": "rosa",
   "clues": [
+    {
+      "subject": "piet",
+      "type": "notBesideFurniture",
+      "furniture": "filingCabinet",
+      "text": "Piet was not beside the filing cabinet."
+    },
     {
       "subject": "lena",
       "type": "besideFurniture",
-      "furniture": "fridge",
-      "text": "Lena was beside the fridge."
+      "furniture": "meetingTable",
+      "text": "Lena was beside the meeting table, colour-coding the clashes."
     },
     {
       "subject": "bo",
       "type": "besideFurniture",
-      "furniture": "desk",
-      "text": "Bo was beside the desk."
+      "furniture": "sofa",
+      "text": "Bo was beside the sofa, fresh out of slots."
+    },
+    {
+      "subject": "ines",
+      "type": "relativePosition",
+      "other": "lena",
+      "direction": "below",
+      "text": "Ines was in the row just below Lena’s."
     },
     {
       "subject": "rosa",
@@ -114,41 +135,23 @@
       "text": "Rosa was in the fourth column."
     },
     {
-      "subject": "rosa",
-      "type": "notInRoom",
-      "room": "H",
-      "text": "Rosa was not in the hallway."
-    },
-    {
-      "subject": "boss",
-      "type": "besideFurniture",
-      "furniture": "plant",
-      "text": "Walter was beside a plant, accepting nominations."
-    },
-    {
-      "subject": "intern",
-      "type": "inRoom",
-      "room": "M",
-      "text": "Finn was in the meeting room, voting for Walter."
-    },
-    {
-      "subject": "mug",
+      "subject": "jo",
       "type": "rowOrColumn",
       "axis": "row",
       "index": 2,
-      "text": "The mug was in the second row, self-awarded."
+      "text": "Jo was in the second row, hungry until further notice."
     }
   ],
   "solution": {
-    "mug": [2, 3],
-    "bo": [1, 2],
-    "lena": [5, 1],
-    "rosa": [6, 4],
-    "boss": [3, 5],
-    "intern": [4, 6]
+    "jo": [2, 1],
+    "rosa": [3, 4],
+    "piet": [4, 5],
+    "lena": [5, 2],
+    "bo": [1, 6],
+    "ines": [6, 3]
   },
   "generator": {
-    "seed": 637,
+    "seed": 567,
     "template": "inc-041"
   }
 }

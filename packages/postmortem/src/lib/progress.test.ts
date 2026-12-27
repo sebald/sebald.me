@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { LISTED } from '../incidents/listed';
 import type { Position } from './board';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { CastIdSchema, type IncidentId, parseIncident } from './incident';
@@ -30,10 +31,10 @@ import {
 import { type Save, emptySave, fromSaved, parseSave } from './save';
 
 const LIST: readonly Listed[] = [
-  { id: 'INC-004', severity: 'SEV-3' },
+  { id: 'INC-011', severity: 'SEV-3' },
   { id: 'INC-001', severity: 'SEV-4' },
   { id: 'INC-000', severity: 'onboarding' },
-  { id: 'INC-010', severity: 'SEV-1' },
+  { id: 'INC-043', severity: 'SEV-1' },
   { id: 'INC-002', severity: 'SEV-4' },
 ];
 
@@ -54,8 +55,8 @@ describe('the incident list', () => {
       'INC-000',
       'INC-001',
       'INC-002',
-      'INC-004',
-      'INC-010',
+      'INC-011',
+      'INC-043',
     ]);
   });
 
@@ -72,7 +73,7 @@ describe('the incident list', () => {
 
     const started = resolved(onboarded, 'INC-001');
     assert.equal(statusOf(started, 'INC-002'), 'open');
-    assert.equal(statusOf(started, 'INC-010'), 'open');
+    assert.equal(statusOf(started, 'INC-043'), 'open');
   });
 
   it('opens the yoghurt when Day One is skipped', () => {
@@ -86,44 +87,72 @@ describe('the incident list', () => {
     assert.equal(nextUp(emptySave(), LIST)?.id, 'INC-000');
     assert.equal(nextUp(skipOnboarding(emptySave()), LIST)?.id, 'INC-001');
     const past = resolved(emptySave(), 'INC-000', 'INC-001', 'INC-002');
-    assert.equal(nextUp(past, LIST)?.id, 'INC-004');
-    const all = resolved(past, 'INC-004', 'INC-010');
+    assert.equal(nextUp(past, LIST)?.id, 'INC-011');
+    const all = resolved(past, 'INC-011', 'INC-043');
     assert.equal(nextUp(all, LIST), null);
   });
 
   it('goes on at the severity solved last, by number, then at a harder one', () => {
-    const list: Listed[] = [...LIST, { id: 'INC-005', severity: 'SEV-3' }];
+    const list: Listed[] = [...LIST, { id: 'INC-012', severity: 'SEV-3' }];
     const begun = resolved(emptySave(), 'INC-000', 'INC-001');
     assert.equal(
-      nextUp(resolved(begun, 'INC-005'), list)?.id,
-      'INC-004',
+      nextUp(resolved(begun, 'INC-012'), list)?.id,
+      'INC-011',
       'one of the same severity, also with a lower number',
     );
     assert.equal(
-      nextUp(resolved(begun, 'INC-005', 'INC-004'), list)?.id,
-      'INC-010',
+      nextUp(resolved(begun, 'INC-012', 'INC-011'), list)?.id,
+      'INC-043',
       'then a harder one, past an easier one still open',
     );
   });
 
   it('goes back to the easiest one with nothing as hard left', () => {
-    const save = resolved(emptySave(), 'INC-000', 'INC-001', 'INC-010');
+    const save = resolved(emptySave(), 'INC-000', 'INC-001', 'INC-043');
     assert.equal(nextUp(save, LIST)?.id, 'INC-002');
     assert.equal(isComplete(save, LIST), false);
   });
 
+  it('goes on from where a player was before the incidents got new numbers', () => {
+    const best = { timeMs: 9, hints: 0, rejected: 0, misses: 0 };
+    const nextAfter = (...solved: IncidentId[]) => {
+      const save = parseSave(
+        JSON.stringify({
+          ...emptySave(),
+          version: 5,
+          incidents: Object.fromEntries(
+            ['INC-000', ...solved].map(id => [id, { current: null, best }]),
+          ),
+          solvedLast: solved.at(-1),
+        }),
+      );
+      const next = nextUp(save, LISTED);
+      assert.ok(next);
+      assert.equal(statusOf(save, next.id), 'open');
+      return next;
+    };
+    assert.deepEqual(nextAfter('INC-001', 'INC-014', 'INC-012'), {
+      id: 'INC-003',
+      severity: 'SEV-4',
+    });
+    assert.deepEqual(nextAfter('INC-001', 'INC-042', 'INC-009'), {
+      id: 'INC-029',
+      severity: 'SEV-2',
+    });
+  });
+
   it('follows only the first solve of an incident, and never Day One', () => {
-    const save = resolved(emptySave(), 'INC-000', 'INC-001', 'INC-004');
-    assert.equal(nextUp(save, LIST)?.id, 'INC-010');
-    assert.equal(nextUp(resolved(save, 'INC-001'), LIST)?.id, 'INC-010');
-    assert.equal(nextUp(startIncident(save, 'INC-002'), LIST)?.id, 'INC-010');
+    const save = resolved(emptySave(), 'INC-000', 'INC-001', 'INC-011');
+    assert.equal(nextUp(save, LIST)?.id, 'INC-043');
+    assert.equal(nextUp(resolved(save, 'INC-001'), LIST)?.id, 'INC-043');
+    assert.equal(nextUp(startIncident(save, 'INC-002'), LIST)?.id, 'INC-043');
     const late = resolved(
       skipOnboarding(emptySave()),
       'INC-001',
-      'INC-004',
+      'INC-011',
       'INC-000',
     );
-    assert.equal(nextUp(late, LIST)?.id, 'INC-010');
+    assert.equal(nextUp(late, LIST)?.id, 'INC-043');
   });
 
   it('starts at the easiest one in a save from before it was kept', () => {
@@ -131,15 +160,15 @@ describe('the incident list', () => {
       emptySave(),
       'INC-000',
       'INC-001',
-      'INC-004',
+      'INC-011',
     );
     const save = parseSave(JSON.stringify(before));
-    assert.equal(statusOf(save, 'INC-004'), 'resolved');
+    assert.equal(statusOf(save, 'INC-011'), 'resolved');
     assert.equal(nextUp(save, LIST)?.id, 'INC-002');
   });
 
   it('is complete with every incident resolved, Day One resolved or skipped', () => {
-    const others = ['INC-001', 'INC-002', 'INC-004', 'INC-010'] as const;
+    const others = ['INC-001', 'INC-002', 'INC-011', 'INC-043'] as const;
     const skipped = skipOnboarding(emptySave());
     assert.equal(isComplete(emptySave(), LIST), false);
     assert.equal(isComplete(skipped, []), false);
@@ -158,22 +187,22 @@ describe('the incident list', () => {
   });
 
   it('opens every incident of an unlocked set, and starts it', () => {
-    assert.equal(statusOf(emptySave(), 'INC-010', true), 'open');
-    const save = startIncident(emptySave(), 'INC-010', true);
-    assert.equal(save.last, 'INC-010');
+    assert.equal(statusOf(emptySave(), 'INC-043', true), 'open');
+    const save = startIncident(emptySave(), 'INC-043', true);
+    assert.equal(save.last, 'INC-043');
   });
 
   it('keeps everything past the yoghurt locked until it is resolved', () => {
     const save = skipOnboarding(emptySave());
-    assert.equal(statusOf(save, 'INC-010'), 'locked');
-    assert.equal(startIncident(save, 'INC-010'), save);
+    assert.equal(statusOf(save, 'INC-043'), 'locked');
+    assert.equal(startIncident(save, 'INC-043'), save);
   });
 });
 
 describe('Continue', () => {
   it('opens the incident played last while its board is in progress', () => {
     const save = startIncident(
-      startIncident(resolved(emptySave(), 'INC-000', 'INC-001'), 'INC-004'),
+      startIncident(resolved(emptySave(), 'INC-000', 'INC-001'), 'INC-011'),
       'INC-002',
     );
     assert.deepEqual(continueTarget(save, LIST), {
@@ -185,11 +214,11 @@ describe('Continue', () => {
   it('falls back to any board in progress, then to the next up', () => {
     const playing = startIncident(
       resolved(emptySave(), 'INC-000', 'INC-001'),
-      'INC-010',
+      'INC-043',
     );
     const lastResolved = resolved(playing, 'INC-002');
     assert.deepEqual(continueTarget(lastResolved, LIST), {
-      id: 'INC-010',
+      id: 'INC-043',
       resume: true,
     });
     assert.deepEqual(continueTarget(emptySave(), LIST), {
@@ -215,8 +244,8 @@ describe('Continue', () => {
       'INC-000',
       'INC-001',
       'INC-002',
-      'INC-004',
-      'INC-010',
+      'INC-011',
+      'INC-043',
     );
     assert.equal(continueTarget(all, LIST), null);
   });

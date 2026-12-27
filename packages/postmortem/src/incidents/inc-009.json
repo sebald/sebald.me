@@ -1,25 +1,17 @@
 {
   "id": "INC-009",
-  "title": "Could Have Been an Email",
-  "severity": "SEV-2",
-  "intro": "Arne has been in a meeting about meetings since nine. The agenda just got a second page.",
-  "reveal": "I only added a follow-up to align on the follow-ups.",
-  "revealScene": "meetingRoom",
+  "title": "World’s Best Boss",
+  "severity": "SEV-4",
+  "intro": "Walter’s “World’s Best Boss” mug is gone. Walter had bought it himself.",
+  "reveal": "It was the last clean one.",
+  "revealScene": "office",
   "board": {
-    "rooms": ["MMMMPO", "MMMMPO", "MMMMOO", "HHHHOO", "KKKHOO", "KKKHOO"],
-    "furniture": ["Bccpcd", "cmmc.o", "ccc.do", ".W...p", "FK..do", "c.cf.P"],
+    "rooms": ["BBBBHH", "BBBBHH", "HHHHHH", "KKKMMM", "KKKMMM", "KKKMMM"],
+    "furniture": ["do..fC", ".p.s..", "..W..p", "FK.mm.", "..c..c", ".p.cB."],
     "roomLegend": {
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
-      },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
-      },
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
       },
       "H": {
         "kind": "hallway",
@@ -28,6 +20,10 @@
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       }
     },
     "rowNames": [
@@ -47,40 +43,36 @@
       "in the last column"
     ],
     "windows": [
-      [1, 2],
+      [1, 1],
       [1, 3],
-      [1, 4],
-      [2, 6],
-      [3, 6]
+      [3, 6],
+      [4, 1],
+      [5, 6]
     ],
     "doors": [
       [
-        [2, 4],
-        [2, 5]
+        [5, 3],
+        [5, 4]
       ],
       [
-        [3, 3],
-        [4, 3]
+        [3, 6],
+        [4, 6]
       ],
       [
-        [2, 5],
-        [2, 6]
-      ],
-      [
-        [4, 3],
-        [5, 3]
+        [2, 1],
+        [3, 1]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
+      "id": "lena",
+      "character": "dev-lena"
     },
     {
-      "id": "nadia",
-      "character": "pm-nadia"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "rosa",
@@ -95,63 +87,68 @@
       "character": "intern"
     },
     {
-      "id": "coach",
-      "character": "agile-coach"
+      "id": "mug",
+      "character": "mug"
     }
   ],
-  "target": "coach",
-  "culprit": "jo",
+  "target": "mug",
+  "culprit": "bo",
   "clues": [
     {
-      "subject": "jo",
-      "type": "relativePosition",
-      "other": "nadia",
-      "direction": "above",
-      "text": "Jo was in the row just above Nadia’s, double-booked again."
+      "subject": "lena",
+      "type": "besideFurniture",
+      "furniture": "fridge",
+      "text": "Lena was beside the fridge."
     },
     {
-      "subject": "nadia",
+      "subject": "bo",
       "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Nadia was beside an office chair."
+      "furniture": "desk",
+      "text": "Bo was beside the desk."
     },
     {
       "subject": "rosa",
-      "type": "besideFurniture",
-      "furniture": "waterCooler",
-      "text": "Rosa was beside the water cooler, rejecting final_final."
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 4,
+      "text": "Rosa was in the fourth column."
+    },
+    {
+      "subject": "rosa",
+      "type": "notInRoom",
+      "room": "H",
+      "text": "Rosa was not in the hallway."
     },
     {
       "subject": "boss",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 5,
-      "text": "Walter was in the fifth row."
+      "type": "besideFurniture",
+      "furniture": "plant",
+      "text": "Walter was beside a plant, accepting nominations."
     },
     {
       "subject": "intern",
       "type": "inRoom",
-      "room": "O",
-      "text": "Finn was in the open space."
+      "room": "M",
+      "text": "Finn was in the meeting room, voting for Walter."
     },
     {
-      "subject": "coach",
+      "subject": "mug",
       "type": "rowOrColumn",
-      "axis": "column",
-      "index": 4,
-      "text": "Arne was in the fourth column, out of sticky notes."
+      "axis": "row",
+      "index": 2,
+      "text": "The mug was in the second row, self-awarded."
     }
   ],
   "solution": {
-    "coach": [3, 4],
-    "jo": [1, 2],
-    "nadia": [2, 6],
-    "rosa": [4, 1],
-    "intern": [6, 5],
-    "boss": [5, 3]
+    "mug": [2, 3],
+    "bo": [1, 2],
+    "lena": [5, 1],
+    "rosa": [6, 4],
+    "boss": [3, 5],
+    "intern": [4, 6]
   },
   "generator": {
-    "seed": 28,
+    "seed": 637,
     "template": "inc-009"
   }
 }

@@ -88,7 +88,7 @@ None of them stops anyone from playing.
 ## Never tried
 
 - A real phone, Safari, Firefox, a real screen reader. “Phone” in every check so far was Chrome with a phone’s size and touch.
-- The newer sounds, by ear: how the targets of INC-022 to INC-050 answer at the end.
+- The newer sounds, by ear: how the targets of the 29 incidents written last answer at the end.
 - Whether a person finds the hard incidents fair and fun. The ratings come from the solver and from AI players.
 
 ## Only Pushback

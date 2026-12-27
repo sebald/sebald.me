@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import inc003 from '../incidents/inc-003.json' with { type: 'json' };
+import inc007 from '../incidents/inc-007.json' with { type: 'json' };
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
-import { type Incident, parseIncident } from './incident';
+import { type Incident, type IncidentId, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
 import {
+  DRAFTS_SAVE_KEY,
   MIGRATIONS,
   SAVE_VERSION,
   type Save,
@@ -166,16 +167,17 @@ describe('the save', () => {
       said: ['countedHint'],
     });
     const save = parseSave(JSON.stringify(written('INC-010')));
-    assert.deepEqual(Object.keys(save.incidents), ['INC-000', 'INC-009']);
-    assert.deepEqual(save.incidents['INC-009']!.best, run);
-    assert.equal(save.incidents['INC-009']!.current!.timeMs, 9);
+    // What was INC-009 then is INC-028 now
+    assert.deepEqual(Object.keys(save.incidents), ['INC-000', 'INC-028']);
+    assert.deepEqual(save.incidents['INC-028']!.best, run);
+    assert.equal(save.incidents['INC-028']!.current!.timeMs, 9);
     assert.deepEqual(save.onboarding, { skipped: false, beats: 4 });
     assert.deepEqual(save.said, ['countedHint']);
     assert.equal(save.last, null);
     // It stands for the severity the player has reached, which still holds
-    assert.equal(save.solvedLast, 'INC-011');
+    assert.equal(save.solvedLast, 'INC-045');
     const other = parseSave(JSON.stringify(written('INC-009')));
-    assert.equal(other.last, 'INC-009');
+    assert.equal(other.last, 'INC-028');
   });
 
   it('starts the two after them over too, from version 4', () => {
@@ -194,8 +196,124 @@ describe('the save', () => {
         last: 'INC-050',
       }),
     );
-    assert.deepEqual(Object.keys(save.incidents), ['INC-010', 'INC-049']);
+    // INC-010 and INC-049 then
+    assert.deepEqual(Object.keys(save.incidents), ['INC-044', 'INC-037']);
     assert.equal(save.last, null);
+  });
+
+  it('carries every incident over to its new number, from version 5', () => {
+    const run = (timeMs: number) => ({
+      timeMs,
+      hints: 1,
+      rejected: 2,
+      misses: 3,
+    });
+    const solved = (timeMs: number) => ({ current: null, best: run(timeMs) });
+    const inPlay = {
+      current: {
+        ...run(7),
+        board: {
+          placements: { jo: [4, 2] },
+          crossed: [[2, 1]],
+          marks: { bo: [[5, 3]] },
+          ticked: [0, 2],
+          selfTicked: [2],
+        },
+        hinted: ['place jo'],
+        missed: ['[["jo",[4,2]]]'],
+      },
+      best: run(8),
+    };
+    const old = {
+      ...emptySave(),
+      version: 5,
+      onboarding: { skipped: false, beats: 12 },
+      incidents: {
+        'INC-000': solved(100),
+        'INC-001': solved(101),
+        // These two and the next two hand their numbers on to each other
+        'INC-002': solved(102),
+        'INC-014': solved(114),
+        'INC-005': inPlay,
+        'INC-019': solved(119),
+        'INC-050': solved(150),
+      },
+      last: 'INC-005',
+      solvedLast: 'INC-014',
+      said: ['first-incident', 'tick'],
+    };
+    assert.deepEqual(parseSave(JSON.stringify(old)), {
+      ...old,
+      version: SAVE_VERSION,
+      incidents: {
+        'INC-000': solved(100),
+        'INC-001': solved(101),
+        'INC-005': solved(102),
+        'INC-002': solved(114),
+        'INC-019': inPlay,
+        'INC-030': solved(119),
+        'INC-050': solved(150),
+      },
+      last: 'INC-019',
+      solvedLast: 'INC-002',
+    });
+  });
+
+  it('leaves the number of a draft after them as it is', () => {
+    const played = {
+      current: null,
+      best: { timeMs: 9, hints: 0, rejected: 0, misses: 0 },
+    };
+    const storage = memory();
+    storage.setItem(
+      DRAFTS_SAVE_KEY,
+      JSON.stringify({
+        ...emptySave(),
+        version: 5,
+        incidents: { 'INC-051': played, 'INC-014': played },
+        last: 'INC-051',
+      }),
+    );
+    const save = loadSave(storage, DRAFTS_SAVE_KEY);
+    assert.deepEqual(save.incidents, { 'INC-051': played, 'INC-002': played });
+    assert.equal(save.last, 'INC-051');
+  });
+
+  it('gives all fifty incidents a new number each, and Day One none', () => {
+    const numbered = Array.from(
+      { length: 51 },
+      (_, n) => `INC-${String(n).padStart(3, '0')}`,
+    );
+    const save = parseSave(
+      JSON.stringify({
+        ...emptySave(),
+        version: 5,
+        incidents: Object.fromEntries(
+          numbered.map((id, timeMs) => [
+            id,
+            {
+              current: null,
+              best: { timeMs, hints: 0, rejected: 0, misses: 0 },
+            },
+          ]),
+        ),
+        last: 'INC-000',
+      }),
+    );
+    assert.deepEqual(Object.keys(save.incidents).toSorted(), numbered);
+    assert.equal(save.last, 'INC-000');
+    assert.equal(save.solvedLast, null);
+    assert.deepEqual(
+      numbered.map(id => save.incidents[id as IncidentId]!.best!.timeMs),
+      // prettier-ignore
+      [
+        0,
+        1, 14, 13, 12, 2, 28, 3, 34, 41, 23,
+        6, 16, 46, 25, 35, 40, 36, 17, 5, 15, 29, 22, 47, 30, 24, 4,
+        42, 9, 18, 19, 8, 7, 37, 44, 32, 31, 49, 26, 33, 39, 48, 43,
+        20, 10, 11, 38, 21, 27, 45, 50,
+      ],
+    );
   });
 
   it('has a migration for every older version', () => {
@@ -245,14 +363,14 @@ describe('the save', () => {
   });
 
   it('opens a save from when Kim stood in Rosa’s place, without Kim', () => {
-    const result = parseIncident(inc003);
+    const result = parseIncident(inc007);
     assert.ok(result.ok);
     const best = { timeMs: 90_000, hints: 1, rejected: 0, misses: 0 };
     const old: unknown = {
       ...emptySave(),
       incidents: {
         'INC-001': { current: null, best },
-        'INC-003': {
+        'INC-007': {
           current: {
             ...best,
             board: {
@@ -268,13 +386,13 @@ describe('the save', () => {
           best: null,
         },
       },
-      last: 'INC-003',
+      last: 'INC-007',
     };
     const save = parseSave(JSON.stringify(old));
     assert.deepEqual(save, old);
     const kept = fromSaved(
       result.incident,
-      save.incidents['INC-003']!.current!.board,
+      save.incidents['INC-007']!.current!.board,
     );
     assert.deepEqual([...kept.placements], [['boss', [4, 2]]]);
     assert.deepEqual([...kept.marks], [['lena', [[5, 3]]]]);

@@ -1,33 +1,33 @@
 {
   "id": "INC-048",
-  "title": "Lunch Break",
-  "severity": "SEV-2",
-  "intro": "Jo’s lunch break was booked over. So was the one Jo moved to three o’clock.",
-  "reveal": "It said lunch. I took it as a draft.",
-  "revealScene": "meetingRoom",
+  "title": "Do Not Touch",
+  "severity": "SEV-1",
+  "intro": "Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.",
+  "reveal": "I unplugged it and plugged it in again. Was that wrong?",
+  "revealScene": "office",
   "board": {
-    "rooms": ["KKKKLL", "KKKKLL", "HHKKLL", "HHHHPP", "MMMHPP", "MMMHHH"],
-    "furniture": ["FK.cs.", "c..W.b", "f..cp.", ".C...d", "Bc...c", "mm..p."],
+    "rooms": ["SSSIII", "SSSIII", "SSSHHH", "HHHHMM", "KKHMMM", "KKHMMM"],
+    "furniture": ["R.R.d.", "R...o.", "..f..W", "C...mm", "FK.p.c", "c...Bc"],
     "roomLegend": {
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
       },
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
       },
       "H": {
         "kind": "hallway",
         "name": "hallway"
       },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
-      },
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       }
     },
     "rowNames": [
@@ -47,75 +47,75 @@
       "in the last column"
     ],
     "windows": [
-      [1, 2],
-      [1, 5],
+      [1, 4],
       [2, 6],
-      [4, 1],
-      [6, 6]
+      [4, 6],
+      [5, 1],
+      [6, 5]
     ],
     "doors": [
       [
-        [4, 3],
-        [5, 3]
-      ],
-      [
-        [2, 2],
-        [3, 2]
-      ],
-      [
-        [5, 4],
-        [5, 5]
+        [3, 2],
+        [4, 2]
       ],
       [
         [2, 4],
-        [2, 5]
+        [3, 4]
+      ],
+      [
+        [6, 3],
+        [6, 4]
+      ],
+      [
+        [6, 2],
+        [6, 3]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "piet",
-      "character": "pm-piet"
-    },
-    {
-      "id": "lena",
-      "character": "dev-lena"
-    },
-    {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
       "id": "ines",
       "character": "designer-ines"
     },
     {
-      "id": "rosa",
-      "character": "designer-rosa"
+      "id": "boss",
+      "character": "boss"
     },
     {
-      "id": "jo",
-      "character": "pm-jo"
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "production",
+      "character": "production"
     }
   ],
-  "target": "jo",
-  "culprit": "rosa",
-  "crimeRoom": "K",
+  "target": "production",
+  "culprit": "intern",
+  "crimeRoom": "S",
   "tails": {
-    "lena": [
+    "ines": [
       {
-        "text": "colour-coding the clashes"
+        "text": "whispering"
       }
     ],
-    "bo": [
+    "boss": [
       {
-        "text": "fresh out of slots"
+        "text": "hands in both pockets"
       }
     ],
-    "jo": [
+    "production": [
       {
-        "text": "hungry until further notice"
+        "text": "purring"
       }
     ]
   }

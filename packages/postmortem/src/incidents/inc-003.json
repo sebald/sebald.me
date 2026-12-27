@@ -1,25 +1,21 @@
 {
   "id": "INC-003",
-  "title": "Duck Typing",
+  "title": "Nothing Else On",
   "severity": "SEV-4",
-  "intro": "The rubber duck is gone from the dev desks. It had only heard half of the bug.",
-  "reveal": "We had a one-on-one. It never interrupted me once.",
-  "revealScene": "meetingRoom",
+  "intro": "The remote for the big screen is gone. The office has been watching a cooking show since Monday.",
+  "reveal": "It looked like a chocolate bar. From far away.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["DDDLLL", "DDDLLL", "DDDMMM", "OOOMMM", "OOOKKK", "OOOKKK"],
-    "furniture": ["do.p.b", "..B.s.", ".do.mm", "p..c.c", "do.FK.", ".doc.P"],
+    "rooms": ["MMMLLL", "MMMLLL", "OOOLLL", "OOOKKK", "OOOKKK", "PPOKKK"],
+    "furniture": ["Bmm.sp", "c.cs.b", "do.pb.", ".d..FK", "dopc..", "c..W.c"],
     "roomLegend": {
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       },
       "L": {
         "kind": "lounge",
         "name": "lounge"
-      },
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
       },
       "O": {
         "kind": "openSpace",
@@ -28,6 +24,10 @@
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       }
     },
     "rowNames": [
@@ -48,112 +48,108 @@
     ],
     "windows": [
       [1, 1],
-      [1, 3],
       [1, 5],
-      [3, 1],
-      [6, 1]
+      [2, 6],
+      [4, 1],
+      [5, 6]
     ],
     "doors": [
       [
-        [2, 3],
-        [2, 4]
+        [2, 2],
+        [3, 2]
       ],
       [
         [3, 3],
-        [4, 3]
+        [3, 4]
       ],
       [
         [4, 3],
         [4, 4]
       ],
       [
-        [6, 3],
-        [6, 4]
+        [5, 2],
+        [6, 2]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "lena",
-      "character": "dev-lena"
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "ines",
       "character": "designer-ines"
     },
     {
-      "id": "rosa",
-      "character": "designer-rosa"
-    },
-    {
-      "id": "boss",
-      "character": "boss"
-    },
-    {
       "id": "intern",
       "character": "intern"
     },
     {
-      "id": "duck",
-      "character": "rubber-duck"
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "remote",
+      "character": "remote"
     }
   ],
-  "target": "duck",
-  "culprit": "boss",
+  "target": "remote",
+  "culprit": "bo",
   "clues": [
     {
-      "subject": "lena",
-      "type": "byWindow",
-      "text": "Lena was by a window."
+      "subject": "nadia",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Nadia was beside an office chair."
+    },
+    {
+      "subject": "bo",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Bo was in the last column."
     },
     {
       "subject": "ines",
       "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Ines was beside an office chair."
+      "furniture": "sofa",
+      "text": "Ines was beside a sofa, squinting at the kerning."
     },
     {
-      "subject": "rosa",
-      "type": "onFurniture",
-      "furniture": "beanbag",
-      "text": "Rosa was sitting on the beanbag, rejecting final_final."
+      "subject": "intern",
+      "type": "alone",
+      "room": "M",
+      "text": "Finn had the meeting room to themselves."
     },
     {
-      "subject": "boss",
+      "subject": "coach",
+      "type": "byWindow",
+      "text": "Arne was by a window, out of sticky notes."
+    },
+    {
+      "subject": "remote",
       "type": "rowOrColumn",
       "axis": "row",
-      "index": 4,
-      "text": "Walter was in the fourth row."
-    },
-    {
-      "subject": "intern",
-      "type": "besideFurniture",
-      "furniture": "desk",
-      "text": "Finn was beside a desk, saying thanks again."
-    },
-    {
-      "subject": "intern",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 2,
-      "text": "Finn was in the second column."
-    },
-    {
-      "subject": "duck",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 4,
-      "text": "The rubber duck was in the fourth column, listening closely."
+      "index": 6,
+      "text": "The remote was in the bottom row, missing a button."
     }
   ],
   "solution": {
-    "duck": [3, 4],
-    "boss": [4, 5],
-    "lena": [6, 1],
-    "ines": [5, 3],
-    "rosa": [1, 6],
-    "intern": [2, 2]
+    "remote": [6, 5],
+    "bo": [5, 6],
+    "nadia": [3, 3],
+    "ines": [1, 4],
+    "intern": [2, 2],
+    "coach": [4, 1]
   },
-  "generator": null
+  "generator": {
+    "seed": 1035,
+    "template": "inc-003"
+  }
 }

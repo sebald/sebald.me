@@ -1,33 +1,33 @@
 {
   "id": "INC-036",
-  "title": "Your Call Is Important",
-  "severity": "SEV-3",
-  "intro": "Bo has been on hold to the support line since nine. By now Bo knows the tune by heart.",
-  "reveal": "All our agents are busy. I am all our agents.",
-  "revealScene": "office",
+  "title": "Looks Good to Me",
+  "severity": "SEV-2",
+  "intro": "A change of 4,000 lines went into the main branch after a review of nine seconds. The only comment is a thumbs up.",
+  "reveal": "I read the title. It was a good title.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["DDDDII", "DDDDII", "OOPPII", "OOPPII", "OOOMMM", "OOOMMM"],
-    "furniture": ["B.d.R.", ".b...o", "d.dcf.", ".o..do", "..pmm.", "d.oc.."],
+    "rooms": ["OOOSSS", "OOOSSS", "OODDSS", "KKDDDD", "KKDDPP", "KKKDPP"],
+    "furniture": ["do.R.R", ".d...o", "op.BR.", "FKb..d", ".c.d.c", "W..o.d"],
     "roomLegend": {
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
-      },
-      "I": {
-        "kind": "itCorner",
-        "name": "IT corner"
-      },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
       "P": {
         "kind": "phoneBooth",
         "name": "phone booth"
-      },
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
       }
     },
     "rowNames": [
@@ -47,75 +47,75 @@
       "in the last column"
     ],
     "windows": [
-      [1, 4],
-      [2, 1],
-      [2, 6],
-      [6, 1],
-      [6, 6]
+      [1, 1],
+      [1, 2],
+      [3, 1],
+      [4, 6],
+      [6, 1]
     ],
     "doors": [
       [
-        [4, 2],
-        [4, 3]
+        [2, 3],
+        [2, 4]
       ],
       [
-        [4, 4],
-        [5, 4]
+        [2, 3],
+        [3, 3]
       ],
       [
-        [2, 2],
-        [3, 2]
+        [5, 3],
+        [6, 3]
       ],
       [
-        [2, 4],
-        [2, 5]
+        [4, 5],
+        [5, 5]
       ]
     ],
-    "entrance": [6, 2]
+    "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "nadia",
-      "character": "pm-nadia"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
-      "id": "ines",
-      "character": "designer-ines"
+      "id": "piet",
+      "character": "pm-piet"
     },
     {
-      "id": "intern",
-      "character": "intern"
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
-      "id": "it",
-      "character": "it"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "leni",
       "character": "leni"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "main",
+      "character": "main-branch"
     }
   ],
-  "target": "bo",
-  "culprit": "it",
-  "crimeRoom": "I",
+  "target": "main",
+  "culprit": "bo",
+  "crimeRoom": "S",
   "tails": {
-    "nadia": [
+    "piet": [
       {
-        "text": "naming the arrows"
+        "text": "asking what a branch is"
       }
     ],
-    "intern": [
+    "leni": [
       {
-        "text": "promising to call back"
+        "text": "reviewing a biscuit"
       }
     ],
-    "bo": [
+    "main": [
       {
-        "text": "still a valued customer"
+        "text": "feeling rather full"
       }
     ]
   }

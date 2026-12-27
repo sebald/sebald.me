@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import lastCoffee from '../incidents/inc-006.json' with { type: 'json' };
+import lastCoffee from '../incidents/inc-011.json' with { type: 'json' };
 import type { Position } from './board';
 import { countSolutions } from './engine';
 import oneFits from './fixtures/one-fits.json' with { type: 'json' };
@@ -130,7 +130,7 @@ describe('the marking solver', () => {
   });
 
   it('gives up on a step that takes more facts than it may hold', () => {
-    const file = new URL('../incidents/inc-007.json', import.meta.url);
+    const file = new URL('../incidents/inc-032.json', import.meta.url);
     const oneFact = parse(JSON.parse(readFileSync(file, 'utf8')));
     const holding = (facts: number) =>
       solveByMarking(oneFact, 'groupLock', Infinity, facts);

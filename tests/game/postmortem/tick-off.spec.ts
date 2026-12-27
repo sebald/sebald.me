@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { type Incident, parseIncident } from '@sebald/postmortem/lib/incident';
 import { skipOnboarding, startIncident } from '@sebald/postmortem/lib/progress';
 
-import inc004 from '../../../packages/postmortem/src/incidents/inc-004.json' with { type: 'json' };
+import inc026 from '../../../packages/postmortem/src/incidents/inc-026.json' with { type: 'json' };
 import {
   castMember,
   crossTool,
@@ -18,7 +18,7 @@ import {
   test,
 } from './game';
 
-const parsed = parseIncident(inc004);
+const parsed = parseIncident(inc026);
 if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
 const incident: Incident = parsed.incident;
 
@@ -38,7 +38,7 @@ const aboutTwo = incident.clues.flatMap((clue, index) =>
 const onBoard = async (page: Page) => {
   await openWith(
     page,
-    saveWith(skipOnboarding, save => startIncident(save, 'INC-004', true)),
+    saveWith(skipOnboarding, save => startIncident(save, 'INC-026', true)),
   );
   await choose(page, 'Continue');
   await expect(screen(page, 'Board')).toBeVisible();
@@ -58,7 +58,7 @@ const place = async (page: Page, member: typeof one) => {
 const ticked = (page: Page) =>
   expect.poll(async () =>
     (await storedSave(page)).incidents[
-      'INC-004'
+      'INC-026'
     ]?.current?.board.ticked.toSorted(),
   );
 
@@ -160,7 +160,7 @@ test.describe('statements tick themselves off', () => {
     await expect
       .poll(
         async () =>
-          (await storedSave(page)).incidents['INC-004']?.current?.board.crossed
+          (await storedSave(page)).incidents['INC-026']?.current?.board.crossed
             .length,
       )
       .toBe(2);

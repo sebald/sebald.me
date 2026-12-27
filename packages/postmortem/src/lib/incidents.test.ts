@@ -80,7 +80,7 @@ describe('every incident, shipped or a draft', () => {
 });
 
 describe('the shipped incidents', () => {
-  // Not by severity: a case keeps its number, since progress is kept by it
+  // Not by severity: a case added later keeps its number, since progress is kept by it
   it('are numbered without a gap, in the order they shipped', () => {
     assert.deepEqual(
       shipped.map(({ id }) => id),

@@ -1,21 +1,17 @@
 {
   "id": "INC-024",
-  "title": "Left Unlocked",
+  "title": "In Person",
   "severity": "SEV-3",
-  "intro": "A laptop was left unlocked for two minutes. It has promised cake to the whole office.",
-  "reveal": "Security training needs a good example. And cake.",
-  "revealScene": "floor",
+  "intro": "Piet travelled four hours to a meeting in person. Everyone else dialled in.",
+  "reveal": "I sent a link. I always send a link.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["LLLKKK", "LLLKKK", "OOOOII", "OOOOII", "PPOODD", "PPOODD"],
-    "furniture": ["s.bFK.", ".p.c..", "do...R", ".d.od.", "c.o..d", "d..dbo"],
+    "rooms": ["RRROOO", "RRROOO", "IIOOOO", "IIMMMP", "IIMMMP", "MMMMPP"],
+    "furniture": ["s.pdo.", "do...d", "R..d.o", ".o.mm.", "d.cc.d", "B..c.c"],
     "roomLegend": {
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
-      },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "R": {
+        "kind": "reception",
+        "name": "reception"
       },
       "O": {
         "kind": "openSpace",
@@ -25,13 +21,13 @@
         "kind": "itCorner",
         "name": "IT corner"
       },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
       "P": {
         "kind": "phoneBooth",
         "name": "phone booth"
-      },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
       }
     },
     "rowNames": [
@@ -52,43 +48,39 @@
     ],
     "windows": [
       [1, 1],
-      [1, 6],
-      [3, 1],
-      [5, 6],
-      [6, 2]
+      [1, 4],
+      [3, 6],
+      [4, 1],
+      [5, 1]
     ],
     "doors": [
       [
         [2, 3],
+        [2, 4]
+      ],
+      [
+        [3, 2],
         [3, 3]
       ],
       [
-        [2, 5],
-        [3, 5]
+        [3, 3],
+        [4, 3]
       ],
       [
-        [3, 4],
-        [3, 5]
-      ],
-      [
-        [6, 2],
-        [6, 3]
-      ],
-      [
-        [5, 4],
-        [5, 5]
+        [5, 5],
+        [6, 5]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
-      "id": "nadia",
-      "character": "pm-nadia"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "theo",
@@ -99,72 +91,74 @@
       "character": "designer-rosa"
     },
     {
-      "id": "intern",
-      "character": "intern"
+      "id": "it",
+      "character": "it"
     },
     {
-      "id": "laptop",
-      "character": "laptop"
+      "id": "piet",
+      "character": "pm-piet"
     }
   ],
-  "target": "laptop",
-  "culprit": "nadia",
+  "target": "piet",
+  "culprit": "sam",
   "clues": [
     {
-      "subject": "piet",
-      "type": "aloneWith",
-      "other": "intern",
-      "text": "Piet was alone with Finn."
+      "subject": "sam",
+      "type": "besideFurniture",
+      "furniture": "meetingTable",
+      "text": "Sam was beside the meeting table."
     },
     {
-      "subject": "nadia",
-      "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Nadia was beside an office chair, bringing a fork."
+      "subject": "sam",
+      "type": "roomCount",
+      "room": "R",
+      "count": 0,
+      "text": "None of the cast was in the reception."
+    },
+    {
+      "subject": "bo",
+      "type": "sameRoomAs",
+      "other": "rosa",
+      "text": "Bo was in the same room as Rosa."
     },
     {
       "subject": "theo",
       "type": "besideFurniture",
-      "furniture": "beanbag",
-      "text": "Theo was beside a beanbag, hoping for lemon cake."
+      "furniture": "officeChair",
+      "text": "Theo was beside an office chair, asking who just joined."
     },
     {
       "subject": "rosa",
-      "type": "besideFurniture",
-      "furniture": "sofa",
-      "text": "Rosa was beside the sofa."
-    },
-    {
-      "subject": "intern",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 6,
-      "text": "Finn was in the last column."
-    },
-    {
-      "subject": "intern",
-      "type": "notInRoom",
-      "room": "K",
-      "text": "Finn was not in the kitchen."
-    },
-    {
-      "subject": "laptop",
       "type": "rowOrColumn",
       "axis": "row",
-      "index": 6,
-      "text": "The laptop was in the bottom row, taking cake orders."
+      "index": 4,
+      "text": "Rosa was in the fourth row, camera firmly off."
+    },
+    {
+      "subject": "it",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Uwe was in the top row."
+    },
+    {
+      "subject": "piet",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 3,
+      "text": "Piet was in the third column, suitcase still packed."
     }
   ],
   "solution": {
-    "laptop": [6, 3],
-    "nadia": [5, 4],
-    "piet": [3, 5],
-    "theo": [1, 2],
-    "rosa": [2, 1],
-    "intern": [4, 6]
+    "piet": [6, 3],
+    "sam": [5, 4],
+    "bo": [3, 2],
+    "theo": [2, 5],
+    "rosa": [4, 1],
+    "it": [1, 6]
   },
   "generator": {
-    "seed": 310,
+    "seed": 21955,
     "template": "inc-024"
   }
 }
