@@ -1,6 +1,6 @@
 # How a good incident solves
 
-Read this before generating, editing or reviewing an incident, and before changing the solver, the hints or the maybes. It says what the solve should feel like, what the research and our own measurements say, and the rules that follow. Where it disagrees with `postmortem-spec.md`, this file is newer.
+Read this before generating, editing or reviewing an incident, and before changing the solver, the hints or the maybes. It says what the solve should feel like and the rules that follow from it. Where it disagrees with [the spec](postmortem-spec.md), this file counts.
 
 ## The experience
 
@@ -14,16 +14,11 @@ The player reads a statement and sees the few cells it leaves. They don't know w
 
 Trial and error is a fault of the incident, not of the player.
 
-## What was wrong with the first ten incidents
+## Why a unique solution is not enough
 
-They had one solution and the solver of that time, the step solver (removed since), solved them “without guessing”, yet they played like guessing. Measured on 2026-12-22 with a simulated player who has only the statements, the X marks and the people already placed (techniques 1 to 6 below). The numbers are the ones the incidents had then; the redrafted ones that replaced them follow the rules below:
+The first ten incidents had exactly one solution, and a solver finished them “without guessing”. Still they played like guessing. That solver kept a perfect list of open cells for every person at once, which nobody does in their head. A simulated player who has only the statements, the X marks and the people already placed (techniques 1 to 6 below) finished 1 of the 11 boards of that time, and in 6 could not place anybody at all. Many statements left 20 or more cells open and gave the player nothing to mark.
 
-- That player finishes 1 of the 11 (INC-004). In 6 (INC-002, 003, 006, 008, 009, 010) nobody can ever be placed, in INC-000, 005 and 007 it ends after one person, in INC-001 after three. INC-006 to INC-010 are SEV-2 and SEV-1 and may ask for more than that, but they start with nothing to hold on to.
-- The step solver kept a perfect list of open cells for every person at once. INC-009 took it 37 steps before the first placement, 26 of its 50 steps were a “what if”. No one does that in their head.
-- Many statements leave 20 or more of the cells open (“not in the open space”, “exactly one column right of Ines” with Ines not placed). They give the player nothing to mark.
-- The step solver had no technique for the example above. “Locked pair” needed two people sharing two lines; one person with all cells in one line was missing. So neither the rating nor the hints knew the move the game is about.
-
-The lesson: **one solution and a solver that gets there are not enough.** The solver has to be limited to what a player can see and mark.
+So the solver that judges an incident is limited to what a player can see and mark.
 
 ## The techniques
 
@@ -48,7 +43,7 @@ Other one-per-row-and-column games order them the same way. In the 1,800 Queens 
 
 ## Rules for every incident
 
-Hard rules, to be checked by the validator:
+Hard rules, checked by the validator (`src/lib/validate.ts`, `src/lib/playable.ts`); only the last one is a report, `pnpm postmortem:alike`:
 
 1. Exactly one solution, exactly one culprit (as before).
 2. The **marking solver** finishes it. It knows only the techniques allowed for the severity (below), and only what is on the board: X marks and people placed. From technique 8 on it can hold a fact about one person (“Theo is not in the last column”) until the next X or placement, then forgets it: one at a time on SEV-2, two on SEV-1. It keeps no hidden list of cells per person.
@@ -108,11 +103,9 @@ The exact words, and the ones to avoid, are in the [glossary](glossary.md).
 - Day One teaches the line lock with the window example above.
 - Placing someone keeps darkening the row and column, so only what the player worked out needs an X.
 
-## Checking it is possible
+## A worked example
 
-A quick random search on six of our floor plans (INC-001, 003, 005, 006, 009, 010) found incidents for each that solve with techniques 1 to 6 alone. Of 206 layouts tried, 184 had a set of statements that does, and 102 of those had exactly one solution and at least two marking steps before the first placement. The best one on each floor plan needed one statement per person. So the floor plans can stay.
-
-An example on the floor plan of The Last Coffee, not a shipped incident:
+On the floor plan of The Last Coffee, not a shipped incident. The tests solve it too (`marking.test.ts`, `playable.test.ts`).
 
 - Arne was beside the coffee machine.
 - Leni was curled up on a sofa.
@@ -123,14 +116,14 @@ An example on the floor plan of The Last Coffee, not a shipped incident:
 
 Cells are row, column:
 
-1. The Coach can be at 4,2 or 5,1. 5,2 is in the Coach's row or column either way: **X** (seen by all).
+1. Arne can be at 4,2 or 5,1. 5,2 is in Arne's row or column either way: **X** (seen by all).
 2. Leni's sofas are at 4,3 and 6,5. 4,5 and 6,3: **X** (seen by all).
 3. Ines can be at 2,6 or 3,6, both in the last column. The rest of it: **X** (line lock).
 4. The coffee pot can be at 2,2 or 4,2. The rest of the second column: **X** (line lock).
 5. Every place Theo can be shares a line with 2,4: **X** (seen by all).
 6. The top row has one free cell left, 1,4. Someone is there, so the rest of the fourth column: **X** (line's last cells).
 7. Bo is in the fourth column, and 1,4 is its last cell: **Bo is placed.**
-8. The top row and the fourth column are now taken. Theo has 2,1 and 2,3 left, both in the second row: **X** on the rest of it. Then Ines has one cell left, and the pot, the Coach, Leni and Theo follow, one after the other.
+8. The top row and the fourth column are now taken. Theo has 2,1 and 2,3 left, both in the second row: **X** on the rest of it. Then Ines has one cell left, and the pot, Arne, Leni and Theo follow, one after the other.
 
 ## Sources and gaps
 
@@ -138,4 +131,3 @@ Read on 2026-12-22, besides the links above: a [fan guide to solving Murdoku](ht
 
 - None of them shows a cell by cell solve of a Murdoku scene, or says how it draws room names and doors. The marking techniques are carried over from Queens and checked on our own floor plans.
 - The simulated player is a model. Whether the result is fun is only known after people played it.
-- Grant Elyot's talk “Designing 10,000 Puzzles” (GDC 2025) and a Medium analysis of Murdoku's levels could not be loaded.

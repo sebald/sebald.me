@@ -1,12 +1,17 @@
 # Postmortem: game specification
 
-Dec 19, 2026 · @Sebastian
+How the game works and why it is that way: rules, screens, art, tone, saving. Beside it:
 
-What is planned or known to be wrong after the release is in [after-release.md](after-release.md).
+- [puzzle-design.md](puzzle-design.md): how a good incident solves. Read it before touching an incident, the solver or the hints
+- [glossary.md](glossary.md): the words for places on the board
+- [contracts.md](contracts.md): which file does what, and what the parts of the code rely on from each other
+- [after-release.md](after-release.md): what is planned, only an idea, or known to be wrong
+
+A change to the game changes its text here in the same pull request.
 
 ## Purpose and constraints
 
-Postmortem is a browser logic puzzle: the player places a cast of office characters on a floor plan, using Sudoku placement rules and written clues, to find out who committed a small office crime. This document collects everything needed to build it; it is complete, and building can start from it.
+Postmortem is a browser logic puzzle: the player places a cast of office characters on a floor plan, using Sudoku placement rules and written clues, to find out who committed a small office crime.
 
 **Fixed constraints**
 
@@ -20,49 +25,7 @@ Postmortem is a browser logic puzzle: the player places a cast of office charact
 
 - Lives in the [sebald.me repo](https://github.com/sebald/sebald.me) as its own package under `packages/`, the same way as Pushback, and ships under sebald.me/lab.
 - UI is built with [Blip UI](https://github.com/sebald/sebald.me/tree/main/packages/blip-ui) (`@sebald/blip-ui`), the pixel-art game design system in the same repo (React 19, Tailwind CSS v4). Its `Stage` already scales the game in whole pixels to fill the viewport, switches to a tall layout on an upright phone and has a fullscreen mode, which covers most of the mobile constraint.
-- The board is flat 2D (no three.js), see Board rendering below.
-
-## Parts inventory
-
-The game needs 33 parts in five areas; 32 are in the first playable version (MVP). Only the incident editor waits, since the generator plus hand edits cover authoring.
-
-| Area              | Part                          | What it covers                                                                                                                 | Priority |
-| ----------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| Puzzle logic      | Board model                   | Grid size, rooms, objects, and which cells can hold a person                                                                   | MVP      |
-| Puzzle logic      | Cast model                    | Suspects plus the target (a colleague something happened to, or an object like the yoghurt)                                    | MVP      |
-| Puzzle logic      | Clue vocabulary               | The clue types the game supports (room, object, neighbour, row or column, negation, relative position) and how each is phrased | MVP      |
-| Puzzle logic      | Rules checker                 | Tests a placement against the row and column rule, blocked cells and every clue                                                | MVP      |
-| Puzzle logic      | Solver                        | Proves each incident has exactly one solution and exactly one culprit                                                          | MVP      |
-| Puzzle logic      | Difficulty rating             | Ties an incident’s severity to the techniques needed to solve it                                                               | MVP      |
-| Puzzle logic      | Incident file format          | One JSON file per incident: board, cast, clues, story text, solution                                                           | MVP      |
-| Content           | Incident authoring            | How incidents are made: by hand, generated, or generated and then edited                                                       | MVP      |
-| Content           | Incident editor               | Internal tool to build an incident and run the solver on it                                                                    | Later    |
-| Content           | Story and tone guide          | Voice for clues, incident intros and reveals; rules for office humour                                                          | MVP      |
-| Content           | Incident set                  | Number of incidents, order, severity curve, onboarding incident                                                                | MVP      |
-| Gameplay          | Placing                       | Put a character on a cell, move or remove them                                                                                 | MVP      |
-| Gameplay          | X and maybe                   | Mark cells as ruled out, and cells where one person might be                                                                   | MVP      |
-| Gameplay          | Clue tracking                 | Tick off clues, highlight the cells a clue refers to                                                                           | MVP      |
-| Gameplay          | Undo, redo, reset             | Step back, step forward, start the incident over                                                                               | MVP      |
-| Gameplay          | Mistake feedback              | Rule conflicts refused at once; wrong deductions found on the full board or by a hint                                          | MVP      |
-| Gameplay          | Hints                         | The ghost shows the next step on the board and can do it                                                                       | MVP      |
-| Gameplay          | Accusation and reveal         | The player names the culprit; a short scene confirms it                                                                        | MVP      |
-| Presentation      | Visual style                  | Art direction, palette, pixel scale, fit with sebald.me                                                                        | MVP      |
-| Presentation      | Board rendering               | Flat 2D floor plan in a high three-quarter view (DOM, SVG or canvas to be decided)                                             | MVP      |
-| Presentation      | Tile and furniture set        | Floors, walls, desks, chairs, plants, printer, fridge                                                                          | MVP      |
-| Presentation      | Character art                 | Portrait and board sprite per character, with poses                                                                            | MVP      |
-| Presentation      | UI layer                      | Clue list, cast panel, menus, dialogs                                                                                          | MVP      |
-| Presentation      | Animation                     | Placing feedback, solved state, reveal scene                                                                                   | MVP      |
-| Presentation      | Sound                         | Effects and music, with mute                                                                                                   | MVP      |
-| Platform and meta | Input                         | Mouse, touch and keyboard                                                                                                      | MVP      |
-| Platform and meta | Responsive layout             | Fills the screen on every device: board and clues stacked on a phone, side by side on desktop; no page scrolling               | MVP      |
-| Platform and meta | Accessibility                 | Keyboard play, readable cell names for screen readers, marks that do not rely on colour                                        | MVP      |
-| Platform and meta | Save progress                 | Local save per incident, no account                                                                                            | MVP      |
-| Platform and meta | Incident list and progression | Incident list, open and resolved states                                                                                        | MVP      |
-| Platform and meta | Stats and sharing             | Solve time, hints used, a shareable result                                                                                     | MVP      |
-| Platform and meta | Hosting and integration       | Where the game lives and how it is deployed                                                                                    | MVP      |
-| Platform and meta | Language                      | English, German, or both                                                                                                       | MVP      |
-
-The puzzle logic parts carry the most risk: an incident without a unique solution breaks the game, so the solver comes before any art.
+- The board is flat 2D, see Board rendering below.
 
 ## Decisions
 
@@ -73,40 +36,19 @@ The puzzle logic parts carry the most risk: an incident without a unique solutio
 | Crime and target   | Both: some incidents happen (harmlessly) to a person, others to a stolen or sabotaged object. Settings are stereotypical office and product development situations, played for laughs                                             |
 | Cast               | Nine of Pushback’s ten characters plus Rosa (a designer), Finn (the intern), Uwe (IT), Arne (the agile coach) and Leni the office dog; Pushback’s ghost is the onboarding buddy and gives the hints. All of them are drawn new    |
 | Art style          | Pixel art at two art pixels per stage pixel, like a polished 16-bit game: shaded sprites, soft coloured outlines, one main colour and one silhouette per character (see Look). The UI is Blip UI’s. No art is taken from Pushback |
-| Grid size          | 4×4 for onboarding, 6×6 for the MVP incidents, 9×9 after the MVP                                                                                                                                                                  |
+| Grid size          | 4×4 for onboarding, 6×6 for every other incident                                                                                                                                                                                  |
 | Incident authoring | The author briefs each incident (target, culprit, reveal line); a generator builds the puzzle; drafts are edited by hand where needed                                                                                             |
 | Language           | English for now                                                                                                                                                                                                                   |
 
 ## Board rendering
 
-The board is a flat 2D floor plan, drawn in a high three-quarter view (from above and slightly from the front, as in the chosen mockup). The puzzle is about rows and columns, and a flat board shows them as they are. An isometric 3D board makes the player translate the diagonal view back into straight lines first, which adds work that is not part of the puzzle.
+The board is a flat 2D floor plan, drawn in a high three-quarter view (from above and slightly from the front). The puzzle is about rows and columns, and a flat board shows them as they are.
 
-What the comparison showed:
-
-- In 3D, walls hide cells and the row and column labels no longer line up with the cells.
-- In 2D, every cell stays readable and easy to tap at phone size, and the art is sprites only, with no 3D models.
-- The reveal at the end of an incident plays in its own flat room scenes, so no 3D view is needed anywhere.
-
-**Chosen: flat 2D board**
-
-![Mockup of the flat 2D board](mockups/mockup-2d-topdown.png)
-
-**Rejected: isometric 3D board**
-
-![Mockup of the isometric 3D board](mockups/mockup-3d-isometric.png)
-
-Both mockups were made with Gemini from Pushback art as style reference; they show direction, not final layout.
+An isometric 3D board was tried as a mockup and rejected: the player has to translate the diagonal view back into straight lines first, walls hide cells, and row and column labels no longer line up with the cells. In 2D every cell stays readable and easy to tap at phone size, and the art is sprites only. The reveal plays in flat room scenes of its own.
 
 ## Incidents
 
-The game has 51 puzzles so far (an onboarding incident plus 50 regular ones, on the way to 50), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
-
-| Word       | Difficulty scale          | Fit                                               |
-| ---------- | ------------------------- | ------------------------------------------------- |
-| Incident   | Severity (SEV-4 to SEV-1) | Software and crime at once; pairs with Postmortem |
-| Ticket     | Priority (P4 to P1)       | Everyone in an office knows tickets; less crime   |
-| Escalation | Level 1 to 4              | Funny, but awkward in a list (“Escalation 7”)     |
-| Bug report | Severity                  | Narrow to software; a crime is not a bug          |
+The game has 50 **incidents** and an onboarding one, Day One. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 All incidents after Day One use the 6×6 board. About two targets in three are objects, the others people; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). The incident list runs by severity, easiest first, and within one by number, with INC-000 as the tutorial and INC-001 as the first real incident. A new case takes the next free number and keeps it, so the numbers don't follow the severity: progress is kept by number, and nobody loses theirs when cases are added. `pnpm postmortem:renumber` would give all of them new numbers and every mention of one would follow; the save then needs a new version.
 
@@ -163,7 +105,7 @@ All incidents after Day One use the 6×6 board. About two targets in three are o
 | INC-049 | Hot Desk                 | Ines booked a desk for today. The app says it is free. The desk says otherwise.                                    | Person | SEV-2    |
 | INC-050 | Auto-Renew               | The company’s web address expired at midnight. The reminder went to somebody who left in 2019.                     | Object | SEV-1    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-050 only in their files until they have been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-050 are only in their files, so nobody reads a solution here by accident); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
@@ -204,7 +146,7 @@ The puzzle is a pure TypeScript library inside the game’s package (`packages/p
 
 ### Rules
 
-1. The board is a square grid: 6×6 for incidents, 4×4 for onboarding, 9×9 after the MVP. Rooms divide the board; every cell belongs to exactly one room.
+1. The board is a square grid: 6×6 for incidents, 4×4 for onboarding. Rooms divide the board; every cell belongs to exactly one room.
 2. The cast has as many members as the board has rows: the suspects plus the **target**. The target is a person (the colleague something happened to) or an object (the yoghurt, the roadmap) and is placed like everyone else. The game never calls anyone a victim.
 3. Every row and every column holds exactly one cast member.
 4. Cells with blocking furniture hold nobody; seats and plain floor can be occupied.
@@ -229,23 +171,23 @@ The puzzle is a pure TypeScript library inside the game’s package (`packages/p
 - **Furniture:** a type and an instance id. Large pieces cover several cells (a meeting table over 2 cells is one instance), so a clue like “beside the meeting table” means beside any of its cells.
 - **Window cells:** cells along an outer wall can be marked as windows, which allows clues like “by the window”.
 - **Doors:** a closed door in the wall between two neighbouring cells of different rooms, listed in the file as the pair of cells. Every room can be reached from the entrance through doors. Decoration only: no clue names a door, and the solver and generator ignore them.
-- **Entrance:** one cell on the front wall (the last row) with the way out, drawn as a closed double door in the front wall. Decoration only, like doors. Doors as clues (“was by the door”) are a later, separate decision.
+- **Entrance:** one cell on the front wall (the last row) with the way out, drawn as a closed double door in the front wall. Decoration only, like doors.
 
 ### Office furniture
 
-| Furniture               | Can be occupied | Clue wording                          |
-| ----------------------- | --------------- | ------------------------------------- |
-| Chair, office chair     | Yes (sitting)   | “was sitting on a chair”              |
-| Sofa, beanbag           | Yes (sitting)   | “was lounging on the sofa”            |
-| Desk                    | No              | “was beside a desk”                   |
-| Meeting table (2 cells) | No              | “was beside the meeting table”        |
-| Plant                   | No              | “was beside a plant”                  |
-| Printer, copier         | No              | “was beside the printer”              |
-| Fridge, coffee machine  | No              | “was beside the coffee machine”       |
-| Water cooler            | No              | “was at the water cooler” (beside it) |
-| Whiteboard              | No              | “was beside the whiteboard”           |
-| Server rack             | No              | “was beside a server rack”            |
-| Filing cabinet          | No              | “was beside a filing cabinet”         |
+| Furniture               | Can be occupied | Clue wording                    |
+| ----------------------- | --------------- | ------------------------------- |
+| Chair, office chair     | Yes (sitting)   | “was sitting on a chair”        |
+| Sofa, beanbag           | Yes (sitting)   | “was sitting on the sofa”       |
+| Desk                    | No              | “was beside a desk”             |
+| Meeting table (2 cells) | No              | “was beside the meeting table”  |
+| Plant                   | No              | “was beside a plant”            |
+| Printer, copier         | No              | “was beside the printer”        |
+| Fridge, coffee machine  | No              | “was beside the coffee machine” |
+| Water cooler            | No              | “was beside the water cooler”   |
+| Whiteboard              | No              | “was beside the whiteboard”     |
+| Server rack             | No              | “was beside a server rack”      |
+| Filing cabinet          | No              | “was beside a filing cabinet”   |
 
 The list grows with the incidents; each new type needs a sprite, a name and its occupancy.
 
@@ -285,7 +227,7 @@ Row and column clues count from the picture: “in the top row”, “in the sec
 
 The engine has two solvers that share the board model and clue types.
 
-- **Exhaustive solver** (`src/lib/solutions.ts`). Backtracking with constraint propagation counts the solutions of an incident and stops at two. It answers one question: is the solution unique? Propagation is the usual way to keep this fast on grid puzzles ([Hitori and Binairo study](https://arxiv.org/pdf/2608.00768)); 6×6 has at most 720 placements per cast member, so speed is no concern before 9×9.
+- **Exhaustive solver** (`src/lib/solutions.ts`). Backtracking with constraint propagation counts the solutions of an incident and stops at two. It answers one question: is the solution unique? Propagation is the usual way to keep this fast on grid puzzles ([Hitori and Binairo study](https://arxiv.org/pdf/2608.00768)); 6×6 has at most 720 placements per cast member, so speed is no concern.
 - **Marking solver** (`src/lib/marking.ts`). Solves like a person and knows only what a player can see: the X marks and the people placed. The harder techniques give it a fact about one person, which it keeps only until the next X or placement. Its ten techniques and the hard rules checked with it (`src/lib/playable.ts`) are in [How a good incident solves](puzzle-design.md). The generator, the validation below and the hints build on it: each of its steps is a ready-made hint.
 
 ### Difficulty rating
@@ -304,7 +246,7 @@ The generator works offline as a command (`pnpm postmortem:generate`, like `pnpm
 6. **Check and choose.** A draft that isn't sound or breaks a hard rule of [How a good incident solves](puzzle-design.md) is thrown away. Of the sound drafts from all seeds tried, the one that meets the guide's wishes best wins. It names its seed; that seed with `--tries 1` gives it again. Drafts go to `src/incidents/drafts/`, and `--steps` prints a draft's solve step by step.
 7. **Edit.** A person rewrites clue sentences, intro and reveal in the incident’s voice. The checks run again on every change.
 
-The generator never runs in the browser in the MVP; players only get reviewed incidents. Endless or daily random incidents can come later on top of the same command.
+The generator never runs in the browser; players only get incidents a person has edited.
 
 ### Incident file format
 
@@ -365,16 +307,16 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
   },
   "cast": [
     {
-      "id": "it",
-      "character": "it"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
       "id": "intern",
       "character": "intern"
     },
     {
-      "id": "jo",
-      "character": "pm-jo"
+      "id": "it",
+      "character": "it"
     },
     {
       "id": "laptop",
@@ -418,9 +360,9 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
 }
 ```
 
-This is INC-000 in full, the hand-made reference file (`src/incidents/inc-000.json`). Positions are \[row, column\], counted from 1, with row 1 the top row. Furniture letters: `F` fridge, `d` desk, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. It has one solution, even without using the culprit rule, so on Day One the rule is needed only at the end. The plants teach “walls matter”: 2,3 in the IT corner touches the kitchen’s plant, but not beside it, and without the wall Finn’s cells would share no line.
+This is INC-000 in full, the hand-made reference file (`src/incidents/inc-000.json`). Positions are \[row, column\], counted from 1, with row 1 the top row. Furniture letters: `F` fridge, `d` desk, `p` plant, `s` sofa, `.` floor; the full legend is `FURNITURE` in `src/lib/board.ts`. It has one solution, even without using the culprit rule, so on Day One the rule is needed only at the end. The plants teach “walls matter”: 2,3 in the IT corner touches the kitchen’s plant, but not beside it, and without the wall Finn’s cells would share no line.
 
-The full schema has these fields: `id`, `title`, `severity`, `intro`, `reveal`, `revealScene`; `board` with two separate letter grids (`rooms` and `furniture`), `roomLegend` (each room's kind and name), `rowNames`, `columnNames`, `windows`, `doors` (pairs of neighbouring cells in different rooms) and `entrance` (one cell in the front row); `cast` (ids, characters, an optional name for this incident), `target` and `culprit`, everyone but the target being a suspect; `clues`, each with `subject`, `type`, parameters and `text`; `solution`; an optional `rules` list (after the MVP); and `generator` (seed, template). INC-000 is written by hand first, as the complete reference file for the schema and the tests.
+The full schema has these fields: `id`, `title`, `severity`, `intro`, `reveal`, `revealScene`; `board` with two separate letter grids (`rooms` and `furniture`), `roomLegend` (each room's kind and name), `rowNames`, `columnNames`, `windows`, `doors` (pairs of neighbouring cells in different rooms) and `entrance` (one cell in the front row); `cast` (ids, characters, an optional name for this incident), `target` and `culprit`, everyone but the target being a suspect; `clues`, each with `subject`, `type`, parameters and `text`; `solution`; and `generator` (seed, template). What a file has to keep beyond its shape is in [contracts.md](contracts.md).
 
 ### Validation
 
@@ -438,7 +380,7 @@ So a hand edit that breaks an incident fails the build, the same way a changed s
 
 ## Gameplay
 
-The player picks what to put down, a person or the X, then taps where. Both are in the cast row under the board, and one yellow frame says what the next tap does. How this was chosen, and what other games do: [placing-research.md](placing-research.md). Every action can be undone, and the game helps with bookkeeping but never with deduction unless asked.
+The player picks what to put down, a person or the X, then taps where. Both are in the cast row under the board, and one yellow frame says what the next tap does. It takes exactly as many taps as an X tool in the bar would (20 per incident) and fewer than picking the cell first (28), but it leaves one place to look and no separate mode to forget: not noticing the mode is what players of such games complain about most. A hold is only ever an extra, since nobody finds a gesture that is not shown, and in Murdoku it does the opposite: there it places. Every action can be undone, and the game helps with bookkeeping but never with deduction unless asked.
 
 ### Placing
 
@@ -461,7 +403,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 - **The X stands apart from the cards,** by a gap wider than theirs, in their style: the X, “Cross out” and its key. On phones the words take two lines. For screen readers it is not in the cast’s group. It stays picked until the player picks a face; the game never switches away from it by itself. The statements stay with the person selected before, since an X usually comes from thinking about someone.
 - **After an X is set or cleared** with a finger or the mouse, the cursor’s yellow corners stay off that cell until the cursor moves or a key is pressed. With the keyboard they stay, or the player would not see where they are.
 - **When the mouse leaves the board,** the cursor goes out of sight: the corners, the “no” sign and what a press would do. Its cell is kept, and the arrows, Home, End and Tab show it again and work as always. Enter, Space and X only show it the first time and change nothing yet, since the player could not see which cell they would change. Whoever plays by keys keeps the cursor when the mouse is only nudged: it takes a press of the mouse to hide it.
-- **Everyone in the row is one card:** the face, the name and a quiet line under it with their number as a small drawn key (not on touch) and “Target”, on the ground the picked person’s statements have. All cards are as wide as each other. The key stays when someone is placed, since it is how to pick them again. Chosen in [cast-names-research.md](cast-names-research.md).
+- **Everyone in the row is one card:** the face, the name and a quiet line under it with their number as a small drawn key (not on touch) and “Target”, on the ground the picked person’s statements have. All cards are as wide as each other. The key stays when someone is placed, since it is how to pick them again. A bare digit was read as a label, not a key, and a line round the face alone cut face and name in two; hence the drawn key and the one card.
 - **A face fills its tile,** the same dark blue behind everyone and behind the X, with no frame: 46 CSS pixels wide on a phone, 42 at 360. Its art grows in whole device pixels, so a phone’s tile cuts a little of the empty edge around a face.
 - **What is picked** has a thin yellow line, about 2 CSS pixels, right at its card’s edge, and its name in bold, so it does not depend on the colour alone. The card of someone a statement names has the same line in white, outside the yellow one when it is also picked. Someone placed has a map pin in the X’s cream enamel on the upper right corner of the dimmed face, its pixels no larger than the face’s, as is the question mark for a maybe; at the final question, where everyone is placed, the pins go. The keyboard’s focus is a line under the name.
 - **What a press would do shows before it is made,** on the cell under the mouse, under a finger while it is down, or on the keyboard’s cursor: the picked person, their mark or the X, faint, between the cursor’s yellow corners. Where the press would be refused, a “no” sign stands there instead: an enamel sign, a red ring with a line through it on a cream plate, in the middle of the cell. Where it would take something away or select someone, only the cursor shows. The cursor goes along with the mouse; a finger that slides off its cell puts nothing down.
@@ -472,7 +414,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 ### X and maybe
 
 - An **X** marks a cell as empty for everyone: pick the X, then tap cells. Doing it again removes it. Whatever is picked, holding a cell, a right click, or the X key on the cursor’s cell does the same.
-- A **maybe** says “perhaps this person”, only in SEV-2 and SEV-1: easier incidents are solved without one, so there it would only be one more thing to learn. Tap the face of the picked person again (or press their number again, or N), and a tap on the board toggles a maybe for them; once more, and a tap places them. Picking anyone else, or the X, is certain again. The face of someone placed only picks them.
+- A **maybe** says “perhaps this person”, only in SEV-2 and SEV-1: easier incidents are solved without one, so there it would only be one more thing to learn. Before, a Notes button far from the faces switched the mode while the frame stayed the same, and it was mixed up with the X; so now the frame and the face themselves say how sure a tap is. Tap the face of the picked person again (or press their number again, or N), and a tap on the board toggles a maybe for them; once more, and a tap places them. Picking anyone else, or the X, is certain again. The face of someone placed only picks them.
 - The picked face says which it is. Certain: a solid yellow frame, “Lena”, and a muted “?” in the corner of the tile. Maybe: a dashed frame, “Lena?”, and a bright “?”. A screen reader hears “Lena, maybe, not placed”, and “Maybe Lena” or “Place Lena” on the switch.
 - A maybe shows as a small face with a “?”, in a 3 by 2 slot layout inside the cell, each on a tile in the person’s main clothing colour (see Marks on the board).
 - An easier board saved with maybes, from when every incident had them, keeps the “?”, so the player can take them off.
@@ -492,6 +434,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 
 ### Undo and reset
 
+- After a placement the next unplaced person is picked, which is right a little less than half the time and never costs a tap.
 - Undo and redo are unlimited for placements, X marks, maybes and ticks. A placement and the statements it ticks off are one step.
 - Reset clears the board after a confirmation; hints used stay counted.
 
@@ -587,9 +530,9 @@ The title opens on a splash: the large logo and the call to play on the case wal
 
 On the wide stage the incidents, the briefing and the result take the whole window too, like the board: no box around them. Their windows stay as wide as they read well, stand near the middle, and the title keeps its place while the tabs change the list. The way back names its place: “Back to main menu” from the incidents, “Back to incidents” from the briefing and the result, wherever the briefing was opened. On the wide stage it is the last line of the menu, on a phone it stands only in the bar of controls. A window over a screen says “Close”. The queue is one list: longer than its window it scrolls, with a rail beside it, and the way back stays in sight. It opens on the next incident, with the one before it above. On a phone the severity is only its number under SEV, and under the list there is room for an incident’s whole description. The reveal scene grows with the window. In a window larger than 1920 by 1080 every screen grows with it, in whole device pixels: windows and words keep about the share of the window they have there.
 
-Every screen has the same size, from the first paint on: the loading screen fills the window before the game's code has arrived. It never stays without a word: when that code fails, or is not there after 15 seconds, it says so and the player can try again, and the save stays as it is. With a mouse, scrolling near the game snaps the page so that the stage fills the window. It also rests at its own top and bottom, so the site's header and footer stay in reach. No snapping on touch devices, where it kept a swipe from reaching the header, nor where the stage may be higher than the window.
+Every screen has the same size, from the first paint on: the loading screen fills the window before the game's code has arrived. While it loads, meetings fall into a full calendar week, and short lines under it take turns (“Loading. This could be an email.”). It never stays without a word: when that code fails, or is not there after 15 seconds, it says so and the player can try again, and the save stays as it is. With a mouse, scrolling near the game snaps the page so that the stage fills the window. It also rests at its own top and bottom, so the site's header and footer stay in reach. No snapping on touch devices, where it kept a swipe from reaching the header, nor where the stage may be higher than the window.
 
-The game can be installed as an app, only the game and not the site: its page links a web app manifest of its own. Installed, only the game shows, without the site's header and footer, and inside the phone's safe areas, with the game's ground around it. It needs the network: there is no offline play yet. On an iPhone, an iPad and in Safari on a Mac the app has a save of its own, and Options say so.
+The game can be installed as an app, only the game and not the site: its page links a web app manifest of its own. Installed, only the game shows, without the site's header and footer, and inside the phone's safe areas, with the game's ground around it. It needs the network: there is no offline play. On an iPhone, an iPad and in Safari on a Mac the app has a save of its own, and Options say so.
 
 A first visit goes Title, then straight into INC-000 Day One; later visits go Title, Incidents, Briefing, Board, Postmortem result, and back to Incidents.
 
@@ -608,7 +551,7 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 
 ### Board layout
 
-- Board art is drawn for cells of 24 by 22 stage pixels (`CELL`, `CELL_HEIGHT`): the floor is foreshortened like everything on it, while rows and columns stay straight and equally wide, because players count them. In the tall layout the board is drawn at twice that, 48 by 44 per cell: the cells of a 6×6 take 288 of the stage’s 320 pixel width and those of a 4×4 192, so a cell is 48 by 44 CSS pixels on most phones under 390 wide. From 390 wide on (an iPhone 12, a Pixel 7) it is at least 54 by 49.5, and 64 by 59 on the largest, unless the page is lower than 640: there the statements need the room (`boardPixel`). The user chose the larger cells over even art pixels: on such a phone some art pixels are one device pixel wider than their neighbours. In the wide layout cells stay at 24 (a 6×6 building takes 166 of the 214 rows), with the frame not cropped. 9×9 after the MVP gets its own plan (32 per cell on tall, a rework of the wide layout).
+- Board art is drawn for cells of 24 by 22 stage pixels (`CELL`, `CELL_HEIGHT`): the floor is foreshortened like everything on it, while rows and columns stay straight and equally wide, because players count them. In the tall layout the board is drawn at twice that, 48 by 44 per cell: the cells of a 6×6 take 288 of the stage’s 320 pixel width and those of a 4×4 192, so a cell is 48 by 44 CSS pixels on most phones under 390 wide. From 390 wide on (an iPhone 12, a Pixel 7) it is at least 54 by 49.5, and 64 by 59 on the largest, unless the page is lower than 640: there the statements need the room (`boardPixel`). The user chose the larger cells over even art pixels: on such a phone some art pixels are one device pixel wider than their neighbours. In the wide layout cells stay at 24 (a 6×6 building takes 166 of the 214 rows), with the frame not cropped.
 - The building is larger than its cells: with the outer walls and the back wall, a 6×6 board is 150 by 166 stage pixels of art (300 by 332 on the tall stage). Figures are about 28 high in a box of 20 by 32 and furniture has a size per type; both stand 2 above their cell’s bottom edge and may rise into the cell above. The numbers live in the art manifest (see contracts.md).
 - **Tall (phone upright):** incident bar on top (ID, title, severity, the goal under them), the board, the cast row, the statements, the legend and the action bar. The statements in their own order, only whole ones and only as many as fit, one of the selected person always among them; the Statements button carries their number beside its icon and opens the rest. The ghost’s speech bubble takes the statements’ place and grows upwards over the faces if it is long, so the bar never moves. No scrolling. On a short phone (a stage under 620 stage pixels high, such as an iPhone SE) the incident bar and the legend are left out of sight and the goal and the statements stand closer, so on a phone 553 high a statement of three lines still fits, and one that does not shows cut and scrolls. The selected person’s statement never gives way to an empty space; the names under the faces stay, unless the ghost’s question is so long that it covers them, when the figures wear theirs.
 - **Wide (desktop and tablet):** one row across the top, on one line: the ID, the title and the severity on the left, the question on the right. It has a fixed height, taken off the board’s before anything is drawn, so nothing moves. Under it the board first. The stage is the whole window, and the board stands on the left, as large as the height left allows in whole device pixels per art pixel (on a 1x screen at a fraction, so it never drops a whole step). Everything else is one column on its right, at most 240 stage pixels wide, whose top is the board’s outer wall: the cast row, the ghost, the statements, and at the bottom the action bar, each icon over its label, and the legend. The text keeps its size, whatever the board’s. **A largest size:** a cell is at most 192 CSS pixels wide on every screen (`LARGEST_CELL`), four for each pixel of the art, or it looks coarse; Day One reaches that at about 1950 by 1100, the other incidents a little over 2560 by 1440. The text of every screen stops growing at 2560 by 1440 (`LARGEST_FILL`). Words to read stop earlier, at 16 px or the size set in the browser (`--bui-reading-max`): the statements, beside the board and in the full list, the ghost’s bubble, the names under the faces and How to play. A statement’s box stops with them, at 18 px, the area to press does not. Titles, buttons and key hints go on growing, and so does the culprit’s line in the reveal; on a phone nothing changes. In a larger window board and column stand together in the middle, no higher than the board. The floating ghost stays with them. The room under the statements stays free for the floating ghost and its bubble. The board opens in the middle of the window at once, so nothing moves under the first press. A refusal comes out of the board’s front wall.
@@ -634,11 +577,11 @@ Each kind of information has its own place in a cell, so several can show at onc
 
 ### Cast
 
-The cast takes nine of Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo; Walter, the boss) and adds five: Rosa, the grande dame of design, in place of Pushback’s Kim; Finn, the intern; Uwe from IT; Arne, the agile coach; and Leni, the office dog (a pug lady). Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new; Pushback’s sheets serve only as reference for how each character looks. The Gemini mockup already drew Jo from her Pushback sheet without being asked, so new poses for existing characters look feasible.
+The cast takes nine of Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo; Walter, the boss) and adds five: Rosa, the grande dame of design, in place of Pushback’s Kim; Finn, the intern; Uwe from IT; Arne, the agile coach; and Leni, the office dog (a pug lady). Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new; Pushback’s sheets serve only as reference for how each character looks.
 
 ### Look
 
-The art looks like a polished 16-bit game: clean sprites with real shading, not flat icons. It replaces look D; what carries over is one signature colour and one shape per character, and outlines in a darker tone of the colour they surround rather than black.
+The art looks like a polished 16-bit game: clean sprites with real shading, not flat icons. Each character has one signature colour and one shape, and outlines are a darker tone of the colour they surround rather than black.
 
 **One camera.** Everything on the board is seen from above and from the front, orthographic: one step of depth is drawn as long as one step of height, uprights stay upright, and nothing shrinks with distance. Every piece shows its top face above its front face. The floor lies in the same view: its tiles and boards are shorter from front to back than from side to side, and so are the light and the tape on it. Pieces face straight to the front; people may turn a little.
 
@@ -686,7 +629,7 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 | Back wall, inside wall       | 11 each, one per room kind       | 24 by 32, 24 by 8                                                                                      | The wall’s face with its skirting, in the look of the room in front of it. The pattern repeats within a cell, so neighbours join with no seam                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Shared wall pieces           | 9                                | see `manifest.ts`                                                                                      | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance; a closed door seen from the front, and one from above                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Reveal scene                 | 4                                | 480 by 270                                                                                             | Open office, meeting room, the Boss’s office, design studio: the board from twice as close, same camera, furniture and light. The middle stays empty for the culprit, and is all a phone shows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Reveal sheet                 | All 14 people and the ghost      | 72 by 112 per cell                                                                                     | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60. The ghost’s: hover twice, point; 57 high, for hints until the floating ghost takes over                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Reveal sheet                 | All 14 people                    | 72 by 112 per cell                                                                                     | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Floating ghost               | 10                               | 33 by 38                                                                                               | The whole figure, about 28 high, over the board with a hint or at the end: hover twice, talk, point left, right, up and down, and shake its head in three pictures. The head keeps its place in every pose, the face turns; `GHOST_TIP` says where each finger ends                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Logo                         | 1                                | 104 by 38                                                                                              | The game’s name in two lines of leaning letters; Leni has stolen the yoghurt. A phone shows it larger, at whole device pixels                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Title background             | 6                                | 320 by 214, 320 by 800, 320 by 384                                                                     | The case wall: one picture for the wide stage; for the tall one the cork with the lamp from the top and the photos from the bottom, since phones differ in height. Each has a second one with only what the lamp brightens while it flares. The lamp’s light fades evenly, never in rings                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -734,25 +677,19 @@ Small changes of colour are made on the finished sprite, not by painting it agai
 
 At 8 frames per second like Pushback (but for the late wave and the way into the menu), and every motion, the typewriter included, has a still version when the system asks for reduced motion (Blip UI’s `useReducedMotion`).
 
-- **Idle:** tokens stand still. Later, once the figures are settled, each character gets an occasional idle animation of a few sprite frames (Walter checks his wristwatch), never a bob of the whole sprite, which players found distracting.
+- **Idle:** tokens stand still. They never bob as a whole, which players found distracting.
 - **Into the menu:** a press on the title’s call answers with two blinks of the call, the logo glides to its place over the menu (on the tall stage, where it stays, it gives by three stage pixels), the lamp flares in two pulses and the menu’s window opens from its middle; it is open after 400 ms, the light is back after 550 ms. The menu takes presses from the start: one counts and ends the way at once. It moves on the browser’s own frames. Only on the way from the call: coming back to the title, or with reduced motion, the menu is there at once.
 - **Place:** the figure drops into the cell from 10 stage pixels up, touches down in a landing picture of its own (knees bent, or sinking into the seat), bounces once by a stage pixel and stands or sits; row and column darken. Three frames in all. Leni settles in a second landing picture instead of the bounce. Objects and the target poses have no landing picture and drop as they are. With reduced motion the figure is just there.
 - **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason stands on a paper label with a red rim that points at the cell, which keeps its “no” sign as long as the label is there and the mouse is on the board; with the X picked, a cell where someone stands has none, since the sign would hide them. It comes only from a refused click, tap or Enter, never while someone aims, never covers the person who is the reason, and goes with the next key or tap. Where nothing is wrong with the cell, the label points at what to pick first; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** what a hint wrote on the board blinks once, over 750 ms. With reduced motion too: nothing moves, and it is the only sign of what changed.
 - **Everything fits:** the lights go down over the building and its furniture in three steps, everyone stays bright. With reduced motion they switch.
 - **Solved, the late wave:** all lights come on and a wave runs through the office from left to right: people, furniture and the ghost rise and land, column by column. The culprit misses it, and so does one colleague, someone else each time. Then only the culprit’s room is lit, and the culprit hops alone. Last, what it was all about answers from its own cell: the laptop snaps its lid, the yoghurt jumps, the inbox shoots up a letter, Walter snores on. The ghost makes room when it is in the way, and the cursor is off. 36 steps of 125 ms, but the wave and the hop themselves move on the browser’s own frames, along one even curve and with the same time between all columns: in steps they looked as if the game lagged. With reduced motion one still shows the lit room and the answer at its high point, for 1.75 seconds. Then the lights go out over the board, and the reveal scene and the result follow.
-- **The ghost over the screen** (Day One, its later lines, hints) glides to its next place on the browser’s own frames, along one even curve, 300 to 600 ms by the way it has: in three steps it jumped up to 340 pixels at once. It points once it is there. Its words are at their new place at once and never wait for it, so a quick Next works. It does not fly in when it first appears.
+- **The ghost over the screen** (Day One, its later lines, hints) glides to its next place on the browser’s own frames, along one even curve, 300 to 600 ms by the way it has: in three steps it jumped up to 340 pixels at once. It points once it is there. Its words are at their new place at once and never wait for it, so a quick Next works. It does not fly in when it first appears: it comes in dots, its face first and then down to the tail, and leaves the same way backwards, its eyes and mouth last, in about 280 ms (`ghost-dissolve.ts`; Pushback’s ghost does the same). Its bubble is gone with the press, and the next press counts at once. With reduced motion it is simply there or gone.
 - **The ghost over the building,** at the end: moves in steps of 125 ms. With reduced motion it is at once where it goes, its head turned for a no, and nobody ducks or hops.
 
 ### Sound
 
-Sound moves into Blip UI, so components and their sounds come together for every game. Blip UI already lets components report what happened through `useFeedback()` (move, confirm, back, bump, tick, ping, and `type` with the letters a `Typewriter` step adds), but today each game has to bring the sounds itself, and Pushback’s synthesizer lives in its own `ui/audio`.
-
-- **Each component owns its sound,** defined next to it in its own folder: the `Typewriter`’s blip lives with the Typewriter, the `Picker`’s click with the Picker, the `Stamp`’s thud with the Stamp, a `Dialog`’s open and close with the Dialog. A component used anywhere makes its sound without the game doing anything. Underneath, Blip UI gets Pushback’s chip synthesizer (pulse, triangle and noise channels, made in code, no audio files) and a sound provider that owns the audio context, the volume and the on/off settings under a key each game names. A game can switch the kit’s sounds off or override a single one through the provider, but never has to supply them.
-- **Voices:** the `type` sound takes a voice (pitch and timbre per speaker), so the ghost, Leni and Walter each sound different while text types on.
-- **New feedback events** for components that need them, such as a stamp landing or a notification appearing.
-- **Games keep their own music and special effects** (melodies, stingers, the solved jingle) as data passed to the engine, since Blip UI holds no game data. Postmortem reuses Pushback’s effects where they fit.
-- Pushback switches to the Blip UI engine in the same work package, without a change in how it sounds.
+Sounds are made in code by Blip UI’s chip synthesizer (pulse, triangle and noise channels), with no audio files. The kit’s components bring their own: the `Typewriter` its blip, the `Picker` its click, a `Dialog` its open and close. How that works, and how a game replaces one, is in Blip UI’s guide on sound. The game passes in only its music and its own effects as data (`src/ui/sounds.ts`).
 
 Postmortem’s own sounds:
 
@@ -763,7 +700,7 @@ Postmortem’s own sounds:
 
 ## Content
 
-Postmortem writes like Pushback: dry, short, and about situations everyone with an office job has sat through. Pushback’s lines follow fixed rules (under 70 characters, no names, readable out of context, checked by a test); Postmortem adopts the same idea with rules of its own.
+Postmortem writes like Pushback: dry, short, and about situations everyone with an office job has sat through. The rules below are its own, and tests check those that can be checked.
 
 ### Tone
 
@@ -778,7 +715,7 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 - One sentence, under 70 characters, in past tense, naming people by name.
 - A statement carries exactly the fact of its clue and nothing else. The joke sits in the wording, never in the fact: “Bo was beside the fridge, as always” is fine; “Bo was probably near the fridge” is not.
 - Each clue type has fixed phrases, kept in the library (table below). A test checks that every statement contains one of its type’s phrases with the right names filled in, so a rewrite cannot quietly change the meaning. A running-gag tail after a comma is allowed as long as it adds no fact (“Bo was beside the fridge, as always”).
-- Rows and columns are named the same on every floor plan: the top row, the second row, … the bottom row; the first column, the second column, … the last column. INC-000 changes with the new Day One.
+- Rows and columns are named the same on every floor plan: the top row, the second row, … the bottom row; the first column, the second column, … the last column.
 
 The words for places, and the ones to avoid, are in the [glossary](glossary.md).
 
@@ -833,7 +770,7 @@ The tails that carry a trait live in `src/incidents/tails.json`, by character, a
 
 ### Incident briefs
 
-Each incident is briefed by hand before the generator runs: the floor plan template, the target and the culprit are chosen by the author for the story, and the generator places everyone else and writes draft statements around them. These briefs are a first draft.
+Each incident is briefed by hand before the generator runs: the floor plan template, the target and the culprit are chosen by the author for the story, and the generator places everyone else and writes draft statements around them.
 
 | ID                               | Rooms                                                                    | Target                      | Culprit | Reveal line                                                 |
 | -------------------------------- | ------------------------------------------------------------------------ | --------------------------- | ------- | ----------------------------------------------------------- |
@@ -873,16 +810,16 @@ Every character appears at least twice, Leni three times and never as the target
 
 ## Platform
 
-Postmortem copies Pushback’s setup in the repo wherever it can, so both games are built, tested and shipped the same way.
+Postmortem follows Pushback’s setup in the repo wherever it can, so both games are built, tested and shipped the same way.
 
 ### Package and route
 
 - Package `packages/postmortem` (`@sebald/postmortem`), depending on `@sebald/blip-ui`. It exports `Game` and a typed event, like `@sebald/pushback`.
 - `src/lib` holds everything pure (engine, generator, save, events) and runs under the Node test runner; `src/ui` holds the screens; `src/incidents` holds the incident files; `src/assets` holds sheets with their Gemini sources.
-- Page at `src/app/(page)/lab/postmortem`, with a `TrackedGame` client wrapper, a lab entry in `src/lib/lab.ts` (title, blurb, bento tiles for the home page) and Open Graph and Twitter images, all like Pushback’s page.
+- Page at `src/app/(page)/lab/postmortem`, with a `TrackedGame` client wrapper, a lab entry in `src/lib/lab.ts` and a picture for link previews.
 - Scripts: `pnpm postmortem:generate` for drafts, moved by hand into `src/incidents` to ship them; `pnpm postmortem:alike` for how close incidents are to each other; `pnpm postmortem:renumber` for numbering all incidents anew. Package changes get a changeset, as the repo requires.
 
-* **No copied art.** Postmortem’s art is all its own, drawn new (see Presentation), so none of Pushback’s pixel art is copied; only the sprite loader’s pattern is. Sound is not copied either: it moves into Blip UI (see Sound).
+* **No copied art.** Postmortem’s art is all its own, drawn new (see Presentation), so none of Pushback’s pixel art is copied; only the sprite loader’s pattern is.
 * **Site wiring:** the root `package.json` depends on `@sebald/postmortem`, the game's page imports its styles (`src/app/(page)/lab/postmortem/postmortem.css`, a superset of the site's), and the package brings its own `tall:` and `touch:` variants and `cn` helper, with no `@/` imports. The palette goes on the stage as `--bui-*` values.
 
 ### Saving
@@ -911,7 +848,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 
 ### Events
 
-The game reports moments worth counting as typed events (`postmortem:event`), and the page forwards them to Vercel Analytics, the same way Pushback’s `trackPushback` does: screen shown, incident started, hint used, wrong guess (`postmortem:reject`), a full board that does not fit (`board:miss`), incident resolved, onboarding finished or skipped. Vercel’s plan allows two properties per event, so events are split (for example an incident event with action and ID, and a solve event with severity and hints), and their types join AnalyticsEvents in src/lib/analytics.ts. Nothing personal is sent.
+The game reports moments worth counting as typed events (`postmortem:event`), and the page forwards them to Vercel Analytics, the same way Pushback’s `trackPushback` does: screen shown, incident started, hint used, wrong guess (`postmortem:reject`), a full board that does not fit (`board:miss`), incident resolved, onboarding finished or skipped. Vercel’s plan allows two properties per event, so the site forwards only a few and splits them (`postmortemAnalytics` in `src/lib/analytics.ts`). Nothing personal is sent.
 
 ### Accessibility
 
@@ -927,120 +864,24 @@ The game reports moments worth counting as typed events (`postmortem:event`), an
 - **Library (Node test runner):** the engine, the generator’s same-seed-same-draft rule, the save and its migrations, and the incident checks from the puzzle logic section, including the statement phrases.
 - **Game flows (Playwright, like `tests/game` for Pushback):** onboarding by keys and by taps, INC-001 solved on desktop and on a phone, a wrong guess, a hint shown and done, a “what if” in its two pictures, leaving and resuming from the save. Seeded, with the clock held, reading only roles and names so the tests survive UI changes.
 - **Screenshots:** one per screen, desktop and phone, Linux only, as the repo already does for Pushback.
-- The repo’s “Game” workflow also runs on changes to the Postmortem package.
-
-Today every test and check names Pushback only, so Postmortem adds: its own folder and helpers under `tests/game/postmortem` (matching the region “Postmortem, …”), `packages/postmortem/**` in the `game.yml` paths and in the screenshot update script, and a Postmortem typecheck step in `scripts/blip-check.mjs`.
+- The repo’s “Game” workflow runs on changes to the package, and `pnpm blip:check` type-checks it.
 
 ### Performance
 
-- The marking solver also runs in the browser, for hints; on 6×6 it answers instantly. For 9×9 after the MVP it can move into a web worker.
-- Incident files are small JSON and ship with the game; reveal scenes and music load only when first needed.
-- Proposed budget: the first playable screen within about 1 MB of downloads on a phone (sprites as lossless WebP at two art pixels per stage pixel, so a 480 by 270 scene is a 960 by 540 image; the reveal sheets load only when a reveal starts).
+- The marking solver also runs in the browser, for hints; on 6×6 it answers instantly.
+- The title loads without the rest of the game, and the incidents, reveal scenes and the closing picture come only when they are needed. The rules for that are in `AGENTS.md` under Performance, the page’s budget in `scripts/perf-budget/budget.ts`.
+- Sprites are lossless WebP at two art pixels per stage pixel.
 
 ### Sharing
 
 The postmortem card offers a share text without spoilers, in the style of Pushback’s result card: “Postmortem INC-005 Slide 97, SEV-3, resolved in 6:12 with 1 hint” and the link.
 
-## Building
+## What belongs in Blip UI
 
-The game is built in small, finished work packages, each one verified before the next starts. Architecture and code quality are part of the work, not a later cleanup.
-
-### Practices
-
-- Follow the repo’s own rules first (`AGENTS.md`): pure logic in `src/lib`, UI in `src/ui`, no test-only code in the game, seeded randomness, changesets for package changes.
-- Quality skills come from [pstack](https://github.com/backnotprop/pstack), the skill set Cursor’s team open-sourced; the mirror installs into Claude Code as plain agent skills (`npx skills add backnotprop/pstack`). Which skill applies where is listed under Quality skills below.
-- Every work package ends with proof, not a claim: `pnpm lint`, `pnpm format:check`, `pnpm typecheck` (the root and the package’s own), `pnpm test`, `pnpm test:game` and `pnpm changeset:check`, plus `pnpm blip:check` with a base branch when Blip UI changed, and a look at the affected screens on a phone and a desktop. `blip search` needs the Blip CLI built first; the art is cut with the scripts in `src/assets/scripts`.
-
-### Quality skills
-
-The pstack skills each fit a phase or track. The principle skills (type system discipline, boundary discipline, prove it works, fix root causes) apply throughout.
-
-| Where                   | Skill                                               | What it checks                                                                                                                                                  |
-| ----------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contracts               | `architect`                                         | Types, signatures and module layout are sketched before code, and the skill stays in the loop while the tracks fill them in                                     |
-| Contracts               | `principle-model-the-domain`                        | Board, cast, clue and incident read like the game’s own words                                                                                                   |
-| Track A Engine          | `tdd`                                               | Rules checker and solvers have cheap local tests, so tests come first                                                                                           |
-| Track A Engine          | `interrogate`                                       | Adversarial review of solvers and generator: can a puzzle end up with two solutions, or a clue that gives the culprit away? Only findings proven by a run count |
-| Track A Engine          | `arena`                                             | Several generator approaches built side by side, the best one kept                                                                                              |
-| Track B Blip UI         | `blast-radius`                                      | What a Blip UI change could break in Pushback and the site, proven by running it                                                                                |
-| Track B Blip UI         | `principle-migrate-callers-then-delete-legacy-apis` | Pushback moves to the Blip UI sound engine before its own engine is deleted                                                                                     |
-| Tracks D, joins         | `create-verification-skill`                         | A project skill that plays Postmortem the way a player does, next to the Playwright tests                                                                       |
-| Every work package      | `principle-sequence-verifiable-units`               | Small units, each ending in a state that can be checked, stacked so the sequence proves itself                                                                  |
-| After each work package | `correct`                                           | Mistakes that keep coming back become a type, a lint or a test instead of another note                                                                          |
-| TypeScript              | `typescript-best-practices`                         | Applies to every .ts and .tsx file                                                                                                                              |
-
-**Reviews.** Claude Code's `/advisor` is deprecated (it turns off on January 5, 2027) and is not used. In its place, a fresh subagent reviews where a wrong decision is expensive: it gets the spec and the code, not the working session's reasoning, so it judges the work rather than agreeing with it.
-
-- **Contracts:** before they are fixed, a review against `architect`, `principle-model-the-domain` and `typescript-best-practices`.
-- **Track A:** before the solvers and the generator are declared done, an `interrogate` review: only findings proven by a run count.
-- **Before each join:** a review of what the tracks deliver against the contracts.
-- Art, content and the game shell need none beyond the usual checks.
-
-`no-comments` is used from now on, for new code and for a cleanup before the contracts phase (below).
-
-### Phase 0: comment cleanup
-
-Before the contracts phase, `no-comments` cleans the existing code, so Postmortem starts in a codebase that already follows the new rule. Its reviewer deletes comments that restate the code, keeps only comments about things the code cannot change (a browser quirk, an outside limit such as Vercel’s two properties per event), and turns “do not remove” style warnings into a type, test or lint where one is cheap.
-
-- **One pull request per area,** smallest first: the site (`src`, about 680 comment lines), Pushback (about 2,000), Blip UI (about 4,500).
-- **Blip UI exception:** the doc comments on exported component props stay. Blip UI’s docs build reads each prop’s description and `@default` from them to generate the props tables, and its props snapshot test fails if one goes missing.
-- **Rules updated in the same pull requests:** `AGENTS.md` and Blip UI’s `building-components.mdx` describe the new comment rule, so every later change follows it.
-- **Proof:** every check, test and screenshot passes unchanged, and each pull request carries an empty changeset, since nothing behaves differently.
-
-### Blip UI components
-
-When the game builds an element that is not specific to Postmortem, or builds the same or a similar element twice, it belongs in Blip UI.
-
-1. Check Blip UI first (`pnpm exec blip search <words>`).
-2. If it is missing, build it as a Blip UI component in the game’s branch, following Blip’s own rules (docs page, stories, rules file, tests, changeset).
-3. Open a separate pull request against `main` for that component alone, so it is reviewed and released on its own; the game then uses it from Blip UI.
-4. The board and everything that knows the puzzle’s rules stay in the game.
-
-Already known to be missing in Blip UI, each its own pull request against `main`: the Stamp letters R, T, C, U and V (for ROOT CAUSE and RESOLVED); a keyboard grid with roving focus for the board; and an action bar with game icons (undo, redo, notes, hint, list), since `Controls` takes only Back, Pause and system buttons. Worth checking early: a checklist (onboarding), a ticket row with a severity tag (incident list), and a result card Pushback and Postmortem could share.
-
-### Work packages
-
-The work runs in three phases: a short contract step done in sequence, five tracks that run in parallel, and three joins at the end. Each track owns its own folders, so tracks can run in separate branches (or separate Claude sessions in their own worktrees) without merge conflicts.
-
-**Phase 1: contracts (sequential, short).** Everything the tracks build against is fixed first, as code with no behaviour behind it. What was fixed, where it lives and what changed on the way is in [contracts.md](contracts.md):
-
-- The incident schema as TypeScript types, plus INC-000 as the reference file.
-- The engine’s interface: check a board, count solutions, give the next hint.
-- The save’s shape and the event types.
-- The art manifest: every sprite’s name, size and pose, and the 24 pixel cell grid.
-- The Blip UI component interfaces: sound provider, keyboard grid, action bar, Stamp letters.
-- The empty package and its wiring: route at /lab/postmortem, CI paths, test folder; the empty game renders.
-
-**Phase 2: five parallel tracks.**
-
-| Track        | Owns                                                    | Delivers                                                                                                                                                              | Needs        |
-| ------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| A Engine     | `packages/postmortem/src/lib` (puzzle)                  | Rules checker, both solvers, incident validation, then the generator                                                                                                  | Contracts    |
-| B Blip UI    | `packages/blip-ui`                                      | Sound engine with sounds attached to components, Pushback switched over; keyboard grid; action bar and icons; Stamp letters. Each its own pull request against `main` | Contracts    |
-| C Art        | `packages/postmortem/src/assets`                        | All the game’s art: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                                   | Art manifest |
-| D Game shell | `packages/postmortem/src/ui` (screens)                  | Title, incident list, briefing, More, options, saving, progression, against INC-000 and placeholder art                                                               | Contracts    |
-| E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for every incident from INC-001 on, intros, reveal lines, running-gag tails                                                                      | Contracts    |
-
-**Phase 3: joins.**
-
-1. **Playable board:** placing, notes, statements, hints with the ghost, accusation and the result, built on A’s solvers and B’s grid and action bar. Placeholder art is fine.
-2. **Incidents:** A’s generator turns E’s templates into the incidents from INC-001 on, which are then edited by hand.
-3. **Finish:** C’s art replaces the placeholders, then animation, the music, events, sharing, the accessibility pass, game flow tests and screenshots.
-
-The critical path runs through the engine: contracts, then solvers, then the generator and the playable board. Art (C) is the longest track but blocks nobody, so it starts on day one.
-
-Rules for running tracks in parallel:
-
-- Every track branches off the game branch and merges back at least daily; Blip UI pull requests go to `main` and the game branch picks them up.
-- A track changes a contract only together with this spec, and tells the other tracks.
-- Each track ends its work package with the same proof as always (tests, checks, a look on phone and desktop).
-
-## Status
-
-No product decisions are open. Every part in the inventory is specified in the sections above (puzzle logic, gameplay, presentation, content, platform). What remains is work, not decisions: writing the floor plan templates, generating and editing the 11 incidents, and making the art.
+An element that is not specific to Postmortem, or that the game would build twice, belongs in Blip UI, as a pull request of its own against `main`. Look there first (`pnpm exec blip search <words>`, which needs the CLI built once). The board and everything that knows the puzzle’s rules stay in the game.
 
 ## Title
 
 The game is called **Postmortem**: the review every office holds after a project goes wrong. It pairs with the incidents and their severity.
 
-The title follows the Pushback pattern: one everyday office word that also describes the game. Whodunnit, Hot Desk, Desk Job and Cubicle Crimes were considered.
+The title follows the Pushback pattern: one everyday office word that also describes the game.

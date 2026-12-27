@@ -1,26 +1,29 @@
 # Hints
 
-The ghost helps in three steps: it points at a statement, explains it, then makes the move.
+The ghost shows the next step as a picture on the board. It makes the step only when asked to.
 
 ## Sub-features
 
-- `hint-nudge`: which statement to look at, its place marked on the board
-- `hint-explain`: why
-- `hint-do`: the step made for the player
-- `hint-wrong`: a wrong board is pointed out first
+- `hint-step`: where the X goes or whose only cell it is, with the statements it rests on lit
+- `hint-fact`: a step that needs a fact about one person first comes in two pictures
+- `hint-who`: who was with the target is asked before it is said
+- `hint-do`: “Add the X” or “Place …” makes the step, and one Undo takes it back
+- `hint-wrong`: a wrong board is pointed out first, and left to the player
 - `hint-count`: a hint counts once
 
 ## How to get to it (user POV)
 
 - Board: the Hint button
-- Key H, again for the next step, Esc to close
+- Key H opens it, goes on to the second picture and closes the last one; A makes the step while its button is on show; Esc closes
 
 ## Driving it with Playwright
 
 Preconditions: the flows open a board from a save.
 
 - **All of it.** `R hints.spec.ts`
-- **The three steps.** `-g "nudges, explains"`. After Do it, the person is on the board
+- **A fact, then its step.** `-g "goes on to the X"`
+- **The question.** `-g "asks who was with the target"`
+- **The step made.** `-g "when asked"`. The person is then on the board
 - **Counting.** `-g "counts once"`. Read from the save
 
 ## Gotchas

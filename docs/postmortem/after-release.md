@@ -94,7 +94,6 @@ None of them stops anyone from playing.
 
 Checked against the `pushback-2.0` branch on 27 December 2026.
 
-- **Decided (56): all faces are bright in the role choice,** and only the yellow border shows the choice. Today the others are darker (`src/ui/select.tsx`).
 - **Idea: a harder Stakeholder.** Since missed comebacks count as collected, simulated players beat him more often. Measure with `pnpm pushback:simulate` first.
 - **Idea: clearer ways back and a quieter bar,** as in Postmortem.
 - **Fault: Sam’s line in the role choice,** about three stickers on a laptop, does not fit his picture. New words are shown to the user first.
