@@ -34,6 +34,8 @@ export interface Hands {
   pause: () => Promise<void>;
   resume: () => Promise<void>;
   stay: () => Promise<void>;
+  /** On from the line on screen */
+  goOn: () => Promise<void>;
   toChoice: () => Promise<void>;
   playDuel: (options?: {
     wrong?: boolean;
@@ -53,6 +55,7 @@ const keys = (page: Page): Hands => {
     pause: key('Escape'),
     resume: key('Escape'),
     stay: key('Escape'),
+    goOn: key('Enter'),
     toChoice: async () => void (await toFirstChoice(page)),
     playDuel: options => playDuel(page, options),
   };
@@ -81,6 +84,7 @@ const taps = (page: Page): Hands => {
     resume: () => pick('Resume'),
     stay: () =>
       touch(page.getByRole('alertdialog').getByRole('button').first()),
+    goOn: () => touch(screen(page)),
     toChoice: async () => {
       for (let i = 0; i < 20 && (await offer.count()) === 0; i++)
         await touch(screen(page), 700);

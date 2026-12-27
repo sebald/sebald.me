@@ -100,6 +100,29 @@ test.describe('screens', { tag: '@screens' }, () => {
     await shot(page, 'roster-after-a-win');
   });
 
+  test("a duel's first lines: their answer, and what should have been said", async ({
+    page,
+  }) => {
+    await startRunBy(page, hands);
+    await hands.fight();
+    await expect(said(page)).toContainText(/^You: /);
+    // Past the scene before the first duel, and the question
+    for (let i = 0; i < 6 && /^You: /.test(await said(page).innerText()); i++)
+      await hands.goOn();
+    await expect(said(page)).not.toContainText(/^You: /);
+    await expect(screen(page).getByRole('list')).toHaveCount(0);
+    await shot(page, 'duel-opening');
+
+    const missed = screen(page).getByText('Should have said').first();
+    await hands.playDuel({ wrong: true, until: () => missed.isVisible() });
+    // Longer than any line stays by itself: this one waits for the player
+    await settle(page, 10_000);
+    await expect(missed).toBeVisible();
+    await shot(page, 'duel-missed');
+    await hands.goOn();
+    await expect(missed).toHaveCount(0);
+  });
+
   test('a colleague still locked: its note clear of the window', async ({
     page,
   }) => {
