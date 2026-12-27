@@ -19,7 +19,7 @@ import { FullscreenSetting } from './fullscreen-setting';
 import { canPlay, useSfx } from './use-sound';
 
 const MODE_NOTES: Record<Mode, string> = {
-  easy: 'A ghost helps you and nothing rushes you. The place to start.',
+  easy: 'A ghost helps when you are losing, and nothing rushes you. The place to start.',
   normal: 'No ghost. From the second colleague on, a bar times every answer.',
   hard: 'Less time and longer menus to pick from. The score counts double.',
 };
