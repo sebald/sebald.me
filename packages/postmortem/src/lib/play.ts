@@ -5,11 +5,7 @@ import { hasCell, samePosition } from './position';
 const without = (cells: readonly Position[], cell: Position) =>
   cells.filter(other => !samePosition(other, cell));
 
-/**
- * The board in progress: what the player placed and noted, and which
- * statements they ticked. Hints and the accusation read it; only `act`
- * changes it
- */
+/** The board in progress: what the player placed and noted, and which statements are ticked */
 export interface BoardState {
   placements: ReadonlyMap<CastId, Position>;
   /** X marks: these cells hold nobody */
@@ -31,7 +27,7 @@ export const emptyBoard = (): BoardState => ({
 });
 
 /**
- * What the player (or a hint's third level) does. Rule conflicts are
+ * What the player or a hint does. Rule conflicts are
  * refused before an action is made (`checkPlacement`), so every action
  * here is allowed
  */
@@ -54,7 +50,6 @@ const toggle = (cells: readonly Position[], cell: Position) =>
 export const act = (state: BoardState, action: Action): BoardState => {
   switch (action.kind) {
     case 'place': {
-      // Placing clears the X under the person and the person's own marks
       const placements = new Map(state.placements);
       placements.set(action.member, action.position);
       const marks = new Map(state.marks);

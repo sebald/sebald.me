@@ -75,7 +75,6 @@ const turnsOf = (incident: Incident): Turn[] => {
 
 const all = [alone, onTheWay, ...incidents].flatMap(turnsOf);
 
-/** What the ghost shows one after the other */
 const picturesOf = (view: ShownHint): readonly Picture[] => [
   view,
   ...view.next,

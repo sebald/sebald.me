@@ -48,7 +48,6 @@ const wrongNoteRoom = (incident: Incident, board: BoardState) => {
   return at ? roomCellsAt(incident, at) : null;
 };
 
-/** The board as the marking solver reads it */
 export const onBoard = (board: BoardState): MarkingState => ({
   ...markingStart(board.placements),
   crossed: board.crossed,

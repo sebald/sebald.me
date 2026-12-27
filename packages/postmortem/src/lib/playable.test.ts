@@ -177,7 +177,6 @@ describe('playability', () => {
   });
 
   it('fails three steps in a row with one way on, up to SEV-3', () => {
-    // A draft the generator found before the rule had its number
     const clues = [
       { subject: 'coach', type: 'besideFurniture', furniture: 'fridge' },
       { subject: 'leni', type: 'rowOrColumn', axis: 'column', index: 4 },

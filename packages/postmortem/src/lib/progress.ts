@@ -13,7 +13,6 @@ export const DAY_ONE: IncidentId = 'INC-000';
 /** The first real incident: every other one opens once it is resolved */
 export const FIRST: IncidentId = 'INC-001';
 
-/** What the list needs of an incident */
 export type Listed = Pick<Incident, 'id' | 'severity'>;
 
 export type IncidentStatus = 'locked' | 'open' | 'resolved';
@@ -135,10 +134,7 @@ const withFreshGhost = (save: Save, id: IncidentId): Save =>
     ? { ...save, onboarding: { ...save.onboarding, beats: 0 } }
     : save;
 
-/**
- * A fresh run on an empty board, replacing any in progress; Day One's
- * ghost starts over with it. A locked incident does not start
- */
+/** Replaces any run in progress. A locked incident does not start */
 export const startIncident = (
   save: Save,
   id: IncidentId,
@@ -163,13 +159,13 @@ export const startIncident = (
   return withFreshGhost(started, id);
 };
 
-/** How many of Day One's beats are done; the ghost only moves forward */
+/** The ghost only moves forward */
 export const advanceBeats = (save: Save, done: number): Save =>
   done > save.onboarding.beats
     ? { ...save, onboarding: { ...save.onboarding, beats: done } }
     : save;
 
-/** The board cleared; time and what was counted stay, as the spec's reset says */
+/** Clears the board only: time and counts stay */
 export const restartIncident = (save: Save, id: IncidentId): Save =>
   inProgress(save, id)
     ? withFreshGhost(
@@ -198,7 +194,7 @@ export const playFor = (save: Save, id: IncidentId, ms: number): Save =>
       }))
     : save;
 
-/** Hints are free in Day One and the yoghurt: the card counts them from INC-002 on */
+/** Hints are free in Day One and the first incident */
 export const hintsCount = (id: IncidentId) => id !== DAY_ONE && id !== FIRST;
 
 /** Once per hint (`shownHintKey`), however often it is asked for */
@@ -211,7 +207,6 @@ export const countHint = (save: Save, id: IncidentId, hint: string): Save =>
         hinted: [...current.hinted, hint],
       }));
 
-/** Whether asking for this hint would add to the result: not where hints are free, nor for one counted already */
 export const wouldCountHint = (
   save: Save,
   id: IncidentId,
@@ -219,7 +214,6 @@ export const wouldCountHint = (
 ): boolean =>
   hintsCount(id) && !progressOf(save, id).current?.hinted.includes(hint);
 
-/** One of the ghost's lines, said once per player */
 export const keepSaid = (save: Save, line: string): Save =>
   save.said.includes(line) ? save : { ...save, said: [...save.said, line] };
 
@@ -276,7 +270,6 @@ export interface Resolution {
   best: boolean;
 }
 
-/** Ends the run in play; it becomes the best run when it beats the last best */
 export const resolveIncident = (
   save: Save,
   id: IncidentId,

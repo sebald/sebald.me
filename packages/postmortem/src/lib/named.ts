@@ -3,7 +3,6 @@ import type { CastId, Clue, Incident } from './incident';
 export const nameOf = (incident: Incident, id: CastId) =>
   incident.cast.find(member => member.id === id)!.name;
 
-/** "the laptop" at the start of a sentence: "The laptop" */
 export const capital = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -13,7 +12,6 @@ export const capital = (text: string) =>
  */
 export const namesSubject = (clue: Clue) => clue.type !== 'roomCount';
 
-/** The people a statement names: one, two, or nobody */
 export const namedIn = (clue: Clue): readonly CastId[] => {
   if (!namesSubject(clue)) return [];
   return 'other' in clue ? [clue.subject, clue.other] : [clue.subject];

@@ -50,7 +50,7 @@ export type SeatType = {
 /** The furniture grid's empty cell */
 export const FLOOR = '.';
 
-/** Each room kind has its own floor, so neighbouring rooms always differ */
+/** Each kind has its own floor, so `buildBoard` refuses neighbours of one kind */
 export const ROOM_KINDS = [
   'meetingRoom',
   'openSpace',
@@ -83,13 +83,10 @@ export interface Room {
   cells: readonly Position[];
 }
 
-/**
- * One piece: two desks side by side are two pieces, a meeting table over
- * two cells is one
- */
-/** `plant-2`: the type and its count in reading order */
+/** `plant-2`: numbered per type, room by room */
 export type FurnitureId = `${FurnitureType}-${number}`;
 
+/** Two desks side by side are two pieces, a meeting table over two cells is one */
 export interface Furniture {
   id: FurnitureId;
   type: FurnitureType;

@@ -50,8 +50,8 @@ export interface Picture {
 
 /**
  * A hint as the ghost shows it: the picture, at most two short sentences
- * on what it shows, and for an X the step to make. The ghost points, so
- * the text names no rows or columns
+ * on what it shows, and the move to make. The ghost points, so the text
+ * names no rows or columns
  */
 export interface ShownHint extends Picture {
   /** Which step it is: two that read the same can be about different lines or cells */
@@ -702,6 +702,6 @@ export const shownHintKey = (
     [...placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
     about,
     text,
-    // Saves keep these: a hint of one picture has always had an empty place here
+    // Saves store these keys: a hint of one picture must keep its `null`
     ...(next.length > 0 ? next.map(picture => picture.text) : [null]),
   ]);

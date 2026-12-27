@@ -14,7 +14,7 @@ export type Refusal =
 export type PlacementCheck = { ok: true } | ({ ok: false } & Refusal);
 
 /**
- * What a step establishes: the actions a hint's third level makes. A hint
+ * What a step establishes: the moves the ghost can make for a hint. A hint
  * never rules cells out for one person, as the board could not show it
  */
 export type Deduction = Extract<Action, { kind: 'place' | 'exclude' }>;
@@ -98,5 +98,4 @@ export const hint = (play: Play): Hint => hintOn(play);
 export const accuse = (play: Play & { suspect: CastId }): Verdict =>
   accuseOn(play);
 
-/** The hint's third level: the step, made on the board like a player's own move */
 export const stepAction = (step: Step): Action => step.deduction;
