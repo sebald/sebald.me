@@ -1027,8 +1027,10 @@ export const DuelScreen = ({
             {verdict}
           </Heading>
           {/* The choices under the numbers, beside the lines learned: under
-              both, the card would cover the room */}
-          <div className="mt-[calc(var(--px)*3)] grid grid-cols-[15em_1fr] grid-rows-[auto_1fr] gap-x-[calc(var(--px)*10)] gap-y-[calc(var(--px)*3)] tall:mt-[calc(var(--px)*6)] tall:grid-cols-1 tall:grid-rows-none tall:gap-y-[calc(var(--px)*8)]">
+              both, the card would cover the room. The left column fits the
+              longest name to come next (18.75em), but gives way first, so
+              the longest comeback stays on one line (35em) */}
+          <div className="mt-[calc(var(--px)*3)] grid grid-cols-[clamp(15em,100%-35em-var(--px)*10,18.75em)_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-[calc(var(--px)*10)] gap-y-[calc(var(--px)*3)] tall:mt-[calc(var(--px)*6)] tall:grid-cols-1 tall:grid-rows-none tall:gap-y-[calc(var(--px)*8)]">
             <Ledger className="self-start">
               <LedgerRow label="Exchanges won">
                 {`${exchangesWon}/${exchangesWon + exchangesLost}`}
