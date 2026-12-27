@@ -9,7 +9,6 @@ import {
   PickerGroup,
   PickerItem,
   PickerSetting,
-  type SoundSettings,
   Title,
   canFullscreen,
   toggleFullscreen,
@@ -46,7 +45,7 @@ export interface OptionsProps {
   onDrafts?: () => void;
 }
 
-/** Sound, music, names, dots and ticks on the board, and fullscreen; motion follows the system's setting */
+/** No option for motion: it follows the system's setting */
 export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   const [erasing, setErasing] = useState(false);
   const [install] = useState(installHintNow);
@@ -61,20 +60,20 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   const short = tall && rows < SHORT_ROWS;
   // On a low phone the lines need the room between them, and the legend's
   const Apart = short ? Fragment : PickerGroup;
-  const flip = (key: keyof SoundSettings) =>
-    setSettings({ ...sound, [key]: !sound[key] });
-  const switchFor = (
-    key: keyof SoundSettings,
+  const setting = (
+    id: string,
+    on: boolean,
     label: string,
+    flip: () => void,
     note?: string,
   ) => (
     <PickerSetting
-      id={key}
-      value={sound[key] ? 'On' : 'Off'}
+      id={id}
+      value={on ? 'On' : 'Off'}
       values={SWITCH}
       note={note}
-      onSelect={() => flip(key)}
-      onStep={() => flip(key)}
+      onSelect={flip}
+      onStep={flip}
     >
       {label}
     </PickerSetting>
@@ -88,53 +87,39 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
       <Title>Options</Title>
       <Actions>
         <Picker active={!erasing && !installing}>
-          {switchFor(
+          {setting(
             'sound',
+            sound.sound,
             'Sound',
+            () => setSettings({ ...sound, sound: !sound.sound }),
             keys ? 'M mutes everything, anywhere.' : undefined,
           )}
-          {switchFor('music', 'Music')}
-          <PickerSetting
-            id="names"
-            value={names ? 'On' : 'Off'}
-            values={SWITCH}
-            note={`A name under every placed figure.${keys ? ' L on the board.' : ''}`}
-            onSelect={() => setShowNames(!names)}
-            onStep={() => setShowNames(!names)}
-          >
-            Names on the board
-          </PickerSetting>
-          <PickerSetting
-            id="ticks"
-            value={ticks ? 'On' : 'Off'}
-            values={SWITCH}
-            note="Most of them, once everyone in them is placed."
-            onSelect={() => setTickOff(!ticks)}
-            onStep={() => setTickOff(!ticks)}
-          >
-            Tick off statements
-          </PickerSetting>
-          <PickerSetting
-            id="dots"
-            value={dots ? 'On' : 'Off'}
-            values={SWITCH}
-            note="A pattern on rows and columns someone holds."
-            onSelect={() => setTakenDots(!dots)}
-            onStep={() => setTakenDots(!dots)}
-          >
-            Dots on taken cells
-          </PickerSetting>
-          {canFullscreen() && (
-            <PickerSetting
-              id="fullscreen"
-              value={full ? 'On' : 'Off'}
-              values={SWITCH}
-              onSelect={toggleFullscreen}
-              onStep={toggleFullscreen}
-            >
-              Fullscreen
-            </PickerSetting>
+          {setting('music', sound.music, 'Music', () =>
+            setSettings({ ...sound, music: !sound.music }),
           )}
+          {setting(
+            'names',
+            names,
+            'Names on the board',
+            () => setShowNames(!names),
+            `A name under every placed figure.${keys ? ' L on the board.' : ''}`,
+          )}
+          {setting(
+            'ticks',
+            ticks,
+            'Tick off statements',
+            () => setTickOff(!ticks),
+            'Most of them, once everyone in them is placed.',
+          )}
+          {setting(
+            'dots',
+            dots,
+            'Dots on taken cells',
+            () => setTakenDots(!dots),
+            'A pattern on rows and columns someone holds.',
+          )}
+          {canFullscreen() &&
+            setting('fullscreen', full, 'Fullscreen', toggleFullscreen)}
           {install && (
             <Apart>
               <PickerItem id="install" onSelect={() => setInstalling(true)}>

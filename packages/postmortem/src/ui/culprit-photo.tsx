@@ -2,9 +2,9 @@ import { usePixels } from '@sebald/blip-ui';
 
 import { artFor } from '../assets/art';
 import { isPerson } from '../lib/cast';
-import type { CastMember, Incident } from '../lib/incident';
+import type { Incident } from '../lib/incident';
 import { EDGE, Photo, PHOTO, PhotoStrip, usePhotoFit } from './photo';
-import { figureHeight, RevealRoom } from './reveal-room';
+import { castOf, figureHeight, RevealRoom } from './reveal-room';
 import { artPx, artUnit, px } from './sprite';
 import { cn } from './styles.utils';
 
@@ -24,9 +24,7 @@ const CLOSE = { middle: 23, left: 29, bottom: 5 } as const;
 const BESIDE_THING = 3;
 
 interface CulpritPhotoProps {
-  scene: Incident['revealScene'];
-  culprit: CastMember;
-  target: CastMember;
+  incident: Incident;
   size: PhotoSize;
   /** It drops in, right after the flash. Else it lies there */
   lands: boolean;
@@ -35,14 +33,14 @@ interface CulpritPhotoProps {
 
 /** The picture the flash took: the culprit with what it was about, and under it who was the root cause */
 export const CulpritPhoto = ({
-  scene,
-  culprit,
-  target,
+  incident,
   size,
   lands,
   className,
 }: CulpritPhotoProps) => {
   const { scale } = usePixels();
+  const culprit = castOf(incident, incident.culprit);
+  const target = castOf(incident, incident.target);
   const { art, zoom, height: picture } = usePhotoFit(size);
   // Enlarged, the paper is in art pixels too, else in stage pixels
   const paper =
@@ -82,9 +80,7 @@ export const CulpritPhoto = ({
           }}
         >
           <RevealRoom
-            scene={scene}
-            culprit={culprit}
-            target={target}
+            incident={incident}
             pose="win"
             targetAt={
               close

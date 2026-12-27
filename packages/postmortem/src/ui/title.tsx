@@ -78,7 +78,6 @@ const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
   );
 };
 
-/** Where the title's parts go on this stage */
 const useLayout = (splash: boolean) => {
   const { tall, columns, rows } = usePixels();
   if (tall) return tallTitle({ rows });
@@ -86,10 +85,10 @@ const useLayout = (splash: boolean) => {
   return { ...rest, logo: splash ? large : menu };
 };
 
-/** The least Pushback's wide stage is laid out for (its `LEAST`) */
+/** Copied from Pushback, which is not on this branch: the least its wide stage is laid out for (`LEAST` in its `lib/shape.ts`) */
 const PUSHBACK_LEAST = { width: 400, height: 214 } as const;
 
-/** The scale Pushback's stage may grow to, a 4K screen's */
+/** The scale Pushback's stage may grow to, a 4K screen's (`fill` in its `ui/window-shape.ts`) */
 const PUSHBACK_FILL = 10;
 
 /**

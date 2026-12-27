@@ -1,7 +1,7 @@
 import { artFor } from '../assets/art';
 import { POSE_CELL, REVEAL, SCENE } from '../assets/manifest';
 import { type CharacterId, isPerson } from '../lib/cast';
-import type { CastMember, Incident } from '../lib/incident';
+import type { CastId, CastMember, Incident } from '../lib/incident';
 import { FEET_ROW } from './reveal-parts';
 import { artPx, spriteBackground } from './sprite';
 
@@ -11,6 +11,9 @@ const MORE = 400;
 /** Where what it was about stands from the culprit's feet, in art pixels: a thing on the floor beside them, a person half behind them */
 const THING = { left: 34, bottom: -3 } as const;
 const COLLEAGUE = { left: 40, bottom: 5 } as const;
+
+export const castOf = ({ cast }: Incident, id: CastId) =>
+  cast.find(member => member.id === id)!;
 
 /** Everyone is about 96 art pixels high, but two */
 export const figureHeight = (character: CharacterId) =>
@@ -99,9 +102,7 @@ const Thing = ({
 };
 
 interface RevealRoomProps {
-  scene: Incident['revealScene'];
-  culprit: CastMember;
-  target: CastMember;
+  incident: Incident;
   pose: keyof typeof POSE_CELL;
   /** Where what it was about stands from the culprit's feet, in art pixels: a thing's left edge, a person's middle, and its bottom */
   targetAt?: { left: number; bottom: number };
@@ -123,16 +124,17 @@ interface RevealRoomProps {
  * draws it. Larger than any window, which cuts it off. Lengths in `--art`
  */
 export const RevealRoom = ({
-  scene,
-  culprit,
-  target,
+  incident,
   pose,
-  targetAt = isPerson(target.character) ? COLLEAGUE : THING,
+  targetAt: at,
   shade = 0,
   black = false,
 }: RevealRoomProps) => {
-  const room = artFor(`scene/${scene}`);
+  const room = artFor(`scene/${incident.revealScene}`);
   if (!room) return null;
+  const culprit = castOf(incident, incident.culprit);
+  const target = castOf(incident, incident.target);
+  const targetAt = at ?? (isPerson(target.character) ? COLLEAGUE : THING);
   const extent = {
     left: artPx(-SCENE.width / 2),
     top: artPx(-FEET_ROW - MORE),
@@ -142,6 +144,13 @@ export const RevealRoom = ({
   // Two image pixels are one of the art: its first and its last row
   const row = room.box.height / SCENE.height;
   const figures = black ? { filter: 'brightness(0)' } : undefined;
+  const dim = (
+    <span
+      aria-hidden
+      className="absolute bg-black"
+      style={{ ...extent, opacity: shade }}
+    />
+  );
   return (
     <>
       <span
@@ -157,13 +166,7 @@ export const RevealRoom = ({
           imageRendering: 'pixelated',
         }}
       />
-      {black && (
-        <span
-          aria-hidden
-          className="absolute bg-black"
-          style={{ ...extent, opacity: shade }}
-        />
-      )}
+      {black && dim}
       <span className="absolute" style={figures}>
         {isPerson(target.character) && (
           <>
@@ -180,13 +183,7 @@ export const RevealRoom = ({
         <Figure member={culprit} pose={pose} />
         <Thing member={target} at={targetAt} />
       </span>
-      {!black && shade > 0 && (
-        <span
-          aria-hidden
-          className="absolute bg-black"
-          style={{ ...extent, opacity: shade }}
-        />
-      )}
+      {!black && shade > 0 && dim}
     </>
   );
 };

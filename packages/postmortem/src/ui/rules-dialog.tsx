@@ -34,7 +34,6 @@ const PAGES = [
   { name: 'Doors', Page: WallsPage },
 ];
 
-/** The rules, and what the office's furniture and walls mean for them; from the title and from Pause */
 export const RulesDialog = ({ onClose }: { onClose: () => void }) => (
   <TabsDialog
     aria-label="How to play"

@@ -15,7 +15,6 @@ export const parseIncidents = (
     return [];
   });
 
-/** Every incident the game ships, parsed once */
 export const INCIDENTS = parseIncidents(INCIDENT_FILES);
 
 export const incidentById = (id: IncidentId): Incident | undefined =>
