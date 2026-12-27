@@ -61,7 +61,6 @@ import {
 import {
   cellLabel,
   EVERYONE_PLACED,
-  clueCells,
   crossCell,
   hasMaybes,
   litText,
@@ -136,6 +135,7 @@ import type { RevealPace } from './reveal-parts';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf, rollTick } from './sounds';
 import { useBoardPixel } from './sprite';
 import { SHORT_ROWS, Stage } from './stage';
+import { lightOf } from './statement-light';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
 import { setShowNames, useShowNames, useTickOff } from './switches';
@@ -1158,10 +1158,12 @@ const Play = ({
   }, [ghost, open, says, incident, board]);
 
   // Under a hint only its own tape lies on the floor
-  const light =
-    ghost || looking?.clue === undefined
-      ? []
-      : clueCells(incident, incident.clues[looking.clue]!);
+  const looked = ghost ? undefined : looking?.clue;
+  const light = useMemo(
+    () =>
+      looked === undefined ? null : lightOf(incident, incident.clues[looked]!),
+    [looked, incident],
+  );
 
   const look = (position: GridPosition) => {
     setActive(position);

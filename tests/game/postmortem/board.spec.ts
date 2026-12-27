@@ -308,6 +308,38 @@ test.describe('the board', () => {
     await expect(box).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('a statement looked at sets back what it does not name, but not under a hint', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    const look = async (text: string) => {
+      const words = statementLines(page)
+        .filter({ hasText: text })
+        .getByText(text.split(' ').at(-1)!);
+      await ((await touching(page)) ? words.tap() : words.hover());
+    };
+    await atRest(page);
+    await page.waitForLoadState('networkidle');
+    const fridge = cell(page, incident, FRIDGE);
+    const plain = await fridge.screenshot();
+    const isSetBack = async () =>
+      looksDifferent(page, plain, await fridge.screenshot());
+
+    await look('Jo was sitting on the sofa.');
+    await expect.poll(isSetBack).toBe(true);
+    if (await touching(page)) await look('Jo was sitting on the sofa.');
+    else await page.mouse.move(0, 0);
+    await expect.poll(isSetBack).toBe(false);
+
+    await press(page, action(page, 'Hint'));
+    await atRest(page);
+    const sets = page.locator('[data-slot=set-back]');
+    await look('Jo was sitting on the sofa.');
+    // Longer than it takes to come
+    await page.waitForTimeout(500);
+    await expect(sets).toHaveCSS('opacity', '0');
+  });
+
   test('a tap on a statement shows its people, a tap on its box ticks it', async ({
     page,
   }, { project }) => {
