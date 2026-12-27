@@ -179,7 +179,7 @@ const IT_AT_THE_WRONG_WINDOW: BeatMistake = {
 
 const PICK_THE_X = 'Pick the X beside the faces first.';
 const CROSS_OUT = {
-  keys: 'Move there and press X, or pick the X beside the faces, then the cell.',
+  keys: 'Press X or pick the X beside the faces, then click the cell or press Enter on it.',
   touch: 'Pick the X beside the faces, then tap the cell.',
 };
 

@@ -1055,6 +1055,38 @@ test.describe('the board', () => {
     expect(board?.placements).toEqual({ it: IT_CELL, jo: SOFA });
   });
 
+  test('the X key picks the X, which stays for one cell after the other', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'the X key');
+    await onBoard(page, saveWith(placed));
+    const x = crossTool(page);
+    await press(page, castMember(page, 'Jo'));
+    await page.keyboard.press('x');
+    await expect(x).toHaveAttribute('aria-pressed', 'true');
+    expect((await boardIn(page))?.crossed).toEqual([]);
+
+    for (const position of [FLOOR, SOFA])
+      await press(page, cell(page, incident, position));
+    await expect
+      .poll(async () => (await boardIn(page))?.crossed)
+      .toEqual([FLOOR, SOFA]);
+    await page.keyboard.press('x');
+    await expect(x).toHaveAttribute('aria-pressed', 'true');
+
+    // A quick X by the right button leaves a picked person picked
+    await page.keyboard.press('1');
+    await expect(x).toHaveAttribute('aria-pressed', 'false');
+    await cell(page, incident, FLOOR).click({ button: 'right' });
+    await expect
+      .poll(async () => (await boardIn(page))?.crossed)
+      .toEqual([SOFA]);
+    await expect(castMember(page, 'Jo')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   test('shows what a press would put down, and puts nothing down itself', async ({
     page,
   }) => {
@@ -1142,23 +1174,33 @@ test.describe('the board', () => {
     await expect.poll(() => showsOn(desk, plainDesk)).toBe(false);
 
     await press(page, crossTool(page));
-    for (const key of ['x', 'Enter']) {
-      await target.hover();
-      await page.mouse.down();
-      await page.mouse.up();
-      await expect(target).toHaveAccessibleName(/, X(, |$)/);
-      await target.click();
-      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
-      await mouseOut();
-      await expect.poll(() => showsOn(target, empty)).toBe(false);
-      await page.keyboard.press(key);
-      await expect.poll(() => showsOn(target, empty)).toBe(true);
-      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
-      await page.keyboard.press(key);
-      await expect(target).toHaveAccessibleName(/, X(, |$)/);
-      await page.keyboard.press(key);
-      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
-    }
+    await target.hover();
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(target).toHaveAccessibleName(/, X(, |$)/);
+    await target.click();
+    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+    await mouseOut();
+    await expect.poll(() => showsOn(target, empty)).toBe(false);
+    await page.keyboard.press('Enter');
+    await expect.poll(() => showsOn(target, empty)).toBe(true);
+    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+    await page.keyboard.press('Enter');
+    await expect(target).toHaveAccessibleName(/, X(, |$)/);
+    await page.keyboard.press('Enter');
+    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+
+    // The X key shows the cursor as well, so the next Enter counts
+    await press(page, castMember(page, 'Uwe'));
+    await mouseOut();
+    await expect.poll(() => showsOn(target, empty)).toBe(false);
+    await page.keyboard.press('x');
+    await expect.poll(() => showsOn(target, empty)).toBe(true);
+    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+    await page.keyboard.press('Enter');
+    await expect(target).toHaveAccessibleName(/, X(, |$)/);
+    await page.keyboard.press('Enter');
+    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
 
     await target.hover();
     await target.click();
@@ -1203,7 +1245,8 @@ test.describe('the board', () => {
 
     // Made with the keys, an X leaves the tape where it is
     await page.keyboard.press('x');
-    await page.keyboard.press('x');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
     await expect(target).toHaveAccessibleName(/, X(, |$)/);
     await atRest(page);
     const byKeys = await target.screenshot();
@@ -1638,6 +1681,7 @@ test.describe('the board', () => {
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('x');
+    await page.keyboard.press('Enter');
     await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(/, X(, |$)/);
     await page.keyboard.press('u');
     await expect(cell(page, incident, FLOOR)).not.toHaveAccessibleName(

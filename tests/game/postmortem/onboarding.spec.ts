@@ -352,6 +352,26 @@ test.describe('Day One, “Ask around”', () => {
     await says(page, 'first-x');
   });
 
+  test('takes its first X by the X key and Enter', async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name === 'phone', 'keys are the desktop’s');
+    await openAt(page, 'windows');
+    await page.keyboard.press('x');
+    await expect(empty(page)).toHaveAttribute('aria-pressed', 'false');
+    await next(page);
+    await says(page, 'first-x');
+    await page.keyboard.press('x');
+    await expect(empty(page)).toHaveAttribute('aria-pressed', 'true');
+    await says(page, 'first-x');
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('ArrowRight');
+    }
+    await page.keyboard.press('Enter');
+    await says(page, 'beside');
+  });
+
   test('moves nobody by the press meant for an X', async ({ page }) => {
     await openAt(page, 'sofa');
     await placeOn(page, 'jo', [3, 3]);

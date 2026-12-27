@@ -138,7 +138,7 @@ const Ticket = ({
               <Text size="small">Suspects</Text>
               <ul
                 aria-label="Suspects"
-                className="m-0 grid list-none auto-cols-fr grid-flow-col gap-related p-0 text-center tall:text-[0.85em]"
+                className="m-0 grid w-fit max-w-full list-none auto-cols-fr grid-flow-col gap-section p-0 tall:gap-regular tall:text-[0.85em]"
                 style={
                   { '--tile': `calc(var(--px) * ${tile})` } as CSSProperties
                 }
@@ -146,7 +146,7 @@ const Ticket = ({
                 {incident.suspects.map(member => (
                   <li
                     key={member.id}
-                    className="flex flex-col items-center gap-related leading-[1.2]"
+                    className="flex flex-col items-start gap-related leading-[1.2]"
                   >
                     <Portrait className="size-(--tile)">
                       <FaceTile member={member} />

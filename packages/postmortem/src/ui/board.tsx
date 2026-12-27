@@ -820,7 +820,12 @@ const Play = ({
     cover();
     setActive([...position]);
   });
-  const away = useCursorAway({
+  const reveal = () => {
+    cover();
+    aim(active);
+    toCursor();
+  };
+  const { away, show } = useCursorAway({
     over,
     active: overlay === null && named === null,
     takesEnter: () => {
@@ -831,11 +836,7 @@ const Play = ({
         focused.matches('[data-slot=stage], [role=gridcell]')
       );
     },
-    onReveal: () => {
-      cover();
-      aim(active);
-      toCursor();
-    },
+    onReveal: reveal,
   });
   const preview =
     aimed && !away && ending === null && !landing && !ghost
@@ -960,8 +961,16 @@ const Play = ({
   };
 
   const pickCross = () => {
-    if (landing || fits || !canCross) return;
+    if (landing || fits || !canCross) return false;
     send({ kind: 'pickCross' });
+    return true;
+  };
+  /** Enter comes next, so it goes to the cursor's cell and not to the face last clicked */
+  const pickCrossByKey = () => {
+    if (!pickCross()) return;
+    show();
+    reveal();
+    announce('Cross out selected');
   };
 
   const tick = (clue: number) =>
@@ -1079,7 +1088,7 @@ const Play = ({
         return;
       }
       const keys: Record<string, () => void> = {
-        x: () => cross(active),
+        x: pickCrossByKey,
         n: () => switchMaybe(!maybe),
         u: back,
         r: forward,

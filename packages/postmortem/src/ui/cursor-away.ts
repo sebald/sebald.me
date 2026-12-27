@@ -28,9 +28,10 @@ interface CursorAwayOptions {
 /**
  * Whether the board's cursor is out of sight: the player uses the mouse, and
  * it is not on a cell. A mouse that is only nudged hides nothing, it takes a
- * press. The keys that move the cursor show it and do their work; Enter,
- * Space and X only show it the first time, since the player could not see
- * which cell they would change
+ * press. The keys that move the cursor show it and do their work; Enter and
+ * Space only show it the first time, since the player could not see which
+ * cell they would change. `show` is for a key that changes no cell but
+ * readies the next Enter
  */
 export const useCursorAway = ({
   over,
@@ -55,9 +56,7 @@ export const useCursorAway = ({
     const repeats = event.repeat && held.current === event.key;
     if (!repeats) {
       held.current = null;
-      const acts =
-        event.key.toLowerCase() === 'x' ||
-        ((event.key === 'Enter' || event.key === ' ') && takesEnter());
+      const acts = (event.key === 'Enter' || event.key === ' ') && takesEnter();
       if (!away || !acts) return;
       held.current = event.key;
       setByMouse(false);
@@ -79,5 +78,5 @@ export const useCursorAway = ({
       window.removeEventListener('keydown', key, true);
     };
   }, [active]);
-  return away;
+  return { away, show: () => setByMouse(false) };
 };

@@ -170,6 +170,7 @@ export const CastRow = ({
           data-point={pointAt.button('x')}
           chosen={crossing}
           disabled={ending !== null || !canCross}
+          aria-keyshortcuts="X"
           aria-label="Cross out, for a cell where nobody was"
           onClick={onCross}
         >
