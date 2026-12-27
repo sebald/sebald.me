@@ -65,6 +65,7 @@ import { duelLeft, duelPaused } from '../lib/events';
 import {
   BUDDY_MISS_BARK,
   HINT,
+  JUST_LEARNED,
   MENU_PROMPTS,
   VERDICTS,
   inTurn,
@@ -703,7 +704,8 @@ export const DuelScreen = ({
     }
     // Already said with the line it belongs to
     if (step.kind === 'strike' || step.kind === 'enter') return '';
-    if (step.kind === 'reveal') return `Should have said: ${step.text}`;
+    if (step.kind === 'reveal')
+      return `Should have said: ${step.text}${step.learned ? ` ${JUST_LEARNED}` : ''}`;
     if (step.kind === 'menu') return showsHint(state) ? HINT : prompt(state);
     if (step.kind === 'wait') {
       const result =
@@ -960,7 +962,11 @@ export const DuelScreen = ({
         </Line>
       )}
       {step?.kind === 'reveal' && (
-        <Missed phrase={step.phrase} counter={step.text} />
+        <Missed
+          phrase={step.phrase}
+          counter={step.text}
+          learned={step.learned}
+        />
       )}
       {(step?.kind === 'menu' || asking) && (
         <>

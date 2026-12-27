@@ -574,6 +574,9 @@ export const LEARNED = {
   },
 } as const;
 
+/** Under a comeback the player missed and now has, in the card's words */
+export const JUST_LEARNED = `${LEARNED.won.heading}.`;
+
 export const VERDICTS = {
   win: ['Point taken.', 'Motion carried.', 'Fair point.', 'Ship it.'],
   flawless: ['No notes.', 'Not a scratch.', 'Clean sweep.'],

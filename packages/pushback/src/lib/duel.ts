@@ -104,6 +104,8 @@ export interface DuelState {
   scale: number;
   momentum: Record<Side, number>;
   collected: PairId[];
+  /** The comeback the last exchange added to `collected`, if it was new */
+  learned: PairId | null;
   spent: PairId[];
   hand: PairId[];
   closer: PairId | null;
@@ -155,6 +157,7 @@ export const createDuel = (setup: DuelSetup): DuelState => {
     scale: 0,
     momentum: { player: 0, opponent: 0 },
     collected: [...setup.collected],
+    learned: null,
     spent: [],
     hand: [],
     closer: null,
@@ -378,10 +381,10 @@ const resolve = (state: DuelState, outcome: Outcome): DuelState => {
 
   // The comeback to what the player defended against is collected, met or
   // missed; the Stakeholder's phrases are his own, their comebacks are not
-  let collected = state.collected;
-  if (exchange.by === 'opponent' && !collected.includes(exchange.answer)) {
-    collected = [...collected, exchange.answer];
-  }
+  const learned =
+    exchange.by === 'opponent' && !state.collected.includes(exchange.answer)
+      ? exchange.answer
+      : null;
 
   let duelWinner: Side | null = null;
   if (scale >= toWin(state)) duelWinner = 'player';
@@ -392,7 +395,8 @@ const resolve = (state: DuelState, outcome: Outcome): DuelState => {
     phase: 'resolve',
     scale,
     momentum,
-    collected,
+    collected: learned ? [...state.collected, learned] : state.collected,
+    learned,
     outcome,
     silence: null,
     stats,

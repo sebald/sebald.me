@@ -110,6 +110,38 @@ test.describe('a run', () => {
     ).toHaveCount(0);
   });
 
+  test('a comeback missed for the first time is called new, and is on the card', async ({
+    page,
+  }) => {
+    await toRoster(page);
+    await press(page, 'Enter');
+    const news = screen(page).getByText('New up your sleeve.').first();
+    await playDuel(page, { wrong: true, until: () => news.isVisible() });
+    // Said once, with the comeback
+    await expect(said(page)).toHaveText(
+      /^Should have said: .+ New up your sleeve\.$/,
+    );
+    const line = (await said(page).textContent())!;
+    const { counter } = PAIRS.find(pair => line.includes(pair.counter))!;
+    await playDuel(page, { wrong: true });
+    await expect(
+      screen(page).getByRole('region', { name: 'For the rematch' }),
+    ).toContainText(counter);
+  });
+
+  test('a comeback missed that the player has is not called new', async ({
+    page,
+  }) => {
+    await openWith(page, saveWith({ glossary: true }));
+    await toContinue(page);
+    await press(page, 'Enter');
+    const missed = screen(page).getByText('Should have said').first();
+    await playDuel(page, { wrong: true, until: () => missed.isVisible() });
+    await expect(missed).toBeVisible();
+    await expect(screen(page).getByText('New up your sleeve')).toHaveCount(0);
+    await expect(said(page)).not.toContainText('New up your sleeve');
+  });
+
   test('what should have been said stays until Enter', async ({ page }) => {
     await toRoster(page);
     await holdClock(page);

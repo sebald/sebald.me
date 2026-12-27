@@ -266,7 +266,14 @@ export type Step =
   /** The player walks in on the other one */
   | { kind: 'enter' }
   /** Stays until the player goes on; only the demo goes on by itself, after `ms` */
-  | { kind: 'reveal'; phrase: string; text: string; ms: number }
+  | {
+      kind: 'reveal';
+      phrase: string;
+      text: string;
+      /** The comeback is new to the player in this run */
+      learned: boolean;
+      ms: number;
+    }
   /** `line`: what was said last, still on screen */
   | { kind: 'beat'; ms: number; line?: { speaker: Side; text: string } }
   | {
@@ -427,6 +434,7 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
           kind: 'reveal',
           phrase,
           text,
+          learned: state.learned !== null,
           ms: readingTime(`${phrase} ${text}`),
         });
       }

@@ -147,6 +147,34 @@ describe('a regular duel', () => {
     }
   });
 
+  it('calls a comeback learned when it is new, met or missed, not when it is known', () => {
+    for (const reply of [right, wrong]) {
+      const first = reply(begin());
+      assert.equal(first.learned, first.exchange!.answer);
+      assert.equal(reply(begin({ collected: deck })).learned, null);
+    }
+  });
+
+  it('has learned nothing from a phrase the player threw', () => {
+    assert.equal(throwFirst(next(right(begin()))).learned, null);
+  });
+
+  it('calls learned exactly what the card at the end lists', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const learned: PairId[] = [];
+      const note = (s: DuelState) => {
+        if (s.learned) learned.push(s.learned);
+        return s;
+      };
+      let turn = 0;
+      const s = play(begin({ seed }), {
+        defend: state => note((turn++ % 2 ? right : wrong)(state)),
+        attack: state => note(throwFirst(state)),
+      });
+      assert.deepEqual(learned, s.collected.slice(pmPool.length));
+    }
+  });
+
   it('draws the hand from collected phrases only', () => {
     const s = next(right(begin()));
     assert.equal(s.hand.length, RULES.hand);
@@ -523,6 +551,14 @@ describe('the boss barrage', () => {
       assert.deepEqual(s.collected, [s.exchange!.answer]);
       assert.ok(isPairId(s.collected[0]!));
     }
+  });
+
+  it('calls the comeback to his phrase learned, unless the player has it', () => {
+    const s = wrong(boss({ collected: [] }));
+    assert.equal(s.learned, s.exchange!.answer);
+    const known = wrong(boss({ collected: [s.exchange!.answer] }));
+    assert.equal(known.exchange!.answer, s.exchange!.answer);
+    assert.equal(known.learned, null);
   });
 
   it('collects no comeback twice', () => {
