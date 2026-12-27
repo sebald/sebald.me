@@ -34,7 +34,11 @@ export const metadata: Metadata = {
 const PushbackPage = () => (
   <>
     <PageToolbar />
-    <section aria-labelledby="pushback-title" className="pb-10 md:pb-16">
+    <section
+      data-app
+      aria-labelledby="pushback-title"
+      className="pb-10 md:pb-16"
+    >
       <h1 id="pushback-title" className="sr-only">
         {entry.title}
       </h1>

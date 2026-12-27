@@ -107,7 +107,7 @@ const Legal = () => (
 const year = new Date().getFullYear();
 
 export const Footer = () => (
-  <footer className="mx-auto w-content pt-36 pb-8 text-mist-400">
+  <footer data-site-part className="mx-auto w-content pt-36 pb-8 text-mist-400">
     <Divider />
     <div className="grid grid-cols-[1fr_max-content] gap-y-12 pt-10 text-sm md:grid-cols-[max-content_1fr_max-content] md:gap-x-24">
       <Links />
