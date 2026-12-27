@@ -15,7 +15,6 @@ import {
 } from '@sebald/blip-ui';
 import type { Effect } from '@sebald/blip-ui/sound';
 import {
-  useCallback,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
@@ -43,13 +42,8 @@ import {
 } from '../lib/ending';
 import { hint as hintOn } from '../lib/engine';
 import {
-  type Moment,
-  advance,
-  beatAt,
-  canPick,
   cellsOf,
   crossingFrom,
-  isDone,
   goalCell,
   mistakeOn,
   pointedOutBy,
@@ -62,10 +56,7 @@ import {
   type BoardState,
   type History,
   act,
-  record,
-  redo,
   startHistory,
-  undo,
 } from '../lib/play';
 import {
   cellLabel,
@@ -76,9 +67,9 @@ import {
   litText,
   nextUnplaced,
   type PressRefusal,
-  pressCell,
   refusalText,
 } from '../lib/press';
+import { samePosition } from '../lib/rules';
 import {
   type Picture,
   type ShownHint,
@@ -142,7 +133,7 @@ import { type Asked, MoreWindow } from './more';
 import { preloadReveal } from './reveal-art';
 import type { RevealPace } from './reveal-parts';
 import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf, rollTick } from './sounds';
-import { px, useBoardPixel } from './sprite';
+import { useBoardPixel } from './sprite';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
@@ -565,8 +556,7 @@ const Play = ({
 
   // The same for a right and a wrong name, so its silence says nothing
   const isNaming = flight !== null || named !== null;
-  const hush = useEffectEvent(onHush);
-  useEffect(() => hush(isNaming), [isNaming]);
+  useEffect(() => onHush(isNaming), [isNaming, onHush]);
 
   // While the player still wonders who it was, or the lights go on in an empty room
   useEffect(() => {
@@ -577,7 +567,7 @@ const Play = ({
   const answer = answerOf(target.character);
   /** Everyone's lights are on again: the ghost says who it was */
   const [waved, setWaved] = useState(false);
-  /** The colleague who sits the wave out with the culprit, someone else each time */
+  /** A colleague, picked at random, who sits the wave out with the culprit */
   const [idle, setIdle] = useState<CastId | null>(null);
   const onWave = (step: number) => {
     if (isAnswered(step)) setWaved(true);
@@ -823,9 +813,7 @@ const Play = ({
   const maybe = canMaybe && twice && waiting && !crossing && ending === null;
 
   const occupant = (position: Position) =>
-    [...placements].find(
-      ([, at]) => at[0] === position[0] && at[1] === position[1],
-    )?.[0] ?? null;
+    [...placements].find(([, at]) => samePosition(at, position))?.[0] ?? null;
 
   const { bare, strip, cover } = useBareCell();
   const { aimed, over, aim, release, unaim, handlers } = useAim(position => {
@@ -863,6 +851,8 @@ const Play = ({
 
   const onStage = (selector: string) =>
     stageRef.current?.querySelector(selector) ?? null;
+  const atPoint = (name: string) =>
+    onStage(`[data-point="${CSS.escape(name)}"]`);
   /** Where a refusal's label points: at the cell, or at what to pick first, where nothing is wrong with the cell */
   const pointsAt = (
     refusal: PressRefusal,
@@ -870,18 +860,17 @@ const Play = ({
     text: string,
     now: Beat | null,
   ): { at: Element | null; cell: Position | null } => {
-    const point = (name: string) =>
-      onStage(`[data-point="${CSS.escape(name)}"]`);
-    const at = point(pointAt.cell(position));
+    const at = atPoint(pointAt.cell(position));
     if (refusal.reason !== 'nobody')
       return { at, cell: hasSign(refusal) ? position : null };
     if (text === EVERYONE_PLACED) return { at: null, cell: null };
     const goal = now?.move.kind === 'do' ? now.move.goal.kind : null;
     if (goal === 'look') return { at, cell: position };
-    if (goal === 'cross') return { at: point(pointAt.button('x')), cell: null };
+    if (goal === 'cross')
+      return { at: atPoint(pointAt.button('x')), cell: null };
     const face = now?.targets.find(target => target.kind === 'cast');
     return {
-      at: point(face ? pointAt.cast(face.members[0]!) : pointAt.faces),
+      at: atPoint(face ? pointAt.cast(face.members[0]!) : pointAt.faces),
       cell: null,
     };
   };
@@ -980,10 +969,10 @@ const Play = ({
   const back = () => send({ kind: 'undo' });
   const forward = () => send({ kind: 'redo' });
 
-  const more = useCallback(() => {
+  const more = () => {
     track({ type: 'screen', name: 'pause' });
     setOverlay('more');
-  }, [track]);
+  };
   const ask = (asked: Asked) => {
     if (asked === 'rules') track({ type: 'screen', name: 'how' });
     if (asked === 'options') track({ type: 'screen', name: 'options' });
@@ -1481,7 +1470,7 @@ const Play = ({
   const [covered, setCovered] = useState(false);
   useLayoutEffect(() => {
     const top = hintRef.current?.getBoundingClientRect().top;
-    const faces = onStage(`[data-point="${pointAt.faces}"]`);
+    const faces = atPoint(pointAt.faces);
     setCovered(
       top !== undefined &&
         !!faces &&
@@ -1652,38 +1641,34 @@ const Play = ({
   );
   const stressed =
     shownClue?.clue ?? (lineShows && isBesideLine ? beside : null);
-  const statements = (
-    <StatementLines
-      incident={told}
-      board={board}
-      selected={selected}
-      at={looking?.clue ?? null}
-      hinted={picture?.clues ?? (stressed === null ? [] : [stressed])}
-      pointing={pointing}
-      onTick={tick}
-      onLook={clue =>
-        setLooking(
-          clue === null
-            ? null
-            : {
-                clue,
-                from: 'statement',
-                members: namedIn(incident.clues[clue]!),
-              },
-        )
-      }
-      // On the phone the bar's button leads there
-      onAll={!tall ? () => setOverlay('statements') : undefined}
-      tight={short}
-      // Down to the bar: three lines need every pixel
-      className={cn('w-full', short && '-mb-related')}
-    />
-  );
-
   // The question gets the room; the space stays, so the bar does too
   const lines =
     ending === null && statementCount > 0 ? (
-      statements
+      <StatementLines
+        incident={told}
+        board={board}
+        selected={selected}
+        at={looking?.clue ?? null}
+        hinted={picture?.clues ?? (stressed === null ? [] : [stressed])}
+        pointing={pointing}
+        onTick={tick}
+        onLook={clue =>
+          setLooking(
+            clue === null
+              ? null
+              : {
+                  clue,
+                  from: 'statement',
+                  members: namedIn(incident.clues[clue]!),
+                },
+          )
+        }
+        // On the phone the bar's button leads there
+        onAll={!tall ? () => setOverlay('statements') : undefined}
+        tight={short}
+        // Down to the bar: three lines need every pixel
+        className={cn('w-full', short && '-mb-related')}
+      />
     ) : (
       <div className="flex-1" />
     );
@@ -1757,11 +1742,6 @@ const Play = ({
   );
 };
 
-/**
- * The board: the floor plan, the cast under it and the statements, the
- * game's own actions, and the hidden clock, which stops while paused or
- * hidden. Every move goes to the save as it is made
- */
 export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
   const [attempt, setAttempt] = useState(0);
   const { music, cut } = useSound();

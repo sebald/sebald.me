@@ -58,13 +58,10 @@ interface CastRowProps {
 const TALL_TILE = 'tall:[--tile:clamp(calc(42px-var(--px)*2),12.2vw,2.875rem)]';
 
 /**
- * The cast under the board: each face, the name and its number key, so a
- * statement's name finds its face. Press one (or its number) to
- * pick who the next press on the board is about. Placed people stay in the
- * row, darker under a map pin, and keep their key, which is how to move them.
- * The X beside them is one more thing to pick: one frame says what a press
- * does, with no mode beside it. Dashed it is a maybe: the picked face
- * pressed again
+ * Each face has its name and number key, so a statement's name finds its
+ * face. Placed people stay in the row and keep their key, which is how to
+ * move them. The X beside them is one more thing to pick, not a mode: one
+ * frame says what a press does
  */
 export const CastRow = ({
   incident,

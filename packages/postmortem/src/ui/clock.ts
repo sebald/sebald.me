@@ -14,11 +14,7 @@ const useVisible = () =>
     () => false,
   );
 
-/**
- * The hidden clock: runs while `running` and the tab is in front, and
- * hands each stretch to `onElapsed` when it stops (pause, a hidden tab,
- * leaving). `Date.now`, so the game's flows can hold the time
- */
+/** The hidden clock. `Date.now`, so the game's flows can hold the time */
 export const useHiddenClock = (
   running: boolean,
   onElapsed: (ms: number) => void,

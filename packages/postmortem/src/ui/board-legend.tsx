@@ -8,7 +8,7 @@ const LONG_NAME = 11;
 const unsureLine = (name: string) =>
   `${name.length < LONG_NAME ? `Tap to place ${name}` : `Place ${name}`}. Not sure? Tap the ?`;
 
-export interface BoardLegendProps {
+interface BoardLegendProps {
   /** What a press on a free cell comes to */
   tool: 'place' | 'maybe' | 'cross out';
   /** Who is picked, by their short name, or null */
@@ -69,7 +69,6 @@ const keysFor = (
   return keys;
 };
 
-/** What the keys do now, or a tap */
 export const BoardLegend = (props: BoardLegendProps) => {
   const { tall } = usePixels();
   return (
