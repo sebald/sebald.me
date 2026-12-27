@@ -3,7 +3,7 @@
 import { Portrait, PortraitFallback } from '@sebald/blip-ui';
 
 import { type Sprite, artFor } from '../assets/art';
-import { PORTRAIT, TARGET_OBJECT } from '../assets/manifest';
+import { PORTRAIT, sizeOf } from '../assets/manifest';
 import { type CharacterId, isPerson } from '../lib/cast';
 import type { CastMember } from '../lib/incident';
 import { FILL_CROP, PORTRAIT_SIZES, SpriteImage } from './sprite';
@@ -18,34 +18,17 @@ export const TILE_BOX =
 
 type Size = keyof typeof PORTRAIT_SIZES;
 
-/**
- * What draws a member's face: a person's portrait, an object's own
- * sprite (`TARGET_OBJECT` wide), or nothing while the art has none
- */
 const faceArt = ({
   character,
 }: CastMember): { sprite: Sprite; width: number } | undefined => {
-  const sprite = isPerson(character)
-    ? artFor(`portrait/${character}`)
-    : artFor(`object/${character}`);
-  if (!sprite) return undefined;
-  return {
-    sprite,
-    width: isPerson(character) ? PORTRAIT.width : TARGET_OBJECT.width,
-  };
+  const name = isPerson(character)
+    ? (`portrait/${character}` as const)
+    : (`object/${character}` as const);
+  const sprite = artFor(name);
+  return sprite && { sprite, width: sizeOf(name).width };
 };
 
-/**
- * A cast member's face: their portrait from the art, an object's own
- * sprite, or their initials where the art has none yet
- */
-export const Face = ({
-  member,
-  size = 'small',
-}: {
-  member: CastMember;
-  size?: Size;
-}) => {
+export const Face = ({ member, size }: { member: CastMember; size: Size }) => {
   const art = faceArt(member);
   return (
     <Portrait size={size}>
@@ -102,21 +85,6 @@ export const FaceTile = ({
   );
 };
 
-/** The ghost, who gives the hints */
-export const GhostFace = ({ size = 'medium' }: { size?: Size }) => {
-  const sprite = artFor('portrait/ghost');
-  return (
-    <Portrait size={size}>
-      {sprite ? (
-        <SpriteImage sprite={sprite} size={PORTRAIT_SIZES[size]} />
-      ) : (
-        <PortraitFallback>G</PortraitFallback>
-      )}
-    </Portrait>
-  );
-};
-
-/** A name that starts a line: "The laptop" */
 export const lineStart = (name: string) =>
   name.charAt(0).toUpperCase() + name.slice(1);
 

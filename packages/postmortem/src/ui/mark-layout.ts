@@ -14,7 +14,7 @@ const ROWS = 2;
 /** Whole art pixels, so no tile is drawn between two */
 const onArt = (n: number) => Math.floor(n * MIN_DENSITY) / MIN_DENSITY;
 
-export interface Slot {
+interface Slot {
   x: number;
   y: number;
 }

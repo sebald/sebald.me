@@ -16,6 +16,7 @@ import {
   FURNITURE,
   type Furniture,
   type Position,
+  type RoomId,
   type SeatType,
 } from '../lib/board';
 import { type CharacterId, isPerson } from '../lib/cast';
@@ -72,6 +73,7 @@ import {
   SIGN_FONT,
   SIGN_RIM,
   SIGN_TEXT,
+  furnitureName,
   roomSignsOf,
   tagLift,
 } from './room-signs';
@@ -119,13 +121,13 @@ export interface FloorPlanProps {
   onGhostThere: () => void;
   /** Every placed figure wears its name, not only the selected one */
   allNames: boolean;
-  /** The figure the player just placed: it drops in where it stands */
   /** The open hint: the board goes dark but for the cells it is about */
   hint: DrawnHint | null;
   /** The cursor's tape would be the brightest thing on the dark board */
   hidesCursor: boolean;
   /** Notes a hint just wrote: they blink once */
   fresh: readonly Position[];
+  /** The figure the player just placed: it drops in where it stands */
   landed: CastId | null;
   /** What said no to the last press, `press` a number of its own for each, so a second no shakes again */
   shaking: (Shaker & { press: number }) | null;
@@ -180,16 +182,12 @@ const FurnitureArt = ({
   shake: number | null;
 }) => {
   const [first, last] = [piece.cells[0]!, piece.cells.at(-1)!];
-  const isUpright = first[0] !== last[0];
-  const name =
-    piece.type === 'meetingTable' && isUpright
-      ? 'furniture/meetingTable-upright'
-      : (`furniture/${piece.type}` as const);
+  const name = furnitureName(piece);
   const sprite = artFor(name);
   if (!sprite || !samePosition(position, last)) return null;
   const stand = standOf(name, sprite.box);
   const { width, height, bottom } = stand;
-  const span = isUpright ? 1 : piece.cells.length;
+  const span = first[0] !== last[0] ? 1 : piece.cells.length;
   return (
     <span
       aria-hidden
@@ -220,25 +218,21 @@ const FurnitureArt = ({
 };
 
 /**
- * Someone on the board: their painted figure, sitting on a seat and
- * standing anywhere else, feet on the cell's bottom edge; a target object
- * its own painting; the tag where there is no art yet. A line around
- * it says who is selected or pointed at. One just placed drops in with a
- * bounce, its box moved whatever art is in it. A person touches down in a
- * picture of its own for one step of the drop, and Leni in a second one
- * instead of the bounce. An idle figure stands still: players
- * found a bob every few seconds annoying (#441); the sprite's own box
- * inside is where a character's idle frames go once the art has them
+ * Someone on the board. The drop's bounce moves the outer box, whatever
+ * picture is in it; Leni's second landing picture takes the bounce's place.
+ * An idle figure stands still: players found a bob every few seconds
+ * annoying (#441); the sprite's own box inside is where a character's idle
+ * frames go once the art has them
  */
 const Figure = ({
   member,
   tag,
   isTarget,
   seat,
-  selected,
-  pointed,
-  landing,
-  shake,
+  selected = false,
+  pointed = false,
+  landing = false,
+  shake = null,
   dim,
   dimAfter = 0,
   fades = true,
@@ -251,11 +245,11 @@ const Figure = ({
   isTarget: boolean;
   /** What they sit on; standing without one */
   seat: SeatType | null;
-  selected: boolean;
-  pointed: boolean;
-  landing: boolean;
+  selected?: boolean;
+  pointed?: boolean;
+  landing?: boolean;
   /** The press they refuse, or null */
-  shake: number | null;
+  shake?: number | null;
   /** In a room whose lights stay down, or it was not them */
   dim?: string;
   /** Milliseconds until the light goes out */
@@ -277,10 +271,9 @@ const Figure = ({
     isPerson(character) && !name.startsWith('target')
       ? artFor(`landing/${character}/${pose}/1`)
       : undefined;
-  const lands = landing && shake === null && onItsFeet !== undefined;
-  const touchdown = lands ? onItsFeet : undefined;
+  const touchdown = landing && shake === null ? onItsFeet : undefined;
   const settling =
-    lands && character === 'leni'
+    touchdown && character === 'leni'
       ? artFor(`landing/${character}/${pose}/2`)
       : undefined;
   const ducks = duckAfter !== null || rise ? onItsFeet : undefined;
@@ -396,8 +389,7 @@ const Figure = ({
   );
 };
 
-/** An open hint as the board draws it */
-export interface DrawnHint extends Picture {
+interface DrawnHint extends Picture {
   /** Where the people of a broken statement stand */
   amiss: readonly Position[];
   /** What a “what if” would leave empty */
@@ -430,10 +422,9 @@ const frameOf = (colour: string) =>
   `inset 0 0 0 ${artPx(LINE_WIDTH)} ${colour}, inset 0 0 0 ${artPx(LINE_WIDTH * 1.5)} ${SIGN_RIM}`;
 
 /**
- * What the open hint draws on a cell: who could be here, faint and framed;
- * the X it rules the cell out with; who stands wrong, framed red. In a
- * “what if” only what ends up empty is framed, or the people in it would
- * look like the answer; a dashed line says that they aren't placed either
+ * In a “what if” only what ends up empty is framed, or the people in it
+ * would look like the answer; a dashed line says that they aren't placed
+ * either
  */
 const HintCell = ({
   hint,
@@ -609,13 +600,7 @@ const roomShape = (cells: readonly Position[], size: number) => {
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
-/**
- * The incident's floor plan on Blip UI's `Grid`, over its `Building`:
- * furniture and figures, a placeholder where a piece has no art yet. Each mark has its own
- * place (the spec's "Marks on the board"): the rule in the floor's light,
- * the player's notes in the cell, pointing at its edge, a person as a
- * line around the figure
- */
+/** Each mark has its own place on the board (the spec's "Marks on the board") */
 export const FloorPlan = ({
   incident,
   board,
@@ -690,15 +675,18 @@ export const FloorPlan = ({
   );
   // Too dark to read with the lights down, and one alone would point at
   // the answer: the culprit's room gets its sign back with its lights
+  const holds = (at: readonly Position[], room: RoomId) =>
+    at.some(([row, column]) => cells[row - 1]?.[column - 1]?.room === room);
   const isSignOut = ({ room }: RoomSign) =>
-    hint
-      ? !hint.lit.some(
-          ([row, column]) => cells[row - 1]?.[column - 1]?.room === room,
-        )
-      : ending !== null &&
-        !crimeScene.some(
-          ([row, column]) => cells[row - 1]?.[column - 1]?.room === room,
-        );
+    hint ? !holds(hint.lit, room) : ending !== null && !holds(crimeScene, room);
+  const still = (id: CastId, seat: SeatType | null) => (
+    <Figure
+      member={castById.get(id)!}
+      tag={tags.get(id)}
+      isTarget={id === incident.target}
+      seat={seat}
+    />
+  );
   const lightsDown = (cells: readonly Position[]) =>
     (hint && !cells.some(at => has(hint.lit, at))) ||
     (lights !== null &&
@@ -866,7 +854,6 @@ export const FloorPlan = ({
                 className="group/cell after:hidden"
               >
                 <span
-                  data-lit={has(lit, position) || undefined}
                   data-point={pointAt.cell(position)}
                   data-taken={who !== null || undefined}
                   onPointerEnter={who === null ? undefined : () => onLook(who)}
@@ -943,16 +930,7 @@ export const FloorPlan = ({
                       aria-hidden
                       className="absolute inset-0 flex items-center justify-center opacity-40"
                     >
-                      <Figure
-                        member={answer}
-                        tag={tags.get(answer.id)}
-                        isTarget={answer.id === incident.target}
-                        seat={seat}
-                        selected={false}
-                        pointed={false}
-                        landing={false}
-                        shake={null}
-                      />
+                      {still(answer.id, seat)}
                     </span>
                   )}
                   {aimed?.kind === 'place' && (
@@ -963,16 +941,7 @@ export const FloorPlan = ({
                         FAINT,
                       )}
                     >
-                      <Figure
-                        member={castById.get(aimed.member)!}
-                        tag={tags.get(aimed.member)}
-                        isTarget={aimed.member === incident.target}
-                        seat={seat}
-                        selected={false}
-                        pointed={false}
-                        landing={false}
-                        shake={null}
-                      />
+                      {still(aimed.member, seat)}
                     </span>
                   )}
                   {isTarget && answering ? (
@@ -1001,18 +970,7 @@ export const FloorPlan = ({
                       position={position}
                       castById={castById}
                       tags={tags}
-                      figureOf={member => (
-                        <Figure
-                          member={castById.get(member)!}
-                          tag={tags.get(member)}
-                          isTarget={member === incident.target}
-                          seat={seat}
-                          selected={false}
-                          pointed={false}
-                          landing={false}
-                          shake={null}
-                        />
-                      )}
+                      figureOf={member => still(member, seat)}
                     />
                   )}
                   {ending === null &&

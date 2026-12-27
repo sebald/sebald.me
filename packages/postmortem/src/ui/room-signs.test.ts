@@ -41,7 +41,6 @@ const touch = (a: Box, b: Box) =>
   a.y < b.y + b.height &&
   b.y < a.y + a.height;
 
-/** Nobody, everyone where they belong, and one person on each cell in turn */
 const crowds = (board: Board, solution: Iterable<Position>): Position[][] => [
   [],
   [...solution],

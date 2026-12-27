@@ -175,8 +175,8 @@ export const MaybeSign = ({ on }: { on: boolean }) => (
   />
 );
 
-const CROSS_ALONE = drawn(CROSS.alone, CROSS.colours);
-const CROSS_BESIDE = drawn(CROSS.beside, CROSS.colours);
+const CROSS_ALONE = drawn(CROSS.alone, ENAMEL);
+const CROSS_BESIDE = drawn(CROSS.beside, ENAMEL);
 /** The X without its shadow, which stands in the middle of the cell */
 const CROSS_SIZE = 10;
 
@@ -188,7 +188,6 @@ const sizeOf = (rows: readonly string[]) => ({
 // The stage's letters are 0.6 of their size wide: three have to fit a tile
 const tagSize = (tag = '') => Math.min(5, TILE / (0.6 * tag.length + 0.2));
 
-/** One person on their tile, in the colour of their clothes; an object's is paper */
 const MarkTile = ({
   member: { character },
   tag,
@@ -418,7 +417,6 @@ export const AssumedFrame = () => (
 export const FloorLight = ({ depth }: { depth: MarkerHeight }) => (
   <span
     aria-hidden
-    data-light
     className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#fff3c4]/42"
     style={{ height: artPx(depth) }}
   />
@@ -431,5 +429,5 @@ export const POINTED_COLOUR = '#ffffff';
 /** Furniture on a taken cell, dimmed as its floor is */
 export const TAKEN_FILTER = 'grayscale(0.3) brightness(0.68)';
 
-/** The building and its furniture with the lights down, for the ending */
+/** The building, its furniture and figures with the lights down: under an open hint and in the ending */
 export const LIGHTS_DOWN_FILTER = 'brightness(0.42) saturate(0.7)';

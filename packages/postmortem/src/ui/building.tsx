@@ -6,13 +6,13 @@ import {
   CELL,
   CELL_HEIGHT,
   MIN_DENSITY,
-  type Size,
   sizeOf,
   type SpriteName,
   WALLS,
 } from '../assets/manifest';
 import type { Position, RoomKind } from '../lib/board';
 import type { Incident } from '../lib/incident';
+import type { Box } from './room-signs';
 import { artPx } from './sprite';
 import { useTakenDots } from './switches';
 import { buildingSize, CELLS_AT, type Wall, wallsOf } from './walls';
@@ -39,11 +39,6 @@ const LINE = 1 / MIN_DENSITY;
 
 /** The taken floor's weave repeats after this many stage pixels, a part of `CELL` but not of `CELL_HEIGHT` */
 const PATTERN = 4;
-
-interface Box extends Size {
-  x: number;
-  y: number;
-}
 
 // A room's floor, plaster and panelling, for what has no sprite yet
 const TINTS: Record<
@@ -176,7 +171,6 @@ const drawShadow = ({ block }: Pen, { sprite, ...box }: Wall) => {
 interface FloorMarks {
   /** Cells of a row or column someone holds */
   taken: readonly Position[];
-  /** Taken floor has dots besides being darker */
   dots: boolean;
 }
 
@@ -230,19 +224,21 @@ const drawBuilding = (
   context.imageSmoothingEnabled = false;
   context.clearRect(0, 0, width, height);
 
+  const floorOf = ([row, column]: Position): Box => ({
+    x: CELLS_AT.x + (column - 1) * CELL,
+    y: CELLS_AT.y + (row - 1) * CELL_HEIGHT,
+    width: CELL,
+    height: CELL_HEIGHT,
+  });
   for (const { position, room } of cells.flat()) {
-    const [row, column] = position;
-    const x = CELLS_AT.x + (column - 1) * CELL;
-    const y = CELLS_AT.y + (row - 1) * CELL_HEIGHT;
-    const kind = kinds.get(room)!;
-    floor(kind, x, y);
+    const { x, y } = floorOf(position);
+    floor(kinds.get(room)!, x, y);
   }
 
   for (const { position, window } of cells.flat()) {
     if (!window) continue;
     const [row, column] = position;
-    const x = CELLS_AT.x + (column - 1) * CELL;
-    const y = CELLS_AT.y + (row - 1) * CELL_HEIGHT;
+    const { x, y } = floorOf(position);
     // Light falls in as steps of whole pixels, away from its window. Towards
     // the player it is as foreshortened as the floor's tiles
     if (row === 1 || row === size)
@@ -268,12 +264,6 @@ const drawBuilding = (
         });
   }
 
-  const floorOf = ([row, column]: Position): Box => ({
-    x: CELLS_AT.x + (column - 1) * CELL,
-    y: CELLS_AT.y + (row - 1) * CELL_HEIGHT,
-    width: CELL,
-    height: CELL_HEIGHT,
-  });
   for (const position of taken) drawTaken(context, floorOf(position), dots);
 
   // Shadows go over the faces, which a wall running front to back shades
@@ -296,7 +286,6 @@ const drawBuilding = (
     draw.block(OUTLINE, line);
 };
 
-/** The images the floors and walls are cut from */
 const SOURCES = [
   ...new Set(
     Object.entries(ART).flatMap(([name, art]) =>

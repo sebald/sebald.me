@@ -23,7 +23,7 @@ export const WAVE_SOUNDS_AT = {
   answer: ANSWER_AT,
 } as const;
 
-export type Lights = 'down' | 'all' | 'room';
+type Lights = 'down' | 'all' | 'room';
 
 export const lightsAt = (step: number): Lights =>
   step < WAVE_AT ? 'down' : step < ROOM_AT ? 'all' : 'room';
