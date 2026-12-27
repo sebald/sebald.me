@@ -14,10 +14,41 @@ describe('speechFor', () => {
       assert.equal(speechFor(line)[0]![0], 'open', line);
   });
 
-  it('never changes faster than a quarter of a second', () => {
+  it('opens about three times a second, as people do', () => {
+    const [openings, seconds] = LINES.reduce(
+      ([opened, lasted], line) => [
+        opened + speechFor(line).filter(([mouth]) => mouth !== 'shut').length,
+        lasted + typingDuration(line) / 1000,
+      ],
+      [0, 0],
+    );
+    const rate = openings / seconds;
+    assert.ok(rate > 2.7 && rate < 3.4, `${rate.toFixed(2)} a second`);
+  });
+
+  it('holds every shape of the mouth for a tenth of a second', () => {
     for (const line of LINES)
       for (const [mouth, ticks] of speechFor(line))
-        assert.ok(ticks >= TICKS / 4, `${line}: ${mouth} ${ticks}`);
+        assert.ok(ticks >= TICKS / 10, `${line}: ${mouth} ${ticks}`);
+  });
+
+  it('moves the body no faster than every quarter of a second', () => {
+    for (const line of LINES) {
+      const end = (typingDuration(line) / 1000) * TICKS;
+      let at = LEAD;
+      let held = 0;
+      let last = 0;
+      for (const [, ticks, sink] of speechFor(line)) {
+        if (sink !== last) {
+          assert.ok(held >= TICKS / 4, `${line}: ${held}`);
+          assert.ok(at + TICKS / 4 <= end + 1, `${line}: cut at the end`);
+          held = 0;
+        }
+        held += ticks;
+        at += ticks;
+        last = sink;
+      }
+    }
   });
 
   it('opens and shuts in turn, and starts no opening the end would cut short', () => {
