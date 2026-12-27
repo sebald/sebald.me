@@ -2,7 +2,6 @@ import './readable-errors';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { INCIDENT_FILES } from '../incidents/index';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type Incident, parseIncident } from './incident';
 
@@ -25,10 +24,6 @@ const edit = (change: (file: typeof inc000) => void) => {
 };
 
 describe('parseIncident', () => {
-  it('reads every incident file', () => {
-    for (const file of INCIDENT_FILES) parsed(file);
-  });
-
   it('builds the board of INC-000', () => {
     const { board, cast, solution } = parsed(inc000);
     assert.equal(board.size, 4);

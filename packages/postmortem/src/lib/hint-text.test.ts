@@ -42,7 +42,7 @@ const whatIfs = all.filter(({ view }) =>
 describe('a hint for a screen reader', () => {
   it('says the names of the cells that “here” and “these cells” point at', () => {
     for (const { incident, view } of all) {
-      const said = pictureText(incident, view, view);
+      const said = pictureText(incident, view);
       const { rowNames, columnNames } = incident.board;
       assert.ok(said.startsWith(view.text));
       for (const { cells } of view.could)
@@ -58,9 +58,9 @@ describe('a hint for a screen reader', () => {
     const crossing = all.filter(({ view }) => view.out?.member === null);
     assert.ok(crossing.length > 0);
     for (const { incident, view } of crossing)
-      assert.match(pictureText(incident, view, view), / X: /);
+      assert.match(pictureText(incident, view), / X: /);
     for (const { incident, view } of whatIfs)
-      assert.doesNotMatch(pictureText(incident, view, view), / Not /);
+      assert.doesNotMatch(pictureText(incident, view), / Not /);
   });
 });
 

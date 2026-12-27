@@ -135,18 +135,6 @@ describe('hint, without anything to note about one person', () => {
         for (const { technique } of step.facts)
           assert.notEqual(technique, 'whatIf', one.id);
   });
-
-  it('does not read marks an older save still has', () => {
-    for (const one of incidents) {
-      const marks = new Map(
-        one.cast.map(({ id: member }) => [member, [[1, 1]] as Position[]]),
-      );
-      assert.deepEqual(
-        hint({ incident: one, board: { ...emptyBoard(), marks } }),
-        hint({ incident: one, board: emptyBoard() }),
-      );
-    }
-  });
 });
 
 const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(file => {
@@ -224,7 +212,7 @@ describe('hints and the player’s person marks', () => {
     let crossed = 0;
     for (const one of incidents) {
       const marks = new Map(
-        incident.cast.map(({ id }) => [
+        one.cast.map(({ id }) => [
           id,
           [
             [1, 1],

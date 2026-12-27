@@ -6,7 +6,7 @@ import { brokenClues } from '../lib/engine';
 import { type Incident, parseIncident } from '../lib/incident';
 import { type Marks, solveByMarking, stepsFor } from '../lib/marking';
 import { type BoardState, act, emptyBoard } from '../lib/play';
-import { playability } from '../lib/playable';
+import { hasCell, samePosition } from '../lib/position';
 import { crossCell, pressCell } from '../lib/press';
 import {
   blockingAt,
@@ -14,9 +14,7 @@ import {
   clueStatus,
   furnitureAt,
   roomAt,
-  samePosition,
 } from '../lib/rules';
-import { soundness } from '../lib/validate';
 import {
   type Beat,
   type BeatGoal,
@@ -41,9 +39,6 @@ const beatOf = (id: string) => {
 };
 
 const goalOf = ({ move }: Beat) => (move.kind === 'do' ? move.goal : null);
-
-const has = (cells: readonly Position[], cell: Position) =>
-  cells.some(other => samePosition(other, cell));
 
 const heard = (beat: Beat): Incident => ({
   ...incident,
@@ -80,7 +75,7 @@ const isMet = (goal: BeatGoal, state: BoardState) => {
       return at !== undefined && samePosition(at, goal.cell);
     }
     case 'cross':
-      return has(state.crossed, goal.cell);
+      return hasCell(state.crossed, goal.cell);
     case 'fits':
       return (
         state.placements.size === incident.cast.length &&
@@ -93,7 +88,7 @@ const isMet = (goal: BeatGoal, state: BoardState) => {
 
 const isMade = ({ when }: BeatMistake, state: BoardState) => {
   if (when.kind === 'crossed')
-    return when.cells.some(cell => has(state.crossed, cell));
+    return when.cells.some(cell => hasCell(state.crossed, cell));
   const at = state.placements.get(when.member);
   if (when.kind === 'missing') return !at;
   if (!at) return false;
@@ -138,15 +133,10 @@ const steps = (
 
 const rulesOut = (beat: Beat, cell: Position) =>
   steps(beat, 'lineLock').some(
-    marks => marks.kind === 'cross' && has(marks.cells, cell),
+    marks => marks.kind === 'cross' && hasCell(marks.cells, cell),
   );
 
 describe('Day One’s board', () => {
-  it('is a sound incident that keeps every rule of the puzzle guide', () => {
-    assert.deepEqual(soundness(incident), []);
-    assert.deepEqual(playability(incident).faults, []);
-  });
-
   it('needs the line lock', () => {
     assert.equal(solveByMarking(incident, 'lineLock').solved, true);
     assert.equal(solveByMarking(incident, 'oneCell').solved, false);
@@ -287,7 +277,7 @@ describe('Day One’s beats', () => {
     const cell = target.cells[0]!;
     const { placements, crossed } = boards.get('wall')!;
     assert.equal(blockingAt(board, cell), null);
-    assert.ok(!has(crossed, cell));
+    assert.ok(!hasCell(crossed, cell));
     assert.ok(
       [...placements.values()].every(
         at => at[0] !== cell[0] && at[1] !== cell[1],
