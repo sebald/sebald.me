@@ -61,39 +61,41 @@ const Section = ({
   </section>
 );
 
-const Piece = ({ name, caption }: { name: PictureName; caption: string }) => (
-  <li
-    className="grid justify-items-center gap-joined text-center"
-    // The meeting table is wider than the caption's room
-    style={{
-      width: `max(var(--bui-px) * 28, ${artPx(sizeOf(name).width + 2)})`,
-    }}
-  >
-    <Picture name={name} />
-    {/* Two lines for all, so the pictures of a row stand on one line */}
-    <Text size="small" className="min-h-[2lh]">
-      {caption}
-    </Text>
-  </li>
-);
-
 type PictureName = `furniture/${FurnitureType}` | `object/${ObjectId}`;
 
-const Picture = ({ name }: { name: PictureName }) => {
+const Piece = ({ name, caption }: { name: PictureName; caption: string }) => {
   const art = artFor(name);
   const { width, height } = sizeOf(name);
   return (
-    <span
-      aria-hidden
-      className="block"
-      style={{
-        width: artPx(width),
-        height: artPx(height),
-        ...(art && spriteBackground(art, width)),
-      }}
-    />
+    <li
+      className="grid justify-items-center gap-joined text-center"
+      // The meeting table is wider than the caption's room
+      style={{ width: `max(var(--bui-px) * 28, ${artPx(width + 2)})` }}
+    >
+      <span
+        aria-hidden
+        className="block"
+        style={{
+          width: artPx(width),
+          height: artPx(height),
+          ...(art && spriteBackground(art, width)),
+        }}
+      />
+      {/* Two lines for all, so the pictures of a row stand on one line */}
+      <Text size="small" className="min-h-[2lh]">
+        {caption}
+      </Text>
+    </li>
   );
 };
+
+const furniture = ({
+  type,
+  caption,
+}: {
+  type: FurnitureType;
+  caption: string;
+}) => <Piece key={type} name={`furniture/${type}`} caption={caption} />;
 
 /** The office's furniture and things, and what can be on them */
 export const FurniturePage = () => {
@@ -103,18 +105,12 @@ export const FurniturePage = () => {
       className="grid gap-section not-tall:grid-cols-2"
       style={useGuideArt(tall ? 1.7 : 1)}
     >
-      <Section {...SEATS}>
-        {SEATS.pieces.map(({ type, caption }) => (
-          <Piece key={type} name={`furniture/${type}`} caption={caption} />
-        ))}
-      </Section>
+      <Section {...SEATS}>{SEATS.pieces.map(furniture)}</Section>
       <Section
         {...BLOCKED}
         className="not-tall:col-start-2 not-tall:row-span-2 not-tall:row-start-1"
       >
-        {BLOCKED.pieces.map(({ type, caption }) => (
-          <Piece key={type} name={`furniture/${type}`} caption={caption} />
-        ))}
+        {BLOCKED.pieces.map(furniture)}
       </Section>
       <Section {...THINGS}>
         {THINGS.pieces
@@ -178,7 +174,7 @@ const WallView = ({ wall }: { wall: GuideWall }) => {
 export const WallsPage = () => {
   const { tall } = usePixels();
   // Three pictures side by side in a section. On the wide stage it has half
-  // of the dialog, which is 304 stage pixels wide at most (`Rules`)
+  // of the dialog, which is 304 stage pixels wide at most (`RulesDialog`)
   const room = tall ? 88 : 41;
   return (
     <div

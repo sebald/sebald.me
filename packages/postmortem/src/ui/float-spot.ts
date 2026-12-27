@@ -14,7 +14,6 @@ export interface Obstacle {
 }
 
 interface Room {
-  /** The stage */
   stage: Size;
   /** What the ghost could point at: it takes the one it reaches best. None: it only talks */
   targets: readonly Box[];
@@ -82,7 +81,6 @@ export const around = (boxes: readonly Box[]): Box[] => {
   ];
 };
 
-/** The room between two boxes, across and down */
 const gap = (a: Box, b: Box) =>
   Math.hypot(
     Math.max(0, a.x - b.x - b.width, b.x - a.x - a.width),

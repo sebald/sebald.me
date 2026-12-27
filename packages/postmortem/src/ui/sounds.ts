@@ -154,11 +154,9 @@ export const rollTick = (step: number): Effect => ({
 
 /** What the board sounds like as an action lands: a note for anything that isn't a person moved */
 export const effectOf = (action: Action): Effect =>
-  action.kind === 'place'
-    ? SOUNDS.place
-    : action.kind === 'pickUp'
-      ? SOUNDS.pickUp
-      : SOUNDS.note;
+  action.kind === 'place' || action.kind === 'pickUp'
+    ? SOUNDS[action.kind]
+    : SOUNDS.note;
 
 /** Pushback's ghost, as it whispered there: a soft triangle with breath */
 export const GHOST_VOICE: Voice = {
@@ -187,10 +185,7 @@ const OFFICE_TUNE = [
   'E4 - - - G4 - - - Bb4 - - - . . . .',
 ].join(' ');
 
-/**
- * The board's calm office loop: a soft arpeggio over a held pad and a
- * slow walking bass at 84 beats a minute, so it sits under thinking
- */
+/** The board's office loop, calm and slow so that it sits under thinking */
 export const OFFICE_LOOP: Piece = {
   name: 'Postmortem, the board',
   bpm: 84,

@@ -3,7 +3,10 @@ import type { Position } from '../lib/board';
 import { area, type Box, personBoxes } from './room-signs';
 import { buildingSize } from './walls';
 
-/** The ghost's top left corner, in stage pixels from the building's */
+/**
+ * The ghost's top left corner: over the board in stage pixels from the
+ * building's, floating in CSS pixels from the stage's
+ */
 export interface Spot {
   x: number;
   y: number;

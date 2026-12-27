@@ -19,7 +19,7 @@ const soft = (
 ): Voice => ({ notes: [triangle(0, midi, seconds, 0.17), ...more], lilt });
 
 /** Everyone's own, by who they are; Leni cannot talk */
-export const VOICES: Record<Exclude<PersonId, 'leni'>, Voice> = {
+const VOICES: Record<Exclude<PersonId, 'leni'>, Voice> = {
   // Warm, up and down
   'pm-jo': pulsed(72, 0.04, 0.5, [0, 2, 4, 2, 5, 3]),
   // Cheerful, in big steps
@@ -36,7 +36,7 @@ export const VOICES: Record<Exclude<PersonId, 'leni'>, Voice> = {
   'designer-ines': pulsed(79, 0.045, 0.5, [0, 2, 7, 4, 0, 5]),
   // Low, a little sad
   'designer-theo': pulsed(62, 0.05, 0.25, [0, -1, 2, -3, 1, 0]),
-  // From high above, always falling
+  // From high above, never over its own note
   'designer-rosa': pulsed(70, 0.055, 0.25, [0, -2, -5, 0, -3, -7]),
   // Low and slow
   boss: pulsed(55, 0.07, 0.5, [0, 1, 2, 0, -2, 0], 0.2),
@@ -44,7 +44,7 @@ export const VOICES: Record<Exclude<PersonId, 'leni'>, Voice> = {
   intern: pulsed(83, 0.03, 0.25, [0, 4, 2, 7, 3, 5], 0.15),
   // No tune at all
   it: pulsed(58, 0.04, 0.125, [0], 0.19),
-  // Always rising
+  // Never under its own note
   'agile-coach': soft(67, 0.07, [0, 3, 5, 7, 5, 3]),
 };
 
