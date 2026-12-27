@@ -96,6 +96,7 @@ import { FullscreenSetting } from './fullscreen-setting';
 import { Ghost, useGhostPart } from './ghost';
 import { Hud } from './hud';
 import { Learned } from './learned';
+import { Missed } from './missed';
 import { type Call, RoundCall } from './round-call';
 import { VOICES, type VoiceName } from './sounds';
 import { TALL_BAR, px } from './stage';
@@ -362,6 +363,9 @@ export const DuelScreen = ({
           else setCursor({ ...cursor, elapsed });
           break;
         case 'reveal':
+          if (demo && elapsed >= current.ms) advance();
+          else setCursor({ ...cursor, elapsed });
+          break;
         case 'beat':
           if (elapsed >= current.ms) advance();
           else setCursor({ ...cursor, elapsed });
@@ -456,16 +460,16 @@ export const DuelScreen = ({
   // long before a menu opens), so a press too early isn't heard at all, not
   // even as a sound. The arrows work at once
   const offering = step?.kind === 'menu' || step?.kind === 'wait';
-  const choosing = offering && !paused && !demo;
+  // What waits for the player: a choice, and what they should have said
+  const waiting = (offering || step?.kind === 'reveal') && !paused && !demo;
   const fresh =
-    choosing &&
-    cursor.elapsed < (step?.kind === 'wait' ? END_REST_MS : REST_MS);
+    waiting && cursor.elapsed < (step?.kind === 'wait' ? END_REST_MS : REST_MS);
   const enteredAt = useRef(-REST_MS);
   const guardEnter = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     const rested = clockRef.current - enteredAt.current >= REST_MS;
     enteredAt.current = clockRef.current;
-    if (!choosing || (rested && !fresh && !event.repeat)) return;
+    if (!waiting || (rested && !fresh && !event.repeat)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
   });
@@ -923,18 +927,7 @@ export const DuelScreen = ({
         </Line>
       )}
       {step?.kind === 'reveal' && (
-        <div className="grid gap-related tall:gap-[calc(var(--px)*6)]">
-          <Line variant="secondary">{step.phrase}</Line>
-          {/* In line with the words above, without a speaker's mark: with
-              the player's, it read as something they had said */}
-          <p className="m-0 flex gap-related">
-            <span className="w-[0.55em] shrink-0" aria-hidden />
-            <span>
-              <span className="text-(--bui-muted)">Should have said:</span>{' '}
-              {step.text}
-            </span>
-          </p>
-        </div>
+        <Missed phrase={step.phrase} counter={step.text} />
       )}
       {(step?.kind === 'menu' || asking) && (
         <>
@@ -1102,7 +1095,7 @@ export const DuelScreen = ({
         aria-label="Continue"
         tabIndex={-1}
         className="absolute inset-0 cursor-default"
-        onClick={() => !paused && !offering && confirm()}
+        onClick={() => !paused && !offering && !fresh && confirm()}
       />
 
       {/* The window and the ghost perched on its corner, which moves

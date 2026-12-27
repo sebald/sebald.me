@@ -174,9 +174,12 @@ export const typedChars = (
 export const typingDuration = (text: string, speed = TYPING_SPEED): number =>
   Math.ceil((text.length / speed) * 1000);
 
+/** All a text takes to read; what somebody says in passing is held shorter */
+export const readingTime = (text: string): number =>
+  PACE.holdBase + text.length * PACE.holdPerChar;
+
 export const holdFor = (text: string, hold?: number): number =>
-  hold ??
-  Math.min(PACE.holdMax, PACE.holdBase + text.length * PACE.holdPerChar);
+  hold ?? Math.min(PACE.holdMax, readingTime(text));
 
 export const bob = (elapsed: number, period = 600): number =>
   Math.floor(elapsed / (period / 2)) % 2 === 0 ? 0 : -1;
@@ -256,6 +259,7 @@ export const poseOffset = (
 
 export type Step =
   | { kind: 'line'; speaker: Side; text: string; hold?: number }
+  /** Stays until the player goes on; only the demo goes on by itself, after `ms` */
   | { kind: 'reveal'; phrase: string; text: string; ms: number }
   /** `line`: what was said last, still on screen */
   | { kind: 'beat'; ms: number; line?: { speaker: Side; text: string } }
@@ -385,7 +389,7 @@ export const scriptFor = (state: DuelState, arena = false): Step[] => {
           kind: 'reveal',
           phrase,
           text,
-          ms: holdFor(`${phrase} ${text}`),
+          ms: readingTime(`${phrase} ${text}`),
         });
       }
       steps.push({
