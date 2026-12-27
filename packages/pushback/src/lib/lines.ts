@@ -4,9 +4,9 @@
  * line; `lines.test.ts` checks their length and that no two counters of a
  * pool open the same way.
  *
- * Rules for a line: role-neutral (never names the target's role), under
- * 70 characters, no names, and a counter has to read as a reply even out
- * of context (the decoy menus and the boss depend on that).
+ * Rules for a line: role-neutral (never names the target's role), at most
+ * `MAX_LINE_LENGTH` characters, no names, and a counter has to read as a
+ * reply even out of context (the decoy menus and the boss depend on that).
  */
 export type Role = 'pm' | 'dev' | 'designer';
 export const ROLES: readonly Role[] = ['pm', 'dev', 'designer'];
@@ -24,21 +24,24 @@ export interface Pair {
   counter: string;
 }
 
-export const POOL_PREFIX = { pm: 'pm', dev: 'dev', designer: 'des' } as const;
+const POOL_PREFIX = { pm: 'pm', dev: 'dev', designer: 'des' } as const;
 type PoolPrefix = (typeof POOL_PREFIX)[Role];
 
-export type PoolPairId =
+type PoolPairId =
   `${PoolPrefix}-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20}`;
 
-export type CloserId = `${PoolPrefix}-mic-${1 | 2 | 3}`;
+type CloserId = `${PoolPrefix}-mic-${1 | 2 | 3}`;
 
 export type PairId = PoolPairId | CloserId;
+
+/** Not a `PairId`, so a fumble can't be collected or thrown */
+export type FumbleId = `${PoolPrefix}-fumble-${number}`;
 
 export const POOL_SIZE = 20;
 
 export const CLOSERS_PER_ROLE = 3;
 
-export interface BossPair {
+interface BossPair {
   id: BossPairId;
   phrase: string;
   answeredBy: PairId;
@@ -50,24 +53,21 @@ export type BossPairId =
 /** Longest line that fits two rows of the dialogue box */
 export const MAX_LINE_LENGTH = 70;
 
-const pool = (role: Role, lines: [phrase: string, counter: string][]): Pair[] =>
-  lines.map(([phrase, counter], index) => ({
-    id: `${POOL_PREFIX[role]}-${(index + 1) as 1}`,
-    role,
-    phrase,
-    counter,
-  }));
+const fumbleId = (role: Role, n: number): FumbleId =>
+  `${POOL_PREFIX[role]}-fumble-${n + 1}`;
 
-const closers = (
-  role: Role,
-  lines: [phrase: string, counter: string][],
-): Pair[] =>
-  lines.map(([phrase, counter], index) => ({
-    id: `${POOL_PREFIX[role]}-mic-${(index + 1) as 1}`,
-    role,
-    phrase,
-    counter,
-  }));
+const numbered =
+  (infix: '' | 'mic-') =>
+  (role: Role, lines: [phrase: string, counter: string][]): Pair[] =>
+    lines.map(([phrase, counter], index) => ({
+      id: `${POOL_PREFIX[role]}-${infix}${(index + 1) as 1}`,
+      role,
+      phrase,
+      counter,
+    }));
+
+const pool = numbered('');
+const closers = numbered('mic-');
 
 export const PAIRS: readonly Pair[] = [
   ...pool('pm', [
@@ -430,6 +430,52 @@ export const poolOfPhrase = (id: PairId | BossPairId): Role =>
 
 export const FALLBACK = "Uh… that's a good point.";
 
+/** What a colleague says who has no comeback, by their role */
+export const FUMBLES: Record<Role, readonly string[]> = {
+  pm: [
+    "I'll have a comeback for that. In Q3.",
+    'Could somebody else on this call be witty, please?',
+    'My best comeback was descoped this morning.',
+    'Action item for me: think of a comeback.',
+    'My comeback is on the next slide. There is no next slide.',
+    'Let me ask the team what my comeback is.',
+  ],
+  dev: [
+    'Hang on. My comeback is still compiling.',
+    "I had a comeback. It's on another branch.",
+    'Undefined. Sorry, there should be a comeback there.',
+    'My comeback is stuck in code review.',
+    "Comeback not found. I'll check the logs.",
+    'That comeback crashed on the way out. Sorry.',
+  ],
+  designer: [
+    "I wrote a comeback on a sticky note. No, that's lunch.",
+    "Lorem ipsum. Sorry, the real comeback isn't in yet.",
+    'I have nine drafts of a comeback. All of them are bad.',
+    'My comeback was on a hidden layer. It still is.',
+    'All I have is a mood board of comebacks.',
+    "Can we do a workshop on my comeback? I'll bring pens.",
+  ],
+};
+
+const fumbleIndex = new Map(
+  ROLES.flatMap(role =>
+    FUMBLES[role].map((line, n) => [fumbleId(role, n), line] as const),
+  ),
+);
+
+export const fumbleInTurn = (role: Role, turn: number): FumbleId =>
+  fumbleId(role, Math.abs(turn) % FUMBLES[role].length);
+
+export const isFumbleId = (id: string): id is FumbleId =>
+  fumbleIndex.has(id as FumbleId);
+
+export const fumbleText = (id: FumbleId): string => {
+  const line = fumbleIndex.get(id);
+  if (line === undefined) throw new Error(`Unknown fumble ${id}`);
+  return line;
+};
+
 export const HINT = 'Pick the reply that answers it.';
 
 export const MENU_PROMPTS = {
@@ -449,7 +495,7 @@ export const BUDDY_BARKS: readonly string[] = [
 
 export const BUDDY_MISS_BARK = 'I dimmed them. I literally dimmed them.';
 
-export const inTurn = (lines: readonly string[], encounter = 0): string =>
+export const inTurn = <T>(lines: readonly T[], encounter = 0): T =>
   lines[Math.abs(encounter) % lines.length]!;
 
 export const PLAYER_BARKS: Record<
@@ -516,6 +562,21 @@ export const BOSS_WIN_BARKS: Record<Role, readonly string[]> = {
   designer: ['Has design seen this?', 'Did design approve this?'],
 };
 
+/** What a duel taught, on its card */
+export const LEARNED = {
+  won: {
+    heading: 'New up your sleeve',
+    nothing: 'Nothing new. You knew them all.',
+  },
+  lost: {
+    heading: 'For the rematch',
+    nothing: "Nothing new. You'd heard them all before.",
+  },
+} as const;
+
+/** Under a comeback the player missed and now has */
+export const JUST_LEARNED = 'New phrase learned.';
+
 export const VERDICTS = {
   win: ['Point taken.', 'Motion carried.', 'Fair point.', 'Ship it.'],
   flawless: ['No notes.', 'Not a scratch.', 'Clean sweep.'],
@@ -531,6 +592,7 @@ export const allLines = (): string[] => [
   ...[...PAIRS, ...CLOSERS].flatMap(pair => [pair.phrase, pair.counter]),
   ...BOSS_PAIRS.map(pair => pair.phrase),
   FALLBACK,
+  ...Object.values(FUMBLES).flat(),
   HINT,
   OFFLINE,
   ...Object.values(PLAYER_BARKS).flatMap(bark => [...bark.win, ...bark.lose]),
@@ -540,5 +602,7 @@ export const allLines = (): string[] => [
   ...BUDDY_BARKS,
   BUDDY_MISS_BARK,
   ...Object.values(VERDICTS).flat(),
+  ...Object.values(LEARNED).flatMap(words => Object.values(words)),
+  JUST_LEARNED,
   ...Object.values(RUN_VERDICTS).flat(),
 ];

@@ -100,23 +100,18 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
     list?.scrollBy({ top: by * list.clientHeight });
   };
 
-  useKeys(
-    useMemo(
-      () => ({
-        ArrowLeft: () => step(-1),
-        a: () => step(-1),
-        ArrowRight: () => step(1),
-        d: () => step(1),
-        ArrowUp: () => scrollBy(-SCROLL_STEP),
-        w: () => scrollBy(-SCROLL_STEP),
-        ArrowDown: () => scrollBy(SCROLL_STEP),
-        s: () => scrollBy(SCROLL_STEP),
-        Tab: onClose,
-        Escape: onClose,
-      }),
-      [onClose],
-    ),
-  );
+  useKeys({
+    ArrowLeft: () => step(-1),
+    a: () => step(-1),
+    ArrowRight: () => step(1),
+    d: () => step(1),
+    ArrowUp: () => scrollBy(-SCROLL_STEP),
+    w: () => scrollBy(-SCROLL_STEP),
+    ArrowDown: () => scrollBy(SCROLL_STEP),
+    s: () => scrollBy(SCROLL_STEP),
+    Tab: onClose,
+    Escape: onClose,
+  });
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });
@@ -146,7 +141,7 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
         className="absolute m-0 h-auto max-h-none w-auto max-w-none border-0 bg-transparent p-0 text-inherit outline-none"
         style={{ left: px(12), right: px(12), top: px(10), bottom: px(10) }}
       >
-        <Window className="h-full w-full">
+        <Window className="mx-auto h-full w-full max-w-[calc(var(--px)*400)]">
           <div
             role="tablist"
             aria-label="Pools"

@@ -13,6 +13,7 @@ import {
   type DuelSetup,
   type DuelState,
   SCORE,
+  bossPhrasesIn,
   createDuel,
   duelScore,
   isFlawless,
@@ -26,10 +27,12 @@ import {
   wordCount,
 } from './duel';
 import {
+  isPairId,
   PAIRS,
   type PairId,
   closersOf,
   isCloserId,
+  isFumbleId,
   pairById,
   poolOf,
 } from './lines';
@@ -144,6 +147,34 @@ describe('a regular duel', () => {
     }
   });
 
+  it('calls a comeback learned when it is new, met or missed, not when it is known', () => {
+    for (const reply of [right, wrong]) {
+      const first = reply(begin());
+      assert.equal(first.learned, first.exchange!.answer);
+      assert.equal(reply(begin({ collected: deck })).learned, null);
+    }
+  });
+
+  it('has learned nothing from a phrase the player threw', () => {
+    assert.equal(throwFirst(next(right(begin()))).learned, null);
+  });
+
+  it('calls learned exactly what the card at the end lists', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const learned: PairId[] = [];
+      const note = (s: DuelState) => {
+        if (s.learned) learned.push(s.learned);
+        return s;
+      };
+      let turn = 0;
+      const s = play(begin({ seed }), {
+        defend: state => note((turn++ % 2 ? right : wrong)(state)),
+        attack: state => note(throwFirst(state)),
+      });
+      assert.deepEqual(learned, s.collected.slice(pmPool.length));
+    }
+  });
+
   it('draws the hand from collected phrases only', () => {
     const s = next(right(begin()));
     assert.equal(s.hand.length, RULES.hand);
@@ -206,6 +237,7 @@ describe('a regular duel', () => {
   it('ignores actions out of phase', () => {
     const s = begin();
     assert.equal(reduce(s, { type: 'throw', phrase: 'pm-1' }), s);
+    assert.equal(reduce(s, { type: 'begin' }), s);
     assert.equal(reduce(s, { type: 'continue' }), s);
     assert.equal(reduce(s, { type: 'counter', phrase: 'des-8' }), s);
   });
@@ -392,6 +424,38 @@ describe('the silence bar', () => {
   });
 });
 
+describe('a fumble', () => {
+  const attack = (overrides?: Partial<DuelSetup>) =>
+    next(right(begin({ repertoire: devPool, ...overrides })));
+
+  it('is what a colleague with no comeback says, and the player wins', () => {
+    const before = attack();
+    const s = throwFirst(before);
+    assert.equal(s.outcome?.winner, 'player');
+    assert.ok(isFumbleId(s.outcome!.picked!));
+    assert.match(s.outcome!.picked!, /^dev-/);
+    assert.equal(s.fumbles, 1);
+    assert.deepEqual(s.collected, before.collected);
+  });
+
+  it('is never said by a colleague who has the comeback', () => {
+    const s = throwFirst(attack({ repertoire: deck }));
+    assert.equal(s.outcome?.winner, 'opponent');
+    assert.equal(s.outcome?.picked, s.exchange?.phrase);
+    assert.equal(s.fumbles, 0);
+  });
+
+  it('moves on to the next line with each one, from where the setup starts', () => {
+    const picked = (fumbleTurn: number) => {
+      const first = throwFirst(attack({ fumbleTurn }));
+      return [first, throwFirst(next(first))].map(s => s.outcome!.picked);
+    };
+    const [a, b] = picked(0);
+    assert.notEqual(a, b);
+    assert.equal(picked(1)[0], b);
+  });
+});
+
 describe('the boss barrage', () => {
   const boss = (overrides: Partial<DuelSetup> = {}) =>
     begin({
@@ -427,6 +491,23 @@ describe('the boss barrage', () => {
     }
   });
 
+  it('throws every phrase once before one comes back, never twice in a row', () => {
+    const rules = { ...RULES, bossMisses: 99 };
+    const phrases = bossPhrasesIn(deck);
+    const heard: string[] = [];
+    let s = boss({ rules });
+    for (let i = 0; i <= phrases.length; i++) {
+      heard.push(s.exchange!.phrase);
+      s = next(wrong(s));
+    }
+    assert.equal(new Set(heard.slice(0, -1)).size, phrases.length);
+    assert.notEqual(heard.at(-1), heard.at(-2));
+  });
+
+  it('has phrases even when the deck answers none', () => {
+    assert.ok(bossPhrasesIn([]).length > 0);
+  });
+
   it('keeps the initiative: a right counter leads to the next phrase', () => {
     const s = next(right(boss()));
     assert.equal(s.phase, 'defend');
@@ -442,6 +523,8 @@ describe('the boss barrage', () => {
     assert.equal(s.momentum.player, RULES.momentum);
     const dropped = throwFirst(s);
     assert.ok(dropped.outcome?.offline);
+    assert.equal(dropped.outcome?.picked, null);
+    assert.equal(dropped.fumbles, 0);
     assert.equal(dropped.scale, 2 + RULES.micDrop.worth);
     assert.equal(dropped.momentum.player, 0);
     assert.equal(next(dropped).phase, 'defend');
@@ -462,13 +545,35 @@ describe('the boss barrage', () => {
     assert.ok(s.lastMissPool !== null);
   });
 
-  it('does not collect boss phrases', () => {
-    const s = right(boss());
-    assert.equal(s.collected.length, pmPool.length + devPool.length);
+  it('collects the comeback to a phrase, met or missed, never the phrase', () => {
+    for (const reply of [right, wrong]) {
+      const s = reply(boss({ collected: [] }));
+      assert.deepEqual(s.collected, [s.exchange!.answer]);
+      assert.ok(isPairId(s.collected[0]!));
+    }
+  });
+
+  it('calls the comeback to his phrase learned, unless the player has it', () => {
+    const s = wrong(boss({ collected: [] }));
+    assert.equal(s.learned, s.exchange!.answer);
+    const known = wrong(boss({ collected: [s.exchange!.answer] }));
+    assert.equal(known.exchange!.answer, s.exchange!.answer);
+    assert.equal(known.learned, null);
+  });
+
+  it('collects no comeback twice', () => {
+    const s = begin({ ...boss().setup, collected: [] });
+    const known = begin({ ...s.setup, collected: [s.exchange!.answer] });
+    assert.deepEqual(right(known).collected, [s.exchange!.answer]);
   });
 });
 
 describe('the score', () => {
+  it('measures the reading time in ms, at four words a second', () => {
+    const words = wordCount(pairById('pm-1').counter);
+    assert.equal(readingMs(['pm-1']), words * 250);
+  });
+
   it('gives speed points by the share of the reading time left', () => {
     assert.equal(speedPoints(0, 10_000), SCORE.speed);
     assert.equal(speedPoints(2500, 10_000), 75);

@@ -1,5 +1,6 @@
 import type { Attempt } from './ai';
 import {
+  type Character,
   type Look,
   type Mode,
   type Rules,
@@ -19,6 +20,7 @@ import {
   isFlawless,
 } from './duel';
 import { type PairId, type Role, closersOf, deckPool } from './lines';
+import { openingFor } from './opening';
 
 export interface RunState {
   role: Role;
@@ -33,6 +35,8 @@ export interface RunState {
   collected: PairId[];
   finished: boolean;
   attempts: number;
+  /** Fumbles heard, by the colleague's role; saves from before have none */
+  fumbles?: Partial<Record<Role, number>>;
   mode?: Mode;
   stats: DuelStats;
 }
@@ -73,11 +77,45 @@ export const canPlay = (state: RunState, index: number): boolean =>
   index < state.run.slots.length &&
   (Boolean(state.beaten[index]) || index === nextSlot(state));
 
+/** Where a finished duel can lead */
+export type Ending =
+  | { kind: 'next'; index: number }
+  | { kind: 'retry' }
+  | { kind: 'result' }
+  | { kind: 'roster' };
+
+/**
+ * What the card at a duel's end offers, the way on first. `state` is the run
+ * with that duel recorded
+ */
+export const endingsFor = (
+  state: RunState,
+  index: number,
+  won: boolean,
+): readonly Ending[] => {
+  const boss = index === bossIndex(state.run);
+  if (won && boss) return [{ kind: 'result' }];
+  if (!won)
+    return [
+      { kind: 'retry' },
+      ...(boss ? [{ kind: 'result' } as const] : []),
+      { kind: 'roster' },
+    ];
+  const next = nextSlot(state);
+  return [
+    ...(next >= 0 ? [{ kind: 'next', index: next } as const] : []),
+    { kind: 'roster' },
+  ];
+};
+
 export const attemptFor = (state: RunState, index: number): Attempt => {
   if (state.beaten[index]) return 'replay';
   if (state.lost.includes(index)) return 'retry';
   return 'first';
 };
+
+const fumblesOf = (state: RunState, role: Character['role']): number =>
+  role === 'boss' ? 0 : (state.fumbles?.[role] ?? 0);
 
 export const duelSetupFor = (
   state: RunState,
@@ -103,6 +141,8 @@ export const duelSetupFor = (
     collected: state.collected,
     seed: options.seed,
     encounter: state.run.seed + state.attempts,
+    opening: openingFor(state, index),
+    fumbleTurn: state.run.seed + fumblesOf(state, character.role),
     silence: options.silence,
     buddy: options.buddy === true,
     rules: options.rules,
@@ -140,6 +180,7 @@ export const recordDuel = <T extends RunState>(
       score: Math.max(duelScore(duel), beaten[index]?.score ?? 0),
     };
   }
+  const { role } = duel.setup.character;
   const lost =
     !won && !state.lost.includes(index) ? [...state.lost, index] : state.lost;
   return {
@@ -149,6 +190,13 @@ export const recordDuel = <T extends RunState>(
     collected: duel.collected,
     finished: state.finished || (won && index === bossIndex(state.run)),
     attempts: state.attempts + 1,
+    fumbles:
+      role === 'boss'
+        ? state.fumbles
+        : {
+            ...state.fumbles,
+            [role]: fumblesOf(state, role) + duel.fumbles,
+          },
     mode: duel.setup.mode ?? state.mode,
     stats: addStats(state.stats, duel.stats),
   };

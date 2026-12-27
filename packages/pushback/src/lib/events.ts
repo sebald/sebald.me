@@ -5,9 +5,6 @@ import type { Role } from './lines';
 import { duelSetupFor, runScore } from './run';
 import { type Save, type SavedRun, hasProgress, openRun } from './save';
 
-/** The name of the DOM event, its `detail` the `PushbackEvent` */
-export const PUSHBACK_EVENT = 'pushback:event';
-
 /** What the screens are called in a `screen` event */
 export type ScreenName =
   | 'title'

@@ -5,10 +5,8 @@ import {
   test as base,
 } from '@playwright/test';
 import { type Mode, bossIndex } from '@sebald/pushback/lib/characters';
-import {
-  PUSHBACK_EVENT,
-  type PushbackEvent,
-} from '@sebald/pushback/lib/events';
+import { PUSHBACK_EVENT } from '@sebald/pushback/lib/event-name';
+import type { PushbackEvent } from '@sebald/pushback/lib/events';
 import {
   BOSS_PAIRS,
   CLOSERS,
@@ -199,8 +197,17 @@ export const screen = (page: Page): Locator =>
 /** Open the game and wait for its title */
 export const open = async (page: Page) => {
   await page.goto('/lab/pushback');
+  // With the clock held (`holdClock`) the game loads only while time runs,
+  // and on a busy machine late
+  await expect(async () => {
+    await settle(page, 100);
+    await expect(screen(page)).toHaveAccessibleName('Pushback, title', {
+      timeout: 100,
+    });
+  }).toPass({ timeout: 10_000 });
+  // Its time from then on: a title that came in the very moment of the first
+  // press leaves it alone, as one that began before it listened
   await settle(page, 500);
-  await expect(screen(page)).toHaveAccessibleName('Pushback, title');
 };
 
 /**
@@ -242,12 +249,11 @@ export const saveWith = ({
 };
 
 /**
- * Open the game on a save, as a returning player would: it is in
- * storage before the page's first script, written once, so what the
- * test plays from there is saved as it would be
+ * A returning player's save: in storage before the page's first script,
+ * written once, so what the test plays from there is saved as it would be
  */
-export const openWith = async (page: Page, save: Save) => {
-  await page.addInitScript(
+export const returnWith = (page: Page, save: Save) =>
+  page.addInitScript(
     ([key, value]) => {
       if (sessionStorage.getItem('pushback-test-save')) return;
       sessionStorage.setItem('pushback-test-save', '1');
@@ -255,6 +261,10 @@ export const openWith = async (page: Page, save: Save) => {
     },
     [SAVE_KEY, JSON.stringify(save)] as const,
   );
+
+/** Open the game on a save, as a returning player would */
+export const openWith = async (page: Page, save: Save) => {
+  await returnWith(page, save);
   await open(page);
 };
 
@@ -375,7 +385,7 @@ const COUNTERS = new Map<string, string>([
 ]);
 
 /** The reply on offer that answers a phrase on screen, if one is on offer */
-const answer = async (page: Page) => {
+export const replyTo = async (page: Page) => {
   const text = (await screen(page).innerText()).replace(/\s+/g, ' ');
   const replies = await screen(page).getByRole('button').allTextContents();
   for (const [phrase, counter] of COUNTERS)
@@ -384,8 +394,12 @@ const answer = async (page: Page) => {
   return null;
 };
 
+/** What the card at a duel's end offers */
+export const afterDuel = (page: Page): Locator =>
+  screen(page).getByRole('list', { name: 'After the duel' });
+
 /**
- * Play the duel on screen to its end: on defence the counter that
+ * Play the duel on screen to the card at its end: on defence the counter that
  * answers the phrase (from the game's own lines), otherwise Enter
  * (continue, or the first phrase to throw); the time runs on between
  * presses, as it would while a player reads. `wrong` replies with
@@ -400,10 +414,9 @@ export const playDuel = async (
   }: { wrong?: boolean; until?: () => Promise<boolean> } = {},
 ) => {
   for (let i = 0; i < 300; i++) {
-    const name = (await screen(page).getAttribute('aria-label')) ?? '';
-    if (!name.includes('duel against')) return;
+    if (await afterDuel(page).isVisible()) return;
     if (until && (await until())) return;
-    const counter = await answer(page);
+    const counter = await replyTo(page);
     if (counter) {
       for (let step = 0; step < 8; step++) {
         const on = (await current(page).textContent())?.trim();

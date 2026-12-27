@@ -1,19 +1,22 @@
 'use client';
 
-import { prefersReducedMotion, usePixels } from '@sebald/blip-ui';
-import NextImage from 'next/image';
+import { fadeMask, usePixels } from '@sebald/blip-ui';
+import NextImage, { type StaticImageData } from 'next/image';
 import type { CSSProperties, PropsWithChildren, ReactNode } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
+import { ARENA } from '../lib/arena/cast';
+import { type Dark, toneOf } from '../lib/arena/light';
 import type { SceneId } from '../lib/characters';
 import { FRAME_MS } from '../lib/sprites';
-import { LAYOUT, SCENE, STAGE, roomBox } from '../lib/stage';
-import { fadeMask } from './dither';
-import { type FrameModel, drawFrame } from './draw';
+import { LAYOUT, SCENE } from '../lib/stage';
+import { ARENA_ROOMS } from './arena-sheets';
+import { useArtPixels } from './art-pixels';
+import type { FrameModel } from './draw';
 import { SCENE_ASSETS, loopFor } from './scenes';
-import { loadImage } from './sheets';
-import { Stage } from './stage';
+import { Stage, px } from './stage';
 import { cn } from './styles.utils';
+import { useShape } from './window-shape';
 
 const sceneLoop = (scene: SceneId, crisp: boolean) => {
   const assets = SCENE_ASSETS[scene];
@@ -21,28 +24,21 @@ const sceneLoop = (scene: SceneId, crisp: boolean) => {
   return { assets, loop, key: `${scene}:${loop.src}` };
 };
 
-export const preloadRoom = (scene: SceneId, crisp: boolean) => {
-  const still = prefersReducedMotion();
-  const { assets, loop } = sceneLoop(scene, crisp);
-  loadImage((still ? assets.poster : loop).src).catch(() => {});
-};
-
 interface RoomProps {
   scene: SceneId;
   view: { x: number; y: number };
 }
 
-// `pixelated` would round the art's pixels to uneven widths
 /**
- * The room: a window of the scene loop at the stage's pixels, fading in
- * once it has loaded. On whole device pixels the 1x frames are blown up
+ * The room of a duel whose arena can't be loaded: a window of the scene
+ * loop at the stage's pixels, fading in once it has loaded. On whole device pixels the 1x frames are blown up
  * with hard edges, which lands exactly on the art's pixels; otherwise the
  * 8x export is scaled down smoothly, so every art pixel keeps the same
  * width (`pixelated` would round them to uneven widths). The poster
  * replaces it under reduced motion. Position it inside a band-sized box
  * with `overflow-hidden`.
  */
-export const Room = ({ scene, view }: RoomProps) => {
+const Room = ({ scene, view }: RoomProps) => {
   const { crisp } = usePixels();
   const { assets, loop, key } = sceneLoop(scene, crisp);
   const [loaded, setLoaded] = useState<string | null>(null);
@@ -56,10 +52,10 @@ export const Room = ({ scene, view }: RoomProps) => {
         loaded === key ? 'opacity-100' : 'opacity-0',
       )}
       style={{
-        left: `calc(var(--px) * ${-view.x})`,
-        top: `calc(var(--px) * ${-view.y})`,
-        width: `calc(var(--px) * ${SCENE.width})`,
-        height: `calc(var(--px) * ${SCENE.height})`,
+        left: px(-view.x),
+        top: px(-view.y),
+        width: px(SCENE.width),
+        height: px(SCENE.height),
       }}
     >
       <source
@@ -85,45 +81,86 @@ export const Room = ({ scene, view }: RoomProps) => {
   );
 };
 
+/**
+ * The arena's room, still, over the whole band: the ground the fighters' canvas
+ * is laid on, there before the fighters are, and what the floor mirrors
+ */
+const StillRoom = ({ image }: { image: StaticImageData }) => {
+  const { crisp } = useArtPixels();
+  return (
+    <NextImage
+      src={image}
+      alt=""
+      width={ARENA.width}
+      height={ARENA.height}
+      unoptimized
+      loading="eager"
+      className={cn(
+        'absolute inset-0 h-full w-full',
+        crisp && '[image-rendering:pixelated]',
+      )}
+    />
+  );
+};
+
+/** The rows of floor that mirror the room, fading out */
+const REFLECTED = 30;
+const REFLECTION_MASK = fadeMask(REFLECTED);
+
 interface ReflectionProps {
   scene: SceneId;
   view: { x: number; y: number };
-  x?: number;
-  rows?: number;
-  className?: string;
+  room?: StaticImageData;
+  night?: Dark;
   style?: CSSProperties;
 }
 
-export const Reflection = ({
+const Reflection = ({
   scene,
   view,
-  x = 0,
-  rows = 30,
-  className,
+  room,
+  night = 0,
   style,
 }: ReflectionProps) => {
-  const mask = fadeMask(rows);
+  const shape = useShape();
   return (
     <div
       aria-hidden
-      className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 overflow-hidden',
-        className,
-      )}
+      className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden"
       style={{
-        height: `calc(var(--px) * ${rows})`,
-        maskImage: mask,
-        maskSize: `calc(var(--px) * 4) calc(var(--px) * ${rows})`,
+        height: px(REFLECTED),
+        maskImage: REFLECTION_MASK,
+        maskSize: `${px(4)} ${px(REFLECTED)}`,
         maskRepeat: 'repeat-x',
         ...style,
       }}
     >
       <div className="absolute inset-0 -scale-y-100">
-        <Room
-          scene={scene}
-          view={{ x: view.x + x, y: view.y + LAYOUT.band - rows }}
-        />
+        {room ? (
+          <div
+            className="absolute bottom-0"
+            style={{
+              left: px(shape ? shape.room.left : 0),
+              width: shape ? px(shape.room.width) : '100%',
+              height: px(shape ? shape.room.height : LAYOUT.band),
+            }}
+          >
+            <StillRoom image={room} />
+          </div>
+        ) : (
+          <Room
+            scene={scene}
+            view={{
+              x: view.x,
+              y:
+                view.y +
+                (shape ? shape.room.top + shape.room.height : LAYOUT.band) -
+                REFLECTED,
+            }}
+          />
+        )}
       </div>
+      <Night dark={night} />
     </div>
   );
 };
@@ -135,8 +172,20 @@ interface FrameProps extends PropsWithChildren {
   paused?: boolean;
   label: string;
   lift?: number;
+  /** How dark the room is: its floor under the band, and the room itself without an arena */
+  night?: Dark;
   className?: string;
 }
+
+/** The room's darker tone over what is no canvas of the arena's */
+const Night = ({ dark }: { dark: Dark }) =>
+  dark > 0 && (
+    <div
+      aria-hidden
+      className="absolute inset-0 animate-night-falls mix-blend-multiply motion-reduce:animate-none"
+      style={{ backgroundColor: toneOf(dark) }}
+    />
+  );
 
 export const Frame = ({ label, lift, className, ...body }: FrameProps) => (
   <Stage label={label} crop="fit" lift={lift} className={className}>
@@ -151,37 +200,25 @@ const FrameBody = ({
   band,
   onStep,
   paused = false,
+  night = 0,
   children,
 }: FrameBodyProps) => {
-  const { backing } = usePixels();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stepRef = useRef(onStep);
-  const backingRef = useRef(backing);
-  useLayoutEffect(() => {
-    stepRef.current = onStep;
-    backingRef.current = backing;
-  });
+  const shape = useShape();
+  const bottom = shape ? shape.room.top + shape.room.height : LAYOUT.band;
+  const step = useEffectEvent((ms: number) => onStep?.(ms));
 
   useEffect(() => {
     if (paused) return;
     let frame = 0;
     let last = performance.now();
     let acc = 0;
-    const draw = () => {
-      const ctx = canvasRef.current?.getContext('2d');
-      if (ctx) {
-        drawFrame(ctx, { backing: backingRef.current });
-      }
-    };
-    draw();
     const loop = (now: number) => {
       acc += now - last;
       last = now;
       if (acc >= FRAME_MS) {
         const steps = Math.floor(acc / FRAME_MS);
         acc -= steps * FRAME_MS;
-        stepRef.current?.(steps * FRAME_MS);
-        draw();
+        step(steps * FRAME_MS);
       }
       frame = requestAnimationFrame(loop);
     };
@@ -189,63 +226,66 @@ const FrameBody = ({
     return () => cancelAnimationFrame(frame);
   }, [paused]);
 
-  useEffect(() => {
-    const ctx = canvasRef.current?.getContext('2d');
-    if (ctx) drawFrame(ctx, { backing });
-  }, [backing]);
-
   return (
     <>
       <div
         className="absolute inset-x-0 top-0 overflow-hidden"
-        style={{ height: `calc(var(--px) * ${LAYOUT.band})` }}
+        style={{ height: px(bottom) }}
       >
-        <Room scene={model.scene} view={model.view} />
-        {band}
+        <div
+          // The arena leans it back for what goes high (`ArenaBand`)
+          data-room
+          className="absolute"
+          style={
+            shape && model.room
+              ? {
+                  left: px(shape.room.left),
+                  top: `calc(var(--px) * (${shape.room.top} + var(--lean, 0)))`,
+                  width: px(shape.room.width),
+                  height: px(shape.room.height),
+                }
+              : { inset: 0 }
+          }
+        >
+          {model.room ? (
+            <StillRoom image={model.room} />
+          ) : (
+            <>
+              <Room scene={model.scene} view={model.view} />
+              <Night dark={night} />
+            </>
+          )}
+          {band}
+        </div>
       </div>
-      {/* `pixelated` would round the art's pixels to uneven widths */}
-      {/*
-        The chrome, drawn at the device pixels per stage pixel when that is
-        whole, so the canvas is shown at its own size; else at the next
-        whole number up and scaled down smoothly by CSS, which keeps the art's pixels even
-        where `pixelated` would round them. Transparent, so the band and
-        the people show through.
-      */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        width={STAGE.width * backing}
-        height={STAGE.height * backing}
-        // The stage's own 214 rows: a tall stage's extra rows are its ground
-        className="pointer-events-none absolute inset-x-0 top-0 w-full"
-        style={{ height: `calc(var(--px) * ${STAGE.height})` }}
-      />
       <Reflection
         scene={model.scene}
         view={model.view}
-        style={{ top: `calc(var(--px) * ${LAYOUT.band})` }}
+        room={model.room}
+        night={night}
+        style={{ top: px(bottom) }}
       />
       <div className="absolute inset-0">{children}</div>
     </>
   );
 };
 
-const OFFICE = roomBox('office');
-
-export const Backdrop = () => (
-  <div
-    aria-hidden
-    className="[container-type:size] absolute inset-0 overflow-hidden brightness-[0.22]"
-  >
+/** The top floor, dimmed, an art pixel to the stage pixel on a wide stage */
+export const Backdrop = () => {
+  const shape = useShape();
+  return (
     <div
-      className="absolute top-1/2 left-1/2 -translate-1/2 bg-no-repeat [image-rendering:pixelated]"
-      style={{
-        width: `calc(max(100cqw, 100cqh * ${OFFICE.width / OFFICE.height}) * 1.02)`,
-        aspectRatio: `${OFFICE.width} / ${OFFICE.height}`,
-        backgroundImage: `url(${SCENE_ASSETS.office.poster.src})`,
-        backgroundSize: `${(SCENE.width / OFFICE.width) * 100}% auto`,
-        backgroundPosition: `${(OFFICE.x / (SCENE.width - OFFICE.width)) * 100}% ${(OFFICE.y / (SCENE.height - OFFICE.height)) * 100}%`,
-      }}
-    />
-  </div>
-);
+      aria-hidden
+      className="[container-type:size] absolute inset-0 overflow-hidden brightness-[0.35] tall:brightness-[0.22]"
+    >
+      <div
+        className="absolute top-1/2 left-1/2 -translate-1/2 bg-size-[100%_100%] [image-rendering:pixelated]"
+        style={{
+          width: `max(${shape ? 100 : 150}cqw, 100cqh * ${ARENA.width / ARENA.height})`,
+          aspectRatio: `${ARENA.width} / ${ARENA.height}`,
+          backgroundImage: `url(${ARENA_ROOMS.office.src})`,
+        }}
+      />
+    </div>
+  );
+};

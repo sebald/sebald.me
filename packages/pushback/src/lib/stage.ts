@@ -1,6 +1,13 @@
 import ROOM_FACTORS from '../assets/scenes/rooms.json';
-import type { SceneId } from './characters';
-import { type DuelState, type Side, toLose, toWin } from './duel';
+import type { SceneId, Stands } from './characters';
+import {
+  type DuelState,
+  type Exchange,
+  type Outcome,
+  type Side,
+  toLose,
+  toWin,
+} from './duel';
 import {
   BOSS_LOSE_BARKS,
   BOSS_WIN_BARKS,
@@ -13,17 +20,13 @@ import {
   inTurn,
   isBossPairId,
   pairById,
+  fumbleText,
+  isFumbleId,
 } from './lines';
 import { FRAME_MS, type Pose } from './sprites';
+import { LAYOUT, STAGE } from './stage-size';
 
-/**
- * The stage is one pixel grid, 320 by 214, shown at 3x (960 by 642) and
- * shrunk as a whole below that. The room band on top shows a window of
- * the scene render at the scene's own pixels, with the duellists at the
- * sheets' pixels; the text panel below is drawn on the same grid, so the
- * chrome is pixel art like the room. Only the letters are smooth.
- */
-export const STAGE = { width: 320, height: 214 } as const;
+export { LAYOUT, STAGE };
 
 export const SCENE = { width: 480, height: 270, feet: 230 } as const;
 
@@ -46,8 +49,8 @@ export const AMBIENT: Partial<Record<SceneId, Ambient>> = {
  * Where a scene's room sits inside its render: the room was drawn too
  * large for the cast, so the loop scripts shrink it by its factor in
  * `rooms.json` about the floor line and pad the rest by repeating its edge
- * rows and columns (`shrink.mjs`, the same rounding). A screen that shows the whole room
- * fits this box, not the render.
+ * rows and columns (`shrink.mjs`, the same rounding). The tests look for
+ * the room in this box.
  */
 export const roomBox = (scene: SceneId) => {
   const factor = ROOM_FACTORS[scene];
@@ -61,69 +64,16 @@ export const roomBox = (scene: SceneId) => {
   };
 };
 
-/**
- * The corner office behind the title, one room pixel a stage pixel, so
- * it takes the crisp frames like the duel's band: the middle 320 of the
- * room's columns, from its top row down. The room is shorter than the
- * stage; `rows` is how many of the stage's rows it fills, the rest under
- * it is the floor's flat colour.
- */
-export const TITLE_VIEW = (() => {
-  const box = roomBox('office');
-  return {
-    x: box.x + Math.floor((box.width - STAGE.width) / 2),
-    y: box.y,
-    rows: Math.min(box.height, STAGE.height),
-  };
-})();
-
-export const LAYOUT = {
-  band: 134,
-  feet: 128,
-  cell: { width: 72, height: 112 },
-  panel: { x: 3, y: 136, width: 314, height: 76 },
-  panelPad: 6,
-  /**
-   * The shared scale across the top, from one face to the other: as many
-   * whole pixels a step as fit between them, 5 px high
-   */
-  beam: { y: 4, height: 5 },
-  /**
-   * The duellists' faces in the corners, the beam's top on their
-   * frame's (the spark's two pixels above it stay clear of the stage's
-   * edge): the 24 px head square at two thirds, 16 px, this far in from
-   * the stage's edge, the beam this far from the faces.
-   *
-   * Two thirds is even only where a stage pixel is a multiple of three
-   * device pixels: 3x on a 1x screen (two a face pixel) or on a 2x one
-   * (four). At 2.5 on a 2x screen (a window 800 to 959 wide) a face pixel
-   * is 3⅓ device pixels, so its columns run 3 and 4 wide. Kept: it only
-   * shows enlarged, and a 16 px crop of every head drawn at 1x would cost
-   * each face its hair or chin. Like the logo at 1.25x, a
-   * deliberate exception to whole-pixel art.
-   */
-  heads: { x: 6, y: 5, scale: 2 / 3, size: 16, gap: 4 },
-  pips: { width: 8, height: 5, gap: 2 },
-  names: { y: 12, height: 9 },
-  hud: 30,
-  call: { y: 4, line: 4 },
-} as const;
-
-export const viewFor = (stands: {
-  left: number;
-  right: number;
-  feet?: number;
-  view?: number;
-}) => {
+export const viewFor = (stands: Stands) => {
   const centre = (stands.left + stands.right) / 2 + LAYOUT.cell.width / 2;
-  const x = stands.view ?? Math.round(centre - STAGE.width / 2);
+  const x = Math.round(centre - STAGE.width / 2);
   return {
     x: Math.max(0, Math.min(SCENE.width - STAGE.width, x)),
     y: (stands.feet ?? SCENE.feet) - LAYOUT.feet,
   };
 };
 
-export interface Beam {
+interface Beam {
   x: number;
   y: number;
   width: number;
@@ -147,14 +97,20 @@ export const scaleBeam = (options: {
   scale: number;
   toWin: number;
   toLose: number;
+  /** The faces' size at its ends */
+  heads?: number;
+  /** The width from face to face, both included; the stage's by default */
+  across?: number;
 }): Beam => {
+  const { across = STAGE.width } = options;
   const { y, height } = LAYOUT.beam;
-  const { x: inset, size, gap } = LAYOUT.heads;
+  const { x: inset, gap } = LAYOUT.heads;
+  const size = options.heads ?? LAYOUT.heads.size;
   const steps = options.toWin + options.toLose;
-  const room = STAGE.width - 2 * (inset + size + gap);
+  const room = across - 2 * (inset + size + gap);
   const step = Math.floor(room / steps);
   const width = steps * step;
-  const x = Math.round(STAGE.width / 2 - width / 2);
+  const x = Math.round(across / 2 - width / 2);
   const at = Math.max(0, Math.min(steps, options.toLose + options.scale));
   return {
     x,
@@ -186,8 +142,21 @@ export const PACE = {
   holdPerChar: 50,
   holdMax: 3200,
   holdBeforeMenu: 700,
+  /** Their answer comes right after the question */
+  holdBeforeAnswer: 300,
+  /** Between the lines of a longer talk, and around the one it is all for */
+  holdBeforeTurn: 800,
+  holdAroundPunch: 1700,
+  /** The run's first scene, 7 s in all: its lines are read as they type */
+  holdBeforeDuel: 1400,
   resolveBeat: 1500,
-  reveal: 2400,
+  /**
+   * In the arena the attack comes after the line: a short breath between
+   * them, and another before the next line. The line stays up through the
+   * attack, so its reading time and the attack run at once
+   */
+  beforeStrike: 350,
+  afterStrike: 250,
   endBeat: 800,
 } as const;
 
@@ -195,21 +164,23 @@ export const PACE = {
  * A hit flickers: after the flash, the figure blinks in and out every
  * frame for this long, the way old arcade games marked a landed hit
  */
-export const FLINCH_FLICKER_MS = 1000;
+const FLINCH_FLICKER_MS = 1000;
 
-export const typedChars = (
-  elapsed: number,
-  text: string,
-  speed = TYPING_SPEED,
-): number =>
-  Math.min(text.length, Math.max(0, Math.floor((elapsed / 1000) * speed)));
+export const typedChars = (elapsed: number, text: string): number =>
+  Math.min(
+    text.length,
+    Math.max(0, Math.floor((elapsed / 1000) * TYPING_SPEED)),
+  );
 
-export const typingDuration = (text: string, speed = TYPING_SPEED): number =>
-  Math.ceil((text.length / speed) * 1000);
+export const typingDuration = (text: string): number =>
+  Math.ceil((text.length / TYPING_SPEED) * 1000);
+
+/** All a text takes to read; what somebody says in passing is held shorter */
+export const readingTime = (text: string): number =>
+  PACE.holdBase + text.length * PACE.holdPerChar;
 
 export const holdFor = (text: string, hold?: number): number =>
-  hold ??
-  Math.min(PACE.holdMax, PACE.holdBase + text.length * PACE.holdPerChar);
+  hold ?? Math.min(PACE.holdMax, readingTime(text));
 
 export const bob = (elapsed: number, period = 600): number =>
   Math.floor(elapsed / (period / 2)) % 2 === 0 ? 0 : -1;
@@ -255,18 +226,19 @@ export const poseOffset = (
   elapsed: number,
   towards: 1 | -1,
   micDrop = false,
-): { dx: number; dy: number; lighter: boolean; hidden: boolean } => {
+): { dx: number; lighter: boolean; hidden: boolean } => {
   switch (pose) {
     case 'idle':
     case 'talk':
+    case 'win':
+    case 'lose':
       // Breathing is `breathFrame`: the feet stay put
-      return { dx: 0, dy: 0, lighter: false, hidden: false };
+      return { dx: 0, lighter: false, hidden: false };
     case 'taunt': {
       const frames = Math.min(2, Math.floor(elapsed / FRAME_MS) + 1);
       const step = micDrop ? 4 : 2;
       return {
         dx: towards * Math.round((step * frames) / 2),
-        dy: 0,
         lighter: false,
         hidden: false,
       };
@@ -275,46 +247,132 @@ export const poseOffset = (
       const frame = Math.floor(elapsed / FRAME_MS);
       return {
         dx: -towards * 2,
-        dy: 0,
         lighter: frame === 0,
         hidden: frame > 0 && elapsed < FLINCH_FLICKER_MS && frame % 2 === 1,
       };
     }
-    case 'win':
-      return { dx: 0, dy: 0, lighter: false, hidden: false };
-    case 'lose':
-      return { dx: 0, dy: 0, lighter: false, hidden: false };
   }
 };
 
 export type Step =
-  | { kind: 'line'; speaker: Side; text: string; hold?: number }
-  | { kind: 'reveal'; text: string; ms: number }
-  | { kind: 'beat'; ms: number }
+  | {
+      kind: 'line';
+      speaker: Side;
+      text: string;
+      hold?: number;
+      /** Said before the duel, in another room: what they want, and what it takes */
+      before?: 'asks' | 'waits';
+    }
+  /** The player walks in on the other one */
+  | { kind: 'enter' }
+  /** Stays until the player goes on; only the demo goes on by itself, after `ms` */
+  | {
+      kind: 'reveal';
+      phrase: string;
+      text: string;
+      /** The comeback is new to the player in this run */
+      learned: boolean;
+      ms: number;
+    }
+  /** `line`: what was said last, still on screen */
+  | { kind: 'beat'; ms: number; line?: { speaker: Side; text: string } }
+  | {
+      kind: 'strike';
+      by: Side;
+      /** The finishing move, not the everyday one */
+      epic: boolean;
+      /** Hurried, so an exchange stays about its lines */
+      short: boolean;
+      /** The line it belongs to, still on screen, and the least it stays */
+      speaker: Side;
+      text: string;
+      ms: number;
+    }
   | { kind: 'menu' }
   | { kind: 'wait' };
 
-export const counterText = (picked: PairId | 'fallback' | null): string =>
+export const counterText = (picked: Outcome['picked']): string =>
   picked === null
     ? ''
     : picked === 'fallback'
       ? FALLBACK
-      : pairById(picked).counter;
+      : isFumbleId(picked)
+        ? fumbleText(picked)
+        : pairById(picked).counter;
 
 export const phraseText = (id: PairId | BossPairId): string =>
   isBossPairId(id) ? bossPairById(id).phrase : pairById(id).phrase;
 
-export const scriptFor = (state: DuelState): Step[] => {
+const lastWordOf = ({
+  boss,
+  winner,
+  setup,
+  lastMissPool,
+}: DuelState): string | undefined => {
+  const beaten = winner === 'player';
+  if (!boss) return setup.character.lastWord?.[beaten ? 'beaten' : 'won'];
+  return beaten
+    ? BOSS_LOSE_BARKS[setup.role]
+    : inTurn(BOSS_WIN_BARKS[lastMissPool ?? setup.role], setup.encounter);
+};
+
+/** What the phrase thrown was answered with, and by whom */
+const replyOf = (exchange: Exchange, outcome: Outcome) => ({
+  speaker: (exchange.by === 'player' ? 'opponent' : 'player') as Side,
+  text: outcome.offline ? OFFLINE : counterText(outcome.picked),
+});
+
+/** The player had no answer, so the right one is shown */
+const missed = (exchange: Exchange, outcome: Outcome) =>
+  exchange.by === 'opponent' && outcome.winner === 'opponent';
+
+/**
+ * What a phase shows, step by step. `arena`: the duel is fought out in
+ * the arena, so an exchange's last line is followed by its winner's attack
+ */
+export const scriptFor = (state: DuelState, arena = false): Step[] => {
   const { exchange, outcome } = state;
   switch (state.phase) {
-    case 'intro':
+    case 'intro': {
+      const { opening, character, encounter } = state.setup;
+      if (!opening)
+        return (
+          character.intros ? [inTurn(character.intros, encounter)] : []
+        ).map(text => ({ kind: 'line', speaker: 'opponent', text }));
+      // Without the arena nothing is typed (reduced motion): the usual time
+      const held = (hold?: number) =>
+        arena && hold !== undefined ? { hold } : {};
+      const turns = opening.turns.map(({ by, text, hold }): Step => ({
+        kind: 'line',
+        speaker: by,
+        text,
+        ...held(hold),
+      }));
+      if (opening.again) return turns;
+      const [wish, everybody] = opening.want?.lines ?? [];
       return [
-        {
-          kind: 'line',
-          speaker: 'opponent',
-          text: inTurn(state.setup.character.intros, state.setup.encounter),
-        },
+        ...(wish && everybody
+          ? ([
+              {
+                kind: 'line',
+                speaker: 'player',
+                text: wish,
+                before: 'asks',
+                ...held(PACE.holdBeforeDuel),
+              },
+              {
+                kind: 'line',
+                speaker: 'player',
+                text: everybody,
+                before: 'waits',
+                ...held(PACE.holdBeforeDuel),
+              },
+            ] satisfies Step[])
+          : []),
+        ...(arena ? [{ kind: 'enter' } as const] : []),
+        ...turns,
       ];
+    }
     case 'defend':
       return exchange
         ? [
@@ -339,43 +397,66 @@ export const scriptFor = (state: DuelState): Step[] => {
           text: phraseText(exchange.phrase),
         });
       }
-      if (outcome.offline) {
-        steps.push({ kind: 'line', speaker: 'opponent', text: OFFLINE });
-      } else {
-        const defender: Side = exchange.by === 'player' ? 'opponent' : 'player';
+      const line: Extract<Step, { kind: 'line' }> = {
+        kind: 'line',
+        ...replyOf(exchange, outcome),
+      };
+      steps.push(line);
+      // The Stakeholder's excuse holds off every blow but the deciding one
+      const strikes = arena && (!outcome.offline || state.winner !== null);
+      const playerMissed = missed(exchange, outcome);
+      // The call answers the fall, so nothing waits in between: the line
+      // stays up under it
+      const calledNext = state.winner !== null && !playerMissed;
+      if (strikes) {
+        line.hold = PACE.beforeStrike;
         steps.push({
-          kind: 'line',
-          speaker: defender,
-          text: counterText(outcome.picked),
+          kind: 'strike',
+          by: outcome.winner,
+          // The last duel ends on a finishing move, whoever wins it and
+          // with whatever line
+          epic:
+            (exchange.micDrop && exchange.by === outcome.winner) ||
+            (state.boss && state.winner !== null),
+          short: !exchange.micDrop && state.winner === null,
+          speaker: line.speaker,
+          text: line.text,
+          ms: calledNext
+            ? 0
+            : Math.max(0, holdFor(line.text) - PACE.beforeStrike),
         });
+        if (calledNext) return steps;
       }
-      const playerMissed =
-        exchange.by === 'opponent' && outcome.winner === 'opponent';
       if (playerMissed) {
+        const phrase = phraseText(exchange.phrase);
+        const text = counterText(exchange.answer);
         steps.push({
           kind: 'reveal',
-          text: counterText(exchange.answer),
-          ms: PACE.reveal,
+          phrase,
+          text,
+          learned: state.learned !== null,
+          ms: readingTime(`${phrase} ${text}`),
         });
       }
-      steps.push({ kind: 'beat', ms: PACE.resolveBeat });
+      steps.push({
+        kind: 'beat',
+        ms: strikes ? PACE.afterStrike : PACE.resolveBeat,
+        ...(calledNext && { line: replyOf(exchange, outcome) }),
+      });
       return steps;
     }
     case 'end': {
       const won = state.winner === 'player';
-      const steps: Step[] = [{ kind: 'beat', ms: PACE.endBeat }];
-      if (state.boss) {
-        steps.push({
-          kind: 'line',
-          speaker: 'opponent',
-          text: won
-            ? BOSS_LOSE_BARKS[state.setup.role]
-            : inTurn(
-                BOSS_WIN_BARKS[state.lastMissPool ?? state.setup.role],
-                state.setup.encounter,
-              ),
-        });
-      }
+      const line =
+        exchange && outcome && !missed(exchange, outcome)
+          ? replyOf(exchange, outcome)
+          : undefined;
+      const steps: Step[] = [
+        { kind: 'beat', ms: PACE.endBeat, ...(line && { line }) },
+      ];
+      const lastWord = lastWordOf(state);
+      if (lastWord)
+        steps.push({ kind: 'line', speaker: 'opponent', text: lastWord });
       steps.push({
         kind: 'line',
         speaker: 'player',
@@ -389,6 +470,10 @@ export const scriptFor = (state: DuelState): Step[] => {
     }
   }
 };
+
+/** Whether the exchange's finishing move has begun by this step of its script */
+export const finishing = (steps: readonly Step[], index: number): boolean =>
+  steps.slice(0, index + 1).some(step => step.kind === 'strike' && step.epic);
 
 export const posesFor = (
   state: DuelState,
@@ -405,24 +490,19 @@ export const posesFor = (
     };
   }
   if (step.kind === 'line') {
-    const talk = { ...idle, [step.speaker]: 'talk' as Pose };
-    if (
-      state.exchange?.micDrop &&
-      state.exchange.by === step.speaker &&
-      (state.phase === 'defend' || state.phase === 'resolve')
-    ) {
-      return { ...idle, [step.speaker]: 'taunt' };
-    }
-    return talk;
+    const drop = state.exchange?.micDrop && state.exchange.by === step.speaker;
+    return { ...idle, [step.speaker]: drop ? 'taunt' : 'talk' };
   }
-  if (state.phase === 'resolve' && state.outcome) {
-    if (step.kind === 'reveal' || step.kind === 'beat') {
-      const { winner } = state.outcome;
-      return {
-        player: winner === 'player' ? 'taunt' : 'flinch',
-        opponent: winner === 'opponent' ? 'taunt' : 'flinch',
-      };
-    }
+  if (
+    state.phase === 'resolve' &&
+    state.outcome &&
+    (step.kind === 'reveal' || step.kind === 'beat')
+  ) {
+    const { winner } = state.outcome;
+    return {
+      player: winner === 'player' ? 'taunt' : 'flinch',
+      opponent: winner === 'opponent' ? 'taunt' : 'flinch',
+    };
   }
   return idle;
 };

@@ -27,13 +27,14 @@ export interface Character {
   id: CharacterId;
   name: string;
   role: Role | 'boss';
-  intros: readonly string[];
+  /** A colleague's; the Stakeholder has a scene (`opening.ts`) */
+  intros?: readonly string[];
+  /** A colleague's; the Stakeholder's goes by the player's role (`BOSS_LOSE_BARKS`) */
+  lastWord?: { beaten: string; won: string };
   /**
-   * The sheet the character is drawn from, as Gemini drew it: one of its
-   * role's looks, or the Stakeholder's own. Nothing is recoloured (a
-   * tint broke the figure too easily) and nothing is pasted on (the
-   * hand-held items looked wrong), so two colleagues on one sheet are
-   * twins, which the run draw keeps apart.
+   * Whose pictures: the arena's, and the sheet it falls back to. Nobody is
+   * another one recoloured (a tint broke the figure too easily) or with
+   * something pasted on (the hand-held items looked wrong).
    */
   sheet: SheetId;
   /**
@@ -56,6 +57,10 @@ export const CHARACTERS: readonly Character[] = [
       'Is this the stand-up? Do I stand up?',
       "Hi! I made a deck. It's mostly stock photos.",
     ],
+    lastWord: {
+      beaten: 'Is this the part where I take notes?',
+      won: 'Did I win? Do I put that in my report?',
+    },
     sheet: 'pm-jo',
     knows: 1,
   },
@@ -68,6 +73,10 @@ export const CHARACTERS: readonly Character[] = [
       "I've got five minutes between two syncs. Go.",
       "You're on my roadmap. Right now. Enjoy it.",
     ],
+    lastWord: {
+      beaten: "Fine. You're on the roadmap now. Under “risks”.",
+      won: 'Done with two minutes to spare. Next slot, please.',
+    },
     sheet: 'pm-piet',
     knows: 2,
   },
@@ -80,6 +89,10 @@ export const CHARACTERS: readonly Character[] = [
       "Let's keep this strategic. No details, please.",
       "I've read your Slack messages. All of them.",
     ],
+    lastWord: {
+      beaten: "We'll call this a pivot.",
+      won: 'Strategically, that was never in doubt.',
+    },
     sheet: 'pm-nadia',
     knows: 2,
   },
@@ -92,6 +105,10 @@ export const CHARACTERS: readonly Character[] = [
       'Is this a pairing session? I brought snacks.',
       'I watched three tutorials about you.',
     ],
+    lastWord: {
+      beaten: "That wasn't in any of the tutorials.",
+      won: "Wait, it worked? Don't touch anything.",
+    },
     sheet: 'dev-sam',
     knows: 1,
   },
@@ -104,6 +121,10 @@ export const CHARACTERS: readonly Character[] = [
       'I was here before the monolith. I built the monolith.',
       'Let me guess. Another framework?',
     ],
+    lastWord: {
+      beaten: 'The monolith and I have both seen better days.',
+      won: "I've won this one before. In 2009.",
+    },
     sheet: 'dev-lena',
     knows: 2,
   },
@@ -116,6 +137,10 @@ export const CHARACTERS: readonly Character[] = [
       "I've drawn a diagram of this conversation.",
       "Let's think about this in layers.",
     ],
+    lastWord: {
+      beaten: 'My diagram had an arrow for this. I ignored it.',
+      won: 'Exactly as drawn.',
+    },
     sheet: 'dev-bo',
     knows: 2,
   },
@@ -128,6 +153,10 @@ export const CHARACTERS: readonly Character[] = [
       'My day rate starts now.',
       "I've given this feedback at three agencies already.",
     ],
+    lastWord: {
+      beaten: "I'll still invoice the full day.",
+      won: 'Pleasure. The invoice is already in your inbox.',
+    },
     sheet: 'designer-theo',
     knows: 1,
   },
@@ -140,6 +169,10 @@ export const CHARACTERS: readonly Character[] = [
       'Is that font even licensed?',
       'I brought the brand book. All 140 pages.',
     ],
+    lastWord: {
+      beaten: "There's no page for this in the brand book.",
+      won: 'I win. In exactly the right blue.',
+    },
     sheet: 'designer-ines',
     knows: 2,
   },
@@ -152,6 +185,10 @@ export const CHARACTERS: readonly Character[] = [
       "Let's take a step back.",
       'Have you considered the bigger picture?',
     ],
+    lastWord: {
+      beaten: "I see the bigger picture now. I'm not in it.",
+      won: 'Take a step back. A bit further. Perfect.',
+    },
     sheet: 'designer-kim',
     knows: 2,
   },
@@ -159,11 +196,6 @@ export const CHARACTERS: readonly Character[] = [
     id: 'stakeholder',
     name: 'The Stakeholder',
     role: 'boss',
-    intros: [
-      "Keep it short, I've got a call in five.",
-      "I've read the summary of the summary.",
-      'Walk me through it. Quickly. Without slides.',
-    ],
     sheet: 'boss',
     knows: 0,
   },
@@ -213,7 +245,6 @@ export interface Stands {
   left: number;
   right: number;
   feet?: number;
-  view?: number;
 }
 
 export const STANDS: Record<SceneId, Stands> = {
@@ -281,12 +312,8 @@ export const BOSS_SLOT: Slot = {
 };
 
 /**
- * The seven slots of a run, in order: the ramp is fixed, the faces are
- * random. Plausible decoys test memory and obvious decoys test reasoning,
- * so the decoys follow what the player knows of the pool: the own pool
- * (known from the start) gets obvious ones, and each foreign pool's
- * first colleague is lenient (that duel collects the pool) and the
- * second strict.
+ * The four slots of a run, in order: the ramp is fixed, the faces are
+ * random.
  */
 export const SLOTS: readonly Slot[] = [
   { tier: 1, accuracy: 0.6, sure: 0.8, menu: 3, decoys: 'any', silence: false },
@@ -297,7 +324,7 @@ export const SLOTS: readonly Slot[] = [
 
 export const DECK_PER_POOL = 8;
 
-export const DECK_BOSS_ANSWERS = 2;
+const DECK_BOSS_ANSWERS = 2;
 
 /**
  * The lines in play this run: of each pool, a few pairs the Stakeholder
@@ -375,8 +402,9 @@ export const RULES: Rules = {
 };
 
 /**
- * The three ways to play, one switch on the title screen. Easy has the
- * ghost of the player's predecessor whisper along and no silence bar.
+ * The three ways to play, one switch on the title screen. Easy has no
+ * silence bar, and the ghost of the player's predecessor, who helps a
+ * player in trouble once a duel.
  * Normal has neither the ghost nor a hurry: the bar runs from the second
  * colleague on, at 1.1 of the time a median reader needs. Hard has a bar
  * at 0.7 of it, two more options on every menu, colleagues who tire
@@ -402,9 +430,6 @@ export const MODES: Record<Mode, { buddy: boolean; rules: Rules }> = {
     },
   },
 };
-
-export const nextMode = (mode: Mode): Mode =>
-  MODE_ORDER[(MODE_ORDER.indexOf(mode) + 1) % MODE_ORDER.length]!;
 
 export const stepMode = (mode: Mode, step: 1 | -1): Mode =>
   MODE_ORDER[
@@ -437,30 +462,22 @@ export const bossIndex = (run: Run): number => run.slots.length - 1;
 
 /**
  * Draw a run: the deck, then one colleague per role, the own role first
- * and the two foreign ones in random order, so that no face shows
- * twice. Two colleagues share a sheet until each has one of its own,
- * and the player's own look is a colleague's sheet too, so the draw
- * skips any character on the player's sheet or on a sheet the run
- * already has. A role with nobody left gives the run one duel fewer;
- * the slot table applies by position.
+ * and the two foreign ones in random order. The player's own look is a
+ * colleague's sheet too, so whoever is drawn from it sits this run out.
  */
 export const drawRun = (role: Role, look: Look, seed: number): Run => {
   const rng = new Rng(seedRng(seed));
   const deck = drawDeck(rng);
-  const slots: RunSlot[] = [];
-  const taken = new Set<SheetId>([PLAYER_SHEETS[role][look]]);
+  const playerSheet = PLAYER_SHEETS[role][look];
   const [own, ...foreign] = roleOrder(role);
-  for (const opponentRole of [own!, ...rng.shuffle(foreign)]) {
-    const cast = rng.shuffle(CHARACTERS.filter(c => c.role === opponentRole));
-    let drawn = false;
-    for (const character of cast) {
-      if (!drawn && !taken.has(character.sheet)) {
-        taken.add(character.sheet);
-        slots.push({ character: character.id, slot: SLOTS[slots.length]! });
-        drawn = true;
-      }
-    }
-  }
+  const slots: RunSlot[] = [own!, ...rng.shuffle(foreign)].map(
+    (opponentRole, i) => ({
+      character: rng
+        .shuffle(CHARACTERS.filter(c => c.role === opponentRole))
+        .find(c => c.sheet !== playerSheet)!.id,
+      slot: SLOTS[i]!,
+    }),
+  );
   slots.push({ character: 'stakeholder', slot: BOSS_SLOT });
   return { seed, deck, slots };
 };

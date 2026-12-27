@@ -17,7 +17,7 @@ export const CARD = { width: 400, height: 210, unit: 3 } as const;
 const FACE_SCALE = 3;
 const FACE = 24 * FACE_SCALE;
 
-const LOGO_BOX = { width: 226 / CARD.unit, height: 77 / CARD.unit };
+export const LOGO_BOX = { width: 226 / CARD.unit, height: 77 / CARD.unit };
 
 export type CardTone = 'gold' | 'red' | 'steel' | 'heading' | 'muted';
 
@@ -187,23 +187,4 @@ export const resultCard = ({ run, glossary }: CardInput): CardPart[] => {
       y: Math.round(PANEL.y + PANEL.height - 10 - LOGO_BOX.height),
     },
   ];
-};
-
-export const partBox = (
-  part: CardPart,
-): { x: number; y: number; width: number; height: number } | null => {
-  switch (part.kind) {
-    case 'room':
-      return null;
-    case 'panel':
-      return part;
-    case 'face':
-      return { x: part.x, y: part.y, width: part.size, height: part.size };
-    case 'text':
-      return part;
-    case 'leader':
-      return { x: part.x, y: part.y, width: part.width, height: 1 };
-    case 'logo':
-      return { x: part.x, y: part.y, ...LOGO_BOX };
-  }
 };

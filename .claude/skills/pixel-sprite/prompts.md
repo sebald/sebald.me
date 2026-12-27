@@ -1,6 +1,6 @@
 # Pushback: Gemini prompt pack
 
-Every image the game needs, one prompt each, ready to paste. Seventeen generations before rerolls: ten model sheets, the ghost, four scenes, the logo, the mic-drop burst; the prop and head sheets below are no longer used in the game, but the prop sheet is attached to the logo prompts for the cup.
+The prompts behind the old model sheets (the duel's fallback since 2.0, see `art.md`), the four scenes, the logo and the mic-drop burst. The prompts of the arena's drawings, its rooms and the title are not here: they are in the art archive (`prompts/` and the `round…` folders), and so is what this file held for pictures the game never used or dropped (`docs-before-cleanup-07c8d416/`): Ravi, the prop and the head sheet, the earlier logos, the stamps.
 
 ## Before you start
 
@@ -9,9 +9,9 @@ Every image the game needs, one prompt each, ready to paste. Seventeen generatio
 - The app fails often on these prompts ("image generation tool is currently unavailable", "having a hard time fulfilling your request", "encountered an error"). Try again from the response's redo menu before changing the prompt; the second try has worked every time so far.
 - **Attach the references named under each prompt** to the same message. The reference is the strongest lever on pixel size and style; the words only back it up.
   - `HEADER` = `.claude/skills/pixel-header/references/where-the-map-ends.png` (style and pixel look).
-  - `DEV` = `packages/pushback/src/assets/sources/dev-sam-sheet.jpg` (Sam's model sheet, the hoodie character). Every character and prop sheet attaches it so scale and pixel size match across the cast.
+  - `DEV` = `packages/pushback/src/assets/sources/dev-sam-sheet.jpg` (Sam's model sheet, the hoodie character). Every character sheet attaches it so scale and pixel size match across the cast.
 - Save each result under the file name given, in `packages/pushback/src/assets/sources/`. Keep the originals; they are the reference for every later fix.
-- Gemini rendered 16:9 at 2752 by 1536 for the committed sheets (Nano Banana 3's 2720 by 1530 snaps at the same 11 px grid, a pitch of 11.33, and the two test sheets came out at 77 and 78 px). Those sheets snap at an 11 px grid to figures about 82 px tall (Jo 83, Ravi 82), 8 percent taller than the Dev sheet's 76 from its 1376 px render, and inside the 70 to 85 range. Generate every remaining sheet at the same size so the rest of the cast matches Jo and Ravi, Sam included (his prompt redraws him at that size).
+- Gemini rendered 16:9 at 2752 by 1536 for the committed sheets (Nano Banana 3's 2720 by 1530 snaps at the same 11 px grid, a pitch of 11.33, and the two test sheets came out at 77 and 78 px). Those sheets snap at an 11 px grid to figures about 82 px tall (Jo 83), 8 percent taller than the Dev sheet's 76 from its 1376 px render, and inside the 70 to 85 range. Generate every remaining sheet at the same size so the rest of the cast matches Jo, Sam included (his prompt redraws him at that size).
 - On the old dark background Gemini draws a soft shadow under the feet whatever the prompt says; `sheet.mjs` keys it out with the background, nothing to reroll for. Transparent renders come without one.
 - One chat per image. Fixes go into the same chat as follow-ups (last section), so Gemini keeps the character.
 - The sheets all face **right**. The right-hand duellist is the sheet mirrored in code, so props carry no writing and no asymmetry that would look wrong flipped.
@@ -25,7 +25,7 @@ What to check before saving, in order of how expensive a miss is:
 
 ## Model sheets
 
-Ten sheets: two looks per role, so the player can pick, a third per role for the colleague that would otherwise share one, and the Stakeholder. The first seven are generated and committed under `sources/`; the prompts stay for rerolls. Each sheet is the same figure six times in a row, left to right: **idle, talk, taunt, flinch, win, lose**. The poses mean the same thing for everyone (the animation table keys on the cell index), but each role does them its own way with its prop, and the two looks of a role share the prop and the poses and nothing else.
+Ten sheets: two looks per role, so the player can pick, a third per role for the colleague that would otherwise share one, and the Stakeholder. All are committed under `sources/`; the prompts stay for rerolls. Each sheet is the same figure six times in a row, left to right: **idle, talk, taunt, flinch, win, lose**. The poses mean the same thing for everyone (the animation table keys on the cell index), but each role does them its own way with its prop, and the two looks of a role share the prop and the poses and nothing else.
 
 Gemini copies the attached figure when it can: the first PM roll came back with the Dev's face and hair. Nano Banana 3 copies the reference's poses even more closely than the earlier model (the Lena test sheet repeated Sam's flinch, taunt and laptop positions almost exactly), so for a new sheet describe the role's poses in its own words, or attach a sheet of another role as the size reference. The prompts therefore put the new character first, in detail, and say three times that the attached sheet is a reference for size and style only. If a roll still looks like the hoodie character, use the "looks like the reference" follow-up at the end of this file rather than rerolling blind. Faces, skin tones, hair, builds and ages are spread across the six on purpose: a cast, not one person in six outfits.
 
@@ -82,7 +82,7 @@ Reroll on: any resemblance to the attached hoodie character in face or hair, a f
 
 ### PM, look two: Piet (`pm-piet-sheet.jpg`)
 
-Replaces Ravi (kept below as the backup). The cast so far is young to middle-aged, slim to average, and five of seven are mid to dark skinned, so the gap is an older, rounder, pale man with hair nobody else has.
+The cast so far is young to middle-aged, slim to average, and five of seven are mid to dark skinned, so the gap is an older, rounder, pale man with hair nobody else has.
 
 Attach: `HEADER`, `DEV`.
 
@@ -133,56 +133,6 @@ No text, letters, numbers, logos, UI, borders, frames or signatures.
 ```
 
 Reroll on: a slim figure (Gemini likes to draw everyone fit), hair growing back in some cells, the moustache missing, a figure taller than the attached sheet (the whole point is that he is not).
-
-### PM, look two, backup: Ravi (not in the repo; the render is kept on disk in `originals/`)
-
-Attach: `HEADER`, `DEV`.
-
-```text
-Draw a pixel-art character model sheet of a NEW character for the same
-game as the attached sheet. The attached sheet is only the reference for
-pixel size, drawing style, outline weight and figure height. The new
-character must be a clearly different person: different face, hair, skin
-tone, build, age and clothes. Do not reuse anything of the attached
-character's appearance.
-
-Character: a product manager, a man in his mid forties, stocky and
-broad-shouldered, medium brown skin, completely bald with a neat short
-black beard, rectangular dark-framed glasses, a calm face that has sat
-through a thousand steering meetings. A navy quarter-zip pullover over a
-pale collared shirt, an orange lanyard with a blank badge, beige chinos,
-brown shoes, a smartwatch. A small notebook is clamped under the left
-arm the whole time. In the right hand, a thick stack of sticky notes in
-yellow and pink, held like a weapon.
-
-Style: a 16-bit pixel-art sprite sheet from a 1990s point-and-click
-adventure game, as it looked on screen at 320x200. Not modern
-high-resolution pixel art. Every pixel is big and clearly visible, the
-same pixel size as the attached sheet. Big simple shapes, detail
-suggested with a few pixels. Three or four shades per material, a dark
-outline only on the silhouette, a limited palette. Plain flat dark
-background, no floor, no shadow, no frame.
-
-Layout: the same character six times side by side in a single row,
-identical in size, colours and clothing, the same height as the figures
-in the attached sheet, front three-quarter view facing to the right,
-clear gaps between the figures, nothing touching the edge of the image.
-Left to right:
-1. idle: standing, weight on one leg, notebook under the arm, sticky
-   notes held at the hip, looking right.
-2. talking: mouth open, the free hand chopping the air mid-sentence.
-3. taunt: leaning forward, the sticky-note stack thrust towards the right
-   like a pointed finger, eyebrows up.
-4. flinch: leaning back, eyes shut, a few sticky notes flying off the
-   stack.
-5. win: both arms up, one sticky note stuck to the forehead on purpose.
-6. lose: shoulders dropped, head down, peeling a sticky note off the
-   notebook very slowly.
-
-No text, letters, numbers, logos, UI, borders, frames or signatures.
-```
-
-Reroll on: hair appearing on the head in some cells, the beard changing length, the glasses missing, a figure taller than the attached sheet.
 
 ### Dev, look one: Sam (`dev-sam-sheet.jpg`)
 
@@ -655,6 +605,8 @@ Reroll on: the eyes visible in any cell but the last, the phone missing in a cel
 
 Attach: `HEADER`, `DEV`.
 
+Not the ghost in the game: that one came from Postmortem in December 2026 and is drawn at full opacity. This is the prompt of `sources/ghost-sheet.jpg`, the ghost before it; cutting that sheet again would overwrite the new one.
+
 The ghost of the player's predecessor, who appears behind the player's shoulder when they hesitate on defence (the onboarding buddy). Three cells, not six: it only hovers and points. Gemini cannot render transparency, so the sheet is opaque and the canvas draws it at reduced opacity with a cool tint; the colours below are the opaque base. It has no legs, so its cell is shorter than the others; `sheet.mjs` aligns it on the head, not on a feet line.
 
 ```text
@@ -708,7 +660,7 @@ Three rules, written into every prompt:
 - Scale: a standing person is a bit under a third of the image's height (78 of 270 pixels), head at 56 percent of the height, feet on the floor line at 85 percent. A desk or table top reaches a hip (40 pixels above the floor line, 15 percent of the height), a chair seat a knee (28), a monitor is a head and a bit (24), a door a person and a half (120), a ceiling light well above a head.
 - Foreground: the strip from the floor line down to the bottom edge is plain floor. No table, desk or chair between the camera and the people; the furniture stands behind them or against the side walls. The meeting room's first render had the table in front, and the figures stood on it.
 
-Each scene has two or three living details, staged in front of plain dark areas so the loop script can draw them cleanly. After the download: `scene.mjs` (it must say a grid of about 5.7 px and 478 wide), then the figures on the stands in the inventory's scene viewer with the room slider at 1.0: a desk at a hip, a door a head and a half above a head.
+Each scene has two or three living details, staged in front of plain dark areas so the loop script can draw them cleanly. After the download: `scene.mjs` (it must say a grid of about 5.7 px and 478 wide), then the figures on the stands: a desk at a hip, a door a head and a half above a head.
 
 ### New rooms: painted around the cast, pixels set by `pixelize.mjs` (Nano Banana 3)
 
@@ -1034,76 +986,9 @@ borders, frames or signatures.
 
 Reroll on: a person in the chair, a skyline so busy the standing areas are full of lit windows (they must be plain enough to put a figure in front of), the desk reaching into the standing areas or standing in front of the people, a lit screen on a monitor with writing, a desk higher than a hip.
 
-## Prop sheet (`props-sheet.jpg`)
-
-One image, eight items in a row, at the sprite's pixel size. `sheet.mjs` cuts it on the gaps; the swap table pastes each item at its character's hand anchor. The Head of Product has no prop (blazer and no notebook are palette work), the Stakeholder's phone is on the boss sheet.
-
-Attach: `HEADER`, `DEV`.
-
-```text
-Create a pixel-art item sheet in exactly the same visual style and pixel size
-as the attached sheet of the hoodie character: the same chunky
-low-resolution look, the same simple shapes, shading and muted colours.
-Items drawn at the scale of that character's hands, so each item is about
-a quarter of the figure's height. Plain flat dark background, no floor, no
-shadow, no frame.
-
-Style: a 16-bit pixel-art sprite sheet from a 1990s point-and-click
-adventure game, as it looked on screen at 320x200. Not modern
-high-resolution pixel art. Every pixel is big and clearly visible. Big
-simple shapes, detail suggested with a few pixels. Three or four shades
-per material, a dark outline only on the silhouette, a limited palette.
-
-Layout: eight small hand-held items side by side in a single row, clear
-gaps between them, nothing touching the edge of the image, all facing
-slightly to the right. Left to right:
-1. a paper coffee cup with a lid, a wisp of steam above it.
-2. a long printout rolled open at one end, showing a chart of horizontal
-   coloured bars stepping down like stairs, no letters.
-3. a tall slim energy drink can in black and lime green.
-4. a compact mechanical keyboard with chunky keycaps in two greys and one
-   orange key, seen from slightly above, no letters on the keys.
-5. a fat whiteboard marker in blue with the cap off.
-6. a canvas tote bag in natural beige with a single abstract shape printed
-   on it, handles up.
-7. a fan of colour swatches spread open like a hand of cards, rainbow order.
-8. a very small laptop, open, screen a plain pale rectangle, no stickers.
-
-No text, letters, numbers, logos, UI, borders, frames or signatures.
-```
-
-Reroll on: items at different scales, letters on the keyboard or the printout, fewer than eight.
-
-## Head sheet (`heads-sheet.jpg`)
-
-Two replacement heads for Dev swaps: hood up for the Junior, grey beard for the Architect. Generated with the Dev sheet attached so they fit its head exactly; the base head is asked for as the first cell only as a scale reference and is not used.
-
-Attach: `DEV`.
-
-```text
-Using the attached sheet of the hoodie character, draw a pixel-art head
-sheet in exactly the same visual style and pixel size: the same chunky
-low-resolution look, the same shapes, shading and colours. Plain flat dark
-background, no frame.
-
-Layout: three heads side by side in a single row, each cut off at the
-shoulders, all the same size as the head of the attached character and
-facing the same way as the attached character, clear gaps between them,
-nothing touching the edge of the image. Left to right:
-1. the attached character's head exactly as it is, as a reference.
-2. the same character with the hood of the hoodie pulled up over the head,
-   face in shadow under the hood, headphones hidden.
-3. the same character twenty years older: short grey hair, a full grey
-   beard, the same headphones around the neck.
-
-No text, letters, numbers, logos, UI, borders, frames or signatures.
-```
-
-Reroll on: heads at different sizes, a hood that changes the face shape so much it no longer sits on the Dev body.
-
 ## Logo (`logo.jpg`)
 
-The wordmark for the start screen, the lab index and the link preview. The first render (plain shoved letters) read fine but said nothing about the game; the second (two bubbles colliding, prompt A) says what the game is but sits politely: two flat shapes and a word each. The third, **C, the shove**, is the one in the repo (`originals/logo-c.jpeg`, first roll): the cup as the U, the duck on the B, the note on the K, the burst at the join, BACK leaning away with motion lines. Cut with the logo command in the skill at 24 colours and trimmed to its art, 226 by 77. D stays as the variant for a stacked crop if the OG card ever needs one. Pick by the thumbnail test: shrink the result to a quarter and see whether it still reads as a word. Generated on a plain dark background like a sheet and keyed the same way.
+The wordmark for the start screen, the lab index and the link preview. The first render (plain shoved letters) read fine but said nothing about the game; the second (two bubbles colliding) says what the game is but sits politely: two flat shapes and a word each. The third, **C, the shove**, is the one in the repo (`originals/logo-c.jpeg`, first roll): the cup as the U, the duck on the B, the note on the K, the burst at the join, BACK leaning away with motion lines. Cut with the logo command in the skill at 24 colours and trimmed to its art, 226 by 77. Pick by the thumbnail test: shrink the result to a quarter and see whether it still reads as a word. Generated on a plain dark background like a sheet and keyed the same way.
 
 Size: the render snaps to a 240 by 133 grid; the mark should fill about four fifths of the width, so around 190 by 80 art pixels with the overhangs. On the stage (320 wide) that is two thirds of the band. Nothing else in the frame.
 
@@ -1118,9 +1003,9 @@ The lesson from the 1980s and 1990s marks (Capcom, Konami, Sega, SNK, LucasArts)
 - **Few colours, hard edges.** The classics that still look best used seven to ten colours; the Street Fighter mark with fifteen reads airbrushed. One outline colour, closed everywhere.
 - **It reads at a quarter.** The marquee was seen across the arcade; the OG card is seen as a thumbnail. Silhouette first, surface second.
 
-For Pushback that means: the word acts out the shove, one letter is an office thing, the letters are fat blocks with an extrusion and a shadow, everything from the game's own palette, and a few props from the sheets we already have, in the same pixels.
+For Pushback that means: the word acts out the shove, one letter is an office thing, the letters are fat blocks with an extrusion and a shadow, everything from the game's own palette, and a few props, in the same pixels.
 
-Attach for C and D, in this order: `HEADER` (the style), the props sheet (`sources/originals/props-sheet.jpeg`, the cup drawn in the game's pixels), the mic-drop burst sheet (`micdrop-sheet.jpeg`), and the floor scene (`scene-floor.jpeg`, the rubber duck on the shelf). Do not attach the current logo: Gemini copies what it sees, and the bubbles are what we are leaving behind.
+Attach, in this order: `HEADER` (the style), the props sheet (`originals-1.0/props-sheet.jpeg` in the art archive, the cup drawn in the game's pixels), the mic-drop burst sheet (`micdrop-sheet.jpeg`), and the floor scene (`scene-floor.jpeg`, the rubber duck on the shelf). Do not attach the current logo: Gemini copies what it sees, and the bubbles are what we are leaving behind.
 
 ### C: the shove, with a cup in it
 
@@ -1177,96 +1062,7 @@ beyond the cup, the duck, the note and the burst.
 
 If the first roll gets the composition right but the surface wrong, follow up in the same chat rather than rerolling: `Keep this exactly as it is, but make every letter's extrusion a single flat darker colour, three pixels deep, and the outline one pixel of black everywhere.` If the cup does not read as a U: `Keep everything, but square off the bottom of the cup so it reads as the letter U in PUSH.` If the K reads as fallen rubble: `Keep everything, but tip the K less: it leans back about thirty degrees and still reads as a K.`
 
-### D: the marquee, stacked (variant, only if a square crop is ever needed)
-
-The same letters as a two-line marquee, PUSH over BACK, taller and bigger, the way a cabinet header reads from across the room. The hero letter is the B, oversized and made of two sticky notes, and the ghost peeks out from behind the K. Quieter on the shove, louder as a block.
-
-```text
-Draw a pixel-art video game logo in the style of the attached header
-image: the same pixel size, the same hard-edged one-pixel outlines, the
-same limited palette, as it looked on a 1990s arcade title screen. Plain,
-flat, very dark background, nothing else in the frame. The logo fills
-about three quarters of the width and most of the height.
-
-The title is PUSHBACK on two lines, PUSH above BACK, left-aligned, in
-heavy chunky 1990s arcade-marquee capitals: very fat block letters with a
-one-pixel black outline, a lighter one-pixel highlight along the top
-edges, a dark three-dimensional block extruded down and to the right
-under each letter three pixels deep, and one hard black drop shadow
-under everything. Posterised shading in three steps, no smooth
-gradients. The whole mark is tilted a few degrees, rising to the right.
-
-PUSH is warm cream with a dark navy extrusion. Its U is the paper coffee
-cup with a lid from the attached prop sheet, drawn at letter size, steam
-above it. BACK is burnt orange with a dark brown extrusion and its B is
-the hero: half again as tall as the other letters, overlapping the line
-above, and built from two square yellow sticky notes stuck one above the
-other and curling at the corners, with the B's holes cut out of them.
-The jagged pale-yellow impact burst from the attached burst sheet sits
-behind the top right corner of the H, half hidden by it. From behind the
-right edge of the K, the small pale translucent ghost from the attached
-sheet peeks out, only its head and one hand showing.
-
-Everything is drawn with big, clearly visible pixels and one closed
-black outline; letters solid, not hollow. At most ten colours. No
-gradients, no glow, no blur, no bevel lines inside the letters, no
-texture. No other words, no tagline, no icons beyond the cup, the notes,
-the burst and the ghost.
-```
-
-For D attach the ghost sheet too. What to check on both: the word reads at a quarter size with the cup still reading as a U (if not, ask for the cup's outline to be squared off at the bottom); the extrusion is a flat darker block, not a gradient; the burst sits at the join; the duck and the note are at the letters' pixel size, not finer; the outline is one colour and closed; nothing touches the frame edge. Reroll on: a smooth chrome gradient, letters hollow or outlined only, a third word, the cup replacing the wrong letter, the K falling the wrong way (it falls backwards, to the right).
-
-The earlier prompts stay below for the record.
-
-### A: two bubbles, one shove (the mark in the repo)
-
-The game in one picture: two speech bubbles slam into each other. PUSH comes from the left in the window's cream, BACK from the right in the opponent's ember, and where they meet both are dented in, with a small pixel impact star at the join (the mic-drop burst's little cousin). Each bubble's tail points down and outward, to where the two duellists stand on the start screen, so the logo sits over the people like their lines do in the duel.
-
-```text
-Draw a pixel-art video game logo in the style of the attached image: the
-same pixel size, the same hard-edged outlines, the same limited palette.
-Plain, flat, very dark background, nothing else in the frame.
-
-The logo is two comic speech bubbles colliding head-on in the middle of
-the frame, the pair together filling about four fifths of the width.
-The left bubble is warm cream with a one-pixel black outline and holds
-the word PUSH in heavy dark navy pixel capitals; its tail points down
-and to the left. The right bubble is burnt orange with the same outline
-and holds the word BACK in heavy cream pixel capitals; its tail points
-down and to the right. Where the two bubbles meet, both edges are dented
-and crumpled into each other by a few pixels, the orange bubble pushed
-slightly back and tilted, and a small jagged pixel impact star in pale
-yellow sits at the point of contact, overlapping both outlines. Both
-bubbles cast a hard two-pixel drop shadow down and to the right. The
-letters are big, blocky, 1990s adventure-game title lettering, and fill
-their bubbles. No gradients, no glow, no bevels, no blur, no texture:
-flat colours, one outline, one shadow. No other words, no tagline, no
-characters, no icons beyond the one impact star.
-```
-
-### B: on the whiteboard
-
-The meeting room's whiteboard with the title written on it in marker, the way a sprint name ends up on a board, and the scale drawn under it as a tug-of-war arrow. On the start screen the logo sits on the meeting scene's actual whiteboard. Quieter; reads smaller in a thumbnail.
-
-```text
-Draw a pixel-art video game logo in the style of the attached image: the
-same pixel size, the same hard-edged outlines, the same limited palette.
-Plain, flat, very dark background, nothing else in the frame.
-
-The logo is the word PUSHBACK hand-lettered in thick dark blue
-whiteboard-marker capitals, slightly uneven like real marker writing,
-with a red marker underline that is a double-headed arrow with a small
-pointer mark pushed to the right of its middle, like a scale tipped to
-one side. Over the top-right corner of the word, a small yellow sticky
-note is stuck at a slight angle, blank. The word fills about four fifths
-of the frame's width. The marker strokes have a one-pixel darker edge
-so they read as drawn on a surface. No board, no frame, no wall: just
-the lettering, the arrow and the note on the plain dark background. No
-gradients, no glow, no blur: flat colours. No other words, no tagline,
-no characters.
-```
-
-What to check: the word reads at a quarter size; the pixel size matches the header (if the letters look finer, use the half-resolution follow-up); the outline is one colour and closed; the shadow is hard, not blurred; nothing touches the frame edge; in A, both words are legible and the dent is at the join, not somewhere else. The orange should be the ember of the HUD (around #f0a36f) and the cream its frame (#f3eedc); a different warm pair is fine, the stage takes the logo's colours, not the other way round. Cut it with `sheet.mjs` once it keeps every letter: the letters are separate groups and the cutter joins the largest ones, so a `--cells 1 --specks 0` run with the shadow connecting the letters is the first thing to try, and a `logo.mjs` that keys the background and keeps everything is the fallback.
+What to check: the word reads at a quarter size with the cup still reading as a U; the extrusion is a flat darker block, not a gradient; the burst sits at the join; the duck and the note are at the letters' pixel size, not finer; the outline is one colour and closed; nothing touches the frame edge. Reroll on: a smooth chrome gradient, letters hollow or outlined only, a third word, the cup replacing the wrong letter, the K falling the wrong way (it falls backwards, to the right).
 
 ## Mic drop burst (`micdrop-sheet.jpg`)
 
@@ -1299,10 +1095,6 @@ colours, one outline, one shadow. No other words.
 
 What to check: the letters are legible at a quarter size; the three cells share one pixel size; the popped cell is still the same burst, not a different object; nothing touches the frame edge. The gold should be the player's HUD gold (#f2c14e) and the rim the ember (#f0a36f), close is fine.
 
-## Stamps (dropped)
-
-Large rubber stamps for the end of a duel and the result screen were rolled here (DONE, FLAWLESS, REJECTED, SHIPPED, tilted, in a frame with a dark plate) and cut into a sheet at the cast's pixel size. They never read well over the wall at that size, with the plate or without it, and the end of a duel became a round call drawn in code instead (`round-call.tsx`). The prompt and the renders are in the git history.
-
 ## Follow-ups, in the same chat
 
 Gemini edits can shift other pixels, so compare the follow-up against the first version before saving it.
@@ -1330,4 +1122,4 @@ Gemini edits can shift other pixels, so compare the follow-up against the first 
 
 ## After the download
 
-For each file: drop it into `packages/pushback/src/assets/sources/` under the name above and tell me. I snap it, cut the sheets, run the validator, review the contact prints and either fix the pixels in code or hand back a follow-up prompt for the same chat. Scenes get their loop scripts in package 4, sheets their swap tables in package 5.
+For each file: drop it into `packages/pushback/src/assets/sources/` under the name above and tell me. I snap it, cut the sheets, run the validator, review the contact prints and either fix the pixels in code or hand back a follow-up prompt for the same chat.

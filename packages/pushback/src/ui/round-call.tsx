@@ -62,26 +62,19 @@ const SAG = { from: 650, each: 90 } as const;
 
 export type Call = 'win' | 'flawless' | 'lose' | 'offline';
 
-export interface RoundCallProps {
-  call: Call;
-  className?: string;
-  style?: CSSProperties;
-}
-
-export const RoundCall = ({ call, className, style }: RoundCallProps) => {
+export const RoundCall = ({ call }: { call: Call }) => {
   if (call === 'lose' || call === 'offline') {
     return (
       <div
-        className={cn(
-          'animate-call-drop motion-reduce:animate-none',
-          className,
-        )}
-        style={style}
+        data-slot="round-call"
+        className="animate-call-drop motion-reduce:animate-none"
       >
         <BitmapText
           variant="neutral"
-          size="medium"
+          size="large"
           className={cn(
+            // A step lighter than the kit's grey, for the darkened room
+            '[--t-light:var(--bui-text-bright)] [--t-main:var(--bui-neutral-light)] [--t-shade:var(--bui-neutral)]',
             '[--sag:2px] [&>:nth-child(even)]:[--sag:4px]',
             '*:animate-call-sag *:motion-reduce:animate-none',
             '*:[animation-delay:calc(var(--sag-from)+var(--i)*var(--sag-each))]',
@@ -99,12 +92,9 @@ export const RoundCall = ({ call, className, style }: RoundCallProps) => {
     );
   }
   return (
-    <div
-      className={cn('relative grid grid-flow-col items-end', className)}
-      style={style}
-    >
+    <div data-slot="round-call" className="relative grid justify-items-center">
       <BitmapText
-        size="medium"
+        size="large"
         className="animate-call-slam motion-reduce:animate-none"
       >
         YOU WIN
@@ -119,7 +109,7 @@ export const RoundCall = ({ call, className, style }: RoundCallProps) => {
             )}
             style={
               {
-                marginLeft: px(LAYOUT.call.line),
+                marginTop: px(LAYOUT.call.line),
                 '--line-from': `${LINE.from}ms`,
                 '--line-each': `${LINE.each}ms`,
               } as CSSProperties

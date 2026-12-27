@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { bossIndex } from './characters';
 import { PAIRS } from './lines';
-import { CARD, type CardPart, partBox, resultCard } from './result-card';
+import { CARD, type CardPart, LOGO_BOX, resultCard } from './result-card';
 import { createRunState } from './run';
 
 const run = (finished: boolean) => {
@@ -29,6 +29,25 @@ const texts = (parts: CardPart[]) =>
       part.kind === 'text' ? [[part.name, part.text] as const] : [],
     ),
   );
+
+const partBox = (
+  part: CardPart,
+): { x: number; y: number; width: number; height: number } | null => {
+  switch (part.kind) {
+    case 'room':
+      return null;
+    case 'panel':
+      return part;
+    case 'face':
+      return { x: part.x, y: part.y, width: part.size, height: part.size };
+    case 'text':
+      return part;
+    case 'leader':
+      return { x: part.x, y: part.y, width: part.width, height: 1 };
+    case 'logo':
+      return { x: part.x, y: part.y, ...LOGO_BOX };
+  }
+};
 
 describe('resultCard', () => {
   it('names the player, the verdict, the result and the score', () => {

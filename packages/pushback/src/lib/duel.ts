@@ -14,7 +14,6 @@ import {
   aiCloser,
   aiDropsMic,
   aiPick,
-  aiWrongCounter,
   answerTo,
   buildMenu,
   drawHand,
@@ -29,17 +28,21 @@ import {
 import {
   BOSS_PAIRS,
   type BossPairId,
+  type FumbleId,
   type PairId,
   type Role,
   closersOf,
+  fumbleInTurn,
+  inTurn,
   isBossPairId,
   pairById,
   poolOfPhrase,
 } from './lines';
+import type { Opening } from './opening';
 import { Rng, seedRng } from './random';
 
 export type Side = 'player' | 'opponent';
-export type Phase = 'intro' | 'attack' | 'defend' | 'resolve' | 'end';
+type Phase = 'intro' | 'attack' | 'defend' | 'resolve' | 'end';
 
 export interface DuelSetup {
   role: Role;
@@ -55,6 +58,13 @@ export interface DuelSetup {
    * the barks are picked in turn by it (`inTurn`)
    */
   encounter?: number;
+  /** What it opens with; without one (the demo) only their intro */
+  opening?: Opening;
+  /**
+   * Where the opponent's fumbles go on from, so a rematch doesn't start
+   * with the ones just heard
+   */
+  fumbleTurn?: number;
   silence: boolean;
   tutorial?: boolean;
   /** Buddy mode is on: presentation only, but no flawless star */
@@ -72,7 +82,7 @@ export interface Exchange {
 
 export interface Outcome {
   winner: Side;
-  picked: PairId | 'fallback' | null;
+  picked: PairId | FumbleId | 'fallback' | null;
   fast: boolean;
   worth: number;
   offline: boolean;
@@ -91,10 +101,11 @@ export interface DuelState {
   rules: Rules;
   boss: boolean;
   phase: Phase;
-  initiative: Side;
   scale: number;
   momentum: Record<Side, number>;
   collected: PairId[];
+  /** The comeback the last exchange added to `collected`, if it was new */
+  learned: PairId | null;
   spent: PairId[];
   hand: PairId[];
   closer: PairId | null;
@@ -107,6 +118,9 @@ export interface DuelState {
   bossQueue: BossPairId[];
   turn: number;
   exchanges: number;
+  /** Exchanges the player has lost since the last one won */
+  lostInARow: number;
+  fumbles: number;
   winner: Side | null;
   lastMissPool: Role | null;
   stats: DuelStats;
@@ -140,10 +154,10 @@ export const createDuel = (setup: DuelSetup): DuelState => {
     rules,
     boss,
     phase: 'intro',
-    initiative: 'opponent',
     scale: 0,
     momentum: { player: 0, opponent: 0 },
     collected: [...setup.collected],
+    learned: null,
     spent: [],
     hand: [],
     closer: null,
@@ -156,6 +170,8 @@ export const createDuel = (setup: DuelSetup): DuelState => {
     bossQueue,
     turn: 0,
     exchanges: 0,
+    lostInARow: 0,
+    fumbles: 0,
     winner: null,
     lastMissPool: null,
     stats: emptyStats(),
@@ -285,11 +301,11 @@ const opponentThrows = (state: DuelState): DuelState => {
  * in turn, from a start set by the duel's seed, moving on with every
  * mic drop thrown, so the one on offer stays until it is used.
  */
-export const closerFor = (state: DuelState): PairId => {
-  const own = closersOf(state.setup.role);
-  return own[(Math.abs(state.setup.seed) + state.stats.micDrops) % own.length]!
-    .id;
-};
+const closerFor = (state: DuelState): PairId =>
+  inTurn(
+    closersOf(state.setup.role),
+    Math.abs(state.setup.seed) + state.stats.micDrops,
+  ).id;
 
 /**
  * The player gets the initiative: a hand, and a closer if full, which
@@ -314,16 +330,14 @@ const playerAttacks = (state: DuelState): DuelState => {
   };
 };
 
-const nextExchange = (state: DuelState): DuelState => {
-  if (state.boss) {
-    return state.momentum.player >= state.rules.momentum
-      ? playerAttacks(state)
-      : opponentThrows(state);
-  }
-  return state.initiative === 'player'
+const nextExchange = (state: DuelState): DuelState =>
+  (
+    state.boss
+      ? state.momentum.player >= state.rules.momentum
+      : state.outcome?.winner === 'player'
+  )
     ? playerAttacks(state)
     : opponentThrows(state);
-};
 
 const worthOf = (rules: Rules, exchange: Exchange): number =>
   exchange.micDrop ? rules.micDrop.worth : 1;
@@ -365,15 +379,12 @@ const resolve = (state: DuelState, outcome: Outcome): DuelState => {
     lastMissPool = pool;
   }
 
-  // A pair the player defended against is collected, win or lose
-  let collected = state.collected;
-  if (
-    exchange.by === 'opponent' &&
-    !isBossPairId(exchange.phrase) &&
-    !collected.includes(exchange.phrase)
-  ) {
-    collected = [...collected, exchange.phrase];
-  }
+  // The comeback to what the player defended against is collected, met or
+  // missed; the Stakeholder's phrases are his own, their comebacks are not
+  const learned =
+    exchange.by === 'opponent' && !state.collected.includes(exchange.answer)
+      ? exchange.answer
+      : null;
 
   let duelWinner: Side | null = null;
   if (scale >= toWin(state)) duelWinner = 'player';
@@ -382,15 +393,16 @@ const resolve = (state: DuelState, outcome: Outcome): DuelState => {
   return {
     ...state,
     phase: 'resolve',
-    initiative: winner,
     scale,
     momentum,
-    collected,
+    collected: learned ? [...state.collected, learned] : state.collected,
+    learned,
     outcome,
     silence: null,
     stats,
     lastMissPool,
     exchanges: state.exchanges + 1,
+    lostInARow: winner === 'opponent' ? state.lostInARow + 1 : 0,
     winner: duelWinner,
   };
 };
@@ -404,13 +416,10 @@ const playerCounters = (
   const right = picked === exchange.answer;
   const fast = silence === null || silence.elapsed < silence.limit / 2;
   const speed = right ? speedPoints(state.answerMs, readingMs(state.menu)) : 0;
-  const scored =
-    speed > 0
-      ? {
-          ...state,
-          stats: { ...state.stats, speed: state.stats.speed + speed },
-        }
-      : state;
+  const scored = {
+    ...state,
+    stats: { ...state.stats, speed: state.stats.speed + speed },
+  };
   return resolve(scored, {
     winner: right ? 'player' : 'opponent',
     picked,
@@ -454,7 +463,7 @@ const playerThrows = (state: DuelState, phrase: PairId): DuelState => {
       rng: rng.state,
     };
   }
-  const { slot, repertoire, deck } = state.setup;
+  const { slot, repertoire, character, fumbleTurn = 0 } = state.setup;
   const answered = aiAnswers(
     phrase,
     repertoire,
@@ -463,7 +472,9 @@ const playerThrows = (state: DuelState, phrase: PairId): DuelState => {
     state.rules.fatigue * state.exchanges,
     slot.sure,
   );
-  const picked = answered ? phrase : aiWrongCounter(phrase, rng, deck);
+  const picked = answered
+    ? phrase
+    : fumbleInTurn(character.role as Role, fumbleTurn + state.fumbles);
   return {
     ...resolve(thrown, {
       winner: answered ? 'opponent' : 'player',
@@ -472,6 +483,7 @@ const playerThrows = (state: DuelState, phrase: PairId): DuelState => {
       worth: worthOf(state.rules, exchange),
       offline: false,
     }),
+    fumbles: state.fumbles + (answered ? 0 : 1),
     rng: rng.state,
   };
 };
@@ -496,18 +508,16 @@ export const reduce = (state: DuelState, action: DuelAction): DuelState => {
       const answerMs = state.answerMs + action.ms;
       if (!state.silence) return { ...state, answerMs };
       const elapsed = state.silence.elapsed + action.ms;
-      if (elapsed >= state.silence.limit) {
-        return playerCounters(
-          { ...state, answerMs, silence: { ...state.silence, elapsed } },
-          'fallback',
-        );
-      }
-      return { ...state, answerMs, silence: { ...state.silence, elapsed } };
+      const silence = { ...state.silence, elapsed };
+      const ticked = { ...state, answerMs, silence };
+      return elapsed >= silence.limit
+        ? playerCounters(ticked, 'fallback')
+        : ticked;
     }
     case 'continue':
       if (state.phase !== 'resolve') return state;
       if (state.winner) {
-        return { ...state, phase: 'end', exchange: null, menu: [], hand: [] };
+        return { ...state, phase: 'end', menu: [], hand: [] };
       }
       return nextExchange(state);
   }

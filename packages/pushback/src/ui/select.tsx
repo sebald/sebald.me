@@ -1,36 +1,32 @@
 'use client';
 
 import {
-  Button,
   Heading,
   Legend,
   ScreenTitle,
   Stamp,
   stampSize,
   useReducedMotion,
-  useClock,
   useKeys,
-  useScale,
 } from '@sebald/blip-ui';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { LOOKS, type Look } from '../lib/characters';
 import { ROLE_LABELS, ROLES, type Role } from '../lib/lines';
 import { PLAYER_SHEETS } from '../lib/sprites';
-import { LAYOUT } from '../lib/stage';
-import { Character } from './character';
+import { Call, useCallWords } from './call';
 import { Controls, useBack } from './controls';
 import { Backdrop } from './frame';
+import { Guard } from './guard';
+import { Middle } from './middle';
 import { PALETTE } from './palette';
-import { Portrait } from './portrait';
-import { SHEETS } from './sheets';
+import { ArenaPortrait } from './portrait';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn, cva } from './styles.utils';
 import { useSfx } from './use-sound';
+import { useStageScale } from './window-shape';
 
-const PORTRAIT_SCALE = { wide: 2, tall: 3 } as const;
-
-const STAMP_BOTTOM = 0;
+const FACE = { wide: 48, tall: 72 } as const;
 
 const PLACE = {
   grid: { x: 10, y: 40, gap: { column: 10, row: 4 } },
@@ -64,19 +60,16 @@ const tallTop = (rows: number, scale: number) =>
   );
 
 const styles = {
-  tile: cva({
-    base: 'group relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:bui-focus',
+  /** Words to press: at least a thumb's size, steady and brighter once pointed at */
+  start: cva({
+    base: [
+      'relative left-1/2 flex min-h-11 w-max -translate-x-1/2 cursor-pointer items-center justify-center outline-none [--blink-low:0]',
+      'mt-[calc(var(--px)*4)] px-[calc(var(--px)*4)] tall:mt-[calc(var(--px)*8)]',
+      'hover:brightness-110 hover:**:animate-none focus-visible:bui-focus focus-visible:**:animate-none',
+    ],
   }),
-  face: cva({
-    // Lit at once: the arrows move the choice, list navigation, which
-    // doesn't animate
-    base: 'block',
-    variants: {
-      active: {
-        true: 'brightness-100',
-        false: 'brightness-[0.65] group-hover:brightness-90',
-      },
-    },
+  tile: cva({
+    base: 'relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:bui-focus',
   }),
   role: cva({
     base: 'absolute text-center text-[0.75em] font-semibold',
@@ -103,11 +96,8 @@ export const SelectScreen = ({
   const role = ROLES[cursor.column]!;
   const look: Look = cursor.row === 0 ? 'a' : 'b';
   const sheet = PLAYER_SHEETS[role][look];
-  // The frame around the chosen face blinks, four times a second; under
-  // reduced motion it stays lit (the clock rests at zero)
   const reduced = useReducedMotion();
-  const clock = useClock(!reduced);
-  const lit = Math.floor(clock / 250) % 2 === 0;
+  const words = useCallWords('to start');
 
   const move = (dc: number, dr: number) => {
     effect('cursor');
@@ -117,38 +107,34 @@ export const SelectScreen = ({
     }));
   };
 
-  useKeys(
-    useMemo(() => {
-      const play = () => {
-        effect('confirm');
-        onConfirm(role, look);
-      };
-      return {
-        ArrowLeft: () => move(-1, 0),
-        a: () => move(-1, 0),
-        ArrowRight: () => move(1, 0),
-        d: () => move(1, 0),
-        ArrowUp: () => move(0, -1),
-        w: () => move(0, -1),
-        ArrowDown: () => move(0, 1),
-        s: () => move(0, 1),
-        Enter: play,
-        ' ': play,
-      };
-    }, [effect, role, look, onConfirm]),
-  );
+  const play = () => {
+    effect('confirm');
+    onConfirm(role, look);
+  };
+
+  useKeys({
+    ArrowLeft: () => move(-1, 0),
+    a: () => move(-1, 0),
+    ArrowRight: () => move(1, 0),
+    d: () => move(1, 0),
+    ArrowUp: () => move(0, -1),
+    w: () => move(0, -1),
+    ArrowDown: () => move(0, 1),
+    s: () => move(0, 1),
+    Enter: play,
+    ' ': play,
+  });
   const back = useBack(onBack);
 
-  const { tall, rows, scale } = useScale();
+  const { tall, rows, scale } = useStageScale();
   const place = tall
     ? {
         ...TALL_PLACE,
         grid: { ...TALL_PLACE.grid, y: tallTop(rows, scale) },
       }
     : PLACE;
-  const portraitScale = PORTRAIT_SCALE[tall ? 'tall' : 'wide'];
-  const head = SHEETS[sheet].meta.features?.head.width ?? 24;
-  const tile = head * portraitScale + place.frame * 2;
+  const face = FACE[tall ? 'tall' : 'wide'];
+  const tile = face + place.frame * 2;
   const step = {
     x: tile + place.grid.gap.column,
     y: tile + place.grid.gap.row,
@@ -160,130 +146,121 @@ export const SelectScreen = ({
 
       <ScreenTitle>Pick a role</ScreenTitle>
 
-      <div>
-        {ROLES.map((r, column) => (
-          <span key={r}>
-            <span
-              className={styles.role({ active: r === role })}
-              style={{
-                left: px(place.grid.x + column * step.x),
-                width: px(tile),
-                top: px(place.grid.y + 2 * step.y + 2),
-              }}
-            >
-              {ROLE_LABELS[r]}
+      <Middle>
+        <div>
+          {ROLES.map((r, column) => (
+            <span key={r}>
+              <span
+                className={styles.role({ active: r === role })}
+                style={{
+                  left: px(place.grid.x + column * step.x),
+                  width: px(tile),
+                  top: px(place.grid.y + 2 * step.y + 2),
+                }}
+              >
+                {ROLE_LABELS[r]}
+              </span>
+              {(['a', 'b'] as const).map((l, row) => {
+                const active = column === cursor.column && row === cursor.row;
+                const stamped = shipped[r] === l;
+                // Lit, not blinking: only the call does, two would compete
+                const frame = active ? PALETTE.goldLight : PALETTE.frameDim;
+                return (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={[
+                      ROLE_LABELS[r],
+                      LOOKS[r][l].name,
+                      stamped && 'shipped',
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                    className={cn(styles.tile(), 'absolute')}
+                    style={{
+                      left: px(place.grid.x + column * step.x + place.frame),
+                      top: px(place.grid.y + row * step.y + place.frame),
+                      boxShadow: `0 0 0 ${px(place.frame)} ${frame}, 0 0 0 ${px(place.frame + 1)} ${PALETTE.ink}`,
+                    }}
+                    onClick={() => {
+                      if (active) return;
+                      effect('cursor');
+                      setCursor({ column, row });
+                    }}
+                  >
+                    <ArenaPortrait
+                      who={PLAYER_SHEETS[r][l]}
+                      size={face}
+                      cut="head"
+                    />
+                    {stamped && (
+                      <Stamp
+                        word="SHIPPED"
+                        size="large"
+                        className="absolute"
+                        style={{
+                          left: px(
+                            (face - stampSize('SHIPPED', 'large').width) / 2,
+                          ),
+                          bottom: 0,
+                        }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </span>
-            {(['a', 'b'] as const).map((l, row) => {
-              const active = column === cursor.column && row === cursor.row;
-              const stamped = shipped[r] === l;
-              const frame = active
-                ? lit
-                  ? PALETTE.goldLight
-                  : PALETTE.gold
-                : PALETTE.frameDim;
-              return (
-                <button
-                  key={l}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={[
-                    ROLE_LABELS[r],
-                    LOOKS[r][l].name,
-                    stamped && 'shipped',
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
-                  className={cn(styles.tile(), 'absolute')}
-                  style={{
-                    left: px(place.grid.x + column * step.x + place.frame),
-                    top: px(place.grid.y + row * step.y + place.frame),
-                    boxShadow: `0 0 0 ${px(place.frame)} ${frame}, 0 0 0 ${px(place.frame + 1)} ${PALETTE.ink}`,
-                  }}
-                  onClick={() => {
-                    effect(active ? 'confirm' : 'cursor');
-                    if (active) onConfirm(r, l);
-                    else setCursor({ column, row });
-                  }}
-                >
-                  <span className={styles.face({ active })}>
-                    <Portrait
-                      sheet={PLAYER_SHEETS[r][l]}
-                      scale={portraitScale}
-                    />
-                  </span>
-                  {stamped && (
-                    <Stamp
-                      word="SHIPPED"
-                      size="large"
-                      className="absolute"
-                      style={{
-                        left: px(
-                          (tile -
-                            place.frame * 2 -
-                            stampSize('SHIPPED', 'large').width) /
-                            2,
-                        ),
-                        bottom: px(STAMP_BOTTOM),
-                      }}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </span>
-        ))}
-      </div>
+          ))}
+        </div>
 
-      {!tall && (
-        <Character
-          key={sheet}
-          sheet={sheet}
-          x={place.column.x + (place.column.width - LAYOUT.cell.width) / 2}
-          feet={place.grid.y + place.feet}
-          still={reduced}
-        />
-      )}
-      <div
-        className="absolute text-center"
-        style={{
-          left: px(place.column.x),
-          width: px(place.column.width),
-          top: px(place.grid.y + (tall ? TALL_PLACE.caption : 2 * step.y + 2)),
-        }}
-      >
-        <Heading level={3} className="text-[0.85em]">
-          {LOOKS[role][look].name}
-          <span className="font-normal text-(--pb-muted)">
-            {' · '}
-            {ROLE_LABELS[role]}
-          </span>
-        </Heading>
-        <p className="m-0 mt-[calc(var(--px)*2)] text-[0.75em] leading-snug text-balance text-(--pb-text)">
-          {LOOKS[role][look].quip}
-        </p>
-        {/* Held upright a tap only chooses a face: this plays it, where a
-            second tap on the face would not be found */}
-        {tall && (
-          <Button
-            className="mx-auto mt-[calc(var(--px)*8)] block w-fit"
-            onClick={() => {
-              effect('confirm');
-              onConfirm(role, look);
-            }}
-          >
-            Start
-          </Button>
+        {!tall && (
+          <Guard
+            key={sheet}
+            who={sheet}
+            x={place.column.x + place.column.width / 2}
+            feet={place.grid.y + place.feet}
+            still={reduced}
+          />
         )}
-      </div>
+        <div
+          className="absolute text-center"
+          style={{
+            left: px(place.column.x),
+            width: px(place.column.width),
+            top: px(
+              place.grid.y + (tall ? TALL_PLACE.caption : 2 * step.y + 2),
+            ),
+          }}
+        >
+          <Heading level={3} className="text-[0.85em]">
+            {LOOKS[role][look].name}
+            <span className="font-normal text-(--pb-muted)">
+              {' · '}
+              {ROLE_LABELS[role]}
+            </span>
+          </Heading>
+          <p className="m-0 mt-[calc(var(--px)*2)] text-[0.75em] leading-snug text-balance text-(--pb-text)">
+            {LOOKS[role][look].quip}
+          </p>
+          <button
+            type="button"
+            aria-label={`${words.join(' ')} as ${LOOKS[role][look].name}, ${ROLE_LABELS[role]}`}
+            className={styles.start()}
+            onClick={play}
+          >
+            <Call words={words} />
+          </button>
+        </div>
+      </Middle>
 
       <Legend
         keys={[
           ['←→', 'role'],
           ['↑↓', 'look'],
-          ['Enter', 'play'],
           ['M', 'sound'],
         ]}
-        touch={tall ? 'Tap a face to choose' : 'Tap the face again to play'}
+        touch="Tap a face to choose"
       />
       <Controls escape={{ kind: 'back', onPress: back }} />
     </Stage>

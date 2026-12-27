@@ -1,0 +1,15 @@
+/* A page of the site installed as an app of its own (`appManifest`): only
+   what is in `data-app` shows, from edge to edge. In a tab nothing changes */
+@media (display-mode: standalone) {
+  html:has([data-app]) {
+    overscroll-behavior: none;
+
+    & [data-site-part] {
+      display: none;
+    }
+
+    & [data-app] {
+      padding: 0;
+    }
+  }
+}

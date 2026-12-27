@@ -28,6 +28,10 @@ export const PLAYER_SHEETS: Record<Role, Record<Look, SheetId>> = {
   designer: { a: 'designer-ines', b: 'designer-theo' },
 };
 
+export const PLAYER_IDS: readonly SheetId[] = Object.values(
+  PLAYER_SHEETS,
+).flatMap(looks => Object.values(looks));
+
 export interface Rect {
   x: number;
   y: number;
@@ -67,8 +71,6 @@ export const POSE_CELL: Record<Pose, number> = {
 };
 
 export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
-
-export const cellFor = (pose: Pose): number => POSE_CELL[pose];
 
 /**
  * The mouth while a line types, one entry per frame: open (1) and closed

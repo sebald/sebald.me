@@ -1,49 +1,47 @@
 'use client';
 
 import { useClock, usePixels } from '@sebald/blip-ui';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import {
   type Facing,
+  POSE_CELL,
   type Pose,
   type SheetId,
-  cellFor,
   mouthOpen,
   cries,
   tearDrop,
 } from '../lib/sprites';
 import { type Ambient, LAYOUT, breathFrame, poseOffset } from '../lib/stage';
-import { drawCell, drawTear, washCell } from './draw';
-import { useSprites } from './sheets';
-import { cn } from './styles.utils';
+import { drawCell, drawTear, resetCanvas, washCell } from './draw';
+import { useSprite } from './sheets';
+import { px } from './stage';
 
-export interface CharacterProps {
+interface CharacterProps {
   sheet: SheetId;
-  pose?: Pose;
+  pose: Pose;
   facing?: Facing;
-  typing?: boolean;
-  micDrop?: boolean;
-  x?: number;
-  feet?: number;
-  still?: boolean;
+  typing: boolean;
+  micDrop: boolean;
+  x: number;
+  feet: number;
+  still: boolean;
   light?: Ambient;
-  className?: string;
 }
 
 export const Character = ({
   sheet,
-  pose = 'idle',
+  pose,
   facing = 'right',
-  typing = false,
-  micDrop = false,
+  typing,
+  micDrop,
   x,
-  feet = LAYOUT.feet,
-  still = false,
+  feet,
+  still,
   light,
-  className,
 }: CharacterProps) => {
   const { backing } = usePixels();
-  const sprite = useSprites(useMemo(() => [sheet], [sheet]))[sheet];
+  const sprite = useSprite(sheet);
   const clock = useClock(!still);
   const [since, setSince] = useState({ pose, at: clock });
   if (since.pose !== pose) setSince({ pose, at: clock });
@@ -54,17 +52,14 @@ export const Character = ({
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx) return;
     const { width, height } = LAYOUT.cell;
-    ctx.setTransform(backing, 0, 0, backing, 0, 0);
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, width, height);
+    resetCanvas(ctx, backing, width, height);
     const offset = still
-      ? { dx: 0, dy: 0, lighter: false, hidden: false }
+      ? { dx: 0, lighter: false, hidden: false }
       : poseOffset(pose, elapsed, facing === 'left' ? -1 : 1, micDrop);
     if (offset.hidden || !sprite) return;
-    const bottom = height + offset.dy;
-    const cell = cellFor(pose);
+    const cell = POSE_CELL[pose];
     const breath = still ? 0 : breathFrame(pose, clock);
-    const place = { x: offset.dx, bottom, facing };
+    const place = { x: offset.dx, bottom: height, facing };
     const draw = () =>
       drawCell(ctx, sprite, cell, place, {
         breath,
@@ -103,16 +98,12 @@ export const Character = ({
       aria-hidden
       width={LAYOUT.cell.width * backing}
       height={LAYOUT.cell.height * backing}
-      className={cn(x === undefined ? 'block' : 'absolute', className)}
+      className="absolute"
       style={{
-        width: `calc(var(--px) * ${LAYOUT.cell.width})`,
-        height: `calc(var(--px) * ${LAYOUT.cell.height})`,
-        ...(x === undefined
-          ? {}
-          : {
-              left: `calc(var(--px) * ${x})`,
-              top: `calc(var(--px) * ${feet - LAYOUT.cell.height})`,
-            }),
+        width: px(LAYOUT.cell.width),
+        height: px(LAYOUT.cell.height),
+        left: px(x),
+        top: px(feet - LAYOUT.cell.height),
       }}
     />
   );
