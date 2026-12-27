@@ -11,13 +11,13 @@ import { ROLES, type Role, poolPairs } from './lines';
 import { Rng, seedRng } from './random';
 import { type RunState, createRunState, duelSetupFor, recordDuel } from './run';
 
-export interface PlayerModel {
+interface PlayerModel {
   recall: number;
   speed: number;
   guess: number;
 }
 
-export const DEFAULT_PLAYER: PlayerModel = {
+const DEFAULT_PLAYER: PlayerModel = {
   recall: 0.9,
   speed: 0.7,
   guess: 0.5,
@@ -57,18 +57,18 @@ const guessChance = (slot: Slot, menu: number, model: PlayerModel) => {
   }
 };
 
-export interface DuelTally {
+interface DuelTally {
   player: number;
   opponent: number;
 }
 
-export const playDuel = (
+const playDuel = (
   run: RunState,
   index: number,
   seed: number,
   model: PlayerModel,
   rng: Rng,
-  tally: DuelTally = { player: 0, opponent: 0 },
+  tally: DuelTally,
 ): DuelState => {
   let s = createDuel(
     duelSetupFor(run, index, { seed, silence: true, rules: SIM_RULES }),
@@ -106,7 +106,7 @@ export const playDuel = (
   return s;
 };
 
-export interface SlotReport {
+interface SlotReport {
   firstWins: number;
   firstPlays: number;
   retryWins: number;
@@ -118,23 +118,18 @@ export interface SlotReport {
   micDropsOpponent: number;
 }
 
-export interface Report {
+interface Report {
   role: Role;
   runs: number;
   slots: SlotReport[];
   glossaryAtBoss: number;
-  bossWinsFirst: number;
-  bossReached: number;
   finished: number;
   duelsPerRun: number;
 }
 
-export const simulate = (
-  role: Role,
-  runs: number,
-  model: PlayerModel = DEFAULT_PLAYER,
-  maxAttempts = 8,
-): Report => {
+const MAX_ATTEMPTS = 8;
+
+const simulate = (role: Role, runs: number, model: PlayerModel): Report => {
   const slots: SlotReport[] = SLOTS.map(() => ({
     firstWins: 0,
     firstPlays: 0,
@@ -147,7 +142,6 @@ export const simulate = (
     micDropsOpponent: 0,
   }));
   let glossary = 0;
-  let bossWinsFirst = 0;
   let bossReached = 0;
   let finished = 0;
   let duels = 0;
@@ -160,9 +154,8 @@ export const simulate = (
         bossReached++;
         glossary += poolPairs(run.collected).length;
       }
-      // Reported by the slot table, since a run can skip a slot
-      const report = slots[SLOTS.indexOf(run.run.slots[index]!.slot)]!;
-      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const report = slots[index]!;
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
         duels++;
         report.attempts++;
         const tally = { player: 0, opponent: 0 };
@@ -182,14 +175,13 @@ export const simulate = (
         if (attempt === 0) {
           report.firstPlays++;
           if (won) report.firstWins++;
-          if (won && index === bossIndex(run.run)) bossWinsFirst++;
         } else {
           report.retryPlays++;
           if (won) report.retryWins++;
         }
         run = recordDuel(run, index, duel);
         if (won) break;
-        if (attempt === maxAttempts - 1) stuck = true;
+        if (attempt === MAX_ATTEMPTS - 1) stuck = true;
       }
     }
     if (run.finished) finished++;
@@ -199,8 +191,6 @@ export const simulate = (
     runs,
     slots,
     glossaryAtBoss: bossReached ? glossary / bossReached : 0,
-    bossWinsFirst,
-    bossReached,
     finished,
     duelsPerRun: duels / runs,
   };
@@ -209,7 +199,7 @@ export const simulate = (
 const pct = (n: number, d: number) =>
   d === 0 ? '   –' : `${Math.round((n / d) * 100)}`.padStart(3) + '%';
 
-export const formatReport = (report: Report): string => {
+const formatReport = (report: Report): string => {
   const lines = [
     `${report.role.padEnd(8)} ${report.runs} runs · ${report.duelsPerRun.toFixed(1)} duels per run · ${pct(report.finished, report.runs)} finished · glossary at boss ${report.glossaryAtBoss.toFixed(1)}/${DECK_PER_POOL * ROLES.length}`,
     '  slot  tier   first   retry  attempts  exchanges  longest  mic drops (you / them, per duel)',

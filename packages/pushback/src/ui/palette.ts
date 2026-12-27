@@ -1,3 +1,5 @@
+import { GROUND } from '../lib/ground';
+
 /**
  * Every colour of the chrome and the letters, in one place. The canvas
  * reads them as hex; the DOM reads them as CSS variables the stage sets
@@ -7,7 +9,7 @@
  * and the rooms keep their own colours: nothing here recolours a sheet.
  */
 export const PALETTE = {
-  bg: '#07080d',
+  bg: GROUND,
   ink: '#0b0d16',
 
   frame: '#b7b09d',
@@ -44,18 +46,16 @@ export const PALETTE = {
   /** What is not read on its own: a legend's dots, a line at rest (3.05:1 on the window) */
   dim: '#5c6488',
 
-  ghost: '#bfe8ea',
-  ghostLight: '#e8fbfb',
-  ghostRim: '#2f5e60',
-  ghostHole: '#05060a',
+  ghost: '#e4f0f6',
+  ghostLight: '#f6fcfc',
 
   paper: '#f6f3e8',
   paperShade: '#cfc9b6',
 } as const;
 
-export type PaletteKey = keyof typeof PALETTE;
+type PaletteKey = keyof typeof PALETTE;
 
-export const pbVar = (name: PaletteKey): string =>
+const pbVar = (name: PaletteKey): string =>
   `--pb-${name.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}`;
 
 export const paletteVars: Record<string, string> = Object.fromEntries(

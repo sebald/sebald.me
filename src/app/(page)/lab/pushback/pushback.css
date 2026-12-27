@@ -3,6 +3,7 @@
    second sheet with just the game's `pt-10` would win over the site's
    `md:pt-32` */
 @import '../../../../css/styles.css';
+@import '../../../../css/installed-app.css';
 @import '@sebald/blip-ui/styles.css';
 @import '@sebald/pushback/styles.css';
 
@@ -12,30 +13,51 @@
 @source not '../../../../../packages/*/src/**/*.{stories.tsx,test.ts,test.tsx,mdx,yaml,md}';
 @source not '../../../../../packages/*/src/**/examples/**';
 
+/* Kit components the game doesn't use. `kit-styles.test.ts` fails when it
+   starts to use one: then take it off here, or it has no styles */
+@source not '../../../../../packages/blip-ui/src/components/{action-bar,empty,faces,field,form,form-pages,grid,key-cap,menu,readout,screen,stepper,tabs,tag,text-field}/**';
+
 /* The stage measures the window before it has its size. Its room is kept
-   until then, so the footer doesn't jump: the sizes are those of the kit's
-   `useScale` and `fitFor`, uncropped */
+   until then, so the footer doesn't jump, and in the server's page
+   (`data-opening`) the stage already fills it. Held upright and wide it is
+   the window's own size; only the text's needs the scale (the kit's
+   `useScale` and `fontSizeFor`, for 400 by 214, but for the snapping) */
 @layer components {
-  .stage-room:not(:has([data-settled])) {
-    @media (orientation: portrait) {
-      min-height: 100svh;
-    }
+  .stage-room {
+    --opening-width: 100vw;
+    --opening-height: 100svh;
+    --opening-text: 17px;
 
-    /* 320 x 214 at up to 3x, 24px clear of the window's edges. A short window
-       may cut 60 of the 214 rows before the stage shrinks */
     @media (orientation: landscape) {
-      min-height: min(
-        642px,
-        (100vw - 48px) * 214 / 320,
-        (100svh - 48px) * 214 / 154
-      );
+      --opening-text: max(14px, min(100vw / 400, 100svh / 214) * 16 / 3);
     }
 
-    /* Under 2.25x, or a phone on its side: the ask that stands in for it */
-    @media (orientation: landscape) and (max-width: 767.98px),
-      (orientation: landscape) and (max-height: 394px),
-      (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
-      min-height: 60svh;
+    /* A phone on its side: the ask that stands in for the stage */
+    @media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+      --opening-width: 100%;
+      --opening-height: 60svh;
+      --opening-text: 14px;
     }
+  }
+
+  .stage-room:not(:has([data-settled], [data-whole-window])) {
+    min-height: var(--opening-height);
+  }
+
+  /* Over the stage's inline size, which is still the unmeasured one */
+  [data-opening] [data-slot='stage'] {
+    width: var(--opening-width) !important;
+    height: var(--opening-height) !important;
+    margin-inline: calc(50% - var(--opening-width) / 2) !important;
+    font-size: var(--opening-text) !important;
+
+    > div {
+      height: 100% !important;
+    }
+  }
+
+  /* 100vw counts a scrollbar that takes room */
+  html:has([data-opening]) {
+    overflow-x: hidden;
   }
 }

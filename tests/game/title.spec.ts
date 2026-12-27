@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { Save } from '@sebald/pushback/lib/save';
-import { SHEET_IDS } from '@sebald/pushback/lib/sprites';
+import { PLAYER_IDS } from '@sebald/pushback/lib/sprites';
 
 import {
   choose,
@@ -19,14 +19,16 @@ import {
 test.describe('the title', () => {
   test.skip(({ isMobile }) => isMobile, 'played by keys');
 
-  test('fetches the cast before a key is pressed', async ({ page }) => {
+  test('fetches who can be picked before a key is pressed', async ({
+    page,
+  }) => {
     const requested: string[] = [];
     page.on('request', request => requested.push(request.url()));
     await open(page);
     // Next adds a hash to a file's name: match on its base name
     await expect
       .poll(() =>
-        SHEET_IDS.filter(
+        PLAYER_IDS.filter(
           sheet => !requested.some(url => url.includes(`/${sheet}.`)),
         ),
       )
@@ -46,6 +48,16 @@ test.describe('the title', () => {
       'Options',
     ]);
     await expect(current(page)).toHaveText('Start');
+  });
+
+  test('the menu takes a key while it is still opening', async ({ page }) => {
+    await open(page);
+    // Not `press`, which waits for the page to rest
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowUp');
+    await expect(current(page)).toHaveText('Options');
+    // The call does not come back over it
+    await expect(screen(page).getByText('Press Enter to play')).toHaveCount(0);
   });
 
   test('the arrows move through the menu and say what an item does', async ({
@@ -109,6 +121,61 @@ test.describe('the title', () => {
     await expect(
       screen(page).getByRole('button', { name: 'Mode Normal' }),
     ).toBeVisible();
+  });
+
+  test('Options switch fullscreen, and follow it when it is left', async ({
+    page,
+  }) => {
+    await toMenu(page);
+    await choose(page, 'Options');
+    const options = screen(page).getByRole('list', { name: 'Options' });
+    await choose(page, 'Fullscreen Off');
+    await expect(
+      options.getByRole('button', { name: 'Fullscreen On' }),
+    ).toBeVisible();
+    // The browser's own way out: Escape there never reaches the page
+    await page.evaluate(() => document.exitFullscreen());
+    await expect(
+      options.getByRole('button', { name: 'Fullscreen Off' }),
+    ).toBeVisible();
+  });
+
+  test('the game fills the window, the middle of the page', async ({
+    page,
+  }) => {
+    for (const { width, height } of [
+      { width: 1440, height: 790 },
+      { width: 1900, height: 830 },
+      { width: 780, height: 700 },
+    ]) {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      const box = (await screen(page).boundingBox())!;
+      // But for less than a stage pixel at its edges
+      expect(width - box.width).toBeLessThan(10);
+      expect(height - box.height).toBeLessThan(10);
+      expect(Math.abs(box.y)).toBeLessThan(10);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('without fullscreen in the browser, Options leave it out', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(document, 'fullscreenEnabled', { value: false }),
+    );
+    await toMenu(page);
+    await choose(page, 'Options');
+    const options = screen(page).getByRole('list', { name: 'Options' });
+    await expect(options.getByRole('button', { name: /^Mode/ })).toBeVisible();
+    await expect(
+      options.getByRole('button', { name: /^Fullscreen/ }),
+    ).toHaveCount(0);
   });
 
   /** Options on a save, the mode switched: the question it asks first */

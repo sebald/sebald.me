@@ -10,13 +10,13 @@ import {
   useRef,
 } from 'react';
 
-import { PUSHBACK_EVENT, type PushbackEvent } from '../lib/events';
+import { PUSHBACK_EVENT } from '../lib/event-name';
+import type { PushbackEvent } from '../lib/events';
 
 type Track = (event: PushbackEvent | null) => void;
 
 const TrackContext = createContext<Track>(() => {});
 
-// A state updater may be run twice by React
 /**
  * Tell the host about a moment (`PushbackEvent`); `null` is nothing, so a
  * builder that finds nothing to say can be passed as it is. Call it from

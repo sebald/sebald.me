@@ -13,12 +13,13 @@ import {
 } from '@sebald/blip-ui';
 import { useState } from 'react';
 
-import { MODE_LABELS, type Mode, nextMode, stepMode } from '../lib/characters';
+import { MODE_LABELS, type Mode, stepMode } from '../lib/characters';
 import { ROLE_LABELS, type Role } from '../lib/lines';
+import { FullscreenSetting } from './fullscreen-setting';
 import { canPlay, useSfx } from './use-sound';
 
 const MODE_NOTES: Record<Mode, string> = {
-  easy: 'A ghost helps you and nothing rushes you. The place to start.',
+  easy: 'A ghost helps when you are losing, and nothing rushes you. The place to start.',
   normal: 'No ghost. From the second colleague on, a bar times every answer.',
   hard: 'Less time and longer menus to pick from. The score counts double.',
 };
@@ -38,8 +39,7 @@ export interface SaveSummary {
   lines: number;
 }
 
-const plural = (n: number, one: string, many = `${one}s`) =>
-  `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 const losses = ({ running, shipped, lines }: SaveSummary) =>
   [
@@ -70,7 +70,7 @@ export const Options = ({
 }: OptionsProps) => {
   const [asking, setAsking] = useState<'erase' | Mode | null>(null);
   const cancel = () => setAsking(null);
-  const progress = save.running !== undefined || losses(save).length > 0;
+  const progress = losses(save).length > 0;
 
   const switchTo = (target: Mode) => {
     if (target === mode) return;
@@ -81,8 +81,8 @@ export const Options = ({
   const { settings: sound, setSettings } = useSound();
   const effect = useSfx();
   const playable = canPlay();
-  const flip = (key: 'music' | 'effects', on: boolean) => {
-    if (sound[SETTING[key]] === on) return;
+  const flip = (key: 'music' | 'effects') => {
+    const on = !sound[SETTING[key]];
     setSettings({ ...sound, [SETTING[key]]: on });
     if (key === 'effects' && on) effect('confirm');
   };
@@ -93,8 +93,8 @@ export const Options = ({
       values={['Off', 'On']}
       disabled={!playable}
       note={playable ? SOUND_NOTES[key] : SOUND_NOTES.none}
-      onSelect={() => flip(key, !sound[SETTING[key]])}
-      onStep={() => flip(key, !sound[SETTING[key]])}
+      onSelect={() => flip(key)}
+      onStep={() => flip(key)}
     >
       {label}
     </PickerSetting>
@@ -111,13 +111,14 @@ export const Options = ({
           note={MODE_NOTES[mode]}
           // Enter or a tap goes round, and so do left and right: a choice
           // has no ends (a range would, like a volume)
-          onSelect={() => switchTo(nextMode(mode))}
+          onSelect={() => switchTo(stepMode(mode, 1))}
           onStep={step => switchTo(stepMode(mode, step))}
         >
           Mode
         </PickerSetting>
         {soundSwitch('music', 'Music')}
         {soundSwitch('effects', 'Effects')}
+        <FullscreenSetting />
         <PickerGroup>
           <PickerItem
             id="erase"

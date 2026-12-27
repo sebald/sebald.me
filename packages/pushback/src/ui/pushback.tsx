@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { demoFor } from '../lib/attract';
-import { type Look, MODES } from '../lib/characters';
+import { type Look, MODES, SCENE_OF, characterById } from '../lib/characters';
 import { type DuelState, createDuel } from '../lib/duel';
 import {
   type ScreenName,
@@ -17,9 +17,10 @@ import {
   saveErased,
 } from '../lib/events';
 import { type Role, poolPairs } from '../lib/lines';
-import { duelSetupFor } from '../lib/run';
+import { type Ending, duelSetupFor, endingsFor, nextSlot } from '../lib/run';
 import {
   type Save,
+  type SavedRun,
   emptySave,
   finishDuel,
   loadSave,
@@ -29,6 +30,7 @@ import {
   startRun,
   writeSave,
 } from '../lib/save';
+import { preloadRoom } from './arena-sheets';
 import { DuelScreen } from './duel-screen';
 import { ResultScreen } from './result';
 import { RosterScreen } from './roster';
@@ -42,8 +44,15 @@ type Screen =
   | { name: 'attract'; seed: number }
   | { name: 'select' }
   | { name: 'roster' }
-  | { name: 'duel'; index: number; seed: number }
+  /** `nth`: a rematch is a duel of its own, the same seed or not */
+  | { name: 'duel'; index: number; seed: number; nth: number }
   | { name: 'result' };
+
+const ENDING_LABELS: Record<Exclude<Ending['kind'], 'next'>, string> = {
+  retry: 'Try again',
+  result: 'See the result',
+  roster: 'Back to the roster',
+};
 
 export const Pushback = () => {
   const [loaded] = useState(loadSave);
@@ -62,16 +71,18 @@ export const Pushback = () => {
   // Once per screen shown (React may run an effect twice on mount; the
   // refs stay), the game's opening before the first
   const opened = useRef(false);
-  const lastShown = useRef<ScreenName | null>(null);
+  const lastShown = useRef<string | null>(null);
+  const nth = screen.name === 'duel' ? screen.nth : 0;
   useEffect(() => {
     if (!opened.current) {
       opened.current = true;
       track(gameOpened(loaded ?? emptySave(), loaded !== null));
     }
-    if (!shown || shown === lastShown.current) return;
-    lastShown.current = shown;
+    const key = `${shown}-${nth}`;
+    if (!shown || key === lastShown.current) return;
+    lastShown.current = key;
     track({ type: 'screen', name: shown });
-  }, [shown, track, loaded]);
+  }, [shown, nth, track, loaded]);
 
   useMusic(
     screen.name === 'duel'
@@ -100,16 +111,26 @@ export const Pushback = () => {
     toRoster();
   };
 
-  const endDuel = (index: number, duel: DuelState) => {
+  const recordResult = (index: number, duel: DuelState) => {
     const next = finishDuel(save, index, duel);
     track(duelEnded(duel));
     track(runFinished(save, next));
     setSave(next);
-    setScreen(
-      duel.setup.character.role === 'boss'
-        ? { name: 'result' }
-        : { name: 'roster' },
-    );
+    // The card offers the next colleague: their room, as the roster loads it
+    const slot = next.run?.run.slots[nextSlot(next.run)];
+    if (slot) preloadRoom(SCENE_OF[characterById(slot.character).role]);
+  };
+
+  const play = (run: SavedRun, index: number) => {
+    track(duelStarted(run, index, save.mode));
+    setScreen({ name: 'duel', index, seed: Date.now(), nth: nth + 1 });
+  };
+
+  const goOn = (run: SavedRun, index: number, ending: Ending) => {
+    if (ending.kind === 'next') play(run, ending.index);
+    else if (ending.kind === 'retry') play(run, index);
+    else if (ending.kind === 'result') setScreen({ name: 'result' });
+    else toRoster();
   };
 
   const select = (
@@ -179,10 +200,7 @@ export const Pushback = () => {
       return (
         <RosterScreen
           run={run}
-          onPlay={index => {
-            track(duelStarted(run, index, save.mode));
-            setScreen({ name: 'duel', index, seed: Date.now() });
-          }}
+          onPlay={index => play(run, index)}
           onResult={() => setScreen({ name: 'result' })}
           onBack={toTitle}
         />
@@ -191,7 +209,8 @@ export const Pushback = () => {
       if (!run) return select;
       return (
         <DuelScreen
-          key={`${screen.index}-${run.attempts}`}
+          // Not by the run's attempts: they go up while the duel still shows
+          key={screen.nth}
           look={run.look}
           initial={createDuel(
             duelSetupFor(run, screen.index, {
@@ -202,7 +221,17 @@ export const Pushback = () => {
               mode: save.mode,
             }),
           )}
-          onEnd={duel => endDuel(screen.index, duel)}
+          onDecided={duel => recordResult(screen.index, duel)}
+          endings={won =>
+            endingsFor(run, screen.index, won).map(ending => ({
+              id: ending.kind,
+              label:
+                ending.kind === 'next'
+                  ? `Next: ${characterById(run.run.slots[ending.index]!.character).name}`
+                  : ENDING_LABELS[ending.kind],
+              onSelect: () => goOn(run, screen.index, ending),
+            }))
+          }
           onBack={toRoster}
         />
       );

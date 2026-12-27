@@ -11,8 +11,6 @@ import {
 } from './lines';
 import { type RunState, runScore } from './run';
 
-export const runMode = (run: RunState): Mode => run.mode ?? 'easy';
-
 export const formatScore = (score: number): string =>
   score.toLocaleString('en-US');
 
@@ -42,7 +40,7 @@ export const resultModel = (
   return {
     finished: run.finished,
     score: runScore(run),
-    mode: runMode(run),
+    mode: run.mode ?? 'easy',
     rows: [
       ['Duels', String(run.attempts)],
       ['Flawless', String(flawless)],

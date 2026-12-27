@@ -1,82 +1,96 @@
 'use client';
 
 import { useClock, usePixels } from '@sebald/blip-ui';
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { GHOST } from '../lib/buddy';
+import { GHOST_THERE, GHOST_WAY_MS, ghostPart } from '../lib/buddy';
 import { type Facing, ghostCell } from '../lib/sprites';
 import { LAYOUT, bob } from '../lib/stage';
-import { GHOST_ALPHA, drawCell } from './draw';
+import { drawCell, resetCanvas } from './draw';
+import { ghostSheet } from './ghost-parts';
 import { PALETTE } from './palette';
-import { GHOST_KEY, useSprites } from './sheets';
-import { cn } from './styles.utils';
+import { useSprite } from './sheets';
+import { px } from './stage';
 
-const GHOST_KEYS = [GHOST_KEY] as const;
+/**
+ * How much of the ghost is there while it comes and goes. It keeps its own
+ * time and holds nothing up: the duel goes on while it dissolves.
+ */
+export const useGhostPart = (
+  wanted: boolean,
+  { reduced, paused }: { reduced: boolean; paused: boolean },
+): number => {
+  const into = useRef(wanted ? GHOST_WAY_MS : 0);
+  const [part, setPart] = useState(wanted ? GHOST_THERE : 0);
+  useEffect(() => {
+    if (reduced) {
+      into.current = wanted ? GHOST_WAY_MS : 0;
+      return;
+    }
+    if (paused) return;
+    let frame = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      const by = Math.max(0, now - last);
+      last = now;
+      into.current = wanted
+        ? Math.min(GHOST_WAY_MS, into.current + by)
+        : Math.max(0, into.current - by);
+      setPart(ghostPart(into.current, !wanted));
+      if (into.current !== (wanted ? GHOST_WAY_MS : 0))
+        frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [wanted, reduced, paused]);
+  return reduced ? (wanted ? GHOST_THERE : 0) : part;
+};
 
-export interface GhostProps {
-  x?: number;
+interface GhostProps {
   step?: number;
   facing?: Facing;
-  enter?: number;
+  /** How much of it is there (`useGhostPart`) */
+  part?: number;
+  /** On its way out it keeps the pose it was last seen in */
+  leaving?: boolean;
   still?: boolean;
-  className?: string;
 }
 
 export const Ghost = ({
-  x,
   step = 0,
   facing = 'right',
-  enter = 1,
+  part = GHOST_THERE,
+  leaving = false,
   still = false,
-  className,
 }: GhostProps) => {
   const { backing } = usePixels();
-  const sprite = useSprites(GHOST_KEYS)[GHOST_KEY];
+  const sprite = useSprite('ghost');
   const clock = useClock(!still);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const poseRef = useRef({ cell: 0, dy: 0 });
 
   useLayoutEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx) return;
     const { width, height } = LAYOUT.cell;
-    ctx.setTransform(backing, 0, 0, backing, 0, 0);
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, width, height);
-    const dy = GHOST.lift + (still ? 0 : bob(clock, 1200));
-    const cell = ghostCell(step, still ? 0 : clock);
-    const cx = width / 2;
+    resetCanvas(ctx, backing, width, height);
+    if (!leaving)
+      poseRef.current = {
+        cell: ghostCell(step, still ? 0 : clock),
+        dy: still ? 0 : bob(clock, 1200),
+      };
+    const { cell, dy } = poseRef.current;
     const bottom = height - dy;
-    const box = sprite?.meta.cells[cell]?.box;
-    const midY = box
-      ? Math.round(bottom - (height - box.y - box.height / 2))
-      : bottom - 28;
-    ctx.save();
-    if (enter < 1) {
-      const r = Math.round(2 + 5 * (1 - enter));
-      for (let yy = -r; yy <= r; yy++) {
-        const w = Math.round(Math.sqrt(r * r - yy * yy));
-        ctx.fillStyle = PALETTE.ghostHole;
-        ctx.fillRect(cx - w, midY + yy, 2 * w, 1);
-        if (Math.abs(yy) === r) continue;
-        ctx.fillStyle = PALETTE.ghostRim;
-        ctx.fillRect(cx - w, midY + yy, 1, 1);
-        ctx.fillRect(cx + w - 1, midY + yy, 1, 1);
-      }
-      ctx.translate(cx, midY);
-      ctx.scale(Math.max(0.05, enter), 0.25 + 0.75 * enter);
-      ctx.translate(-cx, -midY);
-    }
-    ctx.globalAlpha = GHOST_ALPHA;
     if (sprite) {
-      drawCell(ctx, sprite, cell, { x: 0, bottom, facing });
-    } else {
+      drawCell(ctx, ghostSheet(sprite, part), cell, { x: 0, bottom, facing });
+    } else if (part === GHOST_THERE) {
+      const cx = width / 2;
       ctx.fillStyle = PALETTE.ghost;
-      ctx.fillRect(cx - 10, bottom - 40, 20, 34);
+      ctx.fillRect(cx - 13, bottom - 40, 26, 34);
       ctx.fillStyle = PALETTE.ghostLight;
-      ctx.fillRect(cx - 9, bottom - 58, 18, 18);
+      ctx.fillRect(cx - 12, bottom - 56, 24, 18);
     }
-    ctx.restore();
-  }, [backing, sprite, clock, step, facing, enter, still]);
+  }, [backing, sprite, clock, step, facing, part, leaving, still]);
 
   return (
     <canvas
@@ -84,16 +98,10 @@ export const Ghost = ({
       aria-hidden
       width={LAYOUT.cell.width * backing}
       height={LAYOUT.cell.height * backing}
-      className={cn(x === undefined ? 'block' : 'absolute', className)}
+      className="block"
       style={{
-        width: `calc(var(--px) * ${LAYOUT.cell.width})`,
-        height: `calc(var(--px) * ${LAYOUT.cell.height})`,
-        ...(x === undefined
-          ? {}
-          : {
-              left: `calc(var(--px) * ${x})`,
-              top: `calc(var(--px) * ${LAYOUT.feet - LAYOUT.cell.height})`,
-            }),
+        width: px(LAYOUT.cell.width),
+        height: px(LAYOUT.cell.height),
       }}
     />
   );

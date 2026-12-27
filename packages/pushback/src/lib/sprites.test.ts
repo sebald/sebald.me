@@ -1,29 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { CHARACTERS } from './characters';
 import {
   GHOST_CELLS,
-  POSE_CELL,
   FRAME_MS,
   SHEET_IDS,
   TALK,
   TEARS,
-  cellFor,
   cries,
   ghostCell,
   mouthOpen,
   tearDrop,
 } from './sprites';
-
-describe('cellFor', () => {
-  it('maps every pose to its sheet cell', () => {
-    assert.equal(cellFor('idle'), 0);
-    assert.equal(cellFor('talk'), POSE_CELL.talk);
-    assert.equal(cellFor('taunt'), 2);
-    assert.equal(cellFor('lose'), 5);
-  });
-});
 
 describe('mouthOpen', () => {
   it('follows the uneven rhythm while the line types, about three openings a second', () => {
@@ -66,13 +54,5 @@ describe('ghostCell', () => {
     assert.equal(ghostCell(1, 600), GHOST_CELLS.hover[1]);
     assert.equal(ghostCell(2, 0), GHOST_CELLS.point);
     assert.equal(ghostCell(3, 1200), GHOST_CELLS.point);
-  });
-});
-
-describe('sheets', () => {
-  it('every character is drawn from a sheet that exists', () => {
-    for (const character of CHARACTERS) {
-      assert.ok(SHEET_IDS.includes(character.sheet), character.id);
-    }
   });
 });

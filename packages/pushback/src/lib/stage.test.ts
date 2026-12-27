@@ -5,26 +5,30 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { RULES, STAKEHOLDER, type SceneId, characterById } from './characters';
-import { type DuelState, createDuel, reduce } from './duel';
+import { type DuelState, createDuel, reduce, toWin } from './duel';
 import { OFFLINE, PLAYER_BARKS, PAIRS, poolOf } from './lines';
 import {
   AMBIENT,
-  LAYOUT,
-  STAGE,
-  TITLE_VIEW,
-  roomBox,
   barsLabel,
   bob,
-  PACE,
-  holdFor,
   BREATH,
   breathFrame,
+  counterText,
+  finishing,
+  holdFor,
+  LAYOUT,
+  PACE,
+  phraseText,
   poseOffset,
   posesFor,
+  readingTime,
+  roomBox,
+  scaleBeam,
   scriptFor,
+  STAGE,
+  type Step,
   typedChars,
   typingDuration,
-  scaleBeam,
   viewFor,
 } from './stage';
 
@@ -112,7 +116,6 @@ describe('poses', () => {
     assert.ok(poseOffset('flinch', 875, 1).hidden);
     assert.ok(!poseOffset('flinch', 1125, 1).hidden);
     assert.ok(!poseOffset('taunt', 125, 1).hidden);
-    assert.equal(poseOffset('lose', 300, 1).dy, 0);
   });
 
   it('breathes idle, chuckles on a taunt, sobs on a loss, holds a flinch', () => {
@@ -150,7 +153,7 @@ describe('scriptFor', () => {
     assert.deepEqual(step, {
       kind: 'line',
       speaker: 'opponent',
-      text: characterById('junior').intros[0],
+      text: characterById('junior').intros?.[0],
     });
   });
 
@@ -159,7 +162,7 @@ describe('scriptFor', () => {
     const [step] = scriptFor(later);
     assert.equal(
       (step as { text: string }).text,
-      characterById('junior').intros[1],
+      characterById('junior').intros?.[1],
     );
   });
 
@@ -184,10 +187,39 @@ describe('scriptFor', () => {
       steps.map(step => step.kind),
       ['line', 'reveal', 'beat'],
     );
+    const phrase = phraseText(s.exchange!.phrase);
+    const text = counterText(s.exchange!.answer);
+    assert.deepEqual(steps[1], {
+      kind: 'reveal',
+      phrase,
+      text,
+      learned: true,
+      ms: readingTime(`${phrase} ${text}`),
+    });
     assert.deepEqual(posesFor(s, steps[2]), {
       player: 'flinch',
       opponent: 'taunt',
     });
+  });
+
+  it('calls nothing learned when the comeback missed was known', () => {
+    const { setup } = start();
+    let s = reduce(
+      createDuel({ ...setup, collected: PAIRS.map(pair => pair.id) }),
+      { type: 'begin' },
+    );
+    const wrong = s.menu.find(id => id !== s.exchange!.answer)!;
+    s = reduce(s, { type: 'counter', phrase: wrong });
+    const reveal = scriptFor(s).find(step => step.kind === 'reveal');
+    assert.equal(reveal?.learned, false);
+  });
+
+  it('gives the longest pair of all the time it takes to read', () => {
+    const longest = PAIRS.map(pair => `${pair.phrase} ${pair.counter}`).reduce(
+      (a, b) => (b.length > a.length ? b : a),
+    );
+    assert.ok(readingTime(longest) > PACE.holdMax);
+    assert.equal(holdFor(longest), PACE.holdMax);
   });
 
   it('types the thrown phrase and the answer on attack', () => {
@@ -218,25 +250,215 @@ describe('scriptFor', () => {
     assert.ok(texts.includes(OFFLINE));
   });
 
-  it('ends with the barks and a wait', () => {
+  it('strikes after the last line in the arena, and only there', () => {
     let s = reduce(start(), { type: 'begin' });
-    for (let guard = 0; guard < 20 && s.phase !== 'end'; guard++) {
-      if (s.phase === 'defend')
-        s = reduce(s, { type: 'counter', phrase: s.exchange!.answer });
-      else if (s.phase === 'attack')
+    s = reduce(s, { type: 'counter', phrase: s.exchange!.answer });
+    assert.ok(scriptFor(s).every(step => step.kind !== 'strike'));
+    const steps = scriptFor(s, true);
+    assert.deepEqual(
+      steps.map(step => step.kind),
+      ['line', 'strike', 'beat'],
+    );
+    const strike = steps[1] as Extract<
+      (typeof steps)[number],
+      { kind: 'strike' }
+    >;
+    assert.equal(strike.by, 'player');
+    assert.equal(strike.epic, false);
+    assert.equal(strike.short, true);
+    assert.equal(strike.text, (steps[0] as { text: string }).text);
+  });
+
+  it('lets the opponent strike after a miss, and shows the right answer after it', () => {
+    let s = reduce(start(), { type: 'begin' });
+    const wrong = s.menu.find(id => id !== s.exchange!.answer)!;
+    s = reduce(s, { type: 'counter', phrase: wrong });
+    const steps = scriptFor(s, true);
+    assert.deepEqual(
+      steps.map(step => step.kind),
+      ['line', 'strike', 'reveal', 'beat'],
+    );
+    assert.equal((steps[1] as { by: string }).by, 'opponent');
+  });
+
+  /** The duel up to its deciding exchange, won or lost by the player */
+  const decided = (won: boolean) => {
+    let s = reduce(start(), { type: 'begin' });
+    while (s.winner === null) {
+      if (s.phase === 'defend') {
+        const { answer } = s.exchange!;
+        const wrong = s.menu.find(id => id !== answer)!;
+        s = reduce(s, { type: 'counter', phrase: won ? answer : wrong });
+      } else if (s.phase === 'attack')
         s = reduce(s, { type: 'throw', phrase: s.hand[0]! });
       else s = reduce(s, { type: 'continue' });
     }
-    const steps = scriptFor(s);
-    assert.equal(steps.at(-1)?.kind, 'wait');
-    const bark = steps.find(step => step.kind === 'line');
-    assert.equal((bark as { text: string }).text, PLAYER_BARKS.pm.win[0]);
-    for (const step of steps)
-      assert.deepEqual(posesFor(s, step), {
-        player: 'win',
-        opponent: 'lose',
-      });
+    return s;
+  };
+
+  it('calls the duel on the fall: nothing waits after the deciding strike', () => {
+    const steps = scriptFor(decided(true), true);
+    const strike = steps.at(-1)!;
+    assert.equal(strike.kind, 'strike');
+    assert.equal((strike as { ms: number }).ms, 0);
   });
+
+  it('keeps the winning line up under the call, until the last word', () => {
+    const s = decided(true);
+    const strike = scriptFor(s, true).at(-1) as Extract<
+      Step,
+      { kind: 'strike' }
+    >;
+    const [beat] = scriptFor(reduce(s, { type: 'continue' }), true);
+    assert.deepEqual(beat, {
+      kind: 'beat',
+      ms: PACE.endBeat,
+      line: { speaker: strike.speaker, text: strike.text },
+    });
+  });
+
+  it('keeps it up without a fight to watch, too', () => {
+    const s = decided(true);
+    const steps = scriptFor(s);
+    const said = steps.at(-2) as Extract<Step, { kind: 'line' }>;
+    const line = { speaker: said.speaker, text: said.text };
+    assert.deepEqual(steps.at(-1), {
+      kind: 'beat',
+      ms: PACE.resolveBeat,
+      line,
+    });
+    assert.deepEqual(scriptFor(reduce(s, { type: 'continue' }))[0], {
+      kind: 'beat',
+      ms: PACE.endBeat,
+      line,
+    });
+  });
+
+  it('shows the right answer before a lost duel is called, and no line under it', () => {
+    const s = decided(false);
+    assert.deepEqual(
+      scriptFor(s, true).map(step => step.kind),
+      ['line', 'strike', 'reveal', 'beat'],
+    );
+    const [beat] = scriptFor(reduce(s, { type: 'continue' }), true);
+    assert.deepEqual(beat, { kind: 'beat', ms: PACE.endBeat });
+  });
+
+  it('lets the last opponent finish the duel with his own move, and only that', () => {
+    let s = reduce(start(true), { type: 'begin' });
+    const moves: boolean[] = [];
+    while (s.phase !== 'end') {
+      if (s.phase === 'defend') {
+        const wrong = s.menu.find(id => id !== s.exchange!.answer)!;
+        s = reduce(s, { type: 'counter', phrase: wrong });
+        for (const step of scriptFor(s, true))
+          if (step.kind === 'strike') moves.push(step.epic);
+      } else s = reduce(s, { type: 'continue' });
+    }
+    assert.deepEqual(moves, [false, false, true]);
+  });
+
+  it('counts as finished from the finishing move on, to the end of its exchange', () => {
+    let s = reduce(start(true), { type: 'begin' });
+    const seen: string[] = [];
+    while (s.phase !== 'end') {
+      if (s.phase !== 'defend') {
+        s = reduce(s, { type: 'continue' });
+        continue;
+      }
+      const wrong = s.menu.find(id => id !== s.exchange!.answer)!;
+      s = reduce(s, { type: 'counter', phrase: wrong });
+      const steps = scriptFor(s, true);
+      seen.push(
+        steps
+          .map(({ kind }, i) =>
+            finishing(steps, i) ? kind.toUpperCase() : kind,
+          )
+          .join(' '),
+      );
+    }
+    assert.deepEqual(seen, [
+      'line strike reveal beat',
+      'line strike reveal beat',
+      'line STRIKE REVEAL BEAT',
+    ]);
+  });
+
+  /** A comeback or a throw that lands on the Stakeholder, from this score */
+  const hitsBoss = (move: 'counter' | 'throw', scale: number) => {
+    let s = reduce(start(true), { type: 'begin' });
+    while (move === 'throw' && s.phase !== 'attack')
+      s = reduce(
+        s,
+        s.phase === 'defend'
+          ? { type: 'counter', phrase: s.exchange!.answer }
+          : { type: 'continue' },
+      );
+    s = { ...s, scale };
+    s = reduce(
+      s,
+      move === 'throw'
+        ? { type: 'throw', phrase: s.hand[0]! }
+        : { type: 'counter', phrase: s.exchange!.answer },
+    );
+    const strike = scriptFor(s, true).find(step => step.kind === 'strike');
+    return { winner: s.winner, strike };
+  };
+
+  it("cuts the Stakeholder's excuse off with the finishing move, on the deciding blow only", () => {
+    const last = hitsBoss('throw', toWin(start(true)) - 1);
+    assert.equal(last.winner, 'player');
+    assert.equal(last.strike?.epic, true);
+    assert.equal(last.strike?.by, 'player');
+    assert.equal(last.strike?.text, OFFLINE);
+    const middle = hitsBoss('throw', 0);
+    assert.equal(middle.winner, null);
+    assert.equal(middle.strike, undefined);
+  });
+
+  it('ends the last duel on the finishing move when a comeback wins it, too', () => {
+    const last = hitsBoss('counter', toWin(start(true)) - 1);
+    assert.equal(last.winner, 'player');
+    assert.equal(last.strike?.epic, true);
+    const middle = hitsBoss('counter', 0);
+    assert.equal(middle.winner, null);
+    assert.equal(middle.strike?.epic, false);
+  });
+
+  for (const won of [true, false])
+    it(`gives the colleague the last word before the player's, ${won ? 'beaten' : 'victorious'}`, () => {
+      let s = reduce(start(), { type: 'begin' });
+      for (let guard = 0; guard < 40 && s.phase !== 'end'; guard++) {
+        if (s.phase === 'defend') {
+          const answer = s.exchange!.answer;
+          const wrong = s.menu.find(id => id !== answer)!;
+          s = reduce(s, { type: 'counter', phrase: won ? answer : wrong });
+        } else if (s.phase === 'attack')
+          s = reduce(s, { type: 'throw', phrase: s.hand[0]! });
+        else s = reduce(s, { type: 'continue' });
+      }
+      assert.equal(s.winner, won ? 'player' : 'opponent');
+      const { lastWord } = characterById('junior');
+      const steps = scriptFor(s);
+      assert.deepEqual(steps.slice(1), [
+        {
+          kind: 'line',
+          speaker: 'opponent',
+          text: won ? lastWord!.beaten : lastWord!.won,
+        },
+        {
+          kind: 'line',
+          speaker: 'player',
+          text: PLAYER_BARKS.pm[won ? 'win' : 'lose'][0],
+        },
+        { kind: 'wait' },
+      ]);
+      for (const step of steps)
+        assert.deepEqual(posesFor(s, step), {
+          player: won ? 'win' : 'lose',
+          opponent: won ? 'lose' : 'win',
+        });
+    });
 });
 
 describe('barsLabel', () => {
@@ -257,27 +479,23 @@ describe('barsLabel', () => {
 });
 
 describe('the round call', () => {
-  const MEDIUM = 3;
+  const LARGE = 5;
   const DEFAULT = 2;
 
-  it('keeps FLAWLESS on the line of the call, inside the stage', () => {
-    const line =
-      bitmapTextSize('YOU WIN', MEDIUM).width +
-      LAYOUT.call.line +
-      bitmapTextSize('FLAWLESS', DEFAULT).width;
-    const inside = STAGE.width - 2 * LAYOUT.heads.x;
-    assert.ok(line <= inside, `${line} px in ${inside}`);
+  it('fits the narrowest stage', () => {
+    for (const word of ['YOU WIN', 'YOU LOSE', 'OFFLINE']) {
+      const { width } = bitmapTextSize(word, LARGE);
+      assert.ok(width <= STAGE.width - 2 * LAYOUT.heads.x, `${word}: ${width}`);
+    }
   });
 
-  it("stays in the bars' rows, above the tallest head", () => {
-    const height = Math.max(
-      ...['YOU WIN', 'YOU LOSE', 'OFFLINE'].map(
-        word => bitmapTextSize(word, MEDIUM).height,
-      ),
-    );
-    const bottom = LAYOUT.call.y + height;
-    assert.ok(bottom <= LAYOUT.hud, `the call ends at row ${bottom}`);
-    assert.ok(bottom <= LAYOUT.feet - 96, `the call ends at row ${bottom}`);
+  it('is over with FLAWLESS under it before the fighters’ hands', () => {
+    const bottom =
+      LAYOUT.call.y +
+      bitmapTextSize('YOU WIN', LARGE).height +
+      LAYOUT.call.line +
+      bitmapTextSize('FLAWLESS', DEFAULT).height;
+    assert.ok(bottom <= LAYOUT.feet / 2, `the call ends at row ${bottom}`);
   });
 });
 
@@ -286,27 +504,10 @@ describe('viewFor', () => {
     assert.deepEqual(viewFor({ left: 124, right: 284 }), { x: 80, y: 102 });
     assert.equal(viewFor({ left: 0, right: 60 }).x, 0);
     assert.equal(viewFor({ left: 400, right: 408 }).x, 160);
-    assert.equal(viewFor({ left: 145, right: 297, view: 101 }).x, 101);
   });
 
   it("puts a scene's own feet row on the feet line", () => {
     assert.equal(viewFor({ left: 124, right: 284, feet: 242 }).y, 114);
-  });
-});
-
-describe('the office behind the title', () => {
-  const box = roomBox('office');
-
-  it('is shown 1:1, on whole pixels, inside the room', () => {
-    assert.ok(Number.isInteger(TITLE_VIEW.x));
-    assert.ok(Number.isInteger(TITLE_VIEW.y));
-    assert.ok(TITLE_VIEW.x >= box.x);
-    assert.ok(TITLE_VIEW.x + STAGE.width <= box.x + box.width);
-    assert.equal(TITLE_VIEW.y, box.y);
-  });
-
-  it("leaves the stage's last 14 rows to the floor colour", () => {
-    assert.equal(STAGE.height - TITLE_VIEW.rows, 14);
   });
 });
 

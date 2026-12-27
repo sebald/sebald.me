@@ -3,28 +3,22 @@
 import { BitmapText, useInputKind } from '@sebald/blip-ui';
 
 import { px } from './stage';
-import { cn } from './styles.utils';
 
-interface DemoLabelProps {
-  y: number;
-  className?: string;
-}
-
-export const DemoLabel = ({ y, className }: DemoLabelProps) => {
+export const DemoLabel = ({ y }: { y: number }) => {
   const kind = useInputKind();
   return (
     <div
       aria-hidden
-      className={cn(
-        'pointer-events-none absolute inset-x-0 grid animate-bui-blink justify-items-center [--blink-low:0] motion-reduce:animate-none',
-        className,
-      )}
+      className="pointer-events-none absolute inset-x-0 grid animate-bui-blink justify-items-center [--blink-low:0] motion-reduce:animate-none"
       style={{ top: px(y), animationDuration: '1.6s' }}
     >
       <BitmapText size="large">DEMO</BitmapText>
-      <BitmapText className="mt-[calc(var(--px)*4)]">
-        {kind === 'touch' ? 'TAP TO PLAY' : 'PRESS ENTER TO PLAY'}
-      </BitmapText>
+      {/* Two lines, as on the title: in one they cover faces */}
+      {[kind === 'touch' ? 'TAP' : 'PRESS ENTER', 'TO PLAY'].map(line => (
+        <BitmapText key={line} className="mt-[calc(var(--px)*4)]">
+          {line}
+        </BitmapText>
+      ))}
     </div>
   );
 };

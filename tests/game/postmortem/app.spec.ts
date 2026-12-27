@@ -33,8 +33,9 @@ test.describe('the game as an app', () => {
       (await (await request.get(path)).text()).match(
         /<link rel="manifest" href="([^"]+)"/,
       )?.[1];
-    for (const path of ['/', '/lab', '/lab/pushback'])
+    for (const path of ['/', '/lab'])
       expect(await manifestOf(path), path).toBeUndefined();
+    expect(await manifestOf('/lab/pushback')).not.toContain(PATH);
 
     const response = await request.get((await manifestOf(PATH))!);
     expect(response.headers()['content-type']).toContain('manifest+json');

@@ -26,6 +26,7 @@ test.describe('the events', () => {
     await page.keyboard.press('Enter');
     await expect(screen(page)).toHaveAccessibleName(/duel against/);
     await playDuel(page);
+    await choose(page, 'Back to the roster');
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
 
     const events = await eventsOf(page);
@@ -89,6 +90,7 @@ test.describe('the events', () => {
     await recordEvents(page);
     await toBossDuel(page);
     await playDuel(page);
+    await choose(page, 'See the result');
     await expect(screen(page)).toHaveAccessibleName('Pushback, result');
 
     const events = await eventsOf(page);

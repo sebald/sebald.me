@@ -4,6 +4,7 @@ import { labEntry } from '@/lib/lab';
 import { openGraphDefaults, twitterDefaults } from '@/lib/og';
 import { PageToolbar } from '@/ui/page-toolbar';
 
+import { APP } from './app';
 import { TrackedGame } from './game';
 import './pushback.css';
 
@@ -21,6 +22,8 @@ export const metadata: Metadata = {
     type: 'website',
   },
   twitter: twitterDefaults,
+  manifest: `${APP.path}/manifest.webmanifest`,
+  appleWebApp: { title: APP.name, statusBarStyle: 'black' },
 };
 
 // Page
@@ -31,7 +34,11 @@ export const metadata: Metadata = {
 const PushbackPage = () => (
   <>
     <PageToolbar />
-    <section aria-labelledby="pushback-title" className="pb-10 md:pb-16">
+    <section
+      data-app
+      aria-labelledby="pushback-title"
+      className="pb-10 md:pb-16"
+    >
       <h1 id="pushback-title" className="sr-only">
         {entry.title}
       </h1>

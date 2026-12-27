@@ -11,11 +11,11 @@
 }
 
 @theme {
-  /* YOU WIN slamming in from three times its size, in five
-     steps, so it lands in near-whole pixels */
+  /* YOU WIN slamming in from twice its size, in five steps, so it lands
+     in near-whole pixels */
   @keyframes call-slam {
     from {
-      scale: 3;
+      scale: 2;
     }
     to {
       scale: 1;
@@ -23,6 +23,24 @@
   }
 
   --animate-call-slam: call-slam 160ms steps(5) both;
+
+  /* The stage as the loser of a duel hits the floor: down and up again */
+  @keyframes floor-jolt {
+    0% {
+      translate: 0 calc(var(--px, 2px) * 3);
+    }
+    33% {
+      translate: 0 calc(var(--px, 2px) * -2);
+    }
+    66% {
+      translate: 0 var(--px, 2px);
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  --animate-floor-jolt: floor-jolt 180ms steps(1) both;
 
   /* YOU LOSE dropping in from above the stage, faster as it falls:
      the one piece of art that glides. Stepped on the game's frame, both
@@ -38,6 +56,27 @@
   }
 
   --animate-call-drop: call-drop 380ms ease-in both;
+
+  /* A finishing move's name, on a strip that opens in four steps */
+  @keyframes move-title {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  --animate-move-title: move-title 130ms steps(4) both;
+
+  /* The room's floor gets dark with the room, in its three steps */
+  @keyframes night-falls {
+    from {
+      background-color: #fff;
+    }
+  }
+
+  --animate-night-falls: night-falls 200ms steps(3) both;
 
   @keyframes call-sag {
     to {
@@ -60,8 +99,7 @@
   --animate-call-sparkle: call-sparkle 360ms steps(3) both;
 }
 
-/* Only Pushback's stages: the site loads this file on every page, and
-   another game's stage has no --pb-* colours to map */
+/* Only Pushback's stages: another game's has no --pb-* colours to map */
 [data-game='pushback'] [data-stage] {
   /* The site's Fira Code (`next/font` names it, so the kit's default
      can't find it by name) */
@@ -107,4 +145,32 @@
   --bui-info-shade: var(--pb-time-shade);
   --bui-spark: var(--pb-spark);
   --bui-paper-foreground: var(--pb-ink);
+}
+
+/* The game's code is late (`LATE_MS`): a way out in place of "Loading…", by
+   CSS alone, since in the server's page nothing else may ever run. A clock
+   and no movement, so reduced motion keeps it: hence `!important` */
+[data-until-late] {
+  animation: late-gone 1ms var(--late) forwards !important;
+}
+
+[data-late] {
+  visibility: hidden;
+  animation: late-shown 1ms var(--late) forwards !important;
+}
+
+/* Half way: after so long a delay Chrome rounds the end to just under 1,
+   and what goes would never be gone */
+@keyframes late-gone {
+  50%,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes late-shown {
+  50%,
+  to {
+    visibility: visible;
+  }
 }
