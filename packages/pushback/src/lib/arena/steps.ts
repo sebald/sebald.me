@@ -108,7 +108,7 @@ export const land = (arena: Arena, f: Fighter, by = 0) => {
 
 export const quake = (arena: Arena, x: number, ticks: number) => {
   arena.add({ kind: 'ring', x, life: 30 });
-  arena.add({ kind: 'quake', x, ticks, life: ticks });
+  arena.add({ kind: 'quake', x, life: ticks });
 };
 
 /** The room gets darker or lighter, in hard steps */
@@ -173,8 +173,7 @@ export function* home(arena: Arena, f: Fighter): Act {
   }
   for (; hops > 0; hops--) {
     show(f, 'k1');
-    yield* breathe(f, [2], 3);
-    f.sink = 0;
+    yield* squash(f, 3);
     yield* jump(f, f.x - Math.round(f.x / hops), heavy ? 5 : 9, 11);
     f.sink = 2;
     dust(arena, ahead(f, 10), -f.dir);

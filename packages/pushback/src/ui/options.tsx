@@ -13,7 +13,7 @@ import {
 } from '@sebald/blip-ui';
 import { useState } from 'react';
 
-import { MODE_LABELS, type Mode, nextMode, stepMode } from '../lib/characters';
+import { MODE_LABELS, type Mode, stepMode } from '../lib/characters';
 import { ROLE_LABELS, type Role } from '../lib/lines';
 import { FullscreenSetting } from './fullscreen-setting';
 import { canPlay, useSfx } from './use-sound';
@@ -111,7 +111,7 @@ export const Options = ({
           note={MODE_NOTES[mode]}
           // Enter or a tap goes round, and so do left and right: a choice
           // has no ends (a range would, like a volume)
-          onSelect={() => switchTo(nextMode(mode))}
+          onSelect={() => switchTo(stepMode(mode, 1))}
           onStep={step => switchTo(stepMode(mode, step))}
         >
           Mode

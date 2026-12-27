@@ -16,7 +16,6 @@ type Kinds =
       y0: number;
       x1: number;
       y1: number;
-      ticks: number;
       d: number;
     }
   | { kind: 'pop'; x: number; y: number; big?: boolean; small?: boolean }
@@ -25,7 +24,7 @@ type Kinds =
   | { kind: 'drop'; x: number; y: number }
   | { kind: 'sound'; x: number; y: number; d: number }
   | { kind: 'ring'; x: number }
-  | { kind: 'quake'; x: number; ticks: number }
+  | { kind: 'quake'; x: number }
   | { kind: 'burst'; x: number }
   | { kind: 'chips'; x: number }
   | { kind: 'crack'; x: number }
@@ -81,7 +80,6 @@ type Kinds =
       kind: 'beat';
       from: number;
       to: number;
-      ticks: number;
     }
   | {
       /** Lena's server rack, `up` rows out of the floor */
@@ -171,15 +169,8 @@ type Kinds =
       x: number;
       open: number;
     }
-  | WaveInit
+  | { kind: 'wave'; x: number; d: number; small: boolean }
   | NoteBit;
-
-interface WaveInit {
-  kind: 'wave';
-  x: number;
-  d: number;
-  small: boolean;
-}
 
 /** One sticky note in the air: thrown, falling or rising */
 export interface NoteBit {
@@ -202,7 +193,6 @@ export interface NoteBit {
 /** `behind`: drawn under the fighters for as long as it is set */
 export type EffectInit = Kinds & { life: number; behind?: boolean };
 export type Effect = EffectInit & { t: number };
-export type Wave = WaveInit & { life: number; t: number };
 
 /** An effect a move holds on to, to steer it */
 export type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;

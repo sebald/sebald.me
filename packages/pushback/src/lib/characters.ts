@@ -27,15 +27,15 @@ export interface Character {
   id: CharacterId;
   name: string;
   role: Role | 'boss';
-  intros: readonly string[];
+  /** A colleague's; the Stakeholder has a scene (`opening.ts`) */
+  intros?: readonly string[];
   /** A colleague's; the Stakeholder's goes by the player's role (`BOSS_LOSE_BARKS`) */
   lastWord?: { beaten: string; won: string };
   /**
    * The sheet the character is drawn from, as Gemini drew it: one of its
    * role's looks, or the Stakeholder's own. Nothing is recoloured (a
    * tint broke the figure too easily) and nothing is pasted on (the
-   * hand-held items looked wrong), so two colleagues on one sheet are
-   * twins, which the run draw keeps apart.
+   * hand-held items looked wrong).
    */
   sheet: SheetId;
   /**
@@ -197,11 +197,6 @@ export const CHARACTERS: readonly Character[] = [
     id: 'stakeholder',
     name: 'The Stakeholder',
     role: 'boss',
-    intros: [
-      "Keep it short, I've got a call in five.",
-      "I've read the summary of the summary.",
-      'Walk me through it. Quickly. Without slides.',
-    ],
     sheet: 'boss',
     knows: 0,
   },
@@ -251,7 +246,6 @@ export interface Stands {
   left: number;
   right: number;
   feet?: number;
-  view?: number;
 }
 
 export const STANDS: Record<SceneId, Stands> = {
@@ -319,12 +313,8 @@ export const BOSS_SLOT: Slot = {
 };
 
 /**
- * The seven slots of a run, in order: the ramp is fixed, the faces are
- * random. Plausible decoys test memory and obvious decoys test reasoning,
- * so the decoys follow what the player knows of the pool: the own pool
- * (known from the start) gets obvious ones, and each foreign pool's
- * first colleague is lenient (that duel collects the pool) and the
- * second strict.
+ * The four slots of a run, in order: the ramp is fixed, the faces are
+ * random.
  */
 export const SLOTS: readonly Slot[] = [
   { tier: 1, accuracy: 0.6, sure: 0.8, menu: 3, decoys: 'any', silence: false },
@@ -335,7 +325,7 @@ export const SLOTS: readonly Slot[] = [
 
 export const DECK_PER_POOL = 8;
 
-export const DECK_BOSS_ANSWERS = 2;
+const DECK_BOSS_ANSWERS = 2;
 
 /**
  * The lines in play this run: of each pool, a few pairs the Stakeholder
@@ -441,9 +431,6 @@ export const MODES: Record<Mode, { buddy: boolean; rules: Rules }> = {
   },
 };
 
-export const nextMode = (mode: Mode): Mode =>
-  MODE_ORDER[(MODE_ORDER.indexOf(mode) + 1) % MODE_ORDER.length]!;
-
 export const stepMode = (mode: Mode, step: 1 | -1): Mode =>
   MODE_ORDER[
     (MODE_ORDER.indexOf(mode) + step + MODE_ORDER.length) % MODE_ORDER.length
@@ -475,30 +462,22 @@ export const bossIndex = (run: Run): number => run.slots.length - 1;
 
 /**
  * Draw a run: the deck, then one colleague per role, the own role first
- * and the two foreign ones in random order, so that no face shows
- * twice. Two colleagues share a sheet until each has one of its own,
- * and the player's own look is a colleague's sheet too, so the draw
- * skips any character on the player's sheet or on a sheet the run
- * already has. A role with nobody left gives the run one duel fewer;
- * the slot table applies by position.
+ * and the two foreign ones in random order. The player's own look is a
+ * colleague's sheet too, so whoever is drawn from it sits this run out.
  */
 export const drawRun = (role: Role, look: Look, seed: number): Run => {
   const rng = new Rng(seedRng(seed));
   const deck = drawDeck(rng);
-  const slots: RunSlot[] = [];
-  const taken = new Set<SheetId>([PLAYER_SHEETS[role][look]]);
+  const playerSheet = PLAYER_SHEETS[role][look];
   const [own, ...foreign] = roleOrder(role);
-  for (const opponentRole of [own!, ...rng.shuffle(foreign)]) {
-    const cast = rng.shuffle(CHARACTERS.filter(c => c.role === opponentRole));
-    let drawn = false;
-    for (const character of cast) {
-      if (!drawn && !taken.has(character.sheet)) {
-        taken.add(character.sheet);
-        slots.push({ character: character.id, slot: SLOTS[slots.length]! });
-        drawn = true;
-      }
-    }
-  }
+  const slots: RunSlot[] = [own!, ...rng.shuffle(foreign)].map(
+    (opponentRole, i) => ({
+      character: rng
+        .shuffle(CHARACTERS.filter(c => c.role === opponentRole))
+        .find(c => c.sheet !== playerSheet)!.id,
+      slot: SLOTS[i]!,
+    }),
+  );
   slots.push({ character: 'stakeholder', slot: BOSS_SLOT });
   return { seed, deck, slots };
 };

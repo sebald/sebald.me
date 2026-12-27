@@ -500,7 +500,7 @@ export const createArenaPainter = ({
       },
       quake(e) {
         const { t } = e;
-        if (t >= e.ticks || t <= 1) return;
+        if (t <= 1) return;
         const front = (t / 22) * 300;
         for (const side of [-1, 1]) {
           for (let i = 0; i < 34; i++) {

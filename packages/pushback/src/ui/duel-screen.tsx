@@ -540,8 +540,7 @@ export const DuelScreen = ({
       arena.gesture(0, step.before);
     } else if (step.kind === 'line') {
       // Skipped on the way in: they are caught all the same
-      if (entering && state.phase === 'intro' && step.speaker === 'player')
-        arena.arrive();
+      if (entering && state.phase === 'intro') arena.arrive();
       const closing =
         thrower === step.speaker && steps[cursor.index + 1]?.kind !== 'strike';
       arena.gesture(

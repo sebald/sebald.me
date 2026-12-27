@@ -24,13 +24,13 @@ export interface Pair {
   counter: string;
 }
 
-export const POOL_PREFIX = { pm: 'pm', dev: 'dev', designer: 'des' } as const;
+const POOL_PREFIX = { pm: 'pm', dev: 'dev', designer: 'des' } as const;
 type PoolPrefix = (typeof POOL_PREFIX)[Role];
 
-export type PoolPairId =
+type PoolPairId =
   `${PoolPrefix}-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20}`;
 
-export type CloserId = `${PoolPrefix}-mic-${1 | 2 | 3}`;
+type CloserId = `${PoolPrefix}-mic-${1 | 2 | 3}`;
 
 export type PairId = PoolPairId | CloserId;
 
@@ -41,7 +41,7 @@ export const POOL_SIZE = 20;
 
 export const CLOSERS_PER_ROLE = 3;
 
-export interface BossPair {
+interface BossPair {
   id: BossPairId;
   phrase: string;
   answeredBy: PairId;
@@ -56,24 +56,18 @@ export const MAX_LINE_LENGTH = 70;
 const fumbleId = (role: Role, n: number): FumbleId =>
   `${POOL_PREFIX[role]}-fumble-${n + 1}`;
 
-const pool = (role: Role, lines: [phrase: string, counter: string][]): Pair[] =>
-  lines.map(([phrase, counter], index) => ({
-    id: `${POOL_PREFIX[role]}-${(index + 1) as 1}`,
-    role,
-    phrase,
-    counter,
-  }));
+const numbered =
+  (infix: '' | 'mic-') =>
+  (role: Role, lines: [phrase: string, counter: string][]): Pair[] =>
+    lines.map(([phrase, counter], index) => ({
+      id: `${POOL_PREFIX[role]}-${infix}${(index + 1) as 1}`,
+      role,
+      phrase,
+      counter,
+    }));
 
-const closers = (
-  role: Role,
-  lines: [phrase: string, counter: string][],
-): Pair[] =>
-  lines.map(([phrase, counter], index) => ({
-    id: `${POOL_PREFIX[role]}-mic-${(index + 1) as 1}`,
-    role,
-    phrase,
-    counter,
-  }));
+const pool = numbered('');
+const closers = numbered('mic-');
 
 export const PAIRS: readonly Pair[] = [
   ...pool('pm', [
@@ -502,7 +496,7 @@ export const BUDDY_BARKS: readonly string[] = [
 
 export const BUDDY_MISS_BARK = 'I dimmed them. I literally dimmed them.';
 
-export const inTurn = (lines: readonly string[], encounter = 0): string =>
+export const inTurn = <T>(lines: readonly T[], encounter = 0): T =>
   lines[Math.abs(encounter) % lines.length]!;
 
 export const PLAYER_BARKS: Record<

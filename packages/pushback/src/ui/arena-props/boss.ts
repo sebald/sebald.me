@@ -51,19 +51,18 @@ const FLAPS = [
 
 export const props: MakeProps = ({ ctx, art, box, line }, sheet) => {
   /** A framed face; the big one is the Stakeholder's, with a crown */
-  const frame = (id: ArenaId, x: number, y: number, big = false) => {
+  const frame = (id: ArenaId, x: number, y: number) => {
+    const big = id === 'boss';
     const w = big ? 48 : 40;
     const left = Math.round(x - w / 2);
     box(left - 1, y - 1, w + 2, 38, INK);
     box(left, y, w, 36, '#fff3e8');
     box(left + 2, y + 2, w - 4, FACES.height, teamColour(id));
     box(left + 2, y + 32, w - 16, 2, '#9aa3bd');
-    const n = id === 'boss' ? STAFF.length : STAFF.indexOf(id);
-    // His face is cut for the big frame: the small one takes its middle
-    const inset = id === 'boss' && !big ? 4 : 0;
+    const n = big ? STAFF.length : STAFF.indexOf(id);
     ctx.drawImage(
       sheet,
-      FACES.x + n * FACES.step + inset,
+      FACES.x + n * FACES.step,
       FACES.y,
       w - 4,
       FACES.height,
@@ -101,7 +100,7 @@ export const props: MakeProps = ({ ctx, art, box, line }, sheet) => {
           wire(239, y + 107, 2, grown);
         }
         // Low enough to stay clear of the bars, a phone's included
-        frame('boss', 240, y + 25, true);
+        frame('boss', 240, y + 25);
         frame(others[0]!, 240 - side * 46, y + 67);
         for (const [i, x] of [168, 216, 264, 312].entries())
           frame(others[i + 1]!, x, y + 109);
@@ -170,7 +169,7 @@ export const props: MakeProps = ({ ctx, art, box, line }, sheet) => {
         );
         const [from, to, height] = bounce ?? [0, 1, 0];
         const q = (since - from) / (to - from);
-        const y = bounce ? ground - 4 * height * q * (1 - q) : ground;
+        const y = ground - 4 * height * q * (1 - q);
         art(BALL, e.x + e.d * since * 0.7, y, WHITE);
       },
     },

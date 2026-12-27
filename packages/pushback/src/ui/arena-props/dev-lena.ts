@@ -32,7 +32,7 @@ export const props: MakeProps = ({ ctx, box }) => {
     under: {
       beat(e) {
         const d = Math.sign(e.to - e.from);
-        const x = e.from + (e.to - e.from) * Math.min(1, e.t / e.ticks);
+        const x = e.from + (e.to - e.from) * Math.min(1, e.t / e.life);
         for (const [behind, h] of [
           [0, 9],
           [6, 6],

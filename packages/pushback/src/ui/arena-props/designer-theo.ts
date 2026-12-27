@@ -1,7 +1,7 @@
 import drawings from '../../assets/arena/designer-theo.json';
 import type { Fighter } from '../../lib/arena/arena';
 import { ARENA } from '../../lib/arena/cast';
-import { type Kit, type MakeProps, canvasOf, sprite } from './kit';
+import { type MakeProps, canvasOf, sprite } from './kit';
 
 const { floor: FLOOR } = ARENA;
 
@@ -156,10 +156,7 @@ const jetWith = (
   return canvas;
 };
 
-export const props: MakeProps = (
-  { ctx, art, box, sheetOf }: Kit,
-  sheet: HTMLImageElement,
-) => {
+export const props: MakeProps = ({ ctx, art, box, sheetOf }, sheet) => {
   const plane = (x: number, y: number, vx: number, vy: number) => {
     const rows =
       vx && Math.abs(vx) < 0.7

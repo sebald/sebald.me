@@ -1,7 +1,6 @@
 import drawings from '../../../assets/arena/pm-piet.json';
 import type { Act, Arena, Fighter } from '../arena';
 import { type Actor, ARENA } from '../cast';
-import type { Of } from '../effects';
 import { hop } from '../gestures';
 import {
   ahead,
@@ -59,7 +58,7 @@ function* rug(arena: Arena, f: Fighter): Act {
     to: ahead(f, 92),
     d: f.dir,
     life: Infinity,
-  }) as Of<'plan'>;
+  });
   const grip = (x: number, y: number) => {
     const [from, hand] = pointOf(f, x, y);
     plan.from = Math.round(from);
@@ -131,7 +130,7 @@ function* milestone(arena: Arena, f: Fighter): Act {
     from: edge,
     to: edge,
     life: Infinity,
-  }) as Of<'paper'>;
+  });
   const roller = arena.add({
     kind: 'roller',
     x: at(-60),
@@ -139,7 +138,7 @@ function* milestone(arena: Arena, f: Fighter): Act {
     d,
     behind: true,
     life: Infinity,
-  }) as Of<'roller'>;
+  });
   scare(arena, foe);
   for (let i = 0; i < 40; i++) {
     if (i % 7 === 0)
@@ -220,7 +219,7 @@ function* milestone(arena: Arena, f: Fighter): Act {
     x: pointOf(foe, Math.round(flat.width * 0.6), 0)[0],
     y: -14,
     life: Infinity,
-  }) as Of<'milestone'>;
+  });
   const top = FLOOR - flat.height - 15;
   for (let i = 1; i <= 12; i++) {
     mark.y = Math.round(-14 + (top + 14) * easeIn(i / 12));
@@ -249,7 +248,6 @@ function* milestone(arena: Arena, f: Fighter): Act {
   }
   paper.life = 0;
   strings.rest = 20;
-  strings.cut = true;
   yield* nod(f, [0, 1, 0], 16);
   yield* home(arena, f);
 }

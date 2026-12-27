@@ -13,16 +13,15 @@ export interface Strings {
   flip: boolean;
   sink: number;
   hidden: boolean;
-  cut: boolean;
-  /** Ticks they stay down before they get up */
-  rest: number;
+  /** Set to cut them down: the ticks they stay there before they get up */
+  rest: number | null;
 }
 
 const hang = (strings: Strings) =>
   function* (arena: Arena, f: Fighter): Act {
     let last: DrawingId | null = null;
     let flipped = false;
-    while (!strings.cut) {
+    while (strings.rest === null) {
       const { drawing, flip } = strings;
       if (drawing !== last || flip !== flipped) {
         showHere(f, drawing, flip);
@@ -56,8 +55,7 @@ export const grab = (arena: Arena, by: Fighter, ticks: number): Strings => {
     flip: false,
     sink: 0,
     hidden: false,
-    cut: false,
-    rest: 30,
+    rest: null,
   };
   arena.hit(by, hang(strings), ticks);
   return strings;

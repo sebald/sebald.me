@@ -1,7 +1,6 @@
 import drawings from '../../../assets/arena/designer-kim.json';
 import type { Act, Arena, Fighter } from '../arena';
 import { type Actor, ARENA } from '../cast';
-import type { Of } from '../effects';
 import {
   ahead,
   bit,
@@ -28,36 +27,35 @@ import {
 const { floor: FLOOR } = ARENA;
 
 /** Blown back in small helpless hops */
-const blown = (ticks: number) =>
-  function* (arena: Arena, f: Fighter): Act {
-    // Three hops of five, and the wind takes both feet
-    const hops = arena.deciding ? 3 : 5;
-    const by = arena.deciding ? 6 : 9;
-    show(f, reel(f, 'h1'));
-    if (f.actor.seated) {
-      const time = arena.deciding ? 22 : ticks;
-      for (let i = 0; i < time; i++) {
-        if (i % 9 === 0) dust(arena, ahead(f, 40), -f.dir);
-        f.x = Math.round(driven(arena, f, -40) * easeInOut((i + 1) / time));
-        yield;
-      }
-      if (!arena.deciding) yield* hold(12);
-    } else
-      for (let i = 0; i < hops; i++) {
-        show(f, i % 2 ? 'h2' : 'h1');
-        yield* jump(f, driven(arena, f, f.x - by), 3 + (i % 2) * 3, 8);
-        dust(arena, ahead(f, 30), -f.dir);
-        yield* hold(Math.floor(ticks / 5 - 8));
-      }
-    if (arena.deciding) {
-      // Out of a chair the fall comes early: down until the wind is over
-      yield* fall(arena, f, undefined, f.actor.seated ? 32 : undefined);
-      return;
+function* blown(arena: Arena, f: Fighter): Act {
+  // Three hops of five, and the wind takes both feet
+  const hops = arena.deciding ? 3 : 5;
+  const by = arena.deciding ? 6 : 9;
+  show(f, reel(f, 'h1'));
+  if (f.actor.seated) {
+    const time = arena.deciding ? 22 : 74;
+    for (let i = 0; i < time; i++) {
+      if (i % 9 === 0) dust(arena, ahead(f, 40), -f.dir);
+      f.x = Math.round(driven(arena, f, -40) * easeInOut((i + 1) / time));
+      yield;
     }
-    show(f, 'k1');
-    yield* breathe(f, [2], 8);
-    yield* home(arena, f);
-  };
+    if (!arena.deciding) yield* hold(12);
+  } else
+    for (let i = 0; i < hops; i++) {
+      show(f, i % 2 ? 'h2' : 'h1');
+      yield* jump(f, driven(arena, f, f.x - by), 3 + (i % 2) * 3, 8);
+      dust(arena, ahead(f, 30), -f.dir);
+      yield* hold(6);
+    }
+  if (arena.deciding) {
+    // Out of a chair the fall comes early: down until the wind is over
+    yield* fall(arena, f, undefined, f.actor.seated ? 32 : undefined);
+    return;
+  }
+  show(f, 'k1');
+  yield* breathe(f, [2], 8);
+  yield* home(arena, f);
+}
 
 /** Kim flaps the colour fan, and the whole stage gets it */
 function* fan(arena: Arena, f: Fighter): Act {
@@ -72,7 +70,7 @@ function* fan(arena: Arena, f: Fighter): Act {
   dust(arena, ahead(f, 72), f.dir);
   arena.add({ kind: 'wind', x: ahead(f, 105), d: f.dir, life: 88 });
   yield* hold(5);
-  arena.hit(f, blown(74), 0);
+  arena.hit(f, blown, 0);
   yield* hold(16);
   for (const ticks of [16, 14]) {
     show(f, 'a5');
@@ -191,7 +189,7 @@ function* rebrand(arena: Arena, f: Fighter): Act {
     x: ahead(f, 6),
     height: 0,
     life: Infinity,
-  }) as Of<'tornado'>;
+  });
   const grow = (by: number) => {
     tornado.height = Math.min(FULL, tornado.height + by);
   };

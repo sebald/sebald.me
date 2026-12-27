@@ -124,7 +124,7 @@ export const props: MakeProps = ({ ctx, box, note }) => {
     over: {
       note(e) {
         const { t } = e;
-        const q = Math.min(1, t / e.ticks);
+        const q = Math.min(1, t / e.life);
         const x = e.x0 + (e.x1 - e.x0) * q;
         const y = e.y0 + (e.y1 - e.y0) * q;
         const l = Math.min(34, Math.abs(x - e.x0));

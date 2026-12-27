@@ -1,11 +1,19 @@
 import { type SceneId, SCENE_OF, bossIndex, characterById } from './characters';
+import type { Side } from './duel';
 import { type Role, inTurn } from './lines';
 import type { RunState } from './run';
+import { PACE } from './stage';
 
-/** What a duel opens with: why the player is there, and what they walk in with */
+export interface Turn {
+  by: Side;
+  text: string;
+  /** How long it stays once it is typed; the usual time by default */
+  hold?: number;
+}
+
+/** What a duel opens with: why the player is there, and who says what */
 export interface Opening {
-  /** Said to the other one, who answers with an intro of their own */
-  ask: string;
+  turns: readonly Turn[];
   /** They have been here before: a word, and the duel starts */
   again: boolean;
   /** Once a run, before its first duel: what all of it is about, and where */
@@ -22,13 +30,39 @@ const EVERYBODY = 'Everybody has to say yes. Up to the Stakeholder.';
 
 const AGAIN = ['Me again.', 'Same question.', 'About earlier.'];
 
-/** By how many have said yes; `before` is who did last */
-const asksFor = (
-  beaten: number,
-  boss: boolean,
-  before: string,
-): readonly string[] => {
-  if (boss) return ['So the final boss is my actual boss.'];
+/** The first time with the Stakeholder, who starts: the joke is in its pauses */
+const USER_STORY: readonly Turn[] = [
+  {
+    by: 'opponent',
+    text: 'Here is my new user story for you.',
+    hold: PACE.holdBeforeTurn,
+  },
+  {
+    by: 'opponent',
+    text: 'As a stakeholder, I want one more tiny change.',
+    hold: PACE.holdBeforeTurn,
+  },
+  { by: 'player', text: 'So that...?', hold: PACE.holdBeforeTurn },
+  {
+    by: 'opponent',
+    text: 'So that your boss is happy.',
+    hold: PACE.holdBeforeTurn,
+  },
+  {
+    by: 'player',
+    text: 'My boss is never happy.',
+    hold: PACE.holdAroundPunch,
+  },
+  {
+    by: 'opponent',
+    text: "I know. I'm your boss.",
+    hold: PACE.holdAroundPunch,
+  },
+  { by: 'player', text: 'Can I make a tiny change to my last sentence?' },
+];
+
+/** What a colleague is asked, by how many have said yes; `before` is who did last */
+const asksFor = (beaten: number, before: string): readonly string[] => {
   if (beaten === 0)
     return ['Got a minute?', 'Quick question.', "This won't take long."];
   if (beaten === 1)
@@ -53,21 +87,32 @@ export const openingFor = (state: RunState, index: number): Opening => {
   const { run, role, lost, beaten, attempts } = state;
   const encounter = run.seed + attempts;
   const again = lost.includes(index) || Boolean(beaten[index]);
-  if (again) return { again, ask: inTurn(AGAIN, encounter) };
+  if (again)
+    return {
+      again,
+      turns: [{ by: 'player', text: inTurn(AGAIN, encounter) }],
+    };
+  if (index === bossIndex(run)) return { again, turns: USER_STORY };
   const before = run.slots[index - 1];
-  const ask = inTurn(
-    asksFor(
-      index,
-      index === bossIndex(run),
-      before ? characterById(before.character).name : '',
-    ),
-    encounter,
+  const asks = asksFor(
+    index,
+    before ? characterById(before.character).name : '',
   );
-  if (index > 0 || attempts > 0) return { again, ask };
-  const { role: theirs } = characterById(run.slots[index]!.character);
+  const { role: theirs, intros = [] } = characterById(
+    run.slots[index]!.character,
+  );
+  const turns: Turn[] = [
+    {
+      by: 'player',
+      text: inTurn(asks, encounter),
+      hold: PACE.holdBeforeAnswer,
+    },
+    { by: 'opponent', text: inTurn(intros, encounter) },
+  ];
+  if (index > 0 || attempts > 0) return { again, turns };
   return {
     again,
-    ask,
+    turns,
     want: {
       lines: [WANTS[role], EVERYBODY],
       room: roomBefore(role, SCENE_OF[theirs]),

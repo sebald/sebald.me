@@ -1,7 +1,6 @@
 import drawings from '../../../assets/arena/dev-lena.json';
 import type { Act, Arena, Fighter } from '../arena';
 import { type Actor, ARENA } from '../cast';
-import type { Of } from '../effects';
 import { hop } from '../gestures';
 import {
   ahead,
@@ -25,6 +24,7 @@ import {
   scare,
   show,
   showHere,
+  squash,
 } from '../steps';
 import { type Strings, grab, plump } from '../strings';
 
@@ -45,10 +45,8 @@ const bounced = (height: number) =>
       Math.round(8 + height / 3),
     );
     show(f, reel(f, 'h6'));
-    f.sink = 2;
     land(arena, f);
-    yield* hold(4);
-    f.sink = 0;
+    yield* squash(f, 4);
     yield* hold(60);
   };
 
@@ -61,13 +59,16 @@ function* toppled(arena: Arena, f: Fighter): Act {
   show(f, reel(f, 'h4'));
   yield* jump(f, f.x - 6, 18, 17);
   if (!f.actor.seated) show(f, 'h5');
-  f.sink = 2;
   land(arena, f);
-  yield* hold(4);
-  f.sink = 0;
+  yield* squash(f, 4);
   yield* hold(38);
   yield* rise(arena, f, 0);
 }
+
+const chord = (arena: Arena, f: Fighter, at: number, high: number) => {
+  const [x, y] = pointOf(f, at, high);
+  arena.add({ kind: 'sound', x, y, d: f.dir, life: 24 });
+};
 
 /** Lena stomps the floor, and it answers: three beats and a last one */
 function* stomp(arena: Arena, f: Fighter): Act {
@@ -77,13 +78,8 @@ function* stomp(arena: Arena, f: Fighter): Act {
       kind: 'beat',
       from: ahead(f, from),
       to: foe.base - foe.dir * 6,
-      ticks,
       life: ticks,
     });
-  const chord = () => {
-    const [x, y] = pointOf(f, 80, 54);
-    arena.add({ kind: 'sound', x, y, d: f.dir, life: 24 });
-  };
 
   show(f, 'a1');
   yield* hold(20);
@@ -93,7 +89,7 @@ function* stomp(arena: Arena, f: Fighter): Act {
   dust(arena, ahead(f), -f.dir);
   dust(arena, ahead(f, 76), f.dir);
   beat(80, 8);
-  chord();
+  chord(arena, f, 80, 54);
   yield* hold(7);
   arena.hit(f, bounced(36), 4, false);
   yield* hold(13);
@@ -103,7 +99,7 @@ function* stomp(arena: Arena, f: Fighter): Act {
     show(f, 'a3');
     f.sink = 2;
     beat(80, 7);
-    chord();
+    chord(arena, f, 80, 54);
     yield* hold(6);
     arena.run(foe, bounced(height)(arena, foe), 'hit');
     f.sink = 0;
@@ -131,10 +127,6 @@ function* stomp(arena: Arena, f: Fighter): Act {
 function* monolith(arena: Arena, f: Fighter): Act {
   const foe = arena.foe(f);
   const d = f.dir;
-  const chord = (at: number, high: number) => {
-    const [x, y] = pointOf(f, at, high);
-    arena.add({ kind: 'sound', x, y, d, life: 24 });
-  };
 
   // The call
   yield* breathe(f, [1], 4);
@@ -146,7 +138,7 @@ function* monolith(arena: Arena, f: Fighter): Act {
   yield* hold(8);
   showHere(f, 'e2');
   f.sink = 2;
-  chord(92, 58);
+  chord(arena, f, 92, 58);
   arena.add({ kind: 'ring', x: ahead(f, 36), life: 26 });
   yield;
   arena.freeze(9, null);
@@ -155,7 +147,7 @@ function* monolith(arena: Arena, f: Fighter): Act {
   yield* hold(16);
   showHere(f, 'e3');
   for (let i = 0; i < 66; i++) {
-    if (i % 11 === 0) chord(86, 26);
+    if (i % 11 === 0) chord(arena, f, 86, 26);
     if (i % 4 === 0)
       bit(
         arena,
@@ -184,13 +176,13 @@ function* monolith(arena: Arena, f: Fighter): Act {
     x,
     up: 0,
     life: Infinity,
-  }) as Of<'rack'>;
+  });
   arena.add({ kind: 'crack', x, life: 130 });
   let caught: Strings | null = null;
   for (const up of [22, 52, 84]) {
     arena.reach = up + foe.actor.drawings.h2.height;
     const from = rack.up;
-    chord(78, 10);
+    chord(arena, f, 78, 10);
     quake(arena, x, 18);
     arena.add({ kind: 'chips', x, life: 40 });
     if (caught) {
@@ -227,17 +219,11 @@ function* monolith(arena: Arena, f: Fighter): Act {
   // One leap, and it comes apart
   yield* breathe(f, [2], 5);
   showHere(f, 'e5');
-  for (let i = 1; i <= 30; i++) {
-    const q = i / 30;
-    f.y = Math.round(4 * 66 * q * (1 - q));
-    f.x = Math.round(16 * q);
-    yield;
-  }
-  f.y = 0;
+  yield* jump(f, 16, 66, 30);
   showHere(f, 'e2');
   f.sink = 2;
   quake(arena, ahead(f, 50), 34);
-  chord(92, 58);
+  chord(arena, f, 92, 58);
   arena.add({ kind: 'burst', x: ahead(f, 60), life: 20 });
   arena.dark = 0;
   yield;
@@ -264,7 +250,6 @@ function* monolith(arena: Arena, f: Fighter): Act {
   showHere(f, 'e6');
   rack.life = rack.t + 50;
   caught.rest = 26;
-  caught.cut = true;
   yield* nod(f, [0, 1, 0, 1, 0], 16);
   yield* home(arena, f);
 }

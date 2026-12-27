@@ -6,7 +6,7 @@ import { createDuel } from './duel';
 import { MAX_LINE_LENGTH, ROLES } from './lines';
 import { openingFor } from './opening';
 import { type RunState, createRunState, duelSetupFor } from './run';
-import { scriptFor } from './stage';
+import { holdFor, scriptFor } from './stage';
 
 const run = (role = ROLES[0]!, seed = 1): RunState =>
   createRunState(role, 'a', seed);
@@ -47,29 +47,64 @@ describe('the opening of a duel', () => {
   it('knows how many have said yes', () => {
     for (let seed = 0; seed < 6; seed++) {
       const state = run('pm', seed);
-      const asks = [0, 1, 2].map(n => openingFor(beat(state, n), n).ask);
+      const asks = [0, 1, 2].map(
+        n => openingFor(beat(state, n), n).turns[0]?.text,
+      );
       assert.equal(new Set(asks).size, 3);
     }
   });
 
-  it('finds out who the final boss is, on every first visit to them', () => {
+  it('lets the Stakeholder start, on every first visit to them', () => {
     for (const role of ROLES)
       for (let seed = 0; seed < 6; seed++) {
         const state = run(role, seed);
         const boss = bossIndex(state.run);
         const first = beat(state, boss);
-        assert.equal(
-          openingFor(first, boss).ask,
-          'So the final boss is my actual boss.',
+        assert.deepEqual(
+          openingFor(first, boss).turns.map(({ by, text }) => [by, text]),
+          [
+            ['opponent', 'Here is my new user story for you.'],
+            ['opponent', 'As a stakeholder, I want one more tiny change.'],
+            ['player', 'So that...?'],
+            ['opponent', 'So that your boss is happy.'],
+            ['player', 'My boss is never happy.'],
+            ['opponent', "I know. I'm your boss."],
+            ['player', 'Can I make a tiny change to my last sentence?'],
+          ],
         );
-        for (let before = 0; before < boss; before++)
-          assert.doesNotMatch(
-            openingFor(beat(state, before), before).ask,
-            /boss/,
-          );
-        const again = { ...first, lost: [boss], attempts: boss + 1 };
-        assert.doesNotMatch(openingFor(again, boss).ask, /boss/);
       }
+  });
+
+  it('keeps who the final boss is for that visit', () => {
+    for (let seed = 0; seed < 6; seed++) {
+      const state = run('pm', seed);
+      const boss = bossIndex(state.run);
+      const first = beat(state, boss);
+      const others = [0, 1, 2].map(n => openingFor(beat(state, n), n));
+      const again = { ...first, lost: [boss], attempts: boss + 1 };
+      const after = openingFor(again, boss);
+      assert.deepEqual(
+        after.turns.map(({ by }) => by),
+        ['player'],
+      );
+      for (const { turns } of [...others, after])
+        for (const { text } of turns) assert.doesNotMatch(text, /boss/);
+    }
+  });
+
+  it('gives the punch line a beat before it and after it', () => {
+    const state = run();
+    const boss = bossIndex(state.run);
+    const lines = stepsOf(beat(state, boss), boss).filter(
+      step => step.kind === 'line',
+    );
+    const holds = lines.map(line => holdFor(line.text, line.hold));
+    const punch = lines.findIndex(({ text }) =>
+      text.endsWith("I'm your boss."),
+    );
+    const usual = Math.max(...holds.slice(0, punch - 1));
+    assert.ok(holds[punch - 1]! > usual);
+    assert.ok(holds[punch]! > usual);
   });
 
   it('is short the second time', () => {
@@ -106,8 +141,9 @@ describe('the opening of a duel', () => {
       for (let seed = 0; seed < CHARACTERS.length * 2; seed++) {
         const state = run(role, seed);
         for (const n of [0, 1, 2, 3]) {
-          const { ask, want } = openingFor(beat(state, n), n);
-          for (const line of [ask, ...(want?.lines ?? [])])
+          const { turns, want } = openingFor(beat(state, n), n);
+          const said = turns.map(({ text }) => text);
+          for (const line of [...said, ...(want?.lines ?? [])])
             assert.ok(line.length <= MAX_LINE_LENGTH, line);
         }
       }
