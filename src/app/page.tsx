@@ -1,8 +1,6 @@
-import { ArrowRightIcon } from '@phosphor-icons/react/ssr';
-
 import { LAB_ENTRIES, labUrl } from '@/lib/lab';
 import { notesSource, sortByDate } from '@/lib/source';
-import { Bento, type BentoLayout } from '@/ui/bento';
+import { AppIcon, type AppIconProps } from '@/ui/app-icon';
 import { Headline } from '@/ui/headline';
 import { Link } from '@/ui/link';
 import { TimeLogo } from '@/ui/logo-time';
@@ -79,84 +77,73 @@ const NotesList = () => {
   );
 };
 
-// The entry's pictures, a bento across the column. It repeats the title's
-// link for the pointer, so it is hidden from screen readers and skipped by
-// the keyboard
-const EntryBento = ({
-  href,
-  layout,
-  tiles,
-}: {
-  href: string;
-  layout: BentoLayout;
-  tiles: readonly string[];
-}) => (
-  <Link
-    href={href}
-    variant="plain"
-    tabIndex={-1}
-    aria-hidden="true"
-    className="block"
-  >
-    <Bento layout={layout}>
-      {tiles.map(src => (
-        <Bento.Tile key={src} src={src} />
-      ))}
-    </Bento>
-  </Link>
-);
-
+// The text column starts where the intro's does: its 82px logo and 32px gap
+// are the icon's 96px and 18px. On phones the text runs under the icon.
+// The title's link covers the whole entry, the icon included. The line under
+// the text only shows that it can be pressed, so screen readers skip it, and
+// hover brightens that line alone, not the title as in the notes list
 const Entry = ({
   as: As = 'div',
-  children,
+  icon,
+  name,
+  href,
+  text,
+  action,
 }: {
   as?: 'div' | 'li';
-  children: React.ReactNode;
-}) => <As className="grid gap-5">{children}</As>;
-
-// The text and link under the bento. The title's leading leaves more room
-// above its baseline than the text's leaves above its capitals, so the text
-// steps down to sit as far below the bento as the title sits above it
-const entryText = 'grid gap-2 pt-2';
-
-const entryLink = 'mt-4 w-fit';
+  icon: AppIconProps;
+  name: string;
+  href: string;
+  text: string;
+  action: string;
+}) => (
+  <As className="group/entry relative grid grid-cols-[auto_1fr] items-center gap-4 sm:grid-cols-[6rem_1fr] sm:grid-rows-[auto_1fr] sm:items-start sm:gap-x-4.5 sm:gap-y-3">
+    <div className="sm:row-span-2">
+      <AppIcon {...icon} />
+    </div>
+    <Link
+      href={href}
+      variant="stretched"
+      className="w-fit no-underline after:-inset-3 after:rounded-2xl hover:text-inherit"
+    >
+      <Headline level="2" as="h2">
+        {name}
+      </Headline>
+    </Link>
+    <div className="col-span-2 grid gap-4 sm:col-span-1 sm:col-start-2">
+      <Text className="text-pretty">{text}</Text>
+      <div aria-hidden>
+        <Text
+          as="div"
+          variant="muted"
+          className="flex min-h-6 items-center text-sm leading-relaxed transition-colors duration-150 group-has-[a:hover]/entry:text-link"
+        >
+          <span className="underline decoration-link/15 underline-offset-3 transition-colors duration-150 group-has-[a:hover]/entry:decoration-link/75">
+            {action}
+          </span>
+        </Text>
+      </div>
+    </div>
+  </As>
+);
 
 const MARIGOLD = 'https://www.marigold-ui.io';
 
 const CurrentWork = () => (
   <section className="grid gap-10">
     <Label>Current work</Label>
-    <Entry>
-      <Link href={MARIGOLD} variant="inherit">
-        <Headline level="2" as="h2">
-          Marigold
-        </Headline>
-      </Link>
-      <EntryBento
-        href={MARIGOLD}
-        layout="hero-and-three"
-        tiles={[
-          '/home/marigold-tile-screen.webp',
-          '/home/marigold-tile-users.webp',
-          '/home/marigold-tile-guidelines.webp',
-          '/home/marigold-tile-flower.webp',
-        ]}
-      />
-      <div className={entryText}>
-        <Text>
-          Reservix&apos;s open-source design system. One shared design language
-          for all our products, and the way we&apos;re modernizing our oldest
-          systems. Much of our work goes into guidelines, patterns and
-          accessibility, so anyone can build good screens, even without design
-          experience. AI tools read the same docs and support everyone in using
-          it well.
-        </Text>
-        <Link href={MARIGOLD} className={entryLink}>
-          <ArrowRightIcon weight="bold" aria-hidden />
-          Visit marigold-ui.io
-        </Link>
-      </div>
-    </Entry>
+    <Entry
+      icon={{
+        src: '/home/marigold-icon.svg',
+        // The panel's white light vanishes on a ground this light
+        className:
+          '[--ui-panel-edge:linear-gradient(135deg,rgb(14_10_8/0.03),rgb(14_10_8/0.16))]',
+      }}
+      name="Marigold"
+      href={MARIGOLD}
+      text="The open-source design system behind the next iteration of Reservix's products. We provide guidelines, accessible patterns and AI tools, so everyone can build good screens, no deep design experience needed."
+      action="Visit marigold-ui.io"
+    />
   </section>
 );
 
@@ -165,21 +152,15 @@ const LabList = () => (
     <Label>Lab</Label>
     <ul className="grid gap-14 sm:gap-20">
       {LAB_ENTRIES.map(entry => (
-        <Entry as="li" key={entry.slug}>
-          <Link href={labUrl(entry)} variant="inherit">
-            <Headline level="2" as="h2">
-              {entry.title}
-            </Headline>
-          </Link>
-          {entry.bento && <EntryBento href={labUrl(entry)} {...entry.bento} />}
-          <div className={entryText}>
-            <Text>{entry.blurb}</Text>
-            <Link href={labUrl(entry)} className={entryLink}>
-              <ArrowRightIcon weight="bold" aria-hidden />
-              Play {entry.title}
-            </Link>
-          </div>
-        </Entry>
+        <Entry
+          as="li"
+          key={entry.slug}
+          icon={{ src: entry.icon, pixelated: true }}
+          name={entry.title}
+          href={labUrl(entry)}
+          text={entry.blurb}
+          action={`Play ${entry.title}`}
+        />
       ))}
     </ul>
   </section>

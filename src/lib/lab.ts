@@ -1,10 +1,9 @@
-import type { BentoLayout } from '@/ui/bento';
-
 export interface LabEntry {
   slug: string;
   title: string;
   blurb: string;
-  bento?: { layout: BentoLayout; tiles: readonly string[] };
+  /** The entry's app icon on the home page, pixel art in its own size */
+  icon: string;
   note?: string;
 }
 
@@ -12,17 +11,10 @@ export const LAB_ENTRIES: readonly LabEntry[] = [
   {
     slug: 'pushback',
     title: 'Pushback',
+    // The no-break spaces keep the punchline whole; on a phone it wraps after "..."
     blurb:
-      'A duel of comebacks, inspired by the insult sword fights in Monkey Island. Play a PM, Dev or Designer, out-talk three colleagues and then the Stakeholder. An experiment in how far you get vibe coding a whole game with Claude, pixel art included.',
-    bento: {
-      layout: 'four-piece',
-      tiles: [
-        '/home/pushback-tile-scene.webp',
-        '/home/pushback-tile-wordmark.webp',
-        '/home/pushback-tile-roles.webp',
-        '/home/pushback-tile-title-menu.webp',
-      ],
-    },
+      'The insult sword fights from Monkey Island, moved into the office. Pick PM, Dev or Designer, out-talk three colleagues and then take on the Stakeholder: final boss... and\u00a0your\u00a0boss.',
+    icon: '/home/pushback-icon.png',
   },
 ];
 
