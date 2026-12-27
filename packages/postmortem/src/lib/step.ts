@@ -90,7 +90,7 @@ export const beatOf = ({ done }: Pick<Game, 'done'>): Beat | null =>
 
 /** Whether Day One lets them be picked by now */
 export const mayPick = (game: Pick<Game, 'done'>, member: CastId) =>
-  game.done === undefined || canPick(beatOf(game), member);
+  canPick(beatOf(game), member);
 
 const hear = (game: Game, moment?: Moment): Game => {
   if (game.done === undefined) return game;

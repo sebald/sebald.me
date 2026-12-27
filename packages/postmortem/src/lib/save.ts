@@ -159,8 +159,6 @@ export const MIGRATIONS: Partial<Record<number, Migration>> = {
     statementsAnew(5, ['INC-039', 'INC-050'])(previous as NumberedAnew),
 };
 
-export type SaveStorage = KeyValueStorage;
-
 export const emptySave = (): Save => ({
   version: SAVE_VERSION,
   onboarding: { skipped: false, beats: 0 },
@@ -205,12 +203,12 @@ export const parseSave = (raw: string | null): Save => {
   return parsed.success ? parsed.data : emptySave();
 };
 
-export const loadSave = (storage?: SaveStorage, key = SAVE_KEY): Save =>
+export const loadSave = (storage?: KeyValueStorage, key = SAVE_KEY): Save =>
   readJson(key, parseSave, emptySave(), storage);
 
 export const writeSave = (
   save: Save,
-  storage?: SaveStorage,
+  storage?: KeyValueStorage,
   key = SAVE_KEY,
 ): void => writeJson(key, save, storage);
 

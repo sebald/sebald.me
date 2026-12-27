@@ -658,8 +658,12 @@ export const stepsFor = (
 
 const markKey = (step: MarkingStep) => JSON.stringify(step.marks);
 
-const upTo = (limit: MarkingTechnique) =>
+export const upTo = (limit: MarkingTechnique) =>
   MARKING_TECHNIQUES.slice(0, markingRank(limit) + 1);
+
+/** Without "what if": those are looked for only once nothing else is left */
+export const seenLimit = (limit: MarkingTechnique): MarkingTechnique =>
+  limit === 'whatIf' ? 'groupLock' : limit;
 
 /** The simplest step inside a “what if”, a fact included */
 const easiestStep = (
@@ -682,7 +686,7 @@ const visibleStep = (
   state: MarkingState,
   limit: MarkingTechnique,
 ): VisibleStep | null => {
-  for (const technique of upTo(limit === 'whatIf' ? 'groupLock' : limit)) {
+  for (const technique of upTo(seenLimit(limit))) {
     const step = stepsFor(incident, state, technique).find(isVisible);
     if (step) return step;
   }

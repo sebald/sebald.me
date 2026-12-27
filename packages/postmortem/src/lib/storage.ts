@@ -1,8 +1,6 @@
 export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-export const storageOrNull = (
-  storage?: KeyValueStorage,
-): KeyValueStorage | null => {
+const storageOrNull = (storage?: KeyValueStorage): KeyValueStorage | null => {
   if (storage) return storage;
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;

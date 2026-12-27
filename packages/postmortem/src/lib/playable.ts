@@ -14,10 +14,11 @@ import {
   markingRank,
   markingStart,
   openSteps,
+  seenLimit,
   sheetOf,
   solveByMarking,
   stepsFor,
-  MARKING_TECHNIQUES,
+  upTo,
 } from './marking';
 import { clueStatus, roomAt } from './rules';
 import { findSolutions } from './solutions';
@@ -46,7 +47,7 @@ export const MAX_HELD: Record<Severity, number> = {
   'SEV-1': 2,
 };
 /** Steps in a row with only one way on, for SEV-4 and SEV-3: three quarters or more of the drafts found for these stay within it */
-export const MAX_NARROW_RUN = 2;
+const MAX_NARROW_RUN = 2;
 
 export interface Playability {
   /** The easiest severity whose techniques finish it, or null */
@@ -68,24 +69,23 @@ export interface Playability {
 
 const isPlacement = (step: MarkingStep) => step.marks.kind === 'place';
 
-/** Without "what if": those are looked for only once nothing else is left */
-const seenLimit = (limit: MarkingTechnique): MarkingTechnique =>
-  limit === 'whatIf' ? 'groupLock' : limit;
-
-const severityBy = (incident: Incident): Severity | null =>
+/** `record` is the solve at the stated severity, which is not done twice */
+const severityBy = (
+  incident: Incident,
+  record: MarkingRecord,
+): Severity | null =>
   SEVERITIES.find(
     severity =>
       (severity !== 'onboarding' || incident.board.size === 4) &&
-      solveByMarking(incident, HARDEST[severity]).solved,
+      (severity === incident.severity
+        ? record
+        : solveByMarking(incident, HARDEST[severity])
+      ).solved,
   ) ?? null;
 
 /** Places to start on the empty board, see `MIN_OPENING` */
 export const openingOf = (incident: Incident, limit: MarkingTechnique) => {
-  const techniques = MARKING_TECHNIQUES.slice(
-    0,
-    markingRank(seenLimit(limit)) + 1,
-  );
-  const leads = techniques
+  const leads = upTo(seenLimit(limit))
     .flatMap(technique => stepsFor(incident, markingStart(), technique))
     .flatMap(({ because, marks }): (CastId | number | null)[] => {
       if (marks.kind === 'narrow') return [];
@@ -255,7 +255,7 @@ export const playability = (incident: Incident): Playability => {
   const { steps, solved } = record;
   const placements = steps.flatMap((step, i) => (isPlacement(step) ? [i] : []));
   const { clues: used, steps: needed } = neededFor(incident, steps);
-  const severity = severityBy(incident);
+  const severity = severityBy(incident, record);
   const opening = openingOf(incident, limit);
   const faults: string[] = [];
   const notes: string[] = [];
