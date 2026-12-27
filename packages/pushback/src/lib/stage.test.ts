@@ -193,12 +193,25 @@ describe('scriptFor', () => {
       kind: 'reveal',
       phrase,
       text,
+      learned: true,
       ms: readingTime(`${phrase} ${text}`),
     });
     assert.deepEqual(posesFor(s, steps[2]), {
       player: 'flinch',
       opponent: 'taunt',
     });
+  });
+
+  it('calls nothing learned when the comeback missed was known', () => {
+    const { setup } = start();
+    let s = reduce(
+      createDuel({ ...setup, collected: PAIRS.map(pair => pair.id) }),
+      { type: 'begin' },
+    );
+    const wrong = s.menu.find(id => id !== s.exchange!.answer)!;
+    s = reduce(s, { type: 'counter', phrase: wrong });
+    const reveal = scriptFor(s).find(step => step.kind === 'reveal');
+    assert.equal(reveal?.learned, false);
   });
 
   it('gives the longest pair of all the time it takes to read', () => {

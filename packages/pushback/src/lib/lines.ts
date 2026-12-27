@@ -574,6 +574,9 @@ export const LEARNED = {
   },
 } as const;
 
+/** Under a comeback the player missed and now has */
+export const JUST_LEARNED = 'New phrase learned.';
+
 export const VERDICTS = {
   win: ['Point taken.', 'Motion carried.', 'Fair point.', 'Ship it.'],
   flawless: ['No notes.', 'Not a scratch.', 'Clean sweep.'],
@@ -600,5 +603,6 @@ export const allLines = (): string[] => [
   BUDDY_MISS_BARK,
   ...Object.values(VERDICTS).flat(),
   ...Object.values(LEARNED).flatMap(words => Object.values(words)),
+  JUST_LEARNED,
   ...Object.values(RUN_VERDICTS).flat(),
 ];
