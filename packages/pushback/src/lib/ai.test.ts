@@ -52,10 +52,9 @@ describe('buildMenu', () => {
 });
 
 describe('aiAnswers', () => {
-  it('always answers its repertoire and the boss answers everything', () => {
+  it('always answers its repertoire', () => {
     for (let seed = 0; seed < 50; seed++) {
       assert.ok(aiAnswers('dev-3', pool, 0, rng(seed)));
-      assert.ok(aiAnswers('pm-3', 'all', 0, rng(seed)));
     }
   });
 

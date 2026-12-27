@@ -33,6 +33,7 @@ import {
   type Role,
   closersOf,
   fumbleInTurn,
+  inTurn,
   isBossPairId,
   pairById,
   poolOfPhrase,
@@ -41,7 +42,7 @@ import type { Opening } from './opening';
 import { Rng, seedRng } from './random';
 
 export type Side = 'player' | 'opponent';
-export type Phase = 'intro' | 'attack' | 'defend' | 'resolve' | 'end';
+type Phase = 'intro' | 'attack' | 'defend' | 'resolve' | 'end';
 
 export interface DuelSetup {
   role: Role;
@@ -100,7 +101,6 @@ export interface DuelState {
   rules: Rules;
   boss: boolean;
   phase: Phase;
-  initiative: Side;
   scale: number;
   momentum: Record<Side, number>;
   collected: PairId[];
@@ -150,7 +150,6 @@ export const createDuel = (setup: DuelSetup): DuelState => {
     rules,
     boss,
     phase: 'intro',
-    initiative: 'opponent',
     scale: 0,
     momentum: { player: 0, opponent: 0 },
     collected: [...setup.collected],
@@ -296,11 +295,11 @@ const opponentThrows = (state: DuelState): DuelState => {
  * in turn, from a start set by the duel's seed, moving on with every
  * mic drop thrown, so the one on offer stays until it is used.
  */
-export const closerFor = (state: DuelState): PairId => {
-  const own = closersOf(state.setup.role);
-  return own[(Math.abs(state.setup.seed) + state.stats.micDrops) % own.length]!
-    .id;
-};
+const closerFor = (state: DuelState): PairId =>
+  inTurn(
+    closersOf(state.setup.role),
+    Math.abs(state.setup.seed) + state.stats.micDrops,
+  ).id;
 
 /**
  * The player gets the initiative: a hand, and a closer if full, which
@@ -325,16 +324,14 @@ const playerAttacks = (state: DuelState): DuelState => {
   };
 };
 
-const nextExchange = (state: DuelState): DuelState => {
-  if (state.boss) {
-    return state.momentum.player >= state.rules.momentum
-      ? playerAttacks(state)
-      : opponentThrows(state);
-  }
-  return state.initiative === 'player'
+const nextExchange = (state: DuelState): DuelState =>
+  (
+    state.boss
+      ? state.momentum.player >= state.rules.momentum
+      : state.outcome?.winner === 'player'
+  )
     ? playerAttacks(state)
     : opponentThrows(state);
-};
 
 const worthOf = (rules: Rules, exchange: Exchange): number =>
   exchange.micDrop ? rules.micDrop.worth : 1;
@@ -390,7 +387,6 @@ const resolve = (state: DuelState, outcome: Outcome): DuelState => {
   return {
     ...state,
     phase: 'resolve',
-    initiative: winner,
     scale,
     momentum,
     collected,
@@ -412,13 +408,10 @@ const playerCounters = (
   const right = picked === exchange.answer;
   const fast = silence === null || silence.elapsed < silence.limit / 2;
   const speed = right ? speedPoints(state.answerMs, readingMs(state.menu)) : 0;
-  const scored =
-    speed > 0
-      ? {
-          ...state,
-          stats: { ...state.stats, speed: state.stats.speed + speed },
-        }
-      : state;
+  const scored = {
+    ...state,
+    stats: { ...state.stats, speed: state.stats.speed + speed },
+  };
   return resolve(scored, {
     winner: right ? 'player' : 'opponent',
     picked,
@@ -507,13 +500,11 @@ export const reduce = (state: DuelState, action: DuelAction): DuelState => {
       const answerMs = state.answerMs + action.ms;
       if (!state.silence) return { ...state, answerMs };
       const elapsed = state.silence.elapsed + action.ms;
-      if (elapsed >= state.silence.limit) {
-        return playerCounters(
-          { ...state, answerMs, silence: { ...state.silence, elapsed } },
-          'fallback',
-        );
-      }
-      return { ...state, answerMs, silence: { ...state.silence, elapsed } };
+      const silence = { ...state.silence, elapsed };
+      const ticked = { ...state, answerMs, silence };
+      return elapsed >= silence.limit
+        ? playerCounters(ticked, 'fallback')
+        : ticked;
     }
     case 'continue':
       if (state.phase !== 'resolve') return state;
