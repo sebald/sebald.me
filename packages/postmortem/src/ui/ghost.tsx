@@ -17,15 +17,14 @@ import {
 } from 'react';
 
 import { GHOST } from '../assets/manifest';
+import { MOUTH } from './float-spot';
 import { artPx, artUnit } from './sprite';
 import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
 
 /**
- * A bubble without a tail: for the ghost's words by the board, where it
- * would point at a face in the cast row, and for a culprit who cannot talk.
- * The kit always draws one, outside the bubble's box, so the box is all
- * that shows
+ * A bubble without a tail, for a culprit who cannot talk. The kit always
+ * draws one, outside the bubble's box, so the box is all that shows
  */
 export const Tailless = ({
   className,
@@ -100,9 +99,6 @@ export const useAnswersEdge = () =>
 /** The bubble's tail from its upper edge, in stage pixels: the kit's least */
 const TAIL_LEAST = 6;
 
-/** The ghost's mouth, of its height */
-const MOUTH = 0.35;
-
 interface GhostSaysProps {
   text: string;
   choices?: readonly ChoiceProps[];
@@ -112,7 +108,7 @@ interface GhostSaysProps {
   seat: RefObject<HTMLSpanElement | null>;
   /** Its room is kept until then */
   isOpen: boolean;
-  /** The ghost is with someone on the board: nothing to point at */
+  /** The ghost is with someone on the board and says it there (`GhostWords`): only the room is kept */
   isAway: boolean;
 }
 
@@ -144,11 +140,13 @@ export const GhostSays = ({
     measure();
     return () => watch.disconnect();
   }, [seat, scale]);
-  const Bubble = isAway ? Tailless : SpeechBubble;
   return (
     <section
       aria-label="Ghost"
-      className="flex w-full items-center gap-[calc(var(--px)*6)]"
+      className={cn(
+        'flex w-full items-center gap-[calc(var(--px)*6)]',
+        isAway && 'invisible',
+      )}
     >
       <span
         ref={seat}
@@ -168,13 +166,15 @@ export const GhostSays = ({
         ref={box}
         className={cn(
           'min-w-0',
-          isOpen
+          isOpen && !isAway
             ? 'animate-ghost-says motion-reduce:animate-none'
             : 'invisible',
         )}
       >
-        <Bubble
-          {...(!isAway && { side: 'left', align: 'start', offset: tail })}
+        <SpeechBubble
+          side="left"
+          align="start"
+          offset={tail}
           className={cn('w-fit', choices && edge)}
         >
           {text}
@@ -185,7 +185,7 @@ export const GhostSays = ({
               ))}
             </Answers>
           )}
-        </Bubble>
+        </SpeechBubble>
       </div>
     </section>
   );

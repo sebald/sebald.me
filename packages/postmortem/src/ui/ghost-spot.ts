@@ -1,5 +1,6 @@
 import { GHOST, GHOST_TIP, type GhostPose } from '../assets/manifest';
 import type { Position } from '../lib/board';
+import { HOP } from './late-wave';
 import { area, type Box, personBoxes } from './room-signs';
 import { buildingSize } from './walls';
 
@@ -33,6 +34,13 @@ const outside = (box: Box, size: number) =>
 
 /** An object is this much lower than a figure's box */
 const OBJECT_TOP = 8;
+
+/** Someone's cell and what they do in it as the wave ends, from the building's corner: the hop, the answer, their name under them */
+export const stirBox = (at: Position): Box => {
+  const { figure, foot } = personBoxes(at);
+  const y = figure.y - HOP.height;
+  return { ...foot, y, height: foot.y + foot.height - y };
+};
 
 /**
  * Where the ghost goes from `from` so that it doesn't hide the target as
