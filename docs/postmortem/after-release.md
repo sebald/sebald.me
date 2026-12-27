@@ -36,8 +36,9 @@ The plan for the ending was accepted (desk 41), but only its first step is appro
 
 ## New things to play
 
-All ideas.
+Ideas, but for the first.
 
+- **Decided (189): a maybe in one step.** Marking a cell as an option for a person makes the hard incidents easier, but today it takes a second press on the picked face, or N, and only SEV-2 and SEV-1 have it. The user’s idea for the keyboard: Command or Ctrl and a person’s number sets that person’s maybe instead of placing them. To settle first: whether it goes on the cursor’s cell at once or picks the person as a maybe, as a number alone picks them; what a mouse and a finger get instead; and whether the browser lets go of the keys, since Command or Ctrl with a number changes its tabs. Shift and the number would be the way out.
 - **Room rules.** Some Murdoku scenes add rules of their own, such as only zookeepers being allowed in habitats. Office versions: “only Uwe may enter the server room”, “nobody sits in Walter’s chair”. Each becomes a kind of rule in the engine and an optional `rules` list in the incident file, which has none today.
 - **9×9 boards.** The cast has 14 people, so there are enough. Needs a board layout of its own (about 32 stage pixels per cell on a phone, a rework of the wide one), a look at the solver’s speed, and perhaps a web worker for the hints.
 - **Doors as clues,** “was by the door”. Doors are only decoration today, and no statement names one.
