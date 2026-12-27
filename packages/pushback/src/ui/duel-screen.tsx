@@ -769,8 +769,14 @@ export const DuelScreen = ({
     <Legend keys={[['Enter', 'continue']]} touch="Tap to continue" />
   ) : null;
 
-  // Nobody fights yet: the bars come in with the first exchange
-  const arriving = entering && state.phase === 'intro';
+  // Nobody fights yet: the bars come in with the first exchange. By its end
+  // they are there, and the beam slides without the entrance's delays
+  const entrance =
+    entering && state.exchanges === 0
+      ? state.phase === 'intro'
+        ? 'before'
+        : 'now'
+      : undefined;
 
   const won = state.winner === 'player';
   const flawless = isFlawless(state) && state.setup.buddy !== true;
@@ -1093,12 +1099,13 @@ export const DuelScreen = ({
         heads={{ player: playerSheet, opponent: character.sheet }}
         arena={cast}
         crop={crop}
+        entrance={entrance}
         still={reduced}
         // The duel is decided: the bars make way for the call, a fade
         // that stays under reduced motion
         className={cn(
           'transition-opacity duration-200 ease-bui-out',
-          (called || arriving) && 'opacity-0',
+          called && 'opacity-0',
         )}
       />
 
