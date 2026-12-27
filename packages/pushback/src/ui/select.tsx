@@ -1,14 +1,12 @@
 'use client';
 
 import {
-  Button,
   Heading,
   Legend,
   ScreenTitle,
   Stamp,
   stampSize,
   useReducedMotion,
-  useClock,
   useKeys,
 } from '@sebald/blip-ui';
 import { useState } from 'react';
@@ -16,6 +14,7 @@ import { useState } from 'react';
 import { LOOKS, type Look } from '../lib/characters';
 import { ROLE_LABELS, ROLES, type Role } from '../lib/lines';
 import { PLAYER_SHEETS } from '../lib/sprites';
+import { Call, useCallWords } from './call';
 import { Controls, useBack } from './controls';
 import { Backdrop } from './frame';
 import { Guard } from './guard';
@@ -28,8 +27,6 @@ import { useSfx } from './use-sound';
 import { useStageScale } from './window-shape';
 
 const FACE = { wide: 48, tall: 72 } as const;
-
-const BLINK_MS = 250;
 
 const PLACE = {
   grid: { x: 10, y: 40, gap: { column: 10, row: 4 } },
@@ -63,6 +60,14 @@ const tallTop = (rows: number, scale: number) =>
   );
 
 const styles = {
+  /** Words to press: at least a thumb's size, steady and brighter once pointed at */
+  start: cva({
+    base: [
+      'relative left-1/2 flex min-h-11 w-max -translate-x-1/2 cursor-pointer items-center justify-center outline-none [--blink-low:0]',
+      'mt-[calc(var(--px)*4)] px-[calc(var(--px)*4)] tall:mt-[calc(var(--px)*8)]',
+      'hover:brightness-110 hover:**:animate-none focus-visible:bui-focus focus-visible:**:animate-none',
+    ],
+  }),
   tile: cva({
     base: 'relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:bui-focus',
   }),
@@ -91,11 +96,8 @@ export const SelectScreen = ({
   const role = ROLES[cursor.column]!;
   const look: Look = cursor.row === 0 ? 'a' : 'b';
   const sheet = PLAYER_SHEETS[role][look];
-  // The frame around the chosen face blinks; under reduced motion it stays
-  // lit (the clock rests at zero)
   const reduced = useReducedMotion();
-  const clock = useClock(!reduced, BLINK_MS);
-  const lit = (clock / BLINK_MS) % 2 === 0;
+  const words = useCallWords('to start');
 
   const move = (dc: number, dr: number) => {
     effect('cursor');
@@ -161,11 +163,8 @@ export const SelectScreen = ({
               {(['a', 'b'] as const).map((l, row) => {
                 const active = column === cursor.column && row === cursor.row;
                 const stamped = shipped[r] === l;
-                const frame = active
-                  ? lit
-                    ? PALETTE.goldLight
-                    : PALETTE.gold
-                  : PALETTE.frameDim;
+                // Lit, not blinking: only the call does, two would compete
+                const frame = active ? PALETTE.goldLight : PALETTE.frameDim;
                 return (
                   <button
                     key={l}
@@ -185,9 +184,9 @@ export const SelectScreen = ({
                       boxShadow: `0 0 0 ${px(place.frame)} ${frame}, 0 0 0 ${px(place.frame + 1)} ${PALETTE.ink}`,
                     }}
                     onClick={() => {
-                      effect(active ? 'confirm' : 'cursor');
-                      if (active) onConfirm(r, l);
-                      else setCursor({ column, row });
+                      if (active) return;
+                      effect('cursor');
+                      setCursor({ column, row });
                     }}
                   >
                     <ArenaPortrait
@@ -244,16 +243,14 @@ export const SelectScreen = ({
           <p className="m-0 mt-[calc(var(--px)*2)] text-[0.75em] leading-snug text-balance text-(--pb-text)">
             {LOOKS[role][look].quip}
           </p>
-          {/* Held upright a tap only chooses a face: this plays it, where a
-            second tap on the face would not be found */}
-          {tall && (
-            <Button
-              className="mx-auto mt-[calc(var(--px)*8)] block w-fit"
-              onClick={play}
-            >
-              Start
-            </Button>
-          )}
+          <button
+            type="button"
+            aria-label={`${words.join(' ')} as ${LOOKS[role][look].name}, ${ROLE_LABELS[role]}`}
+            className={styles.start()}
+            onClick={play}
+          >
+            <Call words={words} />
+          </button>
         </div>
       </Middle>
 
@@ -261,10 +258,9 @@ export const SelectScreen = ({
         keys={[
           ['←→', 'role'],
           ['↑↓', 'look'],
-          ['Enter', 'play'],
           ['M', 'sound'],
         ]}
-        touch={tall ? 'Tap a face to choose' : 'Tap the face again to play'}
+        touch="Tap a face to choose"
       />
       <Controls escape={{ kind: 'back', onPress: back }} />
     </Stage>

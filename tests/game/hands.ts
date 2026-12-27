@@ -24,7 +24,7 @@ export interface Hands {
   /** From the title's splash to its menu */
   begin: () => Promise<void>;
   pick: (name: string | RegExp) => Promise<void>;
-  /** The first face on the role screen */
+  /** As the first face on the role screen */
   play: () => Promise<void>;
   /** The colleague next in the run */
   fight: () => Promise<void>;
@@ -76,7 +76,7 @@ const taps = (page: Page): Hands => {
   return {
     begin: () => touch(screen(page)),
     pick,
-    play: () => pick('PM, Jo'),
+    play: () => pick('Tap to start as Jo, PM'),
     fight: () => touch(current(page)),
     tryLocked: () => touch(opponents(page).nth(1)),
     back: () => pick(/^Back/),

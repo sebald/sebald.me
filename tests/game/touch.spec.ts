@@ -34,8 +34,7 @@ test.describe('on a phone, by touch', () => {
     await expect(screen(page).getByText('Tap a line')).toBeVisible();
     await tap(page, 'Start');
     await expect(screen(page)).toHaveAccessibleName('Pushback, pick a role');
-    // A tap picks a face, a second one on it plays
-    await tap(page, 'PM, Jo');
+    await tap(page, 'Tap to start as Jo, PM');
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await opponents(page).first().tap();
     await expect(screen(page)).toHaveAccessibleName(/duel against/);
@@ -91,7 +90,7 @@ test.describe('on a phone, by touch', () => {
     await open(page);
     await screen(page).tap();
     await tap(page, 'Start');
-    await tap(page, 'PM, Jo');
+    await tap(page, 'Tap to start as Jo, PM');
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await tap(page, /^Back/);
     await expect(screen(page)).toHaveAccessibleName('Pushback, title');

@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  BitmapText,
   Confirm,
   Heading,
   Legend,
@@ -9,14 +8,11 @@ import {
   PickerItem,
   PickerItemValue,
   ScrollRail,
-  Text,
   Window,
   overflows,
   useAnnounce,
   useAnyKey,
   useIdle,
-  useInputKind,
-  usePixels,
   useScroll,
 } from '@sebald/blip-ui';
 import NextImage from 'next/image';
@@ -44,6 +40,7 @@ import { PLAYER_IDS } from '../lib/sprites';
 import { tallShift } from '../lib/title-scene';
 import { VERSION } from '../lib/version';
 import { preloadPeople, preloadRoom } from './arena-sheets';
+import { Call, useCallWords } from './call';
 import { Controls } from './controls';
 import { useEnterMenu } from './enter-menu';
 import { Glossary } from './glossary';
@@ -135,30 +132,6 @@ const HowTo = ({ points }: { points: RefObject<HTMLDivElement | null> }) => {
   );
 };
 
-/**
- * The call to play: the kit's call drawn in the bitmap letters, the
- * words for a screen reader beside them. A letter pixel is one stage
- * pixel on the wide stage, in two lines, as narrow as the dark windows it
- * stands on; two pixels held upright, where the stage pixel is small and
- * one would not read.
- */
-const Call = ({ words }: { words: readonly [string, string] }) => {
-  const { tall } = usePixels();
-  const lines = tall ? [words.join(' ')] : words;
-  return (
-    <Text variant="call">
-      <span className="flex flex-col items-center gap-[calc(var(--px)*3)]">
-        {lines.map(line => (
-          <BitmapText key={line} size={tall ? 'default' : 'small'}>
-            {line.toUpperCase()}
-          </BitmapText>
-        ))}
-      </span>
-      <span className="sr-only">{words.join(' ')}</span>
-    </Text>
-  );
-};
-
 const LOGO_NATIVE = { width: 226, height: 77 } as const;
 
 /**
@@ -221,10 +194,7 @@ export const TitleScreen = ({
     effect('cancel');
     close();
   }, view === 'how');
-  const kind = useInputKind();
-  const words = (
-    kind === 'touch' ? ['Tap', 'to play'] : ['Press Enter', 'to play']
-  ) as [string, string];
+  const words = useCallWords('to play');
   const call = words.join(' ');
   const say = useAnnounce();
   useEffect(() => {
@@ -377,7 +347,8 @@ export const TitleScreen = ({
             )}
             style={{ top: px(at.call.top + shift), height: px(at.call.height) }}
           >
-            <Call words={words} />
+            {/* As narrow as the dark windows it stands on */}
+            <Call words={words} stacked />
           </p>
         )}
       </div>
