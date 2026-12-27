@@ -4,9 +4,9 @@
  * line; `lines.test.ts` checks their length and that no two counters of a
  * pool open the same way.
  *
- * Rules for a line: role-neutral (never names the target's role), under
- * 70 characters, no names, and a counter has to read as a reply even out
- * of context (the decoy menus and the boss depend on that).
+ * Rules for a line: role-neutral (never names the target's role), at most
+ * `MAX_LINE_LENGTH` characters, no names, and a counter has to read as a
+ * reply even out of context (the decoy menus and the boss depend on that).
  */
 export type Role = 'pm' | 'dev' | 'designer';
 export const ROLES: readonly Role[] = ['pm', 'dev', 'designer'];
@@ -464,7 +464,6 @@ const fumbleIndex = new Map(
   ),
 );
 
-/** The role's fumble at a turn, going round */
 export const fumbleInTurn = (role: Role, turn: number): FumbleId =>
   fumbleId(role, Math.abs(turn) % FUMBLES[role].length);
 

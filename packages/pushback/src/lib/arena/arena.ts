@@ -80,7 +80,6 @@ const fighter = (actor: Actor, side: 0 | 1): Fighter => ({
   blink: 60 + side * 47,
 });
 
-/** Both, loaded (`load.ts`) */
 export interface Actors {
   left: Actor;
   right: Actor;

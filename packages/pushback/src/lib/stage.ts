@@ -49,8 +49,8 @@ export const AMBIENT: Partial<Record<SceneId, Ambient>> = {
  * Where a scene's room sits inside its render: the room was drawn too
  * large for the cast, so the loop scripts shrink it by its factor in
  * `rooms.json` about the floor line and pad the rest by repeating its edge
- * rows and columns (`shrink.mjs`, the same rounding). A screen that shows the whole room
- * fits this box, not the render.
+ * rows and columns (`shrink.mjs`, the same rounding). The tests look for
+ * the room in this box.
  */
 export const roomBox = (scene: SceneId) => {
   const factor = ROOM_FACTORS[scene];
