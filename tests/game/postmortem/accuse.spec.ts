@@ -960,7 +960,7 @@ test.describe('the ending', () => {
     const won = (await storedSave(page)).incidents['INC-000'];
     await expect(
       screen(page, 'Result').getByText('Wrong person named'),
-    ).toBeVisible({ timeout: 15_000 });
+    ).toBeVisible({ timeout: 20_000 });
     expect((await storedSave(page)).incidents['INC-000']).toEqual(won);
     const resolved = (await events()).filter(
       ({ type }) => type === 'incident:resolve',
@@ -977,6 +977,6 @@ test.describe('the ending', () => {
     await press(page, at(page, 'it'));
     await expect(
       screen(page, 'Result').getByText('Wrong person named'),
-    ).toBeVisible({ timeout: 15_000 });
+    ).toBeVisible({ timeout: 20_000 });
   });
 });

@@ -22,10 +22,23 @@ export const LIGHTS_OUT_STEPS: Record<RevealPace, number> = {
 
 type Timed = Exclude<RevealPart, 'talk'>;
 
+/**
+ * Three seconds for the whole line, at both paces: the show around the joke
+ * gets shorter once a player knows it, but the joke is new each time
+ */
+const READING_STEPS = 24;
+
 /** `talk` takes as long as the line */
 export const PART_STEPS: Record<RevealPace, Record<Timed, number>> = {
-  full: { dark: 5, half: 1, calm: 3, rest: 6, flash: 1, fading: 1 },
-  short: { dark: 3, half: 1, calm: 1, rest: 4, flash: 1, fading: 1 },
+  full: { dark: 5, half: 1, calm: 3, rest: READING_STEPS, flash: 1, fading: 1 },
+  short: {
+    dark: 3,
+    half: 1,
+    calm: 1,
+    rest: READING_STEPS,
+    flash: 1,
+    fading: 1,
+  },
 };
 
 const ORDER: readonly RevealPart[] = [
