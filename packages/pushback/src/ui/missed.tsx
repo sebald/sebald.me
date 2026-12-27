@@ -8,9 +8,9 @@ interface MissedProps {
 }
 
 /**
- * After a wrong reply, the pair to learn: their line, quiet, and the comeback
- * as the largest thing in the window. It is in line with the words above it but
- * has no speaker's mark: with the player's, it read as something they had said
+ * After a wrong reply, the pair to learn: their line, quiet, and the comeback,
+ * white. It is in line with the words above it but has no speaker's mark: with
+ * the player's, it read as something they had said
  */
 export const Missed = ({ phrase, counter }: MissedProps) => (
   <div className="grid gap-section">
@@ -21,9 +21,7 @@ export const Missed = ({ phrase, counter }: MissedProps) => (
       <span className="w-[0.55em] shrink-0" aria-hidden />
       <div className="grid gap-joined">
         <Text size="small">Should have said</Text>
-        <Text size="large" className="text-(--bui-text-selected)">
-          {counter}
-        </Text>
+        <p className="m-0 text-(--bui-text-selected)">{counter}</p>
       </div>
     </div>
   </div>
