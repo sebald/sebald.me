@@ -12,14 +12,14 @@ export const LAB_ENTRIES: readonly LabEntry[] = [
     slug: 'postmortem',
     title: 'Postmortem',
     blurb:
-      'A spin on sudoku, with small office crimes. Read the statements, work out where everyone was and find out who did it. 50 incidents for your commute, or the wait for your coding agent.',
+      'A spin on sudoku, with small office crimes. Read the statements, work out where everyone was and find out who did it. 50 incidents for your commute, or while waiting for your coding agent.',
     icon: '/home/postmortem-icon.png',
   },
   {
     slug: 'pushback',
     title: 'Pushback',
     blurb:
-      'The insult sword fights from Monkey Island, moved into the office. Pick PM, Dev or Designer, out-talk three colleagues and then try that on the Stakeholder.',
+      'The insult sword fights from Monkey Island, moved into the office. Pick PM, Dev or Designer, out-talk three colleagues and then take on the Stakeholder.',
     icon: '/home/pushback-icon.png',
   },
 ];
