@@ -6,13 +6,58 @@ import {
   BUDDY_WINDOW_MS,
   GHOST_THERE,
   GHOST_WAY_MS,
+  buddyHelps,
   buddyLine,
   buddyRuledOut,
   buddyStep,
   ghostKeeps,
   ghostPart,
 } from './buddy';
-import { BUDDY_BARKS } from './lines';
+import { MODES, characterById } from './characters';
+import { type DuelSetup, type DuelState, createDuel, reduce } from './duel';
+import { BUDDY_BARKS, PAIRS, poolOf } from './lines';
+
+const begin = (overrides: Partial<DuelSetup> = {}): DuelState => {
+  const deck = PAIRS.map(pair => pair.id);
+  return reduce(
+    createDuel({
+      role: 'pm',
+      character: characterById('junior'),
+      // Answers everything the player throws, so an attack is lost too
+      slot: {
+        tier: 1,
+        accuracy: 1,
+        sure: 1,
+        menu: 4,
+        decoys: 'any',
+        silence: false,
+      },
+      attempt: 'first',
+      deck,
+      repertoire: deck,
+      collected: poolOf('pm').map(pair => pair.id),
+      seed: 1,
+      silence: false,
+      buddy: true,
+      rules: MODES.easy.rules,
+      ...overrides,
+    }),
+    { type: 'begin' },
+  );
+};
+
+/** One exchange to its end and on to the next; an attack is always lost here */
+const exchange = (state: DuelState, won: boolean): DuelState => {
+  const answer = state.exchange?.answer;
+  const phrase =
+    state.phase === 'attack'
+      ? state.hand[0]!
+      : state.menu.find(id => (id === answer) === won)!;
+  const type = state.phase === 'attack' ? 'throw' : 'counter';
+  return reduce(reduce(state, { type, phrase }), { type: 'continue' });
+};
+
+const after = (...won: readonly boolean[]) => won.reduce(exchange, begin());
 
 describe('buddyStep', () => {
   it('dims in three steps across the silence limit', () => {
@@ -36,6 +81,50 @@ describe('buddyStep', () => {
     assert.equal(buddyStep(0, null), 0);
     assert.equal(buddyStep(BUDDY_WINDOW_MS * 0.5, null), 1);
     assert.equal(buddyStep(BUDDY_WINDOW_MS, null), BUDDY_STEPS);
+  });
+});
+
+describe('buddyHelps', () => {
+  it('stays away from a player who is doing fine', () => {
+    assert.equal(buddyHelps(begin(), null), false);
+    const once = after(false);
+    assert.equal(once.phase, 'defend');
+    assert.equal(buddyHelps(once, null), false);
+  });
+
+  it('comes after two exchanges lost in a row, an attack among them', () => {
+    // Ahead by one, then an attack and a defence lost: two segments left
+    const state = after(true, false, false);
+    assert.equal(state.scale, -1);
+    assert.equal(state.phase, 'defend');
+    assert.equal(buddyHelps(state, null), true);
+  });
+
+  it('counts only losses in a row', () => {
+    const state = { ...begin(), scale: 0 };
+    assert.equal(buddyHelps({ ...state, lostInARow: 1 }, null), false);
+    assert.equal(after(true).lostInARow, 0);
+    assert.equal(after(true, false).lostInARow, 1);
+  });
+
+  it('comes with one segment of the beam left, without two losses in a row', () => {
+    // A mic drop takes two segments at once
+    const state = { ...begin(), lostInARow: 1 };
+    assert.equal(buddyHelps({ ...state, scale: -1 }, null), false);
+    assert.equal(buddyHelps({ ...state, scale: -2 }, null), true);
+  });
+
+  it('helps to the end of its exchange, and not again in this duel', () => {
+    const state = after(false, false);
+    assert.equal(buddyHelps(state, state.exchanges), true);
+    assert.equal(buddyHelps(state, state.exchanges - 1), false);
+  });
+
+  it('comes only on defence, and only with the mode on', () => {
+    const state = after(false, false);
+    assert.equal(buddyHelps({ ...state, phase: 'resolve' }, null), false);
+    const setup = { ...state.setup, buddy: false };
+    assert.equal(buddyHelps({ ...state, setup }, null), false);
   });
 });
 
