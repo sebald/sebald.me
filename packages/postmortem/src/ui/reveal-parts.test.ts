@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { lastLine } from '../lib/ending';
+import { STEP_MS } from './ghost-moves';
 import { INCIDENTS } from './incidents';
 import {
   FEET_ROW,
+  PART_STEPS,
   type RevealPart,
   coveringPixel,
   feetAt,
@@ -35,6 +37,11 @@ describe('the reveal scene', () => {
 
   it('is over after four presses, each finishing what is running', () => {
     assert.deepEqual(follow(pressedAt), ['dark', 'talk', 'rest', 'flash']);
+  });
+
+  it('leaves the whole line to read for three seconds at both paces', () => {
+    for (const pace of ['full', 'short'] as const)
+      assert.ok(PART_STEPS[pace].rest * STEP_MS >= 3000, pace);
   });
 });
 

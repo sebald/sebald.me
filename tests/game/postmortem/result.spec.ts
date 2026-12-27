@@ -46,7 +46,8 @@ const toResult = async (page: Page) => {
   await openWith(page, solved);
   await choose(page, 'Continue');
   await nameCulprit(page, 'Uwe');
-  await expect(screen(page, 'Result')).toBeVisible();
+  // With motion the wave through the office comes first
+  await expect(screen(page, 'Result')).toBeVisible({ timeout: 10_000 });
 };
 
 const TEXT =
@@ -83,6 +84,37 @@ test.describe('the result', () => {
     // Not 1: on a phone's fractional scale a line all in view measures 0.9999994
     for (const line of await lines.all())
       await expect(line).toBeInViewport({ ratio: 0.999 });
+  });
+});
+
+test.describe('the culprit’s line on the card', () => {
+  const lineOf = async (page: Page) => {
+    const line = screen(page, 'Result').getByText(incident.reveal);
+    await expect(line).toHaveRole('paragraph');
+    return (await line.boundingBox())!;
+  };
+
+  test('is shown with reduced motion, where no scene said it', async ({
+    page,
+  }) => {
+    await toResult(page);
+    const { width, height } = await lineOf(page);
+    expect(Math.min(width, height)).toBeGreaterThan(8);
+  });
+
+  test('is only for a screen reader after the scene', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await toResult(page);
+    const result = screen(page, 'Result');
+    const goOn = result.getByRole('button', { name: 'Go on to the result' });
+    await expect(async () => {
+      if (await goOn.isVisible()) await goOn.click({ timeout: 400 });
+      await expect(result.getByText('Wrong person named')).toBeVisible({
+        timeout: 400,
+      });
+    }).toPass({ timeout: 15_000 });
+    const { width, height } = await lineOf(page);
+    expect(Math.max(width, height)).toBeLessThanOrEqual(1);
   });
 });
 

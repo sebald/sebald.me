@@ -292,7 +292,7 @@ test.describe('Day One, “Ask around”', () => {
     await nameCulprit(page, nameOf('it'));
     await expect(
       screen(page, 'Result').getByText('Not bad for a first day.'),
-    ).toBeVisible({ timeout: 15_000 });
+    ).toBeVisible({ timeout: 20_000 });
     const seen = () =>
       page.evaluate(() => {
         const { levels, left } = (

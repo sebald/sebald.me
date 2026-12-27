@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  BitmapText,
   Legend,
   Picker,
   PickerItem,
@@ -55,8 +56,37 @@ const callFor = (kind: ReturnType<typeof useInputKind>) =>
 
 const CALL = 'absolute inset-x-0 mx-auto w-max';
 
+/**
+ * The words as Pushback's title draws them: bitmap letters in a full blink,
+ * nothing between on and off. The letters are hidden from a screen reader
+ */
+const CallLetters = ({
+  children,
+  still = false,
+}: {
+  children: string;
+  /** Without its own blink, which could be at its dark half through the answer's */
+  still?: boolean;
+}) => {
+  const { tall } = usePixels();
+  return (
+    <Text
+      variant="call"
+      className={cn('block [--blink-low:0]', still && 'animate-none')}
+    >
+      <BitmapText size={tall ? 'default' : 'small'}>{children}</BitmapText>
+    </Text>
+  );
+};
+
+interface CallProps {
+  /** Where it stands and the size of its pixels */
+  style: CSSProperties;
+  onPlay: () => void;
+}
+
 /** The call to play. A button, so a screen reader's or a switch's press counts as any other: `useAnyKey` hears its click */
-const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
+const Call = ({ style, onPlay }: CallProps) => {
   const call = callFor(useInputKind());
   const announce = useAnnounce();
   useEffect(() => announce(call), [announce, call]);
@@ -69,11 +99,10 @@ const Call = ({ top, onPlay }: { top: number; onPlay: () => void }) => {
     <button
       type="button"
       className={cn(CALL, 'cursor-pointer outline-none')}
-      style={{ top: px(top) }}
+      style={style}
     >
-      <Text variant="call" size="large">
-        {call}
-      </Text>
+      <CallLetters>{call}</CallLetters>
+      <span className="sr-only">{call}</span>
     </button>
   );
 };
@@ -92,12 +121,12 @@ const PUSHBACK_LEAST = { width: 400, height: 214 } as const;
 const PUSHBACK_FILL = 10;
 
 /**
- * The menu in the size of Pushback's, so both games' titles read alike. Its
+ * The call and the menu in the size of Pushback's, so both games' titles read alike. Its
  * stage has more columns than this one and grows further, so the same window
  * gives it another stage pixel, and with it another text size, frame and
  * room. Held upright the two stages are the same
  */
-const useMenuSize = (): CSSProperties => {
+const usePushbackSize = (): CSSProperties => {
   const { tall } = usePixels();
   const { scale } = useScale(
     undefined,
@@ -143,7 +172,9 @@ const TitleView = ({
   const close = () => setView('menu');
   const { logo, call, lines } = useLayout(splash);
   const { tall, scale } = usePixels();
-  const menu = useMenuSize();
+  const size = usePushbackSize();
+  // Not by `px`: with that size it is Pushback's pixel, not the stage's
+  const at = (top: number) => ({ ...size, top: top * scale });
   const kind = useInputKind();
   const touch = kind === 'touch';
   const stage = useRef<HTMLDivElement>(null);
@@ -157,13 +188,9 @@ const TitleView = ({
         Postmortem
       </Logo>
       {splash ? (
-        <Call top={call} onPlay={play} />
+        <Call style={at(call)} onPlay={play} />
       ) : (
-        <Window
-          className="absolute inset-x-0 mx-auto"
-          // Not by `px`: in here that is the menu's pixel, not the stage's
-          style={{ ...menu, top: lines * scale }}
-        >
+        <Window className="absolute inset-x-0 mx-auto" style={at(lines)}>
           <Picker label="Menu" className="w-[14em]" active={view === 'menu'}>
             <PickerItem
               id="continue"
@@ -203,11 +230,9 @@ const TitleView = ({
           data-title="call"
           aria-hidden
           className={cn(CALL, 'pointer-events-none my-0')}
-          style={{ top: px(call) }}
+          style={at(call)}
         >
-          <Text variant="call" size="large">
-            {callFor(kind)}
-          </Text>
+          <CallLetters still>{callFor(kind)}</CallLetters>
         </p>
       )}
       <p className="absolute inset-x-0 bottom-[calc(var(--px)*6)] m-0 px-edge text-center text-[0.85em] text-balance text-(--bui-text-bright) tall:bottom-[calc(var(--bui-bar)+var(--px)*8)] tall:px-[calc(var(--px)*13)] tall:text-[0.7em]">

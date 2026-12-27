@@ -102,6 +102,8 @@ interface ResultProps {
 type CardProps = Omit<ResultProps, 'pace' | 'skipped'> & {
   /** The photo falls onto it, right after the flash */
   lands: boolean;
+  /** The scene has shown the culprit's line. Its words are hidden from a screen reader there, so the card still has them for one */
+  told: boolean;
 };
 
 /**
@@ -120,6 +122,7 @@ const Card = ({
   best,
   assisted,
   lands,
+  told,
   next,
   onNext,
   onClosing,
@@ -226,7 +229,9 @@ const Card = ({
                 <p className="m-0 text-(--bui-text-bright)">
                   {solvedText(incident)}
                 </p>
-                <p className="m-0 text-(--bui-muted)">{lastLine(incident)}</p>
+                <p className={told ? 'sr-only' : 'm-0 text-(--bui-muted)'}>
+                  {lastLine(incident)}
+                </p>
               </div>
             </div>
           </Content>
@@ -391,6 +396,7 @@ export const Result = ({ pace, skipped, ...props }: ResultProps) => {
         <Card
           {...props}
           lands={lands}
+          told={plays}
           onNext={() => isMeant() && onNext()}
           onClosing={onClosing && (() => isMeant() && onClosing())}
           onIncidents={() => isMeant() && onIncidents()}
