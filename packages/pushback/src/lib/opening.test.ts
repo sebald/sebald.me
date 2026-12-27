@@ -44,17 +44,32 @@ describe('the opening of a duel', () => {
       }
   });
 
-  it('knows how many have said yes, up to the Stakeholder', () => {
+  it('knows how many have said yes', () => {
     for (let seed = 0; seed < 6; seed++) {
       const state = run('pm', seed);
       const asks = [0, 1, 2].map(n => openingFor(beat(state, n), n).ask);
       assert.equal(new Set(asks).size, 3);
-      const boss = bossIndex(state.run);
-      assert.match(
-        openingFor(beat(state, boss), boss).ask,
-        /Three people said yes|small thing/,
-      );
     }
+  });
+
+  it('finds out who the final boss is, on every first visit to them', () => {
+    for (const role of ROLES)
+      for (let seed = 0; seed < 6; seed++) {
+        const state = run(role, seed);
+        const boss = bossIndex(state.run);
+        const first = beat(state, boss);
+        assert.equal(
+          openingFor(first, boss).ask,
+          'So the final boss is my actual boss.',
+        );
+        for (let before = 0; before < boss; before++)
+          assert.doesNotMatch(
+            openingFor(beat(state, before), before).ask,
+            /boss/,
+          );
+        const again = { ...first, lost: [boss], attempts: boss + 1 };
+        assert.doesNotMatch(openingFor(again, boss).ask, /boss/);
+      }
   });
 
   it('is short the second time', () => {

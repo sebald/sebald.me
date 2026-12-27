@@ -50,7 +50,9 @@ test.describe('a run', () => {
     await expect(roster).toHaveCount(4);
     await expect(roster.nth(0)).toBeEnabled();
     for (const i of [1, 2, 3]) await expect(roster.nth(i)).toBeDisabled();
-    await expect(roster.nth(3)).toHaveAccessibleName(/Stakeholder locked/);
+    await expect(roster.nth(3)).toHaveAccessibleName(
+      /^locked, The Stakeholder ?Boss$/,
+    );
     await page.keyboard.press('Escape');
     await expect(screen(page)).toHaveAccessibleName('Pushback, title');
   });

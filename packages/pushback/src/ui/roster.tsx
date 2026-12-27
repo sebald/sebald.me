@@ -126,7 +126,9 @@ export const RosterScreen = ({
               ? beaten.flawless
                 ? 'beaten flawless'
                 : 'beaten'
-              : undefined
+              : locked
+                ? 'locked'
+                : undefined
           }
           icon={
             <span className="relative block" style={{ boxShadow: FRAME }}>
@@ -138,7 +140,7 @@ export const RosterScreen = ({
               {beaten && <BeatenStamp flawless={beaten.flawless} />}
             </span>
           }
-          aside={locked ? 'locked' : tierLabel(slot.slot.tier)}
+          aside={tierLabel(slot.slot.tier)}
         >
           {character.name}
         </Row>
