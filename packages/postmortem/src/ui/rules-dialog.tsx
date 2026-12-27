@@ -21,7 +21,7 @@ const RulesPage = () => (
   <ol className="m-0 grid list-none gap-related p-0">
     {RULES.map((rule, i) => (
       <li key={rule} className="flex gap-[1ch]">
-        <span className="shrink-0">{i + 1}.</span>
+        <span className="w-[3ch] shrink-0 text-right">{i + 1}.</span>
         <span>{rule}</span>
       </li>
     ))}
