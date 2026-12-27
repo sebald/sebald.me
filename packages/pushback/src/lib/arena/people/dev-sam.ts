@@ -1,7 +1,6 @@
 import drawings from '../../../assets/arena/dev-sam.json';
 import type { Act, Arena, Fighter } from '../arena';
 import { type Actor, ARENA } from '../cast';
-import type { Of } from '../effects';
 import {
   ahead,
   apart,
@@ -28,6 +27,7 @@ import {
   still,
   watch,
 } from '../steps';
+import { pleasedOf } from '../still';
 import { grab } from '../strings';
 
 const { floor: FLOOR } = ARENA;
@@ -88,7 +88,7 @@ function* ride(arena: Arena, f: Fighter): Act {
 
 /** Pleased with themselves, as long as it lasts */
 function* gloat(f: Fighter): Act {
-  showHere(f, f.actor.smug ?? 'k3');
+  showHere(f, pleasedOf(f.actor));
   for (;;) yield* breathe(f, [0, 1], 14);
 }
 
@@ -110,12 +110,12 @@ function* forcePush(arena: Arena, f: Fighter): Act {
     at: hands,
     size: 2,
     life: Infinity,
-  }) as Of<'orb'>;
+  });
   const load = arena.add({
     kind: 'progress',
     percent: 0,
     life: Infinity,
-  }) as Of<'progress'>;
+  });
   const pull = () => {
     const [x, y] = hands();
     arena.add({
@@ -182,7 +182,7 @@ function* forcePush(arena: Arena, f: Fighter): Act {
     length: 0,
     height: 58,
     life: Infinity,
-  }) as Of<'beam'>;
+  });
   const reach = Math.abs(middle(foe) - beam.at()[0]) - 16;
   while (beam.length < reach) {
     beam.length = Math.min(reach, beam.length + 44);
@@ -247,7 +247,6 @@ function* forcePush(arena: Arena, f: Fighter): Act {
   f.y = 0;
   strings.x = 0;
   strings.rest = 44;
-  strings.cut = true;
   yield* breathe(f, [2], 4);
   yield* nod(f, [0, 1, 0], 14);
   if (f.chair) yield* jump(f, f.chair.x, 12, 14);

@@ -1,7 +1,6 @@
 import drawings from '../../../assets/arena/designer-ines.json';
 import type { Act, Arena, Fighter } from '../arena';
 import { type Actor, ARENA } from '../cast';
-import type { Of } from '../effects';
 import {
   ahead,
   bit,
@@ -33,45 +32,43 @@ import { grab, plump } from '../strings';
 const { floor: FLOOR } = ARENA;
 
 /** Hooked at the foot: has to hop along on the other one, faster and faster */
-const dragged = (x: number) =>
-  function* (arena: Arena, f: Fighter): Act {
-    show(f, reel(f, 'h2'));
-    yield* hold(6);
-    if (f.actor.seated) {
-      for (let i = 0; i < 34; i++) {
-        if (i % 6 === 0) dust(arena, ahead(f, 6), -f.dir);
-        f.x = Math.round(x * easeInOut((i + 1) / 34));
-        yield;
-      }
-      yield* hold(arena.deciding ? 4 : 18);
-    } else {
-      for (const [part, height, ticks] of [
-        [0.16, 5, 9],
-        [0.36, 7, 9],
-        [0.6, 6, 8],
-        [0.82, 8, 8],
-        [1, 5, 7],
-      ] as const) {
-        yield* jump(f, Math.round(x * part), height, ticks);
-        f.sink = 2;
-        dust(arena, ahead(f), -f.dir);
-        yield* hold(2);
-        f.sink = 0;
-      }
-      if (!arena.deciding) {
-        yield* hold(8);
-        yield* breathe(f, [1], 4);
-        show(f, 'h3');
-        yield* breathe(f, [2], 4);
-        yield* breathe(f, [0], 16);
-      }
+function* dragged(arena: Arena, f: Fighter): Act {
+  const x = 74;
+  show(f, reel(f, 'h2'));
+  yield* hold(6);
+  if (f.actor.seated) {
+    for (let i = 0; i < 34; i++) {
+      if (i % 6 === 0) dust(arena, ahead(f, 6), -f.dir);
+      f.x = Math.round(x * easeInOut((i + 1) / 34));
+      yield;
     }
-    if (arena.deciding) {
-      yield* fall(arena, f, TOPPLED);
-      return;
+    yield* hold(arena.deciding ? 4 : 18);
+  } else {
+    for (const [part, height, ticks] of [
+      [0.16, 5, 9],
+      [0.36, 7, 9],
+      [0.6, 6, 8],
+      [0.82, 8, 8],
+      [1, 5, 7],
+    ] as const) {
+      yield* jump(f, Math.round(x * part), height, ticks);
+      dust(arena, ahead(f), -f.dir);
+      yield* squash(f, 2);
     }
-    yield* home(arena, f);
-  };
+    if (!arena.deciding) {
+      yield* hold(8);
+      yield* breathe(f, [1], 4);
+      show(f, 'h3');
+      yield* breathe(f, [2], 4);
+      yield* breathe(f, [0], 16);
+    }
+  }
+  if (arena.deciding) {
+    yield* fall(arena, f, TOPPLED);
+    return;
+  }
+  yield* home(arena, f);
+}
 
 /** Ines swings the tape, lassoes an ankle and pulls */
 function* lasso(arena: Arena, f: Fighter): Act {
@@ -100,9 +97,9 @@ function* lasso(arena: Arena, f: Fighter): Act {
     },
     ticks: 7,
     life: Infinity,
-  }) as Of<'tape'>;
+  });
   yield* hold(8);
-  arena.hit(f, dragged(74), 7);
+  arena.hit(f, dragged, 7);
   show(f, 'a4');
   f.x = 10;
   tape.from = () => pointOf(f, 76, 40);
@@ -141,7 +138,7 @@ function* brandBook(arena: Arena, f: Fighter): Act {
     y: high,
     to: hand,
     life: Infinity,
-  }) as Of<'ruler'>;
+  });
   for (let i = 1; i <= 22; i++) {
     ruler.to = Math.round(hand + (end - hand) * easeInOut(i / 22));
     yield;
@@ -170,7 +167,7 @@ function* brandBook(arena: Arena, f: Fighter): Act {
     jolt: 0,
     behind: true,
     life: Infinity,
-  }) as Of<'tome'>;
+  });
   for (let i = 1; i <= 34; i++) {
     tome.up = Math.round(122 * easeOut(i / 34));
     if (i % 6 === 0) {
@@ -217,10 +214,8 @@ function* brandBook(arena: Arena, f: Fighter): Act {
   showHere(f, 'e3');
   f.x = 30;
   yield* jump(f, Math.round((f.x + to) / 2), 16, 15);
-  f.sink = 1;
   dust(arena, ahead(f), -d);
-  yield* hold(3);
-  f.sink = 0;
+  yield* squash(f, 3, 1);
   yield* jump(f, to, 12, 13);
   showHere(f, 'e5');
   f.x = to;
@@ -244,10 +239,8 @@ function* brandBook(arena: Arena, f: Fighter): Act {
   showHere(f, 'e3');
   f.x = to + 26;
   yield* jump(f, 10, 18, 22);
-  f.sink = 1;
   dust(arena, ahead(f), d);
-  yield* hold(4);
-  f.sink = 0;
+  yield* squash(f, 4, 1);
   showHere(f, 'e6');
   f.x = 4;
   yield* hold(18);
@@ -268,7 +261,6 @@ function* brandBook(arena: Arena, f: Fighter): Act {
   arena.dark = 0;
   yield* plump(arena, foe, strings, 14);
   strings.rest = 44;
-  strings.cut = true;
   for (let i = 1; i <= 26; i++) {
     tome.up = Math.round(122 * (1 - easeIn(i / 26)));
     f.sink = (i >> 3) % 2;

@@ -1,7 +1,6 @@
 import drawings from '../../../assets/arena/dev-bo.json';
 import type { Act, Arena, Fighter } from '../arena';
 import { type Actor, ARENA } from '../cast';
-import type { Effect } from '../effects';
 import { hop } from '../gestures';
 import {
   ahead,
@@ -174,7 +173,7 @@ function* coffee(arena: Arena, f: Fighter): Act {
       x1: start.x,
       y1: start.y,
       life: Infinity,
-    }) as Extract<Effect, { kind: 'streak' }>;
+    });
     for (let i = 1; i <= ticks; i++) {
       f.x = Math.round(from + ((to - from) * i) / ticks);
       f.y = Math.round(low + ((high - low) * i) / ticks);

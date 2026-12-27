@@ -1,7 +1,6 @@
 import drawings from '../../../assets/arena/boss.json';
 import type { Act, Arena, Fighter } from '../arena';
 import { type Actor, ARENA } from '../cast';
-import type { Of } from '../effects';
 import {
   ahead,
   bit,
@@ -86,7 +85,7 @@ function* drive(arena: Arena, f: Fighter): Act {
     x,
     y,
     life: Infinity,
-  }) as Of<'ball'>;
+  });
   yield* breathe(f, [1, 0, 1, 0], 6);
   yield* hold(4);
   arena.dark = 3;
@@ -117,7 +116,7 @@ function* drive(arena: Arena, f: Fighter): Act {
     x0: x,
     y0: from,
     life: Infinity,
-  }) as Of<'comet'>;
+  });
   for (let i = 1; i <= 8; i++) {
     comet.x = x + ((toX - x) * i) / 8;
     comet.y = from + ((toY - from) * i) / 8;
@@ -232,7 +231,7 @@ function* reorg(arena: Arena, f: Fighter): Act {
     tied: true,
     line: 0,
     life: Infinity,
-  }) as Of<'chart'>;
+  });
   for (let i = 1; i <= 9; i++) {
     chart.y = Math.round(-200 * (1 - (i / 9) ** 2));
     yield;
@@ -261,7 +260,7 @@ function* reorg(arena: Arena, f: Fighter): Act {
     x,
     open: 0,
     life: Infinity,
-  }) as Of<'hatch'>;
+  });
   const swing = function* (ticks: 1 | 2, ...stages: number[]): Act {
     for (const open of stages) {
       hatch.open = open;
