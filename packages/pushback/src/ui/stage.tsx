@@ -21,25 +21,26 @@ export { TALL_BAR };
 
 export { px };
 
-const offersFullscreen = () => canFullscreen() && fullscreenFits(LEAST);
-
-const Ask = ({ ask, or }: { ask: string; or: string }) => (
-  <>
-    <p className="m-0 text-(--pb-gold)">{ask}</p>
-    <p className="m-0 text-(--pb-muted)">
-      {offersFullscreen() ? or : 'The meeting will wait.'}
-    </p>
-    {offersFullscreen() && (
-      <Button className="mx-auto mt-4 w-fit" onClick={toggleFullscreen}>
-        Play fullscreen
-      </Button>
-    )}
-  </>
-);
+const Ask = ({ ask, or }: { ask: string; or: string }) => {
+  const offered = canFullscreen() && fullscreenFits(LEAST);
+  return (
+    <>
+      <p className="m-0 text-(--pb-gold)">{ask}</p>
+      <p className="m-0 text-(--pb-muted)">
+        {offered ? or : 'The meeting will wait.'}
+      </p>
+      {offered && (
+        <Button className="mx-auto mt-4 w-fit" onClick={toggleFullscreen}>
+          Play fullscreen
+        </Button>
+      )}
+    </>
+  );
+};
 
 type StageProps = Pick<
   BlipStageProps,
-  'children' | 'className' | 'label' | 'scale' | 'crop' | 'lift'
+  'children' | 'className' | 'label' | 'crop' | 'lift'
 >;
 
 /**

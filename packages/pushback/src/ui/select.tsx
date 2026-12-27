@@ -11,7 +11,7 @@ import {
   useClock,
   useKeys,
 } from '@sebald/blip-ui';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { LOOKS, type Look } from '../lib/characters';
 import { ROLE_LABELS, ROLES, type Role } from '../lib/lines';
@@ -29,7 +29,7 @@ import { useStageScale } from './window-shape';
 
 const FACE = { wide: 48, tall: 72 } as const;
 
-const STAMP_BOTTOM = 0;
+const BLINK_MS = 250;
 
 const PLACE = {
   grid: { x: 10, y: 40, gap: { column: 10, row: 4 } },
@@ -91,11 +91,11 @@ export const SelectScreen = ({
   const role = ROLES[cursor.column]!;
   const look: Look = cursor.row === 0 ? 'a' : 'b';
   const sheet = PLAYER_SHEETS[role][look];
-  // The frame around the chosen face blinks, four times a second; under
-  // reduced motion it stays lit (the clock rests at zero)
+  // The frame around the chosen face blinks; under reduced motion it stays
+  // lit (the clock rests at zero)
   const reduced = useReducedMotion();
-  const clock = useClock(!reduced);
-  const lit = Math.floor(clock / 250) % 2 === 0;
+  const clock = useClock(!reduced, BLINK_MS);
+  const lit = (clock / BLINK_MS) % 2 === 0;
 
   const move = (dc: number, dr: number) => {
     effect('cursor');
@@ -105,26 +105,23 @@ export const SelectScreen = ({
     }));
   };
 
-  useKeys(
-    useMemo(() => {
-      const play = () => {
-        effect('confirm');
-        onConfirm(role, look);
-      };
-      return {
-        ArrowLeft: () => move(-1, 0),
-        a: () => move(-1, 0),
-        ArrowRight: () => move(1, 0),
-        d: () => move(1, 0),
-        ArrowUp: () => move(0, -1),
-        w: () => move(0, -1),
-        ArrowDown: () => move(0, 1),
-        s: () => move(0, 1),
-        Enter: play,
-        ' ': play,
-      };
-    }, [effect, role, look, onConfirm]),
-  );
+  const play = () => {
+    effect('confirm');
+    onConfirm(role, look);
+  };
+
+  useKeys({
+    ArrowLeft: () => move(-1, 0),
+    a: () => move(-1, 0),
+    ArrowRight: () => move(1, 0),
+    d: () => move(1, 0),
+    ArrowUp: () => move(0, -1),
+    w: () => move(0, -1),
+    ArrowDown: () => move(0, 1),
+    s: () => move(0, 1),
+    Enter: play,
+    ' ': play,
+  });
   const back = useBack(onBack);
 
   const { tall, rows, scale } = useStageScale();
@@ -205,12 +202,9 @@ export const SelectScreen = ({
                         className="absolute"
                         style={{
                           left: px(
-                            (tile -
-                              place.frame * 2 -
-                              stampSize('SHIPPED', 'large').width) /
-                              2,
+                            (face - stampSize('SHIPPED', 'large').width) / 2,
                           ),
-                          bottom: px(STAMP_BOTTOM),
+                          bottom: 0,
                         }}
                       />
                     )}
@@ -255,10 +249,7 @@ export const SelectScreen = ({
           {tall && (
             <Button
               className="mx-auto mt-[calc(var(--px)*8)] block w-fit"
-              onClick={() => {
-                effect('confirm');
-                onConfirm(role, look);
-              }}
+              onClick={play}
             >
               Start
             </Button>

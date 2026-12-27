@@ -42,21 +42,20 @@ const enterMenu = (stage: HTMLElement): WindowOpening => {
     ...part('call').map(blinkOut),
     ...part('logo').map(pressLogo),
   ];
-  const opened = part('menu').flatMap(menu =>
-    [...menu.querySelectorAll<HTMLElement>('[data-slot=window]')]
-      .slice(0, 1)
-      .map(panel => openWindow(panel, { delay: ANSWER })),
+  const menu = stage.querySelector<HTMLElement>(
+    '[data-title="menu"] [data-slot=window]',
   );
+  const opened = menu && openWindow(menu, { delay: ANSWER });
   const finish = () => {
     for (const answer of answers) answer.cancel();
-    for (const window of opened) window.finish();
+    opened?.finish();
   };
   return {
     // The call stays blinked out until the window is open: let go of
     // earlier, it would stand over the menu
     ended: Promise.allSettled([
       ...answers.map(({ finished }) => finished),
-      ...opened.map(({ ended }) => ended),
+      opened?.ended,
     ]).then(() => {}),
     finish,
   };
