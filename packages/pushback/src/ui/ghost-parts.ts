@@ -1,17 +1,12 @@
 import { GHOST_THERE, ghostKeeps } from '../lib/buddy';
-import type { Sprite } from './sheets';
+import { type Sprite, toCanvas } from './sheets';
 
 /** Eyes and mouth are the only dark pixels in these rows of the figure, from its top */
 const FACE = { top: 9, bottom: 24, dark: 70 } as const;
 
 const cut = ({ canvas, meta }: Sprite, part: number): Sprite => {
   const { width, height } = canvas;
-  const copy = document.createElement('canvas');
-  copy.width = width;
-  copy.height = height;
-  const ctx = copy.getContext('2d');
-  if (!ctx) throw new Error('No 2d context');
-  ctx.drawImage(canvas, 0, 0);
+  const { canvas: copy, ctx } = toCanvas(canvas, meta);
   const image = ctx.getImageData(0, 0, width, height);
   const { data } = image;
   const dark = (x: number, y: number) => {

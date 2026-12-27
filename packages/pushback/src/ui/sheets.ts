@@ -27,11 +27,9 @@ import pietMeta from '../assets/sheets/pm-piet.json';
 import piet from '../assets/sheets/pm-piet.png';
 import type { SheetId, SheetMeta } from '../lib/sprites';
 
-export type PlainKey = 'ghost' | 'micdrop';
+type SheetKey = SheetId | 'ghost' | 'micdrop';
 
-export type SheetKey = SheetId | PlainKey;
-
-export interface Sheet {
+interface Sheet {
   image: StaticImageData;
   meta: SheetMeta;
 }
@@ -56,9 +54,6 @@ export interface Sprite {
   meta: SheetMeta;
 }
 
-export const GHOST_KEY: PlainKey = 'ghost';
-export const BURST_KEY: PlainKey = 'micdrop';
-
 const images = new Map<string, Promise<HTMLImageElement>>();
 
 export const loadImage = (src: string): Promise<HTMLImageElement> => {
@@ -82,7 +77,7 @@ export const loadImage = (src: string): Promise<HTMLImageElement> => {
 const sprites = new Map<string, Sprite>();
 const building = new Map<string, Promise<Sprite>>();
 
-const toCanvas = (image: HTMLImageElement, meta: SheetMeta) => {
+export const toCanvas = (image: CanvasImageSource, meta: SheetMeta) => {
   const canvas = document.createElement('canvas');
   canvas.width = meta.cell.width * meta.count;
   canvas.height = meta.cell.height;
@@ -93,13 +88,12 @@ const toCanvas = (image: HTMLImageElement, meta: SheetMeta) => {
   return { canvas, ctx };
 };
 
-const build = async (id: SheetKey): Promise<Sprite> => {
-  const sheet = SHEETS[id];
-  const image = await loadImage(sheet.image.src);
-  return { canvas: toCanvas(image, sheet.meta).canvas, meta: sheet.meta };
+const build = async (key: SheetKey): Promise<Sprite> => {
+  const { image, meta } = SHEETS[key];
+  return { canvas: toCanvas(await loadImage(image.src), meta).canvas, meta };
 };
 
-export const loadSprite = (key: SheetKey): Promise<Sprite> => {
+const loadSprite = (key: SheetKey): Promise<Sprite> => {
   const done = sprites.get(key);
   if (done) return Promise.resolve(done);
   let pending = building.get(key);
@@ -114,23 +108,17 @@ export const loadSprite = (key: SheetKey): Promise<Sprite> => {
   return pending;
 };
 
-export type Sprites = Partial<Record<SheetKey, Sprite>>;
-
-export const useSprites = (keys: readonly SheetKey[]): Sprites => {
+export const useSprite = (key: SheetKey): Sprite | undefined => {
   const [, setReady] = useState(0);
   useEffect(() => {
+    if (sprites.has(key)) return;
     let live = true;
-    for (const key of keys) {
-      if (sprites.has(key)) continue;
-      loadSprite(key)
-        .then(() => live && setReady(n => n + 1))
-        .catch(() => {});
-    }
+    loadSprite(key)
+      .then(() => live && setReady(n => n + 1))
+      .catch(() => {});
     return () => {
       live = false;
     };
-  }, [keys]);
-  const ready: Sprites = {};
-  for (const key of keys) ready[key] = sprites.get(key);
-  return ready;
+  }, [key]);
+  return sprites.get(key);
 };

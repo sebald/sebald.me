@@ -53,9 +53,9 @@ export const PALETTE = {
   paperShade: '#cfc9b6',
 } as const;
 
-export type PaletteKey = keyof typeof PALETTE;
+type PaletteKey = keyof typeof PALETTE;
 
-export const pbVar = (name: PaletteKey): string =>
+const pbVar = (name: PaletteKey): string =>
   `--pb-${name.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}`;
 
 export const paletteVars: Record<string, string> = Object.fromEntries(

@@ -16,6 +16,7 @@ import {
   canvasOf,
   lazy,
 } from './arena-props/kit';
+import { drawBreath } from './draw';
 
 /**
  * Paints the arena on a canvas of its own size, one canvas pixel an art
@@ -294,8 +295,7 @@ export const createArenaPainter = ({
       FLOOR - f.y + d.down,
     );
     ctx.scale(f.dir * (f.flip ? -1 : 1), 1);
-    // `rows` of the drawing from `top` on, moved down by `lower`
-    const part = (top: number, rows: number, lower: number) =>
+    drawBreath(d, f.sink, (top, rows, lower) =>
       ctx.drawImage(
         sheet,
         d.x,
@@ -306,18 +306,8 @@ export const createArenaPainter = ({
         top - d.height + lower,
         d.width,
         rows,
-      );
-    // A breath takes a row out at the hip, a deep one a second at the
-    // chest: the body comes down by whole rows and the feet stay
-    if (f.sink === 0) part(0, d.height, 0);
-    else {
-      part(d.hip, d.height - d.hip, 0);
-      if (f.sink === 1) part(0, d.hip - 1, 1);
-      else {
-        part(d.chest, d.hip - 1 - d.chest, 1);
-        part(0, d.chest - 1, 2);
-      }
-    }
+      ),
+    );
     if (f.mouth && !dye) {
       const { colours } = LIPS[f.actor.id];
       for (const [y, x, pixels] of mouthOf(f.actor.id, f.drawing, f.mouth))

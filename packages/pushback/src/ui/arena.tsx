@@ -108,6 +108,7 @@ export const ArenaBand = ({
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx || !fight) return;
     const { arena, painter } = fight;
+    const room = ctx.canvas.closest<HTMLElement>('[data-room]');
     const draw = () => {
       painter.paint(arena);
       ctx.imageSmoothingEnabled = false;
@@ -118,9 +119,7 @@ export const ArenaBand = ({
         ARENA.width * backing,
         ARENA.height * backing,
       );
-      ctx.canvas
-        .closest<HTMLElement>('[data-room]')
-        ?.style.setProperty('--lean', String(leanRef.current));
+      room?.style.setProperty('--lean', String(leanRef.current));
     };
     // Back a little for what goes over the picture's top, a whole pixel at a
     // time, and down again: the floor goes behind the reply box meanwhile

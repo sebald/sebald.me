@@ -42,55 +42,44 @@ const SIDE = {
   },
 } as const;
 
-export interface BoxProps {
-  x?: number;
-  y?: number;
+const lit = (side: Side) => {
+  const { top, mid, shade } = SIDE[side];
+  return `linear-gradient(to bottom, ${top} 0 var(--px), ${mid} var(--px) calc(100% - var(--px)), ${shade} calc(100% - var(--px)) 100%)`;
+};
+
+interface BoxProps {
   width: number;
   height: number;
-  side?: Side | null;
-  bright?: boolean;
+  /** Whose it is once it is full */
+  side: Side | null;
+  bright: boolean;
 }
 
-export const Box = ({ x, y, width, height, side, bright }: BoxProps) => {
-  const colours = side ? SIDE[side] : null;
-  const placed = x !== undefined && y !== undefined;
-  return (
-    <span
-      aria-hidden
-      className={placed ? 'absolute' : 'relative inline-block shrink-0'}
-      style={{
-        left: placed ? px(x) : undefined,
-        top: placed ? px(y) : undefined,
-        width: px(width),
-        height: px(height),
-        boxShadow: colours
-          ? `0 0 0 var(--px) ${PALETTE.ink}`
-          : `0 0 0 var(--px) ${PALETTE.ink}, inset 0 0 0 var(--px) ${PALETTE.emptyDots}`,
-        background: colours
-          ? bright
-            ? colours.top
-            : `linear-gradient(to bottom, ${colours.top} 0 var(--px), ${colours.mid} var(--px) calc(100% - var(--px)), ${colours.shade} calc(100% - var(--px)) 100%)`
-          : PALETTE.empty,
-      }}
-    >
-      {!colours && (
-        <span
-          className="absolute"
-          style={{
-            inset: 'var(--px)',
-            background: `repeating-conic-gradient(${PALETTE.emptyDots} 0 25%, transparent 0 50%)`,
-            backgroundSize: `${px(2)} ${px(2)}`,
-          }}
-        />
-      )}
-    </span>
-  );
-};
-
-const lit = (side: Side) => {
-  const c = SIDE[side];
-  return `linear-gradient(to bottom, ${c.top} 0 var(--px), ${c.mid} var(--px) calc(100% - var(--px)), ${c.shade} calc(100% - var(--px)) 100%)`;
-};
+const Box = ({ width, height, side, bright }: BoxProps) => (
+  <span
+    aria-hidden
+    className="relative inline-block shrink-0"
+    style={{
+      width: px(width),
+      height: px(height),
+      boxShadow: side
+        ? `0 0 0 var(--px) ${PALETTE.ink}`
+        : `0 0 0 var(--px) ${PALETTE.ink}, inset 0 0 0 var(--px) ${PALETTE.emptyDots}`,
+      background: side ? (bright ? SIDE[side].top : lit(side)) : PALETTE.empty,
+    }}
+  >
+    {!side && (
+      <span
+        className="absolute"
+        style={{
+          inset: 'var(--px)',
+          background: `repeating-conic-gradient(${PALETTE.emptyDots} 0 25%, transparent 0 50%)`,
+          backgroundSize: `${px(2)} ${px(2)}`,
+        }}
+      />
+    )}
+  </span>
+);
 
 // A transform or a clip draws between device pixels and blends the beam's
 // edges where a stage pixel isn't a whole number of them
@@ -110,7 +99,7 @@ const ScaleBeam = ({
 }: {
   beam: ReturnType<typeof scaleBeam>;
   across: number;
-  heads?: Record<Side, SheetId>;
+  heads: Record<Side, SheetId>;
   arena?: ArenaCast | null;
 }) => {
   const { x, y, width, height, spark, notches } = beam;
@@ -183,12 +172,8 @@ const ScaleBeam = ({
           }}
         />
       ))}
-      {heads && (
-        <>
-          {head('player', heads.player)}
-          {head('opponent', heads.opponent)}
-        </>
-      )}
+      {head('player', heads.player)}
+      {head('opponent', heads.opponent)}
       <span
         className={cn('absolute', SLIDE)}
         style={{
@@ -204,14 +189,14 @@ const ScaleBeam = ({
   );
 };
 
-export interface HudProps {
+interface HudProps {
   scale: number;
   toWin: number;
   toLose: number;
   momentum: Record<Side, number>;
   momentumTotal: number;
   names: Record<Side, string>;
-  heads?: Record<Side, SheetId>;
+  heads: Record<Side, SheetId>;
   /** The arena's cast: its own faces instead of the sheets' */
   arena?: ArenaCast | null;
   crop?: number;

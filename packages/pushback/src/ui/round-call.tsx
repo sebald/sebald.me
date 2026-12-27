@@ -62,22 +62,12 @@ const SAG = { from: 650, each: 90 } as const;
 
 export type Call = 'win' | 'flawless' | 'lose' | 'offline';
 
-export interface RoundCallProps {
-  call: Call;
-  className?: string;
-  style?: CSSProperties;
-}
-
-export const RoundCall = ({ call, className, style }: RoundCallProps) => {
+export const RoundCall = ({ call }: { call: Call }) => {
   if (call === 'lose' || call === 'offline') {
     return (
       <div
         data-slot="round-call"
-        className={cn(
-          'animate-call-drop motion-reduce:animate-none',
-          className,
-        )}
-        style={style}
+        className="animate-call-drop motion-reduce:animate-none"
       >
         <BitmapText
           variant="neutral"
@@ -102,11 +92,7 @@ export const RoundCall = ({ call, className, style }: RoundCallProps) => {
     );
   }
   return (
-    <div
-      data-slot="round-call"
-      className={cn('relative grid justify-items-center', className)}
-      style={style}
-    >
+    <div data-slot="round-call" className="relative grid justify-items-center">
       <BitmapText
         size="large"
         className="animate-call-slam motion-reduce:animate-none"

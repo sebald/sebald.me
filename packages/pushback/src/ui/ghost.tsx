@@ -6,13 +6,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GHOST, GHOST_THERE, GHOST_WAY_MS, ghostPart } from '../lib/buddy';
 import { type Facing, ghostCell } from '../lib/sprites';
 import { LAYOUT, bob } from '../lib/stage';
-import { drawCell } from './draw';
+import { drawCell, resetCanvas } from './draw';
 import { ghostSheet } from './ghost-parts';
 import { PALETTE } from './palette';
-import { GHOST_KEY, useSprites } from './sheets';
-import { cn } from './styles.utils';
-
-const GHOST_KEYS = [GHOST_KEY] as const;
+import { useSprite } from './sheets';
+import { px } from './stage';
 
 /**
  * How much of the ghost is there while it comes and goes. It keeps its own
@@ -48,8 +46,7 @@ export const useGhostPart = (
   return reduced ? (wanted ? GHOST_THERE : 0) : part;
 };
 
-export interface GhostProps {
-  x?: number;
+interface GhostProps {
   step?: number;
   facing?: Facing;
   /** How much of it is there (`useGhostPart`) */
@@ -57,20 +54,17 @@ export interface GhostProps {
   /** On its way out it keeps the pose it was last seen in */
   leaving?: boolean;
   still?: boolean;
-  className?: string;
 }
 
 export const Ghost = ({
-  x,
   step = 0,
   facing = 'right',
   part = GHOST_THERE,
   leaving = false,
   still = false,
-  className,
 }: GhostProps) => {
   const { backing } = usePixels();
-  const sprite = useSprites(GHOST_KEYS)[GHOST_KEY];
+  const sprite = useSprite('ghost');
   const clock = useClock(!still);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const poseRef = useRef({ cell: 0, dy: 0 });
@@ -79,9 +73,7 @@ export const Ghost = ({
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx) return;
     const { width, height } = LAYOUT.cell;
-    ctx.setTransform(backing, 0, 0, backing, 0, 0);
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, width, height);
+    resetCanvas(ctx, backing, width, height);
     if (!leaving)
       poseRef.current = {
         cell: ghostCell(step, still ? 0 : clock),
@@ -106,16 +98,10 @@ export const Ghost = ({
       aria-hidden
       width={LAYOUT.cell.width * backing}
       height={LAYOUT.cell.height * backing}
-      className={cn(x === undefined ? 'block' : 'absolute', className)}
+      className="block"
       style={{
-        width: `calc(var(--px) * ${LAYOUT.cell.width})`,
-        height: `calc(var(--px) * ${LAYOUT.cell.height})`,
-        ...(x === undefined
-          ? {}
-          : {
-              left: `calc(var(--px) * ${x})`,
-              top: `calc(var(--px) * ${LAYOUT.feet - LAYOUT.cell.height})`,
-            }),
+        width: px(LAYOUT.cell.width),
+        height: px(LAYOUT.cell.height),
       }}
     />
   );
