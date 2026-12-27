@@ -1,5 +1,6 @@
 import type { Position, RoomId } from './board';
 import type { CastId, Incident } from './incident';
+import { hasCell, sameLine, AXES, samePosition } from './position';
 import {
   type Placements,
   allCells,
@@ -7,7 +8,6 @@ import {
   culpritRuleStatus,
   refusingAt,
   roomAt,
-  samePosition,
 } from './rules';
 
 /**
@@ -130,16 +130,6 @@ export const markingRank = (technique: MarkingTechnique) =>
 const reaches = (limit: MarkingTechnique, technique: MarkingTechnique) =>
   markingRank(limit) >= markingRank(technique);
 
-const AXES = [
-  ['row', 0],
-  ['column', 1],
-] as const;
-
-const has = (cells: readonly Position[], cell: Position) =>
-  cells.some(other => samePosition(other, cell));
-
-const sameLine = (a: Position, b: Position) => a[0] === b[0] || a[1] === b[1];
-
 export const markingStart = (placed: Placements = new Map()): MarkingState => ({
   placed,
   crossed: [],
@@ -219,7 +209,7 @@ const unplacedOf = (incident: Incident, state: MarkingState) =>
   incident.cast.map(({ id }) => id).filter(id => !state.placed.has(id));
 
 const isFree = (state: MarkingState, cell: Position) =>
-  !has(state.crossed, cell) &&
+  !hasCell(state.crossed, cell) &&
   ![...state.placed.values()].some(at => sameLine(at, cell));
 
 interface Seen {
@@ -252,7 +242,7 @@ const readFree = (incident: Incident, state: MarkingState): Position[] => {
   const { standable } = sheetOf(incident);
   const open = unplacedOf(incident, state).map(id => standable.get(id)!);
   return allCells(incident.board).filter(
-    cell => isFree(state, cell) && open.some(cells => has(cells, cell)),
+    cell => isFree(state, cell) && open.some(cells => hasCell(cells, cell)),
   );
 };
 
@@ -286,7 +276,7 @@ const readCells = (
   const direct = sheetOf(incident).direct.get(member)!;
   const fact = state.facts.get(member);
   let cells = direct.cells.filter(
-    cell => isFree(state, cell) && (!fact || has(fact, cell)),
+    cell => isFree(state, cell) && (!fact || hasCell(fact, cell)),
   );
   const clues = [...direct.clues];
   if (!isRelated || state.placed.size === 0)
@@ -346,7 +336,8 @@ const personSteps = (
           }),
         ];
       const out = free.filter(
-        cell => !has(cells, cell) && cells.every(from => sameLine(from, cell)),
+        cell =>
+          !hasCell(cells, cell) && cells.every(from => sameLine(from, cell)),
       );
       if (out.length === 0) return [];
       const move = onlyLine(cells) ? 'lineLock' : 'seenByAll';
@@ -465,7 +456,7 @@ const companies = (incident: Incident, state: MarkingState): MarkingStep[] => {
   if (cells.length === 1)
     return [step({ kind: 'place', member, position: cells[0]! })];
   const out = freeCells(incident, state).filter(
-    cell => !has(cells, cell) && cells.every(from => sameLine(from, cell)),
+    cell => !hasCell(cells, cell) && cells.every(from => sameLine(from, cell)),
   );
   return [
     ...(out.length > 0 ? [step({ kind: 'cross', cells: out })] : []),
@@ -546,7 +537,7 @@ const groupLocks = (incident: Incident, state: MarkingState): MarkingStep[] => {
         marks,
       });
       const inLines = (cell: Position) => lines.includes(cell[index]);
-      const out = free.filter(cell => inLines(cell) && !has(cells, cell));
+      const out = free.filter(cell => inLines(cell) && !hasCell(cells, cell));
       const narrowed = open.flatMap(({ member, cells: theirs }) => {
         if (members.includes(member)) return [];
         const left = theirs.filter(cell => !inLines(cell));

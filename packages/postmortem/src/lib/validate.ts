@@ -1,6 +1,6 @@
 import { FURNITURE, type Position } from './board';
 import { byRoster } from './cast';
-import type { CastId, Clue, ClueType, Incident } from './incident';
+import type { Clue, ClueType, Incident } from './incident';
 import { isTheirOwn } from './named';
 import { statementFault } from './phrases';
 import {
@@ -19,6 +19,9 @@ const GIVEAWAY_TYPES: readonly ClueType[] = [
   'alone',
   'roomCount',
 ];
+
+/** Statements per cast member, at most (spec, Generator step 4) */
+export const MAX_STATEMENTS = 2;
 
 const at = ([row, column]: Position) => `[${row}, ${column}]`;
 
@@ -92,8 +95,10 @@ export const soundness = (incident: Incident): readonly string[] => {
   for (const { id } of incident.cast) {
     const count = incident.clues.filter(clue => clue.subject === id).length;
     if (count === 0) faults.push(`clues: ${id} has no statement`);
-    if (count > 2)
-      faults.push(`clues: ${id} has ${count} statements, at most 2`);
+    if (count > MAX_STATEMENTS)
+      faults.push(
+        `clues: ${id} has ${count} statements, at most ${MAX_STATEMENTS}`,
+      );
     if (count > 0 && !incident.clues.some(clue => isTheirOwn(clue, id)))
       faults.push(
         `clues: ${id}'s only statement is a room count, which does not name them`,

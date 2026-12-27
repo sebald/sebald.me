@@ -1,6 +1,7 @@
 import { FURNITURE, type FurnitureType } from './board';
-import type { CastId, Clue, Incident } from './incident';
-import { namesSubject } from './named';
+import type { Clue, Incident } from './incident';
+import { namesSubject, nameOf, capital } from './named';
+import { roomOf } from './rules';
 
 /** The spec: one sentence, under 70 characters */
 export const STATEMENT_LENGTH = 70;
@@ -8,11 +9,6 @@ export const STATEMENT_LENGTH = 70;
 const COUNTS = ['Nobody', 'one', 'two', 'three'] as const;
 
 const PREPOSITION = /^(by|at|near|on|in|under|beside|next to|along|against)\b/;
-
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-const nameOf = (incident: Incident, id: CastId) =>
-  incident.cast.find(member => member.id === id)!.name;
 
 const isOneOfMany = (incident: Incident, type: FurnitureType) =>
   incident.board.furniture.filter(p => p.type === type).length > 1;
@@ -24,9 +20,6 @@ const piece = (incident: Incident, type: FurnitureType) => {
     return `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
   return `the ${name}`;
 };
-
-const roomName = (incident: Incident, id: string) =>
-  incident.board.rooms.find(room => room.id === id)!.name;
 
 /** A row or column name as it reads after "was": "in the back row", "by the left wall" */
 const linePhrase = (name: string) =>
@@ -42,9 +35,9 @@ export const phrasesOf = (incident: Incident, clue: Clue): string[] => {
   const subject = incident.cast.find(member => member.id === clue.subject)!;
   switch (clue.type) {
     case 'inRoom':
-      return [`was in the ${roomName(incident, clue.room)}`];
+      return [`was in the ${roomOf(incident.board, clue.room).name}`];
     case 'notInRoom':
-      return [`was not in the ${roomName(incident, clue.room)}`];
+      return [`was not in the ${roomOf(incident.board, clue.room).name}`];
     case 'onFurniture':
       return [
         `was ${subject.character === 'leni' ? 'curled up' : 'sitting'} on ${piece(incident, clue.furniture)}`,
@@ -73,7 +66,7 @@ export const phrasesOf = (incident: Incident, clue: Clue): string[] => {
           ]
         : [`was not beside ${piece(incident, clue.furniture)}`];
     case 'roomCount': {
-      const room = roomName(incident, clue.room);
+      const room = roomOf(incident.board, clue.room).name;
       if (clue.count === 0)
         return [
           `None of the cast was in the ${room}`,
@@ -89,7 +82,7 @@ export const phrasesOf = (incident: Incident, clue: Clue): string[] => {
       return [
         clue.room === null
           ? 'was alone in a room'
-          : `had the ${roomName(incident, clue.room)} to themselves`,
+          : `had the ${roomOf(incident.board, clue.room).name} to themselves`,
       ];
     case 'sameRoomAs':
       return [`was in the same room as ${nameOf(incident, clue.other)}`];

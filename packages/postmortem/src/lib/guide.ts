@@ -8,8 +8,9 @@ import {
 import type { Position } from './board';
 import type { CastId, Incident } from './incident';
 import type { BoardState } from './play';
+import { hasCell, samePosition } from './position';
 import type { PressRefusal } from './press';
-import { allCells, clueStatus, samePosition } from './rules';
+import { allCells, clueStatus } from './rules';
 
 /** Something the player did, as Day One's ghost hears it */
 export type Moment =
@@ -21,11 +22,8 @@ export type Moment =
 const goalOf = (beat: Beat): BeatGoal | null =>
   beat.move.kind === 'do' ? beat.move.goal : null;
 
-const has = (cells: readonly Position[], cell: Position) =>
-  cells.some(other => samePosition(other, cell));
-
 const shown = (goal: BeatGoal | null, board: BoardState) => {
-  if (goal?.kind === 'cross') return has(board.crossed, goal.cell);
+  if (goal?.kind === 'cross') return hasCell(board.crossed, goal.cell);
   if (goal?.kind !== 'place') return false;
   const at = board.placements.get(goal.member);
   return at !== undefined && samePosition(at, goal.cell);
@@ -75,7 +73,7 @@ const isMade = (
   board: BoardState,
 ) => {
   if (when.kind === 'crossed')
-    return when.cells.some(cell => has(board.crossed, cell));
+    return when.cells.some(cell => hasCell(board.crossed, cell));
   const at = board.placements.get(when.member);
   if (when.kind === 'missing') return !at;
   if (!at) return false;
@@ -148,6 +146,11 @@ export const pointedOutBy = (
   const { target, when } = says;
   if (!target) return [];
   return when.kind === 'crossed' && target.kind === 'cells'
-    ? [{ ...target, cells: target.cells.filter(c => has(board.crossed, c)) }]
+    ? [
+        {
+          ...target,
+          cells: target.cells.filter(c => hasCell(board.crossed, c)),
+        },
+      ]
     : [target];
 };

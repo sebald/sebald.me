@@ -5,6 +5,7 @@ import {
   type Furniture,
   type FurnitureType,
   type Position,
+  type Room,
   type RoomId,
 } from './board';
 import { isPerson } from './cast';
@@ -27,6 +28,9 @@ export const cellAt = (board: Board, [row, column]: Position): Cell =>
 
 export const roomAt = (board: Board, position: Position): RoomId =>
   cellAt(board, position).room;
+
+export const roomOf = (board: Board, id: RoomId): Room =>
+  board.rooms.find(room => room.id === id)!;
 
 const pieces = new WeakMap<Board, ReadonlyMap<string, Furniture>>();
 

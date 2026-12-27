@@ -4,9 +4,9 @@ import {
   type Board,
   type Cell,
   FURNITURE,
-  type FurnitureType,
   ROOM_KINDS,
   RoomIdSchema,
+  FURNITURE_TYPES,
 } from '../lib/board';
 import { NAMES, PEOPLE, isPerson } from '../lib/cast';
 import {
@@ -20,11 +20,6 @@ import {
 } from '../lib/incident';
 
 const clueTypes = Object.keys(CLUE_TIERS) as [ClueType, ...ClueType[]];
-
-const furnitureTypes = Object.keys(FURNITURE) as [
-  FurnitureType,
-  ...FurnitureType[],
-];
 
 /**
  * Words after a comma at the end of a statement that add no fact: "Bo was
@@ -44,7 +39,7 @@ export const TailSchema = z.strictObject({
       types: z.optional(z.array(z.enum(clueTypes)).check(z.minLength(1))),
       rooms: z.optional(z.array(z.enum(ROOM_KINDS)).check(z.minLength(1))),
       furniture: z.optional(
-        z.array(z.enum(furnitureTypes)).check(z.minLength(1)),
+        z.array(z.enum(FURNITURE_TYPES)).check(z.minLength(1)),
       ),
     }),
   ),

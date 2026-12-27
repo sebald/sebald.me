@@ -1,5 +1,10 @@
 import { isPerson } from './cast';
-import type { CastId, Incident, Severity } from './incident';
+import {
+  type CastId,
+  type Incident,
+  type Severity,
+  SEVERITIES,
+} from './incident';
 import {
   type MarkingRecord,
   type MarkingState,
@@ -26,8 +31,6 @@ export const HARDEST: Record<Severity, MarkingTechnique> = {
   'SEV-2': 'groupLock',
   'SEV-1': 'whatIf',
 };
-
-const LADDER = ['onboarding', 'SEV-4', 'SEV-3', 'SEV-2', 'SEV-1'] as const;
 
 /** Different places to start: a person's statements, or an empty room, that lead to a mark on the empty board */
 export const MIN_OPENING = 2;
@@ -70,7 +73,7 @@ const seenLimit = (limit: MarkingTechnique): MarkingTechnique =>
   limit === 'whatIf' ? 'groupLock' : limit;
 
 const severityBy = (incident: Incident): Severity | null =>
-  LADDER.find(
+  SEVERITIES.find(
     severity =>
       (severity !== 'onboarding' || incident.board.size === 4) &&
       solveByMarking(incident, HARDEST[severity]).solved,

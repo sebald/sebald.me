@@ -16,7 +16,6 @@ import {
   type CastId,
   type Clue,
   type ClueTier,
-  type ClueType,
   type Incident,
   type IncidentFile,
   SEVERITIES,
@@ -30,7 +29,7 @@ import {
   sheetOf,
   solveByMarking,
 } from './marking';
-import { isTheirOwn } from './named';
+import { isTheirOwn, isNegative } from './named';
 import { STATEMENT_LENGTH, draftStatement } from './phrases';
 import {
   HARDEST,
@@ -46,9 +45,10 @@ import {
   openingOf,
   playability,
 } from './playable';
+import { sameLine } from './position';
 import { allCells, clueStatus, refusingAt, roomAt } from './rules';
 import { spareClues } from './solutions';
-import { givesCulpritAway, soundness } from './validate';
+import { givesCulpritAway, soundness, MAX_STATEMENTS } from './validate';
 
 export type Generated =
   | { ok: true; file: IncidentFile }
@@ -61,9 +61,6 @@ const TIERS: Record<Severity, readonly ClueTier[]> = {
   'SEV-2': [1, 2, 3],
   'SEV-1': [1, 2, 3],
 };
-
-/** Statements per cast member, at most (spec, Generator step 4) */
-const MAX_STATEMENTS = 2;
 
 /** Seeds tried, the given one included */
 const TRIES = 100;
@@ -93,8 +90,6 @@ const shuffled = <T>(next: Random, items: readonly T[]): T[] => {
   }
   return copy;
 };
-
-const sameLine = (a: Position, b: Position) => a[0] === b[0] || a[1] === b[1];
 
 /**
  * Spec step 2: target and culprit together in one room, everyone else
@@ -223,14 +218,6 @@ export const candidateClues = (incident: Incident): Clue[] =>
         !givesCulpritAway(incident, clue),
     )
     .map(clue => ({ ...clue, text: draftStatement(incident, clue) }));
-
-const NEGATIVE: readonly ClueType[] = [
-  'notInRoom',
-  'notBesideFurniture',
-  'differentRoomFrom',
-];
-
-const isNegative = (clue: Clue) => NEGATIVE.includes(clue.type);
 
 /**
  * What a draft may say. A room count marks nothing unless the room is

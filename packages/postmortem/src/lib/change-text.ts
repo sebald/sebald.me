@@ -1,7 +1,8 @@
 import type { Position } from './board';
 import type { CastId, Incident } from './incident';
+import { capital, nameOf } from './named';
 import type { BoardState } from './play';
-import { placeLabel, sentenceName } from './press';
+import { placeLabel } from './press';
 import { samePosition } from './rules';
 
 const only = (cells: readonly Position[], others: readonly Position[]) =>
@@ -27,17 +28,15 @@ export const changeText = (
   before: BoardState,
   now: BoardState,
 ): string => {
-  const nameOf = (id: CastId) =>
-    incident.cast.find(member => member.id === id)!.name;
   const at = (cell: Position) => placeLabel(incident, cell);
 
   const moved = incident.cast.flatMap(({ id, name }) => {
     const from = before.placements.get(id);
     const to = now.placements.get(id);
-    if (!to) return from ? [`${sentenceName(name)} is not placed.`] : [];
+    if (!to) return from ? [`${capital(name)} is not placed.`] : [];
     return from && samePosition(from, to)
       ? []
-      : [`${sentenceName(name)} is back: ${at(to)}.`];
+      : [`${capital(name)} is back: ${at(to)}.`];
   });
   if (moved.length > 0) return moved.join(' ');
 
@@ -53,10 +52,10 @@ export const changeText = (
     ...added.map(cell => `X: ${at(cell)}.`),
     ...incident.cast.flatMap(({ id }) => [
       ...only(marksOf(before, id), marksOf(now, id)).map(
-        cell => `No maybe for ${nameOf(id)}: ${at(cell)}.`,
+        cell => `No maybe for ${nameOf(incident, id)}: ${at(cell)}.`,
       ),
       ...only(marksOf(now, id), marksOf(before, id)).map(
-        cell => `Maybe ${nameOf(id)}: ${at(cell)}.`,
+        cell => `Maybe ${nameOf(incident, id)}: ${at(cell)}.`,
       ),
     ]),
     ...incident.clues.flatMap(({ text }, clue) => {

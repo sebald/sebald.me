@@ -2,9 +2,10 @@ import type { Position } from './board';
 import { canTalk } from './cast';
 import { accuse } from './engine';
 import type { CastId, Incident } from './incident';
+import { nameOf, capital } from './named';
 import type { BoardState } from './play';
 import { missesCount } from './progress';
-import { culpritOf, roomAt } from './rules';
+import { culpritOf, roomAt, roomOf } from './rules';
 import type { Run } from './save';
 
 /** What a board says about itself: `open` until everyone has a place */
@@ -39,14 +40,8 @@ export const crimeRoom = (
 ): readonly Position[] => {
   const at = board.placements.get(incident.target);
   if (!at) return [];
-  const id = roomAt(incident.board, at);
-  return incident.board.rooms.find(room => room.id === id)!.cells;
+  return roomOf(incident.board, roomAt(incident.board, at)).cells;
 };
-
-const nameOf = (incident: Incident, id: CastId) =>
-  incident.cast.find(member => member.id === id)!.name;
-
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** What the player is after, on show from the first move */
 export const goalText = (incident: Incident) =>
@@ -69,8 +64,7 @@ export const deniedText = (incident: Incident, member: CastId) =>
 /** Why it can only be them, in the statements' words, which name a room by its own name */
 export const solvedText = (incident: Incident) => {
   const at = incident.solution.get(incident.target)!;
-  const id = roomAt(incident.board, at);
-  const room = incident.board.rooms.find(other => other.id === id)!;
+  const room = roomOf(incident.board, roomAt(incident.board, at));
   return `It was ${nameOf(incident, incident.culprit)}, alone with ${nameOf(incident, incident.target)} in the ${room.name}.`;
 };
 
