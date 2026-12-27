@@ -13,7 +13,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-LOADING-4
-    text: Keep each of a Loading's `lines` to 32 letters, and let the first one say that it is loading; many see no other.
+    text: Keep each of a Loading's `lines` to 29 letters, without a full stop or "Loading"; the moving dots after it say that.
     web: neutral
     markers: [review]
   - id: A-LOADING-1

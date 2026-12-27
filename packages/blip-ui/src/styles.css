@@ -184,16 +184,7 @@
   --animate-bui-cue:
     bui-cue-from 1s steps(1) infinite, bui-cue-to 1s steps(1) infinite;
 
-  @keyframes bui-appear {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  --animate-bui-appear: bui-appear 10ms steps(1) both;
+  --animate-bui-appear: bui-enter 10ms steps(1) both;
 
   /* A line's turn (`Loading`), as `bui-cue` does it: letters in HTML have no
      `fill-opacity` */
@@ -206,6 +197,18 @@
 
   --animate-bui-line:
     bui-cue-from 1s steps(1) infinite, bui-line-to 1s steps(1) infinite;
+
+  /* None of a line's three dots, then one more with each step */
+  @keyframes bui-dots {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  --animate-bui-dots: bui-dots 1s steps(4, jump-none) infinite;
 
   @keyframes bui-shake {
     0% {
