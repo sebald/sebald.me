@@ -52,7 +52,7 @@ export const SEAT_LIFT: Record<SeatType, number> = {
 };
 
 /** Each piece's box; one taller than its cell rises into the cell above */
-export const FURNITURE_SIZE: Record<FurnitureType, Size> = {
+const FURNITURE_SIZE: Record<FurnitureType, Size> = {
   chair: { width: 10, height: 16 },
   officeChair: { width: 12, height: 17 },
   sofa: { width: 20, height: 16 },
@@ -138,7 +138,7 @@ export const CLOTHING: Record<PersonId, `#${string}`> = {
 };
 
 /**
- * Through Blip UI's `Portrait`: the cast and the ghost. 48 by 48 art pixels,
+ * Through Blip UI's `Portrait`: the cast. 48 by 48 art pixels,
  * at k 0.5 in the medium frame and k 1 in the large one
  */
 export const PORTRAIT: Size = { width: 24, height: 24 };
@@ -336,7 +336,7 @@ export type SpriteName =
   | `landing/${PersonId}/${TokenPose}/1`
   /** Leni comes back up in a picture of her own, her ears still settling */
   | `landing/leni/${TokenPose}/2`
-  | `portrait/${PersonId | 'ghost'}`
+  | `portrait/${PersonId}`
   | `target/${keyof typeof TARGET_POSES}`
   | `object/${ObjectId}`
   | `mark/${CharacterId}`

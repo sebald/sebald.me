@@ -478,44 +478,38 @@
       "width": 48,
       "height": 48
     },
-    "portrait/ghost": {
+    "portrait/intern": {
       "x": 392,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/intern": {
+    "portrait/it": {
       "x": 441,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/it": {
+    "portrait/leni": {
       "x": 490,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/leni": {
+    "portrait/pm-jo": {
       "x": 539,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/pm-jo": {
+    "portrait/pm-nadia": {
       "x": 588,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/pm-nadia": {
-      "x": 637,
-      "y": 0,
-      "width": 48,
-      "height": 48
-    },
     "portrait/pm-piet": {
-      "x": 686,
+      "x": 637,
       "y": 0,
       "width": 48,
       "height": 48

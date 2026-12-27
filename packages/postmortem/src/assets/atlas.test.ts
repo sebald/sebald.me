@@ -32,7 +32,7 @@ const EXPECTED: AtlasSprite[] = [
     TOKEN_POSES.map(pose => `landing/${id}/${pose}/1` as const),
   ),
   ...TOKEN_POSES.map(pose => `landing/leni/${pose}/2` as const),
-  ...[...PEOPLE, 'ghost' as const].map(id => `portrait/${id}` as const),
+  ...PEOPLE.map(id => `portrait/${id}` as const),
   ...OBJECTS.map(id => `object/${id}` as const),
   ...(Object.keys(TARGET_POSES) as (keyof typeof TARGET_POSES)[]).map(
     id => `target/${id}` as const,
