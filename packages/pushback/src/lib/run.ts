@@ -20,6 +20,7 @@ import {
   isFlawless,
 } from './duel';
 import { type PairId, type Role, closersOf, deckPool } from './lines';
+import { openingFor } from './opening';
 
 export interface RunState {
   role: Role;
@@ -140,6 +141,7 @@ export const duelSetupFor = (
     collected: state.collected,
     seed: options.seed,
     encounter: state.run.seed + state.attempts,
+    opening: openingFor(state, index),
     fumbleTurn: state.run.seed + fumblesOf(state, character.role),
     silence: options.silence,
     buddy: options.buddy === true,

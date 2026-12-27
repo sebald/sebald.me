@@ -542,6 +542,58 @@ describe('the end of a duel', () => {
   });
 });
 
+describe('walking in', () => {
+  it('starts with the other one alone, and ends with both at their places', () => {
+    for (const cast of CASTS) {
+      const arena = new Arena(cast);
+      const [left, right] = arena.fighters;
+      arena.expect();
+      assert.ok(left.base + left.x < 0, 'not there yet');
+      assert.notEqual(right.drawing, 'k1');
+      arena.gesture(0, 'enter');
+      let ticks = 0;
+      let startled = false;
+      while (arena.busy) {
+        arena.tick();
+        assert.ok(++ticks < 90, 'within a second and a half');
+        assert.ok(Number.isInteger(left.x) && Number.isInteger(left.y));
+        startled ||= right.doing === 'caught';
+      }
+      assert.ok(startled);
+      for (let i = 0; i < 90; i++) arena.tick();
+      for (const f of arena.fighters) assert.deepEqual([f.x, f.y], [0, 0]);
+    }
+  });
+
+  it('skipped at any moment, has both where they belong and the other one caught', () => {
+    for (let after = 0; after < 70; after++) {
+      const arena = new Arena(JO_BO);
+      arena.expect();
+      arena.gesture(0, 'enter');
+      for (let i = 0; i < after; i++) arena.tick();
+      arena.arrive();
+      arena.gesture(0, 'talk', 'Got a minute?');
+      const [left, right] = arena.fighters;
+      assert.deepEqual([left.x, left.y], [0, 0], `after ${after}`);
+      assert.equal(right.doing, 'caught', `after ${after}`);
+      arena.gesture(1, 'talk', 'No.');
+      assert.deepEqual([right.x, right.y], [0, 0], `after ${after}`);
+    }
+  });
+
+  it('is the left one alone in the middle, before the first duel', () => {
+    const arena = new Arena(JO_BO);
+    arena.alone();
+    arena.fall(2);
+    arena.gesture(0, 'waits');
+    for (let i = 0; i < 200; i++) arena.tick();
+    const [left, right] = arena.fighters;
+    assert.equal(left.base, ARENA.width / 2);
+    assert.ok(right.hidden);
+    assert.equal(arena.dark, 2);
+  });
+});
+
 describe('a gesture', () => {
   it('talks until it is hushed', () => {
     const arena = new Arena(JO_BO);

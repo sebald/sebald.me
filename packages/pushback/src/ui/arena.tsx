@@ -1,7 +1,13 @@
 'use client';
 
 import { BitmapText } from '@sebald/blip-ui';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { ARENA, type ArenaCast, TICKS } from '../lib/arena/cast';
 import type { Dark } from '../lib/arena/light';
@@ -26,16 +32,22 @@ const FIGHT_LATE_MS = 10_000;
  * not be fetched, or not in time: the duel then goes on with the sheets the
  * page has, to its end, also when the fight comes after all
  */
-export const useFight = (cast: ArenaCast | null) => {
+export const useFight = (
+  cast: ArenaCast | null,
+  /** Sets the scene before its first picture */
+  prepare?: (arena: Fight['arena']) => void,
+) => {
   const [loaded, setLoaded] = useState<{
     cast: ArenaCast;
     fight: Fight | null;
   } | null>(null);
+  const set = useEffectEvent((fight: Fight) => prepare?.(fight.arena));
   useEffect(() => {
     if (!cast) return;
     let live = true;
     const settle = (fight: Fight | null) => {
       clearTimeout(late);
+      if (live && fight) set(fight);
       if (live) setLoaded({ cast, fight });
       live = false;
     };

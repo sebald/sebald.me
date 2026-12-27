@@ -37,6 +37,7 @@ import {
   pairById,
   poolOfPhrase,
 } from './lines';
+import type { Opening } from './opening';
 import { Rng, seedRng } from './random';
 
 export type Side = 'player' | 'opponent';
@@ -56,6 +57,8 @@ export interface DuelSetup {
    * the barks are picked in turn by it (`inTurn`)
    */
   encounter?: number;
+  /** What it opens with; without one (the demo) only their intro */
+  opening?: Opening;
   /**
    * Where the opponent's fumbles go on from, so a rematch doesn't start
    * with the ones just heard

@@ -1,5 +1,6 @@
 import type { Act, Arena, Fighter } from './arena';
 import type { DrawingId } from './cast';
+import { asks, busy, caught, enter, outside, waits } from './entrances';
 import { BREATH } from './guard';
 import { LIPS } from './mouths';
 import { LEAD, speechFor } from './speech';
@@ -101,7 +102,17 @@ function* lose(arena: Arena, f: Fighter): Act {
   for (;;) yield* breathe(f, [0, 1], 30);
 }
 
-export type GestureId = 'talk' | 'boast' | 'win' | 'lose';
+export type GestureId =
+  | 'talk'
+  | 'boast'
+  | 'win'
+  | 'lose'
+  | 'outside'
+  | 'busy'
+  | 'enter'
+  | 'caught'
+  | 'asks'
+  | 'waits';
 
 export const GESTURES: Record<
   GestureId,
@@ -112,4 +123,10 @@ export const GESTURES: Record<
   boast: (_, f, line) => speak(f, LIPS[f.actor.id].k3 ? 'k3' : 'k2', line),
   win,
   lose,
+  outside: (_, f) => outside(f),
+  busy: (_, f) => busy(f),
+  enter,
+  caught,
+  asks: (_, f) => asks(f),
+  waits: (_, f) => waits(f),
 };

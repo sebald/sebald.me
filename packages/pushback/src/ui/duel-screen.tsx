@@ -72,7 +72,7 @@ import {
   pairById,
 } from '../lib/lines';
 import { playerName } from '../lib/save';
-import { PLAYER_SHEETS } from '../lib/sprites';
+import { FRAME_MS, PLAYER_SHEETS } from '../lib/sprites';
 import {
   type Step,
   AMBIENT,
@@ -172,6 +172,9 @@ const tallLift = (rows: number, scale: number, height: number) =>
  * lines, even at two presses a second, must not start the next duel
  */
 const END_REST_MS = 750;
+
+/** The entrance waits this long for the arena to load, then the talk begins */
+const LATE_MS = 2000;
 
 const styles = {
   pause: cva({
@@ -302,10 +305,19 @@ export const DuelScreen = ({
     () => arenaCast(playerSheet, character.sheet, scene),
     [playerSheet, character.sheet, scene],
   );
-  const { fight, failed } = useFight(wanted);
-  const cast = failed ? null : wanted;
-  const arena = fight?.arena ?? null;
-  const fought = cast !== null && !reduced;
+  const { opening } = state.setup;
+  const entering = opening !== undefined && !opening.again;
+  const duelFight = useFight(wanted, arena => {
+    if (entering && !reduced) arena.expect();
+  });
+  const elsewhere = opening?.want?.room;
+  const beforeCast = useMemo(
+    () => elsewhere && arenaCast(playerSheet, character.sheet, elsewhere),
+    [playerSheet, character.sheet, elsewhere],
+  );
+  const beforeFight = useFight(beforeCast ?? null, arena => arena.alone());
+  const { failed } = duelFight;
+  const fought = !failed && !reduced;
 
   const stateRef = useRef(state);
   const clockRef = useRef(clock);
@@ -336,6 +348,14 @@ export const DuelScreen = ({
 
   const step: Step | undefined =
     steps[Math.min(cursor.index, steps.length - 1)];
+  // The run's first scene is in another room, with the player alone in it
+  const before =
+    step?.kind === 'line' && step.before && !beforeFight.failed && !failed
+      ? step.before
+      : undefined;
+  const cast = failed ? null : before && beforeCast ? beforeCast : wanted;
+  const { fight } = before ? beforeFight : duelFight;
+  const arena = fight?.arena ?? null;
   const typingDone =
     !step ||
     step.kind !== 'line' ||
@@ -367,6 +387,12 @@ export const DuelScreen = ({
           else setCursor({ ...cursor, elapsed });
           break;
         }
+        case 'enter':
+          // Slow to load, the duel goes on without waiting for the entrance
+          if (arena ? elapsed >= FRAME_MS && !arena.busy : elapsed >= LATE_MS)
+            advance();
+          else setCursor({ ...cursor, elapsed });
+          break;
         case 'strike':
           if (
             (arena?.settled ?? true) &&
@@ -423,19 +449,26 @@ export const DuelScreen = ({
 
   const confirm = useCallback(() => {
     if (!step) return;
-    if (step.kind === 'line' && !typingDone) {
+    if (step.kind === 'line' && step.before) {
+      // One press leaves the whole scene, for the duel
+      setCursor({
+        ...atStart(key),
+        index: steps.findIndex(s => s.kind !== 'line' || !s.before),
+      });
+    } else if (step.kind === 'line' && !typingDone) {
       setCursor({ ...cursor, skipped: true });
     } else if (step.kind === 'strike') {
       arena?.rush();
       setCursor({ ...cursor, skipped: true });
     } else if (
       step.kind === 'line' ||
+      step.kind === 'enter' ||
       step.kind === 'reveal' ||
       step.kind === 'beat'
     ) {
       advance();
     }
-  }, [step, typingDone, cursor, advance, arena]);
+  }, [step, steps, key, typingDone, cursor, advance, arena]);
 
   useKeys(
     useMemo(
@@ -529,7 +562,14 @@ export const DuelScreen = ({
       if (cursor.index > 0) return;
       arena.gesture(0, state.winner === 'player' ? 'win' : 'lose');
       arena.gesture(1, state.winner === 'player' ? 'lose' : 'win');
+    } else if (step.kind === 'enter') {
+      arena.gesture(0, 'enter');
+    } else if (step.kind === 'line' && step.before) {
+      arena.gesture(0, step.before);
     } else if (step.kind === 'line') {
+      // Skipped on the way in: they are caught all the same
+      if (entering && state.phase === 'intro' && step.speaker === 'player')
+        arena.arrive();
       const closing =
         state.exchange?.micDrop === true &&
         state.exchange.by === step.speaker &&
@@ -626,7 +666,7 @@ export const DuelScreen = ({
       ? shownBefore
       : state;
   const model: FrameModel = {
-    scene,
+    scene: cast?.scene ?? scene,
     view,
     room: cast ? ARENA_ROOMS[cast.scene] : undefined,
   };
@@ -694,7 +734,7 @@ export const DuelScreen = ({
       return `${who}: ${step.text}`;
     }
     // Already said with the line it belongs to
-    if (step.kind === 'strike') return '';
+    if (step.kind === 'strike' || step.kind === 'enter') return '';
     if (step.kind === 'reveal') return `Should have said: ${step.text}`;
     if (step.kind === 'menu') return showsHint(state) ? HINT : prompt(state);
     if (step.kind === 'wait') {
@@ -761,11 +801,17 @@ export const DuelScreen = ({
       ]}
       touch="Tap a line"
     />
+  ) : step?.kind === 'line' && step.before ? (
+    <Legend keys={[['Enter', 'skip']]} touch="Tap to skip" />
   ) : step?.kind === 'line' ||
+    step?.kind === 'enter' ||
     step?.kind === 'strike' ||
     step?.kind === 'reveal' ? (
     <Legend keys={[['Enter', 'continue']]} touch="Tap to continue" />
   ) : null;
+
+  // Nobody fights yet: the bars come in with the first exchange
+  const arriving = entering && state.phase === 'intro';
 
   const won = state.winner === 'player';
   const flawless = isFlawless(state) && state.setup.buddy !== true;
@@ -800,7 +846,8 @@ export const DuelScreen = ({
     !demo &&
     (step?.kind !== 'beat' || released || reduced || fought);
 
-  const night = called ? nightOf(scene) : 0;
+  // Also while they wait for everybody's yes, before the first duel
+  const night = called ? nightOf(scene) : before === 'waits' ? 2 : 0;
 
   const band = cast ? (
     <ArenaBand
@@ -933,7 +980,10 @@ export const DuelScreen = ({
   const contents = (sizing: boolean) => (
     <>
       {step?.kind === 'line' && !asking && (
-        <Line variant={step.speaker === 'player' ? 'primary' : 'secondary'}>
+        <Line
+          variant={step.speaker === 'player' ? 'primary' : 'secondary'}
+          past={step.before === 'waits'}
+        >
           {typed(sizing)}
         </Line>
       )}
@@ -1094,7 +1144,7 @@ export const DuelScreen = ({
         // that stays under reduced motion
         className={cn(
           'transition-opacity duration-200 ease-bui-out',
-          called && 'opacity-0',
+          (called || arriving) && 'opacity-0',
         )}
       />
 
