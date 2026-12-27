@@ -2,12 +2,8 @@
 // paintings in `sources/pixel/closing`. They stand on the picture's bottom edge
 // as they are; above them the plain wall goes on in the colour it mostly has.
 //   node --import tsx src/assets/scripts/closing.mjs
-import { fileURLToPath } from 'node:url';
-
 import { CLOSING } from '../manifest.ts';
-import { load, sharp } from './image.mjs';
-
-const here = path => fileURLToPath(new URL(path, import.meta.url));
+import { here, load, saveWebp, sharp } from './image.mjs';
 
 /** Each art pixel's size in the file, so that a browser's own scaling blurs only its edge */
 const ENLARGED = { wide: 2, tall: 3 };
@@ -36,9 +32,6 @@ await Promise.all(
       })
       .png()
       .toBuffer();
-    await sharp(whole)
-      .resize({ width: width * ENLARGED[name], kernel: 'nearest' })
-      .webp({ lossless: true })
-      .toFile(here(`../closing/${name}.webp`));
+    await saveWebp(whole, width * ENLARGED[name], `../closing/${name}.webp`);
   }),
 );

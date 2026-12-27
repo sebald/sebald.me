@@ -1,10 +1,14 @@
 // Raw RGBA pictures for the art scripts: { data, width, height }.
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 export const sharp = createRequire(require.resolve('next/package.json'))(
   'sharp',
 );
+
+/** A path from this folder, for sharp */
+export const here = path => fileURLToPath(new URL(path, import.meta.url));
 
 export const load = async file => {
   const { data, info } = await sharp(file)
@@ -18,6 +22,13 @@ export const save = ({ data, width, height }, file) =>
   sharp(data, { raw: { width, height, channels: 4 } })
     .png()
     .toFile(file);
+
+/** Writes a picture `width` wide for the game, every pixel a hard-edged block */
+export const saveWebp = (input, width, file, options) =>
+  sharp(input, options)
+    .resize({ width, kernel: 'nearest' })
+    .webp({ lossless: true })
+    .toFile(here(file));
 
 export const blank = (width, height) => ({
   data: Buffer.alloc(width * height * 4),

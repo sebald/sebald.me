@@ -1,22 +1,8 @@
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import { MIN_DENSITY, TITLE } from './manifest';
-
-const sharp = createRequire(
-  createRequire(import.meta.url).resolve('next/package.json'),
-)('sharp') as (path: string) => {
-  ensureAlpha: () => {
-    raw: () => {
-      toBuffer: (options: { resolveWithObject: true }) => Promise<{
-        data: Buffer;
-        info: { width: number; height: number };
-      }>;
-    };
-  };
-};
+import { contrast, luminance, type Picture, readPicture } from './read-picture';
 
 type Name = keyof typeof TITLE;
 type Box = { x: number; y: number; width: number; height: number };
@@ -34,36 +20,22 @@ const TEXT_PLACES: Record<Name, Box[]> = {
   'tall-photos': [{ x: 0, y: 0, width: 320, height: 384 }],
 };
 
-const channel = (value: number) =>
-  value / 255 <= 0.04045
-    ? value / 255 / 12.92
-    : ((value / 255 + 0.055) / 1.055) ** 2.4;
-
-const luminance = (r: number, g: number, b: number) =>
-  0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-
 /** Blip's `--bui-text`, #c9c4b4 */
-const TEXT = luminance(0xc9, 0xc4, 0xb4);
+const TEXT = luminance([0xc9, 0xc4, 0xb4]);
 
-const read = (name: Name | `${Name}-lit`) =>
-  sharp(fileURLToPath(new URL(`title/${name}.webp`, import.meta.url)))
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-type Picture = Awaited<ReturnType<typeof read>>;
+const read = (name: Name | `${Name}-lit`) => readPicture(`title/${name}.webp`);
 
 /** Calls back for each image pixel of a box given in stage pixels */
 const visit = (
-  { info }: Picture,
+  picture: Picture,
   name: Name,
   { x, y, width, height }: Box,
   each: (at: number) => void,
 ) => {
-  const k = info.width / TITLE[name].width;
+  const k = picture.width / TITLE[name].width;
   for (let row = Math.ceil(y * k); row < Math.floor((y + height) * k); row++)
     for (let col = Math.ceil(x * k); col < Math.floor((x + width) * k); col++)
-      each((row * info.width + col) * 4);
+      each((row * picture.width + col) * 4);
 };
 
 const at = ({ data }: Picture, i: number) => [
@@ -78,15 +50,15 @@ const NAMES = Object.keys(TITLE) as Name[];
 describe('the title’s background', () => {
   for (const name of NAMES) {
     it(`has the manifest's proportions, finely enough: ${name}`, async () => {
-      const { info } = await read(name);
+      const picture = await read(name);
       const { width, height } = TITLE[name];
-      assert.equal(info.width * height, info.height * width);
-      assert.ok(info.width >= width * MIN_DENSITY);
+      assert.equal(picture.width * height, picture.height * width);
+      assert.ok(picture.width >= width * MIN_DENSITY);
     });
 
     it(`is only ever brightened by the lamp, pixel on pixel: ${name}`, async () => {
       const [wall, lit] = await Promise.all([read(name), read(`${name}-lit`)]);
-      assert.deepEqual(lit.info, wall.info);
+      assert.deepEqual([lit.width, lit.height], [wall.width, wall.height]);
       for (let i = 0; i < lit.data.length; i += 4) {
         const [r = 0, g = 0, b = 0, alpha = 0] = at(lit, i);
         const [wr = 0, wg = 0, wb = 0, there = 0] = at(wall, i);
@@ -101,8 +73,8 @@ describe('the title’s background', () => {
         visit(picture, name, box, i => {
           const [r = 0, g = 0, b = 0, alpha = 0] = at(picture, i);
           if (alpha === 0) return;
-          const contrast = (TEXT + 0.05) / (luminance(r, g, b) + 0.05);
-          assert.ok(contrast >= 4.5, `at ${i / 4}: ${contrast.toFixed(1)}`);
+          const reached = contrast(TEXT, luminance([r, g, b]));
+          assert.ok(reached >= 4.5, `at ${i / 4}: ${reached.toFixed(1)}`);
         });
     });
   }

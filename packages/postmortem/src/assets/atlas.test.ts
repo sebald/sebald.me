@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import { FURNITURE, ROOM_KINDS } from '../lib/board';
 import { OBJECTS, PEOPLE } from '../lib/cast';
@@ -19,19 +17,7 @@ import {
   TARGET_POSES,
   TOKEN_POSES,
 } from './manifest';
-
-const sharp = createRequire(
-  createRequire(import.meta.url).resolve('next/package.json'),
-)('sharp') as (path: string) => {
-  metadata: () => Promise<{ width?: number; height?: number }>;
-  ensureAlpha: () => {
-    raw: () => {
-      toBuffer: (options: {
-        resolveWithObject: true;
-      }) => Promise<{ data: Buffer; info: { width: number } }>;
-    };
-  };
-};
+import { readPicture } from './read-picture';
 
 const EXPECTED: AtlasSprite[] = [
   ...(Object.keys(FURNITURE) as (keyof typeof FURNITURE)[]).map(
@@ -86,10 +72,7 @@ describe('atlases', () => {
 
   for (const [sheet, boxes] of Object.entries(ATLAS_BOXES)) {
     it(`keeps every ${sheet} box inside its atlas, at least MIN_DENSITY per stage pixel`, async () => {
-      const path = fileURLToPath(
-        new URL(`atlas/${sheet}.webp`, import.meta.url),
-      );
-      const { width = 0, height = 0 } = await sharp(path).metadata();
+      const { width, height } = await readPicture(`atlas/${sheet}.webp`);
       for (const [name, box] of Object.entries(boxes)) {
         assert.ok(box.x >= 0 && box.y >= 0, name);
         assert.ok(box.x + box.width <= width, name);
@@ -99,19 +82,13 @@ describe('atlases', () => {
     });
 
     it(`paints something in every ${sheet} box, and no box overlaps another`, async () => {
-      const path = fileURLToPath(
-        new URL(`atlas/${sheet}.webp`, import.meta.url),
-      );
-      const { data, info } = await sharp(path)
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
+      const { data, width } = await readPicture(`atlas/${sheet}.webp`);
       const list = Object.entries(boxes);
       for (const [index, [name, box]] of list.entries()) {
         let opaque = 0;
         for (let y = box.y; y < box.y + box.height; y++) {
           for (let x = box.x; x < box.x + box.width; x++) {
-            if (data[(y * info.width + x) * 4 + 3] > 24) opaque++;
+            if (data[(y * width + x) * 4 + 3] > 24) opaque++;
           }
         }
         assert.ok(opaque > (box.width * box.height) / 10, `${name} is blank`);

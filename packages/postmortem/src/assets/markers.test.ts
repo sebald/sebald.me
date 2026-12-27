@@ -1,35 +1,18 @@
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import { ROOM_KINDS } from '../lib/board';
 import { MARKER_HEIGHTS, MARKERS } from './manifest';
+import { contrast, linear, readPicture } from './read-picture';
 
 type Rgb = readonly [number, number, number];
 
-const sharp = createRequire(
-  createRequire(import.meta.url).resolve('next/package.json'),
-)('sharp') as (path: string) => {
-  ensureAlpha: () => {
-    raw: () => { toBuffer: () => Promise<Buffer> };
-  };
-};
-
 const read = async (name: string): Promise<{ rgb: Rgb; alpha: number }[]> => {
-  const path = fileURLToPath(
-    new URL(`sources/pixel/${name}.png`, import.meta.url),
-  );
-  const data = await sharp(path).ensureAlpha().raw().toBuffer();
+  const { data } = await readPicture(`sources/pixel/${name}.png`);
   return Array.from({ length: data.length / 4 }, (_, i) => ({
     rgb: [data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!],
     alpha: data[i * 4 + 3]!,
   }));
-};
-
-const linear = (value: number) => {
-  const v = value / 255;
-  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 };
 
 const dot = (a: Rgb, b: Rgb) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -58,16 +41,13 @@ const SIGHT: Record<string, readonly [Rgb, Rgb, Rgb]> = {
   ],
 };
 
-const luminance = (colour: Rgb, sight: readonly [Rgb, Rgb, Rgb]) => {
+const seenLuminance = (colour: Rgb, sight: readonly [Rgb, Rgb, Rgb]) => {
   const light = colour.map(linear) as unknown as Rgb;
   const seen = sight.map(row =>
     Math.min(1, Math.max(0, dot(row, light))),
   ) as unknown as Rgb;
   return dot([0.2126, 0.7152, 0.0722], seen);
 };
-
-const contrast = (a: number, b: number) =>
-  (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
 /** `TAKEN` in ui/building.tsx, multiplied onto the floor of a taken cell */
 const TAKEN: Rgb = [172, 174, 191];
@@ -100,9 +80,11 @@ describe('floor markers', () => {
         for (const { room, open, taken } of floors)
           for (const [state, floor] of Object.entries({ open, taken }))
             for (const [name, sight] of Object.entries(SIGHT)) {
-              const under = luminance(floor, sight);
+              const under = seenLuminance(floor, sight);
               const best = Math.max(
-                ...lines.map(line => contrast(luminance(line, sight), under)),
+                ...lines.map(line =>
+                  contrast(seenLuminance(line, sight), under),
+                ),
               );
               assert.ok(
                 best >= 3,

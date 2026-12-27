@@ -14,15 +14,15 @@
 //   walls      <piece>.png, or <piece>-<room kind>.png for a room's own
 //   node --import tsx src/assets/scripts/pixel.mjs
 import { readdir, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 
-import { MIN_DENSITY, sizeOf } from '../manifest.ts';
-
-const require = createRequire(import.meta.url);
-const sharp = createRequire(require.resolve('next/package.json'))('sharp');
-
-const here = path => fileURLToPath(new URL(path, import.meta.url));
+import {
+  MARKER_HEIGHTS,
+  MARKERS,
+  MIN_DENSITY,
+  sizeOf,
+  TOKEN_POSES,
+} from '../manifest.ts';
+import { here, sharp } from './image.mjs';
 
 // One see-through pixel between pictures, so drawing a box never bleeds a
 // neighbour's edge in when the browser samples at a box's border.
@@ -92,7 +92,7 @@ const single = async (folder, kind) =>
   );
 
 // Standing above sitting, as the atlas test asks of every figure.
-const POSES = ['standing', 'sitting', 'target'];
+const POSES = [...TOKEN_POSES, 'target'];
 const figureFiles = await filesIn('figures');
 const people = [
   ...new Set(
@@ -116,7 +116,7 @@ const figures = await Promise.all(
 const landing = await Promise.all(
   people.map(id =>
     Promise.all(
-      ['standing', 'sitting'].flatMap(pose => [
+      TOKEN_POSES.flatMap(pose => [
         read('landing', `${id}-${pose}`, `landing/${id}/${pose}/1`),
         ...(id === 'leni'
           ? [read('landing', `${id}-${pose}-2`, `landing/${id}/${pose}/2`)]
@@ -134,10 +134,6 @@ const walls = [
     .filter(file => !rooms.some(room => file.endsWith(`-${room}`)))
     .map(piece => [[piece]]),
 ];
-
-// Tallest first, so each marker's column reads 22, 13, 10.
-const markers = ['cursor', 'hint'];
-const markerFiles = (await filesIn('markers')).reverse();
 
 const drawn = {
   'pixel-figures': await atlas('pixel-figures', figures),
@@ -158,13 +154,15 @@ const drawn = {
   'pixel-markers': await atlas(
     'pixel-markers',
     await Promise.all(
-      markers.map(marker =>
+      MARKERS.map(marker =>
         Promise.all(
-          markerFiles
-            .filter(file => file.startsWith(`${marker}-`))
-            .map(file =>
-              read('markers', file, `marker/${file.replace('-', '/')}`),
+          MARKER_HEIGHTS.map(height =>
+            read(
+              'markers',
+              `${marker}-${height}`,
+              `marker/${marker}/${height}`,
             ),
+          ),
         ),
       ),
     ),

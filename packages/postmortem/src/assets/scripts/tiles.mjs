@@ -3,15 +3,13 @@
 // art pixels, and every pattern closes within a cell, so neighbours join with
 // no seam.
 //   node --import tsx src/assets/scripts/tiles.mjs
-import { fileURLToPath } from 'node:url';
-
 import {
   CELL as WIDTH,
   CELL_HEIGHT,
   MARKER_HEIGHTS,
   MIN_DENSITY,
 } from '../manifest.ts';
-import { blank, save } from './image.mjs';
+import { blank, here, save } from './image.mjs';
 
 const CELL = WIDTH * MIN_DENSITY;
 const DEPTH = CELL_HEIGHT * MIN_DENSITY;
@@ -646,9 +644,6 @@ Object.entries(ROOMS).forEach(([name, room], index) => {
 
 await Promise.all(
   Object.entries(pictures).map(([name, image]) =>
-    save(
-      image,
-      fileURLToPath(new URL(`../sources/pixel/${name}.png`, import.meta.url)),
-    ),
+    save(image, here(`../sources/pixel/${name}.png`)),
   ),
 );

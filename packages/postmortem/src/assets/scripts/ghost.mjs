@@ -1,10 +1,9 @@
 // Builds the ghost that floats over the board from its three painted poses in
 // `sources/pixel/endings`: the same face, talking, an arm for each direction,
-// and a face with closed eyes that turns for a "no". Its head keeps its place, so the board swaps poses without a jump.
+// and a face with closed eyes that turns for a "no". Its head keeps its place,
+// so the board swaps poses without a jump.
 //   node src/assets/scripts/ghost.mjs
-import { fileURLToPath } from 'node:url';
-
-import { blank, crop, load, save } from './image.mjs';
+import { blank, crop, here, load, save } from './image.mjs';
 
 const WIDTH = 66;
 const HEIGHT = 76;
@@ -18,12 +17,7 @@ const SHADE = [152, 178, 206, 255];
 const INK = [30, 30, 60, 255];
 const COLOURS = { O: OUTLINE, L: LIGHT, F: BODY, B: BLUE, S: SHADE, I: INK };
 
-const source = name =>
-  load(
-    fileURLToPath(
-      new URL(`../sources/pixel/endings/ghost-${name}.png`, import.meta.url),
-    ),
-  );
+const source = name => load(here(`../sources/pixel/endings/ghost-${name}.png`));
 
 const get = (image, x, y) =>
   image.data.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 4);
@@ -322,11 +316,6 @@ const poses = {
 
 await Promise.all(
   Object.entries(poses).map(([name, image]) =>
-    save(
-      image,
-      fileURLToPath(
-        new URL(`../sources/pixel/ghost/${name}.png`, import.meta.url),
-      ),
-    ),
+    save(image, here(`../sources/pixel/ghost/${name}.png`)),
   ),
 );
