@@ -5,7 +5,6 @@ import dayOne from './inc-000.json' with { type: 'json' };
 /** Day One's incident file; read with `parseIncident` */
 export const DAY_ONE_FILE: unknown = dayOne;
 
-/** Something the ghost points at */
 export type BeatTarget =
   | { kind: 'cells'; cells: readonly Position[] }
   /** The row and the column of someone placed */
@@ -15,7 +14,6 @@ export type BeatTarget =
   | { kind: 'statement'; clue: number }
   | { kind: 'button'; button: 'hint' | 'undo' };
 
-/** What finishes a beat */
 export type BeatGoal =
   | { kind: 'look'; cell: Position }
   /** A press refused because of this furniture */

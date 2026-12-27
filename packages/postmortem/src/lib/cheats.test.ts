@@ -33,7 +33,7 @@ describe('typeCheat', () => {
   });
 
   it('shares no letter with a board shortcut', () => {
-    for (const key of 'xnursfhlm0123456789')
+    for (const key of 'xnurshaglm0123456789')
       assert.equal(CHEAT_CODE.includes(key), false, key);
   });
 });

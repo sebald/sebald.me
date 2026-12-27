@@ -105,7 +105,7 @@ describe('soundness', () => {
       type: 'roomCount',
       room: 'K',
       count: 0,
-      text: 'Nobody was in the kitchen.',
+      text: 'None of the cast was in the kitchen.',
     } as File['clues'][number];
     assert.match(
       faults(file => {
@@ -181,7 +181,7 @@ describe('soundness', () => {
       faults(file => {
         file.clues[0]!.text = 'Uwe was near the IT corner.';
       }),
-      /clues\[0\]: "Uwe was near the IT corner\." needs one of "was in the IT corner"/,
+      /clues\[0\]: "Uwe was near the IT corner\." needs "was in the IT corner"/,
     );
   });
 });

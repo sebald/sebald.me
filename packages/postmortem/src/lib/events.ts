@@ -23,12 +23,12 @@ export interface IncidentInfo {
 }
 
 export type PostmortemEvent =
-  /** The game is on screen; `returning` when a save was there */
+  /** The game is on screen; `returning` when the save has progress */
   | { type: 'game:open'; returning: boolean }
   | { type: 'screen'; name: ScreenName }
   /** `replay` when the incident was resolved before */
   | ({ type: 'incident:start'; replay: boolean } & IncidentInfo)
-  /** Counted once per hint, however many of its levels are opened */
+  /** Counted once per hint, however many of its pictures are shown */
   | ({ type: 'hint:use'; hints: number } & IncidentInfo)
   /** Someone named who was not the culprit; a board that does not fit is never sent back */
   | ({ type: 'postmortem:reject'; reason: 'culprit' } & IncidentInfo)

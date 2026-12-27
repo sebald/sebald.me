@@ -15,10 +15,10 @@ const consistent = (incident: Incident, placements: Placements) =>
   );
 
 /** Each member's cells that no rule or statement rules out on their own */
-export const openCells = (
+const openCells = (
   incident: Incident,
-): ReadonlyMap<CastId, readonly Position[]> => {
-  return new Map(
+): ReadonlyMap<CastId, readonly Position[]> =>
+  new Map(
     incident.cast.map(({ id }) => [
       id,
       allCells(incident.board).filter(
@@ -28,18 +28,11 @@ export const openCells = (
       ),
     ]),
   );
-};
 
-/**
- * Backtracking: always places the member with the fewest cells left,
- * dropping cells whose row or column is taken or that break a statement
- * or the culprit rule with the placements so far. `from` must follow
- * the placement rules already, as a board's placements do
- */
+/** Backtracking, the member with the fewest cells left first */
 export const findSolutions = (
   incident: Incident,
   limit: number,
-  from: Placements = new Map(),
 ): Placements[] => {
   const cells = openCells(incident);
   const found: Placements[] = [];
@@ -72,8 +65,7 @@ export const findSolutions = (
       placements.delete(best!.id);
     }
   };
-  const start = new Map(from);
-  if (consistent(incident, start)) search(start);
+  search(new Map());
   return found;
 };
 

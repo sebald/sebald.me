@@ -152,7 +152,6 @@ const article = (name: string) => (/^[aeiou]/.test(name) ? 'an' : 'a');
 /** A press on free floor with nobody selected, once there is nobody left to pick */
 export const EVERYONE_PLACED = 'Everyone is placed. Pick who to move.';
 
-/** Why the board said no, in one short sentence */
 export const refusalText = (
   incident: Incident,
   refusal: PressRefusal,
@@ -183,7 +182,7 @@ export const refusalText = (
   }
 };
 
-/** Which cell, for a screen reader: its row and column as statements name them, its room, its furniture */
+/** A cell for a screen reader, its row and column named as statements name them */
 export const placeLabel = (incident: Incident, position: Position): string => {
   const { rowNames, columnNames } = incident.board;
   const [row, column] = position;
@@ -214,10 +213,7 @@ const takenText = (
   return taken.length > 0 ? `${taken.join(' and ')} taken` : null;
 };
 
-/**
- * A cell as a screen reader hears it: which it is, who or what is on it,
- * and whether its row or column is taken
- */
+/** A cell as a screen reader hears it */
 export const cellLabel = (
   incident: Incident,
   board: BoardState,

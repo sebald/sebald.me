@@ -46,7 +46,7 @@ const RunSchema = z.object({
   misses: z._default(count, 0),
 });
 
-/** A run: time played, hints used, wrong guesses (`rejected`, the name saves already carry) and full boards that did not fit */
+/** `rejected` counts wrong guesses: saves already carry that name */
 export type Run = z.infer<typeof RunSchema>;
 
 const IncidentProgressSchema = z.object({
@@ -60,7 +60,7 @@ const IncidentProgressSchema = z.object({
       missed: z._default(z.array(z.string()), []),
     }),
   ),
-  /** The best resolved run: fewer hints, then faster. Resolved when not null */
+  /** The best resolved run (`better`); resolved when not null */
   best: z.nullable(RunSchema),
 });
 
@@ -159,8 +159,6 @@ export const MIGRATIONS: Partial<Record<number, Migration>> = {
     statementsAnew(5, ['INC-039', 'INC-050'])(previous as NumberedAnew),
 };
 
-export type SaveStorage = KeyValueStorage;
-
 export const emptySave = (): Save => ({
   version: SAVE_VERSION,
   onboarding: { skipped: false, beats: 0 },
@@ -205,12 +203,12 @@ export const parseSave = (raw: string | null): Save => {
   return parsed.success ? parsed.data : emptySave();
 };
 
-export const loadSave = (storage?: SaveStorage, key = SAVE_KEY): Save =>
+export const loadSave = (storage?: KeyValueStorage, key = SAVE_KEY): Save =>
   readJson(key, parseSave, emptySave(), storage);
 
 export const writeSave = (
   save: Save,
-  storage?: SaveStorage,
+  storage?: KeyValueStorage,
   key = SAVE_KEY,
 ): void => writeJson(key, save, storage);
 
@@ -252,7 +250,7 @@ export const fromSaved = (
   const isClue = (clue: number) => clue < incident.clues.length;
   const ticked = saved.ticked.filter(isClue);
   const selfTicked = saved.selfTicked.filter(clue => ticked.includes(clue));
-  // Someone the rules no longer allow there takes their ticks along
+  // Whoever is dropped takes along the ticks that came by themselves; those by hand stay
   return reopened(incident, {
     placements,
     crossed: saved.crossed.filter(

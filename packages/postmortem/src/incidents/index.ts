@@ -210,5 +210,5 @@ export const TEMPLATE_FILES: readonly unknown[] = [
   template050,
 ];
 
-/** The characters' running gags; read with `parseTails` */
+/** Read with `parseTails` */
 export const TAILS_FILE: unknown = tails;

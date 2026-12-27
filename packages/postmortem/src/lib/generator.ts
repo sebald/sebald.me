@@ -50,9 +50,9 @@ import { allCells, clueStatus, refusingAt, roomAt } from './rules';
 import { spareClues } from './solutions';
 import { givesCulpritAway, soundness, MAX_STATEMENTS } from './validate';
 
-export type Generated =
-  | { ok: true; file: IncidentFile }
-  | { ok: false; reason: string };
+type Failed = { ok: false; reason: string };
+
+export type Generated = { ok: true; file: IncidentFile } | Failed;
 
 const TIERS: Record<Severity, readonly ClueTier[]> = {
   onboarding: [1],
@@ -91,6 +91,9 @@ const shuffled = <T>(next: Random, items: readonly T[]): T[] => {
   return copy;
 };
 
+const freeCells = (shell: Incident, id: CastId) =>
+  allCells(shell.board).filter(cell => refusingAt(shell, id, cell) === null);
+
 /**
  * Spec step 2: target and culprit together in one room, everyone else
  * one per row and column outside it
@@ -101,11 +104,11 @@ const placeCast = (
   next: Random,
 ): Map<CastId, Position> | null => {
   const { board, target, culprit } = shell;
-  const free = (id: CastId) =>
-    allCells(board).filter(cell => refusingAt(shell, id, cell) === null);
-  const inCrimeRoom = free(target).filter(t => roomAt(board, t) === crimeRoom);
+  const inCrimeRoom = freeCells(shell, target).filter(
+    t => roomAt(board, t) === crimeRoom,
+  );
   const pairs = inCrimeRoom.flatMap(t =>
-    free(culprit)
+    freeCells(shell, culprit)
       .filter(c => roomAt(board, c) === roomAt(board, t) && !sameLine(t, c))
       .map(c => [t, c] as const),
   );
@@ -130,13 +133,11 @@ const fillRest = (
   next: Random,
 ): boolean => {
   const { board } = shell;
-  const free = (id: CastId) =>
-    allCells(board).filter(cell => refusingAt(shell, id, cell) === null);
   const fill = (i: number): boolean => {
     if (i === rest.length) return true;
     const id = rest[i]!;
     const taken = [...placed.values()];
-    const options = free(id).filter(
+    const options = freeCells(shell, id).filter(
       cell =>
         roomAt(board, cell) !== room && !taken.some(at => sameLine(at, cell)),
     );
@@ -220,8 +221,8 @@ export const candidateClues = (incident: Incident): Clue[] =>
     .map(clue => ({ ...clue, text: draftStatement(incident, clue) }));
 
 /**
- * What a draft may say. A room count marks nothing unless the room is
- * empty, and "a chair" reads as either kind where office chairs stand too
+ * What a draft may say. A room count above 0 marks nothing until that many
+ * are placed, and "a chair" reads as either kind where office chairs stand too
  */
 const mayDraft = (incident: Incident) => {
   const twoKinds = incident.board.furniture.some(
@@ -255,12 +256,7 @@ const easierThan = (severity: Severity): MarkingTechnique | null => {
     : HARDEST[easier];
 };
 
-/**
- * How close statements are to an incident of the severity: how far the
- * marking solver gets, whether an easier severity's techniques would do,
- * and whether the start is a chain. Weights found by trying them on the
- * ten templates
- */
+/** How close statements are to an incident of the severity. Weights found by trying them on templates */
 const closeness = (incident: Incident, clues: readonly Clue[]): number => {
   const { severity, cast } = incident;
   const drafted = withClues(incident, clues);
@@ -274,13 +270,13 @@ const closeness = (incident: Incident, clues: readonly Clue[]): number => {
   const tooEasy =
     record.solved && easier && solveByMarking(drafted, easier).solved;
   const opening = openingOf(drafted, HARDEST[severity]);
-  const chain = {
-    onboarding: () => MIN_CHAIN,
-    'SEV-4': () => longestChainOf(drafted, record.steps),
-    'SEV-3': () => chainOf(drafted, record.steps),
-    'SEV-2': () => chainOf(drafted, record.steps),
-    'SEV-1': () => chainOf(drafted, record.steps),
-  }[severity]();
+  const chain =
+    severity === 'onboarding'
+      ? MIN_CHAIN
+      : (severity === 'SEV-4' ? longestChainOf : chainOf)(
+          drafted,
+          record.steps,
+        );
   const own = fromOwnStatement(drafted).length;
   const foothold = !needsFoothold(severity) || footholdsOf(drafted).length > 0;
   const tooMany = Math.max(0, own - Math.floor(cast.length / 2));
@@ -323,40 +319,37 @@ const CHANGES = 200;
 /** How large a loss a change may bring at the start, shrinking to none at the end */
 const STEP_BACK = 4;
 
-/** Statements beyond one per person that a draft may start out with */
+/** Statements beyond one per cast member that a draft may grow to */
 const SPARE = 2;
 
-/**
- * Simulated annealing: a statement for everyone, then one change at a
- * time, kept when it is better, or a little worse early on, since most
- * dead ends are two changes away from a way out
- */
+/** Simulated annealing: a worse change is kept early on, since most dead ends are two changes away from a way out */
 const pickClues = (
   incident: Incident,
   candidates: readonly Clue[],
   next: Random,
 ): Clue[] | null => {
   const { cast } = incident;
+  const wantsFoothold = needsFoothold(incident.severity);
   // The solver places someone with one cell left first of all, so a
   // statement that leaves only one breaks the chain by itself. Only the
   // easy severities start that way
   const leads = candidates.filter(
     clue =>
-      needsFoothold(incident.severity) ||
+      wantsFoothold ||
       sheetOf(withClues(incident, [clue])).direct.get(clue.subject)!.cells
         .length > 1,
   );
   const about = (id: CastId) => leads.filter(clue => isTheirOwn(clue, id));
   if (cast.some(({ id }) => about(id).length === 0)) return null;
-  const footholds = needsFoothold(incident.severity)
+  const footholds = wantsFoothold
     ? cast.flatMap(({ id }) =>
         about(id).filter(
           clue => footholdsOf(withClues(incident, [clue])).length > 0,
         ),
       )
     : [];
-  if (needsFoothold(incident.severity) && footholds.length === 0) return null;
-  const first = footholds.length > 0 ? pick(next, footholds) : null;
+  if (wantsFoothold && footholds.length === 0) return null;
+  const first = wantsFoothold ? pick(next, footholds) : null;
   let clues = cast.map(({ id }) =>
     first?.subject === id ? first : pick(next, about(id)),
   );
@@ -498,7 +491,7 @@ const draft = (
   seed: number,
   template: string,
   tails: Tails,
-): Generated => {
+): { ok: true; file: IncidentFile; score: number } | Failed => {
   const next = random(seed);
   const shell = parseIncident({
     ...brief,
@@ -545,16 +538,11 @@ const draft = (
     generator: { seed, template },
   };
   const parsed = parseIncident(file);
-  const faults = parsed.ok ? faultsOf(parsed.incident) : parsed.errors;
+  if (!parsed.ok) return { ok: false, reason: parsed.errors.join('; ') };
+  const faults = faultsOf(parsed.incident);
   return faults.length > 0
     ? { ok: false, reason: faults.join('; ') }
-    : { ok: true, file };
-};
-
-const wishesOf = (file: IncidentFile) => {
-  const parsed = parseIncident(file);
-  if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
-  return wishes(parsed.incident);
+    : { ok: true, file, score: wishes(parsed.incident) };
 };
 
 /**
@@ -573,7 +561,7 @@ export const generate = (
     tries = TRIES,
   }: { seed: number; template: string; tails?: Tails; tries?: number },
 ): Generated => {
-  let best: { result: Generated; score: number } | null = null;
+  let best: { file: IncidentFile; score: number } | null = null;
   let reason = 'no attempt';
   for (let n = 0; n < tries; n++) {
     const result = draft(file, (seed + n) >>> 0, template, tails);
@@ -581,13 +569,12 @@ export const generate = (
       ({ reason } = result);
       continue;
     }
-    const score = wishesOf(result.file);
-    if (!best || score > best.score) best = { result, score };
+    if (!best || result.score > best.score) best = result;
   }
-  return (
-    best?.result ?? {
-      ok: false,
-      reason: `no draft in ${tries} seeds from ${seed}, last: ${reason}`,
-    }
-  );
+  return best
+    ? { ok: true, file: best.file }
+    : {
+        ok: false,
+        reason: `no draft in ${tries} seeds from ${seed}, last: ${reason}`,
+      };
 };

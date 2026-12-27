@@ -13,7 +13,7 @@ import {
 /**
  * The techniques of docs/postmortem/puzzle-design.md, simplest first.
  * Up to `relation` they need only the statements, the X marks and the
- * people placed; from `pairRelation` on they can need a fact held in the head
+ * people placed; a limit from `pairRelation` on also allows facts held in the head
  */
 export const MARKING_TECHNIQUES = [
   'read',
@@ -71,7 +71,7 @@ export type Because =
   | {
       kind: 'group';
       members: readonly CastId[];
-      /** The members' statements that keep them there */
+      /** The statements that ruled cells out for the members */
       clues: readonly number[];
       axis: Axis;
       lines: readonly number[];
@@ -101,7 +101,6 @@ export interface MarkingStep {
   marks: Marks;
 }
 
-/** A step the board shows once it is made */
 export type VisibleStep = MarkingStep & {
   marks: Exclude<Marks, { kind: 'narrow' }>;
 };
@@ -588,7 +587,6 @@ const failsAfter = (
   }
 };
 
-/** One at a time, since each is costly and a solve takes only the first */
 function* whatIfs(
   incident: Incident,
   state: MarkingState,
@@ -658,8 +656,12 @@ export const stepsFor = (
 
 const markKey = (step: MarkingStep) => JSON.stringify(step.marks);
 
-const upTo = (limit: MarkingTechnique) =>
+export const upTo = (limit: MarkingTechnique) =>
   MARKING_TECHNIQUES.slice(0, markingRank(limit) + 1);
+
+/** Without "what if": those are looked for only once nothing else is left */
+export const seenLimit = (limit: MarkingTechnique): MarkingTechnique =>
+  limit === 'whatIf' ? 'groupLock' : limit;
 
 /** The simplest step inside a “what if”, a fact included */
 const easiestStep = (
@@ -682,7 +684,7 @@ const visibleStep = (
   state: MarkingState,
   limit: MarkingTechnique,
 ): VisibleStep | null => {
-  for (const technique of upTo(limit === 'whatIf' ? 'groupLock' : limit)) {
+  for (const technique of upTo(seenLimit(limit))) {
     const step = stepsFor(incident, state, technique).find(isVisible);
     if (step) return step;
   }
@@ -704,8 +706,8 @@ const factsKey = ({ facts }: MarkingState) =>
   JSON.stringify([...facts].toSorted(([a], [b]) => (a < b ? -1 : 1)));
 
 /**
- * The next X or placement, with as few facts as possible and the
- * simplest of those. Null when it takes more than `factLimit`
+ * The next X or placement after as few facts as possible, simpler facts
+ * tried first. Null when it takes more than `factLimit`
  */
 export const nextThought = (
   incident: Incident,
@@ -735,7 +737,7 @@ export const nextThought = (
   }
 };
 
-/** How many different steps a player could make next */
+/** Distinct marks on offer, facts included */
 export const openSteps = (
   incident: Incident,
   state: MarkingState,

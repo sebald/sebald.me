@@ -20,7 +20,7 @@ const GIVEAWAY_TYPES: readonly ClueType[] = [
   'roomCount',
 ];
 
-/** Statements per cast member, at most (spec, Generator step 4) */
+/** Statements per cast member, at most (spec, Validation) */
 export const MAX_STATEMENTS = 2;
 
 const at = ([row, column]: Position) => `[${row}, ${column}]`;

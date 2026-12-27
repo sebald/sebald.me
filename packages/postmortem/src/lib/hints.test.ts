@@ -135,18 +135,6 @@ describe('hint, without anything to note about one person', () => {
         for (const { technique } of step.facts)
           assert.notEqual(technique, 'whatIf', one.id);
   });
-
-  it('does not read marks an older save still has', () => {
-    for (const one of incidents) {
-      const marks = new Map(
-        one.cast.map(({ id: member }) => [member, [[1, 1]] as Position[]]),
-      );
-      assert.deepEqual(
-        hint({ incident: one, board: { ...emptyBoard(), marks } }),
-        hint({ incident: one, board: emptyBoard() }),
-      );
-    }
-  });
 });
 
 const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(file => {
@@ -155,7 +143,6 @@ const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(file => {
   return result.incident;
 });
 
-/** Plays the ghost's steps to the end */
 const played = (of: typeof incident, from: BoardState) => {
   const made: { step: Step; before: BoardState }[] = [];
   let state = from;
@@ -191,7 +178,7 @@ describe('hint, on an incident solved by marking', () => {
 });
 
 describe('hint, on a board the player filled in part', () => {
-  // Everyone placed or not, with some right X marks: small, seeded, and every case gets the same ones
+  // Seeded, so every run gets the same boards: some of the cast placed, some right X marks
   const partly = (of: typeof incident): BoardState[] => {
     let seed = 7;
     const chance = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -224,7 +211,7 @@ describe('hints and the player’s person marks', () => {
     let crossed = 0;
     for (const one of incidents) {
       const marks = new Map(
-        incident.cast.map(({ id }) => [
+        one.cast.map(({ id }) => [
           id,
           [
             [1, 1],

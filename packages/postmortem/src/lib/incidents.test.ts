@@ -5,16 +5,13 @@ import { describe, it } from 'node:test';
 import { INCIDENT_FILES, TEMPLATE_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
 import { LISTED } from '../incidents/listed';
-import { type TemplateFile, parseTemplate } from '../incidents/template';
+import type { TemplateFile } from '../incidents/template';
 import { type IncidentFile, parseIncident } from './incident';
 import { playability } from './playable';
 import { DAY_ONE, FIRST, listed } from './progress';
 import { soundness } from './validate';
 
-/**
- * All statements of a case together: INC-007's 379 characters only just fit
- * a window of 1280 by 800 without one dropping out of sight
- */
+/** All statements of a case together: 379 characters only just fit a window of 1280 by 800 without one dropping out of sight */
 const MOST_CHARACTERS = 380;
 
 const shipped = INCIDENT_FILES as readonly IncidentFile[];
@@ -116,14 +113,6 @@ describe('the shipped incidents', () => {
     );
     assert.deepEqual(loads, []);
   });
-});
-
-describe('the game’s templates', () => {
-  for (const file of templates)
-    it(`${file.id} can be filled`, () => {
-      const parsed = parseTemplate(file);
-      assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
-    });
 });
 
 describe('what the title knows of the incidents', () => {

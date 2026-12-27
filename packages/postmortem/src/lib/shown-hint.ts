@@ -50,8 +50,8 @@ export interface Picture {
 
 /**
  * A hint as the ghost shows it: the picture, at most two short sentences
- * on what it shows, and for an X the step to make. The ghost points, so
- * the text names no rows or columns
+ * on what it shows, and the move to make. The ghost points, so the text
+ * names no rows or columns
  */
 export interface ShownHint extends Picture {
   /** Which step it is: two that read the same can be about different lines or cells */
@@ -77,10 +77,7 @@ const lineCells = (
   axis: Axis,
   line: number,
 ): readonly Position[] =>
-  board.cells
-    .flat()
-    .map(cell => cell.position)
-    .filter(cell => cell[axis === 'row' ? 0 : 1] === line);
+  allCells(board).filter(cell => cell[axis === 'row' ? 0 : 1] === line);
 
 const sharedLine = (cells: readonly Position[]) => {
   const [first] = cells;
@@ -138,6 +135,12 @@ const isTaken = ({ placed, crossed }: MarkingState, cell: Position) =>
 const isStandable = (incident: Incident, cell: Position) =>
   incident.cast.some(({ id }) => refusingAt(incident, id, cell) === null);
 
+/** What a statement says after “was”, with the space before it: “ beside the printer” */
+const placeIn = (incident: Incident, clue: Clue) =>
+  draftStatement(incident, clue)
+    .slice(nameOf(incident, clue.subject).length, -1)
+    .replace(/^ was /, ' ');
+
 /** The free place a statement speaks of: “cell beside the printer”, “sofa” */
 const whereOf = (incident: Incident, clue: Clue): string | null => {
   switch (clue.type) {
@@ -146,9 +149,7 @@ const whereOf = (incident: Incident, clue: Clue): string | null => {
     case 'inRoom':
     case 'byWindow':
     case 'besideFurniture':
-      return `cell${draftStatement(incident, clue)
-        .slice(nameOf(incident, clue.subject).length, -1)
-        .replace(/^ was /, ' ')}`;
+      return `cell${placeIn(incident, clue)}`;
     case 'onFurniture':
       return FURNITURE[clue.furniture].name;
     case 'alone':
@@ -207,10 +208,7 @@ const onlyFreeNextTo = (
   const kind = free.length > 0 ? seat : undefined;
   if (free.some(at => !kind || furnitureAt(incident.board, at)?.type === kind))
     return null;
-  const where = draftStatement(incident, clue)
-    .slice(nameOf(incident, member).length, -1)
-    .replace(/^ was /, ' ');
-  return `${kind ? FURNITURE[kind].name : 'cell'}${where}`;
+  return `${kind ? FURNITURE[kind].name : 'cell'}${placeIn(incident, clue)}`;
 };
 
 const personPicture = (
@@ -380,17 +378,10 @@ const seenPicture = (
         marks.kind === 'narrow'
           ? `${name(marks.member)} doesn’t fit`
           : 'nobody else fits';
-      if (brief)
-        return {
-          text: `${capital(rest)} in ${lines.length === 1 ? `this ${axis}` : `these two ${axis}s`}.`,
-          clues,
-          lit: lines.flatMap(line => lineCells(incident, axis, line)),
-          could: members.map(member => ({ member, cells: reading(member) })),
-          out,
-        };
       return {
-        text:
-          members.length === 1
+        text: brief
+          ? `${capital(rest)} in ${lines.length === 1 ? `this ${axis}` : `these two ${axis}s`}.`
+          : members.length === 1
             ? `${capital(who)} has to be in this ${axis}. So ${marks.kind === 'narrow' ? `${rest} there` : `the rest of it stays empty`}.`
             : `${capital(who)} take these two ${axis}s between them. So ${marks.kind === 'narrow' ? `${name(marks.member)} can’t be in either` : `the rest of both ${axis}s stays empty`}.`,
         clues,
@@ -711,6 +702,6 @@ export const shownHintKey = (
     [...placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
     about,
     text,
-    // Saves keep these: a hint of one picture has always had an empty place here
+    // Saves store these keys: a hint of one picture must keep its `null`
     ...(next.length > 0 ? next.map(picture => picture.text) : [null]),
   ]);

@@ -14,7 +14,7 @@ const incident = (() => {
 const clue = (fields: object) => ({ text: '.', ...fields }) as unknown as Clue;
 
 describe('draftStatement', () => {
-  it('writes the first fixed phrase of each clue type', () => {
+  it('writes the fixed phrase of each clue type', () => {
     const cases: [object, string][] = [
       [
         { subject: 'it', type: 'inRoom', room: 'I' },
@@ -138,8 +138,12 @@ describe('a board with one window', () => {
 });
 
 describe('statementFault', () => {
-  it('still allows the wording the shipped incidents use', () => {
+  it('allows no other words for the same thing, so a statement always reads alike', () => {
     const old: [object, string][] = [
+      [
+        { subject: 'intern', type: 'besideFurniture', furniture: 'plant' },
+        'Finn was right next to a plant.',
+      ],
       [
         { subject: 'jo', type: 'roomCount', room: 'K', count: 0 },
         'Nobody was in the kitchen.',
@@ -167,7 +171,11 @@ describe('statementFault', () => {
       ],
     ];
     for (const [fields, text] of old)
-      assert.equal(statementFault(incident, clue({ ...fields, text })), null);
+      assert.match(
+        statementFault(incident, clue({ ...fields, text }))!,
+        /needs/,
+        text,
+      );
   });
 
   it('passes every statement of INC-000', () => {
@@ -175,21 +183,14 @@ describe('statementFault', () => {
       assert.equal(statementFault(incident, each), null, each.text);
   });
 
-  it('allows any of the type’s phrases and a tail that adds no fact', () => {
+  it('allows a tail that adds no fact', () => {
+    const text = 'Finn was beside a plant, as always.';
     const beside = {
       subject: 'intern',
       type: 'besideFurniture',
       furniture: 'plant',
     };
-    for (const text of [
-      'Finn was right next to a plant.',
-      'Finn was beside a plant, as always.',
-    ])
-      assert.equal(
-        statementFault(incident, clue({ ...beside, text })),
-        null,
-        text,
-      );
+    assert.equal(statementFault(incident, clue({ ...beside, text })), null);
   });
 
   it('names a statement that lost its phrase, its names or its length', () => {
