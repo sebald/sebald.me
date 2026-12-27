@@ -28,11 +28,7 @@ export const lightOf = (
   );
 };
 
-/** Every cell any statement of the incident can mark, so that its tile is there and only fades */
-export const lightsOf = (incident: Incident): readonly Position[] =>
-  incident.clues.flatMap(clue => lightOf(incident, clue) ?? []);
-
-/** Before the tiles come, so that a pointer on its way across the list changes nothing */
+/** Before the sheets come, so that a pointer on its way across the list changes nothing */
 const REST_MS = 120;
 /** Before they go, so that the gap between two statements doesn't flash */
 const HOLD_MS = 120;

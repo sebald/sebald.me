@@ -8,7 +8,7 @@
 //   furniture  <type>.png
 //   objects    <object>.png
 //   marks      <person or object>.png
-//   markers    <cursor or hint>-<height>.png
+//   markers    cursor-<height>.png
 //   ghost      <pose>.png
 //   floors     <room kind>.png
 //   walls      <piece>.png, or <piece>-<room kind>.png for a room's own

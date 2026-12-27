@@ -6,7 +6,7 @@ import type { FurnitureType } from '../lib/board';
 import { type Clue, parseIncident } from '../lib/incident';
 import { hasCell } from '../lib/position';
 import { clueCells } from '../lib/press';
-import { lightOf, lightsOf } from './statement-light';
+import { lightOf } from './statement-light';
 
 const parsed = parseIncident(inc001);
 assert.ok(parsed.ok);
@@ -60,14 +60,5 @@ describe('lightOf', () => {
       if (light && clue.type !== 'besideFurniture')
         assert.deepEqual(light, clueCells(incident, clue));
     }
-  });
-});
-
-describe('lightsOf', () => {
-  it('has all that any statement marks', () => {
-    const all = lightsOf(incident);
-    for (const clue of incident.clues)
-      for (const at of lightOf(incident, clue) ?? [])
-        assert.ok(hasCell(all, at));
   });
 });

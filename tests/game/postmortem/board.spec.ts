@@ -308,7 +308,7 @@ test.describe('the board', () => {
     await expect(box).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('a statement looked at marks what it names with tiles, but not under a hint', async ({
+  test('a statement looked at lays sheets where it is about, but a hint’s stay its own', async ({
     page,
   }) => {
     await onBoard(page, saveWith(placed));
@@ -318,28 +318,34 @@ test.describe('the board', () => {
         .getByText(text.split(' ').at(-1)!);
       await ((await touching(page)) ? words.tap() : words.hover());
     };
+    /** The cells with a sheet, by their place on the board */
     const seen = () =>
       page
-        .locator('[data-slot=floor-tile]')
-        .evaluateAll(
-          tiles =>
-            tiles.filter(e => getComputedStyle(e).opacity === '1').length,
+        .locator('[data-slot=floor-sheet]')
+        .evaluateAll(sheets =>
+          sheets.flatMap((e, i) =>
+            getComputedStyle(e).opacity === '1' ? [i] : [],
+          ),
         );
     await atRest(page);
-    expect(await seen()).toBe(0);
+    expect(await seen()).toEqual([]);
 
     await look('Jo was sitting on the sofa.');
-    await expect.poll(seen).toBe(1);
+    await expect.poll(seen).toHaveLength(1);
+    const sofa = await seen();
     if (await touching(page)) await look('Jo was sitting on the sofa.');
     else await page.mouse.move(0, 0);
-    await expect.poll(seen).toBe(0);
+    await expect.poll(seen).toEqual([]);
 
     await press(page, action(page, 'Hint'));
     await atRest(page);
+    await expect.poll(seen).toHaveLength(1);
+    const pointedAt = await seen();
+    expect(pointedAt).not.toEqual(sofa);
     await look('Jo was sitting on the sofa.');
     // Longer than it takes to come
     await page.waitForTimeout(500);
-    expect(await seen()).toBe(0);
+    expect(await seen()).toEqual(pointedAt);
   });
 
   test('a tap on a statement shows its people, a tap on its box ticks it', async ({

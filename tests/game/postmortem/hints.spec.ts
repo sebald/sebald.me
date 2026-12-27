@@ -457,6 +457,10 @@ test.describe('hints', () => {
     );
     await expect(ghost(page).getByRole('button')).toHaveCount(1);
     await expect(button(page, /^Got it/)).toBeVisible();
+    const red = page.locator('[data-slot=floor-sheet][data-tone=danger]');
+    await expect(red).toHaveCount(1);
+    await press(page, button(page, /^Got it/));
+    await expect(red).toHaveCount(0);
   });
 
   test('H opens a hint and closes it, and never makes the step', async ({

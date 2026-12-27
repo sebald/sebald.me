@@ -41,7 +41,7 @@ import {
 import { FigureLine } from './figure-line';
 import { figureName } from './figure-name';
 import { pointAt } from './floating-ghost';
-import { FloorTile } from './floor-tile';
+import { FloorSheet } from './floor-sheet';
 import { GhostFigure } from './ghost-figure';
 import type { GhostMove } from './ghost-moves';
 import {
@@ -85,7 +85,7 @@ import {
   useSignScales,
 } from './sprite';
 import { isSeat, standOf } from './stand';
-import { lightsOf, useCalmLight } from './statement-light';
+import { useCalmLight } from './statement-light';
 import { cn } from './styles.utils';
 import { AnswerAround, TargetAnswer } from './target-answer';
 import { buildingSize, CELLS_AT, floorDepth } from './walls';
@@ -161,7 +161,7 @@ const LIGHTS_FADE =
  * and every step was a jump. A gentle curve, since `ease-bui-out` does so
  * much in its first frame that it jumps too
  */
-const tileFade = (isOn: boolean) =>
+const sheetFade = (isOn: boolean) =>
   cn(
     'transition-opacity ease-[ease] motion-reduce:transition-none',
     isOn ? 'duration-250' : 'opacity-0 duration-200',
@@ -385,8 +385,7 @@ interface DrawnHint extends Picture {
   emptied: readonly Position[];
 }
 
-const AMISS = '#e0483a';
-/** The frames' line, in stage pixels of art */
+/** In stage pixels of art */
 const LINE_WIDTH = 1;
 
 /** A line round the cells as one shape: on the sides where the next cell is not among them */
@@ -406,14 +405,18 @@ const outlineOf = (
     .join(', ');
 };
 
-/** A frame in the cell, a line of ink inside it for the light floors */
-const frameOf = (colour: string) =>
-  `inset 0 0 0 ${artPx(LINE_WIDTH)} ${colour}, inset 0 0 0 ${artPx(LINE_WIDTH * 1.5)} ${SIGN_RIM}`;
+/**
+ * Not in a “what if”, where only what ends up empty is marked, or the
+ * people in it would look like the answer
+ */
+const isPointedAt = (hint: DrawnHint, position: Position) =>
+  !isWhatIf(hint) &&
+  !hasCell(hint.amiss, position) &&
+  hint.could.some(({ cells }) => hasCell(cells, position));
 
 /**
- * In a “what if” only what ends up empty is framed, or the people in it
- * would look like the answer; a dashed line says that they aren't placed
- * either
+ * What a hint draws over a cell. In a “what if” a dashed line says that the
+ * people in it aren't placed either
  */
 const HintCell = ({
   hint,
@@ -428,7 +431,6 @@ const HintCell = ({
 }) => {
   const here = hint.could.filter(({ cells }) => hasCell(cells, position));
   const isGuess = isWhatIf(hint);
-  const isAmiss = hasCell(hint.amiss, position);
   const isAssumed = here.some(({ assumed }) => assumed);
   const out =
     !isAssumed && hint.out && hasCell(hint.out.cells, position)
@@ -440,12 +442,9 @@ const HintCell = ({
       ? castById.get(out.member)!
       : null;
   const faint = out && !other && out.member !== null ? out.member : null;
-  const isFramed = isAmiss || (here.length > 0 && !isGuess);
-  const frame = isFramed
-    ? frameOf(isAmiss ? AMISS : 'var(--bui-primary)')
-    : hasCell(hint.emptied, position)
-      ? outlineOf(hint.emptied, position)
-      : null;
+  const frame = hasCell(hint.emptied, position)
+    ? outlineOf(hint.emptied, position)
+    : null;
   if (!frame && here.length === 0 && !out) return null;
   return (
     <span
@@ -616,7 +615,6 @@ export const FloorPlan = ({
   const calm = useCalmLight(light);
   // The hint and the ending darken the board, and say something else with it
   const marked = hint || ending ? null : calm;
-  const markable = useMemo(() => lightsOf(incident), [incident]);
   const building = buildingSize(size);
   const art = useBoardPixel(size);
   const signScales = useSignScales(size);
@@ -846,16 +844,18 @@ export const FloorPlan = ({
                     height: artPx(CELL_HEIGHT),
                   }}
                 >
-                  {hasCell(markable, position) && (
-                    <FloorTile
-                      depth={depth}
-                      className={tileFade(
-                        marked !== null && hasCell(marked, position),
-                      )}
-                    />
-                  )}
-                  {hasCell(lit, position) && (
-                    <FloorMark kind="hint" depth={depth} />
+                  {/* In every cell from the start, so that it only fades */}
+                  <FloorSheet
+                    depth={depth}
+                    className={sheetFade(
+                      hasCell(lit, position) ||
+                        (hint
+                          ? isPointedAt(hint, position)
+                          : marked !== null && hasCell(marked, position)),
+                    )}
+                  />
+                  {hint && hasCell(hint.amiss, position) && (
+                    <FloorSheet tone="danger" depth={depth} />
                   )}
                   {/* In front of the furniture, which would hide its
                       corners; behind notes, names and the figure here */}
