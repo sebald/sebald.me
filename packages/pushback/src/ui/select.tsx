@@ -64,18 +64,7 @@ const tallTop = (rows: number, scale: number) =>
 
 const styles = {
   tile: cva({
-    base: 'group relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:bui-focus',
-  }),
-  face: cva({
-    // Lit at once: the arrows move the choice, list navigation, which
-    // doesn't animate
-    base: 'block',
-    variants: {
-      active: {
-        true: 'brightness-100',
-        false: 'brightness-[0.65] group-hover:brightness-90',
-      },
-    },
+    base: 'relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:bui-focus',
   }),
   role: cva({
     base: 'absolute text-center text-[0.75em] font-semibold',
@@ -204,13 +193,11 @@ export const SelectScreen = ({
                       else setCursor({ column, row });
                     }}
                   >
-                    <span className={styles.face({ active })}>
-                      <ArenaPortrait
-                        who={PLAYER_SHEETS[r][l]}
-                        size={face}
-                        cut="head"
-                      />
-                    </span>
+                    <ArenaPortrait
+                      who={PLAYER_SHEETS[r][l]}
+                      size={face}
+                      cut="head"
+                    />
                     {stamped && (
                       <Stamp
                         word="SHIPPED"
