@@ -23,7 +23,6 @@ import theo from './endings/designer-theo.webp';
 import bo from './endings/dev-bo.webp';
 import lena from './endings/dev-lena.webp';
 import sam from './endings/dev-sam.webp';
-import ghost from './endings/ghost.webp';
 import intern from './endings/intern.webp';
 import it from './endings/it.webp';
 import leni from './endings/leni.webp';
@@ -34,10 +33,8 @@ import floorScene from './endings/scene-floor.webp';
 import meetingRoomScene from './endings/scene-meetingRoom.webp';
 import officeScene from './endings/scene-office.webp';
 import studioScene from './endings/scene-studio.webp';
-import { GHOST_CELLS, POSE_CELL, REVEAL, type SpriteName } from './manifest';
+import { REVEAL, type Size, type SpriteName } from './manifest';
 import { OPENING_ART, imagePixels, picture } from './opening';
-
-export { GHOST_CELLS, POSE_CELL };
 
 export interface Rect {
   x: number;
@@ -56,27 +53,16 @@ export interface Sprite {
   box: Rect;
 }
 
-/** A sheet's `count` equal cells, left to right from the image's corner, in the image's own pixels */
-export interface SheetMeta {
-  cell: { width: number; height: number };
-  count: number;
-}
-
-/** Several poses of one figure in a row of equal cells */
+/** Several poses of one figure in a row of equal cells, left to right from the image's corner, in the image's own pixels */
 export interface Sheet {
   image: StaticImageData;
-  meta: SheetMeta;
+  meta: { cell: Size };
 }
 
-export type ArtFor<N extends SpriteName> = N extends
-  | `reveal/${string}`
-  | 'ghost'
+type ArtFor<N extends SpriteName> = N extends `reveal/${string}`
   ? Sheet
   : Sprite;
 
-export type SheetName = Extract<SpriteName, `reveal/${string}` | 'ghost'>;
-
-/** The art there is, by name. A name missing here is drawn as a placeholder */
 const IMAGES: Record<AtlasName, StaticImageData> = {
   'pixel-figures': pixelFigures,
   'pixel-portraits': pixelPortraits,
@@ -129,24 +115,19 @@ const scenes = Object.fromEntries(
   ]),
 );
 
-const sheet = (image: StaticImageData, count: number): Sheet => ({
-  image,
-  meta: { cell: imagePixels(REVEAL), count },
-});
-
 const reveals = Object.fromEntries(
   Object.entries(REVEALS).map(([id, image]) => [
     `reveal/${id}`,
-    sheet(image, Object.keys(POSE_CELL).length),
+    { image, meta: { cell: imagePixels(REVEAL) } } satisfies Sheet,
   ]),
 );
 
+/** The art there is, by name. A name missing here is drawn as a placeholder */
 export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
   {},
   ...(Object.keys(IMAGES) as AtlasName[]).map(sprites),
   scenes,
   reveals,
-  { ghost: sheet(ghost, Object.values(GHOST_CELLS).flat().length) },
   {
     'closing/wide': picture(closingWide),
     'closing/tall': picture(closingTall),

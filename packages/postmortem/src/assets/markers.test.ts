@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { FLOOR_STYLES, MARKER_HEIGHTS, MARKERS } from './manifest';
+import { ROOM_KINDS } from '../lib/board';
+import { MARKER_HEIGHTS, MARKERS } from './manifest';
 
 type Rgb = readonly [number, number, number];
 
@@ -76,7 +77,7 @@ describe('floor markers', () => {
   // marker's lines has to reach it on each floor
   it('stand out on every floor, open and taken, however colours are seen', async () => {
     const floors = await Promise.all(
-      Object.keys(FLOOR_STYLES).map(async room => {
+      ROOM_KINDS.map(async room => {
         const pixels = await read(`floors/${room}`);
         const mean = [0, 1, 2].map(
           i =>

@@ -19,10 +19,6 @@ const POSES = Object.keys(POSE_CELL).sort(
 );
 /** The rows, from the ground up, that count as feet */
 const FEET = 5;
-/** The rows of the ghost's head above its arms */
-const HEAD = [6, 18];
-/** In the order of `GHOST_CELLS` */
-const GHOST = ['ghost-hover-1', 'ghost-hover-2', 'ghost-point'];
 
 const write = async (image, width, name) =>
   sharp(await image.png().toBuffer())
@@ -66,21 +62,6 @@ const stand = async (file, index) => {
   return place(file, pose, index, left, REVEAL.height - height);
 };
 
-// The ghost has no feet: its head stays where it is, only the wisp moves.
-const float = async files => {
-  const poses = await Promise.all(files.map(read));
-  const top = REVEAL.height - Math.max(...poses.map(({ info }) => info.height));
-  return poses.map((pose, index) =>
-    place(
-      files[index],
-      pose,
-      index,
-      REVEAL.width / 2 - middle(painted(pose, ...HEAD)),
-      top,
-    ),
-  );
-};
-
 const writeSheet = (cells, name) => {
   const width = REVEAL.width * cells.length;
   const { height } = REVEAL;
@@ -112,5 +93,4 @@ await Promise.all([
       id,
     ),
   ),
-  float(GHOST).then(cells => writeSheet(cells, 'ghost')),
 ]);

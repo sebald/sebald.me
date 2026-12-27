@@ -9,7 +9,7 @@ The prompts behind the board's sprites, for painting a piece again or adding one
 
 What goes wrong, and what helps:
 
-- **A piece comes out too fine or too coarse.** Gemini follows finished sprites on the same canvas, not a number in the prompt. Put two finished sprites on the guide canvas itself, left and right of the empty box, and ask to keep them as they are (Kim's target pose, below).
+- **A piece comes out too fine or too coarse.** Gemini follows finished sprites on the same canvas, not a number in the prompt. Put two finished sprites on the guide canvas itself, left and right of the empty box, and ask to keep them as they are (as for Bo's standing figure, below).
 - **A single correction in the same chat** keeps the look but loses the pixel size. Use its result as the design reference for a new render.
 - **A change of colour** is made on the finished sprite in code, not by painting it again: the pose stays the same to the pixel.
 
@@ -52,12 +52,6 @@ Pixels: every pixel is a square of exactly 10.6 by 10.6 image pixels, a figure i
 ```
 
 Uwe's, Finn's, Sam's, Lena's, Bo's, Theo's, Jo's and Ines's are not renders: each is the finished sitting sprite, changed pixel by pixel in its own colours (Uwe and Sam: a laptop with a padlock or a progress bar on its lid; Finn: the handbook and a visitor badge; Lena: both arms, the ear defenders and two question marks; Bo: the arm without the mug, the receiver and its cord; Theo: the hat and the garland; Jo: an arm with a fork, the lunch box and the headset; Ines: both arms and the box). When a pose is made this way, take the old arm and hand away first and count the hands at a large zoom; a laptop belongs on the lap, close to the body, with the thighs showing below it.
-
-## One piece between two finished ones
-
-```text
-Image 1 shows two finished pixel art sprites, Kim on the left and the Boss on the right, with an empty grey box between them. Keep both finished sprites exactly as they are and paint one new sprite into the grey box, filling its full height and width: Kim behind a stack of paper, the design from image 2. The new sprite must use exactly the same pixel size as its two neighbours: every pixel a square of 22 by 22 image pixels, so the whole figure is only 56 pixels tall and 38 pixels wide. Image 2 is painted too finely, so simplify it: the head is as large as the head of Kim on the left, the stack has only 7 or 8 thick sheets and folders, each 3 pixels high, with corners sticking out left and right at different lengths, one folder blue, one coral red. Forehead, worried eyes, black bun and pencil look over the top; one hand holds the stack on each side; below it two short white trouser legs and white shoes. No loose sheet flying off. Hard edges, one grid, no gradients, no chair, no shadow, no text. Remove the grey box, transparent background.
-```
 
 ## Portraits
 

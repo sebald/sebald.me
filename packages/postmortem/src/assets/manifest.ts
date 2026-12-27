@@ -28,7 +28,7 @@ export interface Size {
 
 export const TOKEN_POSES = ['standing', 'sitting'] as const;
 
-export type TokenPose = (typeof TOKEN_POSES)[number];
+type TokenPose = (typeof TOKEN_POSES)[number];
 
 /**
  * The box of a small full figure, standing or sitting, in the board's high
@@ -71,7 +71,7 @@ export const FURNITURE_SIZE: Record<FurnitureType, Size> = {
 };
 
 /** The meeting table whose two cells run down a column */
-export const UPRIGHT_TABLE: Size = { width: 19, height: 38 };
+const UPRIGHT_TABLE: Size = { width: 19, height: 38 };
 
 /** The building around and between the cells. The outer walls stand outside them */
 export const WALLS = {
@@ -118,9 +118,9 @@ export type MarkerHeight = (typeof MARKER_HEIGHTS)[number];
  * this size it carries the recognition. It is what covers most of them,
  * not their signature colour (Walter's suit, not his tie), and never a
  * yellow, the UI's "look here". Rosa's is her hair: her cape is as dark as
- * Uwe's hoodie. Filled together with the art
+ * Uwe's hoodie
  */
-export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {
+export const CLOTHING: Record<PersonId, `#${string}`> = {
   'pm-jo': '#48b8a4',
   'pm-piet': '#b06c38',
   'pm-nadia': '#8a4a9e',
@@ -145,9 +145,6 @@ export const PORTRAIT: Size = { width: 24, height: 24 };
 
 export const TARGET_OBJECT: Size = { width: 16, height: 16 };
 
-/** A person target's one pose, fit for a seat and a floor cell; never hurt */
-export const TARGET_POSE: Size = TOKEN;
-
 export const SCENE: Size = { width: 480, height: 270 };
 
 /** A reveal sheet's cell, feet in the middle of its bottom edge; an adult is about 95 high */
@@ -155,9 +152,6 @@ export const REVEAL: Size = { width: 72, height: 112 };
 
 /** A reveal sheet's cells, left to right: calm, making the excuse, the last word */
 export const POSE_CELL = { idle: 0, talk: 1, win: 2 } as const;
-
-/** The ghost's sheet: two hover frames, then pointing */
-export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
 export const GHOST_POSES = [
   'hover-1',
@@ -279,7 +273,7 @@ export const TURN_PHONE_STEPS = [
 
 export const TURN_PHONE_ROUNDS = 3;
 
-/** Who is a person target somewhere, and how they are found */
+/** Who is a person target somewhere, and how they are found: one pose, fit for a seat and a floor cell, never hurt */
 export const TARGET_POSES = {
   boss: 'dozing',
   'designer-rosa': 'snowed under',
@@ -295,20 +289,6 @@ export const TARGET_POSES = {
   'pm-jo': 'at a lunch break',
   'designer-ines': 'without a desk',
 } as const satisfies Partial<Record<PersonId, string>>;
-
-export const FLOOR_STYLES = {
-  meetingRoom: { style: 'carpet', variant: 'blue' },
-  openSpace: { style: 'carpet', variant: 'grey' },
-  lounge: { style: 'carpet', variant: 'warm' },
-  kitchen: { style: 'tiles', variant: 'white' },
-  reception: { style: 'tiles', variant: 'stone' },
-  bossOffice: { style: 'wood', variant: 'dark' },
-  designStudio: { style: 'wood', variant: 'light' },
-  phoneBooth: { style: 'wood', variant: 'plain' },
-  hallway: { style: 'concrete', variant: 'light' },
-  itCorner: { style: 'concrete', variant: 'dark' },
-  serverRoom: { style: 'serverGrid', variant: 'plain' },
-} as const satisfies Record<RoomKind, { style: string; variant: string }>;
 
 /**
  * The walls' pieces, each a cell long and seamless, so the board repeats
@@ -371,7 +351,6 @@ export type SpriteName =
   | `wall/${RoomWallPiece}/${RoomKind}`
   | `scene/${RevealScene}`
   | `reveal/${PersonId}`
-  | 'ghost'
   | `ghost/${GhostPose}`
   | 'logo'
   | `title/${keyof typeof TITLE}${'' | '-lit'}`
@@ -386,11 +365,10 @@ export const sizeOf = (name: SpriteName): Size => {
   switch (kind) {
     case 'token':
     case 'landing':
+    case 'target':
       return TOKEN;
     case 'portrait':
       return PORTRAIT;
-    case 'target':
-      return TARGET_POSE;
     case 'object':
       return TARGET_OBJECT;
     case 'mark':
@@ -412,7 +390,7 @@ export const sizeOf = (name: SpriteName): Size => {
     case 'reveal':
       return REVEAL;
     case 'ghost':
-      return type ? GHOST : REVEAL;
+      return GHOST;
     case 'logo':
       return LOGO;
     case 'title':

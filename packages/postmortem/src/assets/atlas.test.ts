@@ -127,13 +127,9 @@ describe('atlases', () => {
     });
   }
 
-  it('has a clothing colour, a six-digit hex, for every person with a mark', () => {
-    const names = Object.values(ATLAS_BOXES).flatMap(boxes =>
-      Object.keys(boxes),
-    );
-    for (const id of PEOPLE)
-      if (names.includes(`mark/${id}`))
-        assert.match(CLOTHING[id] ?? '', /^#[0-9a-f]{6}$/, id);
+  it('has a six-digit hex as every clothing colour', () => {
+    for (const [id, colour] of Object.entries(CLOTHING))
+      assert.match(colour, /^#[0-9a-f]{6}$/, id);
   });
 
   it('keeps a figure in one atlas, standing above sitting', () => {
