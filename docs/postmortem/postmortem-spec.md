@@ -50,62 +50,62 @@ An isometric 3D board was tried as a mockup and rejected: the player has to tran
 
 The game has 50 **incidents** and an onboarding one, Day One. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
-All incidents after Day One use the 6×6 board. About two targets in three are objects, the others people; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). The incident list runs by severity, easiest first, and within one by number, with INC-000 as the tutorial and INC-001 as the first real incident. A new case takes the next free number and keeps it, so the numbers don't follow the severity: progress is kept by number, and nobody loses theirs when cases are added. `pnpm postmortem:renumber` would give all of them new numbers and every mention of one would follow; the save then needs a new version.
+All incidents after Day One use the 6×6 board. About two targets in three are objects, the others people; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). The incident list runs by severity, easiest first, and within one by number, with INC-000 as the tutorial and INC-001 as the first real incident. The first fifty are numbered by severity and, within one, from gentle to hard. A case added later takes the next free number and keeps it, whatever its severity. `pnpm postmortem:renumber` gives all of them new numbers and every mention of one follows; progress is kept by number, so the save then needs a new version whose migration moves it along (version 6 did).
 
 | ID      | Incident                 | What happened                                                                                                      | Target | Severity |
 | ------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------ | -------- |
 | INC-001 | The Missing Yoghurt      | A yoghurt with a name on it vanished from the office fridge.                                                       | Object | SEV-4    |
-| INC-002 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                                                   | Object | SEV-4    |
-| INC-003 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug.                                                | Object | SEV-4    |
-| INC-004 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.                                         | Object | SEV-3    |
-| INC-005 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.                                          | Person | SEV-3    |
-| INC-006 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk.                            | Object | SEV-3    |
-| INC-007 | Scope Creep              | A Designer got snowed under with change requests on launch day.                                                    | Person | SEV-2    |
-| INC-008 | Force Push               | Two weeks of work disappeared from the main branch.                                                                | Object | SEV-2    |
-| INC-009 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                                                      | Person | SEV-2    |
-| INC-010 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.                                    | Object | SEV-1    |
-| INC-011 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.                                   | Person | SEV-1    |
-| INC-012 | Piece of Cake            | The birthday cake is gone, an hour before the birthday. Only the candles are left.                                 | Object | SEV-4    |
-| INC-013 | Nothing Else On          | The remote for the big screen is gone. The office has been watching a cooking show since Monday.                   | Object | SEV-4    |
-| INC-014 | Signed For               | A parcel was delivered at nine and gone by ten. Nobody can read the signature.                                     | Object | SEV-4    |
-| INC-015 | Mislabelled              | The label maker is gone. The last thing it printed was “label maker”.                                              | Object | SEV-3    |
-| INC-016 | Out of Sync              | The office clock is gone from the wall. Three meetings have not ended since.                                       | Object | SEV-3    |
-| INC-017 | You’re on Mute           | Nadia presented for forty minutes on mute. Everyone nodded.                                                        | Person | SEV-3    |
-| INC-018 | Invalid Password         | Uwe has been locked out since eight. The password is right, and it is wrong every time.                            | Person | SEV-2    |
-| INC-019 | Still Onboarding         | Finn has been in onboarding for six weeks. The office tour has been moved again.                                   | Person | SEV-2    |
-| INC-020 | Update 3 of 94           | Sam’s laptop began its updates two minutes before the demo. It is on update 3 of 94.                               | Person | SEV-1    |
-| INC-021 | Permanent Marker         | This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.                      | Object | SEV-1    |
+| INC-002 | Signed For               | A parcel was delivered at nine and gone by ten. Nobody can read the signature.                                     | Object | SEV-4    |
+| INC-003 | Nothing Else On          | The remote for the big screen is gone. The office has been watching a cooking show since Monday.                   | Object | SEV-4    |
+| INC-004 | Piece of Cake            | The birthday cake is gone, an hour before the birthday. Only the candles are left.                                 | Object | SEV-4    |
+| INC-005 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                                                   | Object | SEV-4    |
+| INC-006 | The Good Scissors        | The good scissors are gone. All the bad scissors are still here.                                                   | Object | SEV-4    |
+| INC-007 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug.                                                | Object | SEV-4    |
+| INC-008 | Fruit Day                | The fruit bowl was filled at eight. By nine only one pear was left. It is last week’s pear.                        | Object | SEV-4    |
+| INC-009 | World’s Best Boss        | Walter’s “World’s Best Boss” mug is gone. Walter had bought it himself.                                            | Object | SEV-4    |
+| INC-010 | Minimum Order            | Somebody ordered paper clips for one desk. The parcel came on a lorry of its own.                                  | Object | SEV-4    |
+| INC-011 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk.                            | Object | SEV-3    |
+| INC-012 | Out of Sync              | The office clock is gone from the wall. Three meetings have not ended since.                                       | Object | SEV-3    |
+| INC-013 | Chance of Rain           | The office umbrella is gone from its stand. It started raining at five.                                            | Object | SEV-3    |
+| INC-014 | Room Temperature         | The air conditioning is at 16 degrees and its remote is gone. The two o’clock meeting is wearing coats.            | Object | SEV-3    |
+| INC-015 | Fire Drill               | The toaster set off the alarm at 12:04. The whole office stood in the car park because of one slice.               | Object | SEV-3    |
+| INC-016 | Kindly                   | The note at the sink asked everyone, kindly, to wash up. By lunch it had been corrected in red.                    | Object | SEV-3    |
+| INC-017 | Your Call Is Important   | Bo has been on hold to the support line since nine. By now Bo knows the tune by heart.                             | Person | SEV-3    |
+| INC-018 | You’re on Mute           | Nadia presented for forty minutes on mute. Everyone nodded.                                                        | Person | SEV-3    |
+| INC-019 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.                                          | Person | SEV-3    |
+| INC-020 | Mislabelled              | The label maker is gone. The last thing it printed was “label maker”.                                              | Object | SEV-3    |
+| INC-021 | Decaf                    | The coffee pot has been on decaf for three weeks. Nobody noticed until somebody read the tin.                      | Object | SEV-3    |
 | INC-022 | Terms and Conditions     | Finn is reading the terms and conditions before accepting them. Nobody has ever done that before.                  | Person | SEV-3    |
-| INC-023 | Minimum Order            | Somebody ordered paper clips for one desk. The parcel came on a lorry of its own.                                  | Object | SEV-4    |
-| INC-024 | Left Unlocked            | A laptop was left unlocked for two minutes. It has promised cake to the whole office.                              | Object | SEV-3    |
-| INC-025 | Room Temperature         | The air conditioning is at 16 degrees and its remote is gone. The two o’clock meeting is wearing coats.            | Object | SEV-3    |
-| INC-026 | Honest Feedback          | Arne asked for honest feedback and handed out sticky notes. By noon the wall was full.                             | Person | SEV-2    |
-| INC-027 | Do Not Touch             | Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.                       | Object | SEV-1    |
-| INC-028 | The Good Scissors        | The good scissors are gone. All the bad scissors are still here.                                                   | Object | SEV-4    |
-| INC-029 | Decaf                    | The coffee pot has been on decaf for three weeks. Nobody noticed until somebody read the tin.                      | Object | SEV-3    |
-| INC-030 | In Person                | Piet travelled four hours to a meeting in person. Everyone else dialled in.                                        | Person | SEV-3    |
-| INC-031 | Looks Good to Me         | A change of 4,000 lines went into the main branch after a review of nine seconds. The only comment is a thumbs up. | Object | SEV-2    |
-| INC-032 | Quick Question           | Lena needed one quiet hour. Nineteen people have asked whether this is a bad time.                                 | Person | SEV-2    |
-| INC-033 | Under Ten Euros          | Rosa claimed 4.80 for a train ticket. The expense form now runs to eleven pages.                                   | Person | SEV-2    |
-| INC-034 | Fruit Day                | The fruit bowl was filled at eight. By nine only one pear was left. It is last week’s pear.                        | Object | SEV-4    |
-| INC-035 | Fire Drill               | The toaster set off the alarm at 12:04. The whole office stood in the car park because of one slice.               | Object | SEV-3    |
-| INC-036 | Your Call Is Important   | Bo has been on hold to the support line since nine. By now Bo knows the tune by heart.                             | Person | SEV-3    |
-| INC-037 | Inovation                | Three hundred company shirts arrived with “Inovation” on the front. The trade fair is tomorrow.                    | Object | SEV-2    |
-| INC-038 | Sort A to Z              | The budget is two million out. Somebody sorted one column, and only that one.                                      | Object | SEV-1    |
-| INC-039 | Volunteers               | Theo missed one meeting. Theo is now organising the summer party.                                                  | Person | SEV-2    |
-| INC-040 | Kindly                   | The note at the sink asked everyone, kindly, to wash up. By lunch it had been corrected in red.                    | Object | SEV-3    |
-| INC-041 | World’s Best Boss        | Walter’s “World’s Best Boss” mug is gone. Walter had bought it himself.                                            | Object | SEV-4    |
-| INC-042 | Sorry You’re Leaving     | The farewell card has been going round since March. The colleague has left and since come back.                    | Object | SEV-2    |
-| INC-043 | Any Other Business       | The new assistant took the minutes. It gave nine tasks to somebody called Um.                                      | Object | SEV-2    |
-| INC-044 | Inbox Zero               | The company inbox had 48,000 unread emails last night. This morning it has none.                                   | Object | SEV-2    |
-| INC-045 | Insert Quote Here        | The press release is out. Walter’s quote in it is “INSERT QUOTE HERE”.                                             | Object | SEV-1    |
-| INC-046 | Chance of Rain           | The office umbrella is gone from its stand. It started raining at five.                                            | Object | SEV-3    |
-| INC-047 | Suggestion Box           | The suggestion box was empty for a year. This morning it is full, with every note in the same handwriting.         | Object | SEV-3    |
-| INC-048 | Lunch Break              | Jo’s lunch break was booked over. So was the one Jo moved to three o’clock.                                        | Person | SEV-2    |
-| INC-049 | Hot Desk                 | Ines booked a desk for today. The app says it is free. The desk says otherwise.                                    | Person | SEV-2    |
+| INC-023 | Suggestion Box           | The suggestion box was empty for a year. This morning it is full, with every note in the same handwriting.         | Object | SEV-3    |
+| INC-024 | In Person                | Piet travelled four hours to a meeting in person. Everyone else dialled in.                                        | Person | SEV-3    |
+| INC-025 | Left Unlocked            | A laptop was left unlocked for two minutes. It has promised cake to the whole office.                              | Object | SEV-3    |
+| INC-026 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.                                         | Object | SEV-3    |
+| INC-027 | Sorry You’re Leaving     | The farewell card has been going round since March. The colleague has left and since come back.                    | Object | SEV-2    |
+| INC-028 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                                                      | Person | SEV-2    |
+| INC-029 | Invalid Password         | Uwe has been locked out since eight. The password is right, and it is wrong every time.                            | Person | SEV-2    |
+| INC-030 | Still Onboarding         | Finn has been in onboarding for six weeks. The office tour has been moved again.                                   | Person | SEV-2    |
+| INC-031 | Force Push               | Two weeks of work disappeared from the main branch.                                                                | Object | SEV-2    |
+| INC-032 | Scope Creep              | A Designer got snowed under with change requests on launch day.                                                    | Person | SEV-2    |
+| INC-033 | Inovation                | Three hundred company shirts arrived with “Inovation” on the front. The trade fair is tomorrow.                    | Object | SEV-2    |
+| INC-034 | Inbox Zero               | The company inbox had 48,000 unread emails last night. This morning it has none.                                   | Object | SEV-2    |
+| INC-035 | Quick Question           | Lena needed one quiet hour. Nineteen people have asked whether this is a bad time.                                 | Person | SEV-2    |
+| INC-036 | Looks Good to Me         | A change of 4,000 lines went into the main branch after a review of nine seconds. The only comment is a thumbs up. | Object | SEV-2    |
+| INC-037 | Hot Desk                 | Ines booked a desk for today. The app says it is free. The desk says otherwise.                                    | Person | SEV-2    |
+| INC-038 | Honest Feedback          | Arne asked for honest feedback and handed out sticky notes. By noon the wall was full.                             | Person | SEV-2    |
+| INC-039 | Under Ten Euros          | Rosa claimed 4.80 for a train ticket. The expense form now runs to eleven pages.                                   | Person | SEV-2    |
+| INC-040 | Volunteers               | Theo missed one meeting. Theo is now organising the summer party.                                                  | Person | SEV-2    |
+| INC-041 | Lunch Break              | Jo’s lunch break was booked over. So was the one Jo moved to three o’clock.                                        | Person | SEV-2    |
+| INC-042 | Any Other Business       | The new assistant took the minutes. It gave nine tasks to somebody called Um.                                      | Object | SEV-2    |
+| INC-043 | Update 3 of 94           | Sam’s laptop began its updates two minutes before the demo. It is on update 3 of 94.                               | Person | SEV-1    |
+| INC-044 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.                                    | Object | SEV-1    |
+| INC-045 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.                                   | Person | SEV-1    |
+| INC-046 | Sort A to Z              | The budget is two million out. Somebody sorted one column, and only that one.                                      | Object | SEV-1    |
+| INC-047 | Permanent Marker         | This week’s goal is on the whiteboard in permanent marker. It is now the goal for every week.                      | Object | SEV-1    |
+| INC-048 | Do Not Touch             | Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.                       | Object | SEV-1    |
+| INC-049 | Insert Quote Here        | The press release is out. Walter’s quote in it is “INSERT QUOTE HERE”.                                             | Object | SEV-1    |
 | INC-050 | Auto-Renew               | The company’s web address expired at midnight. The reminder went to somebody who left in 2019.                     | Object | SEV-1    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (those of INC-003 and INC-012 to INC-050 are only in their files, so nobody reads a solution here by accident); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (of ten incidents and Day One; those of the other forty are only in their files, so nobody reads a solution here by accident); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
@@ -742,7 +742,7 @@ The words for places, and the ones to avoid, are in the [glossary](glossary.md).
 
 Every character has one trait that comes back across incidents, in statements, intros and reveals. A trait colours the wording but never decides guilt: Bo near the fridge is a joke, not evidence.
 
-The tails that carry a trait live in `src/incidents/tails.json`, by character, and a template adds tails for its own target. From INC-022 on every incident has two or three jokes of its own, for its target and for others in its cast, and none is used in a second incident, so with 50 incidents they don’t wear out. A tail can name the clue types, room kinds and furniture it fits, and goes on a “not” statement or a room count only when it names that type, so “Bo was not in the kitchen, as always” cannot happen. The generator offers the tails that fit, and the hand edit picks one. A tail must not sound like a clue: no place or piece of furniture, nobody else nearby, no direction, no number, nothing “on” or “under” something. “Label maker in hand” went for that reason, because it sends the player looking for a label maker.
+The tails that carry a trait live in `src/incidents/tails.json`, by character, and a template adds tails for its own target. Each of the 29 incidents written last has two or three jokes of its own, for its target and for others in its cast, and none is used in a second incident, so with 50 incidents they don’t wear out. A tail can name the clue types, room kinds and furniture it fits, and goes on a “not” statement or a room count only when it names that type, so “Bo was not in the kitchen, as always” cannot happen. The generator offers the tails that fit, and the hand edit picks one. A tail must not sound like a clue: no place or piece of furniture, nobody else nearby, no direction, no number, nothing “on” or “under” something. “Label maker in hand” went for that reason, because it sends the player looking for a label maker.
 
 | Character          | Trait                                         |
 | ------------------ | --------------------------------------------- |
@@ -776,15 +776,15 @@ Each incident is briefed by hand before the generator runs: the floor plan templ
 | -------------------------------- | ------------------------------------------------------------------------ | --------------------------- | ------- | ----------------------------------------------------------- |
 | INC-000 Day One                  | Reception, IT corner, kitchen (4×4)                                      | The new joiner’s laptop     | Uwe     | “It’s not missing. It’s being imaged. Since Tuesday.”       |
 | INC-001 The Missing Yoghurt      | Kitchen, meeting room, open space, phone booth, server room, Boss office | Nadia's yoghurt             | Leni    | Leni looks up, yoghurt on her nose. She regrets nothing.    |
-| INC-002 Who Broke Prod?          | Server room, open space, kitchen, meeting room, phone booth              | Production                  | Piet    | “The plan said Friday. The plan is from March.”             |
-| INC-004 Reply All                | Open space, reception, phone booth, kitchen, meeting room                | The company inbox           | Finn    | “Everyone else said thanks too. Eventually.”                |
-| INC-005 Slide 97                 | Meeting room, kitchen, open space, Boss office, hallway                  | Walter (dozing)             | Nadia   | “There were only 97 slides. The appendix was optional.”     |
-| INC-006 The Last Coffee          | Kitchen, lounge, open space, meeting room, phone booth                   | The coffee pot              | Arne    | “Oat milk is a valid descaling strategy. I iterated.”       |
-| INC-007 Scope Creep              | Design studio, meeting room, open space, kitchen, Boss office            | Rosa (snowed under)         | Walter  | “It was one small thing. Then one more. Then a few.”        |
-| INC-008 Force Push               | Open space, server room, kitchen, meeting room, lounge                   | The main branch             | Sam     | “My version was more up to date. Mine was the main one.”    |
-| INC-009 Could Have Been an Email | Meeting room, hallway, kitchen, open space, phone booth                  | Arne (stuck in the meeting) | Jo      | “I only added a follow-up to align on the follow-ups.”      |
-| INC-010 The Roadmap Heist        | Meeting room, design studio, open space, Boss office, kitchen            | The Q3 roadmap              | Theo    | “I didn’t steal it. I redesigned it. It’s on a mood board.” |
-| INC-011 Out of Office            | Open space, IT corner, kitchen, Boss office, reception                   | Piet (holiday cancelled)    | Uwe     | “The security training was due today. It’s mandatory.”      |
+| INC-005 Who Broke Prod?          | Server room, open space, kitchen, meeting room, phone booth              | Production                  | Piet    | “The plan said Friday. The plan is from March.”             |
+| INC-011 The Last Coffee          | Kitchen, lounge, open space, meeting room, phone booth                   | The coffee pot              | Arne    | “Oat milk is a valid descaling strategy. I iterated.”       |
+| INC-019 Slide 97                 | Meeting room, kitchen, open space, Boss office, hallway                  | Walter (dozing)             | Nadia   | “There were only 97 slides. The appendix was optional.”     |
+| INC-026 Reply All                | Open space, reception, phone booth, kitchen, meeting room                | The company inbox           | Finn    | “Everyone else said thanks too. Eventually.”                |
+| INC-028 Could Have Been an Email | Meeting room, hallway, kitchen, open space, phone booth                  | Arne (stuck in the meeting) | Jo      | “I only added a follow-up to align on the follow-ups.”      |
+| INC-031 Force Push               | Open space, server room, kitchen, meeting room, lounge                   | The main branch             | Sam     | “My version was more up to date. Mine was the main one.”    |
+| INC-032 Scope Creep              | Design studio, meeting room, open space, kitchen, Boss office            | Rosa (snowed under)         | Walter  | “It was one small thing. Then one more. Then a few.”        |
+| INC-044 The Roadmap Heist        | Meeting room, design studio, open space, Boss office, kitchen            | The Q3 roadmap              | Theo    | “I didn’t steal it. I redesigned it. It’s on a mood board.” |
+| INC-045 Out of Office            | Open space, IT corner, kitchen, Boss office, reception                   | Piet (holiday cancelled)    | Uwe     | “The security training was due today. It’s mandatory.”      |
 
 Culprits are spread across the cast, and every role is guilty at least once. Anyone can be the culprit, and having been one before rules nobody out.
 
@@ -796,15 +796,15 @@ Every incident has as many cast members as its board has rows: 5 suspects plus t
 | ------- | ----------------- | ------------------------------- | ------------ |
 | INC-000 | The laptop        | Uwe, Finn, Jo                   | Floor        |
 | INC-001 | Nadia’s yoghurt   | Leni, Nadia, Bo, Jo, Walter     | Floor        |
-| INC-002 | Production        | Piet, Sam, Lena, Theo, Uwe      | Floor        |
-| INC-004 | The company inbox | Finn, Nadia, Bo, Ines, Arne     | Floor        |
-| INC-005 | Walter            | Nadia, Jo, Piet, Rosa, Sam      | Meeting room |
-| INC-006 | The coffee pot    | Arne, Leni, Bo, Ines, Theo      | Floor        |
-| INC-007 | Rosa              | Walter, Theo, Ines, Nadia, Lena | Studio       |
-| INC-008 | The main branch   | Sam, Bo, Lena, Piet, Uwe        | Floor        |
-| INC-009 | Arne              | Jo, Nadia, Rosa, Finn, Walter   | Meeting room |
-| INC-010 | The Q3 roadmap    | Theo, Piet, Walter, Rosa, Leni  | Meeting room |
-| INC-011 | Piet              | Uwe, Jo, Walter, Finn, Bo       | Office       |
+| INC-005 | Production        | Piet, Sam, Lena, Theo, Uwe      | Floor        |
+| INC-011 | The coffee pot    | Arne, Leni, Bo, Ines, Theo      | Floor        |
+| INC-019 | Walter            | Nadia, Jo, Piet, Rosa, Sam      | Meeting room |
+| INC-026 | The company inbox | Finn, Nadia, Bo, Ines, Arne     | Floor        |
+| INC-028 | Arne              | Jo, Nadia, Rosa, Finn, Walter   | Meeting room |
+| INC-031 | The main branch   | Sam, Bo, Lena, Piet, Uwe        | Floor        |
+| INC-032 | Rosa              | Walter, Theo, Ines, Nadia, Lena | Studio       |
+| INC-044 | The Q3 roadmap    | Theo, Piet, Walter, Rosa, Leni  | Meeting room |
+| INC-045 | Piet              | Uwe, Jo, Walter, Finn, Bo       | Office       |
 
 Every character appears at least twice, Leni three times and never as the target, and nobody is both target and suspect in the same incident. Nadia is a suspect in her own yoghurt’s disappearance, on purpose. Lena (the Dev) and Leni (the dog) never appear in the same incident, since their names are easy to mix up.
 
@@ -828,7 +828,7 @@ Postmortem follows Pushback’s setup in the repo wherever it can, so both games
 - Per incident: status (open or resolved), the board in progress (placements, notes, ticked statements), hints used, wrong guesses, full boards that did not fit, time played and best time.
 - Game-wide: onboarding done or skipped, and the options that belong to the game (sound settings stay under their own key, as in Pushback).
 - **Erase save**, in Options on the title only: after a confirmation, whose first line is Cancel, all progress goes and the game is as on a first visit. The options (sound, music, names, dots, ticks) have their own keys and stay.
-- Every new save version ships a migration function with a test (Pushback simply drops old versions; Postmortem must not, since progress grows). When incidents get new numbers or boards, only Day One’s progress is carried over: a run or a best time belongs to the board it was played on. When only some incidents get new statements, only those start over. An unreadable save becomes a fresh one and never stops the game. No accounts, no server.
+- Every new save version ships a migration function with a test (Pushback simply drops old versions; Postmortem must not, since progress grows). When incidents get new numbers, all progress moves to them, a board in progress too (version 6). When they get new boards, only Day One’s is carried over: a run or a best time belongs to the board it was played on. When only some incidents get new statements, only those start over. An unreadable save becomes a fresh one and never stops the game. No accounts, no server.
 
 ### Progression
 
@@ -874,7 +874,7 @@ The game reports moments worth counting as typed events (`postmortem:event`), an
 
 ### Sharing
 
-The postmortem card offers a share text without spoilers, in the style of Pushback’s result card: “Postmortem INC-005 Slide 97, SEV-3, resolved in 6:12 with 1 hint” and the link.
+The postmortem card offers a share text without spoilers, in the style of Pushback’s result card: “Postmortem INC-019 Slide 97, SEV-3, resolved in 6:12 with 1 hint” and the link.
 
 ## What belongs in Blip UI
 

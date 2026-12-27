@@ -1,17 +1,21 @@
 {
   "id": "INC-032",
-  "title": "Quick Question",
+  "title": "Scope Creep",
   "severity": "SEV-2",
-  "intro": "Lena needed one quiet hour. Nineteen people have asked whether this is a bad time.",
-  "reveal": "I only wanted to ask whether I may ask.",
-  "revealScene": "floor",
+  "intro": "Rosa was found under a stack of change requests on launch day. The stack is still growing.",
+  "reveal": "It was one small thing. Then one more. Then a few.",
+  "revealScene": "studio",
   "board": {
-    "rooms": ["PPOOOO", "PPOOOO", "MMOOOO", "MMMDDD", "BBMDDD", "BBBDDD"],
-    "furniture": ["d..do.", "c....d", "B..do.", "mmcbd.", "d...Bo", "op.d.."],
+    "rooms": ["BBDDDD", "BBDDDD", "OODDDD", "OOOOMM", "KKOOMM", "KKOOMM"],
+    "furniture": ["doB.dp", "p..o.o", "dod.d.", "..odcc", "FK.Pmm", "c.p.cc"],
     "roomLegend": {
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
       },
       "O": {
         "kind": "openSpace",
@@ -21,13 +25,9 @@
         "kind": "meetingRoom",
         "name": "meeting room"
       },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
-      },
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       }
     },
     "rowNames": [
@@ -47,11 +47,10 @@
       "in the last column"
     ],
     "windows": [
-      [1, 1],
+      [1, 4],
       [1, 5],
       [2, 6],
-      [4, 6],
-      [6, 1]
+      [3, 6]
     ],
     "doors": [
       [
@@ -59,24 +58,32 @@
         [2, 3]
       ],
       [
-        [3, 2],
-        [3, 3]
-      ],
-      [
         [3, 6],
         [4, 6]
       ],
       [
-        [5, 2],
-        [5, 3]
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [4, 2],
+        [5, 2]
       ]
     ],
-    "entrance": [6, 5]
+    "entrance": [6, 4]
   },
   "cast": [
     {
-      "id": "sam",
-      "character": "dev-sam"
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
     },
     {
       "id": "theo",
@@ -87,35 +94,20 @@
       "character": "boss"
     },
     {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
-      "id": "it",
-      "character": "it"
-    },
-    {
-      "id": "lena",
-      "character": "dev-lena"
+      "id": "rosa",
+      "character": "designer-rosa"
     }
   ],
-  "target": "lena",
-  "culprit": "intern",
-  "crimeRoom": "O",
+  "target": "rosa",
+  "culprit": "boss",
+  "crimeRoom": "D",
   "tails": {
-    "boss": [
+    "rosa": [
       {
-        "text": "just thinking aloud"
-      }
-    ],
-    "it": [
+        "text": "out of patience"
+      },
       {
-        "text": "answering with a link"
-      }
-    ],
-    "lena": [
-      {
-        "text": "wearing headphones in vain"
+        "text": "sighing loudly"
       }
     ]
   }

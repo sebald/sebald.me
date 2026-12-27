@@ -387,7 +387,7 @@ test.describe('the board', () => {
       result => (result.ok ? [result.incident] : []),
     );
     // Names of two words, and statements of three lines
-    for (const id of ['INC-001', 'INC-006', 'INC-010']) {
+    for (const id of ['INC-001', 'INC-011', 'INC-044']) {
       const page = await browser.newPage({
         viewport: { width: 375, height: 553 },
         deviceScaleFactor: 2,
@@ -455,7 +455,7 @@ test.describe('the board', () => {
     const incidents = INCIDENT_FILES.map(file => parseIncident(file)).flatMap(
       result => (result.ok ? [result.incident] : []),
     );
-    const last = incidents.find(({ id }) => id === 'INC-011')!;
+    const last = incidents.find(({ id }) => id === 'INC-045')!;
     const before = incidents.filter(
       ({ id }) => id !== 'INC-000' && id < last.id,
     );
@@ -1571,11 +1571,11 @@ test.describe('the board', () => {
   test('a hint leaves the buttons in sight', async ({ page }, { project }) => {
     test.skip(project.name === 'phone', 'its bar is far below the board');
     // Its first hint points at the lowest rows, right beside the buttons
-    const index = incidents.findIndex(({ id }) => id === 'INC-002');
+    const index = incidents.findIndex(({ id }) => id === 'INC-005');
     await onBoard(
       page,
       saveWith(skipOnboarding, ...solvedBefore(index), save =>
-        startIncident(save, 'INC-002'),
+        startIncident(save, 'INC-005'),
       ),
     );
     await action(page, 'Hint').click();
@@ -1598,8 +1598,8 @@ test.describe('the board', () => {
       localStorage.setItem('postmortem:names', 'on'),
     );
     // The longest words, and Production, short on the board only
-    const short = new Map([['INC-002', 'Prod']]);
-    for (const id of ['INC-002', 'INC-001', 'INC-010']) {
+    const short = new Map([['INC-005', 'Prod']]);
+    for (const id of ['INC-005', 'INC-001', 'INC-044']) {
       const index = incidents.findIndex(one => one.id === id);
       const large = incidents[index]!;
       await onBoard(

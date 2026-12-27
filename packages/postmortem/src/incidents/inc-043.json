@@ -1,33 +1,33 @@
 {
   "id": "INC-043",
-  "title": "Any Other Business",
-  "severity": "SEV-2",
-  "intro": "The new assistant took the minutes. It gave nine tasks to somebody called Um.",
-  "reveal": "Um. That may have been me.",
-  "revealScene": "meetingRoom",
+  "title": "Update 3 of 94",
+  "severity": "SEV-1",
+  "intro": "Sam’s laptop began its updates two minutes before the demo. It is on update 3 of 94.",
+  "reveal": "Updates come before the demo. It’s in the plan.",
+  "revealScene": "office",
   "board": {
-    "rooms": ["MMMMSS", "MMMMSS", "PPMMSS", "PPRRLL", "RRRRLL", "RRRRLL"],
-    "furniture": ["B.mm.R", ".cc.R.", ".c.co.", "d..ds.", "p.o..b", ".sC.p."],
+    "rooms": ["OOOOSS", "OOOOSS", "OOOMMM", "LLLMMM", "LLKKMM", "LLKKKK"],
+    "furniture": ["do.dR.", ".p.o.R", "d..Bmm", "s.bc..", ".p.F.c", "b.cK.W"],
     "roomLegend": {
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
       },
       "S": {
         "kind": "serverRoom",
         "name": "server room"
       },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
-      },
-      "R": {
-        "kind": "reception",
-        "name": "reception"
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       },
       "L": {
         "kind": "lounge",
         "name": "lounge"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       }
     },
     "rowNames": [
@@ -49,29 +49,29 @@
     "windows": [
       [1, 1],
       [1, 3],
-      [4, 6],
-      [5, 6],
-      [6, 1]
+      [3, 6],
+      [5, 1],
+      [6, 4]
     ],
     "doors": [
       [
-        [5, 4],
-        [5, 5]
+        [2, 4],
+        [2, 5]
       ],
       [
-        [3, 6],
-        [4, 6]
+        [3, 3],
+        [3, 4]
       ],
       [
-        [4, 2],
-        [4, 3]
+        [3, 2],
+        [4, 2]
       ],
       [
-        [2, 1],
-        [3, 1]
+        [5, 2],
+        [5, 3]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 6]
   },
   "cast": [
     {
@@ -79,76 +79,78 @@
       "character": "pm-piet"
     },
     {
-      "id": "nadia",
-      "character": "pm-nadia"
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
     },
     {
       "id": "sam",
       "character": "dev-sam"
-    },
-    {
-      "id": "theo",
-      "character": "designer-theo"
-    },
-    {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
-      "id": "assistant",
-      "character": "assistant"
     }
   ],
-  "target": "assistant",
-  "culprit": "nadia",
+  "target": "sam",
+  "culprit": "piet",
   "clues": [
     {
       "subject": "piet",
-      "type": "byWindow",
-      "text": "Piet was by a window, still circling back."
+      "type": "relativePosition",
+      "other": "bo",
+      "direction": "above",
+      "text": "Piet was in the row just above Bo’s."
     },
     {
-      "subject": "nadia",
-      "type": "relativePosition",
-      "other": "theo",
-      "direction": "below",
-      "text": "Nadia was in the row just below Theo’s."
+      "subject": "bo",
+      "type": "onFurniture",
+      "furniture": "beanbag",
+      "text": "Bo was sitting on a beanbag."
+    },
+    {
+      "subject": "ines",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Ines was in the last column, counting pixels."
+    },
+    {
+      "subject": "it",
+      "type": "alone",
+      "room": null,
+      "text": "Uwe was alone in a room, suggesting a restart."
+    },
+    {
+      "subject": "leni",
+      "type": "onFurniture",
+      "furniture": "beanbag",
+      "text": "Leni was curled up on a beanbag."
     },
     {
       "subject": "sam",
-      "type": "byWindow",
-      "text": "Sam was by a window, approving none of it."
-    },
-    {
-      "subject": "theo",
-      "type": "relativePosition",
-      "other": "piet",
-      "direction": "left",
-      "text": "Theo was in the column just left of Piet’s."
-    },
-    {
-      "subject": "intern",
-      "type": "alone",
-      "room": "P",
-      "text": "Finn had the phone booth to themselves, looking for Um."
-    },
-    {
-      "subject": "assistant",
-      "type": "notInRoom",
-      "room": "R",
-      "text": "The assistant was not in the reception."
+      "type": "inRoom",
+      "room": "O",
+      "text": "Sam was in the open space, watching a progress bar."
     }
   ],
   "solution": {
-    "assistant": [3, 3],
-    "nadia": [2, 4],
-    "piet": [5, 6],
-    "sam": [6, 1],
-    "theo": [1, 5],
-    "intern": [4, 2]
+    "sam": [2, 4],
+    "piet": [3, 2],
+    "bo": [4, 3],
+    "ines": [1, 6],
+    "it": [5, 5],
+    "leni": [6, 1]
   },
   "generator": {
-    "seed": 15,
+    "seed": 1099,
     "template": "inc-043"
   }
 }

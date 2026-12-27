@@ -1,25 +1,17 @@
 {
   "id": "INC-009",
-  "title": "Could Have Been an Email",
-  "severity": "SEV-2",
-  "intro": "Arne has been in a meeting about meetings since nine. The agenda just got a second page.",
-  "reveal": "I only added a follow-up to align on the follow-ups.",
-  "revealScene": "meetingRoom",
+  "title": "World’s Best Boss",
+  "severity": "SEV-4",
+  "intro": "Walter’s “World’s Best Boss” mug is gone. Walter had bought it himself.",
+  "reveal": "It was the last clean one.",
+  "revealScene": "office",
   "board": {
-    "rooms": ["MMMMPO", "MMMMPO", "MMMMOO", "HHHHOO", "KKKHOO", "KKKHOO"],
-    "furniture": ["Bccpcd", "cmmc.o", "ccc.do", ".W...p", "FK..do", "c.cf.P"],
+    "rooms": ["BBBBHH", "BBBBHH", "HHHHHH", "KKKMMM", "KKKMMM", "KKKMMM"],
+    "furniture": ["do..fC", ".p.s..", "..W..p", "FK.mm.", "..c..c", ".p.cB."],
     "roomLegend": {
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
-      },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
-      },
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
       },
       "H": {
         "kind": "hallway",
@@ -28,6 +20,10 @@
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       }
     },
     "rowNames": [
@@ -47,40 +43,36 @@
       "in the last column"
     ],
     "windows": [
-      [1, 2],
+      [1, 1],
       [1, 3],
-      [1, 4],
-      [2, 6],
-      [3, 6]
+      [3, 6],
+      [4, 1],
+      [5, 6]
     ],
     "doors": [
       [
-        [2, 4],
-        [2, 5]
+        [5, 3],
+        [5, 4]
       ],
       [
-        [3, 3],
-        [4, 3]
+        [3, 6],
+        [4, 6]
       ],
       [
-        [2, 5],
-        [2, 6]
-      ],
-      [
-        [4, 3],
-        [5, 3]
+        [2, 1],
+        [3, 1]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
+      "id": "lena",
+      "character": "dev-lena"
     },
     {
-      "id": "nadia",
-      "character": "pm-nadia"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "rosa",
@@ -95,17 +87,27 @@
       "character": "intern"
     },
     {
-      "id": "coach",
-      "character": "agile-coach"
+      "id": "mug",
+      "character": "mug"
     }
   ],
-  "target": "coach",
-  "culprit": "jo",
-  "crimeRoom": "M",
+  "target": "mug",
+  "culprit": "bo",
+  "crimeRoom": "B",
   "tails": {
-    "coach": [
+    "boss": [
       {
-        "text": "in hour four"
+        "text": "accepting nominations"
+      }
+    ],
+    "intern": [
+      {
+        "text": "voting for Walter"
+      }
+    ],
+    "mug": [
+      {
+        "text": "self-awarded"
       }
     ]
   }

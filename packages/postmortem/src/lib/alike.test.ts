@@ -51,7 +51,7 @@ describe('likeness', () => {
 });
 
 /** Shipped before anyone compared them */
-const KNOWN = ['INC-003 INC-014', 'INC-005 INC-017', 'INC-013 INC-014'];
+const KNOWN = ['INC-002 INC-003', 'INC-002 INC-007', 'INC-018 INC-019'];
 
 describe('the incidents', () => {
   it('are no two of them too much alike, but for the known pairs', () => {

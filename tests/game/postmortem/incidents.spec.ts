@@ -82,7 +82,7 @@ test.describe('the incident list', () => {
         dayOneResolved,
         firstResolved,
         save => startIncident(save, 'INC-001'),
-        save => startIncident(save, 'INC-003'),
+        save => startIncident(save, 'INC-007'),
       ),
     );
     await choose(page, 'Incidents');
@@ -94,7 +94,7 @@ test.describe('the incident list', () => {
       list.getByRole('button', { name: /^INC-001 .* Resolved In progress/ }),
     ).toBeVisible();
     await expect(
-      list.getByRole('button', { name: /^INC-003 .* In progress/ }),
+      list.getByRole('button', { name: /^INC-007 .* In progress/ }),
     ).toBeVisible();
     await expect(
       list.getByRole('button', { name: /^INC-002 .* Next/ }),

@@ -18,7 +18,7 @@ export const SAVE_KEY = 'postmortem';
 /** Drafts are played before they ship, so their progress is kept apart */
 export const DRAFTS_SAVE_KEY = 'postmortem:drafts';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 const PositionSchema = z.readonly(
   z.tuple([z.int().check(z.minimum(1)), z.int().check(z.minimum(1))]),
@@ -112,12 +112,12 @@ const dayOneOver = ({ onboarding, incidents, ...save }: VersionOne) => ({
 interface NumberedAnew {
   incidents?: Record<string, unknown>;
   last?: unknown;
+  solvedLast?: unknown;
 }
 
 /**
- * For a version in which the incidents got new numbers or new boards: a run
- * or a best time would stand on a board it was not played on, so only Day
- * One keeps its progress
+ * For a version in which the incidents got new boards: a run or a best time
+ * would stand on one it was not played on, so only Day One keeps its progress
  */
 const incidentsAnew =
   (version: number) =>
@@ -143,11 +143,36 @@ const statementsAnew =
   });
 
 /**
+ * For a version in which only the numbers are new: all progress moves along.
+ * `order` has the old numbers in their new order, from INC-001 on; one that
+ * is not in it stays, as Day One's does
+ */
+const numbersAnew = (version: number, order: readonly number[]) => {
+  const renumbered = (id: unknown) => {
+    const at = typeof id === 'string' ? order.indexOf(Number(id.slice(4))) : -1;
+    return at < 0 ? id : `INC-${String(at + 1).padStart(3, '0')}`;
+  };
+  return ({ incidents, last, solvedLast, ...save }: NumberedAnew) => ({
+    ...save,
+    version,
+    incidents: Object.fromEntries(
+      Object.entries(incidents ?? {}).map(([id, progress]) => [
+        renumbered(id),
+        progress,
+      ]),
+    ),
+    last: renumbered(last),
+    solvedLast: renumbered(solvedLast),
+  });
+};
+
+/**
  * Lifts a save of version `n` to `n + 1`. Every new version adds one
  * with a test: what still holds is carried over, never the whole save dropped
  */
 export type Migration = (previous: unknown) => unknown;
 
+// Every id and number in here is from its version's time and never follows a new one
 export const MIGRATIONS: Partial<Record<number, Migration>> = {
   1: previous => dayOneOver(previous as VersionOne),
   2: previous => incidentsAnew(3)(previous as NumberedAnew),
@@ -157,6 +182,14 @@ export const MIGRATIONS: Partial<Record<number, Migration>> = {
     ),
   4: previous =>
     statementsAnew(5, ['INC-039', 'INC-050'])(previous as NumberedAnew),
+  5: previous =>
+    // prettier-ignore
+    numbersAnew(6, [
+      1, 14, 13, 12, 2, 28, 3, 34, 41, 23,
+      6, 16, 46, 25, 35, 40, 36, 17, 5, 15, 29, 22, 47, 30, 24, 4,
+      42, 9, 18, 19, 8, 7, 37, 44, 32, 31, 49, 26, 33, 39, 48, 43,
+      20, 10, 11, 38, 21, 27, 45, 50,
+    ])(previous as NumberedAnew),
 };
 
 export const emptySave = (): Save => ({

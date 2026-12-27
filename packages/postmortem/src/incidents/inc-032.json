@@ -1,17 +1,21 @@
 {
   "id": "INC-032",
-  "title": "Quick Question",
+  "title": "Scope Creep",
   "severity": "SEV-2",
-  "intro": "Lena needed one quiet hour. Nineteen people have asked whether this is a bad time.",
-  "reveal": "I only wanted to ask whether I may ask.",
-  "revealScene": "floor",
+  "intro": "Rosa was found under a stack of change requests on launch day. The stack is still growing.",
+  "reveal": "It was one small thing. Then one more. Then a few.",
+  "revealScene": "studio",
   "board": {
-    "rooms": ["PPOOOO", "PPOOOO", "MMOOOO", "MMMDDD", "BBMDDD", "BBBDDD"],
-    "furniture": ["d..do.", "c....d", "B..do.", "mmcbd.", "d...Bo", "op.d.."],
+    "rooms": ["BBDDDD", "BBDDDD", "OODDDD", "OOOOMM", "KKOOMM", "KKOOMM"],
+    "furniture": ["doB.dp", "p..o.o", "dod.d.", "..odcc", "FK.Pmm", "c.p.cc"],
     "roomLegend": {
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
       },
       "O": {
         "kind": "openSpace",
@@ -21,13 +25,9 @@
         "kind": "meetingRoom",
         "name": "meeting room"
       },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
-      },
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       }
     },
     "rowNames": [
@@ -47,11 +47,10 @@
       "in the last column"
     ],
     "windows": [
-      [1, 1],
+      [1, 4],
       [1, 5],
       [2, 6],
-      [4, 6],
-      [6, 1]
+      [3, 6]
     ],
     "doors": [
       [
@@ -59,24 +58,32 @@
         [2, 3]
       ],
       [
-        [3, 2],
-        [3, 3]
-      ],
-      [
         [3, 6],
         [4, 6]
       ],
       [
-        [5, 2],
-        [5, 3]
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [4, 2],
+        [5, 2]
       ]
     ],
-    "entrance": [6, 5]
+    "entrance": [6, 4]
   },
   "cast": [
     {
-      "id": "sam",
-      "character": "dev-sam"
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
     },
     {
       "id": "theo",
@@ -87,78 +94,70 @@
       "character": "boss"
     },
     {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
-      "id": "it",
-      "character": "it"
-    },
-    {
-      "id": "lena",
-      "character": "dev-lena"
+      "id": "rosa",
+      "character": "designer-rosa"
     }
   ],
-  "target": "lena",
-  "culprit": "intern",
+  "target": "rosa",
+  "culprit": "boss",
   "clues": [
     {
-      "subject": "sam",
-      "type": "relativePosition",
-      "other": "lena",
-      "direction": "left",
-      "text": "Sam was in the column just left of Lena’s."
-    },
-    {
-      "subject": "theo",
+      "subject": "nadia",
       "type": "besideFurniture",
-      "furniture": "plant",
-      "text": "Theo was beside the plant."
-    },
-    {
-      "subject": "boss",
-      "type": "onFurniture",
-      "furniture": "officeChair",
-      "text": "Walter was sitting on an office chair, just thinking aloud."
-    },
-    {
-      "subject": "intern",
-      "type": "relativePosition",
-      "other": "it",
-      "direction": "above",
-      "text": "Finn was in the row just above Uwe’s."
-    },
-    {
-      "subject": "intern",
-      "type": "roomCount",
-      "room": "P",
-      "count": 0,
-      "text": "None of the cast was in the phone booth."
-    },
-    {
-      "subject": "it",
-      "type": "besideFurniture",
-      "furniture": "whiteboard",
-      "text": "Uwe was beside a whiteboard, answering with a link."
+      "furniture": "meetingTable",
+      "text": "Nadia was beside the meeting table, skipping a slide."
     },
     {
       "subject": "lena",
+      "type": "relativePosition",
+      "other": "nadia",
+      "direction": "above",
+      "text": "Lena was in the row just above Nadia’s."
+    },
+    {
+      "subject": "ines",
+      "type": "alone",
+      "room": "B",
+      "text": "Ines had the Boss’s office to themselves."
+    },
+    {
+      "subject": "theo",
+      "type": "inRoom",
+      "room": "O",
+      "text": "Theo was in the open space, collecting references."
+    },
+    {
+      "subject": "theo",
+      "type": "roomCount",
+      "room": "K",
+      "count": 0,
+      "text": "None of the cast was in the kitchen."
+    },
+    {
+      "subject": "boss",
+      "type": "relativePosition",
+      "other": "nadia",
+      "direction": "right",
+      "text": "Walter was in the column just right of Nadia’s."
+    },
+    {
+      "subject": "rosa",
       "type": "rowOrColumn",
       "axis": "row",
-      "index": 1,
-      "text": "Lena was in the top row, wearing headphones in vain."
+      "index": 2,
+      "text": "Rosa was in the second row, still not impressed."
     }
   ],
   "solution": {
-    "lena": [1, 5],
-    "intern": [2, 3],
-    "sam": [4, 4],
-    "theo": [6, 1],
-    "boss": [5, 6],
-    "it": [3, 2]
+    "rosa": [2, 4],
+    "boss": [3, 6],
+    "theo": [4, 1],
+    "ines": [1, 2],
+    "nadia": [6, 5],
+    "lena": [5, 3]
   },
   "generator": {
-    "seed": 876,
+    "seed": 24,
     "template": "inc-032"
   }
 }

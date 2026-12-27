@@ -9,7 +9,7 @@ describe('saveErased', () => {
   it('says how many incidents the save held, in progress and resolved', () => {
     const first = startIncident(skipOnboarding(emptySave()), 'INC-001');
     const { save } = resolveIncident(first, 'INC-001')!;
-    assert.deepEqual(saveErased(startIncident(save, 'INC-002')), {
+    assert.deepEqual(saveErased(startIncident(save, 'INC-005')), {
       type: 'save:erase',
       running: 1,
       resolved: 1,

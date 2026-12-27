@@ -1,33 +1,33 @@
 {
   "id": "INC-010",
-  "title": "The Roadmap Heist",
-  "severity": "SEV-1",
-  "intro": "The Q3 roadmap vanished from the wall the night before the board meeting. Only “Q3” is left.",
-  "reveal": "I didn’t steal it. I redesigned it. It’s on a mood board.",
-  "revealScene": "meetingRoom",
+  "title": "Minimum Order",
+  "severity": "SEV-4",
+  "intro": "Somebody ordered paper clips for one desk. The parcel came on a lorry of its own.",
+  "reveal": "Ten thousand was the small pack.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["BBMMMM", "BBMMMM", "OOODDD", "OOODDD", "KKODDD", "KKOOOO"],
-    "furniture": ["doB..p", "f.cmmc", "do.B..", "dop.b.", "FK.d.p", "c.P..W"],
+    "rooms": ["LLLHSS", "LLLHSS", "LLLHHH", "RRRRHH", "RRRRII", "RRRRII"],
+    "furniture": ["s.pfR.", ".b..oR", "B.s.C.", ".do..W", "s..pRd", ".p.do."],
     "roomLegend": {
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
       },
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
       },
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
       },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
+      "R": {
+        "kind": "reception",
+        "name": "reception"
       },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
       }
     },
     "rowNames": [
@@ -47,74 +47,75 @@
       "in the last column"
     ],
     "windows": [
-      [1, 4],
-      [1, 5],
-      [3, 6],
+      [1, 1],
+      [1, 3],
+      [3, 1],
+      [5, 1],
       [4, 6]
     ],
     "doors": [
       [
         [2, 3],
-        [3, 3]
+        [2, 4]
       ],
       [
-        [2, 2],
-        [3, 2]
+        [2, 4],
+        [2, 5]
       ],
       [
-        [5, 5],
-        [6, 5]
+        [3, 4],
+        [4, 4]
       ],
       [
-        [4, 2],
-        [5, 2]
+        [4, 5],
+        [5, 5]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
-      "id": "theo",
-      "character": "designer-theo"
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
       "id": "rosa",
       "character": "designer-rosa"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "intern",
+      "character": "intern"
     },
     {
-      "id": "leni",
-      "character": "leni"
-    },
-    {
-      "id": "roadmap",
-      "character": "roadmap"
+      "id": "parcel",
+      "character": "parcel"
     }
   ],
-  "target": "roadmap",
-  "culprit": "theo",
-  "crimeRoom": "D",
+  "target": "parcel",
+  "culprit": "sam",
+  "crimeRoom": "H",
   "tails": {
-    "boss": [
+    "jo": [
       {
-        "text": "rehearsing a vision"
+        "text": "calling a quick sync"
       }
     ],
-    "leni": [
+    "rosa": [
       {
-        "text": "wagging politely"
+        "text": "unmoved by paper clips"
       }
     ],
-    "roadmap": [
+    "intern": [
       {
-        "text": "no dates on it"
+        "text": "thanking the driver"
       }
     ]
   }

@@ -1,33 +1,33 @@
 {
   "id": "INC-015",
-  "title": "Mislabelled",
+  "title": "Fire Drill",
   "severity": "SEV-3",
-  "intro": "The label maker is gone. The last thing it printed was “label maker”.",
-  "reveal": "I only borrowed it. The thank-you cards needed names.",
-  "revealScene": "office",
+  "intro": "The toaster set off the alarm at 12:04. The whole office stood in the car park because of one slice.",
+  "reveal": "I was waiting for the right brown.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["KKKMMM", "KKKMMM", "OOOMMM", "OOOOOO", "RRROOP", "RRROOP"],
-    "furniture": ["FK.Bmm", "c.p.cc", "do....", ".d.odp", "s.p.d.", ".Pc.oc"],
+    "rooms": ["OOOOMM", "OOOOMM", "KKHHMM", "KKHBBB", "KKHBBB", "KKHHHH"],
+    "furniture": ["dodoBc", "..p.mm", "FKW..c", ".c...p", "c...do", ".p..fC"],
     "roomLegend": {
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
       },
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
       },
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       },
-      "R": {
-        "kind": "reception",
-        "name": "reception"
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
       },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
       }
     },
     "rowNames": [
@@ -47,117 +47,117 @@
       "in the last column"
     ],
     "windows": [
-      [1, 3],
-      [1, 5],
-      [3, 1],
-      [5, 1],
-      [4, 6]
+      [1, 4],
+      [2, 1],
+      [2, 6],
+      [5, 6],
+      [6, 1]
     ],
     "doors": [
       [
-        [2, 2],
-        [3, 2]
-      ],
-      [
-        [3, 4],
-        [4, 4]
-      ],
-      [
-        [4, 3],
+        [5, 2],
         [5, 3]
       ],
       [
-        [5, 5],
-        [5, 6]
+        [3, 4],
+        [3, 5]
+      ],
+      [
+        [5, 4],
+        [6, 4]
+      ],
+      [
+        [2, 4],
+        [3, 4]
       ]
     ],
-    "entrance": [6, 1]
+    "entrance": [6, 4]
   },
   "cast": [
-    {
-      "id": "jo",
-      "character": "pm-jo"
-    },
-    {
-      "id": "nadia",
-      "character": "pm-nadia"
-    },
     {
       "id": "lena",
       "character": "dev-lena"
     },
     {
-      "id": "rosa",
-      "character": "designer-rosa"
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
     },
     {
       "id": "intern",
       "character": "intern"
     },
     {
-      "id": "label-maker",
-      "character": "label-maker"
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "toaster",
+      "character": "toaster"
     }
   ],
-  "target": "label-maker",
-  "culprit": "intern",
+  "target": "toaster",
+  "culprit": "theo",
   "clues": [
     {
-      "subject": "jo",
-      "type": "alone",
-      "room": "R",
-      "text": "Jo had the reception to themselves, double-booked again."
-    },
-    {
-      "subject": "nadia",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 6,
-      "text": "Nadia was in the last column, skipping a slide."
-    },
-    {
       "subject": "lena",
-      "type": "besideFurniture",
-      "furniture": "meetingTable",
-      "text": "Lena was beside the meeting table."
-    },
-    {
-      "subject": "rosa",
-      "type": "byWindow",
-      "text": "Rosa was by a window."
-    },
-    {
-      "subject": "intern",
       "type": "relativePosition",
-      "other": "jo",
+      "other": "it",
       "direction": "left",
-      "text": "Finn was in the column just left of Jo’s."
+      "text": "Lena was in the column just left of Uwe’s."
+    },
+    {
+      "subject": "ines",
+      "type": "alone",
+      "room": "H",
+      "text": "Ines had the hallway to themselves."
+    },
+    {
+      "subject": "theo",
+      "type": "notBesideFurniture",
+      "furniture": "coffeeMachine",
+      "text": "Theo was not beside the coffee machine."
     },
     {
       "subject": "intern",
-      "type": "relativePosition",
-      "other": "nadia",
-      "direction": "below",
-      "text": "Finn was in the row just below Nadia’s."
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Finn was in the top row, reading the fire plan."
     },
     {
-      "subject": "label-maker",
+      "subject": "it",
       "type": "rowOrColumn",
-      "axis": "column",
-      "index": 4,
-      "text": "The label maker was in the fourth column, out of tape."
+      "axis": "row",
+      "index": 3,
+      "text": "Uwe was in the third row, calling it a known issue."
+    },
+    {
+      "subject": "it",
+      "type": "roomCount",
+      "room": "B",
+      "count": 0,
+      "text": "None of the cast was in the Boss’s office."
+    },
+    {
+      "subject": "toaster",
+      "type": "byWindow",
+      "text": "The toaster was by a window, smelling of success."
     }
   ],
   "solution": {
-    "label-maker": [6, 4],
-    "intern": [4, 1],
-    "jo": [5, 2],
-    "nadia": [3, 6],
-    "lena": [2, 5],
-    "rosa": [1, 3]
+    "toaster": [6, 1],
+    "theo": [5, 2],
+    "lena": [2, 4],
+    "ines": [4, 3],
+    "intern": [1, 6],
+    "it": [3, 5]
   },
   "generator": {
-    "seed": 95,
+    "seed": 21077,
     "template": "inc-015"
   }
 }

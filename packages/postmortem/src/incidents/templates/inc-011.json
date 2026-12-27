@@ -1,33 +1,33 @@
 {
   "id": "INC-011",
-  "title": "Out of Office",
-  "severity": "SEV-1",
-  "intro": "Piet’s holiday was cancelled on the last day before it. The auto-reply was already on.",
-  "reveal": "The security training was due today. It’s mandatory.",
-  "revealScene": "office",
+  "title": "The Last Coffee",
+  "severity": "SEV-3",
+  "intro": "The coffee pot is empty and nobody refilled it. The machine was descaled with oat milk.",
+  "reveal": "Oat milk is a valid descaling strategy. I iterated.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["IIOOBB", "IIOOBB", "IIOOOO", "OOOOKK", "RRRRKK", "RRRRKK"],
-    "furniture": ["R.d.do", ".o..p.", "R.d.dp", "P...FK", "s.p..c", ".do.W."],
+    "rooms": ["OOOOMM", "OOOOMM", "OOOOMM", "KKLLLP", "KKLLLP", "KKLLLL"],
+    "furniture": ["dodoB.", "....mc", "dodomc", "K.sb.c", "...pb.", "cF..sp"],
     "roomLegend": {
-      "I": {
-        "kind": "itCorner",
-        "name": "IT corner"
-      },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       },
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
       },
-      "R": {
-        "kind": "reception",
-        "name": "reception"
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       }
     },
     "rowNames": [
@@ -47,69 +47,67 @@
       "in the last column"
     ],
     "windows": [
-      [1, 3],
+      [1, 2],
       [1, 4],
       [1, 6],
-      [2, 6]
+      [5, 1]
     ],
     "doors": [
       [
-        [4, 2],
-        [5, 2]
+        [3, 2],
+        [4, 2]
       ],
       [
-        [2, 2],
-        [2, 3]
+        [3, 4],
+        [4, 4]
       ],
       [
-        [5, 4],
-        [5, 5]
+        [5, 5],
+        [5, 6]
       ],
       [
-        [2, 4],
-        [2, 5]
+        [3, 6],
+        [4, 6]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
-    },
-    {
       "id": "bo",
       "character": "dev-bo"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "ines",
+      "character": "designer-ines"
     },
     {
-      "id": "intern",
-      "character": "intern"
+      "id": "theo",
+      "character": "designer-theo"
     },
     {
-      "id": "it",
-      "character": "it"
+      "id": "coach",
+      "character": "agile-coach"
     },
     {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "pot",
+      "character": "coffee-pot"
     }
   ],
-  "target": "piet",
-  "culprit": "it",
-  "crimeRoom": "I",
+  "target": "pot",
+  "culprit": "coach",
+  "crimeRoom": "K",
   "tails": {
-    "jo": [
+    "pot": [
       {
-        "text": "booking a follow-up"
-      }
-    ],
-    "intern": [
+        "text": "empty, of course"
+      },
       {
-        "text": "saying thanks again"
+        "text": "foaming gently"
       }
     ]
   }

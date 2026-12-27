@@ -1,29 +1,33 @@
 {
   "id": "INC-034",
-  "title": "Fruit Day",
-  "severity": "SEV-4",
-  "intro": "The fruit bowl was filled at eight. By nine only one pear was left. It is last week’s pear.",
-  "reveal": "Leni sniffs at the pear. Leni walks on.",
-  "revealScene": "floor",
+  "title": "Inbox Zero",
+  "severity": "SEV-2",
+  "intro": "The company inbox had 48,000 unread emails last night. This morning it has none.",
+  "reveal": "I declined all of them. It was very freeing.",
+  "revealScene": "office",
   "board": {
-    "rooms": ["KKKKRR", "KKKKRR", "HHKKRR", "HHHHRR", "IIIHHH", "IIIHHH"],
-    "furniture": ["FK.c.s", "..cp..", "f...do", "..WP..", "Rdo.C.", ".od..p"],
+    "rooms": ["DDRRRR", "DDRRRR", "DDDRRS", "LLLPSS", "LLLPSS", "LLLPPP"],
+    "furniture": ["do.d.s", ".b.o.p", "B.d..R", "s.b..R", "..pcR.", "b.s.d."],
     "roomLegend": {
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
       },
       "R": {
         "kind": "reception",
         "name": "reception"
       },
-      "H": {
-        "kind": "hallway",
-        "name": "hallway"
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
       },
-      "I": {
-        "kind": "itCorner",
-        "name": "IT corner"
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       }
     },
     "rowNames": [
@@ -44,23 +48,27 @@
     ],
     "windows": [
       [1, 2],
-      [1, 4],
-      [2, 1],
-      [4, 6],
-      [6, 1]
+      [1, 5],
+      [2, 6],
+      [3, 1],
+      [5, 1]
     ],
     "doors": [
       [
-        [3, 2],
+        [4, 4],
+        [4, 5]
+      ],
+      [
+        [3, 4],
+        [4, 4]
+      ],
+      [
+        [2, 3],
         [3, 3]
       ],
       [
-        [4, 6],
-        [5, 6]
-      ],
-      [
-        [4, 1],
-        [5, 1]
+        [3, 2],
+        [4, 2]
       ]
     ],
     "entrance": [6, 4]
@@ -71,43 +79,43 @@
       "character": "pm-jo"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "piet",
+      "character": "pm-piet"
     },
     {
-      "id": "theo",
-      "character": "designer-theo"
+      "id": "nadia",
+      "character": "pm-nadia"
     },
     {
-      "id": "coach",
-      "character": "agile-coach"
+      "id": "lena",
+      "character": "dev-lena"
     },
     {
-      "id": "leni",
-      "character": "leni"
+      "id": "it",
+      "character": "it"
     },
     {
-      "id": "fruit",
-      "character": "fruit-bowl"
+      "id": "inbox",
+      "character": "inbox"
     }
   ],
-  "target": "fruit",
-  "culprit": "leni",
-  "crimeRoom": "K",
+  "target": "inbox",
+  "culprit": "jo",
+  "crimeRoom": "R",
   "tails": {
-    "bo": [
+    "piet": [
       {
-        "text": "loyal to crisps"
+        "text": "fond of long signatures"
       }
     ],
-    "coach": [
+    "nadia": [
       {
-        "text": "praising vitamins"
+        "text": "marking lunch as urgent"
       }
     ],
-    "fruit": [
+    "inbox": [
       {
-        "text": "mostly bowl"
+        "text": "echoing slightly"
       }
     ]
   }

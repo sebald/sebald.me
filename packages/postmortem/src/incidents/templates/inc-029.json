@@ -1,14 +1,26 @@
 {
   "id": "INC-029",
-  "title": "Decaf",
-  "severity": "SEV-3",
-  "intro": "The coffee pot has been on decaf for three weeks. Nobody noticed until somebody read the tin.",
-  "reveal": "The three o’clock meetings got shorter. I call that a result.",
-  "revealScene": "floor",
+  "title": "Invalid Password",
+  "severity": "SEV-2",
+  "intro": "Uwe has been locked out since eight. The password is right, and it is wrong every time.",
+  "reveal": "I sorted the keyboard. It’s alphabetical now.",
+  "revealScene": "office",
   "board": {
-    "rooms": ["MMMKKK", "MMMKKK", "HHHKKK", "SSHHHH", "SSOOOO", "SSOOOO"],
-    "furniture": ["mm.FK.", "c.B..c", "f..p.W", "R....C", ".odo.d", "R..dpo"],
+    "rooms": ["SSIIII", "SSIIII", "OOOIII", "OOOMMM", "KKOMMM", "KKOMMM"],
+    "furniture": ["RRd.of", "...o.d", "do..p.", ".d.mmc", "FKo.cB", "c.p..c"],
     "roomLegend": {
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
@@ -16,18 +28,6 @@
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
-      },
-      "H": {
-        "kind": "hallway",
-        "name": "hallway"
-      },
-      "S": {
-        "kind": "serverRoom",
-        "name": "server room"
-      },
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
       }
     },
     "rowNames": [
@@ -47,75 +47,68 @@
       "in the last column"
     ],
     "windows": [
-      [1, 1],
+      [1, 4],
       [1, 6],
-      [2, 6],
       [3, 1],
-      [5, 6]
+      [5, 1],
+      [6, 5]
     ],
     "doors": [
       [
         [2, 2],
-        [3, 2]
+        [2, 3]
       ],
       [
-        [3, 5],
-        [4, 5]
+        [3, 3],
+        [3, 4]
+      ],
+      [
+        [4, 3],
+        [4, 4]
       ],
       [
         [4, 2],
-        [4, 3]
-      ],
-      [
-        [4, 5],
-        [5, 5]
+        [5, 2]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
-    },
-    {
-      "id": "sam",
-      "character": "dev-sam"
+      "id": "nadia",
+      "character": "pm-nadia"
     },
     {
       "id": "lena",
       "character": "dev-lena"
     },
     {
-      "id": "ines",
-      "character": "designer-ines"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
-      "id": "theo",
-      "character": "designer-theo"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
-      "id": "pot",
-      "character": "coffee-pot"
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "it",
+      "character": "it"
     }
   ],
-  "target": "pot",
-  "culprit": "jo",
-  "crimeRoom": "K",
+  "target": "it",
+  "culprit": "lena",
+  "crimeRoom": "I",
   "tails": {
-    "jo": [
+    "it": [
       {
-        "text": "yawning on mute"
-      }
-    ],
-    "theo": [
+        "text": "trying again"
+      },
       {
-        "text": "blaming the weather"
-      }
-    ],
-    "pot": [
-      {
-        "text": "still warm"
+        "text": "caps lock off"
       }
     ]
   }

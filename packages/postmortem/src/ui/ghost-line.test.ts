@@ -29,27 +29,27 @@ const idOf = (moment: LineMoment, listener: Listener) =>
 describe('lineFor', () => {
   it('has a line for each moment', () => {
     assert.equal(idOf('opened', on('INC-001', 'SEV-4')), 'first-incident');
-    assert.equal(idOf('opened', on('INC-009', 'SEV-2')), 'maybe');
-    assert.equal(idOf('opened', on('INC-010', 'SEV-1')), 'maybe');
-    assert.equal(idOf('placed', on('INC-004', 'SEV-3')), 'tick');
-    assert.equal(idOf('countedHint', on('INC-002', 'SEV-4')), 'hints-count');
-    assert.equal(idOf('undoneNext', on('INC-002', 'SEV-4')), 'move-first');
+    assert.equal(idOf('opened', on('INC-028', 'SEV-2')), 'maybe');
+    assert.equal(idOf('opened', on('INC-044', 'SEV-1')), 'maybe');
+    assert.equal(idOf('placed', on('INC-026', 'SEV-3')), 'tick');
+    assert.equal(idOf('countedHint', on('INC-005', 'SEV-4')), 'hints-count');
+    assert.equal(idOf('undoneNext', on('INC-005', 'SEV-4')), 'move-first');
   });
 
   it('waits with what it says of ticks for a statement to say it of', () => {
-    assert.equal(idOf('placed', on('INC-004', 'SEV-3', { told: null })), null);
+    assert.equal(idOf('placed', on('INC-026', 'SEV-3', { told: null })), null);
   });
 
   it('has none for other incidents that open', () => {
-    assert.equal(idOf('opened', on('INC-002', 'SEV-4')), null);
-    assert.equal(idOf('opened', on('INC-005', 'SEV-3')), null);
+    assert.equal(idOf('opened', on('INC-005', 'SEV-4')), null);
+    assert.equal(idOf('opened', on('INC-019', 'SEV-3')), null);
   });
 
   it('says each once', () => {
     const said = ['first-incident', 'tick', 'hints-count', 'maybe'];
     assert.equal(idOf('opened', on('INC-001', 'SEV-4', { said })), null);
     assert.equal(idOf('placed', on('INC-001', 'SEV-4', { said })), null);
-    assert.equal(idOf('countedHint', on('INC-002', 'SEV-4', { said })), null);
+    assert.equal(idOf('countedHint', on('INC-005', 'SEV-4', { said })), null);
   });
 
   it('explains “beside” when someone it is said of is picked', () => {
@@ -60,8 +60,8 @@ describe('lineFor', () => {
       { type: 'row', subject: bo, row: 1, text: '' },
     ] as unknown as Incident['clues'];
     const listener = (picked: CastId | null, said: string[] = []) =>
-      on('INC-002', 'SEV-4', {
-        incident: { id: 'INC-002', severity: 'SEV-4', clues },
+      on('INC-005', 'SEV-4', {
+        incident: { id: 'INC-005', severity: 'SEV-4', clues },
         picked,
         said,
       });
@@ -73,7 +73,7 @@ describe('lineFor', () => {
   });
 
   it('tells of the number keys once faces were clicked often enough', () => {
-    const listener = (clicks: number) => on('INC-002', 'SEV-4', { clicks });
+    const listener = (clicks: number) => on('INC-005', 'SEV-4', { clicks });
     assert.equal(idOf('clicked', listener(3)), null);
     assert.equal(idOf('clicked', listener(4)), 'number-keys');
     assert.equal(idOf('clicked', listener(5)), 'number-keys');
@@ -81,7 +81,7 @@ describe('lineFor', () => {
   });
 
   it('explains no maybe to a player who has made one', () => {
-    const listener = on('INC-007', 'SEV-2', { hasMadeMaybe: true });
+    const listener = on('INC-032', 'SEV-2', { hasMadeMaybe: true });
     assert.equal(idOf('opened', listener), null);
   });
 });

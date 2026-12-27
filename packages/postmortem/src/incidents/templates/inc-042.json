@@ -1,29 +1,33 @@
 {
   "id": "INC-042",
-  "title": "Sorry You’re Leaving",
+  "title": "Any Other Business",
   "severity": "SEV-2",
-  "intro": "The farewell card has been going round since March. The colleague has left and since come back.",
-  "reveal": "I was still thinking about what to write.",
-  "revealScene": "studio",
+  "intro": "The new assistant took the minutes. It gave nine tasks to somebody called Um.",
+  "reveal": "Um. That may have been me.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["LLLRRR", "LLLRRR", "LLLLRR", "IIOLRR", "IIOOOO", "IIIOOO"],
-    "furniture": ["sb.s.p", "..B.do", "p.s.C.", "R.d..f", ".odo..", "d..d.p"],
+    "rooms": ["MMMMSS", "MMMMSS", "PPMMSS", "PPRRLL", "RRRRLL", "RRRRLL"],
+    "furniture": ["B.mm.R", ".cc.R.", ".c.co.", "d..ds.", "p.o..b", ".sC.p."],
     "roomLegend": {
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       },
       "R": {
         "kind": "reception",
         "name": "reception"
       },
-      "I": {
-        "kind": "itCorner",
-        "name": "IT corner"
-      },
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
       }
     },
     "rowNames": [
@@ -43,71 +47,75 @@
       "in the last column"
     ],
     "windows": [
-      [1, 2],
-      [1, 5],
-      [2, 1],
-      [3, 1],
-      [6, 6]
+      [1, 1],
+      [1, 3],
+      [4, 6],
+      [5, 6],
+      [6, 1]
     ],
     "doors": [
       [
-        [3, 2],
-        [4, 2]
-      ],
-      [
-        [4, 4],
-        [4, 5]
-      ],
-      [
-        [4, 5],
+        [5, 4],
         [5, 5]
+      ],
+      [
+        [3, 6],
+        [4, 6]
+      ],
+      [
+        [4, 2],
+        [4, 3]
+      ],
+      [
+        [2, 1],
+        [3, 1]
       ]
     ],
-    "entrance": [6, 3]
+    "entrance": [6, 4]
   },
   "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
     {
       "id": "nadia",
       "character": "pm-nadia"
     },
     {
-      "id": "lena",
-      "character": "dev-lena"
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
-      "id": "rosa",
-      "character": "designer-rosa"
+      "id": "theo",
+      "character": "designer-theo"
     },
     {
-      "id": "it",
-      "character": "it"
+      "id": "intern",
+      "character": "intern"
     },
     {
-      "id": "coach",
-      "character": "agile-coach"
-    },
-    {
-      "id": "card",
-      "character": "farewell-card"
+      "id": "assistant",
+      "character": "assistant"
     }
   ],
-  "target": "card",
-  "culprit": "lena",
-  "crimeRoom": "L",
+  "target": "assistant",
+  "culprit": "nadia",
+  "crimeRoom": "M",
   "tails": {
-    "nadia": [
+    "piet": [
       {
-        "text": "collecting for another cake"
+        "text": "still circling back"
       }
     ],
-    "coach": [
+    "sam": [
       {
-        "text": "saying goodbye again"
+        "text": "approving none of it"
       }
     ],
-    "card": [
+    "intern": [
       {
-        "text": "somewhat out of date"
+        "text": "looking for Um"
       }
     ]
   }

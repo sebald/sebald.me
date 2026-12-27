@@ -1,33 +1,33 @@
 {
   "id": "INC-031",
-  "title": "Looks Good to Me",
+  "title": "Force Push",
   "severity": "SEV-2",
-  "intro": "A change of 4,000 lines went into the main branch after a review of nine seconds. The only comment is a thumbs up.",
-  "reveal": "I read the title. It was a good title.",
+  "intro": "Two weeks of work vanished from the main branch overnight. Its history now starts this morning.",
+  "reveal": "My version was more up to date. Mine was the main one.",
   "revealScene": "floor",
   "board": {
-    "rooms": ["OOOSSS", "OOOSSS", "OODDSS", "KKDDDD", "KKDDPP", "KKKDPP"],
-    "furniture": ["do.R.R", ".d...o", "op.BR.", "FKb..d", ".c.d.c", "W..o.d"],
+    "rooms": ["SSOOOO", "SSOOOO", "KKOOOO", "KKLLMM", "KKLLMM", "LLLLMM"],
+    "furniture": ["RRd.do", ".....p", "F.dodo", "K.s.Bc", "c.bpmm", "s.b.cc"],
     "roomLegend": {
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
-      },
       "S": {
         "kind": "serverRoom",
         "name": "server room"
       },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
       },
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
       },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       }
     },
     "rowNames": [
@@ -47,37 +47,32 @@
       "in the last column"
     ],
     "windows": [
-      [1, 1],
-      [1, 2],
-      [3, 1],
-      [4, 6],
+      [1, 4],
+      [1, 6],
+      [3, 6],
       [6, 1]
     ],
     "doors": [
       [
-        [2, 3],
-        [2, 4]
+        [2, 2],
+        [2, 3]
       ],
       [
-        [2, 3],
-        [3, 3]
+        [3, 4],
+        [4, 4]
       ],
       [
-        [5, 3],
-        [6, 3]
+        [3, 6],
+        [4, 6]
       ],
       [
-        [4, 5],
-        [5, 5]
+        [2, 2],
+        [3, 2]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
-    {
-      "id": "jo",
-      "character": "pm-jo"
-    },
     {
       "id": "piet",
       "character": "pm-piet"
@@ -87,12 +82,16 @@
       "character": "dev-sam"
     },
     {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
       "id": "bo",
       "character": "dev-bo"
     },
     {
-      "id": "leni",
-      "character": "leni"
+      "id": "it",
+      "character": "it"
     },
     {
       "id": "main",
@@ -100,28 +99,34 @@
     }
   ],
   "target": "main",
-  "culprit": "bo",
+  "culprit": "sam",
   "clues": [
-    {
-      "subject": "jo",
-      "type": "relativePosition",
-      "other": "sam",
-      "direction": "right",
-      "text": "Jo was in the column just right of Sam’s."
-    },
     {
       "subject": "piet",
       "type": "relativePosition",
-      "other": "leni",
-      "direction": "above",
-      "text": "Piet was in the row just above Leni’s, asking what a branch is."
+      "other": "main",
+      "direction": "right",
+      "text": "Piet was in the column just right of the main branch’s."
     },
     {
       "subject": "sam",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Sam was in the last column, blaming the cache."
+    },
+    {
+      "subject": "lena",
       "type": "relativePosition",
-      "other": "leni",
-      "direction": "below",
-      "text": "Sam was in the row just below Leni’s."
+      "other": "bo",
+      "direction": "right",
+      "text": "Lena was in the column just right of Bo’s."
+    },
+    {
+      "subject": "lena",
+      "type": "onFurniture",
+      "furniture": "sofa",
+      "text": "Lena was sitting on a sofa."
     },
     {
       "subject": "bo",
@@ -130,29 +135,29 @@
       "text": "Bo was not beside any office chair."
     },
     {
-      "subject": "leni",
+      "subject": "it",
       "type": "besideFurniture",
-      "furniture": "waterCooler",
-      "text": "Leni was beside the water cooler, reviewing a biscuit."
+      "furniture": "coffeeMachine",
+      "text": "Uwe was beside the coffee machine, suggesting a restart."
     },
     {
       "subject": "main",
       "type": "rowOrColumn",
       "axis": "row",
-      "index": 1,
-      "text": "The main branch was in the top row, feeling rather full."
+      "index": 2,
+      "text": "The main branch was in the second row, two weeks lighter."
     }
   ],
   "solution": {
-    "main": [1, 5],
-    "bo": [2, 6],
-    "jo": [3, 3],
-    "piet": [4, 4],
-    "sam": [6, 2],
-    "leni": [5, 1]
+    "main": [2, 4],
+    "sam": [1, 6],
+    "bo": [3, 2],
+    "lena": [4, 3],
+    "piet": [6, 5],
+    "it": [5, 1]
   },
   "generator": {
-    "seed": 323,
+    "seed": 30,
     "template": "inc-031"
   }
 }

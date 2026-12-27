@@ -35,7 +35,7 @@ const incidents = INCIDENT_FILES.map((file): Incident => {
 });
 
 /** Not the list's last one: whichever is left completes it */
-const LAST = incidents.find(({ id }) => id === 'INC-002')!;
+const LAST = incidents.find(({ id }) => id === 'INC-005')!;
 
 const resolved =
   ({ id }: Incident) =>

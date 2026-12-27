@@ -1,33 +1,29 @@
 {
   "id": "INC-027",
-  "title": "Do Not Touch",
-  "severity": "SEV-1",
-  "intro": "Production has been running perfectly since noon. Nobody knows why, and nobody dares to ask.",
-  "reveal": "I unplugged it and plugged it in again. Was that wrong?",
-  "revealScene": "office",
+  "title": "Sorry You’re Leaving",
+  "severity": "SEV-2",
+  "intro": "The farewell card has been going round since March. The colleague has left and since come back.",
+  "reveal": "I was still thinking about what to write.",
+  "revealScene": "studio",
   "board": {
-    "rooms": ["SSSIII", "SSSIII", "SSSHHH", "HHHHMM", "KKHMMM", "KKHMMM"],
-    "furniture": ["R.R.d.", "R...o.", "..f..W", "C...mm", "FK.p.c", "c...Bc"],
+    "rooms": ["LLLRRR", "LLLRRR", "LLLLRR", "IIOLRR", "IIOOOO", "IIIOOO"],
+    "furniture": ["sb.s.p", "..B.do", "p.s.C.", "R.d..f", ".odo..", "d..d.p"],
     "roomLegend": {
-      "S": {
-        "kind": "serverRoom",
-        "name": "server room"
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
       },
       "I": {
         "kind": "itCorner",
         "name": "IT corner"
       },
-      "H": {
-        "kind": "hallway",
-        "name": "hallway"
-      },
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
-      },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
       }
     },
     "rowNames": [
@@ -47,11 +43,11 @@
       "in the last column"
     ],
     "windows": [
-      [1, 4],
-      [2, 6],
-      [4, 6],
-      [5, 1],
-      [6, 5]
+      [1, 2],
+      [1, 5],
+      [2, 1],
+      [3, 1],
+      [6, 6]
     ],
     "doors": [
       [
@@ -59,99 +55,100 @@
         [4, 2]
       ],
       [
-        [2, 4],
-        [3, 4]
+        [4, 4],
+        [4, 5]
       ],
       [
-        [6, 3],
-        [6, 4]
-      ],
-      [
-        [6, 2],
-        [6, 3]
+        [4, 5],
+        [5, 5]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
+      "id": "nadia",
+      "character": "pm-nadia"
     },
     {
-      "id": "ines",
-      "character": "designer-ines"
+      "id": "lena",
+      "character": "dev-lena"
     },
     {
-      "id": "boss",
-      "character": "boss"
-    },
-    {
-      "id": "intern",
-      "character": "intern"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
       "id": "it",
       "character": "it"
     },
     {
-      "id": "production",
-      "character": "production"
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "card",
+      "character": "farewell-card"
     }
   ],
-  "target": "production",
-  "culprit": "intern",
+  "target": "card",
+  "culprit": "lena",
   "clues": [
     {
-      "subject": "jo",
-      "type": "sameRoomAs",
-      "other": "boss",
-      "text": "Jo was in the same room as Walter."
-    },
-    {
-      "subject": "ines",
+      "subject": "nadia",
       "type": "rowOrColumn",
       "axis": "column",
-      "index": 4,
-      "text": "Ines was in the fourth column, whispering."
+      "index": 6,
+      "text": "Nadia was in the last column, collecting for another cake."
     },
     {
-      "subject": "boss",
-      "type": "besideFurniture",
-      "furniture": "meetingTable",
-      "text": "Walter was beside the meeting table, hands in both pockets."
+      "subject": "lena",
+      "type": "notBesideFurniture",
+      "furniture": "whiteboard",
+      "text": "Lena was not beside the whiteboard."
     },
     {
-      "subject": "intern",
-      "type": "relativePosition",
-      "other": "production",
-      "direction": "below",
-      "text": "Finn was in the row just below production’s."
+      "subject": "rosa",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 5,
+      "text": "Rosa was in the fifth column."
     },
     {
       "subject": "it",
-      "type": "notBesideFurniture",
-      "furniture": "copier",
-      "text": "Uwe was not beside the copier."
+      "type": "relativePosition",
+      "other": "card",
+      "direction": "above",
+      "text": "Uwe was in the row just above the farewell card’s."
     },
     {
-      "subject": "production",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 2,
-      "text": "Production was in the second row, purring."
+      "subject": "it",
+      "type": "onFurniture",
+      "furniture": "sofa",
+      "text": "Uwe was sitting on a sofa."
+    },
+    {
+      "subject": "coach",
+      "type": "alone",
+      "room": "I",
+      "text": "Arne had the IT corner to themselves, saying goodbye again."
+    },
+    {
+      "subject": "card",
+      "type": "byWindow",
+      "text": "The farewell card was by a window, somewhat out of date."
     }
   ],
   "solution": {
-    "production": [2, 2],
-    "intern": [3, 1],
-    "jo": [6, 6],
-    "ines": [1, 4],
-    "boss": [5, 5],
-    "it": [4, 3]
+    "card": [2, 1],
+    "lena": [3, 2],
+    "nadia": [5, 6],
+    "rosa": [4, 5],
+    "it": [1, 4],
+    "coach": [6, 3]
   },
   "generator": {
-    "seed": 1049,
+    "seed": 180,
     "template": "inc-027"
   }
 }

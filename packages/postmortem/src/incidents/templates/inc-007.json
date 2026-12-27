@@ -1,29 +1,29 @@
 {
   "id": "INC-007",
-  "title": "Scope Creep",
-  "severity": "SEV-2",
-  "intro": "Rosa was found under a stack of change requests on launch day. The stack is still growing.",
-  "reveal": "It was one small thing. Then one more. Then a few.",
-  "revealScene": "studio",
+  "title": "Duck Typing",
+  "severity": "SEV-4",
+  "intro": "The rubber duck is gone from the dev desks. It had only heard half of the bug.",
+  "reveal": "We had a one-on-one. It never interrupted me once.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["BBDDDD", "BBDDDD", "OODDDD", "OOOOMM", "KKOOMM", "KKOOMM"],
-    "furniture": ["doB.dp", "p..o.o", "dod.d.", "..odcc", "FK.Pmm", "c.p.cc"],
+    "rooms": ["DDDLLL", "DDDLLL", "DDDMMM", "OOOMMM", "OOOKKK", "OOOKKK"],
+    "furniture": ["do.p.b", "..B.s.", ".do.mm", "p..c.c", "do.FK.", ".doc.P"],
     "roomLegend": {
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
-      },
       "D": {
         "kind": "designStudio",
         "name": "design studio"
       },
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
       },
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
       },
       "K": {
         "kind": "kitchen",
@@ -47,36 +47,33 @@
       "in the last column"
     ],
     "windows": [
-      [1, 4],
+      [1, 1],
+      [1, 3],
       [1, 5],
-      [2, 6],
-      [3, 6]
+      [3, 1],
+      [6, 1]
     ],
     "doors": [
       [
-        [2, 2],
-        [2, 3]
+        [2, 3],
+        [2, 4]
       ],
       [
-        [3, 6],
-        [4, 6]
+        [3, 3],
+        [4, 3]
       ],
       [
-        [2, 2],
-        [3, 2]
+        [4, 3],
+        [4, 4]
       ],
       [
-        [4, 2],
-        [5, 2]
+        [6, 3],
+        [6, 4]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 3]
   },
   "cast": [
-    {
-      "id": "nadia",
-      "character": "pm-nadia"
-    },
     {
       "id": "lena",
       "character": "dev-lena"
@@ -86,28 +83,32 @@
       "character": "designer-ines"
     },
     {
-      "id": "theo",
-      "character": "designer-theo"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
       "id": "boss",
       "character": "boss"
     },
     {
-      "id": "rosa",
-      "character": "designer-rosa"
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "duck",
+      "character": "rubber-duck"
     }
   ],
-  "target": "rosa",
+  "target": "duck",
   "culprit": "boss",
-  "crimeRoom": "D",
+  "crimeRoom": "M",
   "tails": {
-    "rosa": [
+    "duck": [
       {
-        "text": "out of patience"
+        "text": "listening closely"
       },
       {
-        "text": "sighing loudly"
+        "text": "saying nothing"
       }
     ]
   }

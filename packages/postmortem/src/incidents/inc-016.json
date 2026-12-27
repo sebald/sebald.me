@@ -1,33 +1,33 @@
 {
   "id": "INC-016",
-  "title": "Out of Sync",
+  "title": "Kindly",
   "severity": "SEV-3",
-  "intro": "The office clock is gone from the wall. Three meetings have not ended since.",
-  "reveal": "It hung one pixel too far right. I’m still measuring.",
+  "intro": "The note at the sink asked everyone, kindly, to wash up. By lunch it had been corrected in red.",
+  "reveal": "The message was fine. The font was not.",
   "revealScene": "studio",
   "board": {
-    "rooms": ["DDDDMM", "DDDDMM", "HHHHMM", "OOOHKK", "OOOHKK", "OOOOKK"],
-    "furniture": ["do.pB.", ".b.dmm", "f..W.c", "do....", ".d.pFK", "po.o.c"],
+    "rooms": ["KKKOOO", "KKKOOO", "KKDDDD", "IIDDDD", "IIILLL", "IIILLL"],
+    "furniture": ["FK..do", "...o.p", "c.B..b", "R..d.o", ".od.s.", "d.C.bp"],
     "roomLegend": {
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
-      },
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
-      },
-      "H": {
-        "kind": "hallway",
-        "name": "hallway"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
       }
     },
     "rowNames": [
@@ -47,108 +47,117 @@
       "in the last column"
     ],
     "windows": [
-      [1, 1],
       [1, 3],
-      [2, 6],
-      [4, 1],
-      [6, 6]
+      [1, 6],
+      [2, 1],
+      [3, 6],
+      [6, 1]
     ],
     "doors": [
       [
-        [2, 2],
-        [3, 2]
+        [6, 3],
+        [6, 4]
       ],
       [
-        [3, 4],
-        [3, 5]
+        [3, 2],
+        [4, 2]
       ],
       [
-        [3, 3],
+        [1, 3],
+        [1, 4]
+      ],
+      [
+        [4, 2],
         [4, 3]
-      ],
-      [
-        [4, 4],
-        [4, 5]
       ]
     ],
     "entrance": [6, 4]
   },
   "cast": [
     {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "nadia",
+      "character": "pm-nadia"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
-      "id": "ines",
-      "character": "designer-ines"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
-      "id": "it",
-      "character": "it"
+      "id": "boss",
+      "character": "boss"
     },
     {
-      "id": "coach",
-      "character": "agile-coach"
+      "id": "leni",
+      "character": "leni"
     },
     {
-      "id": "clock",
-      "character": "clock"
+      "id": "note",
+      "character": "note"
     }
   ],
-  "target": "clock",
-  "culprit": "ines",
+  "target": "note",
+  "culprit": "rosa",
   "clues": [
     {
-      "subject": "piet",
-      "type": "alone",
-      "room": "O",
-      "text": "Piet had the open space to themselves."
-    },
-    {
-      "subject": "bo",
-      "type": "byWindow",
-      "text": "Bo was by a window, a mug in one hand."
-    },
-    {
-      "subject": "ines",
-      "type": "besideFurniture",
-      "furniture": "beanbag",
-      "text": "Ines was beside the beanbag."
-    },
-    {
-      "subject": "it",
-      "type": "alone",
-      "room": "H",
-      "text": "Uwe had the hallway to themselves, already rebooting."
-    },
-    {
-      "subject": "coach",
-      "type": "besideFurniture",
-      "furniture": "meetingTable",
-      "text": "Arne was beside the meeting table."
-    },
-    {
-      "subject": "clock",
+      "subject": "nadia",
       "type": "rowOrColumn",
       "axis": "column",
-      "index": 1,
-      "text": "The office clock was in the first column, running late."
+      "index": 5,
+      "text": "Nadia was in the fifth column, proposing a rota."
+    },
+    {
+      "subject": "nadia",
+      "type": "roomCount",
+      "room": "O",
+      "count": 0,
+      "text": "None of the cast was in the open space."
+    },
+    {
+      "subject": "sam",
+      "type": "alone",
+      "room": "I",
+      "text": "Sam had the IT corner to themselves."
+    },
+    {
+      "subject": "rosa",
+      "type": "notBesideFurniture",
+      "furniture": "fridge",
+      "text": "Rosa was not beside the fridge."
+    },
+    {
+      "subject": "boss",
+      "type": "alone",
+      "room": "L",
+      "text": "Walter had the lounge to themselves, an authority on soaking."
+    },
+    {
+      "subject": "leni",
+      "type": "besideFurniture",
+      "furniture": "beanbag",
+      "text": "Leni was beside a beanbag."
+    },
+    {
+      "subject": "note",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 3,
+      "text": "The note was in the third column, kindly ignored."
     }
   ],
   "solution": {
-    "clock": [2, 1],
-    "ines": [1, 2],
-    "piet": [5, 3],
-    "bo": [6, 6],
-    "it": [4, 4],
-    "coach": [3, 5]
+    "note": [1, 3],
+    "rosa": [2, 2],
+    "nadia": [3, 5],
+    "sam": [5, 1],
+    "boss": [6, 4],
+    "leni": [4, 6]
   },
   "generator": {
-    "seed": 1112,
+    "seed": 3547,
     "template": "inc-016"
   }
 }

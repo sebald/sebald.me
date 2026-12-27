@@ -1,25 +1,29 @@
 {
   "id": "INC-041",
-  "title": "World’s Best Boss",
-  "severity": "SEV-4",
-  "intro": "Walter’s “World’s Best Boss” mug is gone. Walter had bought it himself.",
-  "reveal": "It was the last clean one.",
-  "revealScene": "office",
+  "title": "Lunch Break",
+  "severity": "SEV-2",
+  "intro": "Jo’s lunch break was booked over. So was the one Jo moved to three o’clock.",
+  "reveal": "It said lunch. I took it as a draft.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["BBBBHH", "BBBBHH", "HHHHHH", "KKKMMM", "KKKMMM", "KKKMMM"],
-    "furniture": ["do..fC", ".p.s..", "..W..p", "FK.mm.", "..c..c", ".p.cB."],
+    "rooms": ["KKKKLL", "KKKKLL", "HHKKLL", "HHHHPP", "MMMHPP", "MMMHHH"],
+    "furniture": ["FK.cs.", "c..W.b", "f..cp.", ".C...d", "Bc...c", "mm..p."],
     "roomLegend": {
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
       },
       "H": {
         "kind": "hallway",
         "name": "hallway"
       },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       },
       "M": {
         "kind": "meetingRoom",
@@ -43,29 +47,37 @@
       "in the last column"
     ],
     "windows": [
-      [1, 1],
-      [1, 3],
-      [3, 6],
+      [1, 2],
+      [1, 5],
+      [2, 6],
       [4, 1],
-      [5, 6]
+      [6, 6]
     ],
     "doors": [
       [
-        [5, 3],
-        [5, 4]
+        [4, 3],
+        [5, 3]
       ],
       [
-        [3, 6],
-        [4, 6]
+        [2, 2],
+        [3, 2]
       ],
       [
-        [2, 1],
-        [3, 1]
+        [5, 4],
+        [5, 5]
+      ],
+      [
+        [2, 4],
+        [2, 5]
       ]
     ],
-    "entrance": [6, 3]
+    "entrance": [6, 4]
   },
   "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
     {
       "id": "lena",
       "character": "dev-lena"
@@ -75,39 +87,35 @@
       "character": "dev-bo"
     },
     {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
       "id": "rosa",
       "character": "designer-rosa"
     },
     {
-      "id": "boss",
-      "character": "boss"
-    },
-    {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
-      "id": "mug",
-      "character": "mug"
+      "id": "jo",
+      "character": "pm-jo"
     }
   ],
-  "target": "mug",
-  "culprit": "bo",
-  "crimeRoom": "B",
+  "target": "jo",
+  "culprit": "rosa",
+  "crimeRoom": "K",
   "tails": {
-    "boss": [
+    "lena": [
       {
-        "text": "accepting nominations"
+        "text": "colour-coding the clashes"
       }
     ],
-    "intern": [
+    "bo": [
       {
-        "text": "voting for Walter"
+        "text": "fresh out of slots"
       }
     ],
-    "mug": [
+    "jo": [
       {
-        "text": "self-awarded"
+        "text": "hungry until further notice"
       }
     ]
   }

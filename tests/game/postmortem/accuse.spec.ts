@@ -877,14 +877,14 @@ test.describe('the ending', () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    const solve = (id: 'INC-001' | 'INC-002') => (save: Save) =>
+    const solve = (id: 'INC-001' | 'INC-005') => (save: Save) =>
       resolveIncident(startIncident(save, id)!, id)!.save;
     await onBoard(
       page,
       saveWith(
         skipOnboarding,
         solve('INC-001'),
-        solve('INC-002'),
+        solve('INC-005'),
         placedAt(SOLVED),
       ),
     );

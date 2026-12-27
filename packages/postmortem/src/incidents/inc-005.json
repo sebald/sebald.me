@@ -1,29 +1,29 @@
 {
   "id": "INC-005",
-  "title": "Slide 97",
-  "severity": "SEV-3",
-  "intro": "Walter fell asleep in the quarterly review, on slide 97. Nobody dares to turn the lights back on.",
-  "reveal": "There were only 97 slides. The appendix was optional.",
-  "revealScene": "meetingRoom",
+  "title": "Who Broke Prod?",
+  "severity": "SEV-4",
+  "intro": "Production went down at 16:57 on a Friday. The last deploy went out at 16:55.",
+  "reveal": "The plan said Friday. The plan is from March.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["MMMMBB", "MMMMBB", "MMMMHH", "HHHHHH", "OOOKKK", "OOOKKK"],
-    "furniture": ["Bcccdo", "cmmcp.", ".cc.W.", "..f..P", "dodFK.", "o.pc.s"],
+    "rooms": ["SSOOOO", "SSOOOO", "SSOOOO", "MMMOOK", "MMMPKK", "MMMPKK"],
+    "furniture": ["R.dodo", ".R...p", "R.dodo", "cmm.PF", "c.cc.K", "B....."],
     "roomLegend": {
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
-      },
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
-      },
-      "H": {
-        "kind": "hallway",
-        "name": "hallway"
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       },
       "K": {
         "kind": "kitchen",
@@ -47,108 +47,123 @@
       "in the last column"
     ],
     "windows": [
-      [1, 2],
       [1, 3],
       [1, 4],
+      [1, 5],
       [1, 6],
-      [2, 6]
+      [3, 6]
     ],
     "doors": [
       [
-        [3, 2],
-        [4, 2]
+        [4, 4],
+        [5, 4]
       ],
       [
-        [4, 2],
-        [5, 2]
+        [5, 3],
+        [5, 4]
       ],
       [
-        [2, 6],
-        [3, 6]
-      ],
-      [
-        [4, 5],
+        [5, 4],
         [5, 5]
+      ],
+      [
+        [2, 2],
+        [2, 3]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
-    },
-    {
       "id": "piet",
       "character": "pm-piet"
-    },
-    {
-      "id": "nadia",
-      "character": "pm-nadia"
     },
     {
       "id": "sam",
       "character": "dev-sam"
     },
     {
-      "id": "rosa",
-      "character": "designer-rosa"
+      "id": "lena",
+      "character": "dev-lena"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "production",
+      "character": "production"
     }
   ],
-  "target": "boss",
-  "culprit": "nadia",
+  "target": "production",
+  "culprit": "piet",
   "clues": [
     {
-      "subject": "jo",
-      "type": "besideFurniture",
-      "furniture": "filingCabinet",
-      "text": "Jo was beside the filing cabinet, double-booked again."
-    },
-    {
       "subject": "piet",
-      "type": "notBesideFurniture",
-      "furniture": "officeChair",
-      "text": "Piet was not beside any office chair."
-    },
-    {
-      "subject": "nadia",
       "type": "rowOrColumn",
       "axis": "row",
       "index": 3,
-      "text": "Nadia was in the third row."
+      "text": "Piet was in the third row."
     },
     {
       "subject": "sam",
-      "type": "onFurniture",
-      "furniture": "officeChair",
-      "text": "Sam was sitting on an office chair."
+      "type": "besideFurniture",
+      "furniture": "coffeeMachine",
+      "text": "Sam was beside the coffee machine, blaming the cache."
     },
     {
-      "subject": "rosa",
-      "type": "alone",
-      "room": "B",
-      "text": "Rosa had the Boss’s office to themselves, rejecting final_final."
+      "subject": "sam",
+      "type": "roomCount",
+      "room": "P",
+      "count": 0,
+      "text": "None of the cast was in the phone booth."
     },
     {
-      "subject": "boss",
+      "subject": "lena",
       "type": "byWindow",
-      "text": "Walter was by a window, in a hurry."
+      "text": "Lena was by a window, labelling the labels."
+    },
+    {
+      "subject": "lena",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Lena was in the top row."
+    },
+    {
+      "subject": "theo",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 3,
+      "text": "Theo was in the third column."
+    },
+    {
+      "subject": "it",
+      "type": "besideFurniture",
+      "furniture": "printer",
+      "text": "Uwe was beside the printer."
+    },
+    {
+      "subject": "production",
+      "type": "notInRoom",
+      "room": "O",
+      "text": "Production was not in the open space."
     }
   ],
   "solution": {
-    "boss": [1, 3],
-    "nadia": [3, 1],
-    "jo": [4, 4],
-    "piet": [6, 5],
-    "rosa": [2, 6],
-    "sam": [5, 2]
+    "production": [2, 1],
+    "piet": [3, 2],
+    "sam": [5, 5],
+    "lena": [1, 6],
+    "theo": [6, 3],
+    "it": [4, 4]
   },
   "generator": {
-    "seed": 331,
+    "seed": 684,
     "template": "inc-005"
   }
 }

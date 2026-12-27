@@ -41,7 +41,7 @@ const incidents = INCIDENT_FILES.map(file => {
 });
 const byId = (id: IncidentId) => incidents.find(one => one.id === id)!;
 
-const HARD = byId('INC-007');
+const HARD = byId('INC-032');
 const EASY = byId('INC-001');
 
 const memberOf = (incident: typeof HARD, name: string) =>

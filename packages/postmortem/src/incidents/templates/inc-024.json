@@ -1,21 +1,17 @@
 {
   "id": "INC-024",
-  "title": "Left Unlocked",
+  "title": "In Person",
   "severity": "SEV-3",
-  "intro": "A laptop was left unlocked for two minutes. It has promised cake to the whole office.",
-  "reveal": "Security training needs a good example. And cake.",
-  "revealScene": "floor",
+  "intro": "Piet travelled four hours to a meeting in person. Everyone else dialled in.",
+  "reveal": "I sent a link. I always send a link.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["LLLKKK", "LLLKKK", "OOOOII", "OOOOII", "PPOODD", "PPOODD"],
-    "furniture": ["s.bFK.", ".p.c..", "do...R", ".d.od.", "c.o..d", "d..dbo"],
+    "rooms": ["RRROOO", "RRROOO", "IIOOOO", "IIMMMP", "IIMMMP", "MMMMPP"],
+    "furniture": ["s.pdo.", "do...d", "R..d.o", ".o.mm.", "d.cc.d", "B..c.c"],
     "roomLegend": {
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
-      },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "R": {
+        "kind": "reception",
+        "name": "reception"
       },
       "O": {
         "kind": "openSpace",
@@ -25,13 +21,13 @@
         "kind": "itCorner",
         "name": "IT corner"
       },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
       "P": {
         "kind": "phoneBooth",
         "name": "phone booth"
-      },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
       }
     },
     "rowNames": [
@@ -52,43 +48,39 @@
     ],
     "windows": [
       [1, 1],
-      [1, 6],
-      [3, 1],
-      [5, 6],
-      [6, 2]
+      [1, 4],
+      [3, 6],
+      [4, 1],
+      [5, 1]
     ],
     "doors": [
       [
         [2, 3],
+        [2, 4]
+      ],
+      [
+        [3, 2],
         [3, 3]
       ],
       [
-        [2, 5],
-        [3, 5]
+        [3, 3],
+        [4, 3]
       ],
       [
-        [3, 4],
-        [3, 5]
-      ],
-      [
-        [6, 2],
-        [6, 3]
-      ],
-      [
-        [5, 4],
-        [5, 5]
+        [5, 5],
+        [6, 5]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
-      "id": "nadia",
-      "character": "pm-nadia"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "theo",
@@ -99,31 +91,31 @@
       "character": "designer-rosa"
     },
     {
-      "id": "intern",
-      "character": "intern"
+      "id": "it",
+      "character": "it"
     },
     {
-      "id": "laptop",
-      "character": "laptop"
+      "id": "piet",
+      "character": "pm-piet"
     }
   ],
-  "target": "laptop",
-  "culprit": "nadia",
-  "crimeRoom": "O",
+  "target": "piet",
+  "culprit": "sam",
+  "crimeRoom": "M",
   "tails": {
-    "nadia": [
-      {
-        "text": "bringing a fork"
-      }
-    ],
     "theo": [
       {
-        "text": "hoping for lemon cake"
+        "text": "asking who just joined"
       }
     ],
-    "laptop": [
+    "rosa": [
       {
-        "text": "taking cake orders"
+        "text": "camera firmly off"
+      }
+    ],
+    "piet": [
+      {
+        "text": "suitcase still packed"
       }
     ]
   }

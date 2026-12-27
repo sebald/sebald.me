@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Tails, type TemplateFile } from '../incidents/template';
-import lastCoffee from '../incidents/templates/inc-006.json' with { type: 'json' };
+import lastCoffee from '../incidents/templates/inc-011.json' with { type: 'json' };
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { candidateClues, generate } from './generator';
 import { parseIncident } from './incident';
@@ -71,7 +71,7 @@ describe('generate', () => {
     for (const seed of [18, 32, 38]) {
       const result = generate(twoKinds, {
         seed,
-        template: 'inc-006',
+        template: 'inc-011',
         tries: 1,
       });
       assert.ok(result.ok, result.ok ? '' : result.reason);

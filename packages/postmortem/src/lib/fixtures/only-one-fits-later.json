@@ -1,5 +1,5 @@
 {
-  "id": "INC-039",
+  "id": "INC-040",
   "title": "Volunteers",
   "severity": "SEV-2",
   "intro": "Theo missed one meeting. Theo is now organising the summer party.",
@@ -153,6 +153,6 @@
   },
   "generator": {
     "seed": 1117,
-    "template": "inc-039"
+    "template": "inc-040"
   }
 }

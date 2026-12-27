@@ -1,33 +1,33 @@
 {
   "id": "INC-044",
-  "title": "Inbox Zero",
-  "severity": "SEV-2",
-  "intro": "The company inbox had 48,000 unread emails last night. This morning it has none.",
-  "reveal": "I declined all of them. It was very freeing.",
-  "revealScene": "office",
+  "title": "The Roadmap Heist",
+  "severity": "SEV-1",
+  "intro": "The Q3 roadmap vanished from the wall the night before the board meeting. Only “Q3” is left.",
+  "reveal": "I didn’t steal it. I redesigned it. It’s on a mood board.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["DDRRRR", "DDRRRR", "DDDRRS", "LLLPSS", "LLLPSS", "LLLPPP"],
-    "furniture": ["do.d.s", ".b.o.p", "B.d..R", "s.b..R", "..pcR.", "b.s.d."],
+    "rooms": ["BBMMMM", "BBMMMM", "OOODDD", "OOODDD", "KKODDD", "KKOOOO"],
+    "furniture": ["doB..p", "f.cmmc", "do.B..", "dop.b.", "FK.d.p", "c.P..W"],
     "roomLegend": {
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
       "D": {
         "kind": "designStudio",
         "name": "design studio"
       },
-      "R": {
-        "kind": "reception",
-        "name": "reception"
-      },
-      "S": {
-        "kind": "serverRoom",
-        "name": "server room"
-      },
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
-      },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       }
     },
     "rowNames": [
@@ -47,118 +47,109 @@
       "in the last column"
     ],
     "windows": [
-      [1, 2],
+      [1, 4],
       [1, 5],
-      [2, 6],
-      [3, 1],
-      [5, 1]
+      [3, 6],
+      [4, 6]
     ],
     "doors": [
-      [
-        [4, 4],
-        [4, 5]
-      ],
-      [
-        [3, 4],
-        [4, 4]
-      ],
       [
         [2, 3],
         [3, 3]
       ],
       [
-        [3, 2],
-        [4, 2]
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [5, 5],
+        [6, 5]
+      ],
+      [
+        [4, 2],
+        [5, 2]
       ]
     ],
     "entrance": [6, 4]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
-    },
-    {
       "id": "piet",
       "character": "pm-piet"
     },
     {
-      "id": "nadia",
-      "character": "pm-nadia"
+      "id": "theo",
+      "character": "designer-theo"
     },
     {
-      "id": "lena",
-      "character": "dev-lena"
+      "id": "rosa",
+      "character": "designer-rosa"
     },
     {
-      "id": "it",
-      "character": "it"
+      "id": "boss",
+      "character": "boss"
     },
     {
-      "id": "inbox",
-      "character": "inbox"
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "roadmap",
+      "character": "roadmap"
     }
   ],
-  "target": "inbox",
-  "culprit": "jo",
+  "target": "roadmap",
+  "culprit": "theo",
   "clues": [
     {
-      "subject": "jo",
-      "type": "notBesideFurniture",
-      "furniture": "desk",
-      "text": "Jo was not beside any desk."
-    },
-    {
       "subject": "piet",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 3,
-      "text": "Piet was in the third column, fond of long signatures."
+      "type": "notBesideFurniture",
+      "furniture": "plant",
+      "text": "Piet was not beside any plant."
     },
     {
-      "subject": "nadia",
-      "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Nadia was beside an office chair, marking lunch as urgent."
+      "subject": "theo",
+      "type": "byWindow",
+      "text": "Theo was by a window."
     },
     {
-      "subject": "lena",
+      "subject": "rosa",
+      "type": "relativePosition",
+      "other": "boss",
+      "direction": "above",
+      "text": "Rosa was in the row just above Walter’s."
+    },
+    {
+      "subject": "boss",
       "type": "rowOrColumn",
       "axis": "row",
-      "index": 4,
-      "text": "Lena was in the fourth row."
+      "index": 6,
+      "text": "Walter was in the bottom row, rehearsing a vision."
     },
     {
-      "subject": "it",
-      "type": "relativePosition",
-      "other": "nadia",
-      "direction": "left",
-      "text": "Uwe was in the column just left of Nadia’s."
+      "subject": "leni",
+      "type": "inRoom",
+      "room": "B",
+      "text": "Leni was in the Boss’s office, wagging politely."
     },
     {
-      "subject": "it",
-      "type": "besideFurniture",
-      "furniture": "beanbag",
-      "text": "Uwe was beside a beanbag."
-    },
-    {
-      "subject": "inbox",
+      "subject": "roadmap",
       "type": "rowOrColumn",
       "axis": "column",
-      "index": 4,
-      "text": "The company inbox was in the fourth column, echoing slightly."
+      "index": 5,
+      "text": "The Q3 roadmap was in the fifth column, no dates on it."
     }
   ],
   "solution": {
-    "inbox": [3, 4],
-    "jo": [1, 6],
-    "piet": [6, 3],
-    "nadia": [2, 2],
-    "lena": [4, 5],
-    "it": [5, 1]
+    "roadmap": [3, 5],
+    "theo": [4, 6],
+    "piet": [1, 4],
+    "rosa": [5, 3],
+    "boss": [6, 1],
+    "leni": [2, 2]
   },
   "generator": {
-    "seed": 205,
+    "seed": 300244,
     "template": "inc-044"
   }
 }

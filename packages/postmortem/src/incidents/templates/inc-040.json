@@ -1,33 +1,33 @@
 {
   "id": "INC-040",
-  "title": "Kindly",
-  "severity": "SEV-3",
-  "intro": "The note at the sink asked everyone, kindly, to wash up. By lunch it had been corrected in red.",
-  "reveal": "The message was fine. The font was not.",
-  "revealScene": "studio",
+  "title": "Volunteers",
+  "severity": "SEV-2",
+  "intro": "Theo missed one meeting. Theo is now organising the summer party.",
+  "reveal": "Whoever isn’t there volunteers. That is self-organisation.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["KKKOOO", "KKKOOO", "KKDDDD", "IIDDDD", "IIILLL", "IIILLL"],
-    "furniture": ["FK..do", "...o.p", "c.B..b", "R..d.o", ".od.s.", "d.C.bp"],
+    "rooms": ["HHHHHH", "MMMLLL", "MMMLLL", "DDDLLB", "DDDLBB", "DDDDBB"],
+    "furniture": ["f..C.W", "Bmm.sb", "c.c.p.", "do..bp", ".do..d", "b..p.o"],
     "roomLegend": {
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
       },
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
       },
       "D": {
         "kind": "designStudio",
         "name": "design studio"
       },
-      "I": {
-        "kind": "itCorner",
-        "name": "IT corner"
-      },
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
       }
     },
     "rowNames": [
@@ -47,75 +47,75 @@
       "in the last column"
     ],
     "windows": [
-      [1, 3],
-      [1, 6],
+      [1, 5],
       [2, 1],
-      [3, 6],
+      [2, 6],
+      [5, 6],
       [6, 1]
     ],
     "doors": [
       [
-        [6, 3],
-        [6, 4]
+        [4, 3],
+        [4, 4]
       ],
       [
-        [3, 2],
-        [4, 2]
+        [5, 4],
+        [5, 5]
       ],
       [
-        [1, 3],
-        [1, 4]
+        [1, 5],
+        [2, 5]
       ],
       [
-        [4, 2],
-        [4, 3]
+        [3, 3],
+        [3, 4]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "nadia",
-      "character": "pm-nadia"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
-      "id": "sam",
-      "character": "dev-sam"
+      "id": "piet",
+      "character": "pm-piet"
     },
     {
-      "id": "rosa",
-      "character": "designer-rosa"
+      "id": "lena",
+      "character": "dev-lena"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "it",
+      "character": "it"
     },
     {
-      "id": "leni",
-      "character": "leni"
+      "id": "coach",
+      "character": "agile-coach"
     },
     {
-      "id": "note",
-      "character": "note"
+      "id": "theo",
+      "character": "designer-theo"
     }
   ],
-  "target": "note",
-  "culprit": "rosa",
-  "crimeRoom": "K",
+  "target": "theo",
+  "culprit": "coach",
+  "crimeRoom": "L",
   "tails": {
-    "nadia": [
+    "it": [
       {
-        "text": "proposing a rota"
+        "text": "firmly against bunting"
       }
     ],
-    "boss": [
+    "coach": [
       {
-        "text": "an authority on soaking"
+        "text": "drafting a rain plan"
       }
     ],
-    "note": [
+    "theo": [
       {
-        "text": "kindly ignored"
+        "text": "already pricing balloons"
       }
     ]
   }
