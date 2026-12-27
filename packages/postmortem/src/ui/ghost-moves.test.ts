@@ -22,7 +22,7 @@ const poses = (move: GhostMove, from: number, count: number) =>
 describe('the ghost over the board', () => {
   it('comes in, turns its head and rests facing us', () => {
     const doubt: GhostMove = { kind: 'doubt', rest };
-    assert.deepEqual(poses(doubt, 6, 8), [...GHOST_NO]);
+    assert.deepEqual(poses(doubt, SAYS_MS.doubt / STEP_MS, 8), [...GHOST_NO]);
     assert.deepEqual(frameAt(doubt, 99), {
       ...rest,
       pose: 'no-front',
