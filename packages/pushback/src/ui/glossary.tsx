@@ -100,23 +100,18 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
     list?.scrollBy({ top: by * list.clientHeight });
   };
 
-  useKeys(
-    useMemo(
-      () => ({
-        ArrowLeft: () => step(-1),
-        a: () => step(-1),
-        ArrowRight: () => step(1),
-        d: () => step(1),
-        ArrowUp: () => scrollBy(-SCROLL_STEP),
-        w: () => scrollBy(-SCROLL_STEP),
-        ArrowDown: () => scrollBy(SCROLL_STEP),
-        s: () => scrollBy(SCROLL_STEP),
-        Tab: onClose,
-        Escape: onClose,
-      }),
-      [onClose],
-    ),
-  );
+  useKeys({
+    ArrowLeft: () => step(-1),
+    a: () => step(-1),
+    ArrowRight: () => step(1),
+    d: () => step(1),
+    ArrowUp: () => scrollBy(-SCROLL_STEP),
+    w: () => scrollBy(-SCROLL_STEP),
+    ArrowDown: () => scrollBy(SCROLL_STEP),
+    s: () => scrollBy(SCROLL_STEP),
+    Tab: onClose,
+    Escape: onClose,
+  });
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });

@@ -4,13 +4,10 @@ export type EffectName =
   | 'cursor'
   | 'confirm'
   | 'cancel'
-  | 'bump'
   | 'fast'
   | 'hit'
   | 'thud'
   | 'micDrop'
-  | 'tick'
-  | 'flash'
   | 'win'
   | 'lose';
 
@@ -61,12 +58,6 @@ export const EFFECTS: Record<EffectName, Effect> = {
   cancel: {
     notes: [pulse(0, 0.25, 88, 0.05, 0.2), pulse(0.05, 0.25, 81, 0.09, 0.2)],
   },
-  bump: {
-    notes: [
-      pulse(0, 0.5, 45, 0.13, 0.18, { slideTo: 41 }),
-      noise(0, 0.04, 0.12, 0.3),
-    ],
-  },
   fast: {
     notes: [
       ...[84, 88, 91, 96].map((midi, i) =>
@@ -104,10 +95,6 @@ export const EFFECTS: Record<EffectName, Effect> = {
       pulse(0.5, 0.25, 79, 0.4, 0.08, { slideTo: 67 }),
     ],
     duck: { depth: 0.55, ms: 900 },
-  },
-  flash: { notes: [pulse(0, 0.125, 93, 0.08, 0.2, { vibrato: 0.03 })] },
-  tick: {
-    notes: [noise(0, 0.03, 0.22, 1, true), pulse(0, 0.5, 76, 0.025, 0.11)],
   },
   win: {
     notes: [

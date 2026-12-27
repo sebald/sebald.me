@@ -12,19 +12,19 @@ import {
   usePixels,
   useSound,
 } from '@sebald/blip-ui';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 
 import { px } from './stage';
 import { canPlay, useSfx } from './use-sound';
 
-export interface Escape {
+interface Escape {
   kind: 'back' | 'pause';
   onPress: () => void;
 }
 
 export const useBack = (onBack: () => void) => {
   const effect = useSfx();
-  useKeys(useMemo(() => ({ Escape: onBack }), [onBack]));
+  useKeys({ Escape: onBack });
   return useCallback(() => {
     effect('cancel');
     onBack();

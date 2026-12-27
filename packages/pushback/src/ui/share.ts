@@ -14,9 +14,7 @@ import { ARENA_ROOMS, ARENA_SHEETS } from './arena-sheets';
 import { PALETTE } from './palette';
 import { loadImage } from './sheets';
 
-export type { CardInput } from '../lib/result-card';
-
-export const CARD_SIZE = {
+const CARD_SIZE = {
   width: CARD.width * CARD.unit,
   height: CARD.height * CARD.unit,
 } as const;
@@ -54,13 +52,13 @@ const TONES: Record<CardTone, BitmapColours> = {
   },
 };
 
-export interface CardImages {
+interface CardImages {
   room: CanvasImageSource;
   sheet: CanvasImageSource;
   logo: CanvasImageSource;
 }
 
-export const loadCardImages = async ({
+const loadCardImages = async ({
   role,
   look,
 }: Pick<CardInput['run'], 'role' | 'look'>): Promise<CardImages> => {
@@ -184,7 +182,7 @@ const drawPart = (
   }
 };
 
-export const drawResultCard = (
+const drawResultCard = (
   ctx: CanvasRenderingContext2D,
   input: CardInput,
   images: CardImages,
@@ -227,7 +225,7 @@ export const canShareImage = (): boolean => {
   }
 };
 
-export const download = (blob: Blob, name: string) => {
+const download = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

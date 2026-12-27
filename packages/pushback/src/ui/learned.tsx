@@ -6,7 +6,7 @@ import { LEARNED, type Pair } from '../lib/lines';
 /** Two with their comebacks fit the card without covering the room */
 const SHOWN = 2;
 
-export interface LearnedProps {
+interface LearnedProps {
   pairs: readonly Pair[];
   won: boolean;
 }

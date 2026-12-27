@@ -93,7 +93,6 @@ export const ResultScreen = ({
   onBack,
   onNewRun,
 }: ResultScreenProps) => {
-  const text = useMemo(() => resultCardText(run, glossary), [run, glossary]);
   const model = useMemo(() => resultModel(run, glossary), [run, glossary]);
   const [copied, setCopied] = useState(false);
   // The picture: shared through the sheet where there is one, else saved.
@@ -113,7 +112,7 @@ export const ResultScreen = ({
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(resultCardText(run, glossary));
       setCopied(true);
       track({ type: 'result:share', method: 'copied', finished: run.finished });
     } catch {
@@ -261,7 +260,7 @@ export const ResultScreen = ({
               the meters: they say what the counts say */}
             <dl className="m-0 grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-[calc(var(--px)*5)] gap-y-[calc(var(--px)*2)] tall:grid-flow-row-dense tall:grid-cols-[auto_1fr_auto]">
               <div className="contents">
-                <dt className="col-span-2 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tall:col-span-2">
+                <dt className="col-span-2 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading)">
                   Glossary
                 </dt>
                 <dd className="col-span-2 m-0 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tabular-nums tall:col-span-1 tall:col-start-3 tall:text-right">
