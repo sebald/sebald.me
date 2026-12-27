@@ -72,8 +72,6 @@ export const POSE_CELL: Record<Pose, number> = {
 
 export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
-export const cellFor = (pose: Pose): number => POSE_CELL[pose];
-
 /**
  * The mouth while a line types, one entry per frame: open (1) and closed
  * (0) in an uneven rhythm, about three openings a second, so the hand

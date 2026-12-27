@@ -38,7 +38,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
-import { arenaCast } from '../lib/arena/cast';
+import type { ArenaCast } from '../lib/arena/cast';
 import { nightOf } from '../lib/arena/light';
 import { DEMO_END_MS, DEMO_PICK_MS, demoAction } from '../lib/attract';
 import { MUSIC, duelCue } from '../lib/audio/music';
@@ -292,8 +292,8 @@ export const DuelScreen = ({
   const playerSheet = PLAYER_SHEETS[state.setup.role][look];
   // Fought in the arena; with the sheets as before when it can't be loaded.
   // Under reduced motion it holds their poses and nobody attacks
-  const wanted = useMemo(
-    () => arenaCast(playerSheet, character.sheet, scene),
+  const wanted = useMemo<ArenaCast>(
+    () => ({ left: playerSheet, right: character.sheet, scene }),
     [playerSheet, character.sheet, scene],
   );
   const { opening } = state.setup;
@@ -302,8 +302,13 @@ export const DuelScreen = ({
     if (entering && !reduced) arena.expect();
   });
   const elsewhere = opening?.want?.room;
-  const beforeCast = useMemo(
-    () => elsewhere && arenaCast(playerSheet, character.sheet, elsewhere),
+  const beforeCast = useMemo<ArenaCast | undefined>(
+    () =>
+      elsewhere && {
+        left: playerSheet,
+        right: character.sheet,
+        scene: elsewhere,
+      },
     [playerSheet, character.sheet, elsewhere],
   );
   const beforeFight = useFight(beforeCast ?? null, arena => arena.alone());

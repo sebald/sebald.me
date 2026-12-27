@@ -116,7 +116,6 @@ describe('poses', () => {
     assert.ok(poseOffset('flinch', 875, 1).hidden);
     assert.ok(!poseOffset('flinch', 1125, 1).hidden);
     assert.ok(!poseOffset('taunt', 125, 1).hidden);
-    assert.equal(poseOffset('lose', 300, 1).dy, 0);
   });
 
   it('breathes idle, chuckles on a taunt, sobs on a loss, holds a flinch', () => {

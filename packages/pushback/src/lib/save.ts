@@ -27,8 +27,6 @@ export interface Save {
   glossary: PairId[];
 }
 
-export type SaveStorage = KeyValueStorage;
-
 export const emptySave = (
   mode: Mode = 'easy',
   glossary: PairId[] = [],
@@ -100,10 +98,10 @@ export const parseSave = (raw: string | null): Save | null => {
   };
 };
 
-export const loadSave = (storage?: SaveStorage): Save | null =>
+export const loadSave = (storage?: KeyValueStorage): Save | null =>
   readJson(SAVE_KEY, parseSave, null, storage);
 
-export const writeSave = (save: Save, storage?: SaveStorage): void =>
+export const writeSave = (save: Save, storage?: KeyValueStorage): void =>
   writeJson(SAVE_KEY, save, storage);
 
 export const startRun = (
