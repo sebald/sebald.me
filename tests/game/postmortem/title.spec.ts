@@ -129,6 +129,43 @@ test.describe('the title', () => {
     }
   });
 
+  test('the menu is as large as the one on Pushback’s title', async ({ page }, {
+    project,
+  }) => {
+    // Measured on Pushback 2.0's title in the same windows, in CSS pixels
+    // (a screen of another density gives both games other numbers)
+    const sizes =
+      project.name === 'phone'
+        ? [
+            { window: [402, 714], letters: 17, row: 44, width: 269.5 },
+            { window: [320, 568], letters: 17, row: 44, width: 268 },
+          ]
+        : [
+            { window: [1024, 768], letters: 14, row: 24.9, width: 235 },
+            { window: [1280, 800], letters: 16, row: 27.6, width: 266 },
+            { window: [1920, 1080], letters: 21, row: 36.3, width: 350 },
+          ];
+    await open(page);
+    const row = screen(page, 'Title').getByRole('button', {
+      name: 'How to play',
+    });
+    const menu = row.locator('xpath=ancestor::*[@data-slot="window"]');
+    for (const { window, letters, row: height, width } of sizes) {
+      await page.setViewportSize({ width: window[0]!, height: window[1]! });
+      await expect(async () => {
+        await expect(row).toHaveCSS('font-size', `${letters}px`, {
+          timeout: 500,
+        });
+        const [line, box] = [
+          (await row.boundingBox())!,
+          (await menu.boundingBox())!,
+        ];
+        expect(Math.abs(line.height - height)).toBeLessThan(1);
+        expect(Math.abs(box.width - width)).toBeLessThan(3);
+      }, window.join(' by ')).toPass({ timeout: 5000 });
+    }
+  });
+
   test('sound can be switched before the game starts', async ({ page }) => {
     await arrive(page);
     const sound = screen(page, 'Title').getByRole('button', { name: /^Sound/ });
