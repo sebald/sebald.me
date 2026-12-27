@@ -985,6 +985,14 @@ export const DuelScreen = ({
                 : phraseText(state.exchange.phrase)}
             </Line>
           )}
+          {/* Air between the phrase and the replies, the first to give way:
+              as `ENDS`, not in the window that measures the need */}
+          {asking && !sizing && (
+            <span
+              aria-hidden
+              className="shrink-9999999 basis-[calc(var(--px)*3)] tall:hidden"
+            />
+          )}
           <div
             className={cn(
               'flex min-h-0 flex-col',
