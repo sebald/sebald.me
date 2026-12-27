@@ -72,6 +72,13 @@ const PHOTO_HEIGHT = 135;
 const NAMED_EMS = 41;
 const KEYS_EMS = 39.5;
 
+/**
+ * With fewer rows a phone's card on Day One keeps its parts close: the room
+ * between them would push the ghost from under it up over the incident's
+ * line. Measured from 360 to 430 px wide, where 523 rows were too few
+ */
+const GOODBYE_ROWS = 530;
+
 const canShareText = () => typeof navigator.share === 'function';
 
 interface ResultProps {
@@ -97,6 +104,15 @@ type CardProps = Omit<ResultProps, 'pace' | 'skipped'> & {
   lands: boolean;
 };
 
+/**
+ * What parts the card's three regions more than its lines, on top of the
+ * gap they keep. It is the first to give way in a low window, before the
+ * menu, which would scroll
+ */
+const Room = ({ className }: { className: string }) => (
+  <div aria-hidden className={cn('min-h-0 shrink-[9999]', className)} />
+);
+
 /** The incident's postmortem. The only place that shows the time: the board's clock is hidden */
 const Card = ({
   incident,
@@ -117,6 +133,7 @@ const Card = ({
   const roomy =
     ems >= LARGE_PHOTO_EMS.height &&
     (columns * scale) / font >= LARGE_PHOTO_EMS.width;
+  const close = tall && incident.id === DAY_ONE && rows < GOODBYE_ROWS;
   const unnamed = tall || ems < NAMED_EMS;
   const photo = {
     incident,
@@ -191,44 +208,44 @@ const Card = ({
           <Title className={unnamed ? 'sr-only' : undefined}>Postmortem</Title>
           {/* The hidden title above leaves its gap */}
           <Content className={unnamed ? 'mt-0!' : undefined}>
-            <div className="flex flex-col gap-related">
+            <div
+              className={cn(
+                'flex gap-related',
+                photo.size === 'large' && 'flex-col',
+              )}
+            >
+              {tall && !tiny && (
+                <CulpritPhoto {...photo} className="self-center" />
+              )}
               <div
                 className={cn(
-                  'flex gap-related',
-                  photo.size === 'large' && 'flex-col',
+                  'flex min-w-0 flex-1 flex-col justify-center',
+                  !tiny && 'gap-related',
                 )}
               >
-                {tall && !tiny && (
-                  <CulpritPhoto {...photo} className="self-center" />
-                )}
-                <div
-                  className={cn(
-                    'flex min-w-0 flex-1 flex-col justify-center',
-                    !tiny && 'gap-related',
-                  )}
-                >
-                  <p className="m-0 text-(--bui-text-bright)">
-                    {solvedText(incident)}
-                  </p>
-                  <p className="m-0 text-(--bui-muted)">{lastLine(incident)}</p>
-                </div>
+                <p className="m-0 text-(--bui-text-bright)">
+                  {solvedText(incident)}
+                </p>
+                <p className="m-0 text-(--bui-muted)">{lastLine(incident)}</p>
               </div>
-              <Ledger>
-                <LedgerRow label="Time">{formatTime(run.timeMs)}</LedgerRow>
-                <LedgerRow label="Hints">
-                  {hintsCount(incident.id) ? run.hints : 'free'}
-                </LedgerRow>
-                <LedgerRow label="Wrong person named">
-                  {run.rejected === 0 ? 'none!' : run.rejected}
-                </LedgerRow>
-                {missesCount(incident.id) && (
-                  <LedgerRow label="Wrong full boards">
-                    {run.misses === 0 ? 'none!' : run.misses}
-                  </LedgerRow>
-                )}
-              </Ledger>
             </div>
           </Content>
+          {!close && <Room className="h-related" />}
+          <Ledger className="mt-related shrink-0">
+            <LedgerRow label="Time">{formatTime(run.timeMs)}</LedgerRow>
+            <LedgerRow label="Hints">
+              {hintsCount(incident.id) ? run.hints : 'free'}
+            </LedgerRow>
+            <LedgerRow label="Wrong person named">
+              {run.rejected === 0 ? 'none!' : run.rejected}
+            </LedgerRow>
+            {missesCount(incident.id) && (
+              <LedgerRow label="Wrong full boards">
+                {run.misses === 0 ? 'none!' : run.misses}
+              </LedgerRow>
+            )}
+          </Ledger>
+          {!close && <Room className="h-regular" />}
           <Actions>
             <Picker>
               {onClosing ? (

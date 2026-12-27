@@ -1,7 +1,13 @@
 import type { Page } from '@playwright/test';
+import { type Incident, parseIncident } from '@sebald/postmortem/lib/incident';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard } from '@sebald/postmortem/lib/progress';
+import {
+  keepBoard,
+  skipOnboarding,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
 
+import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
 import {
   choose,
   dayOne,
@@ -19,18 +25,21 @@ import {
 
 const incident = dayOne();
 
+const parsed = parseIncident(inc001);
+if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+const yoghurt = parsed.incident;
+
+const fullBoard = ({ solution }: Incident) =>
+  [...solution]
+    .map(([member, position]): Action => ({
+      kind: 'place',
+      member,
+      position,
+    }))
+    .reduce(act, emptyBoard());
+
 const solved = saveWith(save =>
-  keepBoard(
-    startDayOne(save),
-    'INC-000',
-    [...incident.solution]
-      .map(([member, position]): Action => ({
-        kind: 'place',
-        member,
-        position,
-      }))
-      .reduce(act, emptyBoard()),
-  ),
+  keepBoard(startDayOne(save), 'INC-000', fullBoard(incident)),
 );
 
 const toResult = async (page: Page) => {
@@ -74,6 +83,44 @@ test.describe('the result', () => {
     // Not 1: on a phone's fractional scale a line all in view measures 0.9999994
     for (const line of await lines.all())
       await expect(line).toBeInViewport({ ratio: 0.999 });
+  });
+});
+
+test.describe('the room between its parts gives way on a low phone', () => {
+  test.beforeEach(({ page: _ }, { project }) => {
+    test.skip(project.name !== 'phone', 'held upright');
+  });
+
+  test('before the menu scrolls', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 596 });
+    await openWith(
+      page,
+      saveWith(
+        skipOnboarding,
+        save => startIncident(save, 'INC-001'),
+        save => keepBoard(save, 'INC-001', fullBoard(yoghurt)),
+      ),
+    );
+    await choose(page, 'Continue');
+    await nameCulprit(page, 'Leni');
+    const share = screen(page, 'Result').getByRole('button', {
+      name: /^(Share…|Copy result)$/,
+    });
+    await expect(share).toBeInViewport({ ratio: 0.999 });
+  });
+
+  test('before the ghost moves up over the incident’s line', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 553 });
+    await toResult(page);
+    const result = screen(page, 'Result');
+    const menu = result.getByRole('list', { name: 'Postmortem' });
+    const words = result.getByText('Not bad for a first day.');
+    await expect(words).toBeVisible();
+    await expect
+      .poll(async () => (await words.boundingBox())!.y)
+      .toBeGreaterThan((await menu.boundingBox())!.y);
   });
 });
 
