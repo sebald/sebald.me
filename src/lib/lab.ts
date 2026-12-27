@@ -19,7 +19,7 @@ export const LAB_ENTRIES: readonly LabEntry[] = [
     slug: 'pushback',
     title: 'Pushback',
     blurb:
-      'The insult sword fights from Monkey Island, moved into the office. Pick PM, Dev or Designer, out-talk three colleagues and then take on the final boss: your actual boss.',
+      'The insult sword fights from Monkey Island, moved into the office. Pick PM, Dev or Designer, out-talk three colleagues and then take on the Stakeholder, final boss and also your boss.',
     icon: '/home/pushback-icon.png',
   },
 ];
