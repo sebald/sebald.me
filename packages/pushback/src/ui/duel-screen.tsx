@@ -985,6 +985,14 @@ export const DuelScreen = ({
                 : phraseText(state.exchange.phrase)}
             </Line>
           )}
+          {/* Air between the phrase and the replies, the first to give way:
+              as `ENDS`, not in the window that measures the need */}
+          {asking && !sizing && (
+            <span
+              aria-hidden
+              className="shrink-9999999 basis-[calc(var(--px)*3)] tall:hidden"
+            />
+          )}
           <div
             className={cn(
               'flex min-h-0 flex-col',
@@ -1005,10 +1013,10 @@ export const DuelScreen = ({
             <Picker
               label={state.phase === 'attack' ? 'Your phrases' : 'Counters'}
               active={!sizing && step?.kind === 'menu' && !paused && !demo}
-              // Tighter than the menus' rows, so six fit the window; held
-              // upright a row is a thumb's height or more, and a longer
-              // list scrolls, with the rail beside it
-              className="gap-0 tall:gap-1 [&_button]:py-[0.1em] tall:[&_button]:py-[0.25em] tall:[&_button]:leading-[1.2]"
+              // Tighter than the menus' rows, so five fit the window before
+              // it grows; held upright a row is a thumb's height or more,
+              // and a longer list scrolls, with the rail beside it
+              className="gap-0 tall:gap-1 [&_button]:py-[0.16em] tall:[&_button]:py-[0.25em] tall:[&_button]:leading-[1.2]"
             >
               {menu}
             </Picker>
@@ -1027,8 +1035,10 @@ export const DuelScreen = ({
             {verdict}
           </Heading>
           {/* The choices under the numbers, beside the lines learned: under
-              both, the card would cover the room */}
-          <div className="mt-[calc(var(--px)*3)] grid grid-cols-[15em_1fr] grid-rows-[auto_1fr] gap-x-[calc(var(--px)*10)] gap-y-[calc(var(--px)*3)] tall:mt-[calc(var(--px)*6)] tall:grid-cols-1 tall:grid-rows-none tall:gap-y-[calc(var(--px)*8)]">
+              both, the card would cover the room. The left column fits the
+              longest name to come next (18.75em), but gives way first, so
+              the longest comeback stays on one line (35em) */}
+          <div className="mt-[calc(var(--px)*3)] grid grid-cols-[clamp(15em,100%-35em-var(--px)*10,18.75em)_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-[calc(var(--px)*10)] gap-y-[calc(var(--px)*3)] tall:mt-[calc(var(--px)*6)] tall:grid-cols-1 tall:grid-rows-none tall:gap-y-[calc(var(--px)*8)]">
             <Ledger className="self-start">
               <LedgerRow label="Exchanges won">
                 {`${exchangesWon}/${exchangesWon + exchangesLost}`}
