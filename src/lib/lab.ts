@@ -18,8 +18,9 @@ export const LAB_ENTRIES: readonly LabEntry[] = [
   {
     slug: 'pushback',
     title: 'Pushback',
+    // The no-break spaces keep the punchline whole; on a phone it wraps after "..."
     blurb:
-      'The insult sword fights from Monkey Island, moved into the office. Pick PM, Dev or Designer, out-talk three colleagues and then take on the Stakeholder, final boss and also your boss.',
+      'The insult sword fights from Monkey Island, moved into the office. Pick PM, Dev or Designer, out-talk three colleagues and then take on the Stakeholder: final boss... and\u00a0your\u00a0boss.',
     icon: '/home/pushback-icon.png',
   },
 ];

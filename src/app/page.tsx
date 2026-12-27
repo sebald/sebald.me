@@ -141,7 +141,7 @@ const CurrentWork = () => (
       }}
       name="Marigold"
       href={MARIGOLD}
-      text="Reservix's open-source design system and the foundation for the next iteration of our products. We provide guidelines, accessible patterns and AI tools, so anyone can build good screens without deep design experience."
+      text="The open-source design system behind the next iteration of Reservix's products. We provide guidelines, accessible patterns and AI tools, so everyone can build good screens, no deep design experience needed."
       action="Visit marigold-ui.io"
     />
   </section>
