@@ -3,10 +3,11 @@
 import { SpeechBubble, usePixels, useReducedMotion } from '@sebald/blip-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
 import { FLOATS } from './floats';
-import { artPx, artUnit, px, spriteBackground, useGhostPixel } from './sprite';
+import { ENTERS } from './ghost-dissolve';
+import { GhostPicture, preloadGhost, useLevel } from './ghost-picture';
+import { artPx, artUnit, px, useGhostPixel } from './sprite';
 import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
 
@@ -25,6 +26,23 @@ const TAIL = { head: 10, middle: 34 } as const;
 /** Between the window and the ghost beside or under it, in stage pixels */
 const APART = 2;
 
+/** On its own, so that it comes in as it is put there */
+const Figure = () => {
+  const level = useLevel(ENTERS);
+  return (
+    <span
+      aria-hidden
+      data-slot="ghost"
+      className="block shrink-0 not-tall:-mb-[calc(var(--px)*10)]"
+      style={{ width: artPx(GHOST.width), height: artPx(GHOST.height) }}
+    >
+      <span className={cn('block size-full', FLOATS)}>
+        <GhostPicture pose="talk" level={level} />
+      </span>
+    </span>
+  );
+};
+
 /**
  * Day One's ghost with its last words, floating at the result's window: at
  * its upper corner beside a wide one, under a phone's, or over the title
@@ -39,6 +57,7 @@ export const Goodbye = ({ says, size }: { says: string; size: number }) => {
   const [due, setDue] = useState(false);
   const [hasRoom, setHasRoom] = useState(true);
   useEffect(() => {
+    preloadGhost(['talk']);
     const timer = setTimeout(() => setDue(true), COMES_MS);
     return () => clearTimeout(timer);
   }, []);
@@ -53,7 +72,6 @@ export const Goodbye = ({ says, size }: { says: string; size: number }) => {
     const under = card.getBoundingClientRect().bottom + APART * 2 * scale;
     setHasRoom(under + own.offsetHeight <= bar.getBoundingClientRect().top);
   }, [isHere, tall, rows, columns, scale]);
-  const sprite = artFor('ghost/talk');
   const beside = Math.max(0, (columns - RESULT_WIDTH) / 2 - APART);
   return (
     <section
@@ -90,22 +108,7 @@ export const Goodbye = ({ says, size }: { says: string; size: number }) => {
           >
             {says}
           </SpeechBubble>
-          {sprite && (
-            <span
-              aria-hidden
-              data-slot="ghost"
-              className="block shrink-0 animate-ghost-comes not-tall:-mb-[calc(var(--px)*10)] motion-reduce:animate-none"
-              style={{
-                width: artPx(GHOST.width),
-                height: artPx(GHOST.height),
-              }}
-            >
-              <span
-                className={cn('block size-full', FLOATS)}
-                style={spriteBackground(sprite, GHOST.width)}
-              />
-            </span>
-          )}
+          <Figure />
         </>
       )}
     </section>
