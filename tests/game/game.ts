@@ -385,7 +385,7 @@ const COUNTERS = new Map<string, string>([
 ]);
 
 /** The reply on offer that answers a phrase on screen, if one is on offer */
-const answer = async (page: Page) => {
+export const replyTo = async (page: Page) => {
   const text = (await screen(page).innerText()).replace(/\s+/g, ' ');
   const replies = await screen(page).getByRole('button').allTextContents();
   for (const [phrase, counter] of COUNTERS)
@@ -416,7 +416,7 @@ export const playDuel = async (
   for (let i = 0; i < 300; i++) {
     if (await afterDuel(page).isVisible()) return;
     if (until && (await until())) return;
-    const counter = await answer(page);
+    const counter = await replyTo(page);
     if (counter) {
       for (let step = 0; step < 8; step++) {
         const on = (await current(page).textContent())?.trim();
