@@ -5,7 +5,13 @@ description: Scenes and sprites for the Pushback game (`/lab/pushback`) in the b
 
 # Pixel sprite
 
-The art pipeline of the Pushback game. Nothing is drawn by hand: Gemini
+The art pipeline of the Pushback game, for the old sheets and scenes. **The
+duel is not drawn from them any more:** since 2.0 it is drawn from
+`packages/pushback/src/assets/arena/*.webp`, built by scripts in the art
+archive, and the sheets and scenes here are what a duel falls back to when
+the arena can't be loaded (`art.md`, "What the game draws").
+
+Nothing is drawn by hand: Gemini
 renders the image from a prompt in `prompts.md` (next to this file), the
 scripts here pull it onto its pixel grid and into the game's formats, and
 the contact prints are reviewed by eye. The rules every scene and sprite
@@ -13,8 +19,9 @@ follows (scale, palette, poses, backgrounds) are in `art.md`; the
 pixel-header skill holds the shared `snap.mjs` and `loop.mjs`.
 
 Renders go to `packages/pushback/src/assets/sources/<id>.jpg` (recompressed,
-committed) with the Gemini original in `sources/originals/` (ignored).
-Everything the game imports is built from them: `scenes/<slug>/` and
+committed) with the Gemini original in `sources/originals/` (ignored; the
+committed pictures' originals are in the art archive, `originals-1.0/`:
+copy one here to cut it again). Built from them: `scenes/<slug>/` and
 `sheets/<id>.png` + `<id>.json`. Contact prints land in `sources/contact/`
 (ignored).
 
@@ -27,8 +34,8 @@ One command per sheet. Run from the repo root.
 node .claude/skills/pixel-sprite/scripts/sheet.mjs \
   packages/pushback/src/assets/sources/dev-sam-sheet.jpg dev-sam --cells 6
 
-# The ghost: three cells (hover, hover, point), Gemini draws it person
-# sized and it floats at the shoulder about half that
+# The ghost before 2.0: three cells (hover, hover, point), drawn person
+# sized. The game's ghost is Postmortem's now: this overwrites it
 node .claude/skills/pixel-sprite/scripts/sheet.mjs \
   packages/pushback/src/assets/sources/ghost-sheet.jpg ghost --cells 3 --scale 0.5
 
@@ -179,14 +186,16 @@ Open `sources/contact/<id>.png` and `<id>-keyed.png` and check:
 - Palette: 32 colours, the outline still one dark colour, no banding on
   the skin.
 
-Then check the sprite in motion in a duel (`pnpm dev`, `/lab/pushback`):
+Then check the sprite in motion in a duel (`pnpm dev`, `/lab/pushback`,
+the arena's files blocked in the browser so that it falls back to the sheets):
 every pose, mirrored, the mouth while a line types.
 
 ## The cast and the sheets
 
-The nine colleagues are not drawn one by one: `packages/pushback/src/lib/
-characters.ts` gives each a `sheet` (one of its role's two looks) and the
-browser builds the sprite from it as it is (`packages/pushback/src/ui/sheets.ts`).
+Everybody has a sheet of their own, the nine colleagues and the
+Stakeholder: `sheet` in `packages/pushback/src/lib/characters.ts`, the same id
+for the arena's picture and for the fallback's sheet, which the browser
+draws as it is (`packages/pushback/src/ui/sheets.ts`).
 Sprites keep the colours Gemini drew; never recolour a sheet in code.
 Hue-based tints caught skin and hair next to the garment and left pixels
 see-through, so they were taken out; pasting an item into the hand looked
@@ -196,9 +205,7 @@ room where daylight figures would glare, the corner office at night,
 the duellists are washed with one flat colour over the whole cell
 (`washCell`, `source-atop`). It picks no pixel by its colour and keeps
 every see-through one, so it can't fail the way the tints did; it only
-moves every colour the same way, a little. A colleague that needs its own
-look gets its own sheet; the run draw never shows two colleagues on one
-sheet together.
+moves every colour the same way, a little.
 
 ## Scenes
 
@@ -216,7 +223,7 @@ scripts' coordinates are native pixels of that padded image. Each `scenes/<slug>
 animates two or three living details into `scene.webp` (8x, for the stage
 at 1.1x and up, shown through a 320 by 134 window), `scene-1x.webp` and `poster.png`, the way the note headers
 are built (pixel-header skill, steps 4 and 5). Check the result in a
-duel in that room (`pnpm dev`, `/lab/pushback`): the stands must not overlap
+duel in that room with the arena's files blocked (that is when it shows): the stands must not overlap
 furniture and the band the composition rule keeps clear must be clear.
 
 The finished frames are written smaller than drawn
