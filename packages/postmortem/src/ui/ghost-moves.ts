@@ -90,7 +90,6 @@ const still = (move: GhostMove): GhostFrame => {
   }
 };
 
-/** The ghost at `step` of a move */
 export const frameAt = (
   move: GhostMove,
   step: number,

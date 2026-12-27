@@ -211,12 +211,13 @@ export const FloatingGhost = ({
           : find(points);
       const stays = overBoard || (together && !atFace);
       const figures = overBoard || together;
+      const wanted = find(needs);
       const obstacles: Obstacle[] = [
         ...pointed.map(box => ({
           box,
           weight: overBoard || atFace ? CELL_NEEDED : NEEDED,
         })),
-        ...find(needs).map(box => ({
+        ...wanted.map(box => ({
           box,
           weight: figures ? CELL_NEEDED : NEEDED,
         })),
@@ -225,7 +226,7 @@ export const FloatingGhost = ({
           : find(read).map(box => ({ box, weight: CELL_NEEDED / 5 }))),
         ...find(bright).map(box => ({ box, weight: HINT_LIT })),
         ...(figures
-          ? find(needs).map(box => ({
+          ? wanted.map(box => ({
               box: {
                 ...box,
                 y: box.y - box.height * HEAD,
@@ -320,7 +321,6 @@ export const FloatingGhost = ({
     overBoard,
     together,
     reduced,
-    // Its bubble is as large as its words
     says,
   ]);
 

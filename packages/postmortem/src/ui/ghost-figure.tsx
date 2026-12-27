@@ -58,9 +58,6 @@ export const GhostFigure = ({
   }));
   // It sets off with the press, not a render after its bubble has gone
   const frame = play.playing === move ? play.frame : frameAt(move, 0, reduced);
-  const [comesIn] = useState(() =>
-    move.kind === 'ask' ? COMES_MS.ask : COMES_MS.doubt,
-  );
   useEffect(() => {
     const started = performance.now();
     const advance = () => {
@@ -99,7 +96,10 @@ export const GhostFigure = ({
     };
   }, [move, arrives]);
   // Goes on while a quick player already sends it somewhere
-  const level = useLevel(ENTERS, comesIn);
+  const level = useLevel(
+    ENTERS,
+    move.kind === 'ask' ? COMES_MS.ask : COMES_MS.doubt,
+  );
   useGhostExit(ref, frame.pose, level);
   return (
     <span

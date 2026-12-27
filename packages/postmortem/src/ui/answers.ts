@@ -6,7 +6,7 @@ import type { CharacterId, ObjectId } from '../lib/cast';
 import { noise, pulse, triangle } from './sounds';
 
 /** Whoever or whatever a case is about */
-export type TargetId = ObjectId | keyof typeof TARGET_POSES;
+type TargetId = ObjectId | keyof typeof TARGET_POSES;
 
 /** The target's own picture, copied in pieces onto a canvas, in art pixels */
 export interface Sheet {
@@ -38,6 +38,21 @@ const held = <T>(values: readonly T[], step: number): T =>
 
 const whole = ({ size: { width, height }, copy }: Sheet) =>
   copy({ x: 0, y: 0, width, height });
+
+const RIM = '#1d2036';
+
+/** A block of colour with a line round it, half an art pixel wide */
+const rimmed = (
+  g: CanvasRenderingContext2D,
+  fill: string,
+  [x, y, width, height]: readonly [number, number, number, number],
+  rim = RIM,
+) => {
+  g.fillStyle = rim;
+  g.fillRect(x - 0.5, y - 0.5, width + 1, height + 1);
+  g.fillStyle = fill;
+  g.fillRect(x, y, width, height);
+};
 
 /** Leaning by `by` art pixels at the top, the feet where they are; only the upper `part` of it bends */
 const lean =
@@ -138,7 +153,6 @@ const lamps = (on: boolean) => (sheet: Sheet) => {
   g.putImageData(picture, x, y);
 };
 
-/** How far the marker has drawn */
 const drawn = (step: number) => held([0, 3, 6, 9, 12], step);
 
 /** Uwe's padlock, `x` art pixels aside on its screen, or open and green */
@@ -240,7 +254,6 @@ const SHEETS = [
   { x: 20, y: 48, width: 5, height: 2, plain: 47 },
 ] as const;
 
-/** The first at step 1, the next every two steps */
 const dealtAt = (swatch: number) => 1 + 2 * swatch;
 
 /** Rosa, her nose `up` art pixels and then both eyes shut, the swatches she has dealt gone from the stack */
@@ -727,10 +740,12 @@ export const ANSWERS: Record<TargetId, Answer> = {
         if (flies < 0) continue;
         const x = side * (3 + i * 2 + Math.min(flies, 3) * 2);
         const y = Math.min(-1, -14 - i * 2 + flies * flies * 2);
-        g.fillStyle = '#4a2c2a';
-        g.fillRect(x - 1, y - 1, 2.5, 2.5);
-        g.fillStyle = i % 2 ? '#ff9ecb' : '#f6d99a';
-        g.fillRect(x - 0.5, y - 0.5, 1.5, 1.5);
+        rimmed(
+          g,
+          i % 2 ? '#ff9ecb' : '#f6d99a',
+          [x - 0.5, y - 0.5, 1.5, 1.5],
+          '#4a2c2a',
+        );
       }
     },
     // How the birthday song starts
@@ -755,10 +770,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
       for (let i = 0; i <= step % 2; i++) {
         const x = side * (8 + i * 4);
         const tall = 4 + i * 3;
-        g.fillStyle = '#1d2036';
-        g.fillRect(x - 1, -10 - tall / 2 - 0.5, 2, tall + 1);
-        g.fillStyle = '#ff5a50';
-        g.fillRect(x - 0.5, -10 - tall / 2, 1, tall);
+        rimmed(g, '#ff5a50', [x - 0.5, -10 - tall / 2, 1, tall]);
       }
     },
     // One channel after the other, static between them
@@ -801,11 +813,8 @@ export const ANSWERS: Record<TargetId, Answer> = {
       const long = Math.min(step, 5) * 3;
       if (long === 0) return;
       const left = side > 0 ? 7 : -7 - long;
-      g.fillStyle = '#1d2036';
-      g.fillRect(left - 0.5, -9.5, long + 1, 5);
-      g.fillStyle = '#fdfdf6';
-      g.fillRect(left, -9, long, 4);
-      g.fillStyle = '#1d2036';
+      rimmed(g, '#fdfdf6', [left, -9, long, 4]);
+      g.fillStyle = RIM;
       for (let x = 1.5; x + 1 < long; x += 2)
         g.fillRect(side > 0 ? left + long - x - 1 : left + x, -7.5, 1, 1);
     },
@@ -845,10 +854,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
     // The line it draws stays: it is a permanent one. Its tip is at its left
     around: (g, step) => {
       const tip = -6;
-      g.fillStyle = '#1d2036';
-      g.fillRect(tip - 0.5, -3, drawn(step) + 2, 2.5);
-      g.fillStyle = '#7a4fd0';
-      g.fillRect(tip, -2.5, drawn(step) + 1, 1.5);
+      rimmed(g, '#7a4fd0', [tip, -2.5, drawn(step) + 1, 1.5]);
     },
     sound: {
       notes: [
@@ -860,7 +866,6 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 3,
   },
-  // Snip, snip
   scissors: {
     at: step => ({
       paint: snipped(held([0.4, 1, 0.3, 0, 0.5, 1, 0.3, 0], step)),
@@ -907,10 +912,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
         const wide = 2 + Math.min(age, 2);
         const x = [-3, 3, 0][i]! + (age % 2) - wide / 2;
         const y = -25 - i - age * 3;
-        g.fillStyle = '#1d2036';
-        g.fillRect(x - 0.5, y - 0.5, wide + 1, wide + 1);
-        g.fillStyle = '#8b90a4';
-        g.fillRect(x, y, wide, wide);
+        rimmed(g, '#8b90a4', [x, y, wide, wide]);
       }
     },
     sound: {
@@ -1146,10 +1148,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
         const x = way * (6 + (i >> 1) * 3 + age * 2.5);
         const y = -17 + (i >> 1) * 3 - age * 3 + age * age * 1.5;
         if (y > -1) continue;
-        g.fillStyle = '#1d2036';
-        g.fillRect(x - 0.5, y - 0.5, 2, 3);
-        g.fillStyle = '#8fd4ff';
-        g.fillRect(x, y, 1, 2);
+        rimmed(g, '#8fd4ff', [x, y, 1, 2]);
       }
     },
     sound: {
@@ -1226,7 +1225,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
         const dot = 0.5 + i * 0.5;
         const x = -side * (9 + i * 4) - (side > 0 ? 3 * dot : 0);
         const y = -27 - i * 6;
-        g.fillStyle = '#1d2036';
+        g.fillStyle = RIM;
         g.fillRect(x - 0.5, y - 0.5, 4 * dot + 0.5, 4 * dot + 1);
         g.fillStyle = '#f4f5ff';
         g.fillRect(x, y, 3 * dot, dot);
@@ -1272,10 +1271,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
         const way = i % 2 ? 1 : -1;
         const x = way * (5 + i + flies * 2) + (flies % 2);
         const y = Math.min(-2, -16 - i - flies * 3 + flies * flies);
-        g.fillStyle = '#6b6f86';
-        g.fillRect(x - 2.5, y - 2, 5, 4);
-        g.fillStyle = '#fdfdf6';
-        g.fillRect(x - 2, y - 1.5, 4, 3);
+        rimmed(g, '#fdfdf6', [x - 2, y - 1.5, 4, 3], '#6b6f86');
       }
     },
     sound: {
@@ -1300,7 +1296,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
         if (age < 0 || age > 5) continue;
         const x = 10 + i * 2 + (age % 2);
         const y = -21 - age * 3;
-        g.fillStyle = '#1d2036';
+        g.fillStyle = RIM;
         g.fillRect(x - 0.5, y - 0.5, 3, 3);
         g.fillRect(x + 1, y - 4.5, 3.5, 5);
         g.fillStyle = '#ffe27a';
@@ -1446,10 +1442,7 @@ export const ANSWERS: Record<TargetId, Answer> = {
         const x =
           side * held([7.5, Math.round(far + 6) / 2, far - 2, far], flies);
         const y = held([-13, -15, -9, -3 - back], flies);
-        g.fillStyle = '#1d2036';
-        g.fillRect(x - 2.5, y - 1, 5, 4);
-        g.fillStyle = '#fdfdf6';
-        g.fillRect(x - 2, y - 0.5, 4, 3);
+        rimmed(g, '#fdfdf6', [x - 2, y - 0.5, 4, 3]);
         g.fillStyle = colour;
         g.fillRect(x - 2, y - 0.5, 4, 2);
       }
