@@ -36,7 +36,6 @@ const GAP = 1;
 /** The gap's part in CSS pixels, whatever the scale */
 const GAP_CSS = 2;
 
-/** What the X stands further apart than the others */
 const X_APART = 1;
 
 /** How wide a face's art may be, in stage pixels: no two touch in a narrow column */
@@ -49,5 +48,4 @@ export const faceRoom = ({ width, faces, scale }: FaceFit): number =>
     ),
   );
 
-/** Whether a face has less room than it would take */
 export const isTight = (room: number) => room < FACE;

@@ -14,8 +14,8 @@ interface WavingPlanProps extends Omit<FloorPlanProps, 'wave'> {
 
 /**
  * The floor plan with the late wave's clock. Here and not in the board: a
- * step changes nothing but the plan, and drew the statements, the cast and
- * the buttons again as well, on a slow phone for longer than a frame
+ * step changes only the plan, and there it would draw the statements, the
+ * cast and the buttons again, on a slow phone for longer than a frame
  */
 export const WavingPlan = ({
   wave,

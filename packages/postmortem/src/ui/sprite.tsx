@@ -200,7 +200,6 @@ const TIGHT_CROP = 0.26;
 
 /** The room for the art in Blip UI's `Portrait` sizes, inside its padding, in stage pixels */
 export const PORTRAIT_SIZES = {
-  small: 16,
   medium: PORTRAIT.width,
   large: 48,
 } as const;
@@ -259,7 +258,6 @@ export const useOnDevicePixels = (ref: RefObject<HTMLElement | null>) => {
 /** The tall stage's width in stage pixels, whatever its height */
 const STAGE_WIDTH = 320;
 
-/** The height of the row across the top of the wide board (`topRow`) */
 export const useTopRow = (): number => {
   const { scale } = usePixels();
   return topRow({ font: fontSizeFor(scale), scale });

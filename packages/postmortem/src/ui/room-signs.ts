@@ -2,7 +2,6 @@ import {
   BASELINE,
   CELL,
   CELL_HEIGHT,
-  FURNITURE_SIZE,
   type Size,
   sizeOf,
   TOKEN,
@@ -70,33 +69,23 @@ const STEP = 0.5;
 const ON_FLOOR = -1.5;
 const ON_FRONT = 0.5;
 
-/** How far two boxes overlap, from side to side and up and down */
-const overlap = (a: Box, b: Box) => ({
-  width: Math.max(
-    0,
-    Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x),
-  ),
-  height: Math.max(
-    0,
-    Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y),
-  ),
-});
-
-export const area = (a: Box, b: Box) => {
-  const { width, height } = overlap(a, b);
-  return width * height;
-};
+/** How much of two boxes overlaps */
+export const area = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+  Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 
 const cellLeft = (column: number) => CELLS_AT.x + (column - 1) * CELL;
 const cellBottom = (row: number) => CELLS_AT.y + row * CELL_HEIGHT;
 
-const furnitureBox = ({ type, cells }: Furniture): Box => {
-  const [first, last] = [cells[0]!, cells.at(-1)!];
-  const upright = first[0] !== last[0];
-  const { width, height } =
-    type === 'meetingTable' && upright
-      ? sizeOf('furniture/meetingTable-upright')
-      : FURNITURE_SIZE[type];
+/** The picture of a piece: the meeting table has one of its own standing upright */
+export const furnitureName = ({ type, cells }: Furniture) =>
+  type === 'meetingTable' && cells[0]![0] !== cells.at(-1)![0]
+    ? ('furniture/meetingTable-upright' as const)
+    : (`furniture/${type}` as const);
+
+const furnitureBox = (piece: Furniture): Box => {
+  const [first, last] = [piece.cells[0]!, piece.cells.at(-1)!];
+  const { width, height } = sizeOf(furnitureName(piece));
   const middle = (cellLeft(first[1]) + cellLeft(last[1]) + CELL) / 2;
   return {
     x: middle - width / 2,
