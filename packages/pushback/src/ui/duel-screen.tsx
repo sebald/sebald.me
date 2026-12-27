@@ -127,6 +127,20 @@ const REST_MS = 375;
  */
 const WINDOW_X = LAYOUT.panel.x + 2;
 
+/** The wide window's words keep the inset a dialog has, twice a window's own */
+const SIDES = 'not-tall:*:data-[slot=window-body]:px-edge';
+
+/**
+ * The same over and under them, where the window is taller than they need.
+ * As rows that give way before anything else does, not as padding: the window
+ * that measures the need goes without, so it never grows over the room for them
+ */
+const ENDS = [
+  'not-tall:*:data-[slot=window-body]:before:shrink-9999 not-tall:*:data-[slot=window-body]:after:shrink-9999',
+  'not-tall:*:data-[slot=window-body]:before:basis-[calc(--theme(--spacing-edge)---theme(--spacing-window))]',
+  'not-tall:*:data-[slot=window-body]:after:basis-[calc(--theme(--spacing-edge)---theme(--spacing-window))]',
+];
+
 /**
  * Held upright: the window's top, a little air under the room, and the
  * least it is tall in CSS pixels, enough for a phrase and most menus, so
@@ -1125,7 +1139,7 @@ export const DuelScreen = ({
               }
         }
       >
-        <Window className="min-h-0 w-full flex-1">
+        <Window className={cn('min-h-0 w-full flex-1', SIDES, ENDS)}>
           {timing && (
             <Timer
               duration={timing.limit}
@@ -1133,8 +1147,8 @@ export const DuelScreen = ({
               paused={paused}
               sound={!demo}
               aria-label={`Silence, ${Math.ceil(Math.max(0, timing.limit - timing.elapsed) / 1000)} seconds left`}
-              className="absolute"
-              style={{ top: px(2), right: 'calc(var(--px) * 3 + 4px)' }}
+              className="absolute not-tall:right-edge tall:right-[calc(var(--px)*3+4px)]"
+              style={{ top: px(2) }}
             />
           )}
           {contents(false)}
@@ -1152,7 +1166,7 @@ export const DuelScreen = ({
             className="absolute"
             style={{ height: px(shape?.reply.height ?? LINES_HEIGHT) }}
           />
-          <Window className="w-full">
+          <Window className={cn('w-full', SIDES)}>
             {contents(true)}
             {legend}
           </Window>
