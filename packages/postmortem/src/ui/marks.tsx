@@ -402,5 +402,13 @@ export const POINTED_COLOUR = '#ffffff';
 /** Furniture on a taken cell, dimmed as its floor is */
 export const TAKEN_FILTER = 'grayscale(0.3) brightness(0.68)';
 
+/**
+ * What a statement doesn't name while it is looked at, and the furniture it
+ * does. The same functions in the same order as `TAKEN_FILTER`, or the
+ * browser can't fade from one to the other
+ */
+export const SET_BACK_FILTER = 'grayscale(0.75) brightness(0.68)';
+export const NAMED_FILTER = 'grayscale(0) brightness(1.1)';
+
 /** The building, its furniture and figures with the lights down: under an open hint and in the ending */
 export const LIGHTS_DOWN_FILTER = 'brightness(0.42) saturate(0.7)';
