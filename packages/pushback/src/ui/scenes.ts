@@ -14,7 +14,7 @@ import studioLoop1x from '../assets/scenes/studio/scene-1x.webp';
 import studioLoop from '../assets/scenes/studio/scene.webp';
 import type { SceneId } from '../lib/characters';
 
-export interface SceneAssets {
+interface SceneAssets {
   loop: StaticImageData;
   loop1x: StaticImageData;
   poster: StaticImageData;

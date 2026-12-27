@@ -1,5 +1,6 @@
 import type { StaticImageData } from 'next/image';
 
+import type { Drawing } from '../lib/arena/cast';
 import type { SceneId } from '../lib/characters';
 import { type Facing, POSE_CELL } from '../lib/sprites';
 import { type Ambient, BREATH } from '../lib/stage';
@@ -16,31 +17,30 @@ export interface CellPlace {
   x: number;
   bottom: number;
   facing?: Facing;
-  scale?: number;
 }
 
 const inCell = (
   ctx: CanvasRenderingContext2D,
   sprite: Sprite,
   cell: number,
-  { x, bottom, facing = 'right', scale = 1 }: CellPlace,
-  draw: (scale: number) => void,
+  { x, bottom, facing = 'right' }: CellPlace,
+  draw: () => void,
 ) => {
   const { width, height } = sprite.meta.cell;
   const dx = sprite.meta.cells[cell]?.dx ?? 0;
   ctx.save();
   if (facing === 'left') {
-    ctx.translate(x + width * scale, bottom - height * scale);
+    ctx.translate(x + width, bottom - height);
     ctx.scale(-1, 1);
   } else {
-    ctx.translate(x, bottom - height * scale);
+    ctx.translate(x, bottom - height);
   }
-  ctx.translate(dx * scale, 0);
-  draw(scale);
+  ctx.translate(dx, 0);
+  draw();
   ctx.restore();
 };
 
-export interface CellOptions {
+interface CellOptions {
   breath?: 0 | 1;
   mouthShut?: boolean;
 }
@@ -52,14 +52,11 @@ export const drawCell = (
   place: CellPlace,
   { breath = 0, mouthShut = false }: CellOptions = {},
 ) =>
-  inCell(ctx, sprite, cell, place, scale => {
+  inCell(ctx, sprite, cell, place, () => {
     const { width, height } = sprite.meta.cell;
-    const w = width * scale;
-    const h = height * scale;
     const sx = cell * width;
-    const dy = breath * scale;
     if (breath === 0) {
-      ctx.drawImage(sprite.canvas, sx, 0, width, height, 0, 0, w, h);
+      ctx.drawImage(sprite.canvas, sx, 0, width, height, 0, 0, width, height);
     } else {
       // The legs stay, the body above the hip comes down a pixel and
       // covers the seam row
@@ -68,18 +65,8 @@ export const drawCell = (
         ? Math.round(box.y + box.height * (1 - BREATH.hip))
         : Math.round(height * 0.6);
       const legs = height - hip;
-      ctx.drawImage(
-        sprite.canvas,
-        sx,
-        hip,
-        width,
-        legs,
-        0,
-        hip * scale,
-        w,
-        legs * scale,
-      );
-      ctx.drawImage(sprite.canvas, sx, 0, width, hip, 0, dy, w, hip * scale);
+      ctx.drawImage(sprite.canvas, sx, hip, width, legs, 0, hip, width, legs);
+      ctx.drawImage(sprite.canvas, sx, 0, width, hip, 0, breath, width, hip);
     }
     const { mouth, talkMouth } = sprite.meta.features ?? {};
     if (mouthShut && mouth && talkMouth) {
@@ -89,10 +76,10 @@ export const drawCell = (
         mouth.y,
         mouth.width,
         mouth.height,
-        talkMouth.x * scale,
-        talkMouth.y * scale + dy,
-        mouth.width * scale,
-        mouth.height * scale,
+        talkMouth.x,
+        talkMouth.y + breath,
+        mouth.width,
+        mouth.height,
       );
     }
   });
@@ -119,6 +106,40 @@ export const washCell = (
   ctx.restore();
 };
 
+/** An empty canvas in units of its own pixels, `backing` device pixels each */
+export const resetCanvas = (
+  ctx: CanvasRenderingContext2D,
+  backing: number,
+  width: number,
+  height: number,
+) => {
+  ctx.setTransform(backing, 0, 0, backing, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, width, height);
+};
+
+/**
+ * One of the arena's drawings in a breath: `sink` 1 takes a row out at the
+ * hip, 2 a second at the chest. The body comes down by whole rows and the
+ * feet stay. `part` draws `rows` of it from `top` on, moved down by `lower`
+ */
+export const drawBreath = (
+  { height, hip, chest }: Pick<Drawing, 'height' | 'hip' | 'chest'>,
+  sink: number,
+  part: (top: number, rows: number, lower: number) => void,
+) => {
+  if (sink === 0) {
+    part(0, height, 0);
+    return;
+  }
+  part(hip, height - hip, 0);
+  if (sink === 1) part(0, hip - 1, 1);
+  else {
+    part(chest, hip - 1 - chest, 1);
+    part(0, chest - 1, 2);
+  }
+};
+
 const TEAR = { drop: '#bfe6ff', tail: '#6fb6f0' } as const;
 
 export const drawTear = (
@@ -130,12 +151,11 @@ export const drawTear = (
 ) => {
   const eye = sprite.meta.features?.eye;
   if (!eye) return;
-  inCell(ctx, sprite, POSE_CELL.lose, place, scale => {
-    const x = eye.x * scale;
-    const y = (eye.y + 1 + fallen + breath) * scale;
+  inCell(ctx, sprite, POSE_CELL.lose, place, () => {
+    const y = eye.y + 1 + fallen + breath;
     ctx.fillStyle = TEAR.tail;
-    ctx.fillRect(x, y, scale, scale);
+    ctx.fillRect(eye.x, y, 1, 1);
     ctx.fillStyle = TEAR.drop;
-    ctx.fillRect(x, y + scale, scale, scale);
+    ctx.fillRect(eye.x, y + 1, 1, 1);
   });
 };

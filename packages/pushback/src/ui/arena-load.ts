@@ -6,7 +6,7 @@ import type { MakeProps } from './arena-props/kit';
 import { ARENA_ROOMS, ARENA_SHEETS } from './arena-sheets';
 import { loadImage } from './sheets';
 
-export const PROPS: Record<ArenaId, () => Promise<{ props: MakeProps }>> = {
+const PROPS: Record<ArenaId, () => Promise<{ props: MakeProps }>> = {
   'pm-jo': () => import('./arena-props/pm-jo'),
   'pm-piet': () => import('./arena-props/pm-piet'),
   'pm-nadia': () => import('./arena-props/pm-nadia'),
