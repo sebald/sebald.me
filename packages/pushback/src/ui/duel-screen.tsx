@@ -45,6 +45,7 @@ import { MUSIC, duelCue } from '../lib/audio/music';
 import {
   GHOST,
   GHOST_THERE,
+  buddyHelps,
   buddyLine,
   buddyRuledOut,
   buddyStep,
@@ -397,8 +398,7 @@ export const DuelScreen = ({
         // The buddy's whisper has started on this exchange (the frame
         // loop is the event, so the resolve can look it up)
         if (
-          state.phase === 'defend' &&
-          state.setup.buddy === true &&
+          buddyHelps(state, whisperedOn) &&
           buddyStep(
             state.silence?.elapsed ?? elapsed,
             state.silence?.limit ?? null,
@@ -555,21 +555,15 @@ export const DuelScreen = ({
     if (typingDone && state.phase !== 'end') arena?.hush();
   }, [arena, typingDone, state.phase, at]);
 
-  const buddyOn = state.setup.buddy === true;
-  // The ghost helps once a duel: after the exchange it whispered on it
-  // leaves, and the counters stop dimming
-  const buddy =
-    buddyOn && (whisperedOn === null || whisperedOn === state.exchanges);
   const defending = state.phase === 'defend' && step?.kind === 'menu';
   const whisper =
-    buddy && defending
+    defending && buddyHelps(state, whisperedOn)
       ? buddyStep(
           state.silence?.elapsed ?? cursor.elapsed,
           state.silence?.limit ?? null,
         )
       : 0;
   const missedAfterWhisper =
-    buddyOn &&
     state.phase === 'resolve' &&
     whisperedOn === state.exchanges - 1 &&
     state.exchange?.by === 'opponent' &&

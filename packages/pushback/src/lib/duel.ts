@@ -116,6 +116,8 @@ export interface DuelState {
   bossQueue: BossPairId[];
   turn: number;
   exchanges: number;
+  /** Exchanges the player has lost since the last one won */
+  lostInARow: number;
   fumbles: number;
   winner: Side | null;
   lastMissPool: Role | null;
@@ -165,6 +167,7 @@ export const createDuel = (setup: DuelSetup): DuelState => {
     bossQueue,
     turn: 0,
     exchanges: 0,
+    lostInARow: 0,
     fumbles: 0,
     winner: null,
     lastMissPool: null,
@@ -395,6 +398,7 @@ const resolve = (state: DuelState, outcome: Outcome): DuelState => {
     stats,
     lastMissPool,
     exchanges: state.exchanges + 1,
+    lostInARow: winner === 'opponent' ? state.lostInARow + 1 : 0,
     winner: duelWinner,
   };
 };

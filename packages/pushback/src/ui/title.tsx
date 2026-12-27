@@ -73,7 +73,7 @@ const HOW_TO = [
   'Every exchange you win pushes the shared scale your way. Three steps past the middle and the duel is yours.',
   'Win on your own throw, or counter fast, and your momentum grows. Full, a gold line appears: the mic drop, worth two steps.',
   'Whatever they throw, you keep the comeback, even when you miss. It answers the next colleague, and the boss.',
-  'Easy: a ghost helps and nothing rushes you. Normal: a stopwatch runs from the second colleague on. Hard: less time, longer menus, double score. M mutes the sound, anywhere.',
+  'Easy: a ghost helps when you are losing, and nothing rushes you. Normal: a stopwatch runs from the second colleague on. Hard: less time, longer menus, double score. M mutes the sound, anywhere.',
 ] as const;
 
 /** The usual line, because the cast is nine office archetypes and nobody in particular */

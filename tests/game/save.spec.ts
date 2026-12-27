@@ -1,3 +1,4 @@
+import { BUDDY_BARKS, BUDDY_MISS_BARK } from '@sebald/pushback/lib/lines';
 import { readFile } from 'node:fs/promises';
 
 import {
@@ -7,9 +8,11 @@ import {
   openWith,
   playDuel,
   press,
+  replyTo,
   said,
   saveWith,
   screen,
+  settle,
   sharedWith,
   test,
   toBossDuel,
@@ -34,6 +37,42 @@ test.describe('a save to come back to', () => {
       screen(page).getByRole('button', { name: /^beaten/ }),
     ).toHaveCount(1);
     await expect(current(page)).toHaveText(/Tier 2/);
+  });
+
+  test('on Easy the ghost helps once a duel, a player who lost twice in a row', async ({
+    page,
+  }) => {
+    const ghost = async () => {
+      const text = (await screen(page).innerText()).replace(/\s+/g, ' ');
+      return BUDDY_BARKS.some(line => text.includes(line));
+    };
+    // To the menu of the next reply, then as long as the ghost needs to come
+    const hesitate = async () => {
+      await playDuel(page, { until: async () => !!(await replyTo(page)) });
+      await settle(page, 5000);
+      return ghost();
+    };
+    const reply = async (right: boolean) => {
+      const counter = await replyTo(page);
+      for (let step = 0; step < 8; step++) {
+        const on = (await current(page).textContent())?.trim();
+        if ((on === counter) === right) break;
+        await press(page, 'ArrowDown');
+      }
+      await press(page, 'Enter');
+      await settle(page, 700);
+    };
+
+    await toBossDuel(page);
+    expect(await hesitate(), 'nothing lost yet').toBe(false);
+    await reply(false);
+    expect(await hesitate(), 'lost once').toBe(false);
+    await reply(false);
+    expect(await hesitate(), 'lost twice').toBe(true);
+    await reply(true);
+    expect(await hesitate(), 'it has helped').toBe(false);
+    await reply(false);
+    await expect(screen(page)).not.toContainText(BUDDY_MISS_BARK);
   });
 
   test('the Stakeholder beaten: the run is won, its result card', async ({

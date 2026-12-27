@@ -1,15 +1,14 @@
 /**
  * Buddy mode: the ghost of the player's predecessor whispers the reply,
- * slowly. While the player hesitates on defence, the ghost fades in
- * behind the player's shoulder with a line, and the wrong counters dim in
- * three steps until only the right one is bright (it left a decoy bright
- * once, a two-way call at the end, which read as confusing). The cost is built into
- * the existing rules: a counter after the silence bar is half full earns
- * no momentum, and the bar's fallback still fires at the end, so waiting
- * for the whisper is never free. Presentation only; the reducer knows
- * nothing about it.
+ * slowly, once a duel and only to a player in trouble (`buddyHelps`).
+ * When that player hesitates on defence, the ghost fades in with a line,
+ * and the wrong counters dim in three steps until only the right one is
+ * bright (it left a decoy bright once, a two-way call at the end, which
+ * read as confusing). Waiting for it costs the points for speed.
+ * Presentation only; the reducer knows nothing about it.
  */
 import { bayer } from './bayer';
+import { type DuelState, toLose } from './duel';
 import { BUDDY_BARKS } from './lines';
 
 export const BUDDY_STEPS = 3;
@@ -27,6 +26,22 @@ export const buddyStep = (elapsed: number, limit: number | null): number => {
   const window = limit ?? BUDDY_WINDOW_MS;
   return BUDDY_MARKS.filter(fraction => elapsed >= fraction * window).length;
 };
+
+/** Two exchanges lost in a row, or one segment left on the player's side of the beam */
+const inTrouble = (state: DuelState): boolean =>
+  state.lostInARow >= 2 || toLose(state) + state.scale <= 1;
+
+/**
+ * Whether the ghost may whisper on this exchange: once a duel, to a player
+ * in trouble. `helpedOn` is the exchange (`state.exchanges`) it whispered on
+ */
+export const buddyHelps = (
+  state: DuelState,
+  helpedOn: number | null,
+): boolean =>
+  state.setup.buddy === true &&
+  state.phase === 'defend' &&
+  (helpedOn === null ? inTrouble(state) : helpedOn === state.exchanges);
 
 /** One picture of the ghost's way in or out; faster than the fight's own clock, which would leave three */
 export const GHOST_STEP_MS = 50;
