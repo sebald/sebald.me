@@ -24,17 +24,16 @@ export function* idle(arena: Arena, f: Fighter): Act {
 }
 
 /**
- * For as long as the line types (`Arena.hush`), the body up while the
- * mouth is open and a row down while it is shut. A line so short that it
+ * For as long as the line types (`Arena.hush`). A line so short that it
  * is typed at once still gets its first opening.
  */
 function* speak(f: Fighter, drawing: DrawingId, line: string): Act {
   yield* breathe(f, [2], LEAD);
   show(f, drawing);
   const beats = speechFor(line);
-  for (const [i, [mouth, ticks]] of beats.entries()) {
+  for (const [i, [mouth, ticks, sink]] of beats.entries()) {
     f.mouth = mouth;
-    f.sink = mouth === 'shut' ? 1 : 0;
+    f.sink = sink;
     for (let j = 0; j < ticks && (f.talking || i === 0); j++) yield;
   }
   f.mouth = 'shut';
