@@ -300,23 +300,6 @@ html:has([data-opening], [data-reveal]) {
     }
   }
 
-  /*
-   * In from the side, its words as it arrives. The fade is apart: an easing
-   * runs anew between any two keyframes, and a stop for the fade alone had
-   * the ghost shoot in
-   */
-  @keyframes ghost-comes {
-    from {
-      translate: calc(var(--art) * 24) 0;
-    }
-  }
-
-  @keyframes ghost-fades {
-    from {
-      opacity: 0;
-    }
-  }
-
   @keyframes goodbye-words {
     from {
       opacity: 0;
@@ -331,10 +314,7 @@ html:has([data-opening], [data-reveal]) {
     }
   }
 
-  --animate-ghost-comes:
-    ghost-comes 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
-    ghost-fades 240ms linear both;
-  --animate-goodbye-words: goodbye-words 180ms 450ms
+  --animate-goodbye-words: goodbye-words 180ms 250ms
     cubic-bezier(0.23, 1, 0.32, 1) both;
   --animate-ghost-says: ghost-says 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
   --animate-ghost-floats: ghost-floats 2400ms step-end infinite;

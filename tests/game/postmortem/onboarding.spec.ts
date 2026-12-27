@@ -262,6 +262,54 @@ test.describe('Day One, “Ask around”', () => {
     ).toBe(true);
   });
 
+  test('says its goodbye coming in dots, where it stays', async ({ page }) => {
+    await openAt(page, 'alone', {
+      jo: [4, 2],
+      it: [1, 3],
+      laptop: [2, 4],
+    });
+    await placeOn(page, 'intern', [3, 1]);
+    await expect(ghost(page)).toContainText('Everything fits!');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => {
+      const seen = { levels: [] as number[], left: new Set<number>() };
+      Object.assign(window, { __goodbye: seen });
+      const look = () => {
+        const figure = document.querySelector(
+          '[data-slot=window] [data-slot=ghost]',
+        );
+        if (figure) {
+          seen.left.add(Math.round(figure.getBoundingClientRect().left));
+          const level = Number(
+            figure.querySelector('[data-level]')?.getAttribute('data-level'),
+          );
+          if (seen.levels.at(-1) !== level) seen.levels.push(level);
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await nameCulprit(page, nameOf('it'));
+    await expect(
+      screen(page, 'Result').getByText('Not bad for a first day.'),
+    ).toBeVisible({ timeout: 15_000 });
+    const seen = () =>
+      page.evaluate(() => {
+        const { levels, left } = (
+          window as unknown as {
+            __goodbye: { levels: number[]; left: Set<number> };
+          }
+        ).__goodbye;
+        return { levels, places: left.size };
+      });
+    await expect.poll(async () => (await seen()).levels.at(-1)).toBe(6);
+    const { levels, places } = await seen();
+    expect(levels[0]).toBe(1);
+    // A busy machine may miss one, but none comes twice
+    expect(levels).toEqual([...new Set(levels)].toSorted((a, b) => a - b));
+    expect(places).toBe(1);
+  });
+
   test('comes back to its last line when the player undoes at the question', async ({
     page,
   }) => {
