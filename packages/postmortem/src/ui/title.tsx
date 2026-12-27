@@ -5,14 +5,16 @@ import {
   Picker,
   PickerItem,
   Text,
+  fontSizeFor,
   useAnnounce,
   useAnyKey,
   useFeedback,
   useInputKind,
   usePixels,
+  useScale,
   Window,
 } from '@sebald/blip-ui';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 import { VERSION } from '../lib/version';
 import { CaseWall } from './case-wall';
@@ -84,6 +86,38 @@ const useLayout = (splash: boolean) => {
   return { ...rest, logo: splash ? large : menu };
 };
 
+/** The least Pushback's wide stage is laid out for (its `LEAST`) */
+const PUSHBACK_LEAST = { width: 400, height: 214 } as const;
+
+/** The scale Pushback's stage may grow to, a 4K screen's */
+const PUSHBACK_FILL = 10;
+
+/**
+ * The menu in the size of Pushback's, so both games' titles read alike. Its
+ * stage has more columns than this one and grows further, so the same window
+ * gives it another stage pixel, and with it another text size, frame and
+ * room. Held upright the two stages are the same
+ */
+const useMenuSize = (): CSSProperties => {
+  const { tall } = usePixels();
+  const { scale } = useScale(
+    undefined,
+    undefined,
+    false,
+    PUSHBACK_FILL,
+    true,
+    0,
+    PUSHBACK_LEAST,
+  );
+  if (tall) return {};
+  return {
+    fontSize: fontSizeFor(scale),
+    ['--px' as string]: `${scale}px`,
+    // Worked out on the stage, it does not follow `--px` down here by itself
+    ['--bui-px' as string]: 'max(var(--px), var(--bui-min-px))',
+  };
+};
+
 export const TitleScreen = (props: TitleScreenProps) => (
   <Stage name="Title" wholeWindow>
     <TitleView {...props} />
@@ -109,7 +143,8 @@ const TitleView = ({
   };
   const close = () => setView('menu');
   const { logo, call, lines } = useLayout(splash);
-  const { tall } = usePixels();
+  const { tall, scale } = usePixels();
+  const menu = useMenuSize();
   const kind = useInputKind();
   const touch = kind === 'touch';
   const stage = useRef<HTMLDivElement>(null);
@@ -126,11 +161,11 @@ const TitleView = ({
         <Call top={call} onPlay={play} />
       ) : (
         <Window
-          size="large"
           className="absolute inset-x-0 mx-auto"
-          style={{ top: px(lines) }}
+          // Not by `px`: in here that is the menu's pixel, not the stage's
+          style={{ ...menu, top: lines * scale }}
         >
-          <Picker label="Menu" active={view === 'menu'}>
+          <Picker label="Menu" className="w-[14em]" active={view === 'menu'}>
             <PickerItem
               id="continue"
               variant="accent"
