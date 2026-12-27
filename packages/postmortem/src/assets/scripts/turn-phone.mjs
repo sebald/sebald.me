@@ -2,10 +2,8 @@
 // shows, straight onto the pixel grid: four steps and the still picture in one
 // row, `turn-phone.webp`. One art pixel per stage pixel, like the endings.
 //   node --import tsx src/assets/scripts/turn-phone.mjs
-import { fileURLToPath } from 'node:url';
-
 import { MIN_DENSITY, TURN_PHONE, TURN_PHONE_POSES } from '../manifest.ts';
-import { sharp } from './image.mjs';
+import { blank, saveWebp, sharp } from './image.mjs';
 
 const COLOUR = {
   line: '#23263a',
@@ -17,12 +15,6 @@ const COLOUR = {
 const ARROW = { light: '#fff0a0', base: '#ffd23f', dark: '#c98a1b' };
 const PHONE = { width: 24, height: 40, corner: 4 };
 const RADIANS = Math.PI / 180;
-
-const canvas = (width, height) => ({
-  width,
-  height,
-  data: Buffer.alloc(width * height * 4),
-});
 
 const set = (to, x, y, colour) => {
   if (x < 0 || y < 0 || x >= to.width || y >= to.height) return;
@@ -202,7 +194,7 @@ const DRAW = {
 
 const pictures = TURN_PHONE_POSES.map(pose => {
   const { x, width, height } = TURN_PHONE[pose];
-  const picture = canvas(width, height);
+  const picture = blank(width, height);
   DRAW[pose](picture);
   return { x, ...picture };
 });
@@ -226,7 +218,4 @@ const row = await sharp({
   .png()
   .toBuffer({ resolveWithObject: true });
 
-await sharp(row.data)
-  .resize(row.info.width * MIN_DENSITY, null, { kernel: 'nearest' })
-  .webp({ lossless: true })
-  .toFile(fileURLToPath(new URL('../turn-phone.webp', import.meta.url)));
+await saveWebp(row.data, row.info.width * MIN_DENSITY, '../turn-phone.webp');

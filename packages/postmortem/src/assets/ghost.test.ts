@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import {
   GHOST,
@@ -12,21 +10,13 @@ import {
   type GhostPose,
   MIN_DENSITY,
 } from './manifest';
-
-const sharp = createRequire(
-  createRequire(import.meta.url).resolve('next/package.json'),
-)('sharp') as (path: string) => {
-  ensureAlpha: () => { raw: () => { toBuffer: () => Promise<Buffer> } };
-};
+import { readPicture } from './read-picture';
 
 const WIDTH = GHOST.width * MIN_DENSITY;
 const HEIGHT = GHOST.height * MIN_DENSITY;
 
 const pixels = async (pose: GhostPose) => {
-  const path = fileURLToPath(
-    new URL(`sources/pixel/ghost/${pose}.png`, import.meta.url),
-  );
-  const data = await sharp(path).ensureAlpha().raw().toBuffer();
+  const { data } = await readPicture(`sources/pixel/ghost/${pose}.png`);
   assert.equal(data.length, WIDTH * HEIGHT * 4, pose);
   return data;
 };

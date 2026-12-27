@@ -3,12 +3,8 @@
 // pixel grid; the cork, the light, the shadows and the thread are drawn here.
 // The paintings' own light came in rings, and their photos hung behind the logo.
 //   node --import tsx src/assets/scripts/title.mjs
-import { fileURLToPath } from 'node:url';
-
 import { TITLE } from '../manifest.ts';
-import { load, sharp } from './image.mjs';
-
-const here = path => fileURLToPath(new URL(path, import.meta.url));
+import { here, load, saveWebp } from './image.mjs';
 
 /** How much of the picture gives way to the stage's ground colour */
 const DARK = 0.6;
@@ -796,30 +792,20 @@ const onlyLit = (lit, wall) => {
   return lit;
 };
 
-const write = (pixels, name, file) => {
-  const { fineness, enlarged } = WALLS[name];
-  const [width, height] = [TITLE[name].width, TITLE[name].height].map(
-    side => (side * fineness) / 32,
-  );
-  return sharp(pixels(width, height), { raw: { width, height, channels: 4 } })
-    .resize({ width: width * enlarged, kernel: 'nearest' })
-    .webp({ lossless: true })
-    .toFile(here(`../title/${file}.webp`));
-};
-
-await Promise.all([
-  ...Object.entries(WALLS).map(([name, wall]) =>
-    write((width, height) => paint(width, height, wall), name, name),
-  ),
-  ...Object.keys(WALLS).map(name =>
-    write(
-      (width, height) =>
-        onlyLit(
-          paint(width, height, WALLS[name], FLARE),
-          paint(width, height, WALLS[name]),
-        ),
-      name,
-      `${name}-lit`,
-    ),
-  ),
-]);
+await Promise.all(
+  Object.entries(WALLS).flatMap(([name, wall]) => {
+    const [width, height] = [TITLE[name].width, TITLE[name].height].map(
+      side => (side * wall.fineness) / 32,
+    );
+    const plain = paint(width, height, wall);
+    const lit = onlyLit(paint(width, height, wall, FLARE), plain);
+    return [
+      [name, plain],
+      [`${name}-lit`, lit],
+    ].map(([file, pixels]) =>
+      saveWebp(pixels, width * wall.enlarged, `../title/${file}.webp`, {
+        raw: { width, height, channels: 4 },
+      }),
+    );
+  }),
+);

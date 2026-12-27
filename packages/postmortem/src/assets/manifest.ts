@@ -292,8 +292,8 @@ export const TARGET_POSES = {
 
 /**
  * The walls' pieces, each a cell long and seamless, so the board repeats
- * them. Outlines and shadows are drawn in code. The
- * order in which they overlap is in contracts.md
+ * them. Outlines and shadows are drawn in code. The order in which they
+ * overlap is in contracts.md
  */
 export const WALL_SIZE = {
   /** The top edge of a wall running side to side */
@@ -329,10 +329,7 @@ export type WallPiece = keyof typeof WALL_SIZE;
 
 export type RoomWallPiece = keyof typeof ROOM_WALL_SIZE;
 
-/**
- * Every sprite the game draws, by name. Track C fills each with art;
- * a name here with none yet is drawn as a placeholder
- */
+/** Every sprite the game draws, by name */
 export type SpriteName =
   | `token/${PersonId}/${TokenPose}`
   /** Touching down: squashed, hair and hems still flying up */
@@ -359,7 +356,7 @@ export type SpriteName =
 
 const FLOOR: Size = { width: CELL, height: CELL_HEIGHT };
 
-/** How big a sprite is drawn, so a placeholder takes its place exactly */
+/** How big a sprite is drawn, in stage pixels */
 export const sizeOf = (name: SpriteName): Size => {
   const [kind, type, height] = name.split('/');
   switch (kind) {
