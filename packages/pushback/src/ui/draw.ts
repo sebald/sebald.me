@@ -1,10 +1,8 @@
-import { BACKING } from '@sebald/blip-ui';
 import type { StaticImageData } from 'next/image';
 
 import type { SceneId } from '../lib/characters';
 import { type Facing, POSE_CELL } from '../lib/sprites';
-import { type Ambient, BREATH, LAYOUT, STAGE } from '../lib/stage';
-import { PALETTE } from './palette';
+import { type Ambient, BREATH } from '../lib/stage';
 import type { Sprite } from './sheets';
 
 export interface FrameModel {
@@ -13,18 +11,6 @@ export interface FrameModel {
   /** The arena's room, in place of the scene's window */
   room?: StaticImageData;
 }
-
-const rect = (
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  colour: string,
-) => {
-  ctx.fillStyle = colour;
-  ctx.fillRect(x, y, w, h);
-};
 
 export interface CellPlace {
   x: number;
@@ -152,29 +138,4 @@ export const drawTear = (
     ctx.fillStyle = TEAR.drop;
     ctx.fillRect(x, y + scale, scale, scale);
   });
-};
-
-const drawPanel = (ctx: CanvasRenderingContext2D) => {
-  rect(
-    ctx,
-    0,
-    LAYOUT.band,
-    STAGE.width,
-    STAGE.height - LAYOUT.band,
-    PALETTE.bg,
-  );
-};
-
-export interface DrawOptions {
-  backing?: number;
-}
-
-export const drawFrame = (
-  ctx: CanvasRenderingContext2D,
-  { backing = BACKING }: DrawOptions = {},
-) => {
-  ctx.setTransform(backing, 0, 0, backing, 0, 0);
-  ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, STAGE.width, STAGE.height);
-  drawPanel(ctx);
 };
