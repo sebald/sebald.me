@@ -122,6 +122,7 @@ import {
 import { FLIGHT_MS, type GhostMove, SAYS_MS, STEP_MS } from './ghost-moves';
 import { preloadGhost } from './ghost-picture';
 import { spotBeside, spotOff } from './ghost-spot';
+import { GhostWords } from './ghost-words';
 import {
   ANSWER_AT,
   idleCandidates,
@@ -1168,22 +1169,21 @@ const Play = ({
   };
 
   const lastDenied = denied.at(-1);
+  const found = named !== null && waved ? namedText(incident, named) : null;
   const answered =
-    named !== null && waved
-      ? namedText(incident, named)
-      : lastDenied !== undefined && flight === null
-        ? deniedText(incident, lastDenied)
-        : null;
+    lastDenied !== undefined && flight === null
+      ? deniedText(incident, lastDenied)
+      : null;
   const picked = ending === null ? selected : (named ?? flight);
   const { size } = incident.board;
   const boardArt = useBoardPixel(size);
   const seatRef = useRef<HTMLSpanElement>(null);
   const rest = useSeat(stageRef, seatRef, boardArt, doubted || ending !== null);
+  const peopleAt = useMemo(() => [...placements.values()], [placements]);
   const move = useMemo((): GhostMove | null => {
     if (!rest || (!doubted && ending === null)) return null;
-    const people = [...placements.values()];
     const beside = (member: CastId) =>
-      spotBeside(size, placements.get(member)!, people);
+      spotBeside(size, placements.get(member)!, peopleAt);
     if (doubted) return { kind: 'doubt', rest };
     if (named !== null) {
       const to = beside(named);
@@ -1204,6 +1204,7 @@ const Play = ({
     size,
     rest,
     placements,
+    peopleAt,
     doubted,
     ending,
     named,
@@ -1211,16 +1212,14 @@ const Play = ({
     lastDenied,
     target,
   ]);
-  /** What the ghost says once it is beside its words; over the board only who it was */
+  /** What the ghost says once it is beside its words; who it was it says over the board (`found`) */
   const [saying, saysAfter]: [string | null, number] = doubted
     ? ['doubt', SAYS_MS.doubt]
-    : ending === null || flight !== null
+    : ending !== 'asking' || flight !== null
       ? [null, 0]
-      : named !== null
-        ? [waved ? 'found' : null, 0]
-        : lastDenied !== undefined
-          ? [`deny ${lastDenied}`, SAYS_MS.deny]
-          : ['ask', SAYS_MS.ask];
+      : lastDenied !== undefined
+        ? [`deny ${lastDenied}`, SAYS_MS.deny]
+        : ['ask', SAYS_MS.ask];
   const [spoken, setSpoken] = useState<string | null>(null);
   useEffect(() => {
     if (saying === null || reduced) return;
@@ -1480,7 +1479,7 @@ const Play = ({
   // than its window (a page zoomed to 200%) it may be below the edge
   const said = ghost
     ? `${ghost.hint.about} ${ghost.on}`
-    : `${doubted} ${ending ?? ''} ${answered ?? ''}`;
+    : `${doubted} ${ending ?? ''} ${found ?? answered ?? ''}`;
   const heard = useRef('');
   useEffect(() => {
     if (heard.current === said) return;
@@ -1531,6 +1530,20 @@ const Play = ({
         still={reduced ? ANSWER_AT + (answer?.peak ?? 0) : null}
         onStep={onWave}
         ghost={move}
+        ghostSays={
+          found !== null &&
+          move?.kind === 'found' && (
+            <GhostWords
+              text={found}
+              stage={stageRef}
+              move={move}
+              art={boardArt}
+              culprit={placements.get(incident.culprit)!}
+              target={placements.get(target.id)!}
+              people={peopleAt}
+            />
+          )
+        }
         onGhostThere={() => setSpoken(saying)}
         lit={lit}
         hint={shown}

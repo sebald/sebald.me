@@ -735,6 +735,100 @@ test.describe('the ending', () => {
       ).toBe(true);
     });
 
+  for (const of of [incident, yoghurt()])
+    for (const reducedMotion of ['reduce', 'no-preference'] as const)
+      for (const [project, width, height] of [
+        ['desktop', 1280, 800],
+        ['desktop', 900, 500],
+        ['phone', 412, 839],
+        ['phone', 375, 553],
+      ] as const)
+        test(`${of.id}: the ghost says who it was from where it points at them, ${width} by ${height}, motion: ${reducedMotion}`, async ({
+          page,
+        }, info) => {
+          test.skip(info.project.name !== project, `on the ${project}`);
+          await page.setViewportSize({ width, height });
+          await page.emulateMedia({ reducedMotion });
+          const full = [...of.solution]
+            .map(([member, position]): Action => ({
+              kind: 'place',
+              member,
+              position,
+            }))
+            .reduce(act, emptyBoard());
+          await onBoard(
+            page,
+            saveWith(of === incident ? startDayOne : skipOnboarding, save =>
+              keepBoard(startIncident(save, of.id), of.id, full),
+            ),
+          );
+          await says(page, 'Everything fits!');
+          // The bubble rises and glides with the ghost, so one look would
+          // depend on when it is. The figures and not their cells: those are
+          // wider, and the bubble may reach over the empty floor at their edge
+          await page.evaluate(
+            ([culprit, target]) => {
+              const seen: Record<string, number>[] = [];
+              Object.assign(window, { __seen: seen });
+              const boxOf = (selector: string) =>
+                [...document.querySelectorAll(selector)]
+                  .find(each =>
+                    each.checkVisibility({ visibilityProperty: true }),
+                  )
+                  ?.getBoundingClientRect();
+              const apart = (one: DOMRect, other: DOMRect) =>
+                Math.hypot(
+                  Math.max(0, one.left - other.right, other.left - one.right),
+                  Math.max(0, one.top - other.bottom, other.top - one.bottom),
+                );
+              const targetFigure = `[data-plan] [data-figure="${target}"]`;
+              const stood = boxOf(targetFigure)!;
+              const look = () => {
+                requestAnimationFrame(look);
+                const words = boxOf(
+                  '[data-plan] section[aria-label=Ghost] [data-slot=speech-bubble]',
+                );
+                // What is drawn: its frame stays on the floor in the wave
+                const ghost = boxOf(
+                  '[data-plan] > [data-slot=ghost] [aria-hidden]',
+                );
+                const them = boxOf(`[data-plan] [data-figure="${culprit}"]`);
+                if (!words || !ghost || !them) return;
+                // As it answers it is a canvas with room around it, in its place
+                const it = boxOf(targetFigure) ?? stood;
+                seen.push({
+                  ghost: apart(words, ghost),
+                  culprit: apart(words, them),
+                  target: apart(words, it),
+                  edge: Math.min(
+                    words.left,
+                    words.top,
+                    innerWidth - words.right,
+                    innerHeight - words.bottom,
+                  ),
+                });
+              };
+              look();
+            },
+            [of.culprit, of.target] as const,
+          );
+          await press(page, cell(page, of, of.solution.get(of.culprit)!));
+          await says(page, 'the whole time.');
+          await expect(screen(page, 'Result')).toBeVisible({ timeout: 10_000 });
+          const seen = await page.evaluate(
+            () =>
+              (window as unknown as { __seen: Record<string, number>[] })
+                .__seen,
+          );
+          expect(seen.length).toBeGreaterThan(5);
+          const all = (what: string) => seen.map(each => each[what]!);
+          expect(Math.min(...all('ghost'))).toBeGreaterThan(0);
+          expect(Math.max(...all('ghost'))).toBeLessThan(30);
+          expect(Math.min(...all('culprit'))).toBeGreaterThan(0);
+          expect(Math.min(...all('target'))).toBeGreaterThan(0);
+          expect(Math.min(...all('edge'))).toBeGreaterThanOrEqual(0);
+        });
+
   test('the ghost’s words open even where it never arrives', async ({
     page,
   }) => {

@@ -115,6 +115,8 @@ export interface FloorPlanProps {
   } | null;
   /** What the ghost acts out over the building */
   ghost: GhostMove | null;
+  /** What it says over the building, where its words go along with it */
+  ghostSays: ReactNode;
   /** The ghost has come to rest beside its words */
   onGhostThere: () => void;
   /** Every placed figure wears its name, not only the selected one */
@@ -581,6 +583,7 @@ export const FloorPlan = ({
   ducking,
   wave,
   ghost,
+  ghostSays,
   onGhostThere,
   hint,
   hidesCursor,
@@ -946,7 +949,11 @@ export const FloorPlan = ({
       {signs.map(sign => (
         <Sign key={sign.room} sign={sign} out={isSignOut(sign)} />
       ))}
-      {ghost && <GhostFigure move={ghost} onArrive={onGhostThere} />}
+      {ghost && (
+        <GhostFigure move={ghost} onArrive={onGhostThere}>
+          {ghostSays}
+        </GhostFigure>
+      )}
       {answering && targetAt && (
         <AnswerAround
           {...answering}

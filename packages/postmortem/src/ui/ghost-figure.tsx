@@ -1,7 +1,13 @@
 'use client';
 
 import { useReducedMotion } from '@sebald/blip-ui';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
 import { GHOST } from '../assets/manifest';
 import { FLOATS } from './floats';
@@ -38,18 +44,20 @@ const waysOf = (ghost: Element) =>
 
 /**
  * The ghost at the building, acting out `move`: beside its words, or over
- * whoever was named. Decoration: what it says is written elsewhere, and a
- * press goes through it to whoever it floats over
+ * whoever was named, where what it says goes along with it (`children`). A
+ * press goes through both to whoever they float over
  */
 export const GhostFigure = ({
   move,
   onArrive,
+  children,
 }: {
   move: GhostMove;
   /** It has come to rest beside its words */
   onArrive: () => void;
+  children?: ReactNode;
 }) => {
-  const ref = useRef<HTMLSpanElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [there, setThere] = useState<GhostMove | null>(null);
   const reduced = useReducedMotion();
   const [play, setPlay] = useState(() => ({
@@ -102,9 +110,8 @@ export const GhostFigure = ({
   );
   useGhostExit(ref, frame.pose, level);
   return (
-    <span
+    <div
       ref={ref}
-      aria-hidden
       data-slot="ghost"
       // A layer of its own: in the board's, each of its steps drew the light
       // and the outlines of every figure again
@@ -119,12 +126,13 @@ export const GhostFigure = ({
         height: artPx(GHOST.height),
       }}
     >
-      <span
-        className="block size-full"
+      <div
+        className="size-full"
         style={riseStyle(reduced ? null : ghostRise(move))}
       >
         {/* Held where it is, not taken off: back on its own height at once it would jump as it sets off */}
         <span
+          aria-hidden
           className={cn('block size-full', FLOATS)}
           style={{
             animationPlayState:
@@ -133,7 +141,8 @@ export const GhostFigure = ({
         >
           <GhostPicture pose={frame.pose} level={level} />
         </span>
-      </span>
-    </span>
+        {children}
+      </div>
+    </div>
   );
 };

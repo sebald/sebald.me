@@ -60,6 +60,14 @@ const STEPS = 12;
 /** Without a tail it is less clear who speaks */
 const NO_TAIL = 0.6;
 const APART = 2;
+/** The ghost's mouth, of its height */
+export const MOUTH = 0.35;
+/** The tail's middle from the upper and lower corner beside the ghost: two lines are no higher */
+const SIDE_CORNER = 7;
+/** Another width only saves what matters, not a bit of the floor or of someone else */
+const NEXT_WIDTH = 5;
+/** Words cut off by the stage's edge are worse than anything they could hide */
+const OFF_STAGE = 100_000;
 
 const cover = (box: Box, obstacles: readonly Obstacle[]) =>
   obstacles.reduce((sum, { box: other, weight }) => {
@@ -115,6 +123,118 @@ const besides = (target: Box, art: number): Beside[] => {
       ];
     }),
   ];
+};
+
+/** Every place for a bubble over or under the ghost, its tail on it. Some may reach over the stage's edge */
+const tailed = (
+  ghost: Box,
+  bubble: Size,
+  stage: Size,
+  px: number,
+): (Carrying & { side: 'top' | 'bottom' })[] => {
+  const middle = ghost.x + ghost.width / 2;
+  const reach = REACH * px;
+  const margin = MARGIN * px;
+  return steps(
+    Math.max(margin, middle - bubble.width + CORNER * px),
+    Math.min(stage.width - margin - bubble.width, middle - CORNER * px),
+  ).flatMap(x => [
+    {
+      x,
+      y: ghost.y - reach - bubble.height,
+      side: 'bottom' as const,
+      tail: middle - x,
+    },
+    {
+      x,
+      y: ghost.y + ghost.height + reach,
+      side: 'top' as const,
+      tail: middle - x,
+    },
+  ]);
+};
+
+/** Every place for a bubble to the left and right of the ghost, its tail at the ghost's mouth */
+const beside = (
+  ghost: Box,
+  bubble: Size,
+  stage: Size,
+  px: number,
+): Carrying[] => {
+  const mouth = ghost.y + ghost.height * MOUTH;
+  const reach = REACH * px;
+  const margin = MARGIN * px;
+  const corner = SIDE_CORNER * px;
+  return steps(
+    Math.max(margin, mouth - bubble.height + corner),
+    Math.min(stage.height - margin - bubble.height, mouth - corner),
+  ).flatMap(y => [
+    {
+      x: ghost.x - reach - bubble.width,
+      y,
+      side: 'right' as const,
+      tail: mouth - y,
+    },
+    {
+      x: ghost.x + ghost.width + reach,
+      y,
+      side: 'left' as const,
+      tail: mouth - y,
+    },
+  ]);
+};
+
+/** A bubble with its tail on any side of it, `tail` from the upper edge on the left and right */
+export interface Carrying extends Spot {
+  side: 'top' | 'bottom' | 'left' | 'right';
+  tail: number;
+}
+
+interface Carried {
+  stage: Size;
+  /** Everywhere the ghost goes while it says this */
+  ghosts: readonly Box[];
+  obstacles: readonly Obstacle[];
+  /** The same words at each width they may have, the best first */
+  bubbles: readonly Size[];
+  px: number;
+}
+
+/**
+ * Where a bubble that goes along with the ghost hangs on it, from the
+ * ghost's corner: one place for its whole way, where it hides least. `of`
+ * is which of the bubbles
+ */
+export const carriedSpot = ({
+  stage,
+  ghosts,
+  obstacles,
+  bubbles,
+  px,
+}: Carried): (Carrying & { of: number }) | null => {
+  let best: (Carrying & { of: number }) | null = null;
+  let least = Infinity;
+  for (const [of, bubble] of bubbles.entries()) {
+    const whole = bubble.width * bubble.height;
+    const spots = ghosts.flatMap(ghost =>
+      [
+        ...tailed(ghost, bubble, stage, px),
+        ...beside(ghost, bubble, stage, px),
+      ].map(at => ({ ...at, of, x: at.x - ghost.x, y: at.y - ghost.y })),
+    );
+    for (const spot of spots) {
+      const cost = ghosts.reduce(
+        (sum, ghost) => {
+          const box = { x: ghost.x + spot.x, y: ghost.y + spot.y, ...bubble };
+          const cut = whole - area(box, { x: 0, y: 0, ...stage });
+          return sum + cover(box, obstacles) + cut * OFF_STAGE;
+        },
+        of * whole * NEXT_WIDTH,
+      );
+      if (cost < least) [best, least] = [spot, cost];
+    }
+  }
+  return best;
 };
 
 /**
@@ -175,20 +295,8 @@ const spotFor = ({
     const offer = (spot: Floating['bubble'], cost: number) => {
       if (cost < least) [found, least] = [spot, cost];
     };
-    const middle = ghost.x + ghostSize.width / 2;
-    const reach = REACH * px;
-    const xs = steps(
-      Math.max(margin, middle - bubble.width + CORNER * px),
-      Math.min(last, middle - CORNER * px),
-    );
-    for (const x of xs)
-      for (const [side, y] of [
-        ['bottom', ghost.y - reach - bubble.height],
-        ['top', ghost.y + ghostSize.height + reach],
-      ] as const) {
-        const spot = { x, y, side, tail: middle - x };
-        if (within(spot, bubble)) offer(spot, costOf({ ...spot, ...bubble }));
-      }
+    for (const spot of tailed({ ...ghost, ...ghostSize }, bubble, stage, px))
+      if (within(spot, bubble)) offer(spot, costOf({ ...spot, ...bubble }));
     const body = { ...ghost, ...ghostSize };
     for (const { spot, hides } of loose) {
       if (hides + noTail >= least) break;
