@@ -143,7 +143,6 @@ const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(file => {
   return result.incident;
 });
 
-/** Plays the ghost's steps to the end */
 const played = (of: typeof incident, from: BoardState) => {
   const made: { step: Step; before: BoardState }[] = [];
   let state = from;
@@ -179,7 +178,7 @@ describe('hint, on an incident solved by marking', () => {
 });
 
 describe('hint, on a board the player filled in part', () => {
-  // Everyone placed or not, with some right X marks: small, seeded, and every case gets the same ones
+  // Seeded, so every run gets the same boards: some of the cast placed, some right X marks
   const partly = (of: typeof incident): BoardState[] => {
     let seed = 7;
     const chance = () => (seed = (seed * 48271) % 2147483647) / 2147483647;

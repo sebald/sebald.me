@@ -221,8 +221,8 @@ export const candidateClues = (incident: Incident): Clue[] =>
     .map(clue => ({ ...clue, text: draftStatement(incident, clue) }));
 
 /**
- * What a draft may say. A room count marks nothing unless the room is
- * empty, and "a chair" reads as either kind where office chairs stand too
+ * What a draft may say. A room count above 0 marks nothing until that many
+ * are placed, and "a chair" reads as either kind where office chairs stand too
  */
 const mayDraft = (incident: Incident) => {
   const twoKinds = incident.board.furniture.some(
@@ -256,12 +256,7 @@ const easierThan = (severity: Severity): MarkingTechnique | null => {
     : HARDEST[easier];
 };
 
-/**
- * How close statements are to an incident of the severity: how far the
- * marking solver gets, whether an easier severity's techniques would do,
- * and whether the start is a chain. Weights found by trying them on the
- * ten templates
- */
+/** How close statements are to an incident of the severity. Weights found by trying them on templates */
 const closeness = (incident: Incident, clues: readonly Clue[]): number => {
   const { severity, cast } = incident;
   const drafted = withClues(incident, clues);
@@ -324,14 +319,10 @@ const CHANGES = 200;
 /** How large a loss a change may bring at the start, shrinking to none at the end */
 const STEP_BACK = 4;
 
-/** Statements beyond one per person that a draft may start out with */
+/** Statements beyond one per cast member that a draft may grow to */
 const SPARE = 2;
 
-/**
- * Simulated annealing: a statement for everyone, then one change at a
- * time, kept when it is better, or a little worse early on, since most
- * dead ends are two changes away from a way out
- */
+/** Simulated annealing: a worse change is kept early on, since most dead ends are two changes away from a way out */
 const pickClues = (
   incident: Incident,
   candidates: readonly Clue[],

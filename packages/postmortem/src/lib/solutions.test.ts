@@ -9,7 +9,6 @@ const parsed = parseIncident(inc000);
 assert.ok(parsed.ok);
 const { incident } = parsed;
 
-/** Spare statements taken out one by one, until each that is left is needed */
 const bare = (from: Incident): Incident => {
   const [spare] = spareClues(from);
   if (!spare) return from;

@@ -11,10 +11,7 @@ import { playability } from './playable';
 import { DAY_ONE, FIRST, listed } from './progress';
 import { soundness } from './validate';
 
-/**
- * All statements of a case together: INC-007's 379 characters only just fit
- * a window of 1280 by 800 without one dropping out of sight
- */
+/** All statements of a case together: 379 characters only just fit a window of 1280 by 800 without one dropping out of sight */
 const MOST_CHARACTERS = 380;
 
 const shipped = INCIDENT_FILES as readonly IncidentFile[];

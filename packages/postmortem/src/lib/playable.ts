@@ -59,7 +59,7 @@ export interface Playability {
   open: readonly number[];
   /** Places to start on the empty board, see `MIN_OPENING` */
   opening: number;
-  /** Steps that something later rests on, by index */
+  /** Steps a placement rests on, themselves included, by index */
   needed: ReadonlySet<number>;
   /** Broken rules of the guide: empty when it can be played */
   faults: readonly string[];
@@ -83,7 +83,6 @@ const severityBy = (
       ).solved,
   ) ?? null;
 
-/** Places to start on the empty board, see `MIN_OPENING` */
 export const openingOf = (incident: Incident, limit: MarkingTechnique) => {
   const leads = upTo(seenLimit(limit))
     .flatMap(technique => stepsFor(incident, markingStart(), technique))

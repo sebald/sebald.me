@@ -29,11 +29,7 @@ const openCells = (
     ]),
   );
 
-/**
- * Backtracking: always places the member with the fewest cells left,
- * dropping cells whose row or column is taken or that break a statement
- * or the culprit rule with the placements so far
- */
+/** Backtracking, the member with the fewest cells left first */
 export const findSolutions = (
   incident: Incident,
   limit: number,

@@ -20,9 +20,9 @@ export interface Game {
   selected: CastId | null;
   /** The X is picked instead of a person */
   crossing: boolean;
-  /** The one selected was picked twice */
+  /** The one selected is a maybe: picked twice, or with the N key */
   twice: boolean;
-  /** The last placement, while nothing else was done since */
+  /** The last placement, until another move or pick */
   last: {
     member: CastId;
     /** Who the game picked by itself after it */
@@ -37,9 +37,9 @@ export interface Game {
 }
 
 export type Command =
-  /** On a cell; `notes` for a maybe */
+  /** `notes` for a maybe */
   | { kind: 'press'; position: Position; notes: boolean }
-  /** What a hint offers, as the player's own press there would, but whoever they have picked stays picked */
+  /** A hint's step, as the player's press would make it, but their pick stays unless it got placed */
   | { kind: 'help'; action: Action }
   | { kind: 'do'; action: Action }
   | { kind: 'undo' }
@@ -120,7 +120,6 @@ export const step = (
 ): Turn => {
   const { history, selected } = game;
   const before = history.present;
-  /** Day One shows its statements one by one */
   const shown = beatOf(game)?.statements ?? incident.clues.length;
   const played = (action: Action) =>
     record(history, action, (was, is) =>

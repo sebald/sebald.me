@@ -71,7 +71,7 @@ const closedBy = (past: readonly Moment[], cell: Position): Reason[] =>
       : [],
   );
 
-/** Everything that alone keeps `member` off the cell, dark lines first: every solve has those anyway */
+/** Each reason that by itself keeps `member` off the cell. `cover` falls back to the first, so what is on the board comes before what the statements say */
 const reasonsAgainst = (
   incident: Incident,
   past: readonly Moment[],

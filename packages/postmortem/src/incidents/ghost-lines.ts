@@ -48,7 +48,6 @@ export interface GhostLine {
   whenTickedOff?: Required<Pick<GhostLine, 'say' | 'how'>>;
 }
 
-/** The line in the words that fit the player's options */
 export const inWords = (line: GhostLine, ticksOff: boolean): GhostLine =>
   ticksOff && line.whenTickedOff ? { ...line, ...line.whenTickedOff } : line;
 

@@ -90,7 +90,7 @@ export const ClueSchema = z.discriminatedUnion('type', [
   clue('sameRoomAs', other),
   clue('differentRoomFrom', other),
   clue('besidePerson', other),
-  /** The subject is one step from `other` in `direction`: "above" is one row nearer the back */
+  /** The subject is in the row or column just `direction` of the other's, anywhere along it; "above" is nearer the back */
   clue('relativePosition', {
     ...other,
     direction: z.enum(['above', 'below', 'left', 'right']),
@@ -437,7 +437,6 @@ const buildBoard = (
   };
 };
 
-/** The cast against the board's size, the target and the culprit */
 export const checkCast = (
   file: Pick<IncidentFile, 'cast' | 'target' | 'culprit'>,
   size: BoardSize,
@@ -503,18 +502,13 @@ export type BoardResult =
   | { ok: true; board: Board }
   | { ok: false; errors: string[] };
 
-/** Builds a board from its file form and names each fault of it */
 export const parseBoard = (file: IncidentFile['board']): BoardResult => {
   const errors: string[] = [];
   const board = buildBoard(file, errors);
   return board ? { ok: true, board } : { ok: false, errors };
 };
 
-/**
- * Reads an incident file: the schema, then every letter, id and position
- * checked against the board and the cast. Whether the puzzle is sound
- * (one solution, the right culprit, the severity) is the engine's check
- */
+/** Checks the form only: whether the puzzle is sound is `soundness`, its severity `playability` */
 export const parseIncident = (json: unknown): ParseResult => {
   const parsed = IncidentFileSchema.safeParse(json);
   if (!parsed.success)
