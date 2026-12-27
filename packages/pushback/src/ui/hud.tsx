@@ -92,8 +92,6 @@ const lit = (side: Side) => {
   return `linear-gradient(to bottom, ${c.top} 0 var(--px), ${c.mid} var(--px) calc(100% - var(--px)), ${c.shade} calc(100% - var(--px)) 100%)`;
 };
 
-// A transform or a clip draws between device pixels and blends the beam's
-// edges where a stage pixel isn't a whole number of them
 /**
  * Slides with the scale; snaps under reduced motion. By its left and
  * width, not a transform or a clip: those draw between device pixels and

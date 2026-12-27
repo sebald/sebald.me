@@ -168,7 +168,7 @@ const tallLift = (rows: number, scale: number, height: number) =>
   );
 
 /**
- * The same at the duel's end, for longer: who hurries through its last
+ * `REST_MS` at the duel's end, for longer: who hurries through its last
  * lines, even at two presses a second, must not start the next duel
  */
 const END_REST_MS = 750;
@@ -266,7 +266,7 @@ export const DuelScreen = ({
 }: DuelScreenProps) => {
   const demo = play === 'demo';
   // The duel, and the state before the last exchange resolved: the bars
-  // stay on the old numbers until the beat
+  // stay on the old numbers through the lines, until the blow lands
   const [{ duel: state, before: shownBefore }, act] = useReducer(
     wrapped,
     initial,
@@ -342,7 +342,7 @@ export const DuelScreen = ({
 
   const steps = useMemo(() => scriptFor(state, fought), [state, fought]);
   // A new script starts at step 0 in the same render, so a stale elapsed
-  // time can never skip through it before an effect resets it
+  // time can never skip through it
   const key = scriptKey(state);
   const cursor = storedCursor.key === key ? storedCursor : atStart(key);
 
@@ -831,7 +831,8 @@ export const DuelScreen = ({
   const { exchangesWon, exchangesLost, micDrops } = state.stats;
   const learned = state.collected.slice(state.setup.collected.length);
 
-  // The deciding blow: the flash and the held frame as the end beat starts
+  // The deciding blow, as the end beat starts. Without the arena it gets a
+  // flash and a held frame
   const blow = state.phase === 'end' && step?.kind === 'beat' && !demo;
   const [released, setReleased] = useState(false);
   // The arena has just shown the blow: its call comes at once

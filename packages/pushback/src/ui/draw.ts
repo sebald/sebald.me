@@ -116,8 +116,8 @@ export const drawCell = (
  * flat wash of its colour, laid only on pixels already there
  * (`source-atop`), so the outline and every see-through pixel stay as
  * they are and each colour moves by the same amount. Nothing is picked by
- * its colour, so skin and clothes can't come apart, as the hue tints that
- * were tried did.
+ * its colour, so skin and clothes can't come apart, as they do under a hue
+ * tint.
  */
 export const washCell = (
   ctx: CanvasRenderingContext2D,
