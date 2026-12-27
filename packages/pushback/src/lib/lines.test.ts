@@ -84,7 +84,7 @@ describe('boss pairs', () => {
 
 describe('lines', () => {
   it('fit two rows of the dialogue box', () => {
-    const intros = CHARACTERS.flatMap(character => character.intros);
+    const intros = CHARACTERS.flatMap(character => character.intros ?? []);
     const lastWords = CHARACTERS.flatMap(character =>
       Object.values(character.lastWord ?? {}),
     );
@@ -95,10 +95,9 @@ describe('lines', () => {
       );
     }
   });
-  it('gives every character three intros', () => {
-    for (const character of CHARACTERS) {
-      assert.equal(character.intros.length, 3, character.id);
-    }
+  it('gives every colleague three intros', () => {
+    for (const { id, role, intros } of CHARACTERS)
+      assert.equal(intros?.length, role === 'boss' ? undefined : 3, id);
   });
 
   it('gives every colleague a last word, beaten and won, all different', () => {

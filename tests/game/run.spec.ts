@@ -17,6 +17,7 @@ import {
   screen,
   settle,
   test,
+  toBossDuel,
   toContinue,
   toFirstChoice,
   toMenu,
@@ -427,6 +428,27 @@ test.describe('a run', () => {
       screen(page).getByRole('list', { name: 'Title menu' }),
     ).toBeVisible();
   });
+});
+
+test('the Stakeholder starts the last duel, and every line takes one press', async ({
+  page,
+}) => {
+  // Each line also goes on by itself: only the presses may move them here
+  await holdClock(page);
+  await toBossDuel(page);
+  for (const line of [
+    'Here is my new user story for you.',
+    'As a stakeholder, I want one more tiny change.',
+    'So that...?',
+    'So that your boss is happy.',
+    'My boss is never happy.',
+    "I know. I'm your boss.",
+    'Can I make a tiny change to my last sentence?',
+  ]) {
+    await expect(said(page)).toContainText(line);
+    await press(page, 'Enter');
+  }
+  await expect(said(page)).not.toContainText('tiny change');
 });
 
 test('a run says what it is about once, and one press goes on to the duel', async ({
