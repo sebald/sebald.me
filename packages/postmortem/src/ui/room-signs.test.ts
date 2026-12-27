@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CELL, CELL_HEIGHT } from '../assets/manifest';
+import { contrast, luminance } from '../assets/read-picture';
 import { INCIDENT_FILES } from '../incidents';
 import {
   type Board,
@@ -47,12 +48,11 @@ const crowds = (board: Board, solution: Iterable<Position>): Position[][] => [
   ...board.cells.flat().map(({ position }) => [position]),
 ];
 
-const luminance = (hex: string, dim = 1) => {
-  const [r, g, b] = [1, 3, 5].map(at => {
-    const value = (parseInt(hex.slice(at, at + 2), 16) / 255) * dim;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const lightOf = (hex: string, dim: number) => {
+  const [r, g, b] = [1, 3, 5].map(
+    at => parseInt(hex.slice(at, at + 2), 16) * dim,
+  ) as [number, number, number];
+  return luminance([r, g, b]);
 };
 
 const KINDS: Record<string, RoomKind> = {
@@ -311,8 +311,7 @@ describe('a sign', () => {
     const TAKEN = 0.68; // the brightness in TAKEN_FILTER
     for (const kind of ROOM_KINDS) {
       const ratio = (dim: number) =>
-        (luminance(SIGN_TEXT, dim) + 0.05) /
-        (luminance(ROOM_SIGNS[kind].plate, dim) + 0.05);
+        contrast(lightOf(SIGN_TEXT, dim), lightOf(ROOM_SIGNS[kind].plate, dim));
       assert.ok(ratio(1) >= 7, kind);
       assert.ok(ratio(TAKEN) >= 4.5, kind);
     }

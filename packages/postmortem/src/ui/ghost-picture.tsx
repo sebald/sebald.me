@@ -41,10 +41,8 @@ const pixelsOf = async (pose: GhostPose, { image, box }: Sprite) => {
 
 /** Reads the poses ahead of time, or the first of its pictures would be missing */
 export const preloadGhost = (poses: readonly GhostPose[]) => {
-  for (const pose of poses) {
-    const sprite = artFor(`ghost/${pose}`);
-    if (sprite) pixelsOf(pose, sprite).catch(() => {});
-  }
+  for (const pose of poses)
+    pixelsOf(pose, artFor(`ghost/${pose}`)).catch(() => {});
 };
 
 /** The level `steps` have come to, `delay` ms after it mounts; the last at once with reduced motion */
@@ -80,7 +78,7 @@ export const GhostPicture = ({
   const parts = level !== GONE && level !== WHOLE;
   useLayoutEffect(() => {
     const element = canvas.current;
-    if (!parts || !element || !sprite) return;
+    if (!parts || !element) return;
     const draw = (pixels: ImageData) => {
       const pixel =
         (element.getBoundingClientRect().width / pixels.width) *
@@ -109,7 +107,6 @@ export const GhostPicture = ({
       gone = true;
     };
   }, [parts, level, pose, sprite]);
-  if (!sprite) return null;
   const { imageRendering, ...background } = spriteBackground(sprite, width);
   const style: CSSProperties = { imageRendering };
   return (

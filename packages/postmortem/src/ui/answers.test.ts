@@ -1,27 +1,22 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import type { Rect } from '../assets/art';
 import { ATLAS_BOXES } from '../assets/atlas';
+import { type Picture, readPicture } from '../assets/read-picture';
 import { ANSWERS, answerOf } from './answers';
 import { INCIDENTS } from './incidents';
 import { ANSWER_AT, WAVE_STEPS } from './late-wave';
 
-const sharp = createRequire(
-  createRequire(import.meta.url).resolve('next/package.json'),
-)('sharp') as (path: string) => {
-  extract: (box: {
-    left: number;
-    top: number;
-    width: number;
-    height: number;
-  }) => {
-    ensureAlpha: () => { raw: () => { toBuffer: () => Promise<Buffer> } };
-  };
-};
+/** A box of a picture, row by row */
+const cut = ({ data, width: across }: Picture, { x, y, width, height }: Rect) =>
+  Buffer.concat(
+    Array.from({ length: height }, (_, row) => {
+      const from = ((y + row) * across + x) * 4;
+      return data.subarray(from, from + width * 4);
+    }),
+  );
 
 /** The pictures the answers were drawn for, by their pixels */
 const DRAWN_FOR: Record<string, string> = {
@@ -104,22 +99,18 @@ describe('what the target does once its culprit is named', () => {
   // Screens, lids and letters are moved by where they are in the picture
   it('was looked at with the picture its target has now', async () => {
     const now: Record<string, string> = {};
-    for (const [sheet, boxes] of Object.entries(ATLAS_BOXES))
-      for (const [name, { x, y, width, height }] of Object.entries(boxes)) {
+    for (const [sheet, boxes] of Object.entries(ATLAS_BOXES)) {
+      const picture = await readPicture(`atlas/${sheet}.webp`);
+      for (const [name, box] of Object.entries(boxes)) {
         const [kind, target = ''] = name.split('/');
         if (!(kind === 'target' || kind === 'object') || !(target in ANSWERS))
           continue;
-        const path = new URL(`../assets/atlas/${sheet}.webp`, import.meta.url);
-        const pixels = await sharp(fileURLToPath(path))
-          .extract({ left: x, top: y, width, height })
-          .ensureAlpha()
-          .raw()
-          .toBuffer();
         now[target] = createHash('sha256')
-          .update(pixels)
+          .update(cut(picture, box))
           .digest('hex')
           .slice(0, 12);
       }
+    }
     assert.deepEqual(
       now,
       DRAWN_FOR,

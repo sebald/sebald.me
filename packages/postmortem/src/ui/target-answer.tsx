@@ -100,9 +100,8 @@ export const TargetAnswer = ({
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const name = figureName(character, true, seat);
   const sprite = artFor(name);
-  const src = sprite?.image.src;
+  const { src } = sprite.image;
   useEffect(() => {
-    if (!src) return;
     let live = true;
     loadImage(src)
       .then(loaded => live && setImage(loaded))
@@ -111,7 +110,7 @@ export const TargetAnswer = ({
       live = false;
     };
   }, [src]);
-  if (!sprite || !image || step < 0) return children;
+  if (!image || step < 0) return children;
   const { box } = sprite;
   const stand = standOf(name, box, seat);
   const { paint, x = 0, up = 0 } = answer.at(step, side);

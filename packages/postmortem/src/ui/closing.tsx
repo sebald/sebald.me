@@ -85,25 +85,22 @@ const View = ({ onClose }: { onClose: () => void }) => {
     ? columns / width
     : Math.max(columns / width, rows / height);
   const picture = artFor(`closing/${name}`);
-  const ghost = artFor('ghost/talk');
   return (
     <>
-      {picture && (
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-bottom bg-no-repeat"
-          style={{
-            backgroundImage: `url(${picture.image.src})`,
-            backgroundSize: `${px(width * grow)} ${px(height * grow)}`,
-            imageRendering: onArtGrid(
-              (width * grow * scale * dpr) / picture.image.width,
-              1,
-            )
-              ? 'pixelated'
-              : undefined,
-          }}
-        />
-      )}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-bottom bg-no-repeat"
+        style={{
+          backgroundImage: `url(${picture.image.src})`,
+          backgroundSize: `${px(width * grow)} ${px(height * grow)}`,
+          imageRendering: onArtGrid(
+            (width * grow * scale * dpr) / picture.image.width,
+            1,
+          )
+            ? 'pixelated'
+            : undefined,
+        }}
+      />
       <div
         className="absolute flex flex-col items-center gap-regular tall:inset-x-0 tall:top-[calc(var(--px)*8)] tall:justify-center-safe tall:px-[calc(var(--px)*14)]"
         style={
@@ -143,7 +140,7 @@ const View = ({ onClose }: { onClose: () => void }) => {
         >
           <span
             className={cn('block size-full', FLOATS)}
-            style={ghost && spriteBackground(ghost, GHOST.width)}
+            style={spriteBackground(artFor('ghost/talk'), GHOST.width)}
           />
         </span>
       </div>

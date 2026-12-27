@@ -20,10 +20,9 @@ import {
 } from 'react';
 
 import type { CastId, CastMember, Clue, Incident } from '../lib/incident';
-import { namedIn } from '../lib/named';
+import { capital, namedIn } from '../lib/named';
 import type { BoardState } from '../lib/play';
 import { statementsFor } from '../lib/press';
-import { lineStart } from './cast';
 import { pointAt } from './floating-ghost';
 import { READING } from './reading';
 import { cn } from './styles.utils';
@@ -83,7 +82,7 @@ const StatementText = ({
   if (named.length === 0) return <Words struck={struck}>{clue.text}</Words>;
   const pattern = new RegExp(
     `(${named
-      .flatMap(({ name }) => [name, lineStart(name)])
+      .flatMap(({ name }) => [name, capital(name)])
       .map(escape)
       .join('|')})`,
   );
@@ -109,7 +108,7 @@ const StatementText = ({
       );
     const tail = tails[i + 1];
     const member = named.find(
-      ({ name }) => part === name || part === lineStart(name),
+      ({ name }) => part === name || part === capital(name),
     )!;
     const again = marked.has(member);
     marked.add(member);

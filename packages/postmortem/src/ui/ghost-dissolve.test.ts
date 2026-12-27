@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import {
   GHOST,
@@ -9,6 +7,7 @@ import {
   type GhostPose,
   MIN_DENSITY,
 } from '../assets/manifest';
+import { readPicture } from '../assets/read-picture';
 import {
   dissolved,
   dotFor,
@@ -21,23 +20,10 @@ import {
   WHOLE,
 } from './ghost-dissolve';
 
-const sharp = createRequire(
-  createRequire(import.meta.url).resolve('next/package.json'),
-)('sharp') as (path: string) => {
-  ensureAlpha: () => { raw: () => { toBuffer: () => Promise<Buffer> } };
-};
-
 const WIDTH = GHOST.width * MIN_DENSITY;
 
-const pixels = (pose: GhostPose) =>
-  sharp(
-    fileURLToPath(
-      new URL(`../assets/sources/pixel/ghost/${pose}.png`, import.meta.url),
-    ),
-  )
-    .ensureAlpha()
-    .raw()
-    .toBuffer();
+const pixels = async (pose: GhostPose) =>
+  (await readPicture(`sources/pixel/ghost/${pose}.png`)).data;
 
 const LEVELS: readonly Level[] = [0, 1, 2, 3, 4, 5, 6];
 

@@ -64,7 +64,6 @@ const Section = ({
 type PictureName = `furniture/${FurnitureType}` | `object/${ObjectId}`;
 
 const Piece = ({ name, caption }: { name: PictureName; caption: string }) => {
-  const art = artFor(name);
   const { width, height } = sizeOf(name);
   return (
     <li
@@ -78,7 +77,7 @@ const Piece = ({ name, caption }: { name: PictureName; caption: string }) => {
         style={{
           width: artPx(width),
           height: artPx(height),
-          ...(art && spriteBackground(art, width)),
+          ...spriteBackground(artFor(name), width),
         }}
       />
       {/* Two lines for all, so the pictures of a row stand on one line */}
@@ -113,11 +112,9 @@ export const FurniturePage = () => {
         {BLOCKED.pieces.map(furniture)}
       </Section>
       <Section {...THINGS}>
-        {THINGS.pieces
-          .filter(({ id }) => artFor(`object/${id}`))
-          .map(({ id, caption }) => (
-            <Piece key={id} name={`object/${id}`} caption={caption} />
-          ))}
+        {THINGS.pieces.map(({ id, caption }) => (
+          <Piece key={id} name={`object/${id}`} caption={caption} />
+        ))}
       </Section>
     </div>
   );
