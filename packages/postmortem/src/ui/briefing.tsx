@@ -94,6 +94,12 @@ const Ticket = ({
     </p>
   );
 
+  const back = (
+    <PickerItem id="back" variant="back" onSelect={onBack}>
+      Back to incidents
+    </PickerItem>
+  );
+
   return (
     <>
       <Page>
@@ -182,13 +188,7 @@ const Ticket = ({
                 </PickerItem>
               )}
               {/* Upright the bar of controls has it */}
-              {!tall && (
-                <PickerGroup>
-                  <PickerItem id="back" variant="back" onSelect={onBack}>
-                    Back to incidents
-                  </PickerItem>
-                </PickerGroup>
-              )}
+              {!tall && (playing ? <PickerGroup>{back}</PickerGroup> : back)}
             </Picker>
           </Actions>
           {keys && (
