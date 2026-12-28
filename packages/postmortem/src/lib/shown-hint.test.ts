@@ -60,10 +60,10 @@ interface Turn {
   before: BoardState;
 }
 
-/** Every hint from an empty board to a solved one, doing what each says */
-const turnsOf = (incident: Incident): Turn[] => {
+/** Every hint up to a solved board, doing what each says */
+const turnsOf = (incident: Incident, from = emptyBoard()): Turn[] => {
   const turns: Turn[] = [];
-  let board = emptyBoard();
+  let board = from;
   for (;;) {
     const found = hint({ incident, board });
     if (found.kind !== 'step') return turns;
@@ -73,7 +73,33 @@ const turnsOf = (incident: Incident): Turn[] => {
   }
 };
 
-const all = [alone, onTheWay, ...incidents].flatMap(turnsOf);
+const all = [alone, onTheWay, ...incidents].flatMap(incident =>
+  turnsOf(incident),
+);
+
+/** Every hint from boards a player could have: some people placed, some X of their own */
+const later = incidents.flatMap(incident => {
+  const { cast, solution, board } = incident;
+  const right = [...solution.values()];
+  const wrong = board.cells
+    .flat()
+    .map(({ position }) => position)
+    .filter(at => !holds(right, at));
+  return cast.flatMap((_, first) =>
+    [2, 3, 5].flatMap(every =>
+      turnsOf(incident, {
+        ...emptyBoard(),
+        placements: new Map(
+          [0, 2].slice(0, 1 + (every % 2)).map(by => {
+            const { id } = cast[(first + by) % cast.length]!;
+            return [id, solution.get(id)!];
+          }),
+        ),
+        crossed: wrong.filter((_, i) => (i + first) % every === 0),
+      }),
+    ),
+  );
+});
 
 const picturesOf = (view: ShownHint): readonly Picture[] => [
   view,
@@ -102,8 +128,10 @@ describe('showHint, on every step of every incident', () => {
     for (const { incident, view } of all) {
       const lines = [...incident.board.rowNames, ...incident.board.columnNames];
       for (const { text, asks } of picturesOf(view)) {
-        assert.ok(text.split(/[.!?](?:\s|$)/).length - 1 <= 2, text);
-        assert.ok(text.length <= 130, `${text.length}: ${text}`);
+        // Whoever is missing, what someone else's statement says about them, and what is left
+        const most = / That leaves only /.test(text) ? 3 : 2;
+        assert.ok(text.split(/[.!?](?:\s|$)/).length - 1 <= most, text);
+        assert.ok(text.length <= 150, `${text.length}: ${text}`);
         assert.match(text, asks ? /^[A-Z].*\?$/ : /^[A-Z].*\.$/);
         assert.doesNotMatch(text, /undefined|\s\s/);
         for (const line of lines) assert.ok(!text.includes(line), text);
@@ -170,15 +198,21 @@ describe('showHint, on every step of every incident', () => {
     let next = 0;
     for (const { incident, step, view, before } of all) {
       const [, noun, where] =
-        /only free (cell|.+?)( (?:in|beside|by|on) .+)?\.$/.exec(view.text) ??
-        [];
+        /only free (cell|.+?)( (?:in|not|beside|by|on) .+)?\.$/.exec(
+          view.text,
+        ) ?? [];
       if (!noun || step.deduction.kind !== 'place') continue;
       const { member, position } = step.deduction;
       const own = incident.clues.filter(
         c => c.subject === member && c.type !== 'roomCount',
       );
       const clue =
-        own.find(({ text }) => where && text.includes(where.trim())) ?? own[0];
+        own.find(({ text }) => where && text.includes(where.trim())) ??
+        own.find(
+          ({ type }) =>
+            type === 'rowOrColumn' && / this (row|column)$/.test(where ?? ''),
+        ) ??
+        own[0];
       const placed = [...before.placements.values()];
       const free = incident.board.cells
         .flat()
@@ -189,7 +223,22 @@ describe('showHint, on every step of every incident', () => {
             !placed.some(by => by[0] === at[0] || by[1] === at[1]) &&
             incident.cast.some(({ id }) => canStand(incident, id, at)),
         );
+      const parts = where?.split(' and ') ?? [];
+      const said = parts.map(
+        part =>
+          own.find(({ text }) => text.includes(part.trim())) ??
+          own.find(({ type }) =>
+            / this (row|column)$/.test(part)
+              ? type === 'rowOrColumn'
+              : type === 'alone',
+          )!,
+      );
       const fits = (at: Position) => {
+        if (parts.length > 1)
+          return said.every(
+            clue =>
+              clueStatus(incident, clue, new Map([[member, at]])) !== 'broken',
+          );
         if (!where || !clue) return true;
         if (clue.type !== 'relativePosition' || !/just/.test(where))
           return (
@@ -253,44 +302,14 @@ describe('showHint, by the reason', () => {
     }
   });
 
-  it('lights every statement it uses, and says so from three on', () => {
+  it('lights only statements it uses', () => {
     for (const { step, view } of because('person')) {
       assert.ok(step.because.kind === 'person');
-      assert.deepEqual(last(view).clues, step.because.clues);
-      if (last(view).clues.length >= 3 && !step.because.culpritRule)
-        assert.match(last(view).text, /Together these statements leave |^So /);
+      const { clues } = step.because;
+      const lit = last(view).clues;
+      assert.ok(lit.every(clue => clues.includes(clue)));
+      if (clues.length === 1) assert.deepEqual(lit, clues);
     }
-  });
-
-  it('has a sentence for several statements at once', () => {
-    const told = (deduction: Step['deduction'], cells: readonly Position[]) =>
-      showHint(dayOne, emptyBoard(), {
-        kind: 'step',
-        step: {
-          deduction,
-          because: {
-            kind: 'person',
-            member: 'it' as CastId,
-            clues: [0, 1, 2],
-            culpritRule: false,
-            cells,
-          },
-          facts: [],
-        },
-      }).text;
-    const member = 'it' as CastId;
-    assert.equal(
-      told({ kind: 'place', member, position: [2, 2] }, [[2, 2]]),
-      'Uwe is still missing. Together these statements leave only this chair.',
-    );
-    const out = { kind: 'exclude', member: null, cells: [[2, 4]] } as const;
-    assert.equal(
-      told(out, [
-        [2, 2],
-        [2, 3],
-      ]),
-      'Together these statements leave Uwe only these two chairs. So the rest of this row stays empty.',
-    );
   });
 
   it('shows two unplaced people as figures of one and lit cells of the other', () => {
@@ -397,6 +416,114 @@ describe('showHint, by the reason', () => {
       }
     }
     assert.ok(alone > 0);
+  });
+});
+
+describe('showHint, where several statements leave one cell', () => {
+  const rain = incidents.find(({ id }) => id === 'INC-013')!;
+
+  it('says why the other person’s statement matters, and marks the cells it rules out', () => {
+    const board: BoardState = {
+      ...placing({ ines: [2, 1] }),
+      crossed: [
+        [2, 2],
+        [2, 3],
+        [2, 6],
+        [3, 2],
+        [3, 6],
+      ],
+    };
+    const view = show(rain, board);
+    assert.equal(
+      view.text,
+      'Theo is still missing. Rosa had the design studio to themselves, so Theo wasn’t there. That leaves only this cell.',
+    );
+    assert.deepEqual(view.clues, [1, 2]);
+    assert.deepEqual(view.could, [{ member: 'theo', cells: [[1, 6]] }]);
+    assert.deepEqual(view.out, {
+      member: 'theo',
+      cells: [
+        [4, 6],
+        [5, 6],
+      ],
+    });
+  });
+
+  it('leaves out a statement whose cells are all gone already', () => {
+    const board: BoardState = {
+      ...placing({ ines: [2, 1] }),
+      crossed: [
+        [2, 6],
+        [3, 6],
+        [4, 6],
+        [5, 6],
+      ],
+    };
+    const view = show(rain, board);
+    assert.equal(
+      view.text,
+      'Theo is still missing. This is the only free cell in this column.',
+    );
+    assert.deepEqual(view.clues, [1]);
+    assert.equal(view.out, null);
+  });
+
+  it('gives every statement of someone else its reason, true for the board as it stands', () => {
+    let told = 0;
+    for (const { incident, step, view, before } of [...all, ...later]) {
+      const { because, deduction } = step;
+      if (because.kind !== 'person' || because.culpritRule) continue;
+      const { member } = because;
+      const { text, clues, out } = last(view);
+      const placed = before.placements;
+      const breaks = (index: number, at: Position) =>
+        clueStatus(
+          incident,
+          incident.clues[index]!,
+          new Map(placed).set(member, at),
+        ) === 'broken';
+      const free = incident.board.cells
+        .flat()
+        .map(cell => cell.position)
+        .filter(
+          at =>
+            canStand(incident, member, at) &&
+            !holds(before.crossed, at) &&
+            ![...placed.values()].some(
+              by => by[0] === at[0] || by[1] === at[1],
+            ),
+        );
+      const others = clues.filter(
+        index => incident.clues[index]!.subject !== member,
+      );
+      // A fact the ghost has told before says it already
+      if (
+        step.facts.some(
+          ({ marks }) => 'member' in marks && marks.member === member,
+        )
+      )
+        continue;
+      if (because.clues.length > 1 || others.length > 0)
+        assert.deepEqual(
+          free.filter(at => !clues.some(index => breaks(index, at))),
+          because.cells,
+          `${incident.id}: ${text}`,
+        );
+      for (const index of others) {
+        const { subject, type } = incident.clues[index]!;
+        if (type === 'roomCount') continue;
+        assert.ok(free.some(at => breaks(index, at)));
+        const { name } = incident.cast.find(({ id }) => id === subject)!;
+        assert.ok(text.toLowerCase().includes(name.toLowerCase()), text);
+        told++;
+      }
+      if (deduction.kind !== 'place') continue;
+      for (const at of out?.cells ?? []) {
+        assert.ok(holds(free, at));
+        assert.ok(others.some(index => breaks(index, at)));
+      }
+    }
+    assert.ok(told > 0);
   });
 });
 
