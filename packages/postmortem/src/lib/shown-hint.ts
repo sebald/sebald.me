@@ -1,6 +1,7 @@
 import { FURNITURE, type Position, type RoomId } from './board';
 import { isPerson } from './cast';
 import { type Hint, type Step, stepAction } from './engine';
+import { hintKey } from './hint-key';
 import { onBoard } from './hints';
 import type { CastId, Clue, Incident } from './incident';
 import {
@@ -915,18 +916,18 @@ export const showHint = (
 };
 
 /**
- * What makes two hints the same one, so it counts once: who stands where,
- * which step it is and what it says. Not its cells: a note of the
- * player's leaves fewer of them
+ * What a hint is counted by: who stands where, which step it is, and the
+ * cells it puts an X on. Not its words, which an X of the player's can change
  */
 export const shownHintKey = (
-  { placements }: BoardState,
-  { about, text, next }: ShownHint,
+  { placements, crossed }: BoardState,
+  { about, action }: ShownHint,
 ): string =>
-  JSON.stringify([
-    [...placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
-    about,
-    text,
-    // Saves store these keys: a hint of one picture must keep its `null`
-    ...(next.length > 0 ? next.map(picture => picture.text) : [null]),
-  ]);
+  hintKey(
+    JSON.stringify([
+      [...placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
+      about,
+    ]),
+    action?.kind === 'exclude' ? action.cells : [],
+    crossed,
+  );

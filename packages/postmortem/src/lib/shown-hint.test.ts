@@ -11,7 +11,9 @@ import oneFits from './fixtures/one-fits.json' with { type: 'json' };
 import oneFitsLater from './fixtures/only-one-fits-later.json' with { type: 'json' };
 import { type CastId, type Incident, parseIncident } from './incident';
 import { type BoardState, act, emptyBoard } from './play';
+import { countHint, startIncident } from './progress';
 import { clueStatus, furnitureAt, refusingAt, samePosition } from './rules';
+import { emptySave } from './save';
 import {
   type Picture,
   type ShownHint,
@@ -605,34 +607,71 @@ describe('shownHintKey', () => {
     }
   });
 
-  it('is the same once the player added some of the X themselves', () => {
-    let checked = 0;
-    for (const { incident, step, view, before } of all) {
-      if (step.deduction.kind !== 'exclude') continue;
-      const [first, ...rest] = step.deduction.cells;
-      if (rest.length === 0) continue;
-      const board = { ...before, crossed: [...before.crossed, first!] };
-      const again = hint({ incident, board });
-      // The X can bring a simpler step first: that one is new
-      if (again.kind !== 'step') continue;
-      if (JSON.stringify(again.step.because) !== JSON.stringify(step.because))
-        continue;
-      assert.equal(
-        shownHintKey(board, showHint(incident, board, again)),
-        shownHintKey(before, view),
-      );
-      checked++;
+  /** What asking for these hints one after the other costs */
+  const costOf = ({ id }: Incident, keys: readonly string[]) =>
+    keys.reduce(
+      (save, key) => countHint(save, id, key),
+      startIncident(emptySave(), id, true),
+    ).incidents[id]!.current!.hints;
+
+  it('costs nothing again after an X of the player’s own, however the hint puts it then', () => {
+    let reworded = 0;
+    for (const { incident, step, view, before } of incidents.flatMap(incident =>
+      turnsOf(incident),
+    )) {
+      const right = [...incident.solution.values()];
+      const free = incident.board.cells
+        .flat()
+        .map(({ position }) => position)
+        .filter(at => !holds(right, at) && !holds(before.crossed, at));
+      for (const at of free) {
+        const board = { ...before, crossed: [...before.crossed, at] };
+        const again = hint({ incident, board });
+        if (again.kind !== 'step') continue;
+        const { deduction } = again.step;
+        const isSame =
+          deduction.kind === 'exclude'
+            ? step.deduction.kind === 'exclude' &&
+              deduction.cells.every(
+                cell =>
+                  step.deduction.kind === 'exclude' &&
+                  holds(step.deduction.cells, cell),
+              )
+            : deduction.kind === 'place' &&
+              step.deduction.kind === 'place' &&
+              deduction.member === step.deduction.member;
+        const now = showHint(incident, board, again);
+        if (!isSame || now.about !== view.about) continue;
+        if (now.text !== view.text) reworded++;
+        assert.equal(
+          costOf(incident, [
+            shownHintKey(before, view),
+            shownHintKey(board, now),
+          ]),
+          1,
+          `${incident.id}: ${view.text} / ${now.text}`,
+        );
+        // The other way round: the X is taken off again
+        assert.equal(
+          costOf(incident, [
+            shownHintKey(board, now),
+            shownHintKey(before, view),
+          ]),
+          1,
+          `${incident.id}: ${now.text} / ${view.text}`,
+        );
+      }
     }
-    assert.ok(checked > 0);
+    assert.ok(reworded > 0);
   });
 
-  it('is another one once its second picture says something else', () => {
-    const { before, view } = all.find(turn => turn.view.next.length > 0)!;
-    const next = [{ ...view.next[0]!, text: 'Something else.' }];
-    assert.notEqual(
-      shownHintKey(before, { ...view, next }),
-      shownHintKey(before, view),
-    );
+  it('costs one for each step on the way to a solved board', () => {
+    for (const incident of incidents) {
+      const keys = turnsOf(incident).map(({ before, view }) =>
+        shownHintKey(before, view),
+      );
+      assert.equal(costOf(incident, keys), keys.length, incident.id);
+    }
   });
 
   it('is another one once someone moved', () => {
