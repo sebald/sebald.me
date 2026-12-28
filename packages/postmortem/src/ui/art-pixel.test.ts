@@ -9,6 +9,7 @@ import {
   largestArt,
   logoPixel,
   onArtGrid,
+  skipHintPixel,
   snapOffset,
   topRow,
   wideRoom,
@@ -171,6 +172,27 @@ describe('boardPixel', () => {
 
   it('never makes a cell smaller than whole device pixels do', () => {
     assert.equal(cellOn(430, 932, 8 / 3), 64);
+  });
+});
+
+describe('skipHintPixel', () => {
+  it('is two thirds of a wide stage’s pixel', () => {
+    assert.equal(skipHintPixel({ tall: false, scale: 3, dpr: 1 }), 2);
+    assert.equal(skipHintPixel({ tall: false, scale: 6, dpr: 2 }), 4);
+  });
+
+  it('is never under 2 CSS pixels in a small wide window', () => {
+    for (const dpr of [1, 1.25, 1.5, 2, 3])
+      assert.ok(skipHintPixel({ tall: false, scale: 2, dpr }) >= 2, `${dpr}`);
+  });
+
+  it('is whole device pixels on every screen', () => {
+    for (const tall of [true, false])
+      for (const scale of [1.125, 1.21875, 2, 3, 4])
+        for (const dpr of [1, 1.25, 2, 2.625, 3]) {
+          const devices = skipHintPixel({ tall, scale, dpr }) * dpr;
+          assert.ok(Math.abs(devices - Math.round(devices)) < 1e-9);
+        }
   });
 });
 

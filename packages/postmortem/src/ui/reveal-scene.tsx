@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  BitmapText,
   SpeechBubble,
   TAIL_REACH,
   Text,
@@ -10,13 +11,19 @@ import {
   usePixels,
   useSound,
 } from '@sebald/blip-ui';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
 import { SCENE } from '../assets/manifest';
 import { canTalk } from '../lib/cast';
 import { lastLine } from '../lib/ending';
 import type { Incident } from '../lib/incident';
-import { artPixel } from './art-pixel';
+import { artPixel, skipHintPixel } from './art-pixel';
 import { SKIP_AFTER_MS } from './ending';
 import { Tailless } from './ghost';
 import { STEP_MS } from './ghost-moves';
@@ -34,7 +41,13 @@ import {
 } from './reveal-parts';
 import { castOf, figureHeight, RevealRoom } from './reveal-room';
 import { SOUNDS } from './sounds';
-import { artPx, artUnit, px, useDevicePixelRatio } from './sprite';
+import {
+  artPx,
+  artUnit,
+  px,
+  useDevicePixelRatio,
+  useOnDevicePixels,
+} from './sprite';
 import { FULL_ROWS } from './stage';
 import { cn } from './styles.utils';
 import { voiceOf } from './voices';
@@ -63,18 +76,35 @@ const TALL_EDGE = 6;
 /**
  * That a press goes on, out of the joke's way: under the bubble on a tall
  * stage, on a wide one in the corner where the floor is empty, since what it
- * was about stands on their other side. Without a window, which the user
- * turned down
+ * was about stands on their other side. In the title's bitmap letters, whose
+ * ink line reads on every floor, but smaller, as the user chose
  */
-const SkipHint = () => (
-  <Text
-    variant="call"
-    ground="picture"
-    className="absolute bottom-[calc(var(--px)*8)] left-edge tall:inset-x-0 tall:text-center"
-  >
-    {useInputKind() === 'touch' ? 'Tap to skip' : 'Press any key to skip'}
-  </Text>
-);
+const SkipHint = () => {
+  const { tall, scale } = usePixels();
+  const dpr = useDevicePixelRatio();
+  const letters = useRef<HTMLSpanElement>(null);
+  useOnDevicePixels(letters);
+  const words =
+    useInputKind() === 'touch' ? 'Tap to skip' : 'Press any key to skip';
+  const unit = `${skipHintPixel({ tall, scale, dpr })}px`;
+  return (
+    <span
+      className="absolute bottom-[calc(var(--px)*8)] left-edge block tall:inset-x-0 tall:bottom-0 tall:flex tall:items-center tall:justify-center"
+      style={tall ? { height: px(UNDER_BUBBLE) } : undefined}
+    >
+      <span
+        ref={letters}
+        className="block"
+        style={{ '--px': unit } as CSSProperties}
+      >
+        <Text variant="call" className="block [--blink-low:0]">
+          <BitmapText size={tall ? 'default' : 'small'}>{words}</BitmapText>
+        </Text>
+      </span>
+      <span className="sr-only">{words}</span>
+    </span>
+  );
+};
 
 interface RevealSceneProps {
   incident: Incident;
