@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DAY_ONE_BEATS } from '../incidents/day-one';
+import { DAY_ONE_BEATS, DAY_ONE_FILE } from '../incidents/day-one';
 import type { Position } from './board';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type CastId, CastIdSchema, parseIncident } from './incident';
@@ -224,7 +224,7 @@ describe('a step on Day One', () => {
     const [row, column] = looks.move.goal.cell;
     const from = started({ done: goalAt('look'), selected: null });
     const turn = after([press(row, column)], from);
-    assert.equal(turn.fact?.kind, 'refused');
+    assert.equal(turn.fact, null);
     assert.ok(turn.game.done! > goalAt('look'));
     assert.equal(turn.game.foundBy, from.history.present);
     // A look told on its own right before changes nothing about it
@@ -233,6 +233,75 @@ describe('a step on Day One', () => {
       from,
     );
     assert.deepEqual(told.game, turn.game);
+  });
+
+  it('only looks where the beat asks for a look, whoever is picked', () => {
+    const jos = after([press(...first)]).game;
+    const from = started({ ...jos, done: goalAt('look'), selected: jo });
+    for (const at of [first, second] as [Position, Position]) {
+      const turn = after([press(...at)], from);
+      assert.equal(turn.game.history, from.history);
+      assert.deepEqual(turn.fact, {
+        kind: 'refused',
+        refusal: { reason: 'nobody' },
+      });
+    }
+  });
+
+  it('moves nobody by a tap that looked first', () => {
+    const { cell } =
+      looks.move.kind === 'do' && looks.move.goal.kind === 'look'
+        ? looks.move.goal
+        : assert.fail();
+    const jos = after([press(...first)]).game;
+    const from = started({ ...jos, done: goalAt('look'), selected: jo });
+    const turn = after(
+      [{ kind: 'look', position: cell }, press(...cell)],
+      from,
+    );
+    assert.equal(turn.game.selected, null);
+    assert.equal(turn.game.history, from.history);
+  });
+
+  it('lets go of the laptop once it was tried out, and says why it was refused', () => {
+    const laptop = id('laptop');
+    const thing = DAY_ONE_BEATS.findIndex(({ id }) => id === 'thing');
+    const sofa = incident.board.furniture.find(({ type }) => type === 'sofa');
+    assert.ok(sofa);
+    const from = started({ done: thing, selected: laptop });
+    const turn = after([press(...sofa.cells[0]!)], from);
+    assert.equal(turn.fact?.kind, 'refused');
+    assert.equal(turn.game.done, thing + 1);
+    assert.equal(turn.game.selected, null);
+  });
+
+  it('ticks Jo’s statement as Jo moves, who stood there before it was on show', () => {
+    const sofa = DAY_ONE_BEATS.findIndex(({ id }) => id === 'sofa');
+    const dayOne = parseIncident(DAY_ONE_FILE);
+    assert.ok(dayOne.ok);
+    const rules = { incident: dayOne.incident, ticksOff: true };
+    const early = step(started({ done: 1 }), press(3, 3), rules).game;
+    assert.equal(early.done, 2);
+    assert.deepEqual(ticks({ game: early }), []);
+    const moved = step(
+      { ...early, done: sofa, selected: jo },
+      press(4, 2),
+      rules,
+    );
+    assert.deepEqual(ticks(moved), [0]);
+  });
+
+  it('changes nothing after Day One: a figure moved ticks nothing, and a press places', () => {
+    const { game } = after([press(...first), tick(about(jo))]);
+    assert.deepEqual(ticks({ game }), []);
+    const moved = after([{ kind: 'pick', member: jo }, press(...second)], game);
+    assert.equal(moved.fact?.kind, 'moved');
+    assert.deepEqual(ticks(moved), []);
+    assert.equal(moved.game.selected, jo);
+    // Refused, whoever is picked stays picked
+    const uwe = after([{ kind: 'pick', member: id('it') }], game);
+    const sameRow = after([press(first[0], first[1] === 1 ? 2 : 1)], uwe.game);
+    assert.equal(sameRow.game.selected, id('it'));
   });
 
   it('goes on from a beat that only tells something, by its button', () => {

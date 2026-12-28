@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
@@ -72,7 +72,9 @@ const crossOut = async (page: Page, position: Position) => {
 
 /** Who has a place by then */
 const placedBefore = (id: string): Record<string, Position> => ({
-  ...(beat(id) > beat('sofa') && { jo: [4, 2] }),
+  ...(beat(id) > beat('floor') && {
+    jo: beat(id) > beat('sofa') ? [4, 2] : [3, 3],
+  }),
   ...(beat(id) > beat('one-window') && { it: [1, 3] }),
   ...(beat(id) > beat('laptop') && { laptop: [2, 4] }),
 });
@@ -119,34 +121,34 @@ test.describe('Day One, “Ask around”', () => {
     await choose(page, 'Start');
     await expect(screen(page, 'Briefing')).toBeVisible();
     await choose(page, 'Start');
-    await seen('desk');
+    await seen('task');
     await expect(action(page, 'Hint')).toBeDisabled();
-    await press(page, cell(page, incident, [4, 4]));
-    await seen('missing');
     await next(page);
-    await seen('goal');
-    await next(page);
-    await seen('furniture');
+    await seen('floor');
+    await placeOn(page, 'jo', [3, 3]);
+    await seen('desk');
     await placeOn(page, 'jo', [4, 4]);
+    await seen('thing');
+    await placeOn(page, 'laptop', [4, 2]);
     await seen('sofa');
-    await press(page, cell(page, incident, [4, 2]));
+    await placeOn(page, 'jo', [4, 2]);
+    await seen('undo');
+    await next(page);
     await seen('lines');
-    await next(page);
+    await placeOn(page, 'laptop', [4, 3]);
     await seen('windows');
-    await expect(empty(page)).toBeDisabled();
     await next(page);
-    await seen('first-x');
-    await crossOut(page, [1, 4]);
     await seen('beside');
-    await next(page);
+    await expect(empty(page)).toBeDisabled();
+    await press(page, cell(page, incident, [3, 1]));
     await seen('wall');
     await next(page);
-    await seen('second-x');
-    await press(page, cell(page, incident, [1, 1]));
+    await seen('finn');
+    await next(page);
+    await seen('x');
+    await crossOut(page, [1, 1]);
     await seen('one-window');
     await placeOn(page, 'it', [1, 3]);
-    await seen('thing');
-    await next(page);
     await seen('laptop');
     await placeOn(page, 'laptop', [2, 4]);
     await seen('alone');
@@ -327,91 +329,142 @@ test.describe('Day One, “Ask around”', () => {
   test('answers a first try that goes elsewhere', async ({ page }) => {
     const note = (text: string) =>
       expect(board(page).getByText(text, { exact: true })).toBeVisible();
-    await openAt(page, 'desk');
-    await press(page, cell(page, incident, [3, 3]));
-    await note('That’s not your desk.');
-    await says(page, 'desk');
-
-    await openAt(page, 'furniture');
+    await openAt(page, 'floor');
+    await placeOn(page, 'jo', [3, 1]);
+    await expect(ghost(page)).toContainText('Jo can be there too.');
     await placeOn(page, 'jo', [3, 3]);
-    await expect(ghost(page)).toContainText('Jo fits there.');
+    await says(page, 'desk');
+    await openAt(page, 'desk');
     await press(page, cell(page, incident, [4, 4]));
     await note('Pick Jo first.');
     await placeOn(page, 'jo', [4, 4]);
+    await says(page, 'thing');
+    await placeOn(page, 'laptop', [1, 1]);
+    await expect(ghost(page)).toContainText('That’s free floor, so it fits.');
+    await press(page, action(page, 'Undo'));
+    await says(page, 'thing');
+    await placeOn(page, 'laptop', [4, 2]);
     // Its own line first, although Jo stands in the wrong place already
     await says(page, 'sofa');
     await placeOn(page, 'jo', [3, 4]);
     await expect(ghost(page)).toContainText('There is only one sofa.');
 
-    await openAt(page, 'first-x');
-    await press(page, cell(page, incident, [1, 4]));
+    await openAt(page, 'x');
+    await press(page, cell(page, incident, [1, 1]));
     await note('Pick the X beside the faces first.');
     await crossOut(page, [3, 1]);
-    await expect(ghost(page)).toContainText('Someone could still be there.');
+    await expect(ghost(page)).toContainText('Finn could still be there.');
     await press(page, cell(page, incident, [3, 1]));
-    await says(page, 'first-x');
+    await says(page, 'x');
+  });
+
+  test('has furniture in Jo’s row teach nothing about rows', async ({
+    page,
+  }) => {
+    await openAt(page, 'lines');
+    await placeOn(page, 'laptop', [4, 4]);
+    await expect(
+      board(page).getByText(/^That’s furniture, nobody can be there anyway/),
+    ).toBeVisible();
+    await says(page, 'lines');
+    await placeOn(page, 'laptop', [4, 3]);
+    await expect(
+      board(page).getByText('Jo is already in this row.', { exact: true }),
+    ).toBeVisible();
+    await says(page, 'windows');
+    await expect(castMember(page, nameOf('laptop'))).toBeDisabled();
+  });
+
+  test('moves nobody while it asks for the cell beside the plant', async ({
+    page,
+  }) => {
+    await openAt(page, 'beside');
+    await press(page, castMember(page, nameOf('jo')));
+    await press(page, cell(page, incident, [2, 1]));
+    await expect(
+      board(page).getByText('That’s not beside this plant.', { exact: true }),
+    ).toBeVisible();
+    await press(page, cell(page, incident, [4, 2]));
+    await expect(
+      board(page).getByText('That’s beside it too, but Jo is there.', {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await press(page, cell(page, incident, [3, 1]));
+    await says(page, 'wall');
+    await expect(cell(page, incident, [4, 2])).toHaveAccessibleName(/, Jo/);
+  });
+
+  test('says what a tick means to someone in the wrong place', async ({
+    page,
+  }) => {
+    await openAt(page, 'one-window');
+    await placeOn(page, 'it', [2, 3]);
+    await expect(ghost(page)).toContainText('A tick only means “placed”.');
+    await placeOn(page, 'it', [1, 3]);
+    await says(page, 'laptop');
   });
 
   test('takes its first X by the X key and Enter', async ({ page }, {
     project,
   }) => {
     test.skip(project.name === 'phone', 'keys are the desktop’s');
-    await openAt(page, 'windows');
+    await openAt(page, 'finn');
     await page.keyboard.press('x');
     await expect(empty(page)).toHaveAttribute('aria-pressed', 'false');
     await next(page);
-    await says(page, 'first-x');
+    await says(page, 'x');
     await page.keyboard.press('x');
     await expect(empty(page)).toHaveAttribute('aria-pressed', 'true');
-    await says(page, 'first-x');
+    await says(page, 'x');
     for (let i = 0; i < 3; i++) {
       await page.keyboard.press('ArrowUp');
-      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowLeft');
     }
     await page.keyboard.press('Enter');
-    await says(page, 'beside');
+    await says(page, 'one-window');
   });
 
   test('moves nobody by the press meant for an X', async ({ page }) => {
-    await openAt(page, 'sofa');
+    await openAt(page, 'x');
     await placeOn(page, 'jo', [3, 3]);
+    await expect(ghost(page)).toContainText('There is only one sofa.');
     await placeOn(page, 'jo', [4, 2]);
-    await next(page);
-    await next(page);
-    await says(page, 'first-x');
+    await says(page, 'x');
     await expect(castMember(page, nameOf('jo'))).toHaveAttribute(
       'aria-pressed',
       'false',
     );
-    await press(page, cell(page, incident, [1, 4]));
+    await press(page, cell(page, incident, [1, 1]));
     await expect(
       board(page).getByText('Pick the X beside the faces first.', {
         exact: true,
       }),
     ).toBeVisible();
-    await says(page, 'first-x');
+    await says(page, 'x');
   });
 
   test('asks for someone back who left the board', async ({ page }) => {
-    await openAt(page, 'sofa');
+    await openAt(page, 'sofa', {});
     await placeOn(page, 'jo', [4, 2]);
     await next(page);
-    await next(page);
-    await says(page, 'first-x');
+    await says(page, 'lines');
     await press(page, action(page, 'Undo'));
     await expect(ghost(page)).toContainText('Jo is off the sofa again.');
     await press(page, action(page, 'Redo'));
-    await says(page, 'first-x');
+    await says(page, 'lines');
   });
 
   test('says what is wrong until the board no longer shows it', async ({
     page,
   }) => {
     await openAt(page, 'sofa');
-    await placeOn(page, 'jo', [3, 3]);
+    await placeOn(page, 'jo', [3, 4]);
     await expect(ghost(page)).toContainText('There is only one sofa.');
     await press(page, action(page, 'Undo'));
     await says(page, 'sofa');
+    await placeOn(page, 'jo', [4, 2]);
+    await says(page, 'undo');
   });
 
   test('lets nobody be picked before their statement is used', async ({
@@ -437,20 +490,20 @@ test.describe('Day One, “Ask around”', () => {
     await says(page, 'sofa');
     await press(page, ghost(page).getByRole('button', { name: /^Close/ }));
     await placeOn(page, 'jo', [4, 2]);
-    await says(page, 'lines');
+    await says(page, 'undo');
   });
 
   test('goes on, away and back by keys, and Escape still opens More', async ({
     page,
   }, info) => {
     test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    await openAt(page, 'goal');
+    await openAt(page, 'undo');
     await page.keyboard.press('g');
-    await says(page, 'furniture');
+    await says(page, 'lines');
     await page.keyboard.press('Escape');
     await expect(ghost(page)).toBeHidden();
     await page.keyboard.press('g');
-    await says(page, 'furniture');
+    await says(page, 'lines');
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await expect(moreMenu(page)).toBeVisible();
@@ -460,12 +513,12 @@ test.describe('Day One, “Ask around”', () => {
     page,
   }, info) => {
     test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    await openAt(page, 'goal');
+    await openAt(page, 'undo');
     const onBoard = () =>
       expect(board(page).locator('[role=gridcell]:focus')).toHaveCount(1);
     await ghost(page).getByRole('button', { name: /^Next/ }).focus();
     await page.keyboard.press('g');
-    await says(page, 'furniture');
+    await says(page, 'lines');
     await onBoard();
     await ghost(page)
       .getByRole('button', { name: /^Close/ })
@@ -476,7 +529,7 @@ test.describe('Day One, “Ask around”', () => {
       .getByRole('button', { name: 'Ghost, say it again' })
       .focus();
     await page.keyboard.press('Enter');
-    await says(page, 'furniture');
+    await says(page, 'lines');
     await onBoard();
   });
 
@@ -490,7 +543,7 @@ test.describe('Day One, “Ask around”', () => {
             ...act(emptyBoard(), {
               kind: 'place',
               member: incident.cast.find(({ id }) => id === 'jo')!.id,
-              position: [3, 3],
+              position: [3, 4],
             }),
             ticked: new Set([0]),
             selfTicked: new Set([0]),
@@ -512,11 +565,11 @@ test.describe('Day One, “Ask around”', () => {
   });
 
   test('tells a screen reader which cell it means', async ({ page }) => {
-    await openAt(page, 'beside', { jo: [4, 2] });
+    await openAt(page, 'finn');
     await next(page);
     await expect(
       page.locator('[aria-live]').filter({
-        hasText: /there is a wall.*Lit: the second row, in the third column/,
+        hasText: /put one here.*Lit: the top row, in the first column/,
       }),
     ).toBeAttached();
   });
@@ -524,17 +577,17 @@ test.describe('Day One, “Ask around”', () => {
   test('says when it is the player’s turn, and not where it only explains', async ({
     page,
   }) => {
-    await openAt(page, 'beside', { jo: [4, 2] });
+    await openAt(page, 'wall');
     await expect(ghost(page)).not.toContainText('Your turn');
     await next(page);
-    await says(page, 'wall');
+    await says(page, 'finn');
     await expect(ghost(page)).not.toContainText('Your turn');
     await next(page);
-    await says(page, 'second-x');
+    await says(page, 'x');
     await expect(ghost(page).getByText('Your turn')).toBeVisible();
     await expect(
       page.locator('[aria-live]').filter({
-        hasText: `Your turn. ${DAY_ONE_BEATS[beat('second-x')]!.say}`,
+        hasText: `Your turn. ${DAY_ONE_BEATS[beat('x')]!.say}`,
       }),
     ).toBeAttached();
   });
@@ -571,24 +624,35 @@ test.describe('Day One, “Ask around”', () => {
     page,
   }) => {
     test.slow();
-    for (const [id, needed] of [
-      ['sofa', [4, 2]],
-      ['first-x', [1, 4]],
-      ['second-x', [1, 1]],
-      ['one-window', [1, 3]],
-      ['laptop', [2, 4]],
-    ] as const) {
-      await openAt(page, id);
-      await atRest(page);
+    const clearOf = async (target: Locator, what: string) => {
       const bubble = (await ghost(page).boundingBox())!;
-      const at = (await cell(page, incident, needed).boundingBox())!;
+      const at = (await target.boundingBox())!;
       const apart =
         bubble.x + bubble.width <= at.x + 1 ||
         at.x + at.width <= bubble.x + 1 ||
         bubble.y + bubble.height <= at.y + 1 ||
         at.y + at.height <= bubble.y + 1;
-      expect(apart, id).toBe(true);
+      expect(apart, what).toBe(true);
+    };
+    for (const [id, needed] of [
+      ['floor', [3, 3]],
+      ['desk', [4, 4]],
+      ['thing', [4, 2]],
+      ['sofa', [4, 2]],
+      ['lines', [4, 3]],
+      ['beside', [3, 1]],
+      ['x', [1, 1]],
+      ['one-window', [1, 3]],
+      ['laptop', [2, 4]],
+      // Both of the cells Finn could be on
+      ['alone', [2, 1]],
+      ['alone', [3, 1]],
+    ] as const) {
+      await openAt(page, id);
+      await atRest(page);
+      await clearOf(cell(page, incident, needed), id);
     }
+    await clearOf(action(page, 'Hint'), 'Hint');
   });
 
   test('shows its whole bubble in the window, zoomed or on a low phone', async ({
@@ -599,14 +663,11 @@ test.describe('Day One, “Ask around”', () => {
         ? { width: 375, height: 553 }
         : { width: 640, height: 400 },
     );
-    for (const id of ['desk', 'sofa', 'second-x', 'one-window']) {
+    test.slow();
+    for (const { id } of DAY_ONE_BEATS) {
       await openAt(page, id);
       await expect(ghost(page)).toBeInViewport({ ratio: 0.99 });
     }
-    await openAt(page, 'lines', { jo: [4, 2] });
-    await next(page);
-    await says(page, 'windows');
-    await expect(ghost(page)).toBeInViewport({ ratio: 0.99 });
   });
 
   test('starts over with its board, and goes on where the player left', async ({
@@ -618,12 +679,12 @@ test.describe('Day One, “Ask around”', () => {
       .getByRole('alertdialog', { name: 'Restart the incident?' })
       .getByRole('button', { name: 'Restart', exact: true })
       .click();
-    await says(page, 'desk');
+    await says(page, 'task');
     expect((await storedSave(page)).onboarding.beats).toBe(0);
   });
 
   test('is skipped from its first bubble', async ({ page }) => {
-    await openAt(page, 'desk');
+    await openAt(page, 'task');
     await press(
       page,
       ghost(page).getByRole('button', { name: 'Skip Day One' }),

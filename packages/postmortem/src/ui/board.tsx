@@ -46,6 +46,7 @@ import {
   crossingFrom,
   goalCell,
   mistakeOn,
+  noteOn,
   pointedOutBy,
 } from '../lib/guide';
 import { emptiedIn, pictureText } from '../lib/hint-text';
@@ -68,7 +69,7 @@ import {
   type PressRefusal,
   refusalText,
 } from '../lib/press';
-import { samePosition } from '../lib/rules';
+import { allCells, samePosition } from '../lib/rules';
 import {
   type Picture,
   type ShownHint,
@@ -254,11 +255,7 @@ const historyOf = (
   };
 };
 
-const pointsOf = (
-  target: BeatTarget,
-  incident: Incident,
-  board: BoardState,
-): string[] => {
+const pointsOf = (target: BeatTarget): string[] => {
   switch (target.kind) {
     case 'cast':
       return target.members.map(pointAt.cast);
@@ -267,13 +264,21 @@ const pointsOf = (
     case 'button':
       return [pointAt.button(target.button)];
     default:
-      return cellsOf(target, incident, board).map(pointAt.cell);
+      return cellsOf(target).map(pointAt.cell);
   }
 };
 
-/** The faces and the X the player has to pick for it */
-const neededFor = (beat: Beat | null) => {
+/**
+ * The faces and the X the player has to pick for it, or the whole board and
+ * Hint where they look for the cell themselves
+ */
+const neededFor = (beat: Beat | null, incident: Incident) => {
   const goal = beat?.move.kind === 'do' ? beat.move.goal : null;
+  if (goal?.kind === 'fits')
+    return [
+      ...allCells(incident.board).map(pointAt.cell),
+      pointAt.button('hint'),
+    ];
   if (goal?.kind === 'place') return [pointAt.cast(goal.member)];
   return goal?.kind === 'cross' ? [pointAt.button('x')] : [];
 };
@@ -898,14 +903,15 @@ const Play = ({
         }));
         // Day One: nobody to pick now, so the beat has its own word for it, or none
         const text =
-          refusal.reason === 'nobody' &&
+          noteOn(beat, position) ??
+          (refusal.reason === 'nobody' &&
           nextUnplaced(incident, board, null, member =>
             mayPick(now, member),
           ) === null
             ? beat
               ? beatOf(now)?.idle
               : EVERYONE_PLACED
-            : refusalText(incident, refusal);
+            : refusalText(incident, refusal));
         if (!text) return;
         refuse({
           text,
@@ -1160,11 +1166,9 @@ const Play = ({
   const lit = useMemo(() => {
     if (ghost) return [];
     return open
-      ? pointedOutBy(says, board).flatMap(target =>
-          cellsOf(target, incident, board),
-        )
+      ? pointedOutBy(says, board).flatMap(target => cellsOf(target))
       : [];
-  }, [ghost, open, says, incident, board]);
+  }, [ghost, open, says, board]);
 
   // Under a hint only its own tape lies on the floor
   const looked = ghost ? undefined : looking?.clue;
@@ -1267,8 +1271,15 @@ const Play = ({
   }, [people, culprit, revealScene]);
   const how = beat && !mistake ? beat.how : undefined;
   const goal = beat && goalCell(beat);
-  /** No room for a larger bubble: a low phone, or a page zoomed until its stage scrolls */
-  const low = short || scrolls;
+  /**
+   * No room for a larger bubble: a low phone, a page zoomed until its stage
+   * scrolls, or on any phone Day One's last words, which are the longest and
+   * leave the whole board and Hint in sight
+   */
+  const low =
+    short ||
+    scrolls ||
+    (tall && beat?.move.kind === 'do' && beat.move.goal.kind === 'fits');
   const floating = open && says && (
     <FloatingGhost
       size={incident.board.size}
@@ -1284,13 +1295,11 @@ const Play = ({
           target =>
             !(tall && target.kind === 'button' && target.button === 'hint'),
         )
-        .flatMap(target => pointsOf(target, incident, board))}
+        .flatMap(target => pointsOf(target))}
       needed={[
-        ...pointedOut
-          .slice(1)
-          .flatMap(target => pointsOf(target, incident, board)),
+        ...pointedOut.slice(1).flatMap(target => pointsOf(target)),
         ...(goal ? [pointAt.cell(goal)] : []),
-        ...neededFor(beat),
+        ...neededFor(beat, incident),
       ]}
       controls={
         <>

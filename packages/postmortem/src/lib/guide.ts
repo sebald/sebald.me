@@ -10,12 +10,12 @@ import type { CastId, Incident } from './incident';
 import type { BoardState } from './play';
 import { hasCell, samePosition } from './position';
 import type { PressRefusal } from './press';
-import { allCells, clueStatus } from './rules';
+import { clueStatus } from './rules';
 
 /** Something the player did, as Day One's ghost hears it */
 export type Moment =
   | { kind: 'look'; position: Position }
-  | { kind: 'refuse'; refusal: PressRefusal }
+  | { kind: 'refuse'; member: CastId | null; refusal: PressRefusal }
   /** The bubble's own button */
   | { kind: 'next' };
 
@@ -29,7 +29,18 @@ const shown = (goal: BeatGoal | null, board: BoardState) => {
   return at !== undefined && samePosition(at, goal.cell);
 };
 
-const finishes = (moment: Moment, beat: Beat) => {
+const isRefusal = (
+  { member, because }: Extract<BeatGoal, { kind: 'refuse' }>,
+  moment: Extract<Moment, { kind: 'refuse' }>,
+) => {
+  if (moment.member !== member) return false;
+  const { refusal } = moment;
+  return because.kind === 'furniture'
+    ? refusal.reason === 'furniture' && refusal.furniture === because.furniture
+    : refusal.reason === 'row' || refusal.reason === 'column';
+};
+
+const finishes = (moment: Moment, beat: Beat, board: BoardState) => {
   const goal = goalOf(beat);
   switch (moment.kind) {
     case 'next':
@@ -39,8 +50,8 @@ const finishes = (moment: Moment, beat: Beat) => {
     case 'refuse':
       return (
         goal?.kind === 'refuse' &&
-        moment.refusal.reason === 'furniture' &&
-        moment.refusal.furniture === goal.furniture
+        isRefusal(goal, moment) &&
+        !(goal.offBoard && board.placements.has(goal.member))
       );
   }
 };
@@ -57,7 +68,7 @@ export const advance = (
 ): number => {
   let next = done;
   const beat = DAY_ONE_BEATS[next];
-  if (beat && moment && finishes(moment, beat)) next++;
+  if (beat && moment && finishes(moment, beat, board)) next++;
   while (DAY_ONE_BEATS[next] && shown(goalOf(DAY_ONE_BEATS[next]!), board))
     next++;
   return next;
@@ -78,10 +89,12 @@ const isMade = (
   if (when.kind === 'missing') return !at;
   if (!at) return false;
   if (when.kind === 'placed') return true;
-  return when.kind === 'at'
-    ? samePosition(at, when.cell)
-    : clueStatus(incident, incident.clues[when.clue]!, board.placements) ===
-        'broken';
+  if (when.kind === 'at') return samePosition(at, when.cell);
+  if (when.unless && samePosition(at, when.unless)) return false;
+  return (
+    clueStatus(incident, incident.clues[when.clue]!, board.placements) ===
+    'broken'
+  );
 };
 
 /** What the ghost says instead of the beat, as long as the board shows it */
@@ -93,20 +106,42 @@ export const mistakeOn = (
   beat.mistakes?.find(mistake => isMade(mistake, incident, board)) ?? null;
 
 /**
- * Whether to let go of `member` where the beat asks for an X: picked and
- * already in place, the press on the cell meant for the X would move them.
- * With a mistake on the board they stay picked, for the next try
+ * Whether to let go of `member`: they can't be picked in this beat, or they
+ * are in place and it is about something else, so the next press on the board
+ * would move them. With a mistake on the board they stay picked, for the next
+ * try
  */
 export const isDone = (
   beat: Beat | null,
   incident: Incident,
   board: BoardState,
   member: CastId,
-): boolean =>
-  beat !== null &&
-  goalOf(beat)?.kind === 'cross' &&
-  board.placements.has(member) &&
-  mistakeOn(beat, incident, board) === null;
+): boolean => {
+  if (beat === null) return false;
+  if (!canPick(beat, member)) return true;
+  const goal = goalOf(beat);
+  const isAbout =
+    goal?.kind === 'fits' ||
+    (goal !== null && 'member' in goal && goal.member === member);
+  return (
+    !isAbout &&
+    board.placements.has(member) &&
+    mistakeOn(beat, incident, board) === null
+  );
+};
+
+/** Whether a press only shows a cell: nobody is picked, placed or moved by it */
+export const onlyLooks = (beat: Beat | null): boolean =>
+  beat !== null && goalOf(beat)?.kind === 'look';
+
+/** What a press on this cell is told in this beat, where it has its own word for it */
+export const noteOn = (
+  beat: Beat | null,
+  position: Position,
+): string | undefined =>
+  beat?.move.kind === 'do'
+    ? beat.notes?.find(({ cells }) => hasCell(cells, position))?.say
+    : undefined;
 
 /** The X comes with the first beat that asks for one */
 export const crossingFrom = DAY_ONE_BEATS.findIndex(
@@ -114,19 +149,8 @@ export const crossingFrom = DAY_ONE_BEATS.findIndex(
 );
 
 /** The cells a target lights up, none for what is not on the floor */
-export const cellsOf = (
-  target: BeatTarget,
-  incident: Incident,
-  board: BoardState,
-): readonly Position[] => {
-  if (target.kind === 'cells') return target.cells;
-  if (target.kind !== 'lines') return [];
-  const at = board.placements.get(target.of);
-  if (!at) return [];
-  return allCells(incident.board).filter(
-    ([row, column]) => row === at[0] || column === at[1],
-  );
-};
+export const cellsOf = (target: BeatTarget): readonly Position[] =>
+  target.kind === 'cells' ? target.cells : [];
 
 /** What the beat asks the player to press, which nothing may hide */
 export const goalCell = (beat: Beat): Position | null => {

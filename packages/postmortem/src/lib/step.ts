@@ -1,6 +1,13 @@
 import type { Beat } from '../incidents/day-one';
 import type { Position } from './board';
-import { advance, beatAt, canPick, isDone, type Moment } from './guide';
+import {
+  advance,
+  beatAt,
+  canPick,
+  isDone,
+  type Moment,
+  onlyLooks,
+} from './guide';
 import type { CastId, Incident } from './incident';
 import {
   type Action,
@@ -123,7 +130,15 @@ export const step = (
   const shown = beatOf(game)?.statements ?? incident.clues.length;
   const played = (action: Action) =>
     record(history, action, (was, is) =>
-      tickOff(incident, was, is, { on: ticksOff, shown }),
+      tickOff(incident, was, is, {
+        on: ticksOff,
+        shown,
+        // Day One has Jo on the floor before Jo's statement is on show
+        moved:
+          game.done !== undefined && action.kind === 'place'
+            ? action.member
+            : null,
+      }),
     );
   const did = (
     from: Game,
@@ -142,6 +157,14 @@ export const step = (
     case 'press': {
       const { position, notes } = command;
       const looked = hear(game, { kind: 'look', position });
+      if (onlyLooks(beatOf(game)))
+        return {
+          game: letGo(looked, incident),
+          fact:
+            looked === game
+              ? { kind: 'refused', refusal: { reason: 'nobody' } }
+              : null,
+        };
       const result = pressCell({
         incident,
         board: before,
@@ -160,7 +183,10 @@ export const step = (
       if (result.kind === 'refuse') {
         const { refusal } = result;
         return {
-          game: hear(looked, { kind: 'refuse', refusal }),
+          game: letGo(
+            hear(looked, { kind: 'refuse', member: selected, refusal }),
+            incident,
+          ),
           fact: { kind: 'refused', refusal },
         };
       }
@@ -225,8 +251,15 @@ export const step = (
           : { ...what, how: 'redone' },
       };
     }
-    case 'look':
-      return { game: hear(game, command), fact: null };
+    case 'look': {
+      const looked = hear(game, command);
+      return {
+        // On a phone the look comes before its press, which is then not to
+        // move someone still picked
+        game: looked === game ? game : letGo(looked, incident),
+        fact: null,
+      };
+    }
     case 'next':
       return { game: letGo(hear(game, command), incident), fact: null };
     case 'pick':

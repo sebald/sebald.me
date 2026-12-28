@@ -214,7 +214,7 @@ test.describe('the ghost of Day One', () => {
       saveWith(
         save => startIncident(save, 'INC-000'),
         save =>
-          id === 'lines'
+          id === 'undo'
             ? keepBoard(
                 save,
                 'INC-000',
@@ -275,7 +275,7 @@ test.describe('the ghost of Day One', () => {
     test('floats a pixel up and down in thirds, its bubble still, on through a glide', async ({
       page,
     }) => {
-      const { says, next } = await openedAt(page, 'missing');
+      const { says, next } = await openedAt(page, 'wall');
       const floating = page.locator('[data-slot=ghost] > *');
       await expect
         .poll(() => floating.evaluate(el => el.getAnimations().length))
@@ -307,15 +307,15 @@ test.describe('the ghost of Day One', () => {
         [3, 0],
       ]);
       await next();
-      await says('goal');
+      await says('finn');
       expect(await floating.evaluate(el => 'sameGhost' in el)).toBe(true);
     });
 
     // On a phone the board only settles after the line has changed, and then
     // the ghost has to glide all the same
     for (const [from, to] of [
-      ['missing', 'goal'],
-      ['lines', 'windows'],
+      ['wall', 'finn'],
+      ['undo', 'lines'],
     ] as const)
       test(`glides from “${from}” to “${to}” at one size`, async ({ page }) => {
         const { says, next, seen } = await openedAt(page, from);
@@ -331,11 +331,11 @@ test.describe('the ghost of Day One', () => {
   });
 
   test('is at once where it goes with reduced motion', async ({ page }) => {
-    const { says, next, seen } = await openedAt(page, 'missing');
+    const { says, next, seen } = await openedAt(page, 'wall');
     await next();
-    await says('goal');
+    await says('finn');
     await next();
-    await says('furniture');
+    await says('x');
     const { sizes, flights } = await seen();
     expect(flights).toEqual([]);
     expect(sizes).toHaveLength(1);
