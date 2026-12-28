@@ -1,0 +1,114 @@
+import { FURNITURE, type Position } from './board';
+import { byRoster } from './cast';
+import type { Clue, ClueType, Incident } from './incident';
+import { isTheirOwn } from './named';
+import { statementFault } from './phrases';
+import {
+  clueStatus,
+  culpritOf,
+  culpritRuleStatus,
+  refusingAt,
+  roomAt,
+} from './rules';
+import { findSolutions } from './solutions';
+
+const GIVEAWAY_TYPES: readonly ClueType[] = [
+  'aloneWith',
+  'sameRoomAs',
+  'besidePerson',
+  'alone',
+  'roomCount',
+];
+
+/** Statements per cast member, at most (spec, Validation) */
+export const MAX_STATEMENTS = 2;
+
+const at = ([row, column]: Position) => `[${row}, ${column}]`;
+
+const solutionFaults = (incident: Incident): string[] => {
+  const { solution } = incident;
+  const faults: string[] = [];
+  for (const [id, position] of solution) {
+    const blocking = refusingAt(incident, id, position);
+    if (blocking)
+      faults.push(
+        `solution: ${id} at ${at(position)} is on a ${FURNITURE[blocking].name}`,
+      );
+  }
+  for (const [axis, index] of [
+    ['row', 0],
+    ['column', 1],
+  ] as const) {
+    const lines = [...solution.values()].map(position => position[index]);
+    for (const line of new Set(lines))
+      if (lines.filter(other => other === line).length > 1)
+        faults.push(`solution: ${axis} ${line} holds more than one person`);
+  }
+  incident.clues.forEach((clue, i) => {
+    if (clueStatus(incident, clue, solution) === 'broken')
+      faults.push(`solution: breaks clues[${i}] "${clue.text}"`);
+  });
+  if (culpritRuleStatus(incident, solution) === 'broken')
+    faults.push('solution: the target is not alone with exactly one suspect');
+  return faults;
+};
+
+/** One order for every incident, so the cast row gives nothing away */
+const inRosterOrder = ({ cast, target }: Incident) =>
+  cast.every(
+    (member, i) =>
+      i === 0 ||
+      (cast[i - 1]!.id !== target &&
+        (member.id === target ||
+          byRoster(cast[i - 1]!.character, member.character) < 0)),
+  );
+
+export const givesCulpritAway = (incident: Incident, clue: Clue) => {
+  const { board, solution, target } = incident;
+  if (!GIVEAWAY_TYPES.includes(clue.type)) return false;
+  const targetRoom = roomAt(board, solution.get(target)!);
+  if (clue.subject === target) return true;
+  if ('other' in clue && clue.other === target) return true;
+  if ('room' in clue && clue.room !== null) return clue.room === targetRoom;
+  return roomAt(board, solution.get(clue.subject)!) === targetRoom;
+};
+
+/**
+ * Whether an incident is a sound puzzle: the stored solution follows
+ * every rule, it is the only one, its culprit is the stored one, and the
+ * statements are fair. Empty when it is. How it solves is a question of
+ * its own, `playability`
+ */
+export const soundness = (incident: Incident): readonly string[] => {
+  const faults = solutionFaults(incident);
+  if (faults.length === 0) {
+    const culprit = culpritOf(incident, incident.solution);
+    if (culprit !== incident.culprit)
+      faults.push(
+        `culprit: ${culprit} is alone with the target, not ${incident.culprit}`,
+      );
+    if (findSolutions(incident, 2).length > 1)
+      faults.push('clues: the puzzle has more than one solution');
+  }
+  if (!inRosterOrder(incident))
+    faults.push('cast: is not in the order of the roster, the target last');
+  for (const { id } of incident.cast) {
+    const count = incident.clues.filter(clue => clue.subject === id).length;
+    if (count === 0) faults.push(`clues: ${id} has no statement`);
+    if (count > MAX_STATEMENTS)
+      faults.push(
+        `clues: ${id} has ${count} statements, at most ${MAX_STATEMENTS}`,
+      );
+    if (count > 0 && !incident.clues.some(clue => isTheirOwn(clue, id)))
+      faults.push(
+        `clues: ${id}'s only statement is a room count, which does not name them`,
+      );
+  }
+  incident.clues.forEach((clue, i) => {
+    const wording = statementFault(incident, clue);
+    if (wording) faults.push(`clues[${i}]: ${wording}`);
+    if (givesCulpritAway(incident, clue))
+      faults.push(`clues[${i}]: gives the culprit rule away`);
+  });
+  return faults;
+};

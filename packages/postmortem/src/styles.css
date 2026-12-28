@@ -1,0 +1,340 @@
+@source './';
+
+@custom-variant tall (&:where([data-layout=tall] *));
+@custom-variant touch (@media (hover: none) and (pointer: coarse));
+
+/* The stage stacks lines of text and wants normal leading, whatever the
+   page around it trims */
+[data-stage],
+[data-stage] * {
+  text-box: normal;
+}
+
+/* What stands in for the stage, the ask to turn the phone, leaves room for
+   the page around it. In fullscreen there is none */
+:fullscreen [data-stage]:not([data-slot='stage']) {
+  min-height: 100dvh;
+}
+
+/* The page comes to rest with the stage filling the window, where the stage
+   cannot be higher than that (`data-scrolls`). Only for a mouse: on an
+   iPhone a swipe up from the stage always ended back on it, and nobody
+   reached the page's header. The page's two ends are resting places as
+   well: with the stage alone Chrome pulls even a jump to the top back to it */
+@media (hover: hover) and (pointer: fine) {
+  html:has([data-postmortem] [data-slot='stage']:not([data-scrolls])) {
+    scroll-snap-type: y proximity;
+
+    /* The box around the stage, as high as it, never the stage itself: that
+       moves itself onto whole device pixels (`useSnap`), the page would snap
+       after it, and at 2.625 device pixels the two never came to rest */
+    & [data-postmortem] {
+      scroll-snap-align: center;
+    }
+
+    & body::before,
+    & body::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    & body::before {
+      top: 0;
+      scroll-snap-align: start;
+    }
+
+    & body::after {
+      bottom: 0;
+      scroll-snap-align: end;
+    }
+  }
+}
+
+/* Over the size the stage writes on itself before it has measured the
+   window */
+[data-opening] [data-slot='stage'] {
+  width: 100vw !important;
+  height: 100svh !important;
+  margin-inline: calc(50% - 50vw) !important;
+}
+
+[data-opening] [data-slot='stage'] > div {
+  height: 100% !important;
+}
+
+/* The title's wall as `CaseWall` lays it out, before anything can measure:
+   each picture is loaded only where its rule applies. None on a phone held
+   sideways, which is asked to turn */
+@media (orientation: landscape) {
+  [data-opening-wall] {
+    background: var(--wall-wide) center / cover no-repeat;
+  }
+}
+
+@media (orientation: portrait) {
+  [data-opening-wall] {
+    background:
+      var(--wall-photos) bottom / 100% auto no-repeat,
+      var(--wall-tall) top / 100% auto no-repeat;
+  }
+}
+
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+  [data-opening-wall] {
+    background: none;
+  }
+}
+
+/* Every stage comes in from the dark, but the wall is there already */
+[data-first-screen] [data-slot='stage'] > div {
+  animation: none;
+}
+
+/* Its scripts failed or never came: after a while (`LATE_MS`) a way out in
+   place of the picture, by CSS alone, since nothing else may ever run. A
+   clock and no movement, so reduced motion keeps it: hence `!important` */
+[data-opening] [data-opening-until-late] {
+  animation: opening-gone 1ms var(--late) forwards !important;
+}
+
+[data-opening-late] {
+  visibility: hidden;
+  animation: opening-late 1ms var(--late) forwards !important;
+}
+
+/* Half way: after so long a delay Chrome rounds the end to just under 1,
+   and what goes would never be gone */
+@keyframes opening-gone {
+  50%,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes opening-late {
+  50%,
+  to {
+    visibility: visible;
+  }
+}
+
+/* 100vw counts a scrollbar that takes room. The scene covers the window on
+   whole pixels of its art, a few past the edge */
+html:has([data-opening], [data-reveal]) {
+  overflow-x: hidden;
+}
+
+/* Installed as an app: round the stage, under a phone's status and home
+   bars, the stage's own ground */
+@media (display-mode: standalone) {
+  html:has([data-postmortem]) {
+    background: #07080d;
+  }
+}
+
+@theme {
+  /* At the spec's 8 frames a second, 3 frames, so a placed figure answers
+     fast: up in the air, touching down in the landing picture, a last
+     small bounce. `--art` is a stage pixel of the art, on whole device
+     pixels */
+  @keyframes figure-land {
+    0% {
+      translate: 0 calc(var(--art) * -10);
+    }
+    33.333% {
+      translate: 0 0;
+    }
+    66.667% {
+      translate: 0 calc(var(--art) * var(--bounce, -1));
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  /* The pose makes room for the landing picture while that touches down,
+     and for a second one where there is no bounce */
+  @keyframes figure-pose {
+    33.333% {
+      visibility: hidden;
+    }
+    66.667% {
+      visibility: var(--bouncing-pose, visible);
+    }
+  }
+
+  @keyframes figure-touchdown {
+    33.333% {
+      visibility: visible;
+    }
+    66.667% {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes refuse {
+    0% {
+      translate: calc(var(--art) * -1) 0;
+    }
+    33.333% {
+      translate: var(--art) 0;
+    }
+    66.667%,
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  /* The landing picture again, in place of the pose: ducking under the
+     ghost's no */
+  @keyframes figure-duck {
+    from,
+    to {
+      visibility: visible;
+    }
+  }
+
+  @keyframes figure-duck-pose {
+    from,
+    to {
+      visibility: hidden;
+    }
+  }
+
+  /* Notes a hint wrote: there, gone, and there to stay. With reduced motion
+     too, as nothing moves and it is the only sign of what changed */
+  @keyframes note-blink {
+    0%,
+    66.667% {
+      visibility: visible;
+    }
+    33.333% {
+      visibility: hidden;
+    }
+  }
+
+  /* A bubble in the reveal scene, hidden until it has something to show: the typewriter's first letter comes after a sixteenth of a second */
+  @keyframes first-letter {
+    0% {
+      opacity: 0;
+    }
+    /* Not at the end: with a delay Chrome stops just short of it, and stays there */
+    50%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  /* The last picture of the board before the reveal: 45%, 12%, dark. Half a second, which the short ending cuts after its second step */
+  @keyframes lights-out {
+    0% {
+      opacity: 0.55;
+    }
+    25% {
+      opacity: 0.88;
+    }
+    50%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  --animate-lights-out: lights-out 500ms step-end forwards;
+  @keyframes photo-lands {
+    0% {
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+      translate: 0 calc(var(--art) * -12);
+    }
+    50% {
+      opacity: 1;
+      translate: 0 calc(var(--art) * -4);
+    }
+    75%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* Never quite still: a pixel up, a pixel down, in thirds, which are longer
+     the nearer they are to either end. It starts where the ghost was placed,
+     and what is measured there stays within a pixel of the picture */
+  @keyframes ghost-floats {
+    0%,
+    47.33%,
+    97.33%,
+    100% {
+      translate: 0 0;
+    }
+    2.67%,
+    41.67% {
+      translate: 0 calc(var(--art) / -3);
+    }
+    8.33%,
+    34.33% {
+      translate: 0 calc(var(--art) * -2 / 3);
+    }
+    15.67% {
+      translate: 0 calc(var(--art) * -1);
+    }
+    52.67%,
+    91.67% {
+      translate: 0 calc(var(--art) / 3);
+    }
+    58.33%,
+    84.33% {
+      translate: 0 calc(var(--art) * 2 / 3);
+    }
+    65.67% {
+      translate: 0 var(--art);
+    }
+  }
+
+  @keyframes goodbye-words {
+    from {
+      opacity: 0;
+      translate: calc(var(--px) * 8) 0;
+    }
+  }
+
+  @keyframes ghost-says {
+    from {
+      opacity: 0;
+      translate: calc(var(--px) * -8) 0;
+    }
+  }
+
+  --animate-goodbye-words: goodbye-words 180ms 250ms
+    cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-ghost-says: ghost-says 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-ghost-floats: ghost-floats 2400ms step-end infinite;
+  --animate-photo-lands: photo-lands 500ms step-end both;
+  --animate-first-letter: first-letter 160ms step-end both;
+  --animate-figure-duck: figure-duck 375ms steps(1);
+  --animate-figure-duck-pose: figure-duck-pose 375ms steps(1);
+  --animate-note-blink: note-blink 750ms steps(1);
+  --animate-refuse: refuse 375ms steps(1) both;
+  --animate-figure-land: figure-land 375ms steps(1) both;
+  --animate-figure-pose: figure-pose 375ms steps(1);
+  --animate-figure-touchdown: figure-touchdown 375ms steps(1);
+}
+
+/* A sine up and down again: each half eases in and out */
+@keyframes wave-rise {
+  0%,
+  100% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  50% {
+    translate: 0 calc(var(--art) * var(--rise) * -1);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+}

@@ -15,6 +15,9 @@ const WAIT_MS = 500;
 /** Long enough to read a line twice */
 const LINE_MS = 4000;
 
+/** None, one, two, three. A line's time holds whole rounds, so each begins with none */
+const DOTS_MS = LINE_MS / 2;
+
 export interface LoadingProps {
   /**
    * What moves, such as `FULL_WEEK` or a game's own. Without one, three dots.
@@ -27,8 +30,9 @@ export interface LoadingProps {
    */
   children?: string;
   /**
-   * Short lines under the picture, 32 letters at most, that take turns. The
-   * best one first: many see no other. A screen reader hears `children` instead
+   * Short lines under the picture, 29 letters at most, that take turns. The
+   * best one first: many see no other. Three moving dots follow each, so they
+   * end without a full stop. A screen reader hears `children` instead
    */
   lines?: readonly string[];
   className?: string;
@@ -36,8 +40,8 @@ export interface LoadingProps {
 
 /**
  * The game is not there yet: a moving picture in the middle of what holds it,
- * as large as that has room for. It comes after half a second, so a fast load
- * never shows it, and it needs no script, so it moves in the server's page.
+ * about a third of its height and 300 px at most. It comes after half a second,
+ * so a fast load never shows it, and it needs no script, so it moves in the server's page.
  * It says nothing about how far the loading is.
  */
 export const Loading = ({
@@ -121,6 +125,15 @@ export const Loading = ({
               }}
             >
               {line}
+              <span
+                className={loading.dots()}
+                style={{
+                  animationDuration: `${DOTS_MS}ms`,
+                  animationDelay: `${WAIT_MS - DOTS_MS}ms`,
+                }}
+              >
+                ...
+              </span>
             </span>
           ))}
         </div>

@@ -9,6 +9,13 @@ export interface LabEntry {
 
 export const LAB_ENTRIES: readonly LabEntry[] = [
   {
+    slug: 'postmortem',
+    title: 'Postmortem',
+    blurb:
+      'A spin on sudoku, with small office crimes. Read the statements, work out where everyone was and find out who did it. 50 incidents for your commute, or while waiting for your coding agent.',
+    icon: '/home/postmortem-icon.png',
+  },
+  {
     slug: 'pushback',
     title: 'Pushback',
     // The no-break spaces keep the punchline whole; on a phone it wraps after "..."

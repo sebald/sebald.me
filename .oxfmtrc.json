@@ -28,6 +28,16 @@
   "sortTailwindcss": {
     "stylesheet": "./src/app/(page)/lab/pushback/pushback.css"
   },
+  "overrides": [
+    {
+      "files": ["packages/postmortem/**"],
+      "options": {
+        "sortTailwindcss": {
+          "stylesheet": "./src/app/(page)/lab/postmortem/postmortem.css"
+        }
+      }
+    }
+  ],
   "ignorePatterns": [
     "**/node_modules/**",
     "node_modules/",

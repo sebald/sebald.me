@@ -1,0 +1,118 @@
+{
+  "id": "INC-022",
+  "title": "Terms and Conditions",
+  "severity": "SEV-3",
+  "intro": "Finn is reading the terms and conditions before accepting them. Nobody has ever done that before.",
+  "reveal": "You have to scroll to the end. Nobody has seen the end.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["RRRROO", "RRRROO", "RRPPOO", "IIPPOO", "IIIIOO", "IIIOOO"],
+    "furniture": ["s.pf.d", ".do..o", "...cd.", "R.d.od", ".od...", "d.fp.."],
+    "roomLegend": {
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 6],
+      [3, 1],
+      [4, 6],
+      [5, 1]
+    ],
+    "doors": [
+      [
+        [2, 4],
+        [2, 5]
+      ],
+      [
+        [3, 2],
+        [3, 3]
+      ],
+      [
+        [3, 2],
+        [4, 2]
+      ],
+      [
+        [5, 4],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 5]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    }
+  ],
+  "target": "intern",
+  "culprit": "it",
+  "crimeRoom": "R",
+  "tails": {
+    "jo": [
+      {
+        "text": "accepting all cookies"
+      }
+    ],
+    "coach": [
+      {
+        "text": "hoping for a summary"
+      }
+    ],
+    "intern": [
+      {
+        "text": "reading the small print"
+      }
+    ]
+  }
+}

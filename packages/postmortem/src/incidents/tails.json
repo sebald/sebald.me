@@ -1,0 +1,122 @@
+{
+  "pm-jo": [
+    {
+      "text": "double-booked again"
+    },
+    {
+      "text": "booking a follow-up"
+    }
+  ],
+  "pm-piet": [
+    {
+      "text": "waiting for sign-off"
+    },
+    {
+      "text": "sticking to the plan"
+    }
+  ],
+  "pm-nadia": [
+    {
+      "text": "with a slide for that"
+    },
+    {
+      "text": "skipping a slide"
+    }
+  ],
+  "dev-sam": [
+    {
+      "text": "saying it works for him"
+    },
+    {
+      "text": "blaming the cache"
+    }
+  ],
+  "dev-lena": [
+    {
+      "text": "sorting labels by colour"
+    },
+    {
+      "text": "labelling the labels"
+    }
+  ],
+  "dev-bo": [
+    {
+      "text": "as always",
+      "when": {
+        "types": ["inRoom"],
+        "rooms": ["kitchen"]
+      }
+    },
+    {
+      "text": "as always",
+      "when": {
+        "types": ["besideFurniture"],
+        "furniture": ["fridge", "coffeeMachine", "waterCooler"]
+      }
+    },
+    {
+      "text": "a mug in one hand"
+    }
+  ],
+  "designer-ines": [
+    {
+      "text": "counting pixels"
+    },
+    {
+      "text": "squinting at the kerning"
+    }
+  ],
+  "designer-theo": [
+    {
+      "text": "collecting references"
+    },
+    {
+      "text": "calling it a mood"
+    }
+  ],
+  "designer-rosa": [
+    {
+      "text": "still not impressed"
+    },
+    {
+      "text": "rejecting final_final"
+    }
+  ],
+  "boss": [
+    {
+      "text": "full of ideas"
+    },
+    {
+      "text": "in a hurry"
+    }
+  ],
+  "intern": [
+    {
+      "text": "saying thanks again"
+    },
+    {
+      "text": "still being onboarded"
+    }
+  ],
+  "it": [
+    {
+      "text": "already rebooting"
+    },
+    {
+      "text": "suggesting a restart"
+    }
+  ],
+  "agile-coach": [
+    {
+      "text": "out of sticky notes"
+    }
+  ],
+  "leni": [
+    {
+      "text": "snoring"
+    },
+    {
+      "text": "wagging politely"
+    }
+  ]
+}

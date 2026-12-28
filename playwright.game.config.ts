@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { BUILT } from './tests/game/server';
+
 const PORT = Number(process.env.GAME_PORT ?? 3000);
 
 /** In the Playwright image (`pnpm vrt:game`) or CI, where screenshots match */
@@ -48,11 +50,9 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    // Built in CI and the Playwright image: no dev overlay in a screenshot
-    command:
-      process.env.CI || LINUX
-        ? `pnpm build && pnpm start --port ${PORT}`
-        : `pnpm dev --port ${PORT}`,
+    command: BUILT
+      ? `pnpm build && pnpm start --port ${PORT}`
+      : `pnpm dev --port ${PORT}`,
     url: `http://localhost:${PORT}/lab/pushback`,
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,

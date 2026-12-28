@@ -1,0 +1,58 @@
+/**
+ * The signs in a face's upper corner, one letter of `ENAMEL` per art pixel
+ * of the face
+ */
+export const FACE_SIGNS = {
+  /** This person stands on the board */
+  pin: [
+    '       ooo        ',
+    '     oowwmoo      ',
+    '   oowwcccwmoo    ',
+    '  owwcccccccwmo   ',
+    '  owcccccccccmo~  ',
+    ' owccccmmmccccmo  ',
+    ' owcccsooomcccmo~ ',
+    'owcccmooooowcccmo ',
+    'owcccmooooowcccmo~',
+    'omcccmooooowcccso~',
+    '~owcccmooowcccmo~~',
+    ' omccccwwwccccso~~',
+    ' ~owcccccccccmo~~ ',
+    '  omcccccccccso~~ ',
+    '  ~omcccccccso~~  ',
+    '   ~omcccccso~~~  ',
+    '    ~owcccmo~~~   ',
+    '     omcccso~~    ',
+    '     ~omcso~~     ',
+    '      ~omo~~~     ',
+    '       ~o~~~      ',
+    '        ~~~       ',
+    '         ~        ',
+  ],
+  /** Press again for a maybe */
+  maybe: [
+    '     ooo       ',
+    '   oowwmoo     ',
+    '  owwcccwmo    ',
+    ' owcccccccmo   ',
+    'owcccmmmcccmo  ',
+    'owccsooomccmo~ ',
+    'owcmo~~~owccmo ',
+    'ommso~~~owccmo~',
+    '~ooo~~ oowccso~',
+    ' ~~~~oowwccmo~~',
+    '  ~~owwccccso~~',
+    '    owcccmso~~ ',
+    '    owccsoo~~~ ',
+    '    omcso~~~~  ',
+    '    ~omo~~~~   ',
+    '     ~o~~~     ',
+    '     ooo~      ',
+    '    owwmo      ',
+    '    owcmo~     ',
+    '    ommso~     ',
+    '    ~ooo~~     ',
+    '     ~~~~~     ',
+    '      ~~~      ',
+  ],
+} as const;

@@ -8,7 +8,8 @@ import * as LoadingStories from './loading.stories';
 # Loading
 
 A moving picture while the game itself is still on its way. It fills what holds
-it, the `Stage`, and stands in the middle, as large as there is room for.
+it, the `Stage`, and stands in the middle, small enough to be a sign that
+something is coming and not the game itself.
 
 <Canvas of={LoadingStories.Default} />
 <Controls of={LoadingStories.Default} />
@@ -46,17 +47,18 @@ For a list with nothing in it there is `Empty`. When loading failed, take the
 
 ## Lines
 
-`lines` says under the picture that something is loading, in the game's own
-voice.
+`lines` puts a word in the game's own voice under the picture. Three dots that
+come one by one after each say that something is loading.
 
 <Canvas of={LoadingStories.Lines} />
 
 - **The best one first.** Each stays for four seconds and they always come in
   the same order, so a load of two seconds shows only the first
-- **32 letters at most.** A line never wraps, and that many fit on the
-  narrowest phone
+- **29 letters at most.** A line never wraps, and that many fit on the
+  narrowest phone with the dots
 - They take turns without a script, so also in the server's page
-- Say in the first line that it is loading. A joke alone may look like the game
+- No "Loading" in front and no full stop: the dots follow at once. They have
+  their room from the start, so the line does not move
 
 ## A picture
 
@@ -82,11 +84,14 @@ const BLINK: LoadingPicture = {
 };
 ```
 
-- **`width` and `height` set how large it is.** The picture takes up to 78% of
-  the width and half of the height (two thirds on the tall stage), in whole CSS
-  pixels. Room left empty round
-  the drawing makes it smaller
-- **`length`** is a round in tenths of a second, four to five seconds at most
+- **`width` and `height` set how large it is.** The picture takes up to 60% of
+  the width and 32% of the height (40% where the stage is higher than wide), and
+  never more than 300 px either way, however large the window. Its pixels are
+  whole CSS pixels, rounded down, so it grows in steps: `FULL_WEEK` is 98, 196 or
+  294 px high. Room left empty round the drawing makes it smaller
+- **`length`** is a round in tenths of a second, about six seconds at most. What moves
+  has to be recognised at first sight: in `FULL_WEEK` a meeting falls an hour each
+  tenth of a second, the first two alone
 - **`start`** is where the first round begins. Many see it for two seconds or
   less, so a joke that comes late starts shortly before it
 - **`still`** is the picture under reduced motion, the best one of them
@@ -100,6 +105,7 @@ const BLINK: LoadingPicture = {
 - A `role="status"` with the words in it; the picture is `aria-hidden`
 - The lines are `aria-hidden` too: read out every four seconds they would only
   be in the way
-- Under reduced motion one picture stands still, with the first line
+- Under reduced motion one picture stands still, with the first line and all
+  three dots
 - Nothing in it flashes more than three times a second, and a picture of your
   own must not either (WCAG 2.3.1)

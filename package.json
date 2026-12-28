@@ -5,6 +5,7 @@
   "packageManager": "pnpm@11.28.6",
   "dependencies": {
     "@sebald/blip-ui": "workspace:*",
+    "@sebald/postmortem": "workspace:*",
     "@sebald/pushback": "workspace:*",
     "@base-ui/react": "1.9.0",
     "@phosphor-icons/react": "2.1.10",
@@ -65,6 +66,9 @@
     "test:lib": "node --import tsx --test 'src/**/*.test.ts' 'packages/*/src/**/*.test.ts' 'packages/*/cli/**/*.test.ts' 'scripts/**/*.test.ts'",
     "test:lib:watch": "node --import tsx --test --watch 'src/**/*.test.ts' 'packages/*/src/**/*.test.ts' 'packages/*/cli/**/*.test.ts' 'scripts/**/*.test.ts'",
     "pushback:simulate": "pnpm --filter @sebald/pushback simulate",
+    "postmortem:alike": "pnpm --filter @sebald/postmortem --silent alike",
+    "postmortem:generate": "pnpm --filter @sebald/postmortem generate",
+    "postmortem:renumber": "pnpm --filter @sebald/postmortem renumber",
     "typecheck": "tsc --noEmit",
     "test:game": "playwright test --config playwright.game.config.ts",
     "vrt": "./scripts/vrt.sh",

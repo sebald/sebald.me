@@ -1,0 +1,116 @@
+{
+  "id": "INC-045",
+  "title": "Out of Office",
+  "severity": "SEV-1",
+  "intro": "Piet’s holiday was cancelled on the last day before it. The auto-reply was already on.",
+  "reveal": "The security training was due today. It’s mandatory.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["IIOOBB", "IIOOBB", "IIOOOO", "OOOOKK", "RRRRKK", "RRRRKK"],
+    "furniture": ["R.d.do", ".o..p.", "R.d.dp", "P...FK", "s.p..c", ".do.W."],
+    "roomLegend": {
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 4],
+      [1, 6],
+      [2, 6]
+    ],
+    "doors": [
+      [
+        [4, 2],
+        [5, 2]
+      ],
+      [
+        [2, 2],
+        [2, 3]
+      ],
+      [
+        [5, 4],
+        [5, 5]
+      ],
+      [
+        [2, 4],
+        [2, 5]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    }
+  ],
+  "target": "piet",
+  "culprit": "it",
+  "crimeRoom": "I",
+  "tails": {
+    "jo": [
+      {
+        "text": "booking a follow-up"
+      }
+    ],
+    "intern": [
+      {
+        "text": "saying thanks again"
+      }
+    ]
+  }
+}

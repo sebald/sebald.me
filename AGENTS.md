@@ -42,7 +42,7 @@ pnpm vrt:blip-ui:update # Regenerate Blip UI's baselines (Docker)
 
 CI runs `lint`, `format:check`, `test`, Blip UI's docs build (`pnpm --filter @sebald/blip-ui run prepack`, what the `blip` CLI reads) and, in their own jobs, `narrate:check`, the performance budget (`pnpm build && pnpm perf:check`) and the changeset check (see Versioning) on every pull request (keep the jobs' commands in sync with the scripts). Lint warnings don't fail CI; errors do. The visual regression workflow also runs on every pull request.
 
-Vercel builds `main` and a preview of every other branch except `pushback-2.0` and branches named `no-build/<name>` (`vercel.json` `git.deploymentEnabled`); a preview is skipped when nothing the site renders changed (`scripts/vercel-ignore-build.sh`). Name a branch `no-build/...` when it needs no preview.
+Vercel builds `main` and a preview of every other branch except `postmortem` (played locally, `pnpm dev`) and those named `no-build/<name>` (`vercel.json` `git.deploymentEnabled`); a preview is skipped when nothing the site renders changed (`scripts/vercel-ignore-build.sh`). Name a branch `no-build/...` when it needs no preview: every pull request into `postmortem` does.
 
 ### Tests first
 
@@ -67,6 +67,14 @@ Vercel builds `main` and a preview of every other branch except `pushback-2.0` a
 - Intended style changes: run `pnpm vrt:update` and commit the updated PNGs, or, without Docker, push the branch and run `pnpm vrt:update:ci`. The script starts the "Update Visual Baselines" workflow (regenerates them in the same image and commits them to the branch), pulls the commit and approves the pull request checks GitHub holds for it. It needs a clean tree with HEAD equal to `origin/<branch>`, picks the suites (site, Blip UI, game) from the paths the branch changed (`--suite <list>` to name them), passes them to the workflow's `suite` input, which verifies them once more without `--update-snapshots` after committing, and cancels the run if the branch moves meanwhile
 - The Docker image tag in `.github/workflows/visual.yml` and `visual-update.yml` must match the `@playwright/test` version (Renovate groups them); a Playwright bump may need `pnpm vrt:update`
 - On CI failure, download the `playwright-report` artifact and open `index.html` for the diff viewer
+
+## Decision desk
+
+Questions and news for the user about the lab's games and Blip UI go on one page, the [Decision desk](https://claude.ai/artifact/Lb3Lq1MgpadLVQRKAT37Tv) (a Claude artifact private to the user, read and written with the `claude-artifacts` MCP tools). It also shows the pull requests waiting to be merged.
+
+- Read its document `meta/guide` first: how to write an entry, record an answer and keep the merge queue up to date
+- The user answers in chat with the entry's number and option (`7 A`), in any session. In chat, name only the number and one line about it
+- An entry is a record, not permission: before a step that needs the user's yes, check the user's own message
 
 ## Architecture
 
@@ -116,6 +124,7 @@ Vercel builds `main` and a preview of every other branch except `pushback-2.0` a
 - Independent of the site: no `@/` imports (its own `tsc` run, `pnpm --filter @sebald/pushback typecheck`, fails on one), its own `cn`/`cva` copy, and its own CSS (`src/styles.css`: the `tall:`/`touch:` variants, the stage's leading, the game's keyframes), which the game's page imports after Blip UI's (`src/app/(page)/lab/pushback/pushback.css`, a superset of `src/css/styles.css`, so no other page carries the games' CSS)
 - The site imports only `Game` and its event types from the package root (and its CSS); the game's flows read its rules by subpath (`@sebald/pushback/lib/<module>`). There is no workbench page: Blip UI's pieces are tuned in its Storybook, the game's in the game
 - Tracking: `Game`'s `onEvent` gets a typed `PushbackEvent` (`src/lib/events.ts`: the game opened, a screen or title view shown, a run started, continued or finished, a duel started, paused, left or ended, the mode switched, the save erased, the result shared); the same event bubbles from the game's root as the DOM event `pushback:event` (`PUSHBACK_EVENT`), which the flows record (`recordEvents`). Builders are pure, from the save and the duel; a screen sends through `useTrack()` from a handler, never inside a state updater. The demo sends nothing. The site's wrapper (`src/app/(page)/lab/pushback/game.tsx`) forwards a few to Vercel Analytics through `pushbackAnalytics` (`src/lib/analytics.ts`), two properties each
+- `packages/postmortem` (`@sebald/postmortem`): the lab's deduction game, mounted at `/lab/postmortem`. How it works is in `docs/postmortem/postmortem-spec.md`, what comes after the release (decided, ideas, known faults) in `docs/postmortem/after-release.md`, what both games will share in `docs/shared-assets.md`
 - `pnpm test` runs the packages' tests too
 
 ### Versioning (packages only)
@@ -156,10 +165,11 @@ The first paint waits for nothing but the document. `pnpm perf:check` holds ever
 - What a reader has to ask for loads when they do: the note's menu, the toasts and the narration's slider are split with `import()`. Split from a client component, `dynamic` in a server component doesn't split the client code it reaches
 - A split part that fails to load (offline, or its file gone after a deploy) must not take the page with it, which a rejected `lazy` or `dynamic` does: handle the rejection, and let the next press retry (`toast.tsx`, `note-actions.tsx`) or show something plain (`codeblock-lazy.tsx`)
 - The root layout and `not-found.tsx` are part of every page's first load. Keep Base UI and `cva` (it brings tailwind-merge) out of their client components; merge classes in a server component and pass the string down (`logo-time.tsx`)
+- Postmortem's title loads without the rest of the game: what is behind it comes with `ui/screens.ts` once the title is on show, so nothing the title imports may import a screen, a dialog or `assets/art.ts` (the title's own pictures are in `assets/opening.ts`) or an incident file (it knows their numbers and severities from `incidents/listed.ts`; a new incident goes in there too). Its schemas use `zod/mini`; the full `zod` was the largest part of the game's code
 - Images render on the server: `getImageProps` and an `<img>` rather than `next/image`, which adds client code
 - Nothing above the fold starts hidden until JavaScript runs (`opacity-0` until loaded), and what is measured in the browser has its room reserved (the Pushback stage)
 - The budget can't see what starts hidden, layout shift, the weight of images, fonts and the document, or scripts imported after the load: check those by hand
-- `src/css/styles.css` names its sources; a package's styles are never imported there but by the page that needs them, in a sheet that imports `styles.css` first (`pushback.css`): two separate sheets override each other's utilities
+- `src/css/styles.css` names its sources; a package's styles are never imported there but by the page that needs them, in a sheet that imports `styles.css` first (`pushback.css`, `postmortem.css`): two separate sheets override each other's utilities
 
 ### Comments
 

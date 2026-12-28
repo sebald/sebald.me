@@ -1,0 +1,155 @@
+{
+  "id": "INC-044",
+  "title": "The Roadmap Heist",
+  "severity": "SEV-1",
+  "intro": "The Q3 roadmap vanished from the wall the night before the board meeting. Only “Q3” is left.",
+  "reveal": "I didn’t steal it. I redesigned it. It’s on a mood board.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["BBMMMM", "BBMMMM", "OOODDD", "OOODDD", "KKODDD", "KKOOOO"],
+    "furniture": ["doB..p", "f.cmmc", "do.B..", "dop.b.", "FK.d.p", "c.P..W"],
+    "roomLegend": {
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 4],
+      [1, 5],
+      [3, 6],
+      [4, 6]
+    ],
+    "doors": [
+      [
+        [2, 3],
+        [3, 3]
+      ],
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [5, 5],
+        [6, 5]
+      ],
+      [
+        [4, 2],
+        [5, 2]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "roadmap",
+      "character": "roadmap"
+    }
+  ],
+  "target": "roadmap",
+  "culprit": "theo",
+  "clues": [
+    {
+      "subject": "piet",
+      "type": "notBesideFurniture",
+      "furniture": "plant",
+      "text": "Piet was not beside any plant."
+    },
+    {
+      "subject": "theo",
+      "type": "byWindow",
+      "text": "Theo was by a window."
+    },
+    {
+      "subject": "rosa",
+      "type": "relativePosition",
+      "other": "boss",
+      "direction": "above",
+      "text": "Rosa was in the row just above Walter’s."
+    },
+    {
+      "subject": "boss",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 6,
+      "text": "Walter was in the bottom row, rehearsing a vision."
+    },
+    {
+      "subject": "leni",
+      "type": "inRoom",
+      "room": "B",
+      "text": "Leni was in the Boss’s office, wagging politely."
+    },
+    {
+      "subject": "roadmap",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 5,
+      "text": "The Q3 roadmap was in the fifth column, no dates on it."
+    }
+  ],
+  "solution": {
+    "roadmap": [3, 5],
+    "theo": [4, 6],
+    "piet": [1, 4],
+    "rosa": [5, 3],
+    "boss": [6, 1],
+    "leni": [2, 2]
+  },
+  "generator": {
+    "seed": 300244,
+    "template": "inc-044"
+  }
+}

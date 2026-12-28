@@ -1,21 +1,31 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { APP } from '../app/(page)/lab/pushback/app';
+import { APP as POSTMORTEM } from '../app/(page)/lab/postmortem/app';
+import { APP as PUSHBACK } from '../app/(page)/lab/pushback/app';
 import { appManifest } from './app-manifest';
 
-describe('appManifest', () => {
-  const manifest = appManifest(APP);
+for (const app of [PUSHBACK, POSTMORTEM])
+  describe(`the manifest of ${app.name}`, () => {
+    const manifest = appManifest(app);
 
-  it('opens the page and keeps to it', () => {
-    assert.equal(manifest.id, '/lab/pushback');
-    assert.equal(manifest.start_url, '/lab/pushback');
-    assert.equal(manifest.scope, '/lab/pushback');
-  });
+    it('opens the page and keeps to it', () => {
+      const { id, start_url, scope } = manifest;
+      assert.deepEqual([id, start_url, scope], [app.path, app.path, app.path]);
+    });
 
-  it('names only icons that are there', () => {
-    for (const { src } of manifest.icons!)
-      assert.ok(existsSync(`public${src}`), src);
+    // A phone installs the app with a blank picture if an icon is missing
+    it('names only icons that are in public, in the size it says', () => {
+      const { icons = [] } = manifest;
+      assert.equal(icons.length, 3);
+      for (const { src, sizes } of icons) {
+        const png = readFileSync(
+          new URL(`../../public${src}`, import.meta.url),
+        );
+        // A PNG's width and height open its first chunk
+        const size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
+        assert.equal(size, sizes, src);
+      }
+    });
   });
-});

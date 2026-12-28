@@ -1,0 +1,112 @@
+{
+  "id": "INC-028",
+  "title": "Could Have Been an Email",
+  "severity": "SEV-2",
+  "intro": "Arne has been in a meeting about meetings since nine. The agenda just got a second page.",
+  "reveal": "I only added a follow-up to align on the follow-ups.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["MMMMPO", "MMMMPO", "MMMMOO", "HHHHOO", "KKKHOO", "KKKHOO"],
+    "furniture": ["Bccpcd", "cmmc.o", "ccc.do", ".W...p", "FK..do", "c.cf.P"],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 3],
+      [1, 4],
+      [2, 6],
+      [3, 6]
+    ],
+    "doors": [
+      [
+        [2, 4],
+        [2, 5]
+      ],
+      [
+        [3, 3],
+        [4, 3]
+      ],
+      [
+        [2, 5],
+        [2, 6]
+      ],
+      [
+        [4, 3],
+        [5, 3]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "rosa",
+      "character": "designer-rosa"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    }
+  ],
+  "target": "coach",
+  "culprit": "jo",
+  "crimeRoom": "M",
+  "tails": {
+    "coach": [
+      {
+        "text": "in hour four"
+      }
+    ]
+  }
+}

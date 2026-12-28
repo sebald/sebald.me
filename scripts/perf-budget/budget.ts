@@ -34,6 +34,8 @@ const BUDGETS: [route: RegExp, budget: Budget][] = [
   [/^\/inventory$/, { ...DEFAULT, js: 228_000 }],
   // Carries Blip UI and the game's styles
   [/^\/lab\/pushback$/, { ...DEFAULT, js: 195_000, css: 39_000 }],
+  // The same, and the title: the game's code up to its first screen
+  [/^\/lab\/postmortem$/, { ...DEFAULT, js: 252_000, css: 41_000 }],
 ];
 
 /** A page without an entry of its own gets the tightest budget */

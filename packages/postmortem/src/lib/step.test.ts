@@ -1,0 +1,256 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { DAY_ONE_BEATS } from '../incidents/day-one';
+import type { Position } from './board';
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
+import { type CastId, CastIdSchema, parseIncident } from './incident';
+import { type BoardState, startHistory } from './play';
+import { fromSaved, toSaved } from './save';
+import { type Command, type Fact, type Game, step } from './step';
+
+const parsed = parseIncident(inc000);
+if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+const { incident } = parsed;
+
+const id = (name: string): CastId => CastIdSchema.parse(name);
+const [jo, finn, uwe] = [id('jo'), id('intern'), id('it')];
+
+/** The statement that ticks itself with them */
+const about = (member: CastId) =>
+  incident.clues.findIndex(({ subject }) => subject === member);
+
+const started = (over: Partial<Game> = {}): Game => ({
+  history: startHistory(),
+  selected: jo,
+  crossing: false,
+  twice: false,
+  last: null,
+  foundBy: null,
+  ...over,
+});
+
+const press = (...position: [number, number]): Command => ({
+  kind: 'press',
+  position,
+  notes: false,
+});
+const tick = (clue: number): Command => ({
+  kind: 'do',
+  action: { kind: 'tick', clue },
+});
+const UNDO: Command = { kind: 'undo' };
+const REDO: Command = { kind: 'redo' };
+
+/** The game after all of them, and what the last one came to */
+const after = (commands: Command[], from = started(), ticksOff = true) =>
+  commands.reduce<{ game: Game; fact: Fact | null }>(
+    ({ game }, command) => step(game, command, { incident, ticksOff }),
+    { game: from, fact: null },
+  );
+
+const boardOf = ({ game }: { game: Game }) => game.history.present;
+const ticks = (turn: { game: Game }) => [...boardOf(turn).ticked].toSorted();
+const seats = (turn: { game: Game }) => [...boardOf(turn).placements.keys()];
+const movedBy = (fact: Fact | null) => {
+  assert.ok(fact?.kind === 'moved');
+  return fact;
+};
+
+/** Free cells of the board that take Jo, Finn and Uwe in turn */
+const cellsFor = (): Position[] => {
+  const cells = incident.board.cells.flat().map(({ position }) => position);
+  const found: Position[] = [];
+  let turn = after([]);
+  for (const [row, column] of cells) {
+    if (found.length === 3) break;
+    const next = after([press(row, column)], turn.game);
+    if (next.fact?.kind !== 'moved') continue;
+    found.push([row, column]);
+    turn = next;
+  }
+  return found;
+};
+const [first, second, third] = cellsFor() as [Position, Position, Position];
+
+describe('a step of the game', () => {
+  it('places whoever is picked, ticks what is about them and picks the next, all in one', () => {
+    const turn = after([press(...first)]);
+    assert.deepEqual(boardOf(turn).placements.get(jo), first);
+    assert.deepEqual(ticks(turn), [about(jo)]);
+    assert.equal(turn.game.selected, finn);
+    const fact = movedBy(turn.fact);
+    assert.equal(fact.how, 'played');
+    assert.equal(fact.next, finn);
+    assert.equal(fact.before.ticked.size, 0);
+    assert.equal(fact.after, boardOf(turn));
+  });
+
+  it('is taken back whole by one Undo, and comes back whole', () => {
+    const back = after([press(...first), UNDO]);
+    assert.deepEqual([seats(back), ticks(back)], [[], []]);
+    assert.equal(back.game.history.past.length, 0);
+    const again = after([REDO], back.game);
+    assert.deepEqual([seats(again), ticks(again)], [[jo], [about(jo)]]);
+    assert.equal(movedBy(again.fact).how, 'redone');
+  });
+
+  it('comes to nothing where there is nothing to undo or redo', () => {
+    const game = started();
+    for (const command of [UNDO, REDO]) {
+      const turn = after([command], game);
+      assert.equal(turn.fact, null);
+      assert.equal(turn.game, game);
+    }
+  });
+
+  it('keeps what the player ticks or unticks by hand', () => {
+    const opened = after([press(...first), tick(about(jo))]);
+    assert.deepEqual(ticks(opened), []);
+    assert.deepEqual(ticks(after([press(...second)], opened.game)), [
+      about(finn),
+    ]);
+    const own = after([
+      tick(about(jo)),
+      press(...first),
+      { kind: 'pick', member: jo },
+      press(...first),
+    ]);
+    assert.deepEqual([seats(own), ticks(own)], [[], [about(jo)]]);
+  });
+
+  it('leaves who is picked and where everyone is alone as a statement is ticked', () => {
+    const ticked = after([press(...first), tick(3)]);
+    assert.equal(ticked.game.selected, finn);
+    assert.equal(
+      movedBy(ticked.fact).before.placements,
+      movedBy(ticked.fact).after.placements,
+    );
+  });
+
+  it('ticks nothing with the option off, but what ticked itself still goes with its person', () => {
+    assert.deepEqual(ticks(after([press(...first)], started(), false)), []);
+    const { game } = after([press(...first)]);
+    const pickUp: Command[] = [{ kind: 'pick', member: jo }, press(...first)];
+    assert.deepEqual(ticks(after(pickUp, game, false)), []);
+  });
+
+  it('goes on the same from a board that was saved and loaded', () => {
+    const { game } = after([press(...first)]);
+    const loaded = fromSaved(incident, toSaved(game.history.present));
+    const from = started({ history: startHistory(loaded), selected: jo });
+    const turn = after([press(...first)], from);
+    assert.deepEqual([seats(turn), ticks(turn)], [[], []]);
+  });
+
+  it('makes two moves in a row, and never changes what it was given', () => {
+    const start = started();
+    const was = structuredClone(start);
+    const turn = after([press(...first), press(...second)], start);
+    assert.deepEqual(seats(turn), [jo, finn]);
+    assert.equal(turn.game.history.past.length, 2);
+    assert.deepEqual(start, was);
+  });
+
+  it('knows whom the player may have meant, only right after two in a row', () => {
+    const two = [press(...first), press(...second)];
+    const meant = (commands: Command[]) => {
+      const fact = movedBy(after([...commands, UNDO]).fact);
+      return fact.how === 'undone' ? fact.meant : undefined;
+    };
+    assert.equal(meant(two), jo);
+    assert.equal(meant([press(...first)]), null);
+    assert.equal(meant([...two, tick(3)]), null);
+    assert.equal(meant([...two, { kind: 'pass' }]), null);
+    // Picked by the player, not by the game
+    const [one, other] = two as [Command, Command];
+    assert.equal(meant([one, { kind: 'pick', member: finn }, other]), null);
+  });
+
+  it('picks a figure, or says why a cell takes nobody, and leaves the board', () => {
+    const { game } = after([press(...first)]);
+    const picked = after([press(...first)], game);
+    assert.deepEqual(picked.fact, { kind: 'picked', member: jo });
+    const refused = after([press(...first)], { ...game, crossing: true });
+    assert.equal(refused.fact?.kind, 'refused');
+    for (const turn of [picked, refused])
+      assert.equal(turn.game.history, game.history);
+  });
+
+  it('places for the player without taking whom they have picked', () => {
+    const help: Command = {
+      kind: 'help',
+      action: { kind: 'place', member: uwe, position: third },
+    };
+    const turn = after([help]);
+    assert.deepEqual([turn.game.selected, seats(turn)], [jo, [uwe]]);
+    const fact = movedBy(turn.fact);
+    assert.deepEqual(
+      [fact.how, fact.next, turn.game.last],
+      ['helped', null, null],
+    );
+    // They were the one picked: the next is
+    const theirs = after([{ kind: 'pick', member: uwe }, help]);
+    assert.equal(theirs.game.selected, movedBy(theirs.fact).next);
+    assert.notEqual(theirs.game.selected, uwe);
+  });
+
+  it('has the X, a maybe and a person exclude each other', () => {
+    const tool = (commands: Command[]) => {
+      const { crossing, twice } = after(commands).game;
+      return { crossing, twice };
+    };
+    const maybe: Command = { kind: 'maybe', on: true };
+    const cross: Command = { kind: 'pickCross' };
+    assert.deepEqual(tool([maybe]), { crossing: false, twice: true });
+    assert.deepEqual(tool([maybe, cross]), { crossing: true, twice: false });
+    assert.deepEqual(tool([cross, maybe]), { crossing: false, twice: true });
+    assert.deepEqual(tool([cross, { kind: 'pick', member: finn }]), {
+      crossing: false,
+      twice: false,
+    });
+  });
+});
+
+describe('a step on Day One', () => {
+  const goalAt = (kind: string) =>
+    DAY_ONE_BEATS.findIndex(
+      ({ move }) => move.kind === 'do' && move.goal.kind === kind,
+    );
+  const looks = DAY_ONE_BEATS[goalAt('look')]!;
+
+  it('hears the look in a press, whatever else the press comes to', () => {
+    assert.ok(looks.move.kind === 'do' && looks.move.goal.kind === 'look');
+    const [row, column] = looks.move.goal.cell;
+    const from = started({ done: goalAt('look'), selected: null });
+    const turn = after([press(row, column)], from);
+    assert.equal(turn.fact?.kind, 'refused');
+    assert.ok(turn.game.done! > goalAt('look'));
+    assert.equal(turn.game.foundBy, from.history.present);
+    // A look told on its own right before changes nothing about it
+    const told = after(
+      [{ kind: 'look', position: [row, column] }, press(row, column)],
+      from,
+    );
+    assert.deepEqual(told.game, turn.game);
+  });
+
+  it('goes on from a beat that only tells something, by its button', () => {
+    const at = DAY_ONE_BEATS.findIndex(({ move }) => move.kind === 'next');
+    assert.equal(
+      after([{ kind: 'next' }], started({ done: at })).game.done,
+      at + 1,
+    );
+    assert.equal(
+      after([{ kind: 'look', position: [1, 1] }], started({ done: at })).game
+        .done,
+      at,
+    );
+  });
+
+  it('ticks no statement that is not on show yet', () => {
+    const none: BoardState = after([], started()).game.history.present;
+    const from = started({ done: 0, history: startHistory(none) });
+    assert.deepEqual(ticks(after([press(...first)], from)), []);
+  });
+});

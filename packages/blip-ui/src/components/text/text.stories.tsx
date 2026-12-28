@@ -5,7 +5,12 @@ import { Heading, ScreenTitle, Text } from './text';
 const meta = {
   title: 'Components/Text',
   component: Text,
-  args: { children: 'Pick your counter.', variant: 'hint', size: 'default' },
+  args: {
+    children: 'Pick your counter.',
+    variant: 'hint',
+    size: 'default',
+    ground: 'window',
+  },
   argTypes: {
     variant: {
       control: 'inline-radio',
@@ -16,6 +21,11 @@ const meta = {
       control: 'inline-radio',
       options: ['default', 'small', 'large'],
       table: { defaultValue: { summary: 'default' } },
+    },
+    ground: {
+      control: 'inline-radio',
+      options: ['window', 'picture'],
+      table: { defaultValue: { summary: 'window' } },
     },
     children: { control: 'text' },
   },
@@ -46,6 +56,13 @@ export const Overview: Story = {
       <Text variant="call" size="large">
         Press Enter to play
       </Text>
+      <Label>on a picture</Label>
+      <div className="grid justify-items-start gap-related bg-(--bui-paper) p-window">
+        <Text ground="picture">Pick your counter.</Text>
+        <Text variant="call" ground="picture">
+          Press any key to skip
+        </Text>
+      </div>
       <Label>ScreenTitle</Label>
       <div className="relative h-[calc(var(--px)*26+var(--bui-px)*2+1.5em)]">
         <ScreenTitle blurb="Whose side are you on today?">
