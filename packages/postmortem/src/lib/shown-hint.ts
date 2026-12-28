@@ -12,7 +12,7 @@ import {
   applyMarks,
   cellsFor,
 } from './marking';
-import { namedIn, nameOf, capital, isNegative } from './named';
+import { namedIn, nameOf, capital, isNegative, isTheirOwn } from './named';
 import { draftStatement } from './phrases';
 import type { Action, BoardState } from './play';
 import { hasCell, sameLine, AXES, samePosition } from './position';
@@ -135,6 +135,8 @@ const isTaken = ({ placed, crossed }: MarkingState, cell: Position) =>
 const isStandable = (incident: Incident, cell: Position) =>
   incident.cast.some(({ id }) => refusingAt(incident, id, cell) === null);
 
+type PersonReason = Extract<Because, { kind: 'person' }>;
+
 /** What a statement says after “was”, with the space before it: “ beside the printer” */
 const placeIn = (incident: Incident, clue: Clue) =>
   draftStatement(incident, clue)
@@ -166,7 +168,7 @@ const whereOf = (incident: Incident, clue: Clue): string | null => {
 const onlyFreeWhere = (
   incident: Incident,
   state: MarkingState,
-  { member, clues, culpritRule }: Extract<Because, { kind: 'person' }>,
+  { member, clues, culpritRule }: PersonReason,
   cell: Position,
 ): string | null => {
   const clue = incident.clues[clues[0] ?? -1];
@@ -211,22 +213,247 @@ const onlyFreeNextTo = (
   return `${kind ? FURNITURE[kind].name : 'cell'}${placeIn(incident, clue)}`;
 };
 
+/** Every way to pick some of `items`, the fewest first and earlier items before later ones */
+const picksOf = <T>(items: readonly T[]): T[][] =>
+  items
+    .reduce<T[][]>(
+      (picks, item) => [...picks, ...picks.map(pick => [...pick, item])],
+      [[]],
+    )
+    .toSorted((a, b) => a.length - b.length);
+
+/**
+ * The statements it takes on the board as it stands: one whose cells all
+ * have an X or a dark line already explains nothing any more
+ */
+const neededOf = (
+  incident: Incident,
+  state: MarkingState,
+  { member, clues, cells }: PersonReason,
+) => {
+  const gone = allCells(incident.board).filter(
+    at =>
+      refusingAt(incident, member, at) === null &&
+      !isTaken(state, at) &&
+      !hasCell(cells, at),
+  );
+  const ruledOut = (clue: number) =>
+    gone.filter(
+      at =>
+        clueStatus(
+          incident,
+          incident.clues[clue]!,
+          new Map(state.placed).set(member, at),
+        ) === 'broken',
+    );
+  const isOwn = (clue: number) => isTheirOwn(incident.clues[clue]!, member);
+  const own = clues.filter(isOwn);
+  const needed =
+    picksOf([...own, ...clues.filter(clue => !isOwn(clue))]).find(pick => {
+      const explained = pick.flatMap(ruledOut);
+      return gone.every(at => hasCell(explained, at));
+    }) ?? clues;
+  const byOwn = needed.filter(isOwn).flatMap(ruledOut);
+  const others = needed.filter(clue => !isOwn(clue));
+  return {
+    needed: needed.toSorted((a, b) => a - b),
+    others,
+    /** What is left for the other people's statements to rule out */
+    byOthers: distinct(others.flatMap(ruledOut)).filter(
+      at => !hasCell(byOwn, at),
+    ),
+  };
+};
+
+/** “cell in this column and by a window”, where no other cell like that is free, for anyone */
+const onlyFreeWithAll = (
+  incident: Incident,
+  state: MarkingState,
+  member: CastId,
+  clues: readonly number[],
+  cell: Position,
+): string | null => {
+  const own = clues
+    .map(index => incident.clues[index]!)
+    .toSorted((a, b) => Number(isNegative(a)) - Number(isNegative(b)));
+  const seat = own.find(clue => clue.type === 'onFurniture');
+  const wheres = own
+    .filter(clue => clue !== seat)
+    .map(clue =>
+      isNegative(clue) && clue.type !== 'differentRoomFrom'
+        ? placeIn(incident, clue)
+        : whereOf(incident, clue)?.replace(/^cell/, ''),
+    );
+  if (wheres.some(where => !where)) return null;
+  const isAlike = (at: Position) =>
+    isStandable(incident, at) &&
+    !isTaken(state, at) &&
+    own.every(
+      clue => clueStatus(incident, clue, new Map([[member, at]])) !== 'broken',
+    );
+  if (
+    allCells(incident.board).some(at => !samePosition(at, cell) && isAlike(at))
+  )
+    return null;
+  const noun = seat ? whereOf(incident, seat) : 'cell';
+  return `${noun}${wheres.join(' and')}`;
+};
+
+/** What someone else's statement says, and what follows for `member` */
+const sayOf = (incident: Incident, clue: Clue, member: CastId) => {
+  const who = nameOf(incident, member);
+  const statement = draftStatement(incident, clue).slice(0, -1);
+  const so = (() => {
+    if (clue.type === 'alone') return `, so ${who} wasn’t there`;
+    if (clue.type !== 'aloneWith') return '';
+    return clue.other === member
+      ? `, so ${who} was in that room`
+      : `, so ${who} wasn’t with them`;
+  })();
+  return { statement, so };
+};
+
+/** “Rosa had the kitchen to themselves, so Theo wasn’t there.” */
+const othersSay = (
+  incident: Incident,
+  member: CastId,
+  others: readonly number[],
+): string => {
+  const clues = others.map(index => incident.clues[index]!);
+  const says = clues.map(clue => sayOf(incident, clue, member));
+  const [first, second] = clues;
+  if (
+    clues.length === 2 &&
+    first?.type === 'alone' &&
+    second?.type === 'alone' &&
+    second.room !== null
+  )
+    return `${says[0]!.statement} and ${nameOf(incident, second.subject)} the ${roomOf(incident.board, second.room).name}, so ${nameOf(incident, member)} was in neither.`;
+  return says.map(({ statement, so }) => `${statement}${so}.`).join(' ');
+};
+
+/** A line someone else's statement puts `member` in, which the board shows as a whole */
+const linesSaid = (
+  incident: Incident,
+  others: readonly number[],
+  [row, column]: Position,
+) =>
+  others.flatMap(index => {
+    const clue = incident.clues[index]!;
+    if (clue.type !== 'relativePosition') return [];
+    return clue.direction === 'above' || clue.direction === 'below'
+      ? lineCells(incident, 'row', row)
+      : lineCells(incident, 'column', column);
+  });
+
+/** Where the statement keeps `member` out of a room, and doesn't say where they were */
+const keepsOut = (clue: Clue, member: CastId) =>
+  clue.type === 'alone' || (clue.type === 'aloneWith' && clue.other !== member);
+
+/** One cell is left by several statements, or by someone else's: which of them still matter, and why */
+const togetherPicture = (
+  incident: Incident,
+  state: MarkingState,
+  because: PersonReason,
+  cell: Position,
+): Picture => {
+  const { member, clues } = because;
+  const { needed, others, byOthers } = neededOf(incident, state, because);
+  const lacking = missing(incident, member);
+  const place = these(incident, [cell]);
+  const picture = (
+    text: string,
+    using: readonly number[],
+    out: Picture['out'] = null,
+  ): Picture => ({
+    text: `${lacking} ${text}`,
+    clues: using,
+    lit: [
+      cell,
+      ...spokenOf(incident, member, using),
+      ...linesSaid(incident, others, cell),
+    ],
+    could: [{ member, cells: [cell] }],
+    out,
+  });
+  for (const clue of clues) {
+    const where = onlyFreeWhere(
+      incident,
+      state,
+      { ...because, clues: [clue] },
+      cell,
+    );
+    if (where) return picture(`This is the only free ${where}.`, [clue]);
+  }
+  if (others.length > 0)
+    return picture(
+      `${othersSay(incident, member, others)} That leaves only ${place}.`,
+      needed,
+      // Where they were instead would be most of the board
+      needed.length > others.length ||
+        others.every(clue => keepsOut(incident.clues[clue]!, member))
+        ? { member, cells: byOthers }
+        : null,
+    );
+  if (needed.length === 0)
+    return picture(
+      `This is the only cell left for ${nameOf(incident, member)}.`,
+      [],
+    );
+  if (needed.length === 1)
+    return picture(`This statement leaves only ${place}.`, needed);
+  const where = onlyFreeWithAll(incident, state, member, needed, cell);
+  return picture(
+    where
+      ? `This is the only free ${where}.`
+      : `Together these statements leave only ${place}.`,
+    needed,
+  );
+};
+
 const personPicture = (
   incident: Incident,
   state: MarkingState,
-  because: Extract<Because, { kind: 'person' }>,
+  because: PersonReason,
   marks: Marks,
   out: ShownHint['out'],
 ): Picture => {
-  const { member, cells, clues, culpritRule } = because;
+  const { member, cells, culpritRule } = because;
+  const isPlain = !culpritRule && !state.facts.has(member);
+  const hasOthers = because.clues.some(clue => {
+    const { subject, type } = incident.clues[clue]!;
+    return subject !== member && type !== 'roomCount';
+  });
+  if (
+    marks.kind === 'place' &&
+    isPlain &&
+    (because.clues.length > 1 || hasOthers)
+  )
+    return togetherPicture(incident, state, because, marks.position);
+  const several =
+    marks.kind === 'cross' &&
+    isPlain &&
+    (because.clues.length >= MANY || hasOthers)
+      ? neededOf(incident, state, because)
+      : null;
+  const clues = several?.needed ?? because.clues;
+  const others = several?.others ?? [];
   const who = nameOf(incident, member);
   const places = these(incident, cells);
   const many = clues.length >= MANY;
   const line = sharedLine(cells);
   const alone = `The culprit was alone with ${nameOf(incident, incident.target)}.`;
-  const reading = many
-    ? `Together these statements leave ${who} only ${places}.`
-    : `${capital(who)} was on one of ${places}.`;
+  const reading = (() => {
+    if (others.length > 0) {
+      const said = others
+        .map(clue => sayOf(incident, incident.clues[clue]!, member).statement)
+        .join(' and ');
+      return `${said}, so ${who} was on one of ${places}.`;
+    }
+    return many
+      ? `Together these statements leave ${who} only ${places}.`
+      : `${capital(who)} was on one of ${places}.`;
+  })();
   const text = () => {
     if (marks.kind === 'place') {
       if (culpritRule) return `${alone} So ${who} fits only on ${places}.`;
@@ -235,8 +462,6 @@ const personPicture = (
       const lacking = missing(incident, member);
       const where = onlyFreeWhere(incident, state, because, marks.position);
       if (where) return `${lacking} This is the only free ${where}.`;
-      if (clues.length > 1)
-        return `${lacking} Together these statements leave only ${places}.`;
       if (clues.length === 1)
         return `${lacking} This statement leaves only ${places}.`;
       return state.placed.size === incident.cast.length - 1

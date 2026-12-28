@@ -55,6 +55,8 @@ const PLAN_WEIGHT = 5;
 const DARK_WEIGHT = 1;
 /** A cell the words are about: covered only where there is no other place at all */
 const CELL_NEEDED = 500;
+/** What a hint draws on: a phone's faces and statements are covered before any of it */
+const CELL_DRAWN = 2000;
 /** The buttons under a bubble that stays with the ghost: Undo is worth more than that */
 const ACTIONS = 60;
 /** The other lit cells: a whole row or column can be the reason, and a phone may have no room beside it */
@@ -215,11 +217,11 @@ export const FloatingGhost = ({
       const obstacles: Obstacle[] = [
         ...pointed.map(box => ({
           box,
-          weight: overBoard || atFace ? CELL_NEEDED : NEEDED,
+          weight: overBoard ? CELL_DRAWN : atFace ? CELL_NEEDED : NEEDED,
         })),
         ...wanted.map(box => ({
           box,
-          weight: figures ? CELL_NEEDED : NEEDED,
+          weight: overBoard ? CELL_DRAWN : figures ? CELL_NEEDED : NEEDED,
         })),
         ...(tall
           ? []

@@ -1375,6 +1375,8 @@ const Play = ({
           assumed ? cells : [],
         ),
         ...shown.emptied,
+        // “That leaves only this cell”, not one of those it rules out
+        ...(answers.action?.kind === 'place' ? [answers.action.position] : []),
         ...(picture.out?.cells ?? []),
         ...shown.amiss,
         ...picture.lit,
