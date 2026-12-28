@@ -498,7 +498,7 @@ Hint details:
 - A wrong board that breaks no single statement gets “Someone in this room doesn’t fit yet.”, with the room lit.
 - An X on a cell where someone is gets “An X in this room is wrong. Someone was there.”, with the room lit, before any new deduction.
 - On a full, correct board there is no hint: the ghost asks who it was, and Hint and maybe are off.
-- A hint counts once, however often it is opened, and again only when someone moved or it says something else. An X or a maybe that leaves it saying the same doesn’t count.
+- A hint counts once, however often it is opened, and again only when someone moved, it is about another step, or it rules out cells it hadn’t before. An X or a maybe of the player’s own, added or taken off, never makes the same step count again, even where the hint is worded differently then.
 
 ### Accusation
 

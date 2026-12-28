@@ -1,3 +1,4 @@
+import { isTold } from './hint-key';
 import { type Incident, type IncidentId, SEVERITIES } from './incident';
 import { type BoardState, emptyBoard } from './play';
 import {
@@ -199,7 +200,7 @@ export const hintsCount = (id: IncidentId) => id !== DAY_ONE && id !== FIRST;
 
 /** Once per hint (`shownHintKey`), however often it is asked for */
 export const countHint = (save: Save, id: IncidentId, hint: string): Save =>
-  progressOf(save, id).current?.hinted.includes(hint)
+  isTold(progressOf(save, id).current?.hinted ?? [], hint)
     ? save
     : withCurrent(save, id, current => ({
         ...current,
@@ -212,7 +213,7 @@ export const wouldCountHint = (
   id: IncidentId,
   hint: string,
 ): boolean =>
-  hintsCount(id) && !progressOf(save, id).current?.hinted.includes(hint);
+  hintsCount(id) && !isTold(progressOf(save, id).current?.hinted ?? [], hint);
 
 export const keepSaid = (save: Save, line: string): Save =>
   save.said.includes(line) ? save : { ...save, said: [...save.said, line] };
