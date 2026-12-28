@@ -118,6 +118,28 @@ export const logoPixel = ({
   return Math.max(1, whole) / dpr;
 };
 
+/** A letter pixel of the wide scene's skip hint in stage pixels: at a whole one it was too loud for the user */
+const SKIP_LETTER = 2 / 3;
+
+/** And its least in CSS pixels, which keeps the letters 14 high in a small window */
+const LEAST_SKIP_LETTER = 2;
+
+/**
+ * CSS pixels per unit of the skip hint's bitmap letters, a whole number of
+ * device pixels, so no letter pixel is wider than its neighbour
+ */
+export const skipHintPixel = ({
+  tall,
+  scale,
+  dpr,
+}: Pick<Fit, 'scale' | 'dpr'> & { tall: boolean }): number =>
+  (tall
+    ? Math.max(1, Math.round(scale * dpr))
+    : Math.max(
+        Math.ceil(LEAST_SKIP_LETTER * dpr - 1e-6),
+        Math.round(scale * SKIP_LETTER * dpr),
+      )) / dpr;
+
 /** From an iPhone 12 or a Pixel 7 on; a smaller phone needs the room for its statements */
 const WIDE_PHONE = { width: 390, height: 640 };
 
