@@ -105,6 +105,13 @@ export interface TextProps extends BaseProps {
    * @default 'default'
    */
   size?: 'default' | 'small' | 'large';
+  /**
+   * What it lies on: `window`, a window or the stage's dark ground;
+   * `picture`, straight on a game's picture, where a thin ink line round
+   * the letters keeps them readable on any colour
+   * @default 'window'
+   */
+  ground?: 'window' | 'picture';
 }
 
 /** A line of text by what it is for: a hint, or the call to act */
@@ -112,6 +119,7 @@ export const Text = ({
   id,
   variant = 'hint',
   size = 'default',
+  ground = 'window',
   className,
   style,
   children,
@@ -121,7 +129,7 @@ export const Text = ({
     <Tag
       id={id}
       data-slot="text"
-      className={styles.text({ variant, size, className })}
+      className={styles.text({ variant, size, ground, className })}
       style={style}
     >
       {children}

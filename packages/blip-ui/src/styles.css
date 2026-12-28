@@ -25,6 +25,23 @@
   text-underline-offset: calc(var(--bui-px) * 2);
 }
 
+/* A thin ink line round the letters, for text straight on a picture:
+   0.4 of a stage pixel keeps the inside of small letters open, and
+   under 1px (a phone's stage pixel is about 1.2) it is too faint on a light floor */
+@utility bui-outlined {
+  --outline: max(var(--px, 3px) * 0.4, 1px);
+  --outline-back: calc(var(--outline) * -1);
+  text-shadow:
+    var(--outline) 0 var(--bui-ink),
+    var(--outline-back) 0 var(--bui-ink),
+    0 var(--outline) var(--bui-ink),
+    0 var(--outline-back) var(--bui-ink),
+    var(--outline) var(--outline) var(--bui-ink),
+    var(--outline) var(--outline-back) var(--bui-ink),
+    var(--outline-back) var(--outline) var(--bui-ink),
+    var(--outline-back) var(--outline-back) var(--bui-ink);
+}
+
 @utility bui-disabled {
   opacity: 0.4;
   filter: saturate(0);
