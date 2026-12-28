@@ -10,7 +10,7 @@ export const RULES = [
   '“Beside” means directly left, right, above or below, in the same room. Never diagonal, never through a wall or a door. Standing and sitting both count, but nobody is beside the seat they are on.',
   '“By a window” means on a cell that has one.',
   '“The column just left of Ines’s” is one column further left than Ines, in any row.',
-  '“Alone” means nobody and nothing else from the cast is in the room. A coffee pot counts too. The open space and the hallway are rooms as well.',
+  '“Alone” and “had the kitchen to themselves” mean the same: nobody and nothing else from the cast is in the room. A coffee pot counts too. The open space and the hallway are rooms as well.',
   '“Alone with Walter” means the two of them are in the same room, and nobody and nothing else from the cast is.',
   'The culprit is the one person alone in a room with the target. Once everyone is in the right place, the ghost asks who it was: pick them.',
 ] as const;
