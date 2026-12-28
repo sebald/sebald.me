@@ -8,12 +8,7 @@ import { type Marks, solveByMarking, stepsFor } from '../lib/marking';
 import { type BoardState, act, emptyBoard } from '../lib/play';
 import { hasCell, samePosition } from '../lib/position';
 import { crossCell, pressCell } from '../lib/press';
-import {
-  blockingAt,
-  cellAt,
-  clueStatus,
-  roomAt,
-} from '../lib/rules';
+import { blockingAt, cellAt, clueStatus, roomAt } from '../lib/rules';
 import {
   type Beat,
   type BeatGoal,
