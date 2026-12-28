@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { FURNITURE } from './board';
-import { OBJECTS } from './cast';
-import { BLOCKED, SEATS, THINGS } from './office-guide';
+import { NAMES, OBJECTS } from './cast';
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
+import { type Clue, parseIncident } from './incident';
+import { BLOCKED, RULES, SEATS, THINGS } from './office-guide';
+import { draftStatement } from './phrases';
 
 describe('the office guide', () => {
   it('shows every piece of furniture once, by whether it can be sat on', () => {
@@ -24,5 +27,28 @@ describe('the office guide', () => {
     );
     assert.equal(THINGS.pieces[0]!.caption, 'The laptop');
     assert.equal(SEATS.pieces[1]!.caption, 'Office chair');
+  });
+
+  it('explains every wording of being alone that a statement can have', () => {
+    const parsed = parseIncident(inc000);
+    assert.ok(parsed.ok);
+    const incident = {
+      ...parsed.incident,
+      cast: parsed.incident.cast.map(member =>
+        member.id === 'it' ? { ...member, name: NAMES.boss } : member,
+      ),
+    };
+    const quoted = RULES.join(' ').toLowerCase();
+    const wordings: [object, string][] = [
+      [{ type: 'alone', room: null }, 'alone'],
+      [{ type: 'alone', room: 'K' }, 'had the kitchen to themselves'],
+      [{ type: 'aloneWith', other: 'it' }, 'alone with walter'],
+    ];
+    for (const [fields, wording] of wordings) {
+      const clue = { text: '.', subject: 'jo', ...fields } as unknown as Clue;
+      const statement = draftStatement(incident, clue).toLowerCase();
+      assert.ok(statement.includes(wording), statement);
+      assert.ok(quoted.includes(`“${wording}”`), wording);
+    }
   });
 });
