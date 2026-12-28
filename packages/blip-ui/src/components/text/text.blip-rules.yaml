@@ -16,6 +16,10 @@ rules:
     text: Make a title screen's call size="large", the size of its menu's Window (C-WINDOW-14), and no other text; never inside a large Window, which would size it twice.
     web: neutral
     markers: [review]
+  - id: C-TEXT-6
+    text: Give a line straight on a game's picture ground="picture"; leave it out in a window and on the stage's dark ground.
+    web: neutral
+    markers: [review]
   - id: C-TEXT-4
     text: Leave the colour of text to its role (Heading, Text, a variant); add no text colour class of your own.
     web: contradicts

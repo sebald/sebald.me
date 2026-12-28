@@ -23,7 +23,11 @@ export const text = {
         small: 'text-[0.85em]',
         large: LARGE,
       } satisfies Record<NonNullable<TextProps['size']>, ClassValue>,
+      ground: {
+        window: '',
+        picture: 'bui-outlined',
+      } satisfies Record<NonNullable<TextProps['ground']>, ClassValue>,
     },
-    defaultVariants: { variant: 'hint', size: 'default' },
+    defaultVariants: { variant: 'hint', size: 'default', ground: 'window' },
   }),
 };

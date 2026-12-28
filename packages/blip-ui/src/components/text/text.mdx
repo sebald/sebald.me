@@ -14,14 +14,15 @@ them from the screen, never in CSS pixels.
 <Canvas of={TextStories.Default} />
 <Controls of={TextStories.Default} />
 
-| Role                  | Colour          | Use                                                                                                         |
-| --------------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
-| `Heading`             | `--bui-heading` | A heading inside a window's `Content`, a name; an `h2` or `h3` (`level`). A window's own title is `Title`   |
-| `Text`                | `--bui-muted`   | A hint: a prompt over options, a blurb; a paragraph                                                         |
-| `Text variant="call"` | `--bui-primary` | The call to act right now, blinking; inline                                                                 |
-| `Text size="small"`   | as its variant  | A line under what it belongs to, saying less: a blurb, a field's description, a count under a meter; 0.85em |
-| `Text size="large"`   | as its variant  | A title screen's call, the size of the large `Window` after it; 1.35em, 1.1em held upright                  |
-| `ScreenTitle`         | `--bui-primary` | A menu screen's title along the stage's top, in the bitmap letters                                          |
+| Role                    | Colour          | Use                                                                                                         |
+| ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Heading`               | `--bui-heading` | A heading inside a window's `Content`, a name; an `h2` or `h3` (`level`). A window's own title is `Title`   |
+| `Text`                  | `--bui-muted`   | A hint: a prompt over options, a blurb; a paragraph                                                         |
+| `Text variant="call"`   | `--bui-primary` | The call to act right now, blinking; inline                                                                 |
+| `Text size="small"`     | as its variant  | A line under what it belongs to, saying less: a blurb, a field's description, a count under a meter; 0.85em |
+| `Text size="large"`     | as its variant  | A title screen's call, the size of the large `Window` after it; 1.35em, 1.1em held upright                  |
+| `Text ground="picture"` | as its variant  | A line straight on a game's picture, with a thin ink line round the letters                                 |
+| `ScreenTitle`           | `--bui-primary` | A menu screen's title along the stage's top, in the bitmap letters                                          |
 
 `Heading` and `ScreenTitle` are components of their own because they do
 something else: a heading is in the page's outline, a screen title is drawn
@@ -45,7 +46,11 @@ and italic are not roles either: the parts that are bold (`Heading`, a call, `Ta
 are so by themselves, nothing in the kit is italic, and a word inside a
 sentence stays plain. A hint or a
 call that is plain text is placed by its container, never bare on the stage
-except as a one-line status under a window. What just happened (`Bought a Rope`)
+except as a one-line status under a window, or over a scene that fills the
+stage, where a window would cover the picture (`Press any key to skip`): there
+it is `ground="picture"`, whose ink line keeps it readable whatever the picture's
+colour. In a window or on the stage's dark ground the line would only make
+the letters heavy. What just happened (`Bought a Rope`)
 is a [Notification](?path=/docs/components-notification--docs), a toast on the
 stage's edge with its own plate, not a `Text`.
 

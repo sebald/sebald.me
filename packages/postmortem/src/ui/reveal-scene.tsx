@@ -63,12 +63,13 @@ const TALL_EDGE = 6;
 /**
  * That a press goes on, out of the joke's way: under the bubble on a tall
  * stage, on a wide one in the corner where the floor is empty, since what it
- * was about stands on their other side. Low in contrast on the light floors,
- * which the user chose over a ground of its own
+ * was about stands on their other side. Without a window, which the user
+ * turned down
  */
 const SkipHint = () => (
   <Text
     variant="call"
+    ground="picture"
     className="absolute bottom-[calc(var(--px)*8)] left-edge tall:inset-x-0 tall:text-center"
   >
     {useInputKind() === 'touch' ? 'Tap to skip' : 'Press any key to skip'}
