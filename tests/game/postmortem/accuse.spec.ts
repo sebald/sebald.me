@@ -970,6 +970,28 @@ test.describe('the ending', () => {
     ]);
   });
 
+  test('the scene says that a press skips it, from the line on', async ({
+    page,
+  }, { project }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    await press(page, at(page, 'it'));
+    const result = screen(page, 'Result');
+    await expect(
+      result.getByText(
+        project.name === 'phone' ? 'Tap to skip' : 'Press any key to skip',
+      ),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      result.getByRole('button', { name: 'Go on to the result' }),
+    ).toBeVisible();
+    await expect(result.getByText('Wrong person named')).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(result.getByText(/to skip$/)).toHaveCount(0);
+  });
+
   test('the scene goes on to the result by itself', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await onBoard(page, saveWith(placedAt(SOLVED)));

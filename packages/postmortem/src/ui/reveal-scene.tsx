@@ -3,7 +3,9 @@
 import {
   SpeechBubble,
   TAIL_REACH,
+  Text,
   Typewriter,
+  useInputKind,
   useKeydown,
   usePixels,
   useSound,
@@ -48,7 +50,7 @@ const OVER_HEAD = 2;
 /** Where the tail of a wide stage's bubble is, over the speaker, in stage pixels */
 const TAIL = 62;
 
-/** What a tall stage shows of the floor under the bubble, and between it and the feet, in stage and art pixels */
+/** What a tall stage shows of the floor under the bubble, where `SkipHint` is, and between it and the feet, in stage and art pixels */
 const UNDER_BUBBLE = 36;
 const UNDER_FEET = 8;
 
@@ -57,6 +59,21 @@ const FIRST_LETTER = 'animate-first-letter';
 
 /** Beside the bubble on a tall stage, in stage pixels */
 const TALL_EDGE = 6;
+
+/**
+ * That a press goes on, out of the joke's way: under the bubble on a tall
+ * stage, on a wide one in the corner where the floor is empty, since what it
+ * was about stands on their other side. Low in contrast on the light floors,
+ * which the user chose over a ground of its own
+ */
+const SkipHint = () => (
+  <Text
+    variant="call"
+    className="absolute bottom-[calc(var(--px)*8)] left-edge tall:inset-x-0 tall:text-center"
+  >
+    {useInputKind() === 'touch' ? 'Tap to skip' : 'Press any key to skip'}
+  </Text>
+);
 
 interface RevealSceneProps {
   incident: Incident;
@@ -242,6 +259,7 @@ export const RevealScene = ({
           </span>
         </span>
       )}
+      {(part === 'talk' || part === 'rest') && <SkipHint />}
       {flashAt(part) > 0 && (
         <span
           aria-hidden
