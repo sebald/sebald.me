@@ -115,7 +115,7 @@ test.describe('what the ghost says after Day One', () => {
     await onBoard(page, 'INC-001', 'tick');
     await quiet(page);
     await placeJo(page);
-    await says(page, 'I tick off most statements');
+    await says(page, 'A tick only means');
     const ticked = async () =>
       (await storedSave(page)).incidents['INC-001']?.current?.board.ticked
         .length;
@@ -150,7 +150,7 @@ test.describe('what the ghost says after Day One', () => {
       own(id).every(({ type }) => type === 'besideFurniture'),
     )!;
     await place(next);
-    await says(page, 'I tick off most statements');
+    await says(page, 'A tick only means');
     if (await touching(page)) return;
     const line = screen(page, 'Board')
       .getByRole('list', { name: 'Statements' })
@@ -187,7 +187,7 @@ test.describe('what the ghost says after Day One', () => {
     )!;
     await quiet(page);
     await press(page, castMember(page, someone.name));
-    await says(page, 'Sitting counts.');
+    await says(page, 'A wall in between? Not beside.');
     await expect(
       screen(page, 'Board')
         .getByRole('list', { name: 'Statements' })
@@ -202,12 +202,24 @@ test.describe('what the ghost says after Day One', () => {
     expect((await storedSave(page)).said).toContain('beside');
   });
 
+  test('that Leni can be on seats, while Leni is picked', async ({ page }) => {
+    await onBoard(page, 'INC-001', 'leni');
+    await quiet(page);
+    await press(page, castMember(page, 'Leni'));
+    await says(page, 'Leni counts as a person');
+    await press(page, castMember(page, 'Jo'));
+    await quiet(page);
+    await press(page, castMember(page, 'Leni'));
+    await quiet(page);
+    expect((await storedSave(page)).said).toContain('leni');
+  });
+
   test('waits while a message says why a press was refused', async ({
     page,
   }) => {
     await onBoard(page, 'INC-001', 'tick');
     await placeJo(page);
-    await says(page, 'I tick off most statements');
+    await says(page, 'A tick only means');
     const incident = byId('INC-001');
     const jo = incident.cast.find(({ name }) => name === 'Jo')!;
     const [row, column] = incident.solution.get(jo.id)!;
@@ -232,7 +244,7 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, taken);
     await quiet(page);
     await press(page, castMember(page, 'Bo'));
-    await says(page, 'I tick off most statements');
+    await says(page, 'A tick only means');
   });
 
   test('instead of the first hint that counts, which then costs nothing', async ({
@@ -242,7 +254,7 @@ test.describe('what the ghost says after Day One', () => {
       (await storedSave(page)).incidents['INC-005']?.current?.hints;
     await onBoard(page, 'INC-005', 'hints-count');
     await press(page, button(page, /^Hint/));
-    await says(page, 'hints are counted');
+    await says(page, 'how many hints you used');
     await expect(hint(page)).toHaveCount(0);
     expect(await hints()).toBe(0);
     await close(page);
@@ -274,14 +286,14 @@ test.describe('what the ghost says after Day One', () => {
   }) => {
     await onBoard(page, 'INC-032', 'maybe');
     await press(page, castMember(page, 'Lena'));
-    await says(page, 'Not sure? Tap Lena again.');
+    await says(page, 'Not sure? Tap Lena again, then each cell');
     await press(page, castMember(page, 'Rosa'));
-    await says(page, 'Not sure? Tap Rosa again.');
+    await says(page, 'Not sure? Tap Rosa again, then each cell');
     // Nobody to tap again
     await press(page, crossTool(page));
     await quiet(page);
     await press(page, castMember(page, 'Rosa'));
-    await says(page, 'Not sure? Tap Rosa again.');
+    await says(page, 'Not sure? Tap Rosa again, then each cell');
 
     // Neither the face nor its sign lies under the bubble
     const face = (await castMember(page, 'Rosa').boundingBox())!;
@@ -323,7 +335,10 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, spot(first));
     await press(page, spot(second));
     await press(page, undo);
-    await says(page, `To move ${first!.name}, pick ${first!.name} first.`);
+    await says(
+      page,
+      `To move ${first!.name}, pick ${first!.name} first, then the new cell.`,
+    );
     await press(page, spot(first));
     await quiet(page);
     await expect(castMember(page, first!.name)).toHaveAttribute(

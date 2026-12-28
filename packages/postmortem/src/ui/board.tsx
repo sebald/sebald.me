@@ -401,10 +401,11 @@ const Play = ({
   const { about, clue: aboutClue } = due;
   const isMoveLine = line?.when.kind === 'undoneNext';
   const isBesideLine = line?.when.kind === 'pickedBeside';
+  const isPickLine = isBesideLine || line?.when.kind === 'pickedCharacter';
   const isKeysLine = line?.when.kind === 'clickedFaces';
   /** A line about whoever is picked comes and goes with them, but never takes another's place */
   const meet = (member: CastId, clicks = 0) => {
-    if (line !== null && !isBesideLine) return;
+    if (line !== null && !isPickLine) return;
     const met = lineOn(clicks > 0 ? 'clicked' : 'picked', {
       picked: member,
       clicks,
@@ -1318,6 +1319,7 @@ const Play = ({
   const lineTarget = (): string[] => {
     switch (line?.when.kind) {
       case 'openedSeverity':
+      case 'pickedCharacter':
         return selected === null ? [] : [pointAt.cast(selected)];
       case 'pickedBeside':
         // On a phone it would stand on the other statements or the faces: the lit one says enough
