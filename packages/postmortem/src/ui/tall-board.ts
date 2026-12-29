@@ -17,6 +17,8 @@ export interface TallBoard {
   names: boolean;
   /** Whether the question stands over the building and the legend over the buttons */
   heading: boolean;
+  /** The height the statements need so that none shows less than it has to */
+  needed: number;
 }
 
 /** The tall stage's width in stage pixels, whatever its height */
@@ -32,7 +34,7 @@ const BESIDE = { nameless: 92.8, named: 105.9 };
 const NAMES_FROM = 180;
 
 /** What the question over the building and the legend take of the list, in CSS pixels, with the wider room around the faces there */
-export const HEADING = 54;
+export const HEADING = 60;
 
 /** Under a small building the ghost's bubble needs this much, and so stands there before the question does */
 const HEADING_FROM = 300;
@@ -160,7 +162,7 @@ export const listRoom = ({
   height,
   art,
   names,
-}: Pick<TallPage, 'height'> & Omit<TallBoard, 'heading'>) =>
+}: Pick<TallPage, 'height'> & Omit<TallBoard, 'heading' | 'needed'>) =>
   height - art * BUILDING.height - (names ? BESIDE.named : BESIDE.nameless);
 
 /**
@@ -173,16 +175,17 @@ export const tallBoard = (page: TallPage, size = 6): TallBoard => {
   const { width, height } = page;
   const full = width / BUILDING.width;
   const names = height - full * BUILDING.height > NAMES_FROM;
-  const spare = listRoom({ height, art: full, names }) - needOf(page);
+  const needed = needOf(page);
+  const spare = listRoom({ height, art: full, names }) - needed;
   const art = Math.max(
     full - Math.max(0, -spare - ROUNDING) / BUILDING.height,
     artBefore(page),
   );
   if (size < 6) {
     const under = height - art * buildingSize(size).height;
-    return { art, names: true, heading: under > HEADING_FROM };
+    return { art, names: true, heading: under > HEADING_FROM, needed };
   }
-  return { art, names, heading: spare >= HEADING };
+  return { art, names, heading: spare >= HEADING, needed };
 };
 
 /** A browser's bars are up to about 56 CSS pixels high; more is another window */

@@ -9,6 +9,7 @@ import {
   PickerItem,
   Title,
   useKeydown,
+  usePixels,
 } from '@sebald/blip-ui';
 import {
   type RefObject,
@@ -27,6 +28,8 @@ import { pointAt } from './floating-ghost';
 import { READING } from './reading';
 import { cn } from './styles.utils';
 import { freeIn, STATEMENTS_ROOM } from './use-air';
+import { useTallBoard } from './use-tall-board';
+import { useTallList } from './use-tall-list';
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -204,8 +207,8 @@ interface StatementLinesProps {
   onLook: (clue: number | null) => void;
   /** Opens every statement */
   onAll?: () => void;
-  /** A short phone: the lines closer together, so one still fits whole */
-  tight?: boolean;
+  /** What is asked, as the list's first line on a phone without room for it over the board */
+  question?: string;
   className?: string;
 }
 
@@ -213,10 +216,11 @@ interface StatementLinesProps {
  * Witness statements as a list, always in the incident's own order, those
  * that name the selected person on a lighter ground. The box ticks one off (or back on). Looking at a
  * statement shows its people and its place: a mouse points at it (and a
- * click anywhere on it ticks), a finger taps its text. Only whole lines,
- * never scrolled by hand, and `onAll` for the rest. The list moves only when
- * none of the selected person's, or not all of a hint's, are in sight. Where
- * not even that one fits it shows cut, and scrolls
+ * click anywhere on it ticks), a finger taps its text. Only whole lines:
+ * beside a wide board never scrolled by hand, with `onAll` for the rest, on
+ * a phone by the finger (`useTallList`). The list moves only when none of
+ * the selected person's, or not all of a hint's, are in sight. Where not
+ * even that one fits it shows cut, and scrolls
  */
 export const StatementLines = ({
   incident,
@@ -228,9 +232,11 @@ export const StatementLines = ({
   onTick,
   onLook,
   onAll,
-  tight = false,
+  question,
   className,
 }: StatementLinesProps) => {
+  const { tall } = usePixels();
+  const { needed } = useTallBoard();
   const lines = statementsFor(incident, selected);
   const [focused, setFocused] = useState<number | null>(null);
 
@@ -245,7 +251,7 @@ export const StatementLines = ({
   const opensAll = onAll !== undefined;
   const measure = useCallback(() => {
     const root = list.current;
-    if (!root) return;
+    if (!root || tall) return;
     const items = [...root.children];
     if (items.length === 0) return;
     const fit = (from: number, to: number, cut = false) => {
@@ -315,7 +321,7 @@ export const StatementLines = ({
       root.scrollTop = 0;
       fit(anchor, anchor + 1, true);
     }
-  }, [opensAll]);
+  }, [opensAll, tall]);
   useLayoutEffect(measure);
   useEffect(() => {
     if (!list.current) return;
@@ -323,6 +329,12 @@ export const StatementLines = ({
     watch.observe(list.current);
     return () => watch.disconnect();
   }, [measure]);
+  const goesOn = useTallList({
+    list,
+    tall,
+    needed,
+    moved: `${selected} ${hinted.join()}`,
+  });
 
   return (
     <div
@@ -330,10 +342,7 @@ export const StatementLines = ({
       className={cn('flex min-h-0 flex-1 flex-col gap-related', className)}
     >
       <div
-        className={cn(
-          READING,
-          'relative flex min-h-0 flex-col tall:-mx-window tall:flex-1',
-        )}
+        className={cn(READING, 'relative flex min-h-0 flex-col tall:flex-1')}
       >
         <ul
           ref={list}
@@ -341,21 +350,30 @@ export const StatementLines = ({
           data-cut={fitting.cut || undefined}
           onScroll={measure}
           className={cn(
-            'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1 tall:pt-(--statements-lowered,0px)',
+            'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 leading-[calc(1.4+0.25*var(--air,1))]',
+            'tall:flex-1 tall:snap-y tall:snap-proximity tall:scroll-pt-(--statements-lowered,0px) tall:overflow-y-auto tall:overscroll-contain tall:pt-(--statements-lowered,0px) tall:leading-[1.2] tall:[scrollbar-width:none]',
             // Room to bring the last lines to the top of the list
-            fitting.cut
-              ? 'overflow-y-auto overscroll-contain'
-              : "tall:after:h-full tall:after:shrink-0 tall:after:content-['']",
-            tight
-              ? 'leading-[1.2]'
-              : 'leading-[calc(1.4+0.25*var(--air,1))] tall:leading-[1.65]',
+            "tall:after:h-(--statements-after,0px) tall:after:shrink-0 tall:after:content-['']",
+            fitting.cut && 'overflow-y-auto overscroll-contain',
           )}
         >
+          {tall && question && (
+            // Read out over the board, where it is in every layout
+            <li
+              aria-hidden
+              data-question
+              className="flex min-h-[41px] shrink-0 snap-start items-center px-window text-[0.9em] text-(--bui-primary)"
+            >
+              {question}
+            </li>
+          )}
           {lines.map(({ clue, index, about: mine }, n) => {
             const ticked = board.ticked.has(index);
             const looked = at === index;
             const hidden =
-              (n < fitting.from || n >= fitting.to) && focused !== index;
+              !tall &&
+              (n < fitting.from || n >= fitting.to) &&
+              focused !== index;
             const people = looked ? namedIn(clue) : [];
             return (
               // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is for a mouse or a finger
@@ -379,9 +397,7 @@ export const StatementLines = ({
                 }
                 className={cn(
                   'group/line relative flex shrink-0 cursor-pointer items-center px-related py-[calc(var(--px)*(1+1.75*var(--air,1)))] text-(--bui-text)',
-                  'tall:min-h-11 tall:pr-window tall:pl-0',
-                  !tight && 'tall:py-[calc(var(--px)*1)]',
-                  tight && 'tall:py-0',
+                  'tall:min-h-[calc(41px+var(--statement-air,0px))] tall:snap-start tall:py-[calc(var(--statement-air,0px)/2)] tall:pr-related tall:pl-0',
                   'data-about:bg-(--bui-surface) data-about:text-(--bui-text-bright)',
                   'data-hinted:bg-(--bui-surface-light) data-hinted:text-(--bui-text-bright) data-hinted:shadow-[inset_var(--px)_0_0_var(--bui-primary)]',
                   ticked && 'text-(--bui-muted) data-about:text-(--bui-muted)',
@@ -409,7 +425,7 @@ export const StatementLines = ({
                     onLook(null);
                   }}
                   // The whole left end of the line, wider than the box in it, and over a name that starts there
-                  className="absolute inset-y-0 left-0 z-1 w-[calc(var(--px)*10)] cursor-pointer outline-none tall:w-11"
+                  className="absolute inset-y-0 left-0 z-1 w-[calc(var(--px)*10)] cursor-pointer outline-none tall:-inset-y-[max(0px,(3px-var(--statement-air,0px))/2)] tall:w-11"
                 />
                 <span className="flex w-full">
                   <span className="flex h-lh shrink-0 items-center text-(--bui-muted) group-hover/line:text-(--bui-text-bright) group-data-looked/line:text-(--bui-text-bright) tall:h-[1.65em] tall:w-11 tall:justify-center">
@@ -430,6 +446,14 @@ export const StatementLines = ({
             );
           })}
         </ul>
+        {goesOn && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute right-related bottom-0 leading-none text-(--bui-text-selected)"
+          >
+            ▾
+          </span>
+        )}
         {more && (
           <span
             aria-hidden

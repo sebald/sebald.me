@@ -87,7 +87,8 @@ export const BoardLayout = ({
         >
           <div className={cn('w-full shrink-0', heading && 'py-joined')}>
             {title}
-            {goal}
+            {/* Else the statements start with it, and here it is only read out */}
+            <div className={heading ? undefined : 'sr-only'}>{goal}</div>
           </div>
           <div className="relative shrink-0">{plan}</div>
           <div

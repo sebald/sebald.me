@@ -36,6 +36,7 @@ import {
   answerBy,
   checkBoard,
   deniedText,
+  goalText,
   namedText,
   questionText,
   wrongText,
@@ -144,7 +145,7 @@ import { useTrack } from './tracking';
 import { useAir } from './use-air';
 import { useRefused } from './use-refused';
 import { useSeat } from './use-seat';
-import { TallBoardKept } from './use-tall-board';
+import { TallBoardKept, useTallBoard } from './use-tall-board';
 import { WavingPlan } from './waving-plan';
 
 interface OpenHint {
@@ -327,6 +328,7 @@ const Play = ({
 }) => {
   const { tall, rows, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
+  const { heading } = useTallBoard();
   const { refuse, showing: refusing, cell: refused } = useRefused();
   const announce = useAnnounce();
   const track = useTrack();
@@ -1659,7 +1661,7 @@ const Play = ({
     shownClue?.clue ?? (lineShows && isBesideLine ? beside : null);
   // The question gets the room; the space stays, so the bar does too
   const lines =
-    ending === null && statementCount > 0 ? (
+    ending === null && (statementCount > 0 || (tall && !heading)) ? (
       <StatementLines
         incident={told}
         board={board}
@@ -1681,7 +1683,7 @@ const Play = ({
         }
         // On the phone the list goes on under the finger
         onAll={!tall ? () => setOverlay('statements') : undefined}
-        tight={short}
+        question={heading ? undefined : goalText(incident)}
         className="w-full"
       />
     ) : (

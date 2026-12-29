@@ -1,0 +1,126 @@
+'use client';
+
+import {
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+
+import { airOf, moveTo, roomAfter, WHOLE } from './statement-spot';
+
+/** Between two statements, and the free room under the last one (`statement-spot.ts`) */
+export const AIR = '--statement-air';
+export const AFTER = '--statements-after';
+
+/** Safari 26.1 and older never say that a scroll has ended */
+const STILL_MS = 150;
+
+interface TallListOptions {
+  list: RefObject<HTMLUListElement | null>;
+  tall: boolean;
+  /** The height the list needs for as many statements as a board has to show */
+  needed: number;
+  /** What it was last moved for: only a new one moves it, never a tick or a redraw */
+  moved: string;
+}
+
+/**
+ * The statements under a phone's board: a list for the finger, which goes to
+ * those about the picked person or in the hint by itself. At rest only whole
+ * ones show. Returns whether it goes on below
+ */
+export const useTallList = ({ list, tall, needed, moved }: TallListOptions) => {
+  const [goesOn, setGoesOn] = useState(false);
+  const last = useRef('');
+  const place = useRef(() => {});
+  const show = () => {
+    const root = list.current;
+    if (!root || !tall) return;
+    const lines = [...root.querySelectorAll<HTMLElement>('[data-point]')];
+    const question = root.querySelector('[data-question]');
+    const box = root.getBoundingClientRect();
+    // Lowered while the ghost's bubble lies over the top of the list
+    const top = box.top + parseFloat(getComputedStyle(root).paddingTop);
+    const words = lines.map(
+      line => line.lastElementChild!.getBoundingClientRect().height,
+    );
+    const now = { words, room: box.bottom - top };
+    const state = [moved, needed, now.room, ...words].join(' ');
+    if (state !== last.current && lines.length > 0) {
+      last.current = state;
+      const air = airOf(now, needed);
+      root.style.setProperty(AIR, `${air}px`);
+      root.style.setProperty(AFTER, `${roomAfter(now, air)}px`);
+      const having = (name: string) =>
+        lines.flatMap((line, n) => (line.hasAttribute(name) ? [n] : []));
+      const whole = lines.flatMap((line, n) => {
+        const { top: head, bottom } = line.getBoundingClientRect();
+        return head >= top - WHOLE && bottom <= box.bottom + WHOLE ? [n] : [];
+      });
+      const focused = having('data-focused');
+      const hinted = having('data-hinted');
+      const spot =
+        focused.length > 0 && whole.includes(focused[0]!)
+          ? null
+          : moveTo(now, air, {
+              wanted:
+                [focused, hinted, having('data-about')].find(
+                  some => some.length > 0,
+                ) ?? [],
+              together: focused.length === 0 && hinted.length > 0,
+              whole,
+            });
+      if (spot) {
+        const asks = question?.getBoundingClientRect().height ?? 0;
+        const first = lines[spot.first]!.getBoundingClientRect().top;
+        const until =
+          lines[spot.first + spot.count - 1]?.getBoundingClientRect();
+        // The question over them where it costs none
+        const isRoomy =
+          spot.first === 0 && until && until.bottom - first + asks <= now.room;
+        root.scrollTop = isRoomy ? 0 : root.scrollTop + first - top;
+      }
+    }
+    rest(root);
+  };
+  const rest = (root: HTMLElement) => {
+    const { bottom } = root.getBoundingClientRect();
+    const ends = [...root.children].map(
+      line => line.getBoundingClientRect().bottom,
+    );
+    const whole = ends.filter(end => end <= bottom + WHOLE).at(-1);
+    const { top } = root.getBoundingClientRect();
+    // Not where even one is too high: it shows cut, and goes on
+    const isCut = whole === undefined || whole <= top + WHOLE;
+    root.style.clipPath = isCut
+      ? ''
+      : `inset(0 0 ${Math.max(0, bottom - whole)}px)`;
+    setGoesOn((ends.at(-1) ?? 0) > bottom + WHOLE);
+  };
+  useLayoutEffect(() => {
+    place.current = show;
+    show();
+  });
+  useEffect(() => {
+    const root = list.current;
+    if (!root || !tall) return;
+    let still: ReturnType<typeof setTimeout>;
+    const onScroll = () => {
+      root.style.clipPath = '';
+      clearTimeout(still);
+      still = setTimeout(() => place.current(), STILL_MS);
+    };
+    const watch = new ResizeObserver(() => place.current());
+    watch.observe(root);
+    root.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      clearTimeout(still);
+      watch.disconnect();
+      root.removeEventListener('scroll', onScroll);
+      root.style.clipPath = '';
+    };
+  }, [list, tall]);
+  return goesOn;
+};
