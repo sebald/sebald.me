@@ -28,7 +28,7 @@ export const STAGE_WIDTH = 320;
 const BUILDING = buildingSize(6);
 
 /** What faces and buttons take of the page beside the building, in CSS pixels, without names and with them */
-const BESIDE = { nameless: 92.8, named: 105.9 };
+const BESIDE = { nameless: 93.1, named: 104.7 };
 
 /** With less than this under a building as wide as the screen the names give way */
 const NAMES_FROM = 180;

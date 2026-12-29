@@ -161,9 +161,9 @@ describe('tallBoard', () => {
   it('is only a little narrower where statements would be lost', () => {
     for (const [width, height, dpr, by] of [
       [375, 553, 2, 14],
-      [360, 640, 3, 7],
+      [360, 640, 3, 6],
       [412, 740, 2.625, 5],
-      [411, 778, 2.625, 7],
+      [411, 778, 2.625, 6],
     ] as const)
       assert.ok(
         Math.abs(narrower(width, height, dpr) - by) <= 1,
