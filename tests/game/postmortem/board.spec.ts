@@ -527,20 +527,74 @@ test.describe('the board', () => {
     await page.close();
   });
 
-  test('the cells are larger from a 390 pixel wide phone on, and the board stays on the screen', async ({
+  test('the building is as wide as a phone, or a little less where a statement would be lost', async ({
     browser,
   }, { project }) => {
     test.skip(project.name !== 'phone', 'phones');
-    for (const [width, height, deviceScaleFactor, cellWidth] of [
-      [375, 667, 2, 48],
-      [390, 553, 3, 48],
-      [390, 664, 3, 54],
-      [393, 660, 2.75, 54],
-      [402, 714, 3, 54],
+    for (const [width, height, deviceScaleFactor, cellWidth, free] of [
+      [375, 553, 2, 57.7, 14.5],
+      [360, 640, 3, 56.5, 7],
+      [390, 664, 3, 62.4, 0],
+      [402, 714, 3, 64.3, 0],
+      [411, 778, 2.625, 64.6, 7],
+      [411, 802, 2.625, 65.8, 0],
+      [430, 739, 3, 68.8, 0],
     ] as const) {
       const page = await browser.newPage({
         viewport: { width, height },
         deviceScaleFactor,
+        isMobile: true,
+        hasTouch: true,
+        baseURL: project.use.baseURL,
+      });
+      const size = `${width}x${height}`;
+      await openWith(
+        page,
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      );
+      await choose(page, 'Continue');
+      const board = screen(page, 'Board');
+      const first = board.getByRole('gridcell').first();
+      await expect(first).toBeVisible();
+      const cellBox = (await first.boundingBox())!;
+      expect(Math.abs(cellBox.width - cellWidth), size).toBeLessThan(0.4);
+      const walls = (await board.locator('[data-plan]').boundingBox())!;
+      const left = walls.x;
+      const right = width - walls.x - walls.width;
+      // Half a device pixel at most, to stand on whole ones
+      expect(Math.abs(left - free / 2), size).toBeLessThan(1);
+      expect(Math.abs(right - free / 2), size).toBeLessThan(1);
+      await page.close();
+    }
+  });
+
+  test('Day One’s cells are as large as every other incident’s', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'phones');
+    const widthOn = async (save: Save) => {
+      await onBoard(page, save);
+      const first = screen(page, 'Board').getByRole('gridcell').first();
+      return (await first.boundingBox())!.width;
+    };
+    const small = await widthOn(saveWith(started));
+    const large = await widthOn(
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    );
+    expect(small).toBeCloseTo(large, 1);
+  });
+
+  test('the building keeps its size while the browser’s bars come and go', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'phones');
+    for (const [from, to] of [
+      [802, 778],
+      [778, 802],
+    ] as const) {
+      const page = await browser.newPage({
+        viewport: { width: 411, height: from },
+        deviceScaleFactor: 2.625,
         isMobile: true,
         hasTouch: true,
         baseURL: project.use.baseURL,
@@ -550,13 +604,16 @@ test.describe('the board', () => {
         saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
       );
       await choose(page, 'Continue');
-      const cells = screen(page, 'Board').getByRole('gridcell');
-      await expect(cells.first()).toBeVisible();
-      const first = (await cells.first().boundingBox())!;
-      const last = (await cells.last().boundingBox())!;
-      expect(first.width).toBeCloseTo(cellWidth, 0);
-      expect(first.x).toBeGreaterThanOrEqual(0);
-      expect(last.x + last.width).toBeLessThanOrEqual(width);
+      const plan = screen(page, 'Board').locator('[data-plan]');
+      const widthNow = async () => (await plan.boundingBox())!.width;
+      const opened = await widthNow();
+      await page.setViewportSize({ width: 411, height: to });
+      await atRest(page);
+      await page.waitForTimeout(300);
+      expect(await widthNow(), `${from} to ${to}`).toBe(opened);
+      // That much lower it is another window
+      await page.setViewportSize({ width: 411, height: 640 });
+      await expect.poll(widthNow).not.toBe(opened);
       await page.close();
     }
   });

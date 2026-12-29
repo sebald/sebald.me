@@ -144,6 +144,7 @@ import { useTrack } from './tracking';
 import { useAir } from './use-air';
 import { useRefused } from './use-refused';
 import { useSeat } from './use-seat';
+import { TallBoardKept } from './use-tall-board';
 import { WavingPlan } from './waving-plan';
 
 interface OpenHint {
@@ -1782,17 +1783,19 @@ export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
   return (
     <Stage name="Board" wholeWindow>
       <NotificationProvider>
-        <Play
-          // A restart starts all of the board's state over, the open hint included
-          key={attempt}
-          restarted={attempt > 0}
-          onHush={setHushed}
-          {...props}
-          onRestart={() => {
-            onRestart();
-            setAttempt(attempt + 1);
-          }}
-        />
+        <TallBoardKept>
+          <Play
+            // A restart starts all of the board's state over, the open hint included
+            key={attempt}
+            restarted={attempt > 0}
+            onHush={setHushed}
+            {...props}
+            onRestart={() => {
+              onRestart();
+              setAttempt(attempt + 1);
+            }}
+          />
+        </TallBoardKept>
       </NotificationProvider>
     </Stage>
   );
