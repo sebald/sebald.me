@@ -33,7 +33,7 @@ import { cn } from './styles.utils';
 import { buildingSize, type Wall, wallsOf } from './walls';
 
 /** The guide's `--art`, `space` stage pixels to a pixel of the board's at most */
-const useGuideArt = (space: number) => {
+export const useGuideArt = (space: number) => {
   const { scale } = usePixels();
   const dpr = useDevicePixelRatio();
   return artUnit(
