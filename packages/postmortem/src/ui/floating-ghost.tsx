@@ -63,6 +63,8 @@ const ACTIONS = 60;
 const HINT_LIT = 60;
 /** The faces, where the board under them may be covered instead */
 const FACES = 20;
+/** Off the bar a bubble rather lies over statements it is not about than over the faces or the board, which are pressed */
+const BOARD_FIRST = 35;
 /** Beside the ghost even over much of the board or the faces */
 const TOGETHER = 5;
 /** Beside the faces, where a tail has no room: near enough to belong to the ghost */
@@ -182,100 +184,140 @@ export const FloatingGhost = ({
         const { left, top, width, height } = isLine
           ? wordsOf(element)
           : element.getBoundingClientRect();
-        return {
+        const box = {
           x: left - from.left,
           y: top - from.top - (isLine ? lowered : 0),
           width,
           height,
         };
+        if (!isLine || !tall) return box;
+        // Scrolled out of a phone's list it is under the faces or the bar
+        const list = isLine.parentElement!.getBoundingClientRect();
+        const y = Math.max(box.y, list.top - from.top);
+        const end = Math.min(box.y + height, list.bottom - from.top);
+        return { ...box, y, height: Math.max(0, end - y) };
       };
-      const find = (names: string) =>
+      /** On a low phone a long bubble has room only over the name under a face */
+      const faceOf = (element: Element, clear: boolean | 'bar') =>
+        (tall &&
+          clear &&
+          element.matches('[data-point^="cast "]') &&
+          element.querySelector('[data-slot=portrait]')) ||
+        element;
+      const find = (names: string, clear: boolean | 'bar' = keepsClear) =>
         names
           .split('|')
           .filter(Boolean)
           .flatMap(name => [
             ...root.querySelectorAll(`[data-point="${CSS.escape(name)}"]`),
           ])
-          .map(boxOf);
+          .map(element => boxOf(faceOf(element, clear)));
       const column = root
         .querySelector('[aria-label=Statements] > li > button')
         ?.getBoundingClientRect();
       const cast = root.querySelector('[aria-label=Cast]');
-      const pointed =
-        points === pointAt.boxes
-          ? column && cast
-            ? [
-                {
-                  x: column.left - from.left,
-                  y: boxOf(cast).y,
-                  width: column.width,
-                  height: 0,
-                },
-              ]
-            : []
-          : find(points);
       const stays = overBoard || (together && !atFace);
       const figures = overBoard || together;
-      const wanted = find(needs);
-      const obstacles: Obstacle[] = [
-        ...pointed.map(box => ({
-          box,
-          weight: overBoard ? CELL_DRAWN : atFace ? CELL_NEEDED : NEEDED,
-        })),
-        ...wanted.map(box => ({
-          box,
-          weight: overBoard
-            ? CELL_DRAWN
-            : figures || keepsClear
-              ? CELL_NEEDED
-              : NEEDED,
-        })),
-        ...(tall
-          ? []
-          : find(read).map(box => ({ box, weight: CELL_NEEDED / 5 }))),
-        ...find(bright).map(box => ({ box, weight: HINT_LIT })),
-        ...(figures
-          ? wanted.map(box => ({
-              box: {
-                ...box,
-                y: box.y - box.height * HEAD,
-                height: box.height * HEAD,
-              },
-              weight: CELL_NEEDED / 5,
-            }))
-          : []),
-        ...[
-          ...REST.filter(([name]) => !(overBoard && name === '[data-taken]')),
-          ...(figures
-            ? ([
-                ['[aria-label=Actions]', ACTIONS],
-                ['[aria-label=Cast]', FACES],
-              ] as const)
-            : []),
-          ...(atFace ? [BESIDE_FACE] : []),
-          [
-            tall ? PLAN.tall : PLAN.wide,
-            overBoard ? DARK_WEIGHT : PLAN_WEIGHT,
-          ] as const,
-        ].flatMap(([selector, weight]) =>
-          [...root.querySelectorAll(selector)].map(element => ({
-            box: boxOf(element),
-            weight,
+      /** `clear` as `keepsClear`, or off the buttons in the bar too */
+      const spotWith = (clear: boolean | 'bar') => {
+        const pointed =
+          points === pointAt.boxes
+            ? column && cast
+              ? [
+                  {
+                    x: column.left - from.left,
+                    y: boxOf(cast).y,
+                    width: column.width,
+                    height: 0,
+                  },
+                ]
+              : []
+            : find(points, clear);
+        const wanted = find(needs, clear);
+        const obstacles: Obstacle[] = [
+          ...pointed.map(box => ({
+            box,
+            weight: overBoard
+              ? CELL_DRAWN
+              : atFace || clear === 'bar'
+                ? CELL_NEEDED
+                : NEEDED,
           })),
-        ),
-      ];
-      const next = floatSpot({
-        stage: { width: from.width, height: from.height },
-        targets: asOne ? around(pointed) : pointed,
-        obstacles,
-        bubble: { width: bubble.offsetWidth, height: bubble.offsetHeight },
-        art: parseFloat(art),
-        px: scale,
-        // Beside the faces of a wide stage there is only the title to lie on, and no room for a tail
-        ...(stays && { noTail: TOGETHER }),
-        ...(atFace && { apart: CLOSE }),
-        ...(points === pointAt.boxes && { only: 'down' as const }),
-      });
+          ...wanted.map(box => ({
+            box,
+            weight: overBoard
+              ? CELL_DRAWN
+              : figures || clear
+                ? CELL_NEEDED
+                : NEEDED,
+          })),
+          ...(tall
+            ? []
+            : find(read).map(box => ({ box, weight: CELL_NEEDED / 5 }))),
+          ...find(bright).map(box => ({ box, weight: HINT_LIT })),
+          ...(figures
+            ? wanted.map(box => ({
+                box: {
+                  ...box,
+                  y: box.y - box.height * HEAD,
+                  height: box.height * HEAD,
+                },
+                weight: CELL_NEEDED / 5,
+              }))
+            : []),
+          ...[
+            ...REST.filter(([name]) => !(overBoard && name === '[data-taken]')),
+            ...(figures
+              ? ([
+                  ['[aria-label=Actions]', ACTIONS],
+                  ['[aria-label=Cast]', FACES],
+                ] as const)
+              : []),
+            ...(clear === 'bar'
+              ? ([
+                  ['[aria-label=Actions]', CELL_NEEDED],
+                  ['[aria-label=Cast]', BOARD_FIRST],
+                  [PLAN.tall, BOARD_FIRST],
+                ] as const)
+              : []),
+            ...(atFace ? [BESIDE_FACE] : []),
+            [
+              tall ? PLAN.tall : PLAN.wide,
+              overBoard ? DARK_WEIGHT : PLAN_WEIGHT,
+            ] as const,
+          ].flatMap(([selector, weight]) =>
+            [...root.querySelectorAll(selector)].map(element => ({
+              box: boxOf(element),
+              weight,
+            })),
+          ),
+        ];
+        return floatSpot({
+          stage: { width: from.width, height: from.height },
+          targets: asOne ? around(pointed) : pointed,
+          obstacles,
+          bubble: { width: bubble.offsetWidth, height: bubble.offsetHeight },
+          art: parseFloat(art),
+          px: scale,
+          // Beside the faces of a wide stage there is only the title to lie on, and no room for a tail
+          ...(stays && { noTail: TOGETHER }),
+          snug: tall && clear !== false,
+          ...(atFace && { apart: CLOSE }),
+          ...(points === pointAt.boxes && { only: 'down' as const }),
+        });
+      };
+      let next = spotWith(keepsClear);
+      const bar = root.querySelector('[aria-label=Actions]');
+      // Undo has to work in every step: on a low phone the names under the
+      // faces or the board give way
+      if (
+        tall &&
+        !figures &&
+        next &&
+        bar &&
+        next.bubble.y + bubble.offsetHeight > boxOf(bar).y + 1
+      )
+        next = spotWith('bar') ?? next;
       if (!samePlace(lastAt.current, next)) {
         const flight =
           leaves && next && !reduced

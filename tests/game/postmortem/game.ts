@@ -258,15 +258,8 @@ export const storedSave = (page: Page) =>
 export const touching = (page: Page) =>
   page.evaluate(() => matchMedia('(pointer: coarse)').matches);
 
-/** Every statement over the board: a button on the phone's bar, a key where the list beside the board already shows them */
-export const openStatements = async (page: Page) => {
-  if (await touching(page))
-    await press(
-      page,
-      screen(page, 'Board').getByRole('button', { name: /^Statements/ }),
-    );
-  else await page.keyboard.press('s');
-};
+/** Every statement over the board */
+export const openStatements = (page: Page) => page.keyboard.press('s');
 
 /** What the board's More button opens */
 export const moreMenu = (page: Page) =>
@@ -399,7 +392,9 @@ export const castMember = (page: Page, name: string) =>
 
 /** The X beside the cast row */
 export const crossTool = (page: Page) =>
-  screen(page, 'Board').getByRole('button', { name: /^Cross out, for a cell/ });
+  screen(page, 'Board').getByRole('button', {
+    name: /^(X: c|C)ross out, for a cell/,
+  });
 
 interface HandedOn {
   shared?: string;

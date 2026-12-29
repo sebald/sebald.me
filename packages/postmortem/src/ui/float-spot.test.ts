@@ -140,6 +140,31 @@ describe('where the floating ghost goes', () => {
     assert.equal(floatSpot({ ...room, only: 'down' })?.ghost.pose, 'down');
   });
 
+  it('stands just so high that its bubble ends over the bar, where the steps between are too wide', () => {
+    const { stage, px } = stages.phone;
+    const bubble = { width: 309, height: 148 };
+    const face = { x: 72, y: 307, width: 46, height: 46 };
+    const hint = { x: 188, y: 509, width: 94, height: 44 };
+    const room = {
+      stage,
+      art: 2.55,
+      px,
+      bubble,
+      targets: [],
+      obstacles: [
+        { box: { x: 65, y: 1, width: 245, height: 295 }, weight: 50 },
+        { box: face, weight: 500 },
+        { box: hint, weight: 500 },
+      ],
+    };
+    const at = floatSpot({ ...room, snug: true, noTail: 1000 });
+    assert.ok(at?.bubble.side);
+    for (const box of [face, hint])
+      assert.equal(area({ ...at.bubble, ...bubble }, box), 0);
+    const without = floatSpot({ ...room, noTail: 1000 });
+    assert.ok(area({ ...without!.bubble, ...bubble }, hint) > 0);
+  });
+
   it('finds a gap just high enough for the ghost with its bubble beside it', () => {
     const { stage, art, px } = stages.phone;
     const bubble = { width: 250, height: 110 };

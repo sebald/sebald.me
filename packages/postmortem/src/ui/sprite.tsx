@@ -8,15 +8,13 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react';
 
 import type { Sprite } from '../assets/art';
-import { CELL, MIN_DENSITY, PORTRAIT, TALL_CELL } from '../assets/manifest';
+import { CELL, MIN_DENSITY, PORTRAIT } from '../assets/manifest';
 import { faceRoom, isTight } from './air';
 import {
   artPixel,
-  boardPixel,
   LARGEST_CELL,
   largestArt,
   onArtGrid,
@@ -25,7 +23,11 @@ import {
   wideRoom,
 } from './art-pixel';
 import { SIGN_FONT } from './room-signs';
+import { useDevicePixelRatio } from './use-device-pixel-ratio';
+import { useTallBoard } from './use-tall-board';
 import { buildingSize } from './walls';
+
+export { useDevicePixelRatio };
 
 interface SpriteImageProps {
   sprite: Sprite;
@@ -204,28 +206,6 @@ export const PORTRAIT_SIZES = {
   large: 48,
 } as const;
 
-const subscribe = (onChange: () => void) => {
-  let query: MediaQueryList | undefined;
-  const watch = () => {
-    query?.removeEventListener('change', changed);
-    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    query.addEventListener('change', changed);
-  };
-  const changed = () => {
-    watch();
-    onChange();
-  };
-  watch();
-  return () => query?.removeEventListener('change', changed);
-};
-
-export const useDevicePixelRatio = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => window.devicePixelRatio || 1,
-    () => 1,
-  );
-
 /**
  * Keeps `ref`'s box on a whole device pixel, moved by `translate`, so
  * every art pixel in it is the same number of device pixels. Measured a
@@ -255,9 +235,6 @@ export const useOnDevicePixels = (ref: RefObject<HTMLElement | null>) => {
   });
 };
 
-/** The tall stage's width in stage pixels, whatever its height */
-const STAGE_WIDTH = 320;
-
 export const useTopRow = (): number => {
   const { scale } = usePixels();
   return topRow({ font: fontSizeFor(scale), scale });
@@ -266,12 +243,13 @@ export const useTopRow = (): number => {
 /**
  * The board's `--art`, for one of `size` cells a side: on the wide stage as
  * large as the window's height, the row on top and the column beside it allow, up to `LARGEST_CELL`, on the tall
- * one by its cell (`boardPixel`)
+ * one across the page (`tallBoard`)
  */
 export const useBoardPixel = (size: number): string => {
   const { tall, columns, rows, scale } = usePixels();
   const dpr = useDevicePixelRatio();
   const top = useTopRow();
+  const { art: tallArt } = useTallBoard();
   const fit = (space: number, art: number) =>
     artPixel({ space, art, scale, dpr, density: MIN_DENSITY });
   if (!tall) {
@@ -283,9 +261,7 @@ export const useBoardPixel = (size: number): string => {
       largestArt({ cell: CELL, dpr, density: MIN_DENSITY }),
     )}px`;
   }
-  const whole = fit(TALL_CELL, CELL);
-  const width = STAGE_WIDTH * scale;
-  return `${boardPixel({ whole, cell: CELL, width, height: rows * scale })}px`;
+  return `${tallArt}px`;
 };
 
 /** The most the wide board takes, as lengths in CSS: across as it is, down as one of the largest cells, or the column beside a small board would end with it */

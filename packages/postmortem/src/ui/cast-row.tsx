@@ -19,8 +19,8 @@ import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
 import { pointAt } from './floating-ghost';
 import { CrossFace, MaybeSign, PlacedPin } from './marks';
 import { useFaceTile } from './sprite';
-import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
+import { useTallBoard } from './use-tall-board';
 
 interface CastRowProps {
   incident: Incident;
@@ -49,12 +49,15 @@ interface CastRowProps {
   onLook: (member: CastId | null) => void;
 }
 
-/**
- * A face's art on a phone, its border outside: 46 CSS pixels with it at 360
- * wide, over a thumb's 44, and enough for a name of seven letters. At 320 a
- * full cast and the X have room for 42. On the wide stage `useFaceTile`
- */
-const TALL_TILE = 'tall:[--tile:clamp(calc(42px-var(--px)*2),12.2vw,2.875rem)]';
+/** On a phone a face is as large as a thumb, its border included. On the wide stage `useFaceTile` */
+const TALL_TILE = 'tall:[--tile:44px]';
+
+/** On the lower edge of the target's face, where a phone has no line for it under the name */
+const TargetTag = () => (
+  <FaceMark className="mb-(--px) bg-(--bui-ink)/85 px-[2px] text-[10.5px] leading-[1.15] text-(--bui-text-bright)">
+    Target
+  </FaceMark>
+);
 
 /**
  * Each face has its name and number key, so a statement's name finds its
@@ -80,22 +83,26 @@ export const CastRow = ({
 }: CastRowProps) => {
   const row = useRef<HTMLDivElement>(null);
   const { style, crop } = useFaceTile(row, incident.cast.length + 1);
-  const { tall, rows } = usePixels();
-  // Every pixel of height is the statement's there
-  const short = tall && rows < SHORT_ROWS;
+  const { tall } = usePixels();
+  const { names } = useTallBoard();
   const name = cn(
     nameless && 'invisible',
-    // Just clear of a picked one's border, which grows by a stage pixel
-    short && 'leading-[0.85] tall:pt-[calc(var(--px)+1px)]',
+    tall &&
+      (names
+        ? // Just clear of a picked one's border, which grows by a stage pixel:
+          // every pixel of height is the statements'
+          'tall:pt-[calc(var(--px)+1px)] tall:leading-[0.85]'
+        : 'sr-only tall:pt-0'),
   );
-  const info = nameless ? 'invisible' : undefined;
+  // The keys need no room where there are none
+  const info = cn('tall:touch:hidden', nameless && 'invisible');
   return (
     <div
       ref={row}
       data-point={pointAt.faces}
       style={style}
       className={cn(
-        'flex self-stretch [--apart:max(7px,calc(var(--px)*3))] tall:-mx-[calc(var(--px)*6)]',
+        'flex self-stretch [--apart:max(7px,calc(var(--px)*3))] tall:px-[2px]',
         TALL_TILE,
       )}
     >
@@ -145,6 +152,7 @@ export const CastRow = ({
                 <Portrait className="size-(--tile)">
                   <FaceTile member={member} crop={crop} />
                 </Portrait>
+                {tall && target && <TargetTag />}
                 {/* At the question everyone is placed, and it would only cover faces */}
                 {placed && ending === null && (
                   <FaceMark className={WHOLE_FACE}>
@@ -159,7 +167,7 @@ export const CastRow = ({
                 <FaceName className={name}>{cardName(member, tall)}</FaceName>
                 <FaceInfo className={info}>
                   {i < 9 && <KeyCap>{`${i + 1}`}</KeyCap>}
-                  {target && 'Target'}
+                  {!tall && target && 'Target'}
                 </FaceInfo>
               </Face>
             );
@@ -171,15 +179,14 @@ export const CastRow = ({
           chosen={crossing}
           disabled={ending !== null || !canCross}
           aria-keyshortcuts="X"
-          aria-label="Cross out, for a cell where nobody was"
+          // What it shows has to be in what it is called
+          aria-label={`${tall ? 'X: cross' : 'Cross'} out, for a cell where nobody was`}
           onClick={onCross}
         >
           <Portrait className="size-(--tile)">
             <CrossFace />
           </Portrait>
-          <FaceName className={name}>
-            {tall ? 'Cross\nout' : 'Cross out'}
-          </FaceName>
+          <FaceName className={name}>{tall ? 'X' : 'Cross out'}</FaceName>
           <FaceInfo className={info}>
             <KeyCap>X</KeyCap>
           </FaceInfo>

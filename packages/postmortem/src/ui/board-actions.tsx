@@ -6,7 +6,6 @@ import {
   MenuDivider,
   MenuItem,
   MenuSwitch,
-  usePixels,
   useSound,
 } from '@sebald/blip-ui';
 
@@ -15,48 +14,40 @@ import type { Asked } from './more';
 import { setShowNames, useShowNames } from './switches';
 
 interface BoardActionsProps {
-  short: boolean;
   canUndo: boolean;
   canRedo: boolean;
   canHint: boolean;
-  /** How many statements there are to open: none yet at the start of Day One */
-  statementCount: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUndo: () => void;
   onRedo: () => void;
   onHint: () => void;
-  onStatements: () => void;
   onAsk: (asked: Asked) => void;
   onLeave: () => void;
   canSkip: boolean;
 }
 
 export const BoardActions = ({
-  short,
   canUndo,
   canRedo,
   canHint,
-  statementCount,
   open,
   onOpenChange,
   onUndo,
   onRedo,
   onHint,
-  onStatements,
   onAsk,
   onLeave,
   canSkip,
 }: BoardActionsProps) => {
-  const { tall } = usePixels();
   const { settings, toggle } = useSound();
   const allNames = useShowNames();
   return (
     <ActionBar
       variant="framed"
       aria-label="Actions"
-      // The room goes to the statements there
-      className={short ? 'py-0' : undefined}
+      // On a phone the room goes to the statements
+      className="tall:border-t-0 tall:py-0 tall:[&_button]:gap-0"
     >
       <ActionBarGroup>
         <ActionBarButton
@@ -87,22 +78,6 @@ export const BoardActions = ({
           onClick={onHint}
         />
       </ActionBarGroup>
-      {tall && (
-        <ActionBarGroup>
-          <ActionBarButton
-            icon="list"
-            label="Statements"
-            // How many there are, beside the icon: a phone never shows them
-            // all, and a line that says so takes the room of a statement
-            data-count={statementCount}
-            aria-label={`Statements, ${statementCount} in all`}
-            className="after:absolute after:top-[calc(50%-1.25rem)] after:left-[calc(50%+0.9rem)] after:text-[0.8em] after:leading-5 after:content-[attr(data-count)]"
-            aria-keyshortcuts="S"
-            disabled={statementCount === 0}
-            onClick={onStatements}
-          />
-        </ActionBarGroup>
-      )}
       <ActionBarGroup>
         <ActionBarMenu
           label="More"
