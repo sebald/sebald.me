@@ -11,6 +11,7 @@ import {
   cellsOf,
   crossingFrom,
   goalCell,
+  idleOn,
   isDone,
   mistakeOn,
   noteOn,
@@ -161,7 +162,7 @@ describe('Day One’s ghost', () => {
     const beat = DAY_ONE_BEATS[at('x')]!;
     const jo = boardWith(place('jo', [4, 2]));
     const done = (board = jo, on = beat) =>
-      isDone(on, incident, board, id('jo'));
+      isDone(on, board, id('jo'), mistakeOn(on, incident, board));
     assert.ok(done());
     assert.ok(!done(emptyBoard()));
     assert.ok(!done(act(jo, place('jo', [3, 3]))));
@@ -171,7 +172,29 @@ describe('Day One’s ghost', () => {
     const others = [place('it', [1, 3]), place('laptop', [2, 4])];
     const ready = others.reduce(act, jo);
     assert.ok(done(ready, alone));
-    assert.ok(!isDone(alone, incident, ready, id('intern')));
+    assert.ok(!isDone(alone, ready, id('intern'), null));
+  });
+
+  it('lets nobody else be picked while it asks for someone', () => {
+    const beat = DAY_ONE_BEATS[at('laptop')]!;
+    const missing = mistakeOn(beat, incident, boardWith(place('jo', [4, 2])));
+    assert.match(missing!.say, /^Uwe is off/);
+    assert.ok(canPick(beat, id('it'), missing));
+    assert.ok(!canPick(beat, id('laptop'), missing));
+    assert.ok(canPick(beat, id('laptop')));
+  });
+
+  it('names who to pick, but not while it asks for someone else', () => {
+    const lines = DAY_ONE_BEATS[at('lines')]!;
+    assert.equal(idleOn(lines, null), 'Pick the laptop first.');
+    const missing = mistakeOn(lines, incident, emptyBoard());
+    assert.match(missing!.say, /^Jo is off/);
+    assert.equal(idleOn(lines, missing), undefined);
+    const floor = DAY_ONE_BEATS[at('floor')]!;
+    const strayed = mistakeOn(floor, incident, boardWith(place('jo', [3, 4])));
+    assert.ok(strayed);
+    assert.equal(idleOn(floor, strayed), 'Pick Jo first.');
+    assert.equal(idleOn(DAY_ONE_BEATS[at('task')]!, null), undefined);
   });
 
   it('brings the X with the first beat that asks for one', () => {
@@ -191,9 +214,9 @@ describe('Day One’s ghost', () => {
 
   it('is done with whoever can’t be picked any more', () => {
     const sofa = DAY_ONE_BEATS[at('sofa')]!;
-    assert.ok(isDone(sofa, incident, emptyBoard(), id('laptop')));
-    assert.ok(!isDone(sofa, incident, emptyBoard(), id('jo')));
-    assert.ok(!isDone(null, incident, emptyBoard(), id('laptop')));
+    assert.ok(isDone(sofa, emptyBoard(), id('laptop'), null));
+    assert.ok(!isDone(sofa, emptyBoard(), id('jo'), null));
+    assert.ok(!isDone(null, emptyBoard(), id('laptop'), null));
   });
 
   it('picks nobody by itself whose turn has not come', () => {

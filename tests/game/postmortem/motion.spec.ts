@@ -214,17 +214,15 @@ test.describe('the ghost of Day One', () => {
       saveWith(
         save => startIncident(save, 'INC-000'),
         save =>
-          id === 'undo'
-            ? keepBoard(
-                save,
-                'INC-000',
-                act(emptyBoard(), {
-                  kind: 'place',
-                  member: jo.id,
-                  position: SOFA,
-                }),
-              )
-            : save,
+          keepBoard(
+            save,
+            'INC-000',
+            act(emptyBoard(), {
+              kind: 'place',
+              member: jo.id,
+              position: SOFA,
+            }),
+          ),
         save => advanceBeats(save, beat(id)),
       ),
     );

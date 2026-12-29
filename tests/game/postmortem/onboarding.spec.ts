@@ -96,6 +96,7 @@ const openAt = async (
   page: Page,
   id: string,
   placed: Record<string, Position> = placedBefore(id),
+  words = DAY_ONE_BEATS[beat(id)]!.say,
 ) => {
   const state = Object.entries(placed).reduce(
     (state, [member, position]) =>
@@ -115,7 +116,7 @@ const openAt = async (
     ),
   );
   await choose(page, 'Continue');
-  await says(page, id);
+  await expect(ghost(page)).toContainText(words);
 };
 
 test.describe('Day One, “Ask around”', () => {
@@ -389,12 +390,15 @@ test.describe('Day One, “Ask around”', () => {
     await press(page, action(page, 'Undo'));
     await next(page);
     await expect(ghost(page)).toContainText('There is only one sofa.');
+    await placeOn(page, 'jo', [3, 4]);
+    await expect(ghost(page)).toContainText('There is only one sofa.');
+    await placeOn(page, 'jo', [4, 2]);
+    await says(page, 'lines');
     await placeOn(page, 'laptop', [4, 3]);
     await says(page, 'windows');
+    await press(page, action(page, 'Undo'));
     await next(page);
-    await expect(ghost(page)).toContainText('There is only one sofa.');
-    await press(page, cell(page, incident, [4, 2]));
-    await placeOn(page, 'jo', [3, 4]);
+    // A press moves Jo there, and is no look
     await expect(ghost(page)).toContainText('There is only one sofa.');
     await placeOn(page, 'jo', [4, 2]);
     await says(page, 'beside');
@@ -410,6 +414,78 @@ test.describe('Day One, “Ask around”', () => {
       board(page).getByText('Pick someone from the cast first.'),
     ).toBeVisible();
     await expect(cell(page, incident, [1, 3])).not.toHaveAccessibleName(/, X/);
+  });
+
+  test('asks for someone back, and hides neither their cell nor lets another take it', async ({
+    page,
+  }, info) => {
+    test.slow();
+    const sizes =
+      info.project.name === 'phone'
+        ? [
+            { width: 412, height: 839 },
+            { width: 390, height: 664 },
+            { width: 375, height: 553 },
+            { width: 360, height: 640 },
+          ]
+        : [
+            { width: 1280, height: 800 },
+            { width: 640, height: 400 },
+          ];
+    const homes: Record<string, Position> = {
+      jo: [4, 2],
+      it: [1, 3],
+      laptop: [2, 4],
+    };
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      for (const [id, who, words] of [
+        ['lines', 'jo', 'Jo is off the sofa again.'],
+        ['x', 'jo', 'Jo is off the sofa again.'],
+        ['laptop', 'it', 'Uwe is off the board again.'],
+        ['alone', 'it', 'Uwe is off the board again.'],
+        ['alone', 'laptop', 'The laptop is off the board again.'],
+      ] as const) {
+        const { [who]: _gone, ...placed } = placedBefore(id);
+        await openAt(page, id, placed, words);
+        await atRest(page);
+        const home = cell(page, incident, homes[who]!);
+        const what = `${who} in ${id} at ${size.width}x${size.height}`;
+        await clearOf(page, home, `${what}: cell`);
+        await clearOf(page, castMember(page, nameOf(who)), `${what}: face`);
+        await evidence(page, `back-${id}-${who}-${size.width}`);
+      }
+    }
+    // As they get there: with the laptop picked as Undo takes Uwe away
+    await openAt(page, 'one-window');
+    await placeOn(page, 'it', [1, 3]);
+    await says(page, 'laptop');
+    await press(page, action(page, 'Undo'));
+    await expect(ghost(page)).toContainText('Uwe is off the board again.');
+    await press(page, cell(page, incident, [1, 3]));
+    await expect(cell(page, incident, [1, 3])).not.toHaveAccessibleName(
+      /laptop/i,
+    );
+    await placeOn(page, 'it', [1, 3]);
+    await says(page, 'laptop');
+  });
+
+  test('names who to pick where a press comes too early', async ({ page }) => {
+    const early = async (id: string, position: Position, words: string) => {
+      await says(page, id);
+      await press(page, cell(page, incident, position));
+      await expect(board(page).getByText(words, { exact: true })).toBeVisible();
+    };
+    await openAt(page, 'task');
+    await next(page);
+    await early('floor', [3, 3], 'Pick Jo first.');
+    await placeOn(page, 'jo', [3, 3]);
+    await placeOn(page, 'jo', [4, 4]);
+    await early('thing', [4, 2], 'Pick the laptop first.');
+    await placeOn(page, 'laptop', [4, 2]);
+    await placeOn(page, 'jo', [4, 2]);
+    await next(page);
+    await early('lines', [4, 3], 'Pick the laptop first.');
   });
 
   test('leaves Finn’s face free, and nobody else picked', async ({

@@ -50,6 +50,8 @@ export interface BeatMistake {
     | { kind: 'at'; member: CastId; cell: Position }
     /** Has a place although the beat asks for something else first */
     | { kind: 'placed'; member: CastId }
+    /** Stands in the row or column of one of these cells, which someone else has to get back to */
+    | { kind: 'blocks'; member: CastId; cells: readonly Position[] }
     /** Had a place in an earlier beat and has none now */
     | { kind: 'missing'; member: CastId }
     /** One of these cells has an X; of a `cells` target only those light up */
@@ -104,6 +106,7 @@ export type Beat = BeatBase &
     | {
         /** Waits for the player */
         move: { kind: 'do'; goal: BeatGoal };
+        /** In the order the people got their places: whoever came later could stand in the way of one before */
         mistakes?: readonly BeatMistake[];
         /** The note on a press that does nothing, as nobody is picked */
         idle?: string;
@@ -187,6 +190,11 @@ const laptopPlaced = (say: string): BeatMistake => ({
 const LAPTOP_TOO_EARLY = laptopPlaced(
   'The laptop comes later. Undo takes it back.',
 );
+/** Before whoever is missing: they could not be put back */
+const LAPTOP_IN_THE_WAY: BeatMistake = {
+  ...LAPTOP_TOO_EARLY,
+  when: { kind: 'blocks', member: LAPTOP, cells: [SOFA, [1, 3]] },
+};
 
 /** An X on a cell the statements so far don't rule out */
 const tooEarly = (who: string, cells: readonly Position[]): BeatMistake => ({
@@ -388,7 +396,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     pickable: [JO],
     move: { kind: 'do', goal: { kind: 'look', cell: [3, 1] } },
     notes: [{ cells: [SOFA], say: 'That’s beside it too, but Jo is there.' }],
-    mistakes: [JO_MISSING, JO_STRAYED],
+    mistakes: [LAPTOP_TOO_EARLY, JO_MISSING, JO_STRAYED],
     idle: 'That’s not beside this plant.',
   },
   {
@@ -451,6 +459,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     pickable: [JO, IT, LAPTOP],
     move: { kind: 'do', goal: { kind: 'place', member: LAPTOP, cell: [2, 4] } },
     mistakes: [
+      LAPTOP_IN_THE_WAY,
       JO_MISSING,
       JO_STRAYED,
       IT_MISSING,
@@ -471,12 +480,13 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     pickable: [JO, IT, LAPTOP, INTERN],
     move: { kind: 'do', goal: { kind: 'fits' } },
     mistakes: [
+      LAPTOP_IN_THE_WAY,
       JO_MISSING,
       JO_STRAYED,
       IT_MISSING,
-      LAPTOP_MISSING,
       IT_AT_THE_WRONG_WINDOW,
       IT_STRAYED,
+      LAPTOP_MISSING,
       LAPTOP_STRAYED,
       INTERN_STRAYED,
     ],

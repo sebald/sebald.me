@@ -89,6 +89,10 @@ const isMade = (
   if (when.kind === 'missing') return !at;
   if (!at) return false;
   if (when.kind === 'placed') return true;
+  if (when.kind === 'blocks')
+    return when.cells.some(
+      ([row, column]) => at[0] === row || at[1] === column,
+    );
   if (when.kind === 'at') return samePosition(at, when.cell);
   if (when.unless && samePosition(at, when.unless)) return false;
   return (
@@ -110,6 +114,24 @@ export const mistakeOn = (
       !(isNew && mistake.afterOwnLine) && isMade(mistake, incident, board),
   ) ?? null;
 
+/** Who the player has to move to put it right, or null where it is about an X */
+export const askedFor = ({ when }: BeatMistake): CastId | null =>
+  when.kind === 'crossed' ? null : when.member;
+
+/**
+ * While the ghost asks for someone, nobody else can be picked: they could be
+ * put where that one has to go, and the ghost would ask for the impossible
+ */
+export const canPick = (
+  beat: Beat | null,
+  member: CastId,
+  mistake: BeatMistake | null = null,
+): boolean => {
+  if (beat === null) return true;
+  const asked = mistake && askedFor(mistake);
+  return asked ? asked === member : beat.pickable.includes(member);
+};
+
 /**
  * Whether to let go of `member`: they can't be picked in this beat, or they
  * are in place and it is about something else, so the next press on the board
@@ -118,19 +140,15 @@ export const mistakeOn = (
  */
 export const isDone = (
   beat: Beat | null,
-  incident: Incident,
   board: BoardState,
   member: CastId,
+  mistake: BeatMistake | null,
 ): boolean => {
   if (beat === null) return false;
-  if (!canPick(beat, member)) return true;
+  if (!canPick(beat, member, mistake)) return true;
   const goal = goalOf(beat);
   const isAbout = goal !== null && 'member' in goal && goal.member === member;
-  return (
-    !isAbout &&
-    board.placements.has(member) &&
-    mistakeOn(beat, incident, board) === null
-  );
+  return !isAbout && board.placements.has(member) && mistake === null;
 };
 
 /** Whether a press only shows a cell: nobody is picked, placed or moved by it */
@@ -146,6 +164,18 @@ export const noteOn = (
     ? beat.notes?.find(({ cells }) => hasCell(cells, position))?.say
     : undefined;
 
+/** The beat's own word for a press with nobody picked, unless the ghost asks for someone else first */
+export const idleOn = (
+  beat: Beat,
+  mistake: BeatMistake | null,
+): string | undefined => {
+  if (beat.move.kind !== 'do') return undefined;
+  const { goal } = beat.move;
+  const asked = mistake && askedFor(mistake);
+  const isAbout = 'member' in goal && goal.member === asked;
+  return asked && !isAbout ? undefined : beat.idle;
+};
+
 /** The X comes with the first beat that asks for one */
 export const crossingFrom = DAY_ONE_BEATS.findIndex(
   beat => goalOf(beat)?.kind === 'cross',
@@ -160,9 +190,6 @@ export const goalCell = (beat: Beat): Position | null => {
   const goal = goalOf(beat);
   return goal && 'cell' in goal ? goal.cell : null;
 };
-
-export const canPick = (beat: Beat | null, member: CastId) =>
-  beat === null || beat.pickable.includes(member);
 
 /** What the ghost points out with its words; of the cells with an X too many only those that have one */
 export const pointedOutBy = (

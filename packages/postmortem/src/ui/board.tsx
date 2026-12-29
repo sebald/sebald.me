@@ -42,9 +42,11 @@ import {
 } from '../lib/ending';
 import { hint as hintOn } from '../lib/engine';
 import {
+  askedFor,
   cellsOf,
   crossingFrom,
   goalCell,
+  idleOn,
   mistakeOn,
   noteOn,
   onlyLooks,
@@ -53,13 +55,7 @@ import {
 import { emptiedIn, pictureText } from '../lib/hint-text';
 import type { CastId, Incident } from '../lib/incident';
 import { capital, namedIn } from '../lib/named';
-import {
-  type Action,
-  type BoardState,
-  type History,
-  act,
-  startHistory,
-} from '../lib/play';
+import type { Action, BoardState } from '../lib/play';
 import {
   cellLabel,
   EVERYONE_PLACED,
@@ -83,11 +79,11 @@ import {
   type Fact,
   type Game,
   mayPick,
+  resume,
   step,
   toldMistake,
   type Turn,
 } from '../lib/step';
-import { reopened } from '../lib/tick-off';
 import { useAim } from './aim';
 import { answerOf } from './answers';
 import { useBareCell } from './bare-cell';
@@ -236,27 +232,6 @@ const FACE_EDGE = 1;
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
-/**
- * A saved board has no history, but Day One's ghost says that Undo takes a
- * mistake back: one the player left with can still be undone
- */
-const historyOf = (
-  incident: Incident,
-  board: BoardState,
-  mistake: BeatMistake | null,
-): History => {
-  const when = mistake?.when;
-  if (when?.kind !== 'breaks' && when?.kind !== 'at')
-    return startHistory(board);
-  return {
-    ...startHistory(board),
-    // Their statements were still open then
-    past: [
-      reopened(incident, act(board, { kind: 'pickUp', member: when.member })),
-    ],
-  };
-};
-
 const pointsOf = (target: BeatTarget): string[] => {
   switch (target.kind) {
     case 'cast':
@@ -356,20 +331,7 @@ const Play = ({
   const play = useFeedback();
   const touch = useInputKind() === 'touch';
 
-  const [game, setGame] = useState<Game>(() => {
-    const at = beatOf({ done: beats });
-    return {
-      history: historyOf(incident, saved, at && mistakeOn(at, incident, saved)),
-      selected: nextUnplaced(incident, saved, null, member =>
-        mayPick({ done: beats }, member),
-      ),
-      crossing: false,
-      twice: false,
-      last: null,
-      done: beats,
-      foundBy: null,
-    };
-  });
+  const [game, setGame] = useState(() => resume(incident, saved, beats));
   const { history, selected, crossing, twice, done } = game;
   const board = history.present;
   const [left, setLeft] = useState<Left>(NOTHING_LEFT);
@@ -880,6 +842,24 @@ const Play = ({
     };
   };
 
+  /** Day One names who to pick, or says nothing where it asks for no pick */
+  const nobodyText = (now: Game): string | undefined => {
+    const at = beatOf(now);
+    const isNobodyLeft =
+      nextUnplaced(incident, board, null, member =>
+        mayPick(now, member, incident),
+      ) === null;
+    if (!at) {
+      return isNobodyLeft
+        ? EVERYONE_PLACED
+        : refusalText(incident, { reason: 'nobody' });
+    }
+    const told = toldMistake(now, incident);
+    const own = idleOn(at, told);
+    if (own || (isNobodyLeft && !told)) return own;
+    return refusalText(incident, { reason: 'nobody' });
+  };
+
   const press = (position: Position) => {
     setLooking(null);
     // The grid reports a look only when the cursor moves, not on the cell it is on
@@ -902,17 +882,10 @@ const Play = ({
         }));
         // A press that would look, with a mistake to put right first
         const isMending = mistake !== null && onlyLooks(beat);
-        // Day One: nobody to pick now, so the beat has its own word for it, or none
         const text =
           (isMending ? undefined : noteOn(beat, position)) ??
-          (refusal.reason === 'nobody' &&
-          !isMending &&
-          nextUnplaced(incident, board, null, member =>
-            mayPick(now, member),
-          ) === null
-            ? beat
-              ? beatOf(now)?.idle
-              : EVERYONE_PLACED
+          (refusal.reason === 'nobody'
+            ? nobodyText(now)
             : refusalText(incident, refusal));
         if (!text) return;
         refuse({
@@ -945,7 +918,7 @@ const Play = ({
 
   const select = (member: CastId, by?: 'mouse' | 'number') => {
     setLooking(null);
-    if (point(member) || !mayPick(game, member))
+    if (point(member) || !mayPick(game, member, incident))
       return void send({ kind: 'pass' });
     if (member === selected && !crossing) {
       send({ kind: 'pass' });
@@ -1273,6 +1246,9 @@ const Play = ({
   }, [people, culprit, revealScene]);
   const how = beat && !mistake ? beat.how : undefined;
   const goal = beat && goalCell(beat);
+  const asked = mistake && askedFor(mistake);
+  /** Where the one the ghost asks for has to go, which its bubble may not hide */
+  const mending = asked ? incident.solution.get(asked)! : null;
   /**
    * No room for a larger bubble: a low phone, a page zoomed until its stage
    * scrolls, or on any phone Day One's last words, which are the longest and
@@ -1286,7 +1262,7 @@ const Play = ({
       stage={stageRef}
       label="Ghost"
       fit={low ? 'low' : 'large'}
-      keepsClear={isLast}
+      keepsClear={isLast || mending !== null}
       says={says.say}
       targets={pointedOut
         .slice(0, 1)
@@ -1299,8 +1275,12 @@ const Play = ({
         .flatMap(target => pointsOf(target))}
       needed={[
         ...pointedOut.slice(1).flatMap(target => pointsOf(target)),
-        ...(goal ? [pointAt.cell(goal)] : []),
-        ...neededFor(beat, incident),
+        ...(mending
+          ? [pointAt.cell(mending)]
+          : [
+              ...(goal ? [pointAt.cell(goal)] : []),
+              ...neededFor(beat, incident),
+            ]),
       ]}
       controls={
         <>
@@ -1611,7 +1591,7 @@ const Play = ({
       ending={ending}
       denied={denied}
       pointed={facesPointed}
-      canPick={member => ending !== null || mayPick(game, member)}
+      canPick={member => ending !== null || mayPick(game, member, incident)}
       canCross={canCross}
       onSelect={(member, byPointer) =>
         select(member, byPointer && !touch ? 'mouse' : undefined)

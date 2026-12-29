@@ -87,6 +87,10 @@ const isMade = ({ when }: BeatMistake, state: BoardState) => {
   if (when.kind === 'missing') return !at;
   if (!at) return false;
   if (when.kind === 'placed') return true;
+  if (when.kind === 'blocks')
+    return when.cells.some(
+      ([row, column]) => at[0] === row || at[1] === column,
+    );
   if (when.kind === 'at') return samePosition(at, when.cell);
   if (when.unless && samePosition(at, when.unless)) return false;
   return (

@@ -7,7 +7,14 @@ import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type CastId, CastIdSchema, parseIncident } from './incident';
 import { type BoardState, startHistory } from './play';
 import { fromSaved, toSaved } from './save';
-import { type Command, type Fact, type Game, step, toldMistake } from './step';
+import {
+  type Command,
+  type Fact,
+  type Game,
+  resume,
+  step,
+  toldMistake,
+} from './step';
 
 const parsed = parseIncident(inc000);
 if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
@@ -387,8 +394,11 @@ describe('a way through Day One that a bubble invites', () => {
   it('sends Jo back to the sofa at once when Undo took them from it', () => {
     const lines = play([...toUndo, UNDO, NEXT]);
     assert.match(told(lines), /^There is only one sofa/);
-    // Refused by Jo’s column there, the laptop has taught its rule all the same
-    const beside = play([...put(laptop, 4, 3), NEXT], lines.game);
+    // Taken off the sofa again right before the look
+    const beside = play(
+      [...put(jo, 4, 2), ...put(laptop, 4, 3), UNDO, NEXT],
+      lines.game,
+    );
     assert.equal(beat(beside), 'beside');
     assert.match(told(beside), /^There is only one sofa/);
     // Until then a press moves Jo and is no look
@@ -414,6 +424,30 @@ describe('a way through Day One that a bubble invites', () => {
       told(play(put(jo, 3, 4), elsewhere.game)),
       /^There is only one sofa/,
     );
+  });
+
+  it('lets nobody into the place of someone Undo took off the board', () => {
+    const uwes = play([...toLaptop, UNDO, press(1, 3)]);
+    assert.match(told(uwes), /^Uwe is off the board/);
+    assert.equal(boardOf(uwes).placements.has(laptop), false);
+    const back = play(put(uwe, 1, 3), uwes.game);
+    assert.equal(told(back), '');
+    assert.equal(back.game.selected, laptop);
+
+    const laptops = play([...toLaptop, press(2, 4), UNDO, press(2, 4)]);
+    assert.match(told(laptops), /^The laptop is off the board/);
+    assert.equal(boardOf(laptops).placements.has(finn), false);
+    const ready = play(put(laptop, 2, 4), laptops.game);
+    assert.equal(ready.game.selected, finn);
+  });
+
+  it('can still take a mistake back after a reload', () => {
+    const { game } = play([...toThing, ...put(laptop, 2, 4)]);
+    assert.match(told({ game }), /^That’s free floor/);
+    const loaded = resume(rules.incident, game.history.present, game.done);
+    const back = play([UNDO], loaded);
+    assert.equal(told(back), '');
+    assert.deepEqual(seats(back), [jo]);
   });
 
   it('puts the X down once it has done what it was for', () => {
