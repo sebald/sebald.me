@@ -55,7 +55,7 @@ import {
 } from '../lib/guide';
 import { emptiedIn, pictureText } from '../lib/hint-text';
 import type { CastId, Incident } from '../lib/incident';
-import { capital, namedIn } from '../lib/named';
+import { capital, namedIn, onlyUnplaced } from '../lib/named';
 import type { Action, BoardState } from '../lib/play';
 import {
   cellLabel,
@@ -1121,12 +1121,44 @@ const Play = ({
     const { rowNames, columnNames } = incident.board;
     return `${rowNames[at[0] - 1]}, ${columnNames[at[1] - 1]}`;
   };
+  const lookAtStatement = (clue: number | null) =>
+    setLooking(
+      clue === null
+        ? null
+        : {
+            clue,
+            from: 'statement',
+            members: namedIn(incident.clues[clue]!),
+          },
+    );
+  const locate = (member: CastId) => {
+    setLooking({ members: [member], from: 'statement' });
+    announce(`${capital(nameOf(member))}: ${whereIs(member)}`);
+  };
   const pointing: Pointing = {
     highlight,
     whereIs,
-    onPoint: member => {
-      setLooking({ members: [member], from: 'statement' });
-      announce(`${capital(nameOf(member))}: ${whereIs(member)}`);
+    onPoint: locate,
+    onTap: (index, member) => {
+      if (member === undefined && looking?.clue === index)
+        return lookAtStatement(null);
+      const pick = member ?? onlyUnplaced(incident.clues[index]!, placements);
+      if (
+        pick === null ||
+        placements.has(pick) ||
+        crossing ||
+        maybe ||
+        ghost ||
+        incident.severity === 'onboarding'
+      ) {
+        return member === undefined ? lookAtStatement(index) : locate(member);
+      }
+      // A repeated face press toggles Maybe. Reading another clue about them never does.
+      if (pick !== selected) {
+        select(pick);
+        announce(`${capital(nameOf(pick))} selected`);
+      }
+      lookAtStatement(index);
     },
   };
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
@@ -1677,17 +1709,7 @@ const Play = ({
         hinted={picture?.clues ?? (stressed === null ? [] : [stressed])}
         pointing={pointing}
         onTick={tick}
-        onLook={clue =>
-          setLooking(
-            clue === null
-              ? null
-              : {
-                  clue,
-                  from: 'statement',
-                  members: namedIn(incident.clues[clue]!),
-                },
-          )
-        }
+        onLook={lookAtStatement}
         // On the phone the list goes on under the finger
         onAll={!tall ? () => setOverlay('statements') : undefined}
         question={heading ? undefined : goalText(incident)}

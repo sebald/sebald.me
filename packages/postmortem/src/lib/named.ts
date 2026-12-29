@@ -1,4 +1,5 @@
 import type { CastId, Clue, Incident } from './incident';
+import type { Placements } from './rules';
 
 export const nameOf = (incident: Incident, id: CastId) =>
   incident.cast.find(member => member.id === id)!.name;
@@ -15,6 +16,14 @@ export const namesSubject = (clue: Clue) => clue.type !== 'roomCount';
 export const namedIn = (clue: Clue): readonly CastId[] => {
   if (!namesSubject(clue)) return [];
   return 'other' in clue ? [clue.subject, clue.other] : [clue.subject];
+};
+
+export const onlyUnplaced = (
+  clue: Clue,
+  placements: Placements,
+): CastId | null => {
+  const available = namedIn(clue).filter(id => !placements.has(id));
+  return available.length === 1 ? available[0]! : null;
 };
 
 /** Says where someone was not */
