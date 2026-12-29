@@ -27,8 +27,8 @@ export const STAGE_WIDTH = 320;
 /** By the building of every incident after Day One, whose cells are then as large on its smaller one */
 const BUILDING = buildingSize(6);
 
-/** What faces and buttons take of the page beside the building, in CSS pixels, without names and with them */
-const BESIDE = { nameless: 93.1, named: 104.7 };
+/** What faces and buttons take of the page beside the building at most, in CSS pixels, without names and with them: up to 1.8 less in some incidents */
+const BESIDE = { nameless: 92.1, named: 105 };
 
 /** With less than this under a building as wide as the screen the names give way */
 const NAMES_FROM = 180;
@@ -39,8 +39,8 @@ export const HEADING = 60;
 /** Under a small building the ghost's bubble needs this much, and so stands there before the question does */
 const HEADING_FROM = 300;
 
-/** The list calls a line cut by less than a pixel whole; not all of it, or a rounding error could cost one */
-const ROUNDING = 0.9;
+/** The list calls a line cut by less than a pixel whole; only half of it, as the list rests on device pixels */
+const ROUNDING = 0.5;
 
 /** A statement of up to two lines of text */
 const ONE_STATEMENT = 41;

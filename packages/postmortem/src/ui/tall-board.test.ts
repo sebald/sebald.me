@@ -120,6 +120,9 @@ for (const dpr of DENSITIES)
     });
   }
 
+/** A list rests on whole device pixels, up to half of one off at two a CSS pixel; the rest is the browser's rounding */
+const OFF = 0.4;
+
 /** The picks that would show fewer statements in a list so high than they did */
 const fewer = (width: number, page: number, dpr: string, room: number) => {
   const incidents: Record<string, string> =
@@ -129,7 +132,7 @@ const fewer = (width: number, page: number, dpr: string, room: number) => {
       n => NEW_LINE[n],
     );
     return counts.flatMap((count, n) =>
-      shownNow(room, heights, about[i]![1][n]!) < count
+      shownNow(room - OFF, heights, about[i]![1][n]!) < count
         ? [`${id} at ${width}x${page}@${dpr}, person ${n + 1}`]
         : [],
     );

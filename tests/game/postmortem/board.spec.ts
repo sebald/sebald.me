@@ -452,6 +452,32 @@ test.describe('the board', () => {
     }
   });
 
+  test('the incidents with the longest statements show as many of them as before the building filled the width', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a phone');
+    const page = await browser.newPage({
+      viewport: { width: 360, height: 640 },
+      deviceScaleFactor: 3,
+      isMobile: true,
+      hasTouch: true,
+      baseURL: project.use.baseURL,
+    });
+    // Whose pick needs a line of three between two others, and had all three
+    for (const [id, nth] of [
+      ['INC-007', 5],
+      ['INC-011', 5],
+      ['INC-026', 2],
+    ] as const) {
+      const { cast } = await playOn(page, id);
+      for (const { name } of cast.slice(0, nth + 1))
+        await press(page, castMember(page, name));
+      await atRest(page);
+      expect((await wholeLines(page)).length, id).toBeGreaterThanOrEqual(3);
+    }
+    await page.close();
+  });
+
   test('on a short phone the finger reaches every statement, the question over them too, and nothing but a pick moves them back', async ({
     browser,
   }, { project }) => {
