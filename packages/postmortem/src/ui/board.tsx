@@ -1052,7 +1052,7 @@ const Play = ({
     skip();
   }, named !== null);
 
-  const titleHold = useHold(cheats ? togglePeek : undefined);
+  const peekHold = useHold(cheats ? togglePeek : undefined);
 
   useKeydown(
     event => {
@@ -1610,11 +1610,9 @@ const Play = ({
 
   const actions = (
     <BoardActions
-      short={short}
       canUndo={history.past.length > 0}
       canRedo={history.future.length > 0}
       canHint={ending === null && canHint}
-      statementCount={statementCount}
       open={overlay === 'more'}
       onOpenChange={next => {
         if (next) more();
@@ -1624,7 +1622,6 @@ const Play = ({
       onUndo={back}
       onRedo={forward}
       onHint={hint}
-      onStatements={() => setOverlay('statements')}
       onAsk={ask}
       onLeave={onLeave}
       canSkip={onSkip !== undefined}
@@ -1682,11 +1679,10 @@ const Play = ({
                 },
           )
         }
-        // On the phone the bar's button leads there
+        // On the phone the list goes on under the finger
         onAll={!tall ? () => setOverlay('statements') : undefined}
         tight={short}
-        // Down to the bar: three lines need every pixel
-        className={cn('w-full', short && '-mb-related')}
+        className="w-full"
       />
     ) : (
       <div className="flex-1" />
@@ -1712,15 +1708,16 @@ const Play = ({
       )}
       <BoardLayout
         size={size}
-        short={short}
         isOver={named !== null}
         stageRef={stageRef}
         columnRef={columnRef}
         wordsRef={hintRef}
         title={
-          <BoardTitle incident={incident} short={short} hold={titleHold} />
+          <BoardTitle incident={incident} hold={tall ? undefined : peekHold} />
         }
-        goal={<BoardGoal incident={incident} short={short} />}
+        goal={
+          <BoardGoal incident={incident} hold={tall ? peekHold : undefined} />
+        }
         resting={resting}
         plan={
           <>
@@ -1783,7 +1780,7 @@ export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
   return (
     <Stage name="Board" wholeWindow>
       <NotificationProvider>
-        <TallBoardKept>
+        <TallBoardKept size={props.incident.board.size}>
           <Play
             // A restart starts all of the board's state over, the open hint included
             key={attempt}

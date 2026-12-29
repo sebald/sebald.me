@@ -4,6 +4,7 @@ import type { ReactNode, Ref } from 'react';
 import { WIDE_GAP } from './art-pixel';
 import { px, useBoardMost, useTopRow } from './sprite';
 import { cn } from './styles.utils';
+import { useTallBoard } from './use-tall-board';
 
 /** The most the wide column takes, in stage pixels: wider, its lines are hard to follow */
 const COLUMN_MOST = 240;
@@ -19,14 +20,12 @@ const FOOT_GAP =
 interface BoardLayoutProps {
   /** Cells a side */
   size: number;
-  /** A low phone, where every line counts */
-  short: boolean;
   /** The answer is out: the controls can't be reached any more */
   isOver: boolean;
   stageRef: Ref<HTMLDivElement>;
   /** The column beside the wide board */
   columnRef: Ref<HTMLDivElement>;
-  /** Around the ghost's words where they may lie over the faces */
+  /** Around the ghost's words on a phone, where they may lie over the faces */
   wordsRef: Ref<HTMLDivElement>;
   title: ReactNode;
   goal: ReactNode;
@@ -48,7 +47,6 @@ interface BoardLayoutProps {
  */
 export const BoardLayout = ({
   size,
-  short,
   isOver,
   stageRef,
   columnRef,
@@ -65,6 +63,7 @@ export const BoardLayout = ({
   children,
 }: BoardLayoutProps) => {
   const { tall } = usePixels();
+  const { heading } = useTallBoard();
   const topHeight = useTopRow();
   const most = useBoardMost(size);
   return (
@@ -84,18 +83,19 @@ export const BoardLayout = ({
       {tall ? (
         <div
           ref={stageRef}
-          className={cn(
-            'absolute inset-0 flex flex-col items-center px-window',
-            short ? 'gap-related pt-joined' : 'gap-regular pt-window',
-          )}
+          className="absolute inset-0 flex flex-col items-center"
         >
-          <div className="w-full">
+          <div className={cn('w-full shrink-0', heading && 'py-joined')}>
             {title}
             {goal}
           </div>
-          <div className="relative">{plan}</div>
-          {cast}
-          {short && ghostSays ? (
+          <div className="relative shrink-0">{plan}</div>
+          <div
+            className={cn('w-full shrink-0', heading ? 'py-[6px]' : 'py-px')}
+          >
+            {cast}
+          </div>
+          {ghostSays ? (
             // From the bar up, over the faces if it is long: the bar stays put
             <div className="relative min-h-0 w-full flex-1">
               <div
@@ -106,12 +106,11 @@ export const BoardLayout = ({
               </div>
             </div>
           ) : (
-            ghostSays
+            statements
           )}
-          {!(short && ghostSays) && statements}
-          <div className="w-full" inert={isOver}>
-            {!short && legend}
-            <div className="-mx-window">{actions}</div>
+          <div className="w-full shrink-0" inert={isOver}>
+            {heading && <div className="px-window">{legend}</div>}
+            {actions}
           </div>
         </div>
       ) : (

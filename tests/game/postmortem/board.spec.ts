@@ -750,8 +750,7 @@ test.describe('the board', () => {
       await choose(page, 'Continue');
       for (const [width, height] of sizes as [number, number][]) {
         await page.setViewportSize({ width, height });
-        // Beside a wide board all the statements show, so no button for them
-        await expect(actions).toHaveCount(project.name === 'phone' ? 5 : 4);
+        await expect(actions).toHaveCount(4);
         await expect(async () => {
           const stage = (await screen(page, 'Board').boundingBox())!;
           const boxes = await Promise.all(
@@ -1526,14 +1525,11 @@ test.describe('the board', () => {
   });
 
   test('says how many statements there are', async ({ page }, { project }) => {
+    test.skip(project.name === 'phone', 'its list goes on under the finger');
     const result = parseIncident(inc001);
     if (!result.ok) throw new Error(result.errors.join('\n'));
     const all = result.incident.clues.length;
-    await page.setViewportSize(
-      project.name === 'phone'
-        ? { width: 375, height: 667 }
-        : { width: 770, height: 500 },
-    );
+    await page.setViewportSize({ width: 770, height: 500 });
     await onBoard(
       page,
       saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
@@ -1542,13 +1538,39 @@ test.describe('the board', () => {
     await press(
       page,
       screen(page, 'Board').getByRole('button', {
-        name:
-          project.name === 'phone'
-            ? `Statements, ${all} in all`
-            : `All statements (${all})`,
+        name: `All statements (${all})`,
         exact: true,
       }),
     );
+    await expect(
+      page.getByRole('dialog', { name: 'Statements' }),
+    ).toBeVisible();
+  });
+
+  test('on a phone the incident’s name is only read out, the question stands over the building where there is room, and S shows every statement', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'phones');
+    const result = parseIncident(inc001);
+    if (!result.ok) throw new Error(result.errors.join('\n'));
+    const { title } = result.incident;
+    await page.setViewportSize({ width: 412, height: 839 });
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    );
+    const board = screen(page, 'Board');
+    const heading = board.getByRole('heading', { name: new RegExp(title) });
+    await expect(heading).toHaveCount(1);
+    expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(1);
+    const goal = board.getByText(goalText(result.incident), { exact: true });
+    const plan = board.locator('[data-plan]');
+    const over = async () => {
+      const { y, height } = (await goal.boundingBox())!;
+      return y >= 0 && y + height <= (await plan.boundingBox())!.y + 0.5;
+    };
+    expect(await over()).toBe(true);
+    await openStatements(page);
     await expect(
       page.getByRole('dialog', { name: 'Statements' }),
     ).toBeVisible();

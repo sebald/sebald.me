@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CELL } from '../assets/manifest';
-import { keepsBoard, listRoom, tallBoard } from './tall-board';
+import { HEADING, keepsBoard, listRoom, tallBoard } from './tall-board';
 import measured from './tall-board.fixture.json' with { type: 'json' };
 
 const WIDTHS = Object.keys(measured.cells[2]).map(Number);
@@ -228,6 +228,45 @@ describe('tallBoard', () => {
       [430, 739, 3],
     ] as const)
       assert.ok(boardOn(width, height, dpr).names, `${width}x${height}`);
+  });
+});
+
+describe('the question over the building', () => {
+  it('stands there where the statements can spare the room, and nowhere else', () => {
+    for (const [width, height, dpr, heading] of [
+      [375, 553, 2, false],
+      [360, 640, 3, false],
+      [390, 664, 3, false],
+      [402, 714, 3, false],
+      [411, 778, 2.625, false],
+      [411, 802, 2.625, true],
+      [412, 839, 2.625, true],
+    ] as const)
+      assert.equal(
+        boardOn(width, height, dpr).heading,
+        heading,
+        `${width}x${height}`,
+      );
+  });
+
+  it('costs no pick of any incident a statement', () => {
+    assert.deepEqual(
+      everyPage
+        .flatMap(({ width, page, dpr }) => {
+          const { art, names, heading } = boardOn(width, page, Number(dpr));
+          return heading
+            ? fewer(width, page, dpr, roomOn(width, page, art, names) - HEADING)
+            : [];
+        })
+        .slice(0, 5),
+      [],
+    );
+  });
+
+  it('stands over Day One’s smaller building sooner', () => {
+    const page = { ...pageOf(390, 664), dpr: 3 };
+    assert.equal(tallBoard(page).heading, false);
+    assert.equal(tallBoard(page, 4).heading, true);
   });
 });
 

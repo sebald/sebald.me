@@ -34,12 +34,18 @@ const usePage = (): TallPage => {
  * from when it opened, though the page gets a little lower or higher
  * (`keepsBoard`). The statements alone take or give the difference
  */
-export const TallBoardKept = ({ children }: PropsWithChildren) => {
+export const TallBoardKept = ({
+  size,
+  children,
+}: PropsWithChildren<{
+  /** Cells a side */
+  size: number;
+}>) => {
   const page = usePage();
   const [decided, setDecided] = useState(page);
   const on = keepsBoard(decided, page) ? decided : page;
   if (on !== decided) setDecided(on);
-  const board = useMemo(() => tallBoard(on), [on]);
+  const board = useMemo(() => tallBoard(on, size), [on, size]);
   return <Kept value={board}>{children}</Kept>;
 };
 

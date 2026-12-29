@@ -15,6 +15,8 @@ export interface TallBoard {
   art: number;
   /** Whether there is room for names under the faces */
   names: boolean;
+  /** Whether the question stands over the building and the legend over the buttons */
+  heading: boolean;
 }
 
 /** The tall stage's width in stage pixels, whatever its height */
@@ -28,6 +30,12 @@ const BESIDE = { nameless: 92.8, named: 105.9 };
 
 /** With less than this under a building as wide as the screen the names give way */
 const NAMES_FROM = 180;
+
+/** What the question over the building and the legend take of the list, in CSS pixels, with the wider room around the faces there */
+export const HEADING = 54;
+
+/** Under a small building the ghost's bubble needs this much, and so stands there before the question does */
+const HEADING_FROM = 300;
 
 /** The list calls a line cut by less than a pixel whole; not all of it, or a rounding error could cost one */
 const ROUNDING = 0.9;
@@ -152,23 +160,29 @@ export const listRoom = ({
   height,
   art,
   names,
-}: Pick<TallPage, 'height'> & TallBoard) =>
+}: Pick<TallPage, 'height'> & Omit<TallBoard, 'heading'>) =>
   height - art * BUILDING.height - (names ? BESIDE.named : BESIDE.nameless);
 
 /**
  * The tall board: its building, outer walls included, fills the page's
  * width, or is as much narrower as it takes for no incident to show fewer
  * whole statements than it did before that. Its cells are never smaller
- * than they were
+ * than they were. Day One's (`size` 4) has cells as large on a smaller building
  */
-export const tallBoard = (page: TallPage): TallBoard => {
+export const tallBoard = (page: TallPage, size = 6): TallBoard => {
   const { width, height } = page;
   const full = width / BUILDING.width;
   const names = height - full * BUILDING.height > NAMES_FROM;
-  const lacking =
-    needOf(page) - ROUNDING - listRoom({ height, art: full, names });
-  const art = full - Math.max(0, lacking) / BUILDING.height;
-  return { art: Math.max(art, artBefore(page)), names };
+  const spare = listRoom({ height, art: full, names }) - needOf(page);
+  const art = Math.max(
+    full - Math.max(0, -spare - ROUNDING) / BUILDING.height,
+    artBefore(page),
+  );
+  if (size < 6) {
+    const under = height - art * buildingSize(size).height;
+    return { art, names: true, heading: under > HEADING_FROM };
+  }
+  return { art, names, heading: spare >= HEADING };
 };
 
 /** A browser's bars are up to about 56 CSS pixels high; more is another window */
