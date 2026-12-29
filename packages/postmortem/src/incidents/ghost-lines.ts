@@ -1,3 +1,4 @@
+import type { CharacterId } from '../lib/cast';
 import type { IncidentId, Severity } from '../lib/incident';
 
 /** What brings a line up. Day One has its own words: nothing done there counts, a replay included */
@@ -9,6 +10,8 @@ export type GhostMoment =
    */
   | { kind: 'openedSeverity'; severities: readonly Severity[] }
   | { kind: 'placedSomeone' }
+  /** This character is picked, by the player or the game */
+  | { kind: 'pickedCharacter'; character: CharacterId }
   /**
    * Someone is picked, by the player or the game, whose statement puts
    * them beside a piece of furniture, or not beside one
@@ -65,13 +68,19 @@ export const GHOST_LINES: readonly GhostLine[] = [
   {
     id: 'first-incident',
     when: { kind: 'openedIncident', incident: 'INC-001' },
-    say: 'This one is yours. If you get stuck, ask me. Hints are free in this one.',
-    how: { keys: 'H asks.', touch: 'Hint is in the bar below.' },
+    say: 'This one is yours. Hint shows your next step: free here, counted in the other incidents.',
+    how: { keys: 'Press H for a hint.', touch: 'Hint is in the bar below.' },
+  },
+  // Before `beside`: a statement about Leni can be both
+  {
+    id: 'leni',
+    when: { kind: 'pickedCharacter', character: 'leni' },
+    say: 'Leni counts as a person, so she can be on seats. She insists.',
   },
   {
     id: 'beside',
     when: { kind: 'pickedBeside' },
-    say: '“Beside” means directly left, right, above or below. Sitting counts. So would floating.',
+    say: '“Beside”: left, right, above or below, in the same room. A wall in between? Not beside.',
   },
   {
     id: 'tick',
@@ -82,9 +91,9 @@ export const GHOST_LINES: readonly GhostLine[] = [
       touch: 'Tap its box.',
     },
     whenTickedOff: {
-      say: 'I tick off most statements once everyone in them has a place. Options can stop me.',
+      say: 'A tick only means that everyone in a statement has a place, right or wrong.',
       how: {
-        keys: 'S opens the statements, T ticks one by hand.',
+        keys: 'To tick by hand, click its box, or press S, then T.',
         touch: 'To tick by hand, tap a box.',
       },
     },
@@ -92,17 +101,17 @@ export const GHOST_LINES: readonly GhostLine[] = [
   {
     id: 'hints-count',
     when: { kind: 'countedHint' },
-    say: 'I still help. But from here on, hints are counted in your result.',
+    say: 'From here on, your result shows how many hints you used. Still want this one?',
   },
   {
     id: 'maybe',
     when: { kind: 'openedSeverity', severities: ['SEV-2', 'SEV-1'] },
-    say: 'Not sure? Tap {name} again.',
+    say: 'Not sure? Tap {name} again, then each cell where they could be.',
   },
   {
     id: 'move-first',
     when: { kind: 'undoneNext' },
-    say: 'To move {name}, pick {name} first.',
+    say: 'To move {name}, pick {name} first, then the new cell.',
   },
   {
     id: 'number-keys',

@@ -42,8 +42,8 @@ test.describe('the title', () => {
   test('says its version, but not under a window', async ({ page }) => {
     await arrive(page);
     const title = screen(page, 'Title');
-    const version = title.getByRole('paragraph').filter({ hasText: /1\.0$/ });
-    await expect(version).toMatchAriaSnapshot('- paragraph: Version 1.0');
+    const version = title.getByRole('paragraph').filter({ hasText: /1\.1$/ });
+    await expect(version).toMatchAriaSnapshot('- paragraph: Version 1.1');
     await expect(version).toBeInViewport({ ratio: 1 });
     await open(page);
     await expect(version).toBeInViewport({ ratio: 1 });
@@ -211,6 +211,21 @@ test.describe('the title', () => {
       await expect(tab).toHaveAttribute('aria-selected', 'true');
       return guide.getByRole('tabpanel', { name });
     };
+    const rules = guide.getByRole('tabpanel', { name: 'Rules' });
+    for (const name of ['The goal', 'The board', 'Playing', 'Statements'])
+      await expect(rules.getByRole('heading', { name })).toBeVisible();
+    // Each picture stands with its rule, and only the words are read out
+    const pictured = rules
+      .getByRole('listitem')
+      .filter({ has: page.locator('[data-slot=board-cut]') });
+    await expect(pictured).toHaveCount(5);
+    await expect(rules.getByText('Not beside: a wall')).toBeVisible();
+    expect(await rules.ariaSnapshot()).not.toContain('Not beside');
+    await expect(rules).toMatchAriaSnapshot(`
+      - heading "The goal"
+      - list:
+        - listitem: /1\\. Find out who was alone/
+    `);
     const furniture = await turnTo('Furniture');
     for (const name of ['Seats', 'Blocked', 'Things'])
       await expect(furniture.getByRole('heading', { name })).toBeVisible();
@@ -238,7 +253,7 @@ test.describe('the title', () => {
 
     await choose(page, 'How to play');
     const rules = page.getByRole('dialog', { name: 'How to play' });
-    await expect(rules).toContainText('one in each row and each column');
+    await expect(rules).toContainText('Every row and every column gets');
     await rules.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(rules).toBeHidden();
 

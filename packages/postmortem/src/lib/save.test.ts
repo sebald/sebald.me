@@ -5,6 +5,7 @@ import inc007 from '../incidents/inc-007.json' with { type: 'json' };
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type Incident, type IncidentId, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
+import { onboarded, statusOf } from './progress';
 import {
   DRAFTS_SAVE_KEY,
   MIGRATIONS,
@@ -119,6 +120,94 @@ describe('the save', () => {
     assert.equal(save.last, 'INC-000');
   });
 
+  describe('from version 6, before Day One had its new steps', () => {
+    const best = { timeMs: 9, hints: 1, rejected: 2, misses: 3 };
+    const halfPlayed = {
+      ...best,
+      board: {
+        placements: { jo: [4, 4], leni: [2, 2] },
+        crossed: [[1, 3]],
+        marks: { bo: [[5, 1]] },
+        ticked: [0, 5],
+        selfTicked: [5],
+      },
+      hinted: ['a hint'],
+      missed: ['an arrangement'],
+    };
+    /** Everything a player can have beside Day One */
+    const played = {
+      version: 6,
+      incidents: {
+        'INC-001': { current: null, best },
+        'INC-002': { current: halfPlayed, best: null },
+        'INC-030': { current: halfPlayed, best },
+      },
+      last: 'INC-030',
+      solvedLast: 'INC-001',
+      said: ['first-incident', 'beside', 'tick'],
+    };
+    const read = (onboarding: object, dayOne?: object, last = played.last) =>
+      parseSave(
+        JSON.stringify({
+          ...played,
+          last,
+          onboarding,
+          incidents: {
+            ...played.incidents,
+            ...(dayOne && { 'INC-000': dayOne }),
+          },
+        }),
+      );
+    const kept = (save: Save) => {
+      const { 'INC-000': _, ...incidents } = save.incidents;
+      return { incidents, solvedLast: save.solvedLast, said: save.said };
+    };
+    const { incidents, solvedLast, said } = played;
+
+    it('starts Day One over if it was half done, and keeps all else', () => {
+      const save = read(
+        { skipped: false, beats: 7 },
+        { current: halfPlayed, best: null },
+        'INC-000',
+      );
+      assert.deepEqual(save.onboarding, { skipped: false, beats: 0 });
+      assert.deepEqual(save.incidents['INC-000'], {
+        current: null,
+        best: null,
+      });
+      assert.deepEqual(kept(save), { incidents, solvedLast, said });
+      assert.equal(statusOf(save, 'INC-000' as IncidentId), 'open');
+    });
+
+    it('leaves Day One done where it was done', () => {
+      const save = read({ skipped: false, beats: 15 }, { current: null, best });
+      assert.deepEqual(save.incidents['INC-000'], { current: null, best });
+      assert.equal(statusOf(save, 'INC-000' as IncidentId), 'resolved');
+      assert.ok(onboarded(save));
+      assert.deepEqual(kept(save), { incidents, solvedLast, said });
+      assert.equal(save.last, 'INC-030');
+    });
+
+    it('leaves Day One done for who was playing it again', () => {
+      const save = read(
+        { skipped: false, beats: 4 },
+        { current: halfPlayed, best },
+      );
+      assert.deepEqual(save.incidents['INC-000'], { current: null, best });
+      assert.equal(statusOf(save, 'INC-000' as IncidentId), 'resolved');
+      assert.deepEqual(kept(save), { incidents, solvedLast, said });
+    });
+
+    it('leaves Day One skipped, and a save that never saw it as it was', () => {
+      const save = read({ skipped: true, beats: 2 });
+      assert.deepEqual(save.onboarding, { skipped: true, beats: 0 });
+      assert.equal(save.incidents['INC-000'], undefined);
+      assert.deepEqual(kept(save), { incidents, solvedLast, said });
+      const fresh = { ...emptySave(), version: 6 };
+      assert.deepEqual(parseSave(JSON.stringify(fresh)), emptySave());
+    });
+  });
+
   it('reads a save from before the ghost had lines as none said', () => {
     const { said: _, ...before } = emptySave();
     assert.deepEqual(parseSave(JSON.stringify(before)), emptySave());
@@ -139,10 +228,10 @@ describe('the save', () => {
         last,
       });
     const save = parseSave(written('INC-004'));
-    assert.deepEqual(save.onboarding, { skipped: true, beats: 4 });
+    assert.deepEqual(save.onboarding, { skipped: true, beats: 0 });
     assert.deepEqual(Object.keys(save.incidents), ['INC-000']);
     assert.deepEqual(save.incidents['INC-000']?.best, run);
-    assert.equal(save.incidents['INC-000']?.current?.timeMs, 9);
+    assert.equal(save.incidents['INC-000']?.current, null);
     assert.equal(save.last, null);
     assert.equal(parseSave(written('INC-000')).last, 'INC-000');
   });
@@ -171,7 +260,7 @@ describe('the save', () => {
     assert.deepEqual(Object.keys(save.incidents), ['INC-000', 'INC-028']);
     assert.deepEqual(save.incidents['INC-028']!.best, run);
     assert.equal(save.incidents['INC-028']!.current!.timeMs, 9);
-    assert.deepEqual(save.onboarding, { skipped: false, beats: 4 });
+    assert.deepEqual(save.onboarding, { skipped: false, beats: 0 });
     assert.deepEqual(save.said, ['countedHint']);
     assert.equal(save.last, null);
     // It stands for the severity the player has reached, which still holds
@@ -245,6 +334,7 @@ describe('the save', () => {
     assert.deepEqual(parseSave(JSON.stringify(old)), {
       ...old,
       version: SAVE_VERSION,
+      onboarding: { skipped: false, beats: 0 },
       incidents: {
         'INC-000': solved(100),
         'INC-001': solved(101),

@@ -8,13 +8,7 @@ import { type Marks, solveByMarking, stepsFor } from '../lib/marking';
 import { type BoardState, act, emptyBoard } from '../lib/play';
 import { hasCell, samePosition } from '../lib/position';
 import { crossCell, pressCell } from '../lib/press';
-import {
-  blockingAt,
-  cellAt,
-  clueStatus,
-  furnitureAt,
-  roomAt,
-} from '../lib/rules';
+import { blockingAt, cellAt, clueStatus, roomAt } from '../lib/rules';
 import {
   type Beat,
   type BeatGoal,
@@ -93,10 +87,16 @@ const isMade = ({ when }: BeatMistake, state: BoardState) => {
   if (when.kind === 'missing') return !at;
   if (!at) return false;
   if (when.kind === 'placed') return true;
-  return when.kind === 'at'
-    ? samePosition(at, when.cell)
-    : clueStatus(incident, incident.clues[when.clue]!, state.placements) ===
-        'broken';
+  if (when.kind === 'blocks')
+    return when.cells.some(
+      ([row, column]) => at[0] === row || at[1] === column,
+    );
+  if (when.kind === 'at') return samePosition(at, when.cell);
+  if (when.unless && samePosition(at, when.unless)) return false;
+  return (
+    clueStatus(incident, incident.clues[when.clue]!, state.placements) ===
+    'broken'
+  );
 };
 
 const told = (beat: Beat, state: BoardState) => {
@@ -124,9 +124,13 @@ const steps = (
   technique: 'lineLock' | 'oneCell',
 ): readonly Marks[] => {
   const { placements, crossed } = boards.get(beat.id)!;
+  const goal = goalOf(beat);
+  // Whoever is only moved could have come from anywhere
+  const placed = new Map(placements);
+  if (goal?.kind === 'place') placed.delete(goal.member);
   return stepsFor(
     heard(beat),
-    { placed: placements, crossed, facts: new Map() },
+    { placed, crossed, facts: new Map() },
     technique,
   ).map(({ marks }) => marks);
 };
@@ -152,19 +156,19 @@ describe('Day One’s beats', () => {
           .join(' '),
       ),
       [
-        'desk look skip',
-        'missing next',
-        'goal next',
-        'furniture refuse',
+        'task next skip',
+        'floor place',
+        'desk refuse',
+        'thing refuse',
         'sofa place',
-        'lines next',
+        'undo next',
+        'lines refuse',
         'windows next',
-        'first-x cross',
-        'beside next',
+        'beside look',
         'wall next',
-        'second-x cross',
+        'finn next',
+        'x cross',
         'one-window place',
-        'thing next',
         'laptop place',
         'alone fits',
       ],
@@ -175,7 +179,8 @@ describe('Day One’s beats', () => {
     for (const beat of DAY_ONE_BEATS) {
       const goal = goalOf(beat);
       if (goal?.kind === 'cross') assert.ok(rulesOut(beat, goal.cell), beat.id);
-      if (goal?.kind === 'place')
+      // Before the first statement a placement is only tried out
+      if (goal?.kind === 'place' && beat.statements > 0)
         assert.ok(
           steps(beat, 'oneCell').some(
             marks =>
@@ -199,35 +204,69 @@ describe('Day One’s beats', () => {
     assert.ok(isMet({ kind: 'fits' }, after));
   });
 
-  it('send the player to the desk, which refuses Jo', () => {
-    const look = goalOf(beatOf('desk'));
-    const refuse = goalOf(beatOf('furniture'));
-    assert.ok(look?.kind === 'look' && refuse?.kind === 'refuse');
-    assert.equal(furnitureAt(board, look.cell)?.type, 'desk');
-    const press = pressCell({
-      incident,
-      board: emptyBoard(),
-      selected: beatOf('furniture').pickable[0]!,
-      notes: false,
-      position: look.cell,
+  it('ask for a press that is refused for the reason they teach', () => {
+    const refusals = DAY_ONE_BEATS.flatMap(beat => {
+      const goal = goalOf(beat);
+      if (goal?.kind !== 'refuse') return [];
+      const lit = beat.targets.find(target => target.kind === 'cells');
+      assert.ok(lit?.kind === 'cells' && lit.cells.length === 1, beat.id);
+      assert.ok(beat.pickable.includes(goal.member), beat.id);
+      const press = pressCell({
+        incident,
+        board: boards.get(beat.id)!,
+        selected: goal.member,
+        notes: false,
+        position: lit.cells[0]!,
+      });
+      assert.ok(press.kind === 'refuse', beat.id);
+      return [[beat.id, press.refusal]];
     });
-    assert.deepEqual(press, {
-      kind: 'refuse',
-      refusal: { reason: 'furniture', furniture: refuse.furniture },
-    });
+    assert.deepEqual(refusals, [
+      ['desk', { reason: 'furniture', furniture: 'desk' }],
+      ['thing', { reason: 'furniture', furniture: 'sofa' }],
+      ['lines', { reason: 'row', by: 'jo' }],
+    ]);
+  });
+
+  it('light the one cell beside the reception’s plant that is free', () => {
+    const goal = goalOf(beatOf('beside'));
+    assert.ok(goal?.kind === 'look');
+    const [target] = beatOf('beside').targets;
+    assert.ok(target?.kind === 'cells');
+    const [row, column] = target.cells[0]!;
+    const { placements } = boards.get('beside')!;
+    const free = board.cells
+      .flat()
+      .map(({ position }) => position)
+      .filter(
+        at =>
+          Math.abs(at[0] - row) + Math.abs(at[1] - column) === 1 &&
+          roomAt(board, at) === roomAt(board, [row, column]) &&
+          !blockingAt(board, at) &&
+          ![...placements.values()].some(taken => samePosition(taken, at)),
+      );
+    assert.deepEqual(free, [goal.cell]);
   });
 
   it('let people be picked only once their statement is put to use', () => {
-    let before: Beat | null = null;
     for (const beat of DAY_ONE_BEATS) {
       const goal = goalOf(beat);
       if (goal?.kind === 'place')
         assert.ok(beat.pickable.includes(goal.member), beat.id);
-      for (const id of before?.pickable ?? [])
-        assert.ok(beat.pickable.includes(id), `${beat.id} drops ${id}`);
-      before = beat;
+      for (const member of beat.pickable) {
+        // Tried out, and off the board again before the next beat
+        if (goal?.kind === 'refuse' && goal.offBoard && goal.member === member)
+          continue;
+        // The first one shows how placing works, before any statement
+        if (beat.statements === 0) continue;
+        assert.ok(
+          incident.clues
+            .slice(0, beat.statements)
+            .some(({ subject }) => subject === member),
+          `${beat.id}: ${member}`,
+        );
+      }
     }
-    assert.deepEqual(beatOf('second-x').pickable, beatOf('sofa').pickable);
     assert.equal(beatOf('alone').pickable.length, incident.cast.length);
   });
 
@@ -249,12 +288,6 @@ describe('Day One’s beats', () => {
       kind: 'cells',
       cells: windows,
     });
-    assert.deepEqual(beatOf('beside').targets[0], {
-      kind: 'cells',
-      cells: board.furniture
-        .filter(({ type }) => type === 'plant')
-        .flatMap(({ cells }) => cells),
-    });
     for (const beat of DAY_ONE_BEATS)
       for (const target of [
         ...beat.targets,
@@ -266,8 +299,6 @@ describe('Day One’s beats', () => {
         }
         if (target.kind === 'statement')
           assert.ok(target.clue < beat.statements, beat.id);
-        if (target.kind === 'lines')
-          assert.ok(boards.get(beat.id)!.placements.has(target.of), beat.id);
       }
   });
 
@@ -310,7 +341,9 @@ describe('Day One’s mistakes', () => {
             assert.ok(!rulesOut(beat, cell), beat.id);
           continue;
         }
-        assert.ok(beat.pickable.includes(when.member), beat.id);
+        // Someone who can't be picked is only there after a Redo
+        if (when.kind !== 'placed')
+          assert.ok(beat.pickable.includes(when.member), beat.id);
         if (when.kind === 'breaks') {
           assert.ok(when.clue < beat.statements, beat.id);
           assert.equal(incident.clues[when.clue]!.subject, when.member);
@@ -343,7 +376,7 @@ describe('Day One’s mistakes', () => {
   });
 
   it('are told for an X on the cells someone still needs', () => {
-    for (const id of ['first-x', 'second-x']) {
+    for (const id of ['x']) {
       const beat = beatOf(id);
       for (const { when, say } of beat.mistakes ?? [])
         if (when.kind === 'crossed')
@@ -358,10 +391,14 @@ describe('Day One’s mistakes', () => {
 
 describe('Day One’s texts', () => {
   it('fit a phone’s bubble', () => {
-    const texts = DAY_ONE_BEATS.flatMap(({ say, mistakes = [] }) => [
-      say,
-      ...mistakes.map(mistake => mistake.say),
-    ]);
+    const texts = DAY_ONE_BEATS.flatMap(
+      ({ say, already, mistakes = [], notes }) => [
+        say,
+        ...(already ? [already.say] : []),
+        ...mistakes.map(mistake => mistake.say),
+        ...(notes ?? []).map(note => note.say),
+      ],
+    );
     for (const text of [...texts, DAY_ONE_GOODBYE])
       assert.ok(text.length < BUBBLE_LENGTH, `${text.length}: ${text}`);
   });

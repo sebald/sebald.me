@@ -1,17 +1,29 @@
-import type { Beat } from '../incidents/day-one';
+import type { Beat, BeatMistake } from '../incidents/day-one';
 import type { Position } from './board';
-import { advance, beatAt, canPick, isDone, type Moment } from './guide';
+import { checkPlacement } from './engine';
+import {
+  advance,
+  askedFor,
+  beatAt,
+  canPick,
+  isDone,
+  mistakeOn,
+  type Moment,
+  onlyLooks,
+} from './guide';
 import type { CastId, Incident } from './incident';
 import {
+  act,
   type Action,
   type BoardState,
   type History,
   record,
   redo,
+  startHistory,
   undo,
 } from './play';
 import { nextUnplaced, type PressRefusal, pressCell } from './press';
-import { tickOff } from './tick-off';
+import { reopened, tickOff } from './tick-off';
 
 /** What a move can change: the board with its history, who is picked, and how far Day One is */
 export interface Game {
@@ -32,7 +44,7 @@ export interface Game {
   } | null;
   /** Day One only: how many of its beats are done */
   done?: number;
-  /** The board as the beat found it: its own line comes before any mistake on that one */
+  /** The board as the beat found it: its own line comes before a mistake on that one with `afterOwnLine` */
   foundBy: BoardState | null;
 }
 
@@ -85,28 +97,137 @@ interface Rules {
   ticksOff: boolean;
 }
 
-export const beatOf = ({ done }: Pick<Game, 'done'>): Beat | null =>
-  done === undefined ? null : beatAt(done);
+export const beatOf = ({
+  done,
+  history,
+}: Pick<Game, 'done' | 'history'>): Beat | null =>
+  done === undefined ? null : beatAt(done, history.present);
 
-/** Whether Day One lets them be picked by now */
-export const mayPick = (game: Pick<Game, 'done'>, member: CastId) =>
-  canPick(beatOf(game), member);
+type Told = Pick<Game, 'done' | 'history' | 'foundBy'>;
 
-const hear = (game: Game, moment?: Moment): Game => {
-  if (game.done === undefined) return game;
+/** What the ghost says instead of the beat */
+export const toldMistake = (
+  game: Told,
+  incident: Incident,
+): BeatMistake | null => {
+  const beat = beatOf(game);
   const board = game.history.present;
-  const done = advance(board, game.done, moment);
-  return done === game.done ? game : { ...game, done, foundBy: board };
+  return (
+    beat && mistakeOn(beat, incident, board, { isNew: board === game.foundBy })
+  );
+};
+
+/** Whether Day One lets them be picked now */
+export const mayPick = (game: Told, member: CastId, incident: Incident) =>
+  canPick(beatOf(game), member, toldMistake(game, incident));
+
+/**
+ * A saved board has no history, but Day One's ghost says that Undo takes a
+ * mistake back: one the player left with can still be undone
+ */
+const historyOf = (
+  incident: Incident,
+  board: BoardState,
+  mistake: BeatMistake | null,
+): History => {
+  const start = startHistory(board);
+  if (!mistake || mistake.when.kind === 'missing') return start;
+  const member = askedFor(mistake);
+  if (member === null) return start;
+  return {
+    ...start,
+    // Their statements were still open then
+    past: [reopened(incident, act(board, { kind: 'pickUp', member }))],
+  };
+};
+
+/** The game as it goes on from a saved board */
+export const resume = (
+  incident: Incident,
+  board: BoardState,
+  done?: number,
+): Game => {
+  const beat = beatOf({ done, history: startHistory(board) });
+  const game: Game = {
+    history: historyOf(
+      incident,
+      board,
+      beat && mistakeOn(beat, incident, board),
+    ),
+    selected: null,
+    crossing: false,
+    twice: false,
+    last: null,
+    done,
+    foundBy: null,
+  };
+  return {
+    ...game,
+    selected: nextUnplaced(incident, board, null, member =>
+      mayPick(game, member, incident),
+    ),
+  };
+};
+
+/** With a mistake to put right a press moves someone, and shows no cell */
+const isLooking = (game: Game, incident: Incident) =>
+  onlyLooks(beatOf(game)) && toldMistake(game, incident) === null;
+
+const hear = (
+  game: Game,
+  incident: Incident,
+  moment?: Moment,
+  was = game.history.present,
+): Game => {
+  if (game.done === undefined) return game;
+  if (moment?.kind === 'look' && !isLooking(game, incident)) return game;
+  const board = game.history.present;
+  const done = advance(board, game.done, moment, was);
+  return done === game.done
+    ? game
+    : // The next beat is never about another X
+      { ...game, done, foundBy: board, crossing: false };
+};
+
+/** A press on someone Day One doesn't let be picked now: whoever is picked can't go there either */
+const refusedBy = (
+  { history, selected }: Game,
+  incident: Incident,
+  position: Position,
+): PressRefusal => {
+  if (selected === null) return { reason: 'nobody' };
+  const check = checkPlacement({
+    incident,
+    board: history.present,
+    member: selected,
+    position,
+  });
+  if (check.ok) return { reason: 'nobody' };
+  const { ok: _ok, ...refusal } = check;
+  return refusal;
 };
 
 const letGo = (game: Game, incident: Incident): Game =>
   game.selected !== null &&
-  isDone(beatOf(game), incident, game.history.present, game.selected)
+  isDone(
+    beatOf(game),
+    game.history.present,
+    game.selected,
+    toldMistake(game, incident),
+  )
     ? { ...game, selected: null }
     : game;
 
 const moved = (game: Game, history: History, incident: Incident) =>
-  letGo(hear({ ...game, history, last: null }), incident);
+  letGo(
+    hear(
+      { ...game, history, last: null },
+      incident,
+      undefined,
+      game.history.present,
+    ),
+    incident,
+  );
 
 /**
  * A command on the game: what it is then, and what happened. Everything a
@@ -123,7 +244,15 @@ export const step = (
   const shown = beatOf(game)?.statements ?? incident.clues.length;
   const played = (action: Action) =>
     record(history, action, (was, is) =>
-      tickOff(incident, was, is, { on: ticksOff, shown }),
+      tickOff(incident, was, is, {
+        on: ticksOff,
+        shown,
+        // Day One has Jo on the floor before Jo's statement is on show
+        moved:
+          game.done !== undefined && action.kind === 'place'
+            ? action.member
+            : null,
+      }),
     );
   const did = (
     from: Game,
@@ -141,8 +270,16 @@ export const step = (
   switch (command.kind) {
     case 'press': {
       const { position, notes } = command;
-      const looked = hear(game, { kind: 'look', position });
-      const result = pressCell({
+      const looked = hear(game, incident, { kind: 'look', position });
+      if (isLooking(game, incident))
+        return {
+          game: letGo(looked, incident),
+          fact:
+            looked === game
+              ? { kind: 'refused', refusal: { reason: 'nobody' } }
+              : null,
+        };
+      const pressed = pressCell({
         incident,
         board: before,
         selected,
@@ -150,6 +287,13 @@ export const step = (
         notes,
         position,
       });
+      const result =
+        pressed.kind === 'select' && !mayPick(game, pressed.member, incident)
+          ? {
+              kind: 'refuse' as const,
+              refusal: refusedBy(game, incident, position),
+            }
+          : pressed;
       if (result.kind === 'select') {
         const { member } = result;
         return {
@@ -160,7 +304,14 @@ export const step = (
       if (result.kind === 'refuse') {
         const { refusal } = result;
         return {
-          game: hear(looked, { kind: 'refuse', refusal }),
+          game: letGo(
+            hear(looked, incident, {
+              kind: 'refuse',
+              member: selected,
+              refusal,
+            }),
+            incident,
+          ),
           fact: { kind: 'refused', refusal },
         };
       }
@@ -168,10 +319,10 @@ export const step = (
       const { game: to, fact } = did(looked, action);
       // The move may have brought the beat that lets them be picked
       const picks =
-        result.select === null || mayPick(to, result.select)
+        result.select === null || mayPick(to, result.select, incident)
           ? result.select
           : nextUnplaced(incident, fact.after, selected, member =>
-              mayPick(to, member),
+              mayPick(to, member, incident),
             );
       const then = letGo({ ...to, selected: picks }, incident);
       if (action.kind !== 'place') return { game: then, fact };
@@ -225,11 +376,22 @@ export const step = (
           : { ...what, how: 'redone' },
       };
     }
-    case 'look':
-      return { game: hear(game, command), fact: null };
+    case 'look': {
+      const looked = hear(game, incident, command);
+      return {
+        // On a phone the look comes before its press, which is then not to
+        // move someone still picked
+        game: looked === game ? game : letGo(looked, incident),
+        fact: null,
+      };
+    }
     case 'next':
-      return { game: letGo(hear(game, command), incident), fact: null };
+      return {
+        game: letGo(hear(game, incident, command), incident),
+        fact: null,
+      };
     case 'pick':
+      if (!mayPick(game, command.member, incident)) return { game, fact: null };
       return {
         game: {
           ...game,

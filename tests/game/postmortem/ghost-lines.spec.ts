@@ -80,10 +80,15 @@ const placeJo = async (page: Page) => {
 test.describe('what the ghost says after Day One', () => {
   test('on opening INC-001, once per player', async ({ page }) => {
     await onBoard(page, 'INC-001', 'first-incident');
-    await says(page, 'This one is yours.');
     await says(
       page,
-      (await touching(page)) ? 'Hint is in the bar below.' : 'H asks.',
+      'This one is yours. Hint shows your next step: free here,',
+    );
+    await says(
+      page,
+      (await touching(page))
+        ? 'Hint is in the bar below.'
+        : 'Press H for a hint.',
     );
     await expect(
       page.locator('[aria-live]').filter({ hasText: 'This one is yours.' }),
@@ -115,7 +120,7 @@ test.describe('what the ghost says after Day One', () => {
     await onBoard(page, 'INC-001', 'tick');
     await quiet(page);
     await placeJo(page);
-    await says(page, 'I tick off most statements');
+    await says(page, 'A tick only means');
     const ticked = async () =>
       (await storedSave(page)).incidents['INC-001']?.current?.board.ticked
         .length;
@@ -150,7 +155,7 @@ test.describe('what the ghost says after Day One', () => {
       own(id).every(({ type }) => type === 'besideFurniture'),
     )!;
     await place(next);
-    await says(page, 'I tick off most statements');
+    await says(page, 'A tick only means');
     if (await touching(page)) return;
     const line = screen(page, 'Board')
       .getByRole('list', { name: 'Statements' })
@@ -187,7 +192,7 @@ test.describe('what the ghost says after Day One', () => {
     )!;
     await quiet(page);
     await press(page, castMember(page, someone.name));
-    await says(page, 'Sitting counts.');
+    await says(page, 'A wall in between? Not beside.');
     await expect(
       screen(page, 'Board')
         .getByRole('list', { name: 'Statements' })
@@ -202,12 +207,88 @@ test.describe('what the ghost says after Day One', () => {
     expect((await storedSave(page)).said).toContain('beside');
   });
 
+  test('that Leni can be on seats, while Leni is picked', async ({ page }) => {
+    await onBoard(page, 'INC-001', 'leni');
+    await quiet(page);
+    await press(page, castMember(page, 'Leni'));
+    await says(page, 'Leni counts as a person');
+    await press(page, castMember(page, 'Jo'));
+    await quiet(page);
+    await press(page, castMember(page, 'Leni'));
+    await quiet(page);
+    expect((await storedSave(page)).said).toContain('leni');
+  });
+
+  test('that Leni can be on seats, however Leni came to be picked', async ({
+    page,
+  }, { project }) => {
+    test.slow();
+    // Over the opening line, which the player leaves open
+    await onBoard(page, 'INC-001', 'first-incident', 'leni');
+    await says(page, 'This one is yours. Hint shows your next step');
+    await press(page, castMember(page, 'Jo'));
+    await says(page, 'This one is yours.');
+    await press(page, castMember(page, 'Leni'));
+    await says(page, 'Leni counts as a person');
+
+    // Over the one about the number keys
+    if (project.name !== 'phone') {
+      await onBoard(page, 'INC-001', 'number-keys', 'leni');
+      for (const name of ['Nadia', 'Bo', 'Jo', 'Walter'])
+        await press(page, castMember(page, name));
+      await says(page, 'The numbers are keys');
+      await press(page, castMember(page, 'Leni'));
+      await says(page, 'Leni counts as a person');
+    }
+
+    // By the game, after a hint has placed the one before
+    await onBoard(page, 'INC-001', 'leni');
+    const incident = byId('INC-001');
+    for (const name of ['Jo', 'Nadia', 'Bo']) {
+      const { id } = incident.cast.find(member => member.name === name)!;
+      await press(page, castMember(page, name));
+      await press(page, cell(page, incident, incident.solution.get(id)!));
+    }
+    await expect(castMember(page, 'Walter')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const place = hint(page).getByRole('button', { name: /^Place Walter/ });
+    const cross = hint(page).getByRole('button', { name: /^Add the X/ });
+    await expect(async () => {
+      if (!(await hint(page).count())) await press(page, button(page, /^Hint/));
+      if (await cross.count()) await press(page, cross);
+      await expect(place).toBeVisible({ timeout: 500 });
+    }).toPass();
+    await press(page, place);
+    await says(page, 'Leni counts as a person');
+  });
+
+  test('about the one picked, once a line that asks for something is closed', async ({
+    page,
+  }) => {
+    await onBoard(page, 'INC-027', 'maybe', 'beside');
+    const { cast, clues } = byId('INC-027');
+    const someone = cast.find(({ id }) =>
+      clues.some(
+        ({ subject, type }) =>
+          subject === id && /^(not)?besideFurniture$/i.test(type),
+      ),
+    )!;
+    await press(page, castMember(page, someone.name));
+    await says(page, 'Not sure? Tap');
+    await close(page);
+    await says(page, 'A wall in between? Not beside.');
+    await close(page);
+    await quiet(page);
+  });
+
   test('waits while a message says why a press was refused', async ({
     page,
   }) => {
     await onBoard(page, 'INC-001', 'tick');
     await placeJo(page);
-    await says(page, 'I tick off most statements');
+    await says(page, 'A tick only means');
     const incident = byId('INC-001');
     const jo = incident.cast.find(({ name }) => name === 'Jo')!;
     const [row, column] = incident.solution.get(jo.id)!;
@@ -232,7 +313,7 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, taken);
     await quiet(page);
     await press(page, castMember(page, 'Bo'));
-    await says(page, 'I tick off most statements');
+    await says(page, 'A tick only means');
   });
 
   test('instead of the first hint that counts, which then costs nothing', async ({
@@ -242,7 +323,7 @@ test.describe('what the ghost says after Day One', () => {
       (await storedSave(page)).incidents['INC-005']?.current?.hints;
     await onBoard(page, 'INC-005', 'hints-count');
     await press(page, button(page, /^Hint/));
-    await says(page, 'hints are counted');
+    await says(page, 'how many hints you used');
     await expect(hint(page)).toHaveCount(0);
     expect(await hints()).toBe(0);
     await close(page);
@@ -274,14 +355,14 @@ test.describe('what the ghost says after Day One', () => {
   }) => {
     await onBoard(page, 'INC-032', 'maybe');
     await press(page, castMember(page, 'Lena'));
-    await says(page, 'Not sure? Tap Lena again.');
+    await says(page, 'Not sure? Tap Lena again, then each cell');
     await press(page, castMember(page, 'Rosa'));
-    await says(page, 'Not sure? Tap Rosa again.');
+    await says(page, 'Not sure? Tap Rosa again, then each cell');
     // Nobody to tap again
     await press(page, crossTool(page));
     await quiet(page);
     await press(page, castMember(page, 'Rosa'));
-    await says(page, 'Not sure? Tap Rosa again.');
+    await says(page, 'Not sure? Tap Rosa again, then each cell');
 
     // Neither the face nor its sign lies under the bubble
     const face = (await castMember(page, 'Rosa').boundingBox())!;
@@ -323,7 +404,10 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, spot(first));
     await press(page, spot(second));
     await press(page, undo);
-    await says(page, `To move ${first!.name}, pick ${first!.name} first.`);
+    await says(
+      page,
+      `To move ${first!.name}, pick ${first!.name} first, then the new cell.`,
+    );
     await press(page, spot(first));
     await quiet(page);
     await expect(castMember(page, first!.name)).toHaveAttribute(

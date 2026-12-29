@@ -17,6 +17,8 @@ interface TickOffOptions {
   on: boolean;
   /** How many statements are on show: Day One brings them one by one, and none comes struck through */
   shown: number;
+  /** Counts as just placed, though they had a place before */
+  moved?: CastId | null;
 }
 
 /** The board with what ticked itself open again, where someone it names is no longer placed */
@@ -49,10 +51,10 @@ export const tickOff = (
   incident: Pick<Incident, 'clues'>,
   before: BoardState,
   after: BoardState,
-  { on, shown }: TickOffOptions,
+  { on, shown, moved = null }: TickOffOptions,
 ): BoardState => {
   const came = (id: CastId) =>
-    after.placements.has(id) && !before.placements.has(id);
+    after.placements.has(id) && (id === moved || !before.placements.has(id));
   const isPlaced = (id: CastId) => after.placements.has(id);
   const board = reopened(incident, after);
   if (!on) return board;

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { GHOST_LINES } from '../incidents/ghost-lines';
 import type { CastId, Incident } from '../lib/incident';
 import { emptyBoard } from '../lib/play';
 import {
+  givesWay,
   type LineMoment,
   type Listener,
   lineFor,
@@ -15,7 +17,7 @@ const on = (
   severity: Listener['incident']['severity'],
   rest: Partial<Listener> = {},
 ): Listener => ({
-  incident: { id, severity, clues: [] },
+  incident: { id, severity, clues: [], cast: [] },
   picked: null,
   said: [],
   hasMadeMaybe: false,
@@ -34,6 +36,13 @@ describe('lineFor', () => {
     assert.equal(idOf('placed', on('INC-026', 'SEV-3')), 'tick');
     assert.equal(idOf('countedHint', on('INC-005', 'SEV-4')), 'hints-count');
     assert.equal(idOf('undoneNext', on('INC-005', 'SEV-4')), 'move-first');
+  });
+
+  it('gives way to one about whoever is picked, unless it still asks for something', () => {
+    assert.deepEqual(
+      GHOST_LINES.filter(line => !givesWay(line)).map(({ id }) => id),
+      ['hints-count', 'maybe', 'move-first'],
+    );
   });
 
   it('waits with what it says of ticks for a statement to say it of', () => {
@@ -61,7 +70,7 @@ describe('lineFor', () => {
     ] as unknown as Incident['clues'];
     const listener = (picked: CastId | null, said: string[] = []) =>
       on('INC-005', 'SEV-4', {
-        incident: { id: 'INC-005', severity: 'SEV-4', clues },
+        incident: { id: 'INC-005', severity: 'SEV-4', clues, cast: [] },
         picked,
         said,
       });
@@ -70,6 +79,29 @@ describe('lineFor', () => {
     assert.equal(idOf('picked', listener(bo)), null);
     assert.equal(idOf('picked', listener(null)), null);
     assert.equal(idOf('picked', listener(jo, ['beside'])), null);
+  });
+
+  it('says where Leni can be when Leni is picked, before anything else', () => {
+    const [leni, jo] = ['leni', 'jo'] as CastId[] as [CastId, CastId];
+    const cast = [
+      { id: leni, character: 'leni' },
+      { id: jo, character: 'jo' },
+    ] as unknown as Incident['cast'];
+    const clues = [
+      { type: 'besideFurniture', subject: leni, furniture: 'fridge', text: '' },
+    ] as unknown as Incident['clues'];
+    const listener = (picked: CastId | null, said: string[] = []) =>
+      on('INC-001', 'SEV-4', {
+        incident: { id: 'INC-001', severity: 'SEV-4', clues, cast },
+        picked,
+        said: ['first-incident', ...said],
+      });
+    for (const moment of ['opened', 'picked', 'clicked'] as const)
+      assert.equal(idOf(moment, listener(leni)), 'leni');
+    assert.equal(idOf('placed', listener(leni, ['tick'])), null);
+    assert.equal(idOf('picked', listener(jo)), null);
+    assert.equal(idOf('picked', listener(null)), null);
+    assert.equal(idOf('picked', listener(leni, ['leni'])), 'beside');
   });
 
   it('tells of the number keys once faces were clicked often enough', () => {

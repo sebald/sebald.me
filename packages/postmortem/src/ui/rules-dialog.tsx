@@ -13,20 +13,9 @@ import {
   TabsDialog,
 } from '@sebald/blip-ui';
 
-import { RULES } from '../lib/office-guide';
 import { FurniturePage, WallsPage } from './office-guide';
 import { READING } from './reading';
-
-const RulesPage = () => (
-  <ol className="m-0 grid list-none gap-related p-0">
-    {RULES.map((rule, i) => (
-      <li key={rule} className="flex gap-[1ch]">
-        <span className="w-[3ch] shrink-0 text-right">{i + 1}.</span>
-        <span>{rule}</span>
-      </li>
-    ))}
-  </ol>
-);
+import { RulesPage } from './rules-page';
 
 const PAGES = [
   { name: 'Rules', Page: RulesPage },

@@ -117,7 +117,7 @@ test.describe('zoomed to 200%', () => {
     await page.mouse.move(320, 200);
     // First the text to its end, then the page
     await expect(async () => {
-      await page.mouse.wheel(0, 100);
+      await page.mouse.wheel(0, 400);
       await expect(close).toBeInViewport({ ratio: 1, timeout: 200 });
     }).toPass();
   });

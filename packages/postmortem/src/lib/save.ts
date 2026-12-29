@@ -18,7 +18,7 @@ export const SAVE_KEY = 'postmortem';
 /** Drafts are played before they ship, so their progress is kept apart */
 export const DRAFTS_SAVE_KEY = 'postmortem:drafts';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 const PositionSchema = z.readonly(
   z.tuple([z.int().check(z.minimum(1)), z.int().check(z.minimum(1))]),
@@ -96,18 +96,20 @@ interface VersionOne {
   incidents?: Record<string, { current: unknown } | undefined>;
 }
 
-/** Day One got another board and other steps: one left half done starts over, a best run stays */
-const dayOneOver = ({ onboarding, incidents, ...save }: VersionOne) => ({
-  ...save,
-  version: 2,
-  onboarding: { skipped: onboarding?.skipped, beats: 0 },
-  incidents: incidents?.['INC-000']
-    ? {
-        ...incidents,
-        'INC-000': { ...incidents['INC-000'], current: null },
-      }
-    : incidents,
-});
+/** For a version in which Day One got other steps (in 2 another board, too): one left half done starts over, a best run stays */
+const dayOneOver =
+  (version: number) =>
+  ({ onboarding, incidents, ...save }: VersionOne) => ({
+    ...save,
+    version,
+    onboarding: { skipped: onboarding?.skipped, beats: 0 },
+    incidents: incidents?.['INC-000']
+      ? {
+          ...incidents,
+          'INC-000': { ...incidents['INC-000'], current: null },
+        }
+      : incidents,
+  });
 
 interface NumberedAnew {
   incidents?: Record<string, unknown>;
@@ -174,7 +176,7 @@ export type Migration = (previous: unknown) => unknown;
 
 // Every id and number in here is from its version's time and never follows a new one
 export const MIGRATIONS: Partial<Record<number, Migration>> = {
-  1: previous => dayOneOver(previous as VersionOne),
+  1: previous => dayOneOver(2)(previous as VersionOne),
   2: previous => incidentsAnew(3)(previous as NumberedAnew),
   3: previous =>
     statementsAnew(4, ['INC-010', 'INC-011', 'INC-021', 'INC-045'])(
@@ -190,6 +192,7 @@ export const MIGRATIONS: Partial<Record<number, Migration>> = {
       42, 9, 18, 19, 8, 7, 37, 44, 32, 31, 49, 26, 33, 39, 48, 43,
       20, 10, 11, 38, 21, 27, 45, 50,
     ])(previous as NumberedAnew),
+  6: previous => dayOneOver(7)(previous as VersionOne),
 };
 
 export const emptySave = (): Save => ({
