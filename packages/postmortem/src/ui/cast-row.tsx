@@ -26,6 +26,7 @@ interface CastRowProps {
   incident: Incident;
   board: BoardState;
   selected: CastId | null;
+  next: CastId | null;
   /** The X is picked: nobody in the row is */
   crossing: boolean;
   /** Whether the one selected is only a maybe; null where nobody can be */
@@ -69,6 +70,7 @@ export const CastRow = ({
   incident,
   board,
   selected,
+  next,
   crossing,
   maybe,
   nameless = false,
@@ -131,6 +133,11 @@ export const CastRow = ({
             return (
               <Face
                 key={member.id}
+                className={cn(
+                  picked &&
+                    member.id === next &&
+                    'tall:touch:motion-safe:[&>:is([data-slot=portrait],[data-slot=face-mark])]:animate-next-face',
+                )}
                 data-point={pointAt.cast(member.id)}
                 chosen={picked && (sign ? 'maybe' : true)}
                 done={placed}
