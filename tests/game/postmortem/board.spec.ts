@@ -130,6 +130,40 @@ const wholeLines = (page: Page) =>
         .map(line => line.textContent);
     });
 
+/**
+ * A finger drawn over the list, `by` pixels up from its middle or from
+ * `start` below its top, step by step: `Input.synthesizeScrollGesture`
+ * never moves it in Chromium on Linux
+ */
+const swipe = async (list: Locator, by: number, start?: number) => {
+  const page = list.page();
+  const cdp = await page.context().newCDPSession(page);
+  const { x, y, width, height } = (await list.boundingBox())!;
+  const finger = (moved: number) => [
+    { x: x + width / 2, y: y + (start ?? height / 2) - moved },
+  ];
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: finger(0),
+  });
+  const steps = 9;
+  for (let step = 1; step <= steps; step++) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: finger((by * step) / steps),
+    });
+    await page.waitForTimeout(16);
+  }
+  // Resting before it lifts, so the list isn't flung
+  await page.waitForTimeout(100);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+  await page.waitForTimeout(300);
+  await cdp.detach();
+};
+
 /** An iPhone SE with its browser's bars */
 const shortPhone = (browser: Browser, baseURL: string) =>
   browser.newPage({
@@ -487,42 +521,12 @@ test.describe('the board', () => {
     const list = screen(page, 'Board').getByRole('list', {
       name: 'Statements',
     });
-    const cdp = await page.context().newCDPSession(page);
-    /**
-     * A finger drawn over the list, `by` pixels up, step by step:
-     * `Input.synthesizeScrollGesture` never moves it in Chromium on Linux
-     */
-    const swipe = async (by: number) => {
-      const { x, y, width, height } = (await list.boundingBox())!;
-      const finger = (moved: number) => [
-        { x: x + width / 2, y: y + height / 2 - moved },
-      ];
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: finger(0),
-      });
-      const steps = 9;
-      for (let step = 1; step <= steps; step++) {
-        await cdp.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: finger((by * step) / steps),
-        });
-        await page.waitForTimeout(16);
-      }
-      // Resting before it lifts, so the list isn't flung
-      await page.waitForTimeout(100);
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchEnd',
-        touchPoints: [],
-      });
-      await page.waitForTimeout(300);
-    };
     const first = last.cast[0]!;
     await press(page, castMember(page, first.name));
     const seen = new Set<string>();
     for (let i = 0; i < 2 * last.clues.length; i++) {
       for (const text of await wholeLines(page)) seen.add(text);
-      await swipe(45);
+      await swipe(list, 45);
     }
     expect([...seen].toSorted()).toEqual(
       last.clues.map(({ text }) => text).toSorted(),
@@ -541,9 +545,49 @@ test.describe('the board', () => {
     ).toBeAttached();
     expect(await wholeLines(page)).toEqual(there);
 
-    await swipe(-2000);
+    await swipe(list, -2000);
     const question = list.getByText(goalText(last), { exact: true });
     await expect(question).toBeInViewport({ ratio: 0.95 });
+    await page.close();
+  });
+
+  test('on a short phone a finger under the last whole statement scrolls the list, and a tap there does nothing', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a short phone');
+    const page = await shortPhone(browser, project.use.baseURL!);
+    await playOn(page, 'INC-045');
+    const list = screen(page, 'Board').getByRole('list', {
+      name: 'Statements',
+    });
+    // Where the next statement lies, unseen
+    const strip = await list.evaluate(ul => {
+      const { top, bottom } = ul.getBoundingClientRect();
+      const next = [...ul.querySelectorAll('[data-point]')]
+        .map(line => line.getBoundingClientRect())
+        .find(line => line.bottom > bottom + 1)!;
+      return {
+        height: bottom - next.top,
+        middle: (next.top + bottom) / 2 - top,
+      };
+    });
+    expect(strip.height).toBeGreaterThan(8);
+
+    const { width } = (await list.boundingBox())!;
+    const scrolled = () => list.evaluate(ul => ul.scrollTop);
+    const before = await scrolled();
+    // Its tick button, then its words
+    for (const x of [20, width / 2]) {
+      const { x: left, y: top } = (await list.boundingBox())!;
+      await page.touchscreen.tap(left + x, top + strip.middle);
+      await page.waitForTimeout(300);
+      await expect(list.locator('[aria-pressed=true]')).toHaveCount(0);
+      await expect(list.locator('[data-looked]')).toHaveCount(0);
+      expect(await scrolled()).toBe(before);
+    }
+
+    await swipe(list, 45, strip.middle);
+    expect(await scrolled()).toBeGreaterThan(before + 20);
     await page.close();
   });
 
