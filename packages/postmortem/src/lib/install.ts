@@ -7,6 +7,8 @@ export interface InstallHint {
   label: string;
   /** What to do, a paragraph each */
   steps: readonly string[];
+  /** The installed app gets a save of its own: progress in the browser stays behind */
+  ownSave?: true;
 }
 
 const HOME_SCREEN = 'Add to home screen';
@@ -32,6 +34,7 @@ export const installHint = ({
         // iOS gives an app on the home screen a storage of its own
         'The app starts with a save of its own. The one here stays here.',
       ],
+      ownSave: true,
     };
   if (/Android/.test(userAgent))
     return {
@@ -53,6 +56,37 @@ export const installHint = ({
         'Choose “Add to Dock” in Safari’s File menu.',
         'The app starts with a save of its own. The one here stays here.',
       ],
+      ownSave: true,
     };
   return null;
 };
+
+export interface InstallAsk {
+  title: string;
+  text: string;
+  yes: string;
+  no: string;
+}
+
+/**
+ * The question after Day One. `prompts`: the browser can be asked to install,
+ * so the yes does it; else it only leads to the steps and says so
+ */
+export const installAsk = (
+  { label, ownSave }: InstallHint,
+  prompts: boolean,
+): InstallAsk => ({
+  title: 'Keep Postmortem close?',
+  text: [
+    label === HOME_SCREEN
+      ? 'Put it on your home screen and it opens like an app.'
+      : 'Install it and it opens in a window of its own, like an app.',
+    ownSave &&
+      'The app starts fresh, though: your progress here does not come along.',
+    'You can also do this later in Options.',
+  ]
+    .filter(Boolean)
+    .join(' '),
+  yes: prompts ? label : 'Show me how',
+  no: 'Not now',
+});

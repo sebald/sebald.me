@@ -1,7 +1,25 @@
 import type { Page } from '@playwright/test';
 import { GROUND } from '@sebald/postmortem/lib/ground';
+import { CastIdSchema } from '@sebald/postmortem/lib/incident';
+import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
+import { keepBoard, resolveIncident } from '@sebald/postmortem/lib/progress';
+import { SAVE_KEY, type Save } from '@sebald/postmortem/lib/save';
 
-import { choose, expect, open, screen, test } from './game';
+import {
+  choose,
+  chooseMore,
+  dayOne,
+  expect,
+  nameCulprit,
+  open,
+  openWith,
+  reload,
+  saveWith,
+  screen,
+  startDayOne,
+  storedSave,
+  test,
+} from './game';
 
 const PATH = '/lab/postmortem';
 
@@ -20,12 +38,16 @@ const installed = async (page: Page) => {
       body: text.replace(/(display-mode:\s*)standalone/g, '$1browser   '),
     });
   });
-  await page.addInitScript(() => {
+  await asInstalled(page);
+};
+
+/** Only what the game's code asks: enough where the styles play no part */
+const asInstalled = (page: Page) =>
+  page.addInitScript(() => {
     const real = window.matchMedia.bind(window);
     window.matchMedia = query =>
       real(query.includes('display-mode: standalone') ? 'all' : query);
   });
-};
 
 test.describe('the game as an app', () => {
   test('has a manifest of its own, for its page only', async ({ request }) => {
@@ -97,5 +119,228 @@ test.describe('the game as an app', () => {
     await hint.getByRole('button', { name: 'Close' }).click();
     await expect(hint).toBeHidden();
     await expect(page.getByRole('dialog', { name: 'Options' })).toBeVisible();
+  });
+});
+
+const incident = dayOne();
+
+/** Day One with everyone placed: only the culprit is left to name */
+const allPlaced = (save: Save) =>
+  keepBoard(
+    startDayOne(save),
+    'INC-000',
+    [...incident.solution]
+      .map(([member, position]): Action => ({
+        kind: 'place',
+        member: CastIdSchema.parse(member),
+        position,
+      }))
+      .reduce(act, emptyBoard()),
+  );
+
+const solve = async (page: Page) => {
+  await choose(page, 'Continue');
+  const culprit = incident.cast.find(({ id }) => id === incident.culprit)!;
+  await nameCulprit(page, culprit.name);
+  await expect(screen(page, 'Result')).toBeVisible();
+};
+
+const question = (page: Page) =>
+  page.getByRole('alertdialog', { name: 'Keep Postmortem close?' });
+
+const onward = (page: Page) => choose(page, /^Next: /);
+
+/** A press right after the question opened is the end of a double tap, so it waits */
+const answer = async (page: Page, name: string) => {
+  await expect(question(page)).toBeVisible();
+  await page.waitForTimeout(400);
+  await choose(page, name);
+  await expect(question(page)).toBeHidden();
+};
+
+/** Day One unsolved again, so that only the question's own memory keeps it away */
+const solveAnew = async (page: Page) => {
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    SAVE_KEY,
+    JSON.stringify(saveWith(allPlaced)),
+  ] as const);
+  await reload(page);
+  await solve(page);
+  await onward(page);
+  await expect(screen(page, 'Briefing')).toBeVisible();
+  await expect(question(page)).toHaveCount(0);
+};
+
+/**
+ * The browser's own offer to install, which a test cannot bring up: Chrome
+ * sends it while the title is on show
+ */
+const offerInstall = (page: Page) =>
+  page.evaluate(() => {
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    const calls: boolean[] = [];
+    Object.assign(window, { __prompted: calls });
+    Object.assign(event, {
+      // A real one refuses without a press
+      prompt: async () => calls.push(navigator.userActivation.isActive),
+    });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+
+const prompted = (page: Page) =>
+  page.evaluate(
+    () => (window as unknown as { __prompted: boolean[] }).__prompted,
+  );
+
+const onPhone = (project: string) => project === 'phone';
+
+test.describe('asking to install it, after Day One', () => {
+  test('asks on the way on from the result, and only once', async ({
+    page,
+  }) => {
+    await openWith(page, saveWith(allPlaced));
+    await solve(page);
+    await expect(question(page)).toHaveCount(0);
+    await onward(page);
+    await expect(question(page)).toContainText('Options');
+    await answer(page, 'Not now');
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await solveAnew(page);
+  });
+
+  test('takes Escape for an answer', async ({ page }, { project }) => {
+    test.skip(onPhone(project.name), 'a phone has no Escape');
+    await openWith(page, saveWith(allPlaced));
+    await solve(page);
+    await choose(page, 'Back to incidents');
+    await expect(question(page)).toBeVisible();
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await expect(question(page)).toBeHidden();
+    await expect(screen(page, 'Incidents')).toBeVisible();
+    await solveAnew(page);
+  });
+
+  test('does not come back after a reload with no answer', async ({ page }) => {
+    await openWith(page, saveWith(allPlaced));
+    await solve(page);
+    await onward(page);
+    await expect(question(page)).toBeVisible();
+    await solveAnew(page);
+  });
+
+  test('asks the browser to install on a yes', async ({ page }, {
+    project,
+  }) => {
+    const yes = onPhone(project.name)
+      ? 'Add to home screen'
+      : 'Install as an app';
+    await openWith(page, saveWith(allPlaced));
+    expect(await offerInstall(page), 'no banner of the browser').toBe(true);
+    await solve(page);
+    await onward(page);
+    await answer(page, yes);
+    expect(await prompted(page)).toEqual([true]);
+    await expect(page.getByRole('dialog', { name: yes })).toHaveCount(0);
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await solveAnew(page);
+  });
+
+  test('shows the steps on a yes where the browser cannot be asked', async ({
+    page,
+  }, { project }) => {
+    const name = onPhone(project.name)
+      ? 'Add to home screen'
+      : 'Install as an app';
+    await openWith(page, saveWith(allPlaced));
+    await solve(page);
+    await onward(page);
+    await answer(page, 'Show me how');
+    const steps = page.getByRole('dialog', { name });
+    await expect(steps).toContainText('browser');
+    await steps.getByRole('button', { name: 'Close' }).click();
+    await expect(steps).toBeHidden();
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await solveAnew(page);
+  });
+
+  test('not after skipping Day One', async ({ page }) => {
+    await openWith(page, saveWith(startDayOne));
+    await choose(page, 'Continue');
+    await chooseMore(page, 'Skip Day One');
+    await choose(page, 'Skip it');
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await expect(question(page)).toHaveCount(0);
+  });
+
+  test('not once installed', async ({ page }) => {
+    await asInstalled(page);
+    await openWith(page, saveWith(allPlaced));
+    await solve(page);
+    await onward(page);
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await expect(question(page)).toHaveCount(0);
+  });
+
+  test('not a player who had finished Day One before there was a question', async ({
+    page,
+  }) => {
+    await openWith(
+      page,
+      saveWith(allPlaced, save =>
+        allPlaced(resolveIncident(save, 'INC-000')!.save),
+      ),
+    );
+    await solve(page);
+    await onward(page);
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await expect(question(page)).toHaveCount(0);
+  });
+
+  test('leaves an older save as it was', async ({ page }) => {
+    const before = saveWith(
+      allPlaced,
+      save => resolveIncident(save, 'INC-000')!.save,
+    );
+    await openWith(page, { ...before, version: 6 } as unknown as Save);
+    await choose(page, 'Continue');
+    await expect(screen(page, 'Briefing')).toContainText('The Missing Yoghurt');
+    await expect(question(page)).toHaveCount(0);
+    expect((await storedSave(page)).incidents['INC-000']?.best).not.toBeNull();
+  });
+
+  test('installs from the options the same way', async ({ page }, {
+    project,
+  }) => {
+    const name = onPhone(project.name)
+      ? 'Add to home screen'
+      : 'Install as an app';
+    await open(page);
+    await offerInstall(page);
+    await choose(page, 'Options');
+    await choose(page, name);
+    expect(await prompted(page)).toEqual([true]);
+    await expect(page.getByRole('dialog', { name })).toHaveCount(0);
+  });
+});
+
+test.describe('asking on an iPhone', () => {
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1',
+  });
+
+  test('says before the answer that progress does not come along', async ({
+    page,
+  }, { project }) => {
+    test.skip(!onPhone(project.name), 'a phone only');
+    await openWith(page, saveWith(allPlaced));
+    await solve(page);
+    await onward(page);
+    await expect(question(page)).toContainText('does not come along');
+    await expect(
+      question(page).getByRole('button', { name: 'Show me how' }),
+    ).toBeVisible();
   });
 });

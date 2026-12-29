@@ -21,6 +21,7 @@ import { Fragment, useState } from 'react';
 
 import { HUGS_ROWS } from './dialog-size';
 import { Install, installHintNow } from './install';
+import { promptInstall } from './install-prompt';
 import { SHORT_ROWS } from './stage';
 import {
   setShowNames,
@@ -122,7 +123,12 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
             setting('fullscreen', full, 'Fullscreen', toggleFullscreen)}
           {install && (
             <Apart>
-              <PickerItem id="install" onSelect={() => setInstalling(true)}>
+              <PickerItem
+                id="install"
+                onSelect={() => {
+                  if (!promptInstall()) setInstalling(true);
+                }}
+              >
                 {install.label}
               </PickerItem>
             </Apart>

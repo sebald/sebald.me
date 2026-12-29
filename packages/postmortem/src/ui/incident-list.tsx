@@ -19,7 +19,7 @@ import {
   useKeys,
   usePixels,
 } from '@sebald/blip-ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
 
 import { type Incident, type IncidentId, SEVERITIES } from '../lib/incident';
 import {
@@ -327,7 +327,8 @@ export const IncidentList = ({
   onOpen,
   onClosing,
   onBack,
-}: IncidentListProps) => {
+  children,
+}: PropsWithChildren<IncidentListProps>) => {
   const [show, setShow] = useState<Show>(place?.show ?? 'All');
   const [back, setBack] = useState(place?.id);
   useKeys({ Escape: onBack });
@@ -394,6 +395,7 @@ export const IncidentList = ({
         </Tabs>
       </Page>
       <Controls back={{ to: 'main menu', onPress: onBack }} />
+      {children}
     </Stage>
   );
 };

@@ -141,6 +141,8 @@ const Shelf = ({
   /** Where the list was left for an incident; from the title it starts anew */
   const [place, setPlace] = useState<ListPlace>();
   const [peeked, setPeeked] = useState<IncidentId | null>(null);
+  /** Day One was just solved: the question waits for the screen after its result */
+  const [offering, setOffering] = useState(false);
 
   const assistedResult = screen.name === 'result' && screen.assisted;
   const lastShown = useRef<ScreenName | null>(null);
@@ -226,6 +228,10 @@ const Shelf = ({
   }
   if (!screens) return <LoadingScreens />;
 
+  const offer = offering && (
+    <screens.InstallAsk onDone={() => setOffering(false)} />
+  );
+
   switch (screen.name) {
     case 'incidents':
       return (
@@ -242,7 +248,9 @@ const Shelf = ({
             !drafts && isComplete(save, incidents) ? toClosing : undefined
           }
           onBack={onLeave ?? toTitle}
-        />
+        >
+          {offer}
+        </screens.IncidentList>
       );
     case 'briefing': {
       const incident = incidentById(screen.id);
@@ -256,7 +264,9 @@ const Shelf = ({
           onStart={() => start(incident.id)}
           onContinue={() => setScreen({ name: 'board', id: incident.id })}
           onBack={toIncidents}
-        />
+        >
+          {offer}
+        </screens.Briefing>
       );
     }
     case 'board': {
@@ -333,7 +343,11 @@ const Shelf = ({
                   rejected: run.rejected,
                   misses: run.misses,
                 });
-                if (id === DAY_ONE) track({ type: 'onboarding:finish' });
+                if (id === DAY_ONE) {
+                  track({ type: 'onboarding:finish' });
+                  // Solved for the first time: who had finished it before is not asked
+                  if (!before.incidents[id]?.best) setOffering(true);
+                }
               }
               const completes =
                 !assisted &&
