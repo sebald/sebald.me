@@ -3,7 +3,7 @@
 import { Confirm } from '@sebald/blip-ui';
 import { useEffect, useRef, useState } from 'react';
 
-import { installAsk } from '../lib/install';
+import { inAppBrowser, installAsk } from '../lib/install';
 import { readJson, writeJson } from '../lib/storage';
 import { HUGS_ROWS } from './dialog-size';
 import { SKIP_AFTER_MS } from './ending';
@@ -19,11 +19,51 @@ const ASKED_KEY = 'postmortem:install-asked';
 const wasAsked = () => readJson(ASKED_KEY, raw => raw !== null, false);
 
 /**
+ * How long after an answer a press is still its double tap: they were tried up
+ * to 400 ms apart, and nobody has read the screen underneath by then
+ */
+const SECOND_TAP_MS = 500;
+
+/**
+ * The window is gone with the first tap, so the second would press what was
+ * under it (Start, on a phone). Keys are left alone: their clicks have no
+ * `detail`. On the window, so nothing below hears it
+ */
+const swallowSecondTap = () => {
+  const done = new AbortController();
+  const swallow = (event: Event) => {
+    if (event instanceof MouseEvent && event.type === 'click' && !event.detail)
+      return;
+    event.stopPropagation();
+    // Keeps the focus where the answer left it
+    if (event.type === 'mousedown' || event.type === 'click')
+      event.preventDefault();
+  };
+  for (const type of [
+    'pointerdown',
+    'pointerup',
+    'mousedown',
+    'mouseup',
+    'touchstart',
+    'touchend',
+    'click',
+  ])
+    window.addEventListener(type, swallow, {
+      capture: true,
+      signal: done.signal,
+    });
+  setTimeout(() => done.abort(), SECOND_TAP_MS);
+};
+
+/**
  * Whether the player wants the game as an app: once ever, and nothing for one
- * who was asked or has it installed. Shown is asked, so a reload is an answer
+ * who was asked, has it installed or plays inside another app. Shown is
+ * asked, so a reload is an answer
  */
 export const InstallAsk = ({ onDone }: { onDone: () => void }) => {
-  const [hint] = useState(() => (wasAsked() ? null : installHintNow()));
+  const [hint] = useState(() =>
+    wasAsked() || inAppBrowser(navigator.userAgent) ? null : installHintNow(),
+  );
   const [ask] = useState(() => hint && installAsk(hint, canPromptInstall()));
   const [steps, setSteps] = useState(false);
   const shownAt = useRef(Infinity);
@@ -42,9 +82,14 @@ export const InstallAsk = ({ onDone }: { onDone: () => void }) => {
       title={ask.title}
       confirm={ask.yes}
       cancel={ask.no}
-      onCancel={() => isMeant() && onDone()}
+      onCancel={() => {
+        if (!isMeant()) return;
+        swallowSecondTap();
+        onDone();
+      }}
       onConfirm={() => {
         if (!isMeant()) return;
+        swallowSecondTap();
         if (promptInstall()) onDone();
         else setSteps(true);
       }}

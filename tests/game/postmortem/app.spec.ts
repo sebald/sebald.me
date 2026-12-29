@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { GROUND } from '@sebald/postmortem/lib/ground';
 import { CastIdSchema } from '@sebald/postmortem/lib/incident';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
@@ -146,7 +146,7 @@ const solve = async (page: Page) => {
 };
 
 const question = (page: Page) =>
-  page.getByRole('alertdialog', { name: 'Keep Postmortem close?' });
+  page.getByRole('alertdialog', { name: 'Play Postmortem as an app?' });
 
 const onward = (page: Page) => choose(page, /^Next: /);
 
@@ -194,6 +194,131 @@ const prompted = (page: Page) =>
   );
 
 const onPhone = (project: string) => project === 'phone';
+
+/** Longer after a press than any second tap of it */
+const DELIBERATE_MS = 600;
+
+const startLine = (page: Page) =>
+  page.getByRole('button', {
+    name: 'Start',
+    exact: true,
+    includeHidden: true,
+  });
+
+const centreOf = async (line: Locator) => {
+  const box = (await line.boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+/** A point of the answer's line that has the briefing's Start under it */
+const overStart = async (page: Page, name: string) => {
+  const line = (await question(page)
+    .getByRole('button', { name })
+    .boundingBox())!;
+  const under = (await startLine(page).boundingBox())!;
+  const top = Math.max(line.y, under.y);
+  const bottom = Math.min(line.y + line.height, under.y + under.height);
+  expect(bottom - top, 'the lines overlap').toBeGreaterThan(4);
+  return { x: line.x + line.width / 2, y: (top + bottom) / 2 };
+};
+
+/** `gap` ms from one tap to the next, the time the first takes to send included */
+const doubleTap = async (
+  page: Page,
+  at: { x: number; y: number },
+  gap: number,
+) => {
+  const first = Date.now();
+  await page.touchscreen.tap(at.x, at.y);
+  await page.waitForTimeout(Math.max(0, gap - (Date.now() - first)));
+  await page.touchscreen.tap(at.x, at.y);
+};
+
+test.describe('a double tap on an answer', () => {
+  test.beforeEach(({ isMobile }) => {
+    test.skip(!isMobile, 'a phone only');
+  });
+
+  const toQuestion = async (page: Page, offer: boolean) => {
+    await openWith(page, saveWith(allPlaced));
+    if (offer) await offerInstall(page);
+    await solve(page);
+    await onward(page);
+    await expect(question(page)).toBeVisible();
+    await page.waitForTimeout(400);
+  };
+
+  for (const answered of ['Not now', 'Add to home screen'])
+    for (const gap of [0, 100, 250, 400])
+      test(`on ${answered}, ${gap} ms apart, starts nothing`, async ({
+        page,
+      }) => {
+        await toQuestion(page, true);
+        await doubleTap(page, await overStart(page, answered), gap);
+        await expect(question(page)).toBeHidden();
+        await page.waitForTimeout(DELIBERATE_MS);
+        await expect(screen(page, 'Briefing')).toBeVisible();
+        await expect(screen(page, 'Board')).toHaveCount(0);
+        // The next press is meant, and needs no second one
+        const start = await centreOf(startLine(page));
+        await page.touchscreen.tap(start.x, start.y);
+        await expect(screen(page, 'Board')).toBeVisible();
+      });
+
+  for (const gap of [0, 250])
+    test(`on Show me how, ${gap} ms apart, leaves the steps open`, async ({
+      page,
+    }) => {
+      await toQuestion(page, false);
+      const line = question(page).getByRole('button', { name: 'Show me how' });
+      await doubleTap(page, await centreOf(line), gap);
+      await page.waitForTimeout(DELIBERATE_MS);
+      await expect(
+        page.getByRole('dialog', { name: 'Add to home screen' }),
+      ).toBeVisible();
+    });
+});
+
+test.describe('the second half of a double tap on the way in', () => {
+  test('does not answer the question', async ({ page }) => {
+    await openWith(page, saveWith(allPlaced));
+    await solve(page);
+    // Pressed from inside the page, as no press from here is sure to be soon enough
+    await page.evaluate(() => {
+      new MutationObserver((_, observer) => {
+        const no = [
+          ...document.querySelectorAll('[role=alertdialog] button'),
+        ].find(button => button.textContent?.includes('Not now'));
+        if (!no) return;
+        observer.disconnect();
+        setTimeout(() => {
+          (no as HTMLButtonElement).click();
+          Object.assign(window, { __pressed: true });
+        }, 50);
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await onward(page);
+    await page.waitForFunction(() => '__pressed' in window);
+    await page.waitForTimeout(DELIBERATE_MS);
+    await expect(question(page)).toBeVisible();
+    await answer(page, 'Not now');
+  });
+});
+
+test.describe('in a browser inside another app', () => {
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.30.1600',
+  });
+
+  test('asks nothing', async ({ page }) => {
+    await openWith(page, saveWith(allPlaced));
+    await solve(page);
+    await onward(page);
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await expect(question(page)).toHaveCount(0);
+  });
+});
 
 test.describe('asking to install it, after Day One', () => {
   test('asks on the way on from the result, and only once', async ({
@@ -259,6 +384,7 @@ test.describe('asking to install it, after Day One', () => {
     await answer(page, 'Show me how');
     const steps = page.getByRole('dialog', { name });
     await expect(steps).toContainText('browser');
+    await page.waitForTimeout(DELIBERATE_MS);
     await steps.getByRole('button', { name: 'Close' }).click();
     await expect(steps).toBeHidden();
     await expect(screen(page, 'Briefing')).toBeVisible();
@@ -338,7 +464,9 @@ test.describe('asking on an iPhone', () => {
     await openWith(page, saveWith(allPlaced));
     await solve(page);
     await onward(page);
-    await expect(question(page)).toContainText('does not come along');
+    await expect(question(page)).toContainText(
+      'What you played here stays here',
+    );
     await expect(
       question(page).getByRole('button', { name: 'Show me how' }),
     ).toBeVisible();

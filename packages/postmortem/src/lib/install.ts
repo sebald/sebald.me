@@ -76,13 +76,13 @@ export const installAsk = (
   { label, ownSave }: InstallHint,
   prompts: boolean,
 ): InstallAsk => ({
-  title: 'Keep Postmortem close?',
+  title: 'Play Postmortem as an app?',
   text: [
     label === HOME_SCREEN
-      ? 'Put it on your home screen and it opens like an app.'
-      : 'Install it and it opens in a window of its own, like an app.',
+      ? 'Add it to your home screen, and it opens like any other app.'
+      : 'Install it, and it opens in a window of its own, like any other app.',
     ownSave &&
-      'The app starts fresh, though: your progress here does not come along.',
+      'The app starts from the beginning. What you played here stays here, but you can skip Day One there.',
     'You can also do this later in Options.',
   ]
     .filter(Boolean)
@@ -90,3 +90,11 @@ export const installAsk = (
   yes: prompts ? label : 'Show me how',
   no: 'Not now',
 });
+
+/**
+ * A browser inside another app, which cannot add to the home screen. Android's
+ * web views say `wv` (developer.chrome.com/docs/multidevice/user-agent), the
+ * rest name their app: `FBAN` and `FBAV` are Facebook's and Messenger's
+ */
+export const inAppBrowser = (userAgent: string): boolean =>
+  /; wv\)|FBAN|FBAV|Instagram|LinkedInApp/.test(userAgent);
