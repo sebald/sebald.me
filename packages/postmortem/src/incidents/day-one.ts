@@ -34,9 +34,7 @@ export type BeatGoal =
  * Read off the board, not off the last move: when the beat comes up and
  * after every action. A goal that is met comes before any mistake, and of
  * several mistakes the first counts. Its text stands in for the beat's
- * until the board no longer shows the mistake. The beat's own line comes
- * first: what the board already shows when it comes up counts from the
- * player's next move on, or when they come back to the game
+ * until the board no longer shows the mistake
  */
 export interface BeatMistake {
   when:
@@ -58,6 +56,12 @@ export interface BeatMistake {
     | { kind: 'crossed'; cells: readonly Position[] };
   say: string;
   target?: BeatTarget;
+  /**
+   * Earlier beats allowed it: when the beat comes up on it, its own line
+   * comes first, and the mistake counts from the player's next move on, or
+   * when they come back to the game
+   */
+  afterOwnLine?: true;
 }
 
 interface BeatBase {
@@ -311,6 +315,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
       {
         ...JO_STRAYED,
         when: { kind: 'breaks', member: JO, clue: SOFA_CLUE, unless: MIDDLE },
+        afterOwnLine: true,
       },
     ],
     idle: 'Pick Jo first.',
@@ -375,6 +380,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     pickable: [JO],
     move: { kind: 'do', goal: { kind: 'look', cell: [3, 1] } },
     notes: [{ cells: [SOFA], say: 'That’s beside it too, but Jo is there.' }],
+    mistakes: [JO_MISSING, JO_STRAYED],
     idle: 'That’s not beside this plant.',
   },
   {
@@ -452,7 +458,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
       keys: 'Then I ask who it was. Pick them on the board or by their face.',
       touch: 'Then I ask who it was. Pick them on the board or by their face.',
     },
-    targets: [{ kind: 'button', button: 'hint' }],
+    targets: [{ kind: 'button', button: 'hint' }, faceOf(INTERN)],
     statements: 4,
     pickable: [JO, IT, LAPTOP, INTERN],
     move: { kind: 'do', goal: { kind: 'fits' } },

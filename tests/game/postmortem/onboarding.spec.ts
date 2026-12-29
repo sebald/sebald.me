@@ -70,6 +70,18 @@ const crossOut = async (page: Page, position: Position) => {
   await press(page, cell(page, incident, position));
 };
 
+/** The ghost's bubble lies over no part of it */
+const clearOf = async (page: Page, target: Locator, what: string) => {
+  const bubble = (await ghost(page).boundingBox())!;
+  const at = (await target.boundingBox())!;
+  const apart =
+    bubble.x + bubble.width <= at.x + 1 ||
+    at.x + at.width <= bubble.x + 1 ||
+    bubble.y + bubble.height <= at.y + 1 ||
+    at.y + at.height <= bubble.y + 1;
+  expect.soft(apart, what).toBe(true);
+};
+
 /** Who has a place by then */
 const placedBefore = (id: string): Record<string, Position> => ({
   ...(beat(id) > beat('floor') && {
@@ -358,6 +370,93 @@ test.describe('Day One, “Ask around”', () => {
     await says(page, 'x');
   });
 
+  test('takes no way a bubble invites to a dead end', async ({ page }) => {
+    test.slow();
+    // On seats, as it says
+    await openAt(page, 'desk');
+    await placeOn(page, 'jo', [4, 2]);
+    await placeOn(page, 'jo', [4, 4]);
+    await says(page, 'thing');
+    await placeOn(page, 'laptop', [4, 2]);
+    await expect(
+      board(page).getByText('The sofa is for people.', { exact: true }),
+    ).toBeVisible();
+    await says(page, 'undo');
+
+    // Undo as often as they like
+    await openAt(page, 'sofa');
+    await placeOn(page, 'jo', [4, 2]);
+    await press(page, action(page, 'Undo'));
+    await next(page);
+    await expect(ghost(page)).toContainText('There is only one sofa.');
+    await placeOn(page, 'laptop', [4, 3]);
+    await says(page, 'windows');
+    await next(page);
+    await expect(ghost(page)).toContainText('There is only one sofa.');
+    await press(page, cell(page, incident, [4, 2]));
+    await placeOn(page, 'jo', [3, 4]);
+    await expect(ghost(page)).toContainText('There is only one sofa.');
+    await placeOn(page, 'jo', [4, 2]);
+    await says(page, 'beside');
+    await press(page, cell(page, incident, [3, 1]));
+    await says(page, 'wall');
+
+    // The X is down again
+    await openAt(page, 'x');
+    await crossOut(page, [1, 1]);
+    await says(page, 'one-window');
+    await press(page, cell(page, incident, [1, 3]));
+    await expect(
+      board(page).getByText('Pick someone from the cast first.'),
+    ).toBeVisible();
+    await expect(cell(page, incident, [1, 3])).not.toHaveAccessibleName(/, X/);
+  });
+
+  test('leaves Finn’s face free, and nobody else picked', async ({
+    page,
+  }, info) => {
+    test.slow();
+    const sizes =
+      info.project.name === 'phone'
+        ? [
+            { width: 412, height: 839 },
+            { width: 390, height: 664 },
+            { width: 375, height: 553 },
+            { width: 360, height: 640 },
+          ]
+        : [
+            { width: 1280, height: 800 },
+            { width: 640, height: 400 },
+          ];
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      await openAt(page, 'laptop');
+      await placeOn(page, 'laptop', [3, 4]);
+      await expect(ghost(page)).toContainText('Not in the IT corner.');
+      await placeOn(page, 'laptop', [2, 4]);
+      await says(page, 'alone');
+      await atRest(page);
+      await expect(castMember(page, nameOf('laptop'))).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+      const at = `${size.width}x${size.height}`;
+      // On the smallest there is room for the bubble only over a shirt
+      const isFree = await castMember(page, nameOf('intern')).evaluate(face => {
+        const { left, top, width, height } = face.getBoundingClientRect();
+        const there = document.elementFromPoint(
+          left + width / 2,
+          top + height / 2,
+        );
+        return there !== null && face.contains(there);
+      });
+      expect.soft(isFree, `face ${at}`).toBe(true);
+      await clearOf(page, cell(page, incident, [2, 1]), `[2,1] ${at}`);
+      await clearOf(page, cell(page, incident, [3, 1]), `[3,1] ${at}`);
+      await clearOf(page, action(page, 'Hint'), `Hint ${at}`);
+    }
+  });
+
   test('has furniture in Jo’s row teach nothing about rows', async ({
     page,
   }) => {
@@ -624,16 +723,6 @@ test.describe('Day One, “Ask around”', () => {
     page,
   }) => {
     test.slow();
-    const clearOf = async (target: Locator, what: string) => {
-      const bubble = (await ghost(page).boundingBox())!;
-      const at = (await target.boundingBox())!;
-      const apart =
-        bubble.x + bubble.width <= at.x + 1 ||
-        at.x + at.width <= bubble.x + 1 ||
-        bubble.y + bubble.height <= at.y + 1 ||
-        at.y + at.height <= bubble.y + 1;
-      expect(apart, what).toBe(true);
-    };
     for (const [id, needed] of [
       ['floor', [3, 3]],
       ['desk', [4, 4]],
@@ -650,9 +739,9 @@ test.describe('Day One, “Ask around”', () => {
     ] as const) {
       await openAt(page, id);
       await atRest(page);
-      await clearOf(cell(page, incident, needed), id);
+      await clearOf(page, cell(page, incident, needed), id);
     }
-    await clearOf(action(page, 'Hint'), 'Hint');
+    await clearOf(page, action(page, 'Hint'), 'Hint');
   });
 
   test('shows its whole bubble in the window, zoomed or on a low phone', async ({

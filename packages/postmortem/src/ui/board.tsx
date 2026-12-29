@@ -47,6 +47,7 @@ import {
   goalCell,
   mistakeOn,
   noteOn,
+  onlyLooks,
   pointedOutBy,
 } from '../lib/guide';
 import { emptiedIn, pictureText } from '../lib/hint-text';
@@ -83,6 +84,7 @@ import {
   type Game,
   mayPick,
   step,
+  toldMistake,
   type Turn,
 } from '../lib/step';
 import { reopened } from '../lib/tick-off';
@@ -368,7 +370,7 @@ const Play = ({
       foundBy: null,
     };
   });
-  const { history, selected, crossing, twice, done, foundBy } = game;
+  const { history, selected, crossing, twice, done } = game;
   const board = history.present;
   const [left, setLeft] = useState<Left>(NOTHING_LEFT);
   const [canMaybe] = useState(() => hasMaybes(incident, saved));
@@ -477,10 +479,7 @@ const Play = ({
    * answers, right or wrong, or the difference would tell which it is
    */
   const landing = check !== 'open' && !settled;
-  const mistake =
-    beat && ending === null && board !== foundBy
-      ? mistakeOn(beat, incident, board)
-      : null;
+  const mistake = ending === null ? toldMistake(game, incident) : null;
   const doubted =
     check === 'wrong' &&
     settled &&
@@ -901,10 +900,13 @@ const Play = ({
           shaking: shaker && { ...shaker, press: (shaking?.press ?? 0) + 1 },
           fresh,
         }));
+        // A press that would look, with a mistake to put right first
+        const isMending = mistake !== null && onlyLooks(beat);
         // Day One: nobody to pick now, so the beat has its own word for it, or none
         const text =
-          noteOn(beat, position) ??
+          (isMending ? undefined : noteOn(beat, position)) ??
           (refusal.reason === 'nobody' &&
+          !isMending &&
           nextUnplaced(incident, board, null, member =>
             mayPick(now, member),
           ) === null
@@ -1276,16 +1278,15 @@ const Play = ({
    * scrolls, or on any phone Day One's last words, which are the longest and
    * leave the whole board and Hint in sight
    */
-  const low =
-    short ||
-    scrolls ||
-    (tall && beat?.move.kind === 'do' && beat.move.goal.kind === 'fits');
+  const isLast = beat?.move.kind === 'do' && beat.move.goal.kind === 'fits';
+  const low = short || scrolls || (tall && isLast);
   const floating = open && says && (
     <FloatingGhost
       size={incident.board.size}
       stage={stageRef}
       label="Ghost"
       fit={low ? 'low' : 'large'}
+      keepsClear={isLast}
       says={says.say}
       targets={pointedOut
         .slice(0, 1)

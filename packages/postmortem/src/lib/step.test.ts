@@ -7,7 +7,7 @@ import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type CastId, CastIdSchema, parseIncident } from './incident';
 import { type BoardState, startHistory } from './play';
 import { fromSaved, toSaved } from './save';
-import { type Command, type Fact, type Game, step } from './step';
+import { type Command, type Fact, type Game, step, toldMistake } from './step';
 
 const parsed = parseIncident(inc000);
 if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
@@ -222,7 +222,8 @@ describe('a step on Day One', () => {
   it('hears the look in a press, whatever else the press comes to', () => {
     assert.ok(looks.move.kind === 'do' && looks.move.goal.kind === 'look');
     const [row, column] = looks.move.goal.cell;
-    const from = started({ done: goalAt('look'), selected: null });
+    const jos = after([press(...first)]).game;
+    const from = started({ ...jos, done: goalAt('look'), selected: null });
     const turn = after([press(row, column)], from);
     assert.equal(turn.fact, null);
     assert.ok(turn.game.done! > goalAt('look'));
@@ -321,5 +322,120 @@ describe('a step on Day One', () => {
     const none: BoardState = after([], started()).game.history.present;
     const from = started({ done: 0, history: startHistory(none) });
     assert.deepEqual(ticks(after([press(...first)], from)), []);
+  });
+});
+
+describe('a way through Day One that a bubble invites', () => {
+  const dayOne = parseIncident(DAY_ONE_FILE);
+  if (!dayOne.ok) throw new Error(dayOne.errors.join('\n'));
+  const rules = { incident: dayOne.incident, ticksOff: true };
+  const laptop = id('laptop');
+  const NEXT: Command = { kind: 'next' };
+  const pick = (member: CastId): Command => ({ kind: 'pick', member });
+  const put = (member: CastId, ...cell: [number, number]) => [
+    pick(member),
+    press(...cell),
+  ];
+  const play = (commands: Command[], from?: Game) =>
+    commands.reduce<{ game: Game; fact: Fact | null }>(
+      ({ game }, command) => step(game, command, rules),
+      { game: from ?? started({ done: 0, selected: null }), fact: null },
+    );
+  const beat = ({ game }: { game: Game }) => DAY_ONE_BEATS[game.done!]?.id;
+  const told = ({ game }: { game: Game }) =>
+    toldMistake(game, rules.incident)?.say ?? '';
+
+  const toThing = [NEXT, ...put(jo, 3, 3), ...put(jo, 4, 4)];
+  const toUndo = [...toThing, ...put(laptop, 4, 2), ...put(jo, 4, 2)];
+  const toBeside = [...toUndo, NEXT, ...put(laptop, 4, 3), NEXT];
+  const toX = [...toBeside, press(3, 1), NEXT, NEXT];
+  const toWindow: Command[] = [...toX, { kind: 'pickCross' }, press(1, 1)];
+  const toLaptop = [...toWindow, ...put(uwe, 1, 3)];
+
+  it('refuses the laptop on the sofa with Jo on it, who can’t be picked now', () => {
+    const early = play([
+      NEXT,
+      ...put(jo, 3, 3),
+      ...put(jo, 4, 2),
+      ...put(jo, 4, 4),
+    ]);
+    assert.equal(beat(early), 'thing');
+    const tried = play(put(laptop, 4, 2), early.game);
+    assert.deepEqual(tried.fact, {
+      kind: 'refused',
+      refusal: { reason: 'furniture', furniture: 'sofa' },
+    });
+    // Jo is where the next bubble would send them
+    assert.equal(beat(tried), 'undo');
+    const nobody = play([press(4, 2)], { ...early.game, selected: null });
+    assert.deepEqual(nobody.fact, {
+      kind: 'refused',
+      refusal: { reason: 'nobody' },
+    });
+    assert.equal(nobody.game.selected, null);
+  });
+
+  it('misses Jo at once when Undo took them off the board', () => {
+    const lines = play([...toUndo, UNDO, UNDO, NEXT]);
+    assert.equal(beat(lines), 'lines');
+    assert.match(told(lines), /^Jo is off the sofa/);
+    const back = play([...put(laptop, 4, 3), UNDO], lines.game);
+    assert.match(told(back), /^Jo is off the sofa/);
+    assert.equal(told(play(put(jo, 4, 2), back.game)), '');
+  });
+
+  it('sends Jo back to the sofa at once when Undo took them from it', () => {
+    const lines = play([...toUndo, UNDO, NEXT]);
+    assert.match(told(lines), /^There is only one sofa/);
+    // Refused by Jo’s column there, the laptop has taught its rule all the same
+    const beside = play([...put(laptop, 4, 3), NEXT], lines.game);
+    assert.equal(beat(beside), 'beside');
+    assert.match(told(beside), /^There is only one sofa/);
+    // Until then a press moves Jo and is no look
+    const looked = play([{ kind: 'look', position: [3, 1] }], beside.game);
+    assert.equal(beat(looked), 'beside');
+    const again = play(put(jo, 4, 2), looked.game);
+    assert.deepEqual(boardOf(again).placements.get(jo), [4, 2]);
+    assert.equal(told(again), '');
+    assert.equal(beat(play([press(3, 1)], again.game)), 'wall');
+  });
+
+  it('says its own line first where an earlier bubble let Jo go anywhere', () => {
+    const elsewhere = play([
+      NEXT,
+      ...put(jo, 3, 3),
+      ...put(jo, 2, 3),
+      ...put(jo, 4, 4),
+      ...put(laptop, 4, 2),
+    ]);
+    assert.equal(beat(elsewhere), 'sofa');
+    assert.equal(told(elsewhere), '');
+    assert.match(
+      told(play(put(jo, 3, 4), elsewhere.game)),
+      /^There is only one sofa/,
+    );
+  });
+
+  it('puts the X down once it has done what it was for', () => {
+    const window = play(toWindow);
+    assert.equal(beat(window), 'one-window');
+    assert.equal(window.game.crossing, false);
+    const pressed = play([press(1, 3)], window.game);
+    assert.deepEqual(pressed.fact, {
+      kind: 'refused',
+      refusal: { reason: 'nobody' },
+    });
+  });
+
+  it('lets go of the laptop once it was put right, before it is Finn’s turn', () => {
+    const wrong = play([...toLaptop, ...put(laptop, 3, 4)]);
+    assert.match(told(wrong), /^Not in the IT corner/);
+    const right = play(put(laptop, 2, 4), wrong.game);
+    assert.equal(beat(right), 'alone');
+    assert.equal(right.game.selected, null);
+    const pressed = play([press(3, 1)], right.game);
+    assert.deepEqual(boardOf(pressed).placements.get(laptop), [2, 4]);
+    // Placed at once, it is Finn’s turn without a pick
+    assert.equal(play([...toLaptop, press(2, 4)]).game.selected, finn);
   });
 });

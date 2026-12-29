@@ -167,7 +167,11 @@ describe('Day One’s ghost', () => {
     assert.ok(!done(act(jo, place('jo', [3, 3]))));
     assert.ok(done(jo, DAY_ONE_BEATS[at('one-window')]!));
     assert.ok(!done(jo, DAY_ONE_BEATS[at('sofa')]!));
-    assert.ok(!done(jo, DAY_ONE_BEATS[at('alone')]!));
+    const alone = DAY_ONE_BEATS[at('alone')]!;
+    const others = [place('it', [1, 3]), place('laptop', [2, 4])];
+    const ready = others.reduce(act, jo);
+    assert.ok(done(ready, alone));
+    assert.ok(!isDone(alone, incident, ready, id('intern')));
   });
 
   it('brings the X with the first beat that asks for one', () => {

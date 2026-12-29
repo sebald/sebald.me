@@ -102,8 +102,13 @@ export const mistakeOn = (
   beat: Beat,
   incident: Incident,
   board: BoardState,
+  /** Whether the beat only just came up on this board */
+  { isNew = false } = {},
 ): BeatMistake | null =>
-  beat.mistakes?.find(mistake => isMade(mistake, incident, board)) ?? null;
+  beat.mistakes?.find(
+    mistake =>
+      !(isNew && mistake.afterOwnLine) && isMade(mistake, incident, board),
+  ) ?? null;
 
 /**
  * Whether to let go of `member`: they can't be picked in this beat, or they
@@ -120,9 +125,7 @@ export const isDone = (
   if (beat === null) return false;
   if (!canPick(beat, member)) return true;
   const goal = goalOf(beat);
-  const isAbout =
-    goal?.kind === 'fits' ||
-    (goal !== null && 'member' in goal && goal.member === member);
+  const isAbout = goal !== null && 'member' in goal && goal.member === member;
   return (
     !isAbout &&
     board.placements.has(member) &&
