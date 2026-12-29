@@ -91,7 +91,7 @@ Questions and news for the user about the lab's games and Blip UI go on one page
 
 ### Narration
 
-- Each note can have an audio narration at `public/audio/<slug>.mp3`; the note page shows a listen button in its toolbar only when the file exists (`narrationUrl` in `src/lib/narration.ts`)
+- Each note can have an audio narration at `public/audio/<slug>.mp3`; the note page shows a listen button in its toolbar only when the file exists (`narrationUrl` in `src/lib/narration.ts`; the files are listed in `next.config.mjs`, so restart `pnpm dev` after adding one)
 - Rendered locally with Kokoro (voice `af_heart`) by `scripts/narrate/narrate.py`, never in CI. Needs `uv`, `ffmpeg` and `espeak-ng` (`brew install uv ffmpeg espeak-ng`); `pnpm narrate` sets up the pinned Python environment on first run
 - Run `pnpm narrate` after a note's text is final and commit the MP3 together with `public/audio/narrations.json`, which records a fingerprint of each note's spoken text. Unchanged notes are skipped; `--dry-run` prints what will be read, `--force` re-renders
 - CI fails when a published note has no narration or its text (or `pronunciations.json`) changed since it was rendered, even for a typo fix: run `pnpm narrate` and commit the result
