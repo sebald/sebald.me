@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  type RefObject,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -18,7 +18,6 @@ export const AFTER = '--statements-after';
 const STILL_MS = 150;
 
 interface TallListOptions {
-  list: RefObject<HTMLUListElement | null>;
   tall: boolean;
   /** The height the list needs for as many statements as a board has to show */
   needed: number;
@@ -29,9 +28,13 @@ interface TallListOptions {
 /**
  * The statements under a phone's board: a list for the finger, which goes to
  * those about the picked person or in the hint by itself. At rest only whole
- * ones show. Returns whether it goes on below
+ * ones show. Returns the list's ref callback, and whether it goes on below
  */
-export const useTallList = ({ list, tall, needed, moved }: TallListOptions) => {
+export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
+  const list = useRef<HTMLUListElement>(null);
+  const attach = useCallback((root: HTMLUListElement | null) => {
+    list.current = root;
+  }, []);
   const [goesOn, setGoesOn] = useState(false);
   const last = useRef('');
   const place = useRef(() => {});
@@ -121,6 +124,6 @@ export const useTallList = ({ list, tall, needed, moved }: TallListOptions) => {
       root.removeEventListener('scroll', onScroll);
       root.style.clipPath = '';
     };
-  }, [list, tall]);
-  return goesOn;
+  }, [tall]);
+  return { attach, goesOn };
 };

@@ -329,12 +329,18 @@ export const StatementLines = ({
     watch.observe(list.current);
     return () => watch.disconnect();
   }, [measure]);
-  const goesOn = useTallList({
-    list,
+  const { attach, goesOn } = useTallList({
     tall,
     needed,
     moved: `${selected} ${hinted.join()}`,
   });
+  const setList = useCallback(
+    (root: HTMLUListElement | null) => {
+      list.current = root;
+      attach(root);
+    },
+    [attach],
+  );
 
   return (
     <div
@@ -345,7 +351,7 @@ export const StatementLines = ({
         className={cn(READING, 'relative flex min-h-0 flex-col tall:flex-1')}
       >
         <ul
-          ref={list}
+          ref={setList}
           aria-label="Statements"
           data-cut={fitting.cut || undefined}
           onScroll={measure}
