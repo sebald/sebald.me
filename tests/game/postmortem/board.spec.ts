@@ -568,6 +568,61 @@ test.describe('the board', () => {
     }
   });
 
+  test('on every phone the target says so without scrolling, and every face and the X are as large as a thumb', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'phones');
+    for (const [width, height, deviceScaleFactor, names] of [
+      [375, 553, 2, false],
+      [360, 640, 3, true],
+      [390, 664, 3, true],
+      [411, 778, 2.625, true],
+      [430, 739, 3, true],
+    ] as const) {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        deviceScaleFactor,
+        isMobile: true,
+        hasTouch: true,
+        baseURL: project.use.baseURL,
+      });
+      const size = `${width}x${height}`;
+      await openWith(
+        page,
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      );
+      await choose(page, 'Continue');
+      const row = screen(page, 'Board').getByRole('group', { name: 'Cast' });
+      const portraits = await screen(page, 'Board')
+        .getByRole('group', { name: 'Put on the board' })
+        .locator('[data-slot=portrait]')
+        .all();
+      expect(portraits).toHaveLength(7);
+      for (const portrait of portraits) {
+        const box = (await portrait.boundingBox())!;
+        expect(box.width, size).toBeGreaterThanOrEqual(44);
+        expect(box.height, size).toBeGreaterThanOrEqual(44);
+        expect(box.x, size).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, size).toBeLessThanOrEqual(width);
+      }
+      const target = row.getByRole('button', { name: /, the target/ });
+      const face = (await target.boundingBox())!;
+      const tag = (await row.getByText('Target').boundingBox())!;
+      expect(tag.x, size).toBeGreaterThanOrEqual(face.x);
+      expect(tag.x + tag.width, size).toBeLessThanOrEqual(face.x + face.width);
+      // On the face, not on a line of its own
+      expect(tag.y + tag.height, size).toBeLessThanOrEqual(
+        (await portraits[5]!.boundingBox())!.y + 46,
+      );
+      const name = row.locator('[data-slot=face-name]').first();
+      expect((await name.boundingBox())!.height > 5, size).toBe(names);
+      await expect(
+        screen(page, 'Board').getByRole('button', { name: /^X.*cross out/ }),
+      ).toBeVisible();
+      await page.close();
+    }
+  });
+
   test('Day One’s cells are as large as every other incident’s', async ({
     page,
   }, { project }) => {

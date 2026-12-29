@@ -392,7 +392,9 @@ export const castMember = (page: Page, name: string) =>
 
 /** The X beside the cast row */
 export const crossTool = (page: Page) =>
-  screen(page, 'Board').getByRole('button', { name: /^Cross out, for a cell/ });
+  screen(page, 'Board').getByRole('button', {
+    name: /^(X: c|C)ross out, for a cell/,
+  });
 
 interface HandedOn {
   shared?: string;
