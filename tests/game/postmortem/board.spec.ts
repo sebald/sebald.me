@@ -1464,12 +1464,14 @@ test.describe('the board', () => {
     await expect(target).toBeFocused();
     await tapeComesWithAKey();
 
-    await press(page, castMember(page, 'Uwe'));
-    await longPress(page, target);
-    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
-    await longPress(page, target);
-    await expect(target).toHaveAccessibleName(/, X(, |$)/);
-    await tapeComesWithAKey();
+    if (!(await touching(page))) {
+      await press(page, castMember(page, 'Uwe'));
+      await target.click({ button: 'right' });
+      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+      await target.click({ button: 'right' });
+      await expect(target).toHaveAccessibleName(/, X(, |$)/);
+      await tapeComesWithAKey();
+    }
 
     // Made with the keys, an X leaves the tape where it is
     await page.keyboard.press('x');
@@ -1621,11 +1623,16 @@ test.describe('the board', () => {
     await heard(/^No X: /);
   });
 
-  test('takes an X by a long press', async ({ page }) => {
+  test('takes no X by a long press', async ({ page }, { project }) => {
+    test.skip(project.name !== 'phone', 'a finger');
     await onBoard(page, saveWith(placed));
     await longPress(page, cell(page, incident, FLOOR));
-    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(/, X(, |$)/);
-    expect((await boardIn(page))?.crossed).toEqual([FLOOR]);
+    // The X after it is saved too, so the save is one from after the hold
+    await press(page, crossTool(page));
+    await press(page, cell(page, incident, SOFA));
+    await expect
+      .poll(async () => (await boardIn(page))?.crossed)
+      .toEqual([SOFA]);
   });
 
   test('all four corners of the cursor show on a desk', async ({ page }, {

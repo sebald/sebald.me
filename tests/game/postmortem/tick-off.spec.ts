@@ -141,7 +141,7 @@ test.describe('statements tick themselves off', () => {
     });
   });
 
-  // A long press comes from a timer, and React may draw only after the next press
+  // React may draw only after the next press
   test('two presses before the board is drawn again are both in the save', async ({
     page,
   }) => {
