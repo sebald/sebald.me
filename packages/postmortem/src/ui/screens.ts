@@ -5,6 +5,7 @@ export { DAY_ONE_BEATS } from '../incidents/day-one';
 export { BoardScreen } from './board';
 export { Briefing } from './briefing';
 export { IncidentList } from './incident-list';
+export { InstallAsk } from './install-ask';
 export { INCIDENTS, parseIncidents } from './incidents';
 export { OptionsDialog } from './options-dialog';
 export { Result } from './result';

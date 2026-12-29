@@ -14,6 +14,17 @@ import { airOf, moveTo, roomAfter, WHOLE } from './statement-spot';
 export const AIR = '--statement-air';
 export const AFTER = '--statements-after';
 
+/**
+ * On a line that is not whole at rest: unseen, and it does nothing. Not cut
+ * off with a clip: that takes no touch, so a finger there scrolled nothing,
+ * and Chrome gives a tap on the bare list to the nearest line in sight
+ */
+const UNSEEN = 'data-unseen';
+export const isUnseen = (line: Element) => line.hasAttribute(UNSEEN);
+const showAll = (list: Element) => {
+  for (const line of list.children) line.removeAttribute(UNSEEN);
+};
+
 /** Safari 26.1 and older never say that a scroll has ended */
 const STILL_MS = 150;
 
@@ -97,9 +108,8 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
     const { top } = root.getBoundingClientRect();
     // Not where even one is too high: it shows cut, and goes on
     const isCut = whole === undefined || whole <= top + WHOLE;
-    root.style.clipPath = isCut
-      ? ''
-      : `inset(0 0 ${Math.max(0, bottom - whole)}px)`;
+    for (const [n, line] of [...root.children].entries())
+      line.toggleAttribute(UNSEEN, !isCut && ends[n]! > bottom + WHOLE);
     setGoesOn((ends.at(-1) ?? 0) > bottom + WHOLE);
   };
   useLayoutEffect(() => {
@@ -111,7 +121,7 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
     if (!root || !tall) return;
     let still: ReturnType<typeof setTimeout>;
     const onScroll = () => {
-      root.style.clipPath = '';
+      showAll(root);
       clearTimeout(still);
       still = setTimeout(() => place.current(), STILL_MS);
     };
@@ -122,7 +132,7 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
       clearTimeout(still);
       watch.disconnect();
       root.removeEventListener('scroll', onScroll);
-      root.style.clipPath = '';
+      showAll(root);
     };
   }, [tall]);
   return { attach, goesOn };

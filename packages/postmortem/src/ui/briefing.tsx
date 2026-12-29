@@ -18,7 +18,7 @@ import {
   usePixels,
   Window,
 } from '@sebald/blip-ui';
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, type PropsWithChildren, useState } from 'react';
 
 import { isPerson, JOBS } from '../lib/cast';
 import { goalText } from '../lib/ending';
@@ -60,9 +60,13 @@ const PHONE_EMS = 36;
 const JOBS_EMS = 22.5;
 
 /** The incident's ticket, in the order it is needed: what happened, what to find out, who it could be */
-export const Briefing = (props: BriefingProps) => (
+export const Briefing = ({
+  children,
+  ...props
+}: PropsWithChildren<BriefingProps>) => (
   <Stage name="Briefing" wholeWindow>
     <Ticket {...props} />
+    {children}
   </Stage>
 );
 

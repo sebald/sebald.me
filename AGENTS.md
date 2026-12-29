@@ -42,7 +42,7 @@ pnpm vrt:blip-ui:update # Regenerate Blip UI's baselines (Docker)
 
 CI runs `lint`, `format:check`, `test`, Blip UI's docs build (`pnpm --filter @sebald/blip-ui run prepack`, what the `blip` CLI reads) and, in their own jobs, `narrate:check`, the performance budget (`pnpm build && pnpm perf:check`) and the changeset check (see Versioning) on every pull request (keep the jobs' commands in sync with the scripts). Lint warnings don't fail CI; errors do. The visual regression workflow also runs on every pull request.
 
-Vercel builds only `main` and branches named `preview/<name>` (`vercel.json` `git.deploymentEnabled`); name a branch `preview/...` when someone needs to open it on Vercel, every other name (`no-build/...` too) never reaches it. A `preview/` push is skipped when nothing the site renders changed (`scripts/vercel-ignore-build.sh`), but a skip is still billed as about a minute.
+Vercel builds only `main` and branches named `preview/<name>` (`vercel.json` `git.deploymentEnabled`); name a branch `preview/...` when someone needs to open it on Vercel, every other name never reaches it. A `preview/` push is skipped when nothing the site renders changed (`scripts/vercel-ignore-build.sh`), but a skip is still billed as about a minute.
 
 ### Tests first
 

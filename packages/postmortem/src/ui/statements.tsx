@@ -29,7 +29,7 @@ import { READING } from './reading';
 import { cn } from './styles.utils';
 import { freeIn, STATEMENTS_ROOM } from './use-air';
 import { useTallBoard } from './use-tall-board';
-import { useTallList } from './use-tall-list';
+import { isUnseen, useTallList } from './use-tall-list';
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -358,6 +358,9 @@ export const StatementLines = ({
           className={cn(
             'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 leading-[calc(1.4+0.25*var(--air,1))]',
             'tall:flex-1 tall:snap-y tall:snap-proximity tall:scroll-pt-(--statements-lowered,0px) tall:overflow-y-auto tall:overscroll-contain tall:pt-(--statements-lowered,0px) tall:leading-[1.2] tall:[scrollbar-width:none]',
+            // Keeps an unseen line's `z-2` under the buttons that overlap the list, and
+            // a lit first line off the half pixel over a list between two pixels
+            'tall:[clip-path:inset(0)]',
             // Room to bring the last lines to the top of the list
             "tall:after:h-(--statements-after,0px) tall:after:shrink-0 tall:after:content-['']",
             fitting.cut && 'overflow-y-auto overscroll-contain',
@@ -391,12 +394,15 @@ export const StatementLines = ({
                 data-hinted={hinted.includes(index) || undefined}
                 data-point={pointAt.clue(index)}
                 onClick={event => {
+                  if (isUnseen(event.currentTarget)) return;
                   const { pointerType } = event.nativeEvent as PointerEvent;
                   if (pointerType === 'mouse') onTick(index);
                   else onLook(looked ? null : index);
                 }}
                 onPointerEnter={event =>
-                  event.pointerType === 'mouse' && onLook(index)
+                  event.pointerType === 'mouse' &&
+                  !isUnseen(event.currentTarget) &&
+                  onLook(index)
                 }
                 onPointerLeave={event =>
                   event.pointerType === 'mouse' && onLook(null)
@@ -408,6 +414,8 @@ export const StatementLines = ({
                   'data-hinted:bg-(--bui-surface-light) data-hinted:text-(--bui-text-bright) data-hinted:shadow-[inset_var(--px)_0_0_var(--bui-primary)]',
                   ticked && 'text-(--bui-muted) data-about:text-(--bui-muted)',
                   'data-looked:bg-(--bui-surface-light) data-looked:text-(--bui-text-bright)',
+                  // Over the last whole line's button, which reaches under it
+                  'data-unseen:z-2 data-unseen:cursor-auto data-unseen:opacity-0 data-unseen:**:pointer-events-none',
                   // Last, or `flex` wins over it
                   hidden && (fitting.cut ? 'hidden' : 'invisible'),
                 )}
