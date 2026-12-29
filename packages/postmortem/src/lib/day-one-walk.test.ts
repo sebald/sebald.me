@@ -22,6 +22,7 @@ if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
 const { incident } = parsed;
 const rules = { incident, ticksOff: true };
 const members = incident.cast.map(({ id }) => id);
+const jo = members.find(id => id === 'jo')!;
 const cells = incident.board.cells.flat().map(({ position }) => position);
 
 const START = resume(incident, emptyBoard(), 0);
@@ -155,7 +156,12 @@ describe('Day One, by what the ghost says after stray moves', () => {
       let game = START;
       const trace: string[] = [];
       const from = way % DAY_ONE_BEATS.length;
-      while (game.done! < from) game = follow(game);
+      while (game.done! < from) {
+        // “Except on seats” invites it
+        if (way % 4 === 0 && beatOf(game)?.id === 'desk')
+          game = [pick(jo), press(cellOf('sofa'))].reduce(does, game);
+        game = follow(game);
+      }
       for (let left = 1 + below(12); left > 0 && !isFull(game); left--) {
         if (below(12) === 0) {
           trace.push('reload');
@@ -180,6 +186,6 @@ describe('Day One, by what the ghost says after stray moves', () => {
       if (!shortest || line.length < shortest.length) stuck.set(at, line);
     }
     assert.deepEqual(Object.fromEntries(stuck), {});
-    assert.ok(early > 0);
+    assert.ok(early > 100, `${early}`);
   });
 });
