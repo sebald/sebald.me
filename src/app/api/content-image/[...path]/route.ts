@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, sep } from 'node:path';
 
 import { imageVersion } from '@/lib/content-image';
 
-const ROOT = process.cwd();
-const CONTENT_DIR = resolve(ROOT, 'content');
+// The literal folder keeps the build from packing the whole project,
+// `public` included, into this route's function
+const CONTENT_DIR = join(process.cwd(), 'content');
 
 const MIME_TYPES: Record<string, string> = {
   '.avif': 'image/avif',
@@ -26,11 +27,13 @@ export async function GET(
   req: Request,
   ctx: { params: Promise<{ path: string[] }> },
 ) {
-  const { path: segments } = await ctx.params;
-  const filePath = normalize(join(ROOT, ...segments));
+  const {
+    path: [root, ...segments],
+  } = await ctx.params;
+  const filePath = join(CONTENT_DIR, ...segments);
 
   // Only serve files within the content directory
-  if (!filePath.startsWith(CONTENT_DIR)) notFound();
+  if (root !== 'content' || !filePath.startsWith(CONTENT_DIR + sep)) notFound();
 
   const ext = extname(filePath).toLowerCase();
   const mime = MIME_TYPES[ext];

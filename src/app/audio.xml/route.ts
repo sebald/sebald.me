@@ -1,8 +1,5 @@
-import { statSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { siteUrl } from '@/app.config';
-import { narrationUrl } from '@/lib/narration';
+import { narrationOf } from '@/lib/narration';
 import { type Episode, podcastFeed } from '@/lib/podcast';
 import { notesSource, sortByDate } from '@/lib/source';
 
@@ -11,16 +8,16 @@ export const revalidate = false;
 export const GET = () => {
   const episodes = sortByDate([...notesSource.getPages()]).flatMap(
     (page): Episode[] => {
-      const audio = narrationUrl(page.slugs);
-      if (page.data.draft || !audio) return [];
+      const narration = narrationOf(page.slugs);
+      if (page.data.draft || !narration) return [];
 
       return [
         {
           title: page.data.title,
           description: page.data.description ?? '',
           url: page.url,
-          audio,
-          bytes: statSync(join(process.cwd(), 'public', audio)).size,
+          audio: narration.url,
+          bytes: narration.bytes,
           date: page.data.date ? new Date(page.data.date) : new Date(),
         },
       ];
