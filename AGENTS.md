@@ -42,7 +42,7 @@ pnpm vrt:blip-ui:update # Regenerate Blip UI's baselines (Docker)
 
 CI runs `lint`, `format:check`, `test`, Blip UI's docs build (`pnpm --filter @sebald/blip-ui run prepack`, what the `blip` CLI reads) and, in their own jobs, `narrate:check`, the performance budget (`pnpm build && pnpm perf:check`) and the changeset check (see Versioning) on every pull request (keep the jobs' commands in sync with the scripts). Lint warnings don't fail CI; errors do. The visual regression workflow also runs on every pull request.
 
-Vercel builds `main` and a preview of every other branch except `postmortem` (played locally, `pnpm dev`) and those named `no-build/<name>` (`vercel.json` `git.deploymentEnabled`); a preview is skipped when nothing the site renders changed (`scripts/vercel-ignore-build.sh`). Name a branch `no-build/...` when it needs no preview: every pull request into `postmortem` does.
+Vercel builds only `main` and branches named `preview/<name>` (`vercel.json` `git.deploymentEnabled`); name a branch `preview/...` when someone needs to open it on Vercel, every other name (`no-build/...` too) never reaches it. A `preview/` push is skipped when nothing the site renders changed (`scripts/vercel-ignore-build.sh`), but a skip is still billed as about a minute.
 
 ### Tests first
 
@@ -91,7 +91,7 @@ Questions and news for the user about the lab's games and Blip UI go on one page
 
 ### Narration
 
-- Each note can have an audio narration at `public/audio/<slug>.mp3`; the note page shows a listen button in its toolbar only when the file exists (`narrationUrl` in `src/lib/narration.ts`)
+- Each note can have an audio narration at `public/audio/<slug>.mp3`; the note page shows a listen button in its toolbar only when the file exists (`narrationUrl` in `src/lib/narration.ts`; the files are listed in `next.config.mjs`, so restart `pnpm dev` after adding one)
 - Rendered locally with Kokoro (voice `af_heart`) by `scripts/narrate/narrate.py`, never in CI. Needs `uv`, `ffmpeg` and `espeak-ng` (`brew install uv ffmpeg espeak-ng`); `pnpm narrate` sets up the pinned Python environment on first run
 - Run `pnpm narrate` after a note's text is final and commit the MP3 together with `public/audio/narrations.json`, which records a fingerprint of each note's spoken text. Unchanged notes are skipped; `--dry-run` prints what will be read, `--force` re-renders
 - CI fails when a published note has no narration or its text (or `pronunciations.json`) changed since it was rendered, even for a typo fix: run `pnpm narrate` and commit the result

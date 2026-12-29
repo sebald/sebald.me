@@ -1929,6 +1929,39 @@ test.describe('the board', () => {
     await expect(screen(page, 'Board')).toBeVisible();
   });
 
+  test('More switches fullscreen on and off again', async ({ page }) => {
+    await onBoard(page, saveWith(placed));
+    await openMore(page);
+    const line = moreLine(page, 'Fullscreen');
+    const full = () => page.evaluate(() => document.fullscreenElement !== null);
+    await expect(line).toHaveAttribute('aria-checked', 'false');
+    await press(page, line);
+    await expect.poll(full).toBe(true);
+    await expect(line).toHaveAttribute('aria-checked', 'true');
+    await press(page, line);
+    await expect.poll(full).toBe(false);
+    await expect(line).toHaveAttribute('aria-checked', 'false');
+    // Left by the browser's own way out, the line follows
+    await press(page, line);
+    await expect.poll(full).toBe(true);
+    await page.evaluate(() => document.exitFullscreen());
+    await expect(line).toHaveAttribute('aria-checked', 'false');
+    await page.keyboard.press('Escape');
+    await expect(action(page, 'More')).toBeFocused();
+  });
+
+  test('without fullscreen in the browser, More leaves it out', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(document, 'fullscreenEnabled', { value: false }),
+    );
+    await onBoard(page, saveWith(placed));
+    await openMore(page);
+    await expect(moreLine(page, 'Sound')).toBeVisible();
+    await expect(moreLine(page, 'Fullscreen')).toHaveCount(0);
+  });
+
   test('a window of More gives the focus back to its button', async ({
     page,
   }) => {
