@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
 import {
   type CastId,
@@ -17,6 +17,7 @@ import { refusingAt } from '@sebald/postmortem/lib/rules';
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
+import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
 import { ROOM_SIGNS } from '../../../packages/postmortem/src/ui/room-signs';
 import {
   castMember,
@@ -126,6 +127,97 @@ const traded = (of: Incident) => {
     }
   throw new Error('nobody can trade');
 };
+
+/**
+ * On the smallest phones no face has its name under it: while the ghost asks,
+ * whoever can be named wears it on the board, with nothing on top of it
+ */
+const namesOnFigures = async (page: Page, of: Incident) => {
+  await expect(
+    board(page)
+      .getByRole('region', { name: 'Ghost' })
+      .locator('[data-slot=speech-bubble]'),
+  ).toBeVisible();
+  const cards = board(page).getByRole('group', { name: 'Cast' });
+  for (const { id, name } of of.cast) {
+    const face = castMember(page, name);
+    await expect(face).toHaveCount(1);
+    const under = (await cards
+      .locator('[data-slot=face-name]')
+      .nth(of.cast.findIndex(one => one.id === id))
+      .boundingBox())!;
+    expect(under.height, `${name}, no name under the face`).toBeLessThan(2);
+    if (id === of.target) continue;
+    const figure = board(page)
+      .getByRole('gridcell')
+      .getByText(new RegExp(`(^|\\s)${name.split(' ').at(-1)}$`, 'i'));
+    await expect(figure, name).toBeVisible();
+    expect(await hiddenParts(figure), `${name} on the board`).toEqual([]);
+  }
+  for (const portrait of await board(page)
+    .getByRole('group', { name: 'Put on the board' })
+    .locator('[data-slot=portrait]')
+    .all())
+    expect(await hiddenParts(portrait), 'a face').toEqual([]);
+  expect(
+    await hiddenParts(cards.getByText('Target', { exact: true })),
+    'Target',
+  ).toEqual([]);
+};
+
+/**
+ * What lies over it, by points all over it, or that it leaves the screen.
+ * The ghost and the figures let a press through, so all of them take it here
+ */
+const hiddenParts = (part: Locator) =>
+  part.evaluate(element => {
+    const all = document.createElement('style');
+    all.textContent = '* { pointer-events: auto !important }';
+    document.head.append(all);
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const over = new Set<string>();
+    for (const across of [0.05, 0.25, 0.5, 0.75, 0.95])
+      for (const down of [0.1, 0.5, 0.9]) {
+        const at = [left + width * across, top + height * down] as const;
+        // All that is painted there, the uppermost first
+        const pile = document.elementsFromPoint(...at);
+        if (pile.length === 0) over.add('the edge of the screen');
+        const own = pile.findIndex(
+          one => element.contains(one) || one.contains(element),
+        );
+        for (const one of pile.slice(0, own < 0 ? pile.length : own)) {
+          // Its own marks and its press area belong to a face
+          const face = element.closest(
+            '[aria-label="Put on the board"] > *, [aria-label=Cast] > *',
+          );
+          if (face?.contains(one)) continue;
+          // A box that only keeps room shows nothing
+          const { backgroundColor, backgroundImage, borderWidth } =
+            getComputedStyle(one);
+          const isEmpty =
+            /, 0\)$|^transparent$/.test(backgroundColor) &&
+            backgroundImage === 'none' &&
+            borderWidth === '0px' &&
+            !(one instanceof SVGElement) &&
+            [...one.childNodes].every(
+              node =>
+                node.nodeType !== Node.TEXT_NODE || !node.nodeValue?.trim(),
+            );
+          if (isEmpty) continue;
+          over.add(
+            one.closest('[data-slot=speech-bubble]')
+              ? 'the bubble'
+              : one.closest('[data-figure]')
+                ? 'a figure'
+                : one.closest('[data-slot=ghost], [data-ghost-figure]')
+                  ? 'the ghost'
+                  : `${one.tagName} ${one.getAttribute('class')?.slice(0, 80)}`,
+          );
+        }
+      }
+    all.remove();
+    return [...over];
+  });
 
 test.describe('the ending', () => {
   test('the goal is on show from the start, and there is no button to file', async ({
@@ -314,7 +406,10 @@ test.describe('the ending', () => {
       const spare = await cards.evaluate(row => {
         const card = row.lastElementChild!;
         const text = document.createRange();
-        text.selectNodeContents(card.querySelector('[data-slot=face-info]')!);
+        const target = [...card.querySelectorAll('*')].find(
+          part => part.children.length === 0 && part.textContent === 'Target',
+        )!;
+        text.selectNodeContents(target);
         const line = text.getBoundingClientRect();
         const { left, right } = card.getBoundingClientRect();
         return Math.min(line.left - left, right - line.right);
@@ -357,11 +452,91 @@ test.describe('the ending', () => {
       );
       await says(page, 'Everything fits!');
       const cards = board(page).getByRole('group', { name: 'Cast' });
-      for (const name of ['Walter', 'Target'])
-        await expect(
-          cards.getByText(name, { exact: true }),
-          `${name} at ${width} by ${height}`,
-        ).toBeVisible();
+      if (height < 640) await namesOnFigures(page, yoghurt());
+      else
+        for (const name of ['Walter', 'Target'])
+          await expect(
+            cards.getByText(name, { exact: true }),
+            `${name} at ${width} by ${height}`,
+          ).toBeVisible();
+      await page.close();
+    }
+  });
+
+  test('on the smallest phone the question and a wrong answer cover no face, nor the X or the bar', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'phones have the least room');
+    test.slow();
+    const all = INCIDENT_FILES.map(file => {
+      const result = parseIncident(file);
+      if (!result.ok) throw new Error(result.errors.join('\n'));
+      return result.incident;
+    });
+    // The longest questions and the longest answer
+    for (const id of ['INC-006', 'INC-047', 'INC-049']) {
+      const index = all.findIndex(incident => incident.id === id);
+      const { cast, culprit, target, solution } = all[index]!;
+      const full = [...solution]
+        .map(([member, position]): Action => ({
+          kind: 'place',
+          member,
+          position,
+        }))
+        .reduce(act, emptyBoard());
+      const page = await browser.newPage({
+        viewport: { width: 375, height: 553 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        baseURL: project.use.baseURL,
+      });
+      await onBoard(
+        page,
+        saveWith(
+          skipOnboarding,
+          ...all
+            .slice(1, index)
+            .map(
+              before => (save: Save) =>
+                resolveIncident(startIncident(save, before.id), before.id)!
+                  .save,
+            ),
+          save => startIncident(save, all[index]!.id),
+          save => keepBoard(save, all[index]!.id, full),
+        ),
+      );
+      const isClear = async (what: string) => {
+        const bubble = (await board(page)
+          .getByRole('region', { name: 'Ghost' })
+          .locator('[data-slot=speech-bubble]')
+          .boundingBox())!;
+        const faces = await board(page)
+          .getByRole('group', { name: 'Put on the board' })
+          .locator('[data-slot=portrait]')
+          .all();
+        expect(faces).toHaveLength(cast.length + 1);
+        for (const face of faces) {
+          const { y, height } = (await face.boundingBox())!;
+          expect(bubble.y, `${id}, ${what}`).toBeGreaterThanOrEqual(
+            y + height - 0.5,
+          );
+        }
+        const bar = (await board(page)
+          .getByRole('group', { name: 'Actions' })
+          .boundingBox())!;
+        expect(bubble.y + bubble.height, `${id}, ${what}`).toBeLessThanOrEqual(
+          bar.y + 0.5,
+        );
+      };
+      await says(page, 'Everything fits!');
+      await isClear('question');
+      const wrong = cast
+        .filter(member => member.id !== culprit && member.id !== target)
+        .toSorted((a, b) => b.name.length - a.name.length)[0]!;
+      await nameCulprit(page, wrong.name);
+      await says(page, 'Not ');
+      await isClear('answer');
       await page.close();
     }
   });

@@ -4,22 +4,19 @@ import type { useHold } from './cheats';
 import { SEVERITY_LABELS } from './incidents';
 import { cn } from './styles.utils';
 
-export const BoardTitle = ({
-  incident,
-  short,
-  hold,
-}: {
+interface HeadingProps {
   incident: Incident;
-  short: boolean;
   /** Held, it shows the solution, where the host allows it */
-  hold: ReturnType<typeof useHold>;
-}) => (
+  hold?: ReturnType<typeof useHold>;
+}
+
+/** On a phone only for a screen reader: its line is worth more to the statements */
+export const BoardTitle = ({ incident, hold }: HeadingProps) => (
   <h2
     {...hold}
     className={cn(
-      'm-0 text-[1em] font-normal text-(--bui-heading) tall:text-center tall:text-balance',
-      hold.className,
-      short && 'sr-only',
+      'm-0 text-[1em] font-normal text-(--bui-heading) tall:sr-only',
+      hold?.className,
     )}
   >
     <span className="whitespace-nowrap">{incident.id}</span>{' '}
@@ -30,19 +27,13 @@ export const BoardTitle = ({
   </h2>
 );
 
-export const BoardGoal = ({
-  incident,
-  short,
-}: {
-  incident: Incident;
-  short: boolean;
-}) => (
+export const BoardGoal = ({ incident, hold }: HeadingProps) => (
   <p
+    {...hold}
     data-goal
     className={cn(
       'm-0 text-[1.15em] text-(--bui-primary) tall:text-center tall:text-[0.9em] tall:text-balance',
-      // Each pixel here is one a statement lacks
-      short && 'leading-none tall:text-[0.84em]',
+      hold?.className,
     )}
   >
     {goalText(incident)}

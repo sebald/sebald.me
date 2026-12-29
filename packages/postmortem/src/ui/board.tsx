@@ -36,6 +36,7 @@ import {
   answerBy,
   checkBoard,
   deniedText,
+  goalText,
   namedText,
   questionText,
   wrongText,
@@ -144,6 +145,7 @@ import { useTrack } from './tracking';
 import { useAir } from './use-air';
 import { useRefused } from './use-refused';
 import { useSeat } from './use-seat';
+import { TallBoardKept, useTallBoard } from './use-tall-board';
 import { WavingPlan } from './waving-plan';
 
 interface OpenHint {
@@ -326,6 +328,7 @@ const Play = ({
 }) => {
   const { tall, rows, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
+  const { heading, names } = useTallBoard();
   const { refuse, showing: refusing, cell: refused } = useRefused();
   const announce = useAnnounce();
   const track = useTrack();
@@ -1051,7 +1054,7 @@ const Play = ({
     skip();
   }, named !== null);
 
-  const titleHold = useHold(cheats ? togglePeek : undefined);
+  const peekHold = useHold(cheats ? togglePeek : undefined);
 
   useKeydown(
     event => {
@@ -1468,7 +1471,11 @@ const Play = ({
     />
   ) : (
     ending !== null && (
-      <GhostSays {...words} text={answered ?? questionText(incident)} />
+      <GhostSays
+        {...words}
+        text={answered ?? questionText(incident)}
+        isBeside={answered !== null}
+      />
     )
   );
 
@@ -1560,8 +1567,10 @@ const Play = ({
         fresh={left.fresh}
         light={light}
         pointed={figuresPointed}
-        // On a short phone the ghost's question lies over the names
-        allNames={allNames || (covered && ending === 'asking')}
+        // On a short phone the ghost's question lies over the names, or there are none
+        allNames={
+          allNames || (tall && (covered || !names) && ending === 'asking')
+        }
         landed={left.landed}
         shaking={left.shaking}
         showSolution={peeking}
@@ -1588,7 +1597,7 @@ const Play = ({
 
   const cast = (
     <CastRow
-      nameless={covered}
+      nameless={covered && names}
       incident={incident}
       board={board}
       selected={picked}
@@ -1609,11 +1618,9 @@ const Play = ({
 
   const actions = (
     <BoardActions
-      short={short}
       canUndo={history.past.length > 0}
       canRedo={history.future.length > 0}
       canHint={ending === null && canHint}
-      statementCount={statementCount}
       open={overlay === 'more'}
       onOpenChange={next => {
         if (next) more();
@@ -1623,7 +1630,6 @@ const Play = ({
       onUndo={back}
       onRedo={forward}
       onHint={hint}
-      onStatements={() => setOverlay('statements')}
       onAsk={ask}
       onLeave={onLeave}
       canSkip={onSkip !== undefined}
@@ -1661,7 +1667,7 @@ const Play = ({
     shownClue?.clue ?? (lineShows && isBesideLine ? beside : null);
   // The question gets the room; the space stays, so the bar does too
   const lines =
-    ending === null && statementCount > 0 ? (
+    ending === null && (statementCount > 0 || (tall && !heading)) ? (
       <StatementLines
         incident={told}
         board={board}
@@ -1681,11 +1687,10 @@ const Play = ({
                 },
           )
         }
-        // On the phone the bar's button leads there
+        // On the phone the list goes on under the finger
         onAll={!tall ? () => setOverlay('statements') : undefined}
-        tight={short}
-        // Down to the bar: three lines need every pixel
-        className={cn('w-full', short && '-mb-related')}
+        question={heading ? undefined : goalText(incident)}
+        className="w-full"
       />
     ) : (
       <div className="flex-1" />
@@ -1711,15 +1716,16 @@ const Play = ({
       )}
       <BoardLayout
         size={size}
-        short={short}
         isOver={named !== null}
         stageRef={stageRef}
         columnRef={columnRef}
         wordsRef={hintRef}
         title={
-          <BoardTitle incident={incident} short={short} hold={titleHold} />
+          <BoardTitle incident={incident} hold={tall ? undefined : peekHold} />
         }
-        goal={<BoardGoal incident={incident} short={short} />}
+        goal={
+          <BoardGoal incident={incident} hold={tall ? peekHold : undefined} />
+        }
         resting={resting}
         plan={
           <>
@@ -1782,17 +1788,19 @@ export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
   return (
     <Stage name="Board" wholeWindow>
       <NotificationProvider>
-        <Play
-          // A restart starts all of the board's state over, the open hint included
-          key={attempt}
-          restarted={attempt > 0}
-          onHush={setHushed}
-          {...props}
-          onRestart={() => {
-            onRestart();
-            setAttempt(attempt + 1);
-          }}
-        />
+        <TallBoardKept size={props.incident.board.size}>
+          <Play
+            // A restart starts all of the board's state over, the open hint included
+            key={attempt}
+            restarted={attempt > 0}
+            onHush={setHushed}
+            {...props}
+            onRestart={() => {
+              onRestart();
+              setAttempt(attempt + 1);
+            }}
+          />
+        </TallBoardKept>
       </NotificationProvider>
     </Stage>
   );
