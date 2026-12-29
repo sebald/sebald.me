@@ -16,7 +16,7 @@ export const useCheats = () => useContext(CheatsContext);
 
 export const CheatsProvider = CheatsContext;
 
-// Longer than the board's long press (Blip UI's 500 ms), so a player's
+// Longer than the usual long press (500 ms), so a player's
 // hold on the title, if they ever try one, doesn't find it by accident
 const HOLD_MS = 1500;
 

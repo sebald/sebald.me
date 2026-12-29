@@ -419,7 +419,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 
 ### X and maybe
 
-- An **X** marks a cell as empty for everyone: pick the X, by its tile or the X key, then tap or click cells, or press Enter or Space on them. Doing it again removes it. The X stays picked until the player picks a face, since players set several in a row; the X key used to set just one and leave the person picked, so the next click tried to place them. Whoever is picked, holding a cell or a right click sets or removes one quick X, and they stay picked.
+- An **X** marks a cell as empty for everyone: pick the X, by its tile or the X key, then tap or click cells, or press Enter or Space on them. Doing it again removes it. The X stays picked until the player picks a face, since players set several in a row; the X key used to set just one and leave the person picked, so the next click tried to place them. Whoever is picked, a right click sets or removes one quick X, and they stay picked. Touch has no such shortcut: holding a cell did the same, and picking the X is easier on a phone.
 - A **maybe** says “perhaps this person”, only in SEV-2 and SEV-1: easier incidents are solved without one, so there it would only be one more thing to learn. Before, a Notes button far from the faces switched the mode while the frame stayed the same, and it was mixed up with the X; so now the frame and the face themselves say how sure a tap is. Tap the face of the picked person again (or press their number again, or N), and a tap on the board toggles a maybe for them; once more, and a tap places them. Picking anyone else, or the X, is certain again. The face of someone placed only picks them.
 - The picked face says which it is. Certain: a solid yellow frame, “Lena”, and a muted “?” in the corner of the tile. Maybe: a dashed frame, “Lena?”, and a bright “?”. A screen reader hears “Lena, maybe, not placed”, and “Maybe Lena” or “Place Lena” on the switch.
 - A maybe shows as a small face with a “?”, in a 3 by 2 slot layout inside the cell, each on a tile in the person’s main clothing colour (see Marks on the board).
@@ -446,20 +446,20 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 
 ### Controls
 
-| Action                                 | Touch                                 | Keys                                                             |
-| -------------------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
-| Select person                          | Tap portrait                          | 1 to 9                                                           |
-| Move on the board                      | (tap directly)                        | Arrow keys                                                       |
-| Place, pick up, or toggle a maybe      | Tap cell                              | Enter or Space                                                   |
-| Mark X                                 | Pick the X, tap cells; or hold a cell | X, then Enter or Space (or click; a right click for one quick X) |
-| Maybe on or off (SEV-2, SEV-1)         | Tap the picked portrait again         | Its number again, or N                                           |
-| Undo, redo                             | Action bar                            | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R)                      |
-| Hint                                   | Action bar                            | H                                                                |
-| Take the hint’s step, while it is open | “Add the X” or “Place Uwe”            | A                                                                |
-| Statements, tick one                   | Action bar, tap its box               | S, then T                                                        |
-| Name the culprit, once everything fits | Tap them, or their portrait           | Enter on their cell, or 1 to 9                                   |
-| Sound on or off                        | Blip Controls                         | M (Blip’s mute key)                                              |
-| Close window, then open More           | Close or More                         | Esc (closes the top window first)                                |
+| Action                                 | Touch                         | Keys                                                             |
+| -------------------------------------- | ----------------------------- | ---------------------------------------------------------------- |
+| Select person                          | Tap portrait                  | 1 to 9                                                           |
+| Move on the board                      | (tap directly)                | Arrow keys                                                       |
+| Place, pick up, or toggle a maybe      | Tap cell                      | Enter or Space                                                   |
+| Mark X                                 | Pick the X, tap cells         | X, then Enter or Space (or click; a right click for one quick X) |
+| Maybe on or off (SEV-2, SEV-1)         | Tap the picked portrait again | Its number again, or N                                           |
+| Undo, redo                             | Action bar                    | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R)                      |
+| Hint                                   | Action bar                    | H                                                                |
+| Take the hint’s step, while it is open | “Add the X” or “Place Uwe”    | A                                                                |
+| Statements, tick one                   | Action bar, tap its box       | S, then T                                                        |
+| Name the culprit, once everything fits | Tap them, or their portrait   | Enter on their cell, or 1 to 9                                   |
+| Sound on or off                        | Blip Controls                 | M (Blip’s mute key)                                              |
+| Close window, then open More           | Close or More                 | Esc (closes the top window first)                                |
 
 Blip UI covers the frame: `Controls` holds the touch buttons in the bottom bar of the tall stage and in the corners of the wide one, `Legend` lists the keys, `Picker` runs menus, `Confirm` guards the reset. The board itself is new and belongs to the game, like Pushback’s duel screen.
 

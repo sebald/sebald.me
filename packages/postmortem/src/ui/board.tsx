@@ -684,7 +684,7 @@ const Play = ({
     if (how === 'helped') return announce(`${labelOf(action)}: done`);
     say(changeText(incident, before, after));
   };
-  /** The game as it is, before it is drawn too: a long press comes from a timer, and the next press may be there first */
+  /** The game as it is, before it is drawn too: the next press may be there first */
   const latest = useRef(game);
   /** The one way to change the game, so what is drawn, saved and said comes from the same one */
   const send = (command: Command): Turn => {
@@ -1586,7 +1586,7 @@ const Play = ({
           aim(position);
         }}
         onPress={press}
-        onLongPress={cross}
+        onRightClick={cross}
       />
     </div>
   );

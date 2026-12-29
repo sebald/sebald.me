@@ -145,13 +145,17 @@ export interface FloorPlanProps {
   bare: Position | null;
   onActiveChange: (active: GridPosition) => void;
   onPress: (position: Position) => void;
-  onLongPress: (position: Position) => void;
+  onRightClick: (position: Position) => void;
 }
 
 // Not by a translate class: the animations move `translate` themselves
 const centred = (width: number) => `calc(50% + ${artPx(-width / 2)})`;
 
 const NONE_TAKEN: readonly Position[] = [];
+
+/** Android sends a right click's event for a finger held down too. Browsers that send no `pointerType` with it count as a mouse */
+const isFromTouch = (event: MouseEvent | PointerEvent) =>
+  'pointerType' in event && event.pointerType === 'touch';
 
 const LIGHTS_FADE =
   'transition-[filter] duration-[375ms] ease-[steps(3)] motion-reduce:transition-none';
@@ -609,7 +613,7 @@ export const FloorPlan = ({
   bare,
   onActiveChange,
   onPress,
-  onLongPress,
+  onRightClick,
 }: FloorPlanProps) => {
   const { size, cells } = incident.board;
   const calm = useCalmLight(light);
@@ -828,7 +832,6 @@ export const FloorPlan = ({
                   .filter(Boolean)
                   .join(', ')}
                 onPress={() => onPress(position)}
-                onLongPress={() => onLongPress(position)}
                 // The cursor is tape, not the kit's frame
                 className="group/cell after:hidden"
               >
@@ -837,6 +840,10 @@ export const FloorPlan = ({
                   data-taken={who !== null || undefined}
                   onPointerEnter={who === null ? undefined : () => onLook(who)}
                   onPointerLeave={who === null ? undefined : () => onLook(null)}
+                  onContextMenu={event => {
+                    event.preventDefault();
+                    if (!isFromTouch(event.nativeEvent)) onRightClick(position);
+                  }}
                   className="relative flex items-center justify-center"
                   style={{
                     ...artUnit(art),
