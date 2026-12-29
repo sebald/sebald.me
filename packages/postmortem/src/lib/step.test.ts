@@ -8,6 +8,7 @@ import { type CastId, CastIdSchema, parseIncident } from './incident';
 import { type BoardState, startHistory } from './play';
 import { fromSaved, toSaved } from './save';
 import {
+  beatOf,
   type Command,
   type Fact,
   type Game,
@@ -373,13 +374,41 @@ describe('a way through Day One that a bubble invites', () => {
       refusal: { reason: 'furniture', furniture: 'sofa' },
     });
     // Jo is where the next bubble would send them
-    assert.equal(beat(tried), 'undo');
+    assert.equal(beat(play([NEXT], tried.game)), 'undo');
     const nobody = play([press(4, 2)], { ...early.game, selected: null });
     assert.deepEqual(nobody.fact, {
       kind: 'refused',
       refusal: { reason: 'nobody' },
     });
     assert.equal(nobody.game.selected, null);
+  });
+
+  it('says that statements are true to someone who has Jo on the sofa already', () => {
+    const early = play([
+      NEXT,
+      ...put(jo, 3, 3),
+      ...put(jo, 4, 2),
+      ...put(jo, 4, 4),
+      ...put(laptop, 4, 2),
+    ]);
+    const says = ({ game }: { game: Game }) => beatOf(game)?.say ?? '';
+    assert.equal(beat(early), 'sofa');
+    assert.match(says(early), /^Every statement is true.*there already/);
+    assert.equal(beatOf(early.game)?.move.kind, 'next');
+    // Only its button goes on, and a reload changes nothing
+    const ticked = play([tick(0)], early.game);
+    assert.equal(beat(ticked), 'sofa');
+    const back = resume(
+      rules.incident,
+      early.game.history.present,
+      early.game.done,
+    );
+    assert.equal(says({ game: back }), says(early));
+    assert.equal(beat(play([NEXT], back)), 'undo');
+    // Off the sofa again, it is the usual step
+    const moved = play(put(jo, 3, 3), early.game);
+    assert.match(says(moved), /move Jo there/);
+    assert.equal(beat(play(put(jo, 4, 2), moved.game)), 'undo');
   });
 
   it('misses Jo at once when Undo took them off the board', () => {

@@ -40,11 +40,15 @@ const isRefusal = (
     : refusal.reason === 'row' || refusal.reason === 'column';
 };
 
+/** The board showed the goal before the beat could ask for it */
+const isAlready = (beat: Beat, board: BoardState) =>
+  beat.already !== undefined && shown(goalOf(beat), board);
+
 const finishes = (moment: Moment, beat: Beat, board: BoardState) => {
   const goal = goalOf(beat);
   switch (moment.kind) {
     case 'next':
-      return goal === null;
+      return goal === null || isAlready(beat, board);
     case 'look':
       return goal?.kind === 'look' && samePosition(goal.cell, moment.position);
     case 'refuse':
@@ -59,24 +63,33 @@ const finishes = (moment: Moment, beat: Beat, board: BoardState) => {
 /**
  * How many beats are done once `moment` happened on `board`, from `done`:
  * a moment finishes at most the beat at hand, then every beat the board
- * already shows is passed over
+ * already shows is passed over, up to one that has something to say about it
  */
 export const advance = (
   board: BoardState,
   done: number,
   moment?: Moment,
+  /** The board before a move: only a move that brings the goal about passes a beat with `already` */
+  was?: BoardState,
 ): number => {
   let next = done;
   const beat = DAY_ONE_BEATS[next];
   if (beat && moment && finishes(moment, beat, board)) next++;
-  while (DAY_ONE_BEATS[next] && shown(goalOf(DAY_ONE_BEATS[next]!), board))
+  for (let at = DAY_ONE_BEATS[next]; at; at = DAY_ONE_BEATS[next]) {
+    if (!shown(goalOf(at), board)) break;
+    const isMove = next === done && !(was && isAlready(at, was));
+    if (at.already && !isMove) break;
     next++;
+  }
   return next;
 };
 
 /** The beat on show. The last one stays until Day One is resolved, so Undo at the ending's question comes back to it */
-export const beatAt = (done: number): Beat | null =>
-  DAY_ONE_BEATS[done] ?? null;
+export const beatAt = (done: number, board?: BoardState): Beat | null => {
+  const beat = DAY_ONE_BEATS[done];
+  if (!beat) return null;
+  return board && isAlready(beat, board) ? beat.already! : beat;
+};
 
 const isMade = (
   { when }: BeatMistake,

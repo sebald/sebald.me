@@ -97,8 +97,11 @@ interface Rules {
   ticksOff: boolean;
 }
 
-export const beatOf = ({ done }: Pick<Game, 'done'>): Beat | null =>
-  done === undefined ? null : beatAt(done);
+export const beatOf = ({
+  done,
+  history,
+}: Pick<Game, 'done' | 'history'>): Beat | null =>
+  done === undefined ? null : beatAt(done, history.present);
 
 type Told = Pick<Game, 'done' | 'history' | 'foundBy'>;
 
@@ -144,7 +147,7 @@ export const resume = (
   board: BoardState,
   done?: number,
 ): Game => {
-  const beat = beatOf({ done });
+  const beat = beatOf({ done, history: startHistory(board) });
   const game: Game = {
     history: historyOf(
       incident,
@@ -170,11 +173,16 @@ export const resume = (
 const isLooking = (game: Game, incident: Incident) =>
   onlyLooks(beatOf(game)) && toldMistake(game, incident) === null;
 
-const hear = (game: Game, incident: Incident, moment?: Moment): Game => {
+const hear = (
+  game: Game,
+  incident: Incident,
+  moment?: Moment,
+  was = game.history.present,
+): Game => {
   if (game.done === undefined) return game;
   if (moment?.kind === 'look' && !isLooking(game, incident)) return game;
   const board = game.history.present;
-  const done = advance(board, game.done, moment);
+  const done = advance(board, game.done, moment, was);
   return done === game.done
     ? game
     : // The next beat is never about another X
@@ -211,7 +219,15 @@ const letGo = (game: Game, incident: Incident): Game =>
     : game;
 
 const moved = (game: Game, history: History, incident: Incident) =>
-  letGo(hear({ ...game, history, last: null }, incident), incident);
+  letGo(
+    hear(
+      { ...game, history, last: null },
+      incident,
+      undefined,
+      game.history.present,
+    ),
+    incident,
+  );
 
 /**
  * A command on the game: what it is then, and what happened. Everything a

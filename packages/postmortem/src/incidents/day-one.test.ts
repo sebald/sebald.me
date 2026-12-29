@@ -391,11 +391,14 @@ describe('Day One’s mistakes', () => {
 
 describe('Day One’s texts', () => {
   it('fit a phone’s bubble', () => {
-    const texts = DAY_ONE_BEATS.flatMap(({ say, mistakes = [], notes }) => [
-      say,
-      ...mistakes.map(mistake => mistake.say),
-      ...(notes ?? []).map(note => note.say),
-    ]);
+    const texts = DAY_ONE_BEATS.flatMap(
+      ({ say, already, mistakes = [], notes }) => [
+        say,
+        ...(already ? [already.say] : []),
+        ...mistakes.map(mistake => mistake.say),
+        ...(notes ?? []).map(note => note.say),
+      ],
+    );
     for (const text of [...texts, DAY_ONE_GOODBYE])
       assert.ok(text.length < BUBBLE_LENGTH, `${text.length}: ${text}`);
   });

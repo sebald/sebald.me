@@ -149,6 +149,8 @@ describe('Day One, by what the ghost says after stray moves', () => {
   it('gets finished from every step', () => {
     const below = seeded(7);
     const stuck = new Map<string, string>();
+    /** Ways on which Jo sat on the sofa before the statement asked for it */
+    let early = 0;
     for (let way = 0; way < WAYS; way++) {
       let game = START;
       const trace: string[] = [];
@@ -166,6 +168,7 @@ describe('Day One, by what the ghost says after stray moves', () => {
       }
       let refused: string | null = null;
       for (let left = PATIENCE; left > 0 && !isSolved(game); left--) {
+        if (beatOf(game) === DAY_ONE_BEATS[game.done!]?.already) early++;
         refused = impossible(game);
         if (refused) break;
         game = follow(game);
@@ -177,5 +180,6 @@ describe('Day One, by what the ghost says after stray moves', () => {
       if (!shortest || line.length < shortest.length) stuck.set(at, line);
     }
     assert.deepEqual(Object.fromEntries(stuck), {});
+    assert.ok(early > 0);
   });
 });

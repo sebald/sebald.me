@@ -382,6 +382,14 @@ test.describe('Day One, “Ask around”', () => {
     await expect(
       board(page).getByText('The sofa is for people.', { exact: true }),
     ).toBeVisible();
+    // Told all the same that statements are true
+    await expect(ghost(page)).toContainText(
+      DAY_ONE_BEATS[beat('sofa')]!.already!.say,
+    );
+    await atRest(page);
+    await clearOf(page, cell(page, incident, [4, 2]), 'Jo on the sofa');
+    await evidence(page, 'already');
+    await next(page);
     await says(page, 'undo');
 
     // Undo as often as they like

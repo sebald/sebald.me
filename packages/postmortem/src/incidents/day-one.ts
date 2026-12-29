@@ -85,6 +85,8 @@ interface BeatBase {
    * is only tried out, and can't be picked again until its own beat
    */
   pickable: readonly CastId[];
+  /** Told instead, with a Next, when the board shows its goal as it comes up. Without it such a beat is passed over */
+  already?: Beat;
   /** Offers “Skip Day One” in the bubble */
   skip?: true;
 }
@@ -232,6 +234,16 @@ const IT_AT_THE_WRONG_WINDOW: BeatMistake = {
   target: faceOf(IT),
 };
 
+/** “Except on seats” sends some there before the statement does */
+const JO_SITS_ALREADY: Beat = {
+  id: 'sofa',
+  say: 'Every statement is true. This one says where Jo was, and Jo is there already.',
+  targets: [{ kind: 'statement', clue: SOFA_CLUE }],
+  statements: 1,
+  pickable: [JO],
+  move: next,
+};
+
 /**
  * Day One, “Ask around”: the ghost shows the player round, first where people
  * and things can be, each tried on the board, then one statement after the
@@ -319,6 +331,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
       touch: 'To move someone, pick them, then the new cell.',
     },
     targets: [{ kind: 'statement', clue: SOFA_CLUE }],
+    already: JO_SITS_ALREADY,
     statements: 1,
     pickable: [JO],
     move: { kind: 'do', goal: { kind: 'place', member: JO, cell: SOFA } },
