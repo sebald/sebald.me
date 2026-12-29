@@ -1601,6 +1601,7 @@ const Play = ({
       incident={incident}
       board={board}
       selected={picked}
+      next={game.last?.next ?? null}
       crossing={crossing && ending === null}
       maybe={canMaybe && ending === null ? maybe : null}
       ending={ending}

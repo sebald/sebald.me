@@ -116,6 +116,44 @@ const pictures = (target: Locator) =>
   });
 
 test.describe('motion on the board', () => {
+  test('only an automatic pick lifts a face on a phone', async ({ page }, {
+    project,
+  }) => {
+    const result = parseIncident(inc001);
+    if (!result.ok) throw new Error(result.errors.join('\n'));
+    const first = result.incident;
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save => startIncident(save, first.id)),
+    );
+    const cast = screen(page, 'Board').getByRole('group', { name: 'Cast' });
+    await page.addStyleTag({
+      content:
+        '[aria-label="Cast"] * { animation-play-state: paused !important; }',
+    });
+    await press(page, castMember(page, 'Leni'));
+    expect(await motion(cast)).toEqual([]);
+    await press(page, cell(page, first, [2, 2]));
+    await expect(castMember(page, 'Nadia’s yoghurt')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const phone = project.name === 'phone';
+    expect(await motion(cast)).toEqual(phone ? ['once', 'once'] : []);
+    await press(page, cell(page, first, [1, 3]));
+    await expect(castMember(page, 'Jo')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(await motion(cast)).toEqual(phone ? ['once'] : []);
+    await press(page, castMember(page, 'Bo'));
+    expect(await motion(cast)).toEqual([]);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await press(page, cell(page, first, [5, 1]));
+    expect(await motion(cast)).toEqual([]);
+  });
+
   test('placed figures stand still, and only a figure just placed drops in', async ({
     page,
   }) => {

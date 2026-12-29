@@ -137,6 +137,24 @@ html:has([data-opening], [data-reveal]) {
 }
 
 @theme {
+  @keyframes next-face {
+    0%,
+    50% {
+      translate: 0 -2px;
+    }
+    25% {
+      translate: 0 -4px;
+    }
+    75% {
+      translate: 0 -1px;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  --animate-next-face: next-face 167ms step-end;
+
   /* At the spec's 8 frames a second, 3 frames, so a placed figure answers
      fast: up in the air, touching down in the landing picture, a last
      small bounce. `--art` is a stage pixel of the art, on whole device
