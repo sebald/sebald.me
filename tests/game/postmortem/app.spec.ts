@@ -210,11 +210,13 @@ const centreOf = async (line: Locator) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
-/** A point of the answer's line that has the briefing's Start under it */
-const overStart = async (page: Page, name: string) => {
-  const line = (await question(page)
-    .getByRole('button', { name })
-    .boundingBox())!;
+/** A point of a window's line that has the briefing's Start under it */
+const overStart = async (
+  page: Page,
+  name: string,
+  dialog: Locator = question(page),
+) => {
+  const line = (await dialog.getByRole('button', { name }).boundingBox())!;
   const under = (await startLine(page).boundingBox())!;
   const top = Math.max(line.y, under.y);
   const bottom = Math.min(line.y + line.height, under.y + under.height);
@@ -233,6 +235,34 @@ const doubleTap = async (
   await page.waitForTimeout(Math.max(0, gap - (Date.now() - first)));
   await page.touchscreen.tap(at.x, at.y);
 };
+
+/**
+ * A finger that rests: Chrome's own touch events, as `tap()` lifts at once.
+ * Returns when it left the glass
+ */
+const holder = async (page: Page) => {
+  const cdp = await page.context().newCDPSession(page);
+  return async (
+    at: { x: number; y: number },
+    ms: number,
+    end: 'touchEnd' | 'touchCancel' = 'touchEnd',
+  ) => {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [at],
+    });
+    await page.waitForTimeout(ms);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: end,
+      touchPoints: [],
+    });
+    return Date.now();
+  };
+};
+
+/** Waits until `gap` ms after the finger left */
+const after = (page: Page, left: number, gap: number) =>
+  page.waitForTimeout(Math.max(0, gap - (Date.now() - left)));
 
 test.describe('a double tap on an answer', () => {
   test.beforeEach(({ isMobile }) => {
@@ -276,6 +306,80 @@ test.describe('a double tap on an answer', () => {
       await expect(
         page.getByRole('dialog', { name: 'Add to home screen' }),
       ).toBeVisible();
+    });
+
+  const nothingStarted = async (page: Page) => {
+    await page.waitForTimeout(DELIBERATE_MS);
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await expect(screen(page, 'Board')).toHaveCount(0);
+  };
+
+  const startWorks = async (page: Page) => {
+    const start = await centreOf(startLine(page));
+    await page.touchscreen.tap(start.x, start.y);
+    await expect(screen(page, 'Board')).toBeVisible();
+  };
+
+  for (const gap of [0, 100, 250, 400])
+    test(`on the steps’ Close, ${gap} ms apart, starts nothing`, async ({
+      page,
+    }) => {
+      await toQuestion(page, false);
+      await choose(page, 'Show me how');
+      const steps = page.getByRole('dialog', { name: 'Add to home screen' });
+      await expect(steps).toBeVisible();
+      await page.waitForTimeout(700);
+      await doubleTap(page, await overStart(page, 'Close', steps), gap);
+      await expect(steps).toBeHidden();
+      await nothingStarted(page);
+      await startWorks(page);
+    });
+
+  // Around the end of the time the guard lasts, where a press is still down
+  for (const held of [90, 160])
+    for (const gap of [350, 400])
+      test(`with the finger held ${held} ms, ${gap} ms apart, starts nothing`, async ({
+        page,
+      }) => {
+        await toQuestion(page, false);
+        const at = await overStart(page, 'Not now');
+        const press = await holder(page);
+        const left = await press(at, held);
+        await after(page, left, gap);
+        await press(at, held);
+        await nothingStarted(page);
+        await startWorks(page);
+      });
+
+  for (const held of [90, 160])
+    test(`a press after the time, held ${held} ms, is a press`, async ({
+      page,
+    }) => {
+      await toQuestion(page, false);
+      const at = await overStart(page, 'Not now');
+      const press = await holder(page);
+      const left = await press(at, held);
+      await after(page, left, DELIBERATE_MS);
+      await press(at, held);
+      await expect(screen(page, 'Board')).toBeVisible();
+    });
+
+  // No click comes of either
+  for (const [how, held, end] of [
+    ['cancelled', 90, 'touchCancel'],
+    ['held long', 900, 'touchEnd'],
+  ] as const)
+    test(`leaves nothing behind after a second press is ${how}`, async ({
+      page,
+    }) => {
+      await toQuestion(page, false);
+      const at = await overStart(page, 'Not now');
+      const press = await holder(page);
+      const left = await press(at, 0);
+      await after(page, left, 100);
+      await press(at, held, end);
+      await nothingStarted(page);
+      await startWorks(page);
     });
 });
 

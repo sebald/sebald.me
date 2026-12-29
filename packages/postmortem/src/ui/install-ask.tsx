@@ -19,19 +19,35 @@ const ASKED_KEY = 'postmortem:install-asked';
 const wasAsked = () => readJson(ASKED_KEY, raw => raw !== null, false);
 
 /**
- * How long after an answer a press is still its double tap: they were tried up
- * to 400 ms apart, and nobody has read the screen underneath by then
+ * A press that begins this long after a window of the question closes is still
+ * the second of a double tap: they were tried up to 400 ms apart, and nobody
+ * has read the screen underneath by then
  */
 const SECOND_TAP_MS = 500;
 
 /**
  * The window is gone with the first tap, so the second would press what was
- * under it (Start, on a phone). Keys are left alone: their clicks have no
- * `detail`. On the window, so nothing below hears it
+ * under it (Start, on a phone). That press is kept back whole, however long
+ * the finger rests, its click included; one that begins later is let through
+ * and ends this. Keys are left alone: their clicks have no `detail`. On the
+ * window, so nothing below hears it
  */
 const swallowSecondTap = () => {
   const done = new AbortController();
+  const stop = () => done.abort();
+  const until = performance.now() + SECOND_TAP_MS;
+  let timer = setTimeout(stop, SECOND_TAP_MS);
   const swallow = (event: Event) => {
+    if (event.type === 'pointerdown') {
+      if (event.timeStamp >= until) return stop();
+      // The finger may rest longer than the time: its lifting starts the clock again
+      clearTimeout(timer);
+    }
+    if (event.type === 'pointerup' || event.type === 'pointercancel') {
+      clearTimeout(timer);
+      // The click comes after the finger is up
+      timer = setTimeout(stop, SECOND_TAP_MS);
+    }
     if (event instanceof MouseEvent && event.type === 'click' && !event.detail)
       return;
     event.stopPropagation();
@@ -42,6 +58,7 @@ const swallowSecondTap = () => {
   for (const type of [
     'pointerdown',
     'pointerup',
+    'pointercancel',
     'mousedown',
     'mouseup',
     'touchstart',
@@ -52,7 +69,6 @@ const swallowSecondTap = () => {
       capture: true,
       signal: done.signal,
     });
-  setTimeout(() => done.abort(), SECOND_TAP_MS);
 };
 
 /**
@@ -75,7 +91,16 @@ export const InstallAsk = ({ onDone }: { onDone: () => void }) => {
   if (!hint || !ask) return null;
   // A double tap on the way here must not answer
   const isMeant = () => performance.now() - shownAt.current > SKIP_AFTER_MS;
-  if (steps) return <Install hint={hint} onClose={onDone} />;
+  if (steps)
+    return (
+      <Install
+        hint={hint}
+        onClose={() => {
+          swallowSecondTap();
+          onDone();
+        }}
+      />
+    );
   return (
     <Confirm
       className={HUGS_ROWS}
