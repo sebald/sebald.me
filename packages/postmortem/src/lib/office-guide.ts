@@ -28,7 +28,7 @@ export const RULES: readonly { title: string; rules: readonly Rule[] }[] = [
     title: 'The goal',
     rules: [
       rule(
-        'Find out who was alone in a room with the target, which is who or what the case is about. Put everyone where they were. Then the ghost asks who it was: pick them on the board or by their face.',
+        'Find out who was alone in a room with the target, which is who or what the case is about. Put everyone where they were, then the ghost asks who it was.',
       ),
     ],
   },
@@ -36,7 +36,7 @@ export const RULES: readonly { title: string; rules: readonly Rule[] }[] = [
     title: 'The board',
     rules: [
       rule(
-        'Every row and every column gets exactly one of the cast. The cast is everyone with a face to pick, things too. Rows and columns that are taken go dark.',
+        'Every row and every column gets exactly one of the cast, things too. Taken rows and columns go dark.',
         {
           placed: { it: [1, 4], intern: [2, 1], jo: [3, 2], laptop: [4, 3] },
           from: [1, 1],
@@ -44,11 +44,9 @@ export const RULES: readonly { title: string; rules: readonly Rule[] }[] = [
           dark: true,
         },
       ),
+      rule('Rows count from the top, columns from the left.'),
       rule(
-        'Rows count from the top, columns from the left. The wall above the first row isn’t a row.',
-      ),
-      rule(
-        'People can be on free floor and on chairs, sofas and beanbags, and so can Leni, the dog. Things can only be on free floor. All other furniture, like desks, plants and printers, fills its cell.',
+        'People and Leni, the dog, can be on free floor and on seats. Things only on free floor. All other furniture fills its cell.',
         {
           placed: { jo: [4, 2], laptop: [3, 3] },
           from: [3, 2],
@@ -61,10 +59,10 @@ export const RULES: readonly { title: string; rules: readonly Rule[] }[] = [
     title: 'Playing',
     rules: [
       rule(
-        'To place someone, pick them, then a cell. To move them, pick them again, then the new cell. Undo takes back your last move.',
+        'To place or move someone, pick them, then a cell. To take them off, pick them, then press their own cell. Undo takes back your last move.',
       ),
       rule(
-        'An X is your own note that nobody can be on a cell. Set one when a statement, a row or a column rules the cell out for everyone. Nothing tells you by itself that an X is wrong, but a hint does. You can take it off again.',
+        'An X is your own note that nobody can be on a cell. To take it off, pick X and press the cell again. Only a hint tells you that an X is wrong.',
         {
           placed: {},
           crossed: [[1, 1]],
@@ -73,7 +71,7 @@ export const RULES: readonly { title: string; rules: readonly Rule[] }[] = [
         },
       ),
       rule(
-        'A hint shows your next step and why, or what is wrong on the board. Hints are free in Day One and INC-001. After that, your result shows how many you used.',
+        'A hint shows your next step and why, or what is wrong. Hints are free in Day One and INC-001. After that, your result counts them.',
       ),
     ],
   },
@@ -81,10 +79,10 @@ export const RULES: readonly { title: string; rules: readonly Rule[] }[] = [
     title: 'Statements',
     rules: [
       rule(
-        'Every statement is true. When someone has only one cell left, that is where they were. A tick only means that everyone in the statement has a place, right or wrong.',
+        'Every statement is true. When someone has only one cell left, they were there. A tick only means that everyone in it has a place, right or wrong.',
       ),
       rule(
-        '“Beside” means directly left, right, above or below, in the same room. Never diagonal, never through a wall or a door. Standing and sitting both count, but nobody is beside the seat they are on.',
+        '“Beside” means left, right, above or below, in the same room. Never diagonal, never through a wall or a door. Nobody is beside the seat they are on.',
         {
           placed: { jo: [4, 2] },
           from: [4, 1],
@@ -104,22 +102,19 @@ export const RULES: readonly { title: string; rules: readonly Rule[] }[] = [
           caption: 'Not beside: a wall',
         },
       ),
-      rule(
-        '“By a window” means on the cell right at it, not on the window itself.',
-        {
-          placed: { intern: [1, 1] },
-          from: [1, 1],
-          to: [1, 2],
-        },
-      ),
+      rule('“By a window” means on the cell right at it.', {
+        placed: { intern: [1, 1] },
+        from: [1, 1],
+        to: [1, 2],
+      }),
       rule(
         '“The column just left of Ines’s” is one column further left than Ines, in any row.',
       ),
       rule(
-        '“Alone” and “had the kitchen to themselves” mean the same: nobody and nothing else from the cast is in the room. A coffee pot counts too. The open space and the hallway are rooms as well.',
+        '“Alone” and “had the kitchen to themselves” mean that nobody and nothing else from the cast is in the room. The open space and the hallway are rooms too.',
       ),
       rule(
-        '“Alone with Walter” means the two of them are in the same room, and nobody and nothing else from the cast is.',
+        '“Alone with Walter” means the two of them, and nobody and nothing else from the cast.',
       ),
     ],
   },

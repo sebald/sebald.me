@@ -52,7 +52,7 @@ describe('the office guide', () => {
     const [full] = picturesOf('Every row and every column');
     assert.equal(full!.placements.size, office.board.size);
 
-    const [where] = picturesOf('People can be on free floor');
+    const [where] = picturesOf('People and Leni, the dog, can be');
     const pieceAt = (position: Position) =>
       furnitureAt(office.board, position)?.type;
     const at = [...where!.placements.values()].map(pieceAt);

@@ -6,7 +6,7 @@ import { incidentById } from './incidents';
 import { useGuideArt } from './office-guide';
 import { cn } from './styles.utils';
 
-/** A picture's room in stage pixels: beside its rule on the wide stage, under it on a phone */
+/** A picture's room in stage pixels: beside its rule on the wide stage, on a phone a step larger, or each pixel of the art would be less than two of the screen's */
 const ROOM = { wide: 36, tall: 66 };
 
 const Picture = ({ cut, room }: { cut: BoardCut; room: number }) => {
@@ -21,8 +21,8 @@ const Picture = ({ cut, room }: { cut: BoardCut; room: number }) => {
           <Text
             size="small"
             aria-hidden
-            // Two lines for all, so the pictures stand on one line
-            className="min-h-[2lh]"
+            // As many lines for all, so the pictures stand on one line
+            className="min-h-[2lh] tall:min-h-[3lh]"
             style={{ width: `calc(var(--px) * ${room})` }}
           >
             {cut.caption}
@@ -53,16 +53,16 @@ const RuleLine = ({
           isOne ? 'flow-root' : 'grid gap-related',
         )}
       >
-        {isOne && !tall && (
+        {isOne && (
           <span className="float-right ml-related">
             <Picture cut={picture!} room={room} />
           </span>
         )}
         <span>{text}</span>
-        {(tall || !isOne) && pictures.length > 0 && (
+        {!isOne && pictures.length > 0 && (
           <span
             className={cn(
-              'flex flex-wrap items-end gap-related',
+              'flex flex-wrap items-end gap-related tall:gap-x-joined',
               isOne && 'mt-related',
             )}
           >
