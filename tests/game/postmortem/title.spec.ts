@@ -42,8 +42,8 @@ test.describe('the title', () => {
   test('says its version, but not under a window', async ({ page }) => {
     await arrive(page);
     const title = screen(page, 'Title');
-    const version = title.getByRole('paragraph').filter({ hasText: /1\.0$/ });
-    await expect(version).toMatchAriaSnapshot('- paragraph: Version 1.0');
+    const version = title.getByRole('paragraph').filter({ hasText: /1\.1$/ });
+    await expect(version).toMatchAriaSnapshot('- paragraph: Version 1.1');
     await expect(version).toBeInViewport({ ratio: 1 });
     await open(page);
     await expect(version).toBeInViewport({ ratio: 1 });
