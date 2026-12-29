@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CastIdSchema, type Clue } from './incident';
-import { isTheirOwn, namedIn } from './named';
+import { isTheirOwn, namedIn, onlyUnplaced } from './named';
 
 const jo = CastIdSchema.parse('jo');
 const bo = CastIdSchema.parse('it');
@@ -38,4 +38,23 @@ describe('the people a statement names', () => {
     assert.equal(isTheirOwn(beside, bo), false);
     assert.equal(isTheirOwn(none, jo), false);
   });
+});
+
+it('picks only the last unplaced name in a statement', () => {
+  const placed = new Map<typeof jo, readonly [number, number]>();
+  assert.equal(onlyUnplaced(none, placed), null);
+  assert.equal(onlyUnplaced(beside, placed), null);
+  assert.equal(
+    onlyUnplaced(
+      { type: 'byWindow', subject: jo, text: 'Jo was by a window.' },
+      placed,
+    ),
+    jo,
+  );
+  placed.set(jo, [1, 1]);
+  assert.equal(onlyUnplaced(beside, placed), bo);
+  placed.set(bo, [2, 2]);
+  assert.equal(onlyUnplaced(beside, placed), null);
+  placed.delete(jo);
+  assert.equal(onlyUnplaced(beside, placed), jo);
 });

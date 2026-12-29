@@ -20,7 +20,7 @@ import {
   useState,
 } from 'react';
 
-import type { CastId, CastMember, Clue, Incident } from '../lib/incident';
+import type { CastId, CastMember, Incident } from '../lib/incident';
 import { capital, namedIn } from '../lib/named';
 import type { BoardState } from '../lib/play';
 import { statementsFor } from '../lib/press';
@@ -39,7 +39,7 @@ export interface Pointing {
   highlight: ReadonlySet<CastId>;
   /** Where someone is on the board, for their name's label: "the window row, by the left wall" */
   whereIs: (member: CastId) => string;
-  /** A name tapped, or pressed by a screen reader. A mouse click on it belongs to the line */
+  onTap: (index: number, member?: CastId) => void;
   onPoint: (member: CastId) => void;
 }
 
@@ -57,21 +57,21 @@ const Words = ({ struck, children }: { struck: boolean; children: string }) =>
 /**
  * A statement's text with the people it names marked, the first time only
  * (Uwe was in the IT corner). With `pointing`, each of those names is a
- * control: a tap on it, or a screen reader's press, shows that person on the
- * board. A mouse has shown them by pointing at the line, so its click goes on
+ * control: a tap can pick that person, a screen reader’s press locates them.
+ * A mouse has shown them by pointing at the line, so its click goes on
  * to the line, which ticks. Out of the Tab order: the statement's own button
  * points at everyone it names when it takes the focus
  */
 const StatementText = ({
   incident,
-  clue,
+  index,
   pointing,
   highlight = pointing?.highlight,
   selected = null,
   struck = false,
 }: {
   incident: Incident;
-  clue: Clue;
+  index: number;
   pointing?: Pointing;
   highlight?: ReadonlySet<CastId>;
   /** Their name is in bold too, as in the cast row: more than looked at */
@@ -79,6 +79,7 @@ const StatementText = ({
   /** Ticked off */
   struck?: boolean;
 }) => {
+  const clue = incident.clues[index]!;
   const named = namedIn(clue).map(id =>
     incident.cast.find(member => member.id === id)!,
   );
@@ -130,7 +131,8 @@ const StatementText = ({
               const { pointerType } = event.nativeEvent as PointerEvent;
               if (pointerType === 'mouse') return;
               event.stopPropagation();
-              pointing.onPoint(member.id);
+              if (pointerType === 'touch') pointing.onTap(index, member.id);
+              else pointing.onPoint(member.id);
             }}
             className={cn(
               NAME_STYLE,
@@ -397,6 +399,7 @@ export const StatementLines = ({
                   if (isUnseen(event.currentTarget)) return;
                   const { pointerType } = event.nativeEvent as PointerEvent;
                   if (pointerType === 'mouse') onTick(index);
+                  else if (pointerType === 'touch') pointing.onTap(index);
                   else onLook(looked ? null : index);
                 }}
                 onPointerEnter={event =>
@@ -448,7 +451,7 @@ export const StatementLines = ({
                   <span className="ml-[1ch] min-w-0 flex-1 text-pretty group-has-[>button:focus-visible]/line:bui-focus-line tall:ml-0">
                     <StatementText
                       incident={incident}
-                      clue={clue}
+                      index={index}
                       pointing={pointing}
                       highlight={new Set([...pointing.highlight, ...people])}
                       selected={selected}
@@ -534,7 +537,7 @@ export const StatementsDialog = ({
           // stage without its bar, the window's margins, title and legend
           className="tall:max-h-[calc(100svh-var(--bui-bar)-8.5rem)]"
         >
-          {lines.map(({ clue, index }) => (
+          {lines.map(({ index }) => (
             <PickerItem
               key={index}
               id={`clue-${index}`}
@@ -556,7 +559,7 @@ export const StatementsDialog = ({
                   )}
                   <StatementText
                     incident={incident}
-                    clue={clue}
+                    index={index}
                     highlight={
                       selected === null ? undefined : new Set([selected])
                     }

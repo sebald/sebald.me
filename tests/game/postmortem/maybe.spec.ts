@@ -239,3 +239,74 @@ test.describe('maybe', () => {
     await expect(board.getByText('Tap where Rosa might be')).toBeVisible();
   });
 });
+
+test.describe('picking from statements', () => {
+  test.beforeEach(async ({ page }, { project }) => {
+    test.skip(project.name !== 'phone', 'a finger');
+    await onBoard(page, HARD);
+  });
+
+  test('a line picks the only unplaced name and still lights the floor', async ({
+    page,
+  }) => {
+    const list = screen(page, 'Board').getByRole('list', {
+      name: 'Statements',
+    });
+    const words = list.getByText('skipping a slide.');
+    const nadia = castMember(page, 'Nadia');
+    await press(page, castMember(page, 'Lena'));
+    await words.tap();
+    await expect(nadia).toHaveAttribute('aria-pressed', 'true');
+    const lit = () =>
+      page
+        .locator('[data-slot=floor-sheet]')
+        .evaluateAll(sheets =>
+          sheets.some(e => getComputedStyle(e).opacity === '1'),
+        );
+    await expect.poll(lit).toBe(true);
+    await words.tap();
+    await expect.poll(lit).toBe(false);
+    await isCertain(page, 'Nadia');
+    await press(page, nadia);
+    await list.getByText('to themselves.').tap();
+    await isMaybe(page, 'Nadia');
+    await press(page, crossTool(page));
+    await words.tap();
+    await expect(crossTool(page)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('a pair waits for a name or a placement before picking', async ({
+    page,
+  }) => {
+    const list = screen(page, 'Board').getByRole('list', {
+      name: 'Statements',
+    });
+    const pair = list
+      .getByRole('listitem')
+      .filter({ hasText: 'Lena was in the row just above' });
+    const words = pair.getByText('was in the row just above');
+    await press(page, castMember(page, 'Ines'));
+    await words.tap();
+    await expect(castMember(page, 'Ines')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await pair.getByRole('button', { name: 'Nadia: not placed' }).tap();
+    await expect(castMember(page, 'Nadia')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await press(page, at(page, HARD.solution.get(memberOf(HARD, 'Nadia').id)!));
+    await press(page, castMember(page, 'Ines'));
+    await words.tap();
+    await expect(castMember(page, 'Lena')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await list.getByText('skipping a slide.').tap();
+    await expect(castMember(page, 'Lena')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+});
