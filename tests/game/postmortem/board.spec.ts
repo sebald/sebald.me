@@ -488,16 +488,32 @@ test.describe('the board', () => {
       name: 'Statements',
     });
     const cdp = await page.context().newCDPSession(page);
-    /** A finger drawn over the list, `by` pixels up */
+    /**
+     * A finger drawn over the list, `by` pixels up, step by step:
+     * `Input.synthesizeScrollGesture` never moves it in Chromium on Linux
+     */
     const swipe = async (by: number) => {
       const { x, y, width, height } = (await list.boundingBox())!;
-      await cdp.send('Input.synthesizeScrollGesture', {
-        x: x + width / 2,
-        y: y + height / 2,
-        yDistance: -by,
-        gestureSourceType: 'touch',
-        preventFling: true,
-        speed: 1600,
+      const finger = (moved: number) => [
+        { x: x + width / 2, y: y + height / 2 - moved },
+      ];
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: finger(0),
+      });
+      const steps = 9;
+      for (let step = 1; step <= steps; step++) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: finger((by * step) / steps),
+        });
+        await page.waitForTimeout(16);
+      }
+      // Resting before it lifts, so the list isn't flung
+      await page.waitForTimeout(100);
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
       });
       await page.waitForTimeout(300);
     };
