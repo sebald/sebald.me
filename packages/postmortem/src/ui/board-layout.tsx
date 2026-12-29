@@ -63,7 +63,7 @@ export const BoardLayout = ({
   children,
 }: BoardLayoutProps) => {
   const { tall } = usePixels();
-  const { heading } = useTallBoard();
+  const { heading, legend: hasLegend } = useTallBoard();
   const topHeight = useTopRow();
   const most = useBoardMost(size);
   return (
@@ -111,7 +111,7 @@ export const BoardLayout = ({
             statements
           )}
           <div className="w-full shrink-0" inert={isOver}>
-            {heading && <div className="px-window">{legend}</div>}
+            {hasLegend && <div className="px-window">{legend}</div>}
             {actions}
           </div>
         </div>

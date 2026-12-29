@@ -46,13 +46,7 @@ export const TallBoardKept = ({
   const [decided, setDecided] = useState(page);
   const on = keepsBoard(decided, page) ? decided : page;
   if (on !== decided) setDecided(on);
-  const board = useMemo(
-    () => ({
-      ...tallBoard(on, size),
-      needed: tallBoard(page, size).needed,
-    }),
-    [on, page, size],
-  );
+  const board = useMemo(() => tallBoard(page, size, on), [on, page, size]);
   return <Kept value={board}>{children}</Kept>;
 };
 
