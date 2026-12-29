@@ -828,6 +828,48 @@ test.describe('Day One, “Ask around”', () => {
     await clearOf(page, action(page, 'Hint'), 'Hint');
   });
 
+  for (const { deviceScaleFactor, ...size } of [
+    { width: 375, height: 553, deviceScaleFactor: 2 },
+    { width: 360, height: 640, deviceScaleFactor: 3 },
+  ] as const)
+    test(`leaves the buttons in the bar free in every step, on a phone of ${size.width} by ${size.height}`, async ({
+      browser,
+    }, { project }) => {
+      test.skip(project.name !== 'phone', 'phones');
+      test.setTimeout(180_000);
+      const free = async (page: Page, what: string) => {
+        await atRest(page);
+        const bubble = (await ghost(page).boundingBox())!;
+        const bar = (await board(page)
+          .getByRole('group', { name: 'Actions' })
+          .boundingBox())!;
+        expect
+          .soft(bubble.y + bubble.height - bar.y, what)
+          .toBeLessThanOrEqual(1);
+      };
+      const page = await browser.newPage({
+        viewport: size,
+        deviceScaleFactor,
+        isMobile: true,
+        hasTouch: true,
+        reducedMotion: 'reduce',
+        baseURL: project.use.baseURL,
+      });
+      const at = `${size.width}x${size.height}`;
+      for (const { id } of DAY_ONE_BEATS) {
+        await openAt(page, id);
+        await free(page, `${id} at ${at}`);
+      }
+      // As a player gets there, with whoever they just placed
+      await openAt(page, 'floor');
+      await placeOn(page, 'jo', [3, 3]);
+      await says(page, 'desk');
+      await free(page, `desk after floor at ${at}`);
+      await press(page, action(page, 'Undo'));
+      await expect(cell(page, incident, [3, 3])).not.toHaveAccessibleName(/Jo/);
+      await page.close();
+    });
+
   test('shows its whole bubble in the window, zoomed or on a low phone', async ({
     page,
   }, info) => {

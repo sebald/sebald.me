@@ -34,7 +34,7 @@ interface Room {
    * @default APART
    */
   apart?: number;
-  /** Tries the ghost also just so high that the bubble under it ends right over something */
+  /** Tries the ghost also just so high that the bubble under it ends right over something, and a bubble that touches what is over or under it */
   snug?: boolean;
   /** The only way it may point, where the others would hide what lies between */
   only?: GhostPose;
@@ -279,6 +279,7 @@ const spotFor = ({
     ...obstacles.flatMap(({ box }) => [
       box.y - margin - height,
       box.y + box.height + margin,
+      ...(snug ? [box.y - height, box.y + box.height] : []),
     ]),
   ];
   // Apart from the ghost, whichever place that takes, what hides least first
