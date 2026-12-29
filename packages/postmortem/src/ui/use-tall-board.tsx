@@ -32,7 +32,8 @@ const usePage = (): TallPage => {
 /**
  * One size for a board as long as it is open: what is in it has the size
  * from when it opened, though the page gets a little lower or higher
- * (`keepsBoard`). The statements alone take or give the difference
+ * (`keepsBoard`). The statements alone take or give the difference, and show
+ * as many as the page has to as it is now
  */
 export const TallBoardKept = ({
   size,
@@ -45,7 +46,13 @@ export const TallBoardKept = ({
   const [decided, setDecided] = useState(page);
   const on = keepsBoard(decided, page) ? decided : page;
   if (on !== decided) setDecided(on);
-  const board = useMemo(() => tallBoard(on, size), [on, size]);
+  const board = useMemo(
+    () => ({
+      ...tallBoard(on, size),
+      needed: tallBoard(page, size).needed,
+    }),
+    [on, page, size],
+  );
   return <Kept value={board}>{children}</Kept>;
 };
 

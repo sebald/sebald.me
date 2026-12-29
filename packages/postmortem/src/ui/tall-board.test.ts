@@ -242,8 +242,9 @@ describe('the question over the building', () => {
       [390, 664, 3, false],
       [402, 714, 3, false],
       [411, 778, 2.625, false],
-      [411, 802, 2.625, true],
-      [412, 839, 2.625, true],
+      [411, 802, 2.625, false],
+      [412, 839, 2.625, false],
+      [411, 858, 2.625, true],
     ] as const)
       assert.equal(
         boardOn(width, height, dpr).heading,
@@ -264,6 +265,27 @@ describe('the question over the building', () => {
         .slice(0, 5),
       [],
     );
+  });
+
+  it('costs none either where a browser’s bars come back under an open board', () => {
+    const lost: string[] = [];
+    for (const opened of everyPage) {
+      const { width, dpr } = opened;
+      const kept = boardOn(width, opened.page, Number(dpr));
+      if (!kept.heading) continue;
+      for (let page = opened.page - 10; page >= opened.page - 60; page -= 10) {
+        if (page < 540) break;
+        // The building keeps its size, and that alone may cost one
+        const room = roomOn(width, page, kept.art, kept.names);
+        const allowed = new Set(fewer(width, page, dpr, room));
+        lost.push(
+          ...fewer(width, page, dpr, room - HEADING).filter(
+            pick => !allowed.has(pick),
+          ),
+        );
+      }
+    }
+    assert.deepEqual(lost.slice(0, 5), []);
   });
 
   it('stands over Day One’s smaller building sooner', () => {

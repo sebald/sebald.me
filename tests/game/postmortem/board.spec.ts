@@ -682,9 +682,10 @@ test.describe('the board', () => {
     browser,
   }, { project }) => {
     test.skip(project.name !== 'phone', 'phones');
-    for (const [from, to] of [
-      [802, 778],
-      [778, 802],
+    // As many statements as before the building filled the width, on the page it becomes
+    for (const [from, to, statements] of [
+      [802, 778, 5],
+      [778, 802, 2],
     ] as const) {
       const page = await browser.newPage({
         viewport: { width: 411, height: from },
@@ -705,6 +706,15 @@ test.describe('the board', () => {
       await atRest(page);
       await page.waitForTimeout(300);
       expect(await widthNow(), `${from} to ${to}`).toBe(opened);
+      for (const { name } of incidents.find(({ id }) => id === 'INC-001')!
+        .cast) {
+        await press(page, castMember(page, name));
+        await atRest(page);
+        expect(
+          (await wholeLines(page)).length,
+          `${from} to ${to}, ${name}`,
+        ).toBeGreaterThanOrEqual(statements);
+      }
       // That much lower it is another window
       await page.setViewportSize({ width: 411, height: 640 });
       await expect.poll(widthNow).not.toBe(opened);
@@ -1648,7 +1658,7 @@ test.describe('the board', () => {
     const result = parseIncident(inc001);
     if (!result.ok) throw new Error(result.errors.join('\n'));
     const { title } = result.incident;
-    await page.setViewportSize({ width: 412, height: 839 });
+    await page.setViewportSize({ width: 412, height: 868 });
     await onBoard(
       page,
       saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),

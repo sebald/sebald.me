@@ -157,6 +157,9 @@ const needOf = (page: TallPage) => {
   return Math.max(ONE_STATEMENT, step?.[1] ?? 0);
 };
 
+/** A browser's bars are up to about 56 CSS pixels high; more is another window */
+const BARS = 60;
+
 /** The height the statements get under a board drawn with that `art` */
 export const listRoom = ({
   height,
@@ -164,6 +167,20 @@ export const listRoom = ({
   names,
 }: Pick<TallPage, 'height'> & Omit<TallBoard, 'heading' | 'needed'>) =>
   height - art * BUILDING.height - (names ? BESIDE.named : BESIDE.nameless);
+
+/** Whether the list can spare the question's room, also once the browser's bars are back: the board stays as it opened (`keepsBoard`) */
+const sparesHeading = (page: TallPage, art: number, names: boolean) => {
+  const row = page.width / STAGE_WIDTH;
+  for (let lower = 0; lower <= BARS; lower += row) {
+    const height = page.height - lower;
+    if (
+      listRoom({ height, art, names }) - HEADING <
+      needOf({ ...page, height })
+    )
+      return false;
+  }
+  return true;
+};
 
 /**
  * The tall board: its building, outer walls included, fills the page's
@@ -185,11 +202,8 @@ export const tallBoard = (page: TallPage, size = 6): TallBoard => {
     const under = height - art * buildingSize(size).height;
     return { art, names: true, heading: under > HEADING_FROM, needed };
   }
-  return { art, names, heading: spare >= HEADING, needed };
+  return { art, names, heading: sparesHeading(page, art, names), needed };
 };
-
-/** A browser's bars are up to about 56 CSS pixels high; more is another window */
-const BARS = 60;
 
 /** Whether the building stays as it is on a page that changes under an open board: it would move under the player's finger */
 export const keepsBoard = (decided: TallPage, now: TallPage) =>
