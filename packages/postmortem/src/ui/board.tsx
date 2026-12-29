@@ -113,6 +113,8 @@ import { Choice, GhostSays } from './ghost';
 import { GhostExits, LeavingGhost } from './ghost-exit';
 import {
   besideClue,
+  givesWay,
+  isAboutPick,
   type LineMoment,
   type Listener,
   lineFor,
@@ -401,15 +403,18 @@ const Play = ({
   const { about, clue: aboutClue } = due;
   const isMoveLine = line?.when.kind === 'undoneNext';
   const isBesideLine = line?.when.kind === 'pickedBeside';
-  const isPickLine = isBesideLine || line?.when.kind === 'pickedCharacter';
   const isKeysLine = line?.when.kind === 'clickedFaces';
-  /** A line about whoever is picked comes and goes with them, but never takes another's place */
   const meet = (member: CastId, clicks = 0) => {
-    if (line !== null && !isPickLine) return;
     const met = lineOn(clicks > 0 ? 'clicked' : 'picked', {
       picked: member,
       clicks,
     });
+    if (
+      line !== null &&
+      !isAboutPick(line) &&
+      !(met && isAboutPick(met) && givesWay(line))
+    )
+      return;
     setDue(now => ({
       ...now,
       line: met,
@@ -672,8 +677,7 @@ const Play = ({
     onChange(after);
     if (placed !== null) {
       const clue = toldClue(incident, placed, before, after, ticksOff);
-      const met =
-        how === 'played' ? lineOn('picked', { picked: fact.next }) : null;
+      const met = lineOn('picked', { picked: fact.next });
       setDue({
         line: met ?? lineOn('placed', { told: clue }),
         about: placed,
@@ -1031,7 +1035,7 @@ const Play = ({
   const beside = besideClue(incident, selected);
   const closeLine = () => {
     leaveGhost();
-    setLine(null);
+    setLine(line && !isAboutPick(line) ? lineOn('picked') : null);
   };
   const escape = () => {
     if (ghost) closeHint();

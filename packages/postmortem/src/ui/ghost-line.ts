@@ -105,6 +105,21 @@ const isDue = (
   }
 };
 
+/** About whoever is picked: comes and goes with them */
+export const isAboutPick = ({ when }: GhostLine): boolean =>
+  when.kind === 'pickedCharacter' || when.kind === 'pickedBeside';
+
+/**
+ * Whether a line about whoever has just been picked takes the place of
+ * `line`: of one that only tells something, as the next placement would. One
+ * that still asks for something stays, and the other comes once it is closed
+ */
+export const givesWay = (line: GhostLine): boolean =>
+  isAboutPick(line) ||
+  line.when.kind === 'openedIncident' ||
+  line.when.kind === 'placedSomeone' ||
+  line.when.kind === 'clickedFaces';
+
 /** The first line due that the player has not heard; the others wait for their next chance */
 export const lineFor = (
   moment: LineMoment,

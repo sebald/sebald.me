@@ -80,7 +80,10 @@ const placeJo = async (page: Page) => {
 test.describe('what the ghost says after Day One', () => {
   test('on opening INC-001, once per player', async ({ page }) => {
     await onBoard(page, 'INC-001', 'first-incident');
-    await says(page, 'This one is yours.');
+    await says(
+      page,
+      'This one is yours. Hint shows your next step: free here,',
+    );
     await says(
       page,
       (await touching(page)) ? 'Hint is in the bar below.' : 'H asks.',
@@ -212,6 +215,70 @@ test.describe('what the ghost says after Day One', () => {
     await press(page, castMember(page, 'Leni'));
     await quiet(page);
     expect((await storedSave(page)).said).toContain('leni');
+  });
+
+  test('that Leni can be on seats, however Leni came to be picked', async ({
+    page,
+  }, { project }) => {
+    test.slow();
+    // Over the opening line, which the player leaves open
+    await onBoard(page, 'INC-001', 'first-incident', 'leni');
+    await says(page, 'This one is yours. Hint shows your next step');
+    await press(page, castMember(page, 'Jo'));
+    await says(page, 'This one is yours.');
+    await press(page, castMember(page, 'Leni'));
+    await says(page, 'Leni counts as a person');
+
+    // Over the one about the number keys
+    if (project.name !== 'phone') {
+      await onBoard(page, 'INC-001', 'number-keys', 'leni');
+      for (const name of ['Nadia', 'Bo', 'Jo', 'Walter'])
+        await press(page, castMember(page, name));
+      await says(page, 'The numbers are keys');
+      await press(page, castMember(page, 'Leni'));
+      await says(page, 'Leni counts as a person');
+    }
+
+    // By the game, after a hint has placed the one before
+    await onBoard(page, 'INC-001', 'leni');
+    const incident = byId('INC-001');
+    for (const name of ['Jo', 'Nadia', 'Bo']) {
+      const { id } = incident.cast.find(member => member.name === name)!;
+      await press(page, castMember(page, name));
+      await press(page, cell(page, incident, incident.solution.get(id)!));
+    }
+    await expect(castMember(page, 'Walter')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const place = hint(page).getByRole('button', { name: /^Place Walter/ });
+    const cross = hint(page).getByRole('button', { name: /^Add the X/ });
+    await expect(async () => {
+      if (!(await hint(page).count())) await press(page, button(page, /^Hint/));
+      if (await cross.count()) await press(page, cross);
+      await expect(place).toBeVisible({ timeout: 500 });
+    }).toPass();
+    await press(page, place);
+    await says(page, 'Leni counts as a person');
+  });
+
+  test('about the one picked, once a line that asks for something is closed', async ({
+    page,
+  }) => {
+    await onBoard(page, 'INC-027', 'maybe', 'beside');
+    const { cast, clues } = byId('INC-027');
+    const someone = cast.find(({ id }) =>
+      clues.some(
+        ({ subject, type }) =>
+          subject === id && /^(not)?besideFurniture$/i.test(type),
+      ),
+    )!;
+    await press(page, castMember(page, someone.name));
+    await says(page, 'Not sure? Tap');
+    await close(page);
+    await says(page, 'A wall in between? Not beside.');
+    await close(page);
+    await quiet(page);
   });
 
   test('waits while a message says why a press was refused', async ({

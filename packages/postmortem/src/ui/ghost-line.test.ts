@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { GHOST_LINES } from '../incidents/ghost-lines';
 import type { CastId, Incident } from '../lib/incident';
 import { emptyBoard } from '../lib/play';
 import {
+  givesWay,
   type LineMoment,
   type Listener,
   lineFor,
@@ -34,6 +36,13 @@ describe('lineFor', () => {
     assert.equal(idOf('placed', on('INC-026', 'SEV-3')), 'tick');
     assert.equal(idOf('countedHint', on('INC-005', 'SEV-4')), 'hints-count');
     assert.equal(idOf('undoneNext', on('INC-005', 'SEV-4')), 'move-first');
+  });
+
+  it('gives way to one about whoever is picked, unless it still asks for something', () => {
+    assert.deepEqual(
+      GHOST_LINES.filter(line => !givesWay(line)).map(({ id }) => id),
+      ['hints-count', 'maybe', 'move-first'],
+    );
   });
 
   it('waits with what it says of ticks for a statement to say it of', () => {
