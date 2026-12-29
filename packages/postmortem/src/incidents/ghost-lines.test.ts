@@ -23,6 +23,7 @@ describe('the ghost’s lines after Day One', () => {
       GHOST_LINES.map(({ id }) => id),
       [
         'first-incident',
+        'leni',
         'beside',
         'tick',
         'hints-count',
@@ -60,19 +61,19 @@ describe('the ghost’s lines after Day One', () => {
         ({ id }) => id === 'tick',
       )!.say;
     assert.match(said(false), /^Finished with a statement\? Tick it off/);
-    assert.match(said(true), /^I tick off most statements/);
+    assert.match(said(true), /^A tick only means .* right or wrong/);
   });
 
   it('name who they are about', () => {
     const maybe = GHOST_LINES.find(({ id }) => id === 'maybe')!;
     assert.equal(
       sayTo(maybe, { name: 'Lena', key: 2 }),
-      'Not sure? Tap Lena again.',
+      'Not sure? Tap Lena again, then each cell where they could be.',
     );
     const move = GHOST_LINES.find(({ id }) => id === 'move-first')!;
     assert.equal(
       sayTo(move, { name: 'the coffee pot', key: 6 }),
-      'To move the coffee pot, pick the coffee pot first.',
+      'To move the coffee pot, pick the coffee pot first, then the new cell.',
     );
     const keys = GHOST_LINES.find(({ id }) => id === 'number-keys')!;
     assert.equal(
@@ -94,6 +95,13 @@ describe('the ghost’s lines after Day One', () => {
             incidents.some(incident => incident.severity === severity),
             `${id}: ${severity}`,
           );
+      if (when.kind === 'pickedCharacter')
+        assert.ok(
+          incidents.some(({ cast }) =>
+            cast.some(({ character }) => character === when.character),
+          ),
+          id,
+        );
     }
   });
 });

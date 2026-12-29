@@ -51,7 +51,7 @@ export const toldClue = (
 };
 
 export interface Listener {
-  incident: Pick<Incident, 'id' | 'severity' | 'clues'>;
+  incident: Pick<Incident, 'id' | 'severity' | 'clues' | 'cast'>;
   /** Who is picked, the game's own pick included */
   picked: CastId | null;
   /** Ids of the lines said before */
@@ -62,6 +62,10 @@ export interface Listener {
   /** After a placement, the statement to speak of ticks with (`toldClue`) */
   told: number | null;
 }
+
+/** Someone may be picked as an incident opens */
+const isPick = (moment: LineMoment) =>
+  moment === 'opened' || moment === 'picked' || moment === 'clicked';
 
 const isDue = (
   { when }: GhostLine,
@@ -77,11 +81,15 @@ const isDue = (
         when.severities.includes(incident.severity) &&
         !hasMadeMaybe
       );
-    case 'pickedBeside':
+    case 'pickedCharacter':
       return (
-        (moment === 'opened' || moment === 'picked' || moment === 'clicked') &&
-        besideClue(incident, picked) !== null
+        isPick(moment) &&
+        incident.cast.some(
+          ({ id, character }) => id === picked && character === when.character,
+        )
       );
+    case 'pickedBeside':
+      return isPick(moment) && besideClue(incident, picked) !== null;
     case 'placedSomeone':
       return moment === 'placed' && told !== null;
     case 'countedHint':
@@ -96,6 +104,21 @@ const isDue = (
     }
   }
 };
+
+/** About whoever is picked: comes and goes with them */
+export const isAboutPick = ({ when }: GhostLine): boolean =>
+  when.kind === 'pickedCharacter' || when.kind === 'pickedBeside';
+
+/**
+ * Whether a line about whoever has just been picked takes the place of
+ * `line`: of one that only tells something, as the next placement would. One
+ * that still asks for something stays, and the other comes once it is closed
+ */
+export const givesWay = (line: GhostLine): boolean =>
+  isAboutPick(line) ||
+  line.when.kind === 'openedIncident' ||
+  line.when.kind === 'placedSomeone' ||
+  line.when.kind === 'clickedFaces';
 
 /** The first line due that the player has not heard; the others wait for their next chance */
 export const lineFor = (
