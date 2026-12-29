@@ -264,6 +264,10 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   {
     id: 'desk',
     say: 'Nobody can be on furniture, except on seats. Try it: pick Jo again, then the desk.',
+    how: {
+      keys: 'Some cells went dark. I’ll get to that.',
+      touch: 'Some cells went dark. I’ll get to that.',
+    },
     targets: [faceOf(JO), { kind: 'cells', cells: [DESK] }],
     statements: 0,
     pickable: [JO],
@@ -331,6 +335,10 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   {
     id: 'lines',
     say: 'Every row and every column gets exactly one, person or thing. Try the laptop here.',
+    how: {
+      keys: 'That’s why Jo’s row and column went dark.',
+      touch: 'That’s why Jo’s row and column went dark.',
+    },
     targets: [{ kind: 'cells', cells: [BESIDE_JO] }, faceOf(LAPTOP)],
     statements: 1,
     pickable: [JO, LAPTOP],
@@ -371,7 +379,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'beside',
-    say: '“Beside” is directly left, right, above or below. Press the free cell beside this plant.',
+    say: '“Beside” means left, right, above or below. Show me the free cell beside this plant.',
     targets: [
       { kind: 'cells', cells: [RECEPTION_PLANT] },
       { kind: 'statement', clue: PLANT_CLUE },
@@ -385,7 +393,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'wall',
-    say: 'This cell touches the other plant, but a wall is in between. So it isn’t beside it.',
+    say: 'Right, Finn could be there. But not here: a wall is between this cell and the plant.',
     targets: [{ kind: 'cells', cells: [ACROSS_THE_WALL, KITCHEN_PLANT] }],
     statements: 3,
     pickable: [JO],
