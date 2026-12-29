@@ -86,7 +86,9 @@ test.describe('what the ghost says after Day One', () => {
     );
     await says(
       page,
-      (await touching(page)) ? 'Hint is in the bar below.' : 'H asks.',
+      (await touching(page))
+        ? 'Hint is in the bar below.'
+        : 'Press H for a hint.',
     );
     await expect(
       page.locator('[aria-live]').filter({ hasText: 'This one is yours.' }),

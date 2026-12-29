@@ -69,7 +69,7 @@ export const GHOST_LINES: readonly GhostLine[] = [
     id: 'first-incident',
     when: { kind: 'openedIncident', incident: 'INC-001' },
     say: 'This one is yours. Hint shows your next step: free here, counted in the other incidents.',
-    how: { keys: 'H asks.', touch: 'Hint is in the bar below.' },
+    how: { keys: 'Press H for a hint.', touch: 'Hint is in the bar below.' },
   },
   // Before `beside`: a statement about Leni can be both
   {
@@ -93,7 +93,7 @@ export const GHOST_LINES: readonly GhostLine[] = [
     whenTickedOff: {
       say: 'A tick only means that everyone in a statement has a place, right or wrong.',
       how: {
-        keys: 'S opens the statements, T ticks one by hand.',
+        keys: 'To tick by hand, click its box, or press S, then T.',
         touch: 'To tick by hand, tap a box.',
       },
     },
