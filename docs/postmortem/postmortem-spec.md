@@ -114,29 +114,35 @@ New players learn the game in two steps: **INC-000 Day One** teaches every rule 
 **INC-000 Day One, “Ask around”.** It is the player’s first day at the company, and their welcome laptop is missing (it was never ready on day one, as usual). It is a first day more than a lesson: the ghost, who had the desk before, shows the player round, and they ask the others one by one where they were. Each answer is one statement and brings the one rule it takes to use it. At the end the player knows who was alone with the laptop.
 
 - Board: 4×4 with 3 rooms (reception, IT corner, kitchen) and 3 people plus the laptop, so the rules can be seen at a glance.
-- It solves with the first three techniques of [puzzle-design.md](puzzle-design.md): read a statement, one cell left, line lock. The X is the main tool. One cell is out only because of a wall.
+- It solves with the first three techniques of [puzzle-design.md](puzzle-design.md): read a statement, one cell left, line lock. One X, on the window in the first column, is what leaves Uwe a single cell. One cell is out only because of a wall.
 - The ghost is a whole figure that floats over the screen and points at what it talks about: cells, a statement, a face, a button. It pushes nothing aside, hides neither what it points at nor what the step needs, and a press beside it goes through. It moves with what it says, not with what the player does. It has one size everywhere, beside the faces too; only put away in the corner it is small.
 - **One statement at a time.** Each appears when the ghost gets to it. In every other incident all of them are there from the start.
 - **Two kinds of bubble:** one only explains and has a Next button, the other waits for the player to do something. The one that waits can be closed (Close, Esc or G); the ghost then stays small, in the corner on a phone and right before the question on a wide screen, a press or G brings the bubble back, and what it asked for still counts. The one that explains goes on with Next (G); there Esc opens More, so nothing is skipped by accident. So no bubble leans on the one before. A step the board already shows is skipped.
-- It cannot be failed: the ghost explains a mistake and nothing is counted. It judges by the statements heard so far, never by the solution, so it gives nothing away.
-- Each person can be picked only once their statement is put to use. Placed earlier, they could stand on the very cell the ghost asks about. Hint is off until all statements are there.
+- It cannot be failed: the ghost explains a mistake and nothing is counted. It judges by the statements heard so far, never by the solution, so it gives nothing away. What an Undo took away is asked for again by the next step that needs it, before that step’s own words.
+- Each person can be picked only once their statement is put to use. Placed earlier, they could stand on the very cell the ghost asks about. Two are tried out before: Jo on the free floor, which shows how placing and then moving works, and the laptop, whose tries are refused and which has to be off the board again before the ghost goes on. While the ghost asks for someone who is missing or in the wrong place, only they can be picked, so nobody else can take their cell; the laptop, back on the board by an Undo and in their way, has to go first. Whoever has Jo on the sofa before the statement asks for it still gets that step, in words of its own and with a Next: it is the one that says statements are true. Hint is off until all statements are there.
 - It can be skipped from the first bubble (“Skip Day One”, without a question) and from More, and replayed.
 
 The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.ts`:
 
-1. **Your desk.** The player looks for their desk and learns to move.
-2. **What is missing** and **the goal**: the laptop is gone, and someone was alone with it. The laptop counts as one of the cast.
-3. **Furniture.** The player tries to put Jo on the desk, which refuses.
-4. **Read a statement.** “Jo was sitting on the sofa.” There is one sofa, so Jo is placed, and the row and column go dark: one person per row, one per column.
-5. **The first X.** “Uwe was by a window.” Two cells have one, both in the top row. Uwe takes that row either way, so its last cell gets an X.
-6. **Beside, and walls.** “Finn was beside a plant.” The ghost points at a cell that touches a plant through a wall: it does not count.
-7. **The second X.** Finn’s two cells share a column. The ghost says which cell to cross out, but points only at those two, so the player finds it.
-8. **One cell left.** Uwe has one window left. Then the laptop. The ghost says that things are always on the floor, never on a chair or other furniture, and the player places it: “The laptop was in the IT corner.”
-9. **Alone.** The player places Finn without help; the ghost points at Hint.
-10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.
-11. **Reveal,** and a word about a missing yoghurt: INC-001 unlocks.
+1. **The task**: who was alone with the laptop, and that everyone has to be put where they were.
+2. **Free floor.** What a cell is. The player puts Jo on one, before any statement.
+3. **Furniture.** The player tries to put Jo on the desk, which refuses: only seats take someone.
+4. **Things.** The player tries to put the laptop on the sofa, which refuses: things are only ever on free floor.
+5. **Read a statement**, which is always true. “Jo was sitting on the sofa.” Jo is moved there, so moving is shown too.
+6. **Undo.**
+7. **One per row and column**, people and things alike: the laptop is refused in Jo’s row. Furniture in that row refuses for another reason, so it has a note of its own and does not count.
+8. **Windows.** “Uwe was by a window.” The two cells that have one are lit, since the window itself hangs on the wall.
+9. **Beside.** “Finn was beside a plant.” The player presses the free cell beside the plant in the reception; a press in this step moves nobody.
+10. **Walls.** A cell touches the other plant through a wall: it does not count.
+11. **A column taken.** Finn’s two cells share the first column.
+12. **The X**, on the window in that column.
+13. **One cell left.** Uwe has one window left.
+14. **The laptop:** “The laptop was in the IT corner.”
+15. **Alone.** The player places Finn without help; the ghost says what Hint does and that it will ask who it was.
 
-Undo is explained when something goes wrong. Ticking statements off comes in INC-001, in other words where the game does it itself: then once the first statement has ticked itself, and the ghost points at that one. A maybe comes in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
+Then everything fits, the ghost asks, and one press on a person is the answer. After the reveal comes a word about a missing yoghurt: INC-001 unlocks.
+
+A mistake says how to put it right, and that a tick only means “placed”: a statement ticks itself wherever its person stands. The save counts the beats done, so new or moved beats need a new version of it, which starts a half done Day One over (version 7 did). Ticking statements off comes in INC-001, in other words where the game does it itself: then once the first statement has ticked itself, and the ghost points at that one. A maybe comes in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
 
 **INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says one line on opening and one after the first placement (a tick only means that everyone in a statement has a place, right or wrong), and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. A line goes when the player closes it, places someone, asks for a hint or does what it says. One about whoever has just been picked takes the place of one that only tells something, and waits behind one that asks for something until that is closed. Six more come later: that Leni counts as a person and can be on seats, the first time Leni is picked; what “beside” means, that a wall in between counts, the first time someone whose statement says it is picked, by the player or the game, with that statement lit; on opening the first SEV-2 or SEV-1, unless the player has already made a maybe; instead of the first hint that would be counted, so that press costs nothing; and how to move someone, after an Undo of the next person’s placement right after another, which usually was meant to move the first; and that the numbers are keys, the fourth time in one incident the mouse picks someone by their face and no number was pressed there. All are in `src/incidents/ghost-lines.ts`. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
 

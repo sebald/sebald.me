@@ -100,6 +100,8 @@ interface FloatingGhostProps {
   asOne?: boolean;
   /** `data-point` of what the player needs to see besides the targets */
   needed: readonly string[];
+  /** Rather over all the statements than over a corner of what is needed */
+  keepsClear?: boolean;
   /** Its words: new ones are brought into sight */
   says: string;
   children: ReactNode;
@@ -138,6 +140,7 @@ export const FloatingGhost = ({
   targets,
   asOne = false,
   needed,
+  keepsClear = false,
   says,
   children,
   controls,
@@ -221,7 +224,11 @@ export const FloatingGhost = ({
         })),
         ...wanted.map(box => ({
           box,
-          weight: overBoard ? CELL_DRAWN : figures ? CELL_NEEDED : NEEDED,
+          weight: overBoard
+            ? CELL_DRAWN
+            : figures || keepsClear
+              ? CELL_NEEDED
+              : NEEDED,
         })),
         ...(tall
           ? []
@@ -314,6 +321,7 @@ export const FloatingGhost = ({
     points,
     asOne,
     needs,
+    keepsClear,
     bright,
     read,
     art,
