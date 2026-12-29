@@ -6,6 +6,9 @@ import {
   MenuDivider,
   MenuItem,
   MenuSwitch,
+  canFullscreen,
+  toggleFullscreen,
+  useFullscreen,
   useSound,
 } from '@sebald/blip-ui';
 
@@ -42,6 +45,7 @@ export const BoardActions = ({
 }: BoardActionsProps) => {
   const { settings, toggle } = useSound();
   const allNames = useShowNames();
+  const full = useFullscreen();
   return (
     <ActionBar
       variant="framed"
@@ -95,6 +99,11 @@ export const BoardActions = ({
           >
             Sound
           </MenuSwitch>
+          {canFullscreen() && (
+            <MenuSwitch checked={full} onCheckedChange={toggleFullscreen}>
+              Fullscreen
+            </MenuSwitch>
+          )}
           <MenuDivider />
           <MenuItem onClick={() => onAsk('rules')}>How to play</MenuItem>
           <MenuItem onClick={() => onAsk('options')}>Options</MenuItem>
