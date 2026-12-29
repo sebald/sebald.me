@@ -34,6 +34,8 @@ interface Room {
    * @default APART
    */
   apart?: number;
+  /** Tries the ghost also just so high that the bubble under it ends right over something */
+  snug?: boolean;
   /** The only way it may point, where the others would hide what lies between */
   only?: GhostPose;
 }
@@ -258,6 +260,7 @@ const spotFor = ({
   px,
   noTail = NO_TAIL,
   apart = APART,
+  snug = false,
   only,
 }: Room): Floating | null => {
   const ghostSize = { width: GHOST.width * art, height: GHOST.height * art };
@@ -307,8 +310,14 @@ const spotFor = ({
     return found && { spot: found, cost: least };
   };
 
+  const carried = REACH * px + bubble.height + margin;
   const anywhere = () =>
-    heightsFor(ghostSize.height).flatMap(y =>
+    [
+      ...heightsFor(ghostSize.height),
+      ...(snug
+        ? obstacles.map(({ box }) => box.y - carried - ghostSize.height)
+        : []),
+    ].flatMap(y =>
       steps(margin, stage.width - margin - ghostSize.width).map(x => ({
         pose: 'talk' as const,
         x,

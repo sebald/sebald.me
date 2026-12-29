@@ -87,10 +87,12 @@ export const CastRow = ({
   const { names } = useTallBoard();
   const name = cn(
     nameless && 'invisible',
-    // Just clear of a picked one's border, which grows by a stage pixel:
-    // every pixel of height is the statements'
-    'tall:pt-[calc(var(--px)+1px)] tall:leading-[0.85]',
-    tall && !names && 'sr-only',
+    tall &&
+      (names
+        ? // Just clear of a picked one's border, which grows by a stage pixel:
+          // every pixel of height is the statements'
+          'tall:pt-[calc(var(--px)+1px)] tall:leading-[0.85]'
+        : 'sr-only tall:pt-0'),
   );
   // The keys need no room where there are none
   const info = cn('tall:touch:hidden', nameless && 'invisible');

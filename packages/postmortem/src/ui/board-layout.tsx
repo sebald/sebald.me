@@ -101,7 +101,8 @@ export const BoardLayout = ({
             <div className="relative min-h-0 w-full flex-1">
               <div
                 ref={wordsRef}
-                className="absolute inset-x-0 bottom-0 z-20 min-h-full"
+                // The ghost's head may reach over a face, which is an answer
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 min-h-full"
               >
                 {ghostSays}
               </div>

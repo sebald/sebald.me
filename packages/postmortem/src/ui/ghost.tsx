@@ -21,6 +21,7 @@ import { MOUTH } from './float-spot';
 import { artPx, artUnit } from './sprite';
 import { SHORT_ROWS } from './stage';
 import { cn } from './styles.utils';
+import { useTallBoard } from './use-tall-board';
 
 /**
  * A bubble without a tail, for a culprit who cannot talk. The kit always
@@ -108,6 +109,8 @@ interface GhostSaysProps {
   seat: RefObject<HTMLSpanElement | null>;
   /** Its room is kept until then */
   isOpen: boolean;
+  /** The ghost is beside someone it was not: where room is short the words take its place too */
+  isBeside?: boolean;
   /** The ghost is with someone on the board and says it there (`GhostWords`): only the room is kept */
   isAway: boolean;
 }
@@ -119,10 +122,15 @@ export const GhostSays = ({
   art,
   seat,
   isOpen,
+  isBeside = false,
   isAway,
 }: GhostSaysProps) => {
   const edge = useAnswersEdge();
   const { scale, tall, rows } = usePixels();
+  const { names } = useTallBoard();
+  // Two lines between the faces and the bar, to the pixel
+  const isSnug = tall && !names && !choices;
+  const isWide = isSnug && isBeside;
   const box = useRef<HTMLDivElement>(null);
   const [tail, setTail] = useState(TAIL_LEAST);
   useLayoutEffect(() => {
@@ -145,6 +153,7 @@ export const GhostSays = ({
       aria-label="Ghost"
       className={cn(
         'flex w-full items-center gap-[calc(var(--px)*6)]',
+        isSnug && 'relative items-end gap-0',
         isAway && 'invisible',
       )}
     >
@@ -155,6 +164,8 @@ export const GhostSays = ({
           'shrink-0',
           // It is higher than two lines, for which a low phone has just the room under the names
           tall && rows < SHORT_ROWS && '-mb-3',
+          // Its art has room on its sides and under it
+          isSnug && '-mr-[8px] -mb-[15.5px] -ml-[12px]',
         )}
         style={{
           ...artUnit(art),
@@ -165,17 +176,25 @@ export const GhostSays = ({
       <div
         ref={box}
         className={cn(
+          'pointer-events-auto',
           'min-w-0',
+          isWide && 'absolute inset-x-0 bottom-0',
           isOpen && !isAway
             ? 'animate-ghost-says motion-reduce:animate-none'
             : 'invisible',
         )}
       >
         <SpeechBubble
-          side="left"
+          side={isWide ? 'top' : 'left'}
           align="start"
-          offset={tail}
-          className={cn('w-fit', choices && edge)}
+          // Off the bubble, as in `Tailless`: the ghost is not beside it
+          offset={isWide ? -20 : tail}
+          className={cn(
+            'w-fit',
+            choices && edge,
+            isSnug && 'px-[9.4px] py-[9.8px]',
+            isWide && 'w-full [clip-path:inset(0)]',
+          )}
         >
           {text}
           {choices && (

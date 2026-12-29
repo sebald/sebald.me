@@ -182,13 +182,26 @@ export const FloatingGhost = ({
         const { left, top, width, height } = isLine
           ? wordsOf(element)
           : element.getBoundingClientRect();
-        return {
+        const box = {
           x: left - from.left,
           y: top - from.top - (isLine ? lowered : 0),
           width,
           height,
         };
+        if (!isLine || !tall) return box;
+        // Scrolled out of a phone's list it is under the faces or the bar
+        const list = isLine.parentElement!.getBoundingClientRect();
+        const y = Math.max(box.y, list.top - from.top);
+        const end = Math.min(box.y + height, list.bottom - from.top);
+        return { ...box, y, height: Math.max(0, end - y) };
       };
+      /** On a low phone a long bubble has room only over the name under a face */
+      const faceOf = (element: Element) =>
+        (tall &&
+          keepsClear &&
+          element.matches('[data-point^="cast "]') &&
+          element.querySelector('[data-slot=portrait]')) ||
+        element;
       const find = (names: string) =>
         names
           .split('|')
@@ -196,7 +209,7 @@ export const FloatingGhost = ({
           .flatMap(name => [
             ...root.querySelectorAll(`[data-point="${CSS.escape(name)}"]`),
           ])
-          .map(boxOf);
+          .map(element => boxOf(faceOf(element)));
       const column = root
         .querySelector('[aria-label=Statements] > li > button')
         ?.getBoundingClientRect();
@@ -273,6 +286,7 @@ export const FloatingGhost = ({
         px: scale,
         // Beside the faces of a wide stage there is only the title to lie on, and no room for a tail
         ...(stays && { noTail: TOGETHER }),
+        snug: tall && keepsClear,
         ...(atFace && { apart: CLOSE }),
         ...(points === pointAt.boxes && { only: 'down' as const }),
       });

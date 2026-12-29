@@ -328,7 +328,7 @@ const Play = ({
 }) => {
   const { tall, rows, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
-  const { heading } = useTallBoard();
+  const { heading, names } = useTallBoard();
   const { refuse, showing: refusing, cell: refused } = useRefused();
   const announce = useAnnounce();
   const track = useTrack();
@@ -1471,7 +1471,11 @@ const Play = ({
     />
   ) : (
     ending !== null && (
-      <GhostSays {...words} text={answered ?? questionText(incident)} />
+      <GhostSays
+        {...words}
+        text={answered ?? questionText(incident)}
+        isBeside={answered !== null}
+      />
     )
   );
 
@@ -1563,8 +1567,10 @@ const Play = ({
         fresh={left.fresh}
         light={light}
         pointed={figuresPointed}
-        // On a short phone the ghost's question lies over the names
-        allNames={allNames || (covered && ending === 'asking')}
+        // On a short phone the ghost's question lies over the names, or there are none
+        allNames={
+          allNames || (tall && (covered || !names) && ending === 'asking')
+        }
         landed={left.landed}
         shaking={left.shaking}
         showSolution={peeking}
@@ -1591,7 +1597,7 @@ const Play = ({
 
   const cast = (
     <CastRow
-      nameless={covered}
+      nameless={covered && names}
       incident={incident}
       board={board}
       selected={picked}
