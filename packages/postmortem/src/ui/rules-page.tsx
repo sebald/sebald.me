@@ -14,13 +14,12 @@ const Picture = ({ cut, room }: { cut: BoardCut; room: number }) => {
   const art = useGuideArt(room / cutWidth(cut));
   return (
     incident && (
-      <span className="grid gap-joined" style={art}>
+      // The rule says the same in words
+      <span aria-hidden className="grid gap-joined" style={art}>
         <BoardPicture incident={incident} cut={cut} />
         {cut.caption && (
-          // The rule says the same in words
           <Text
             size="small"
-            aria-hidden
             // As many lines for all, so the pictures stand on one line
             className="min-h-[2lh] tall:min-h-[3lh]"
             style={{ width: `calc(var(--px) * ${room})` }}

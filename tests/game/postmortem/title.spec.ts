@@ -220,6 +220,7 @@ test.describe('the title', () => {
       .filter({ has: page.locator('[data-slot=board-cut]') });
     await expect(pictured).toHaveCount(5);
     await expect(rules.getByText('Not beside: a wall')).toBeVisible();
+    expect(await rules.ariaSnapshot()).not.toContain('Not beside');
     await expect(rules).toMatchAriaSnapshot(`
       - heading "The goal"
       - list:
