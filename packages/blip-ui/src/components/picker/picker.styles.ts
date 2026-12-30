@@ -123,6 +123,14 @@ export const picker = {
         true: '',
         false: '[&_[data-slot=step]]:opacity-0',
       },
+      /**
+       * Under a finger, no cursor and no room for one: the row starts on
+       * the title's edge. `touch:` as well, so a tap on a touch laptop
+       * moves no row
+       */
+      flush: { true: 'touch:pl-0' },
+      /** Its window is open: without its hollow cursor, the brighter text says so */
+      held: { true: '' },
       variant: {
         default: '',
         accent: 'text-(--bui-primary) hover:text-(--bui-primary-light)',
@@ -134,6 +142,11 @@ export const picker = {
         selected: true,
         variant: 'accent',
         className: 'text-(--bui-primary-light)',
+      },
+      {
+        flush: true,
+        held: true,
+        className: 'touch:text-(--bui-text-selected)',
       },
     ],
     defaultVariants: { selected: false, stepsShown: true, variant: 'default' },
@@ -159,6 +172,7 @@ export const picker = {
         true: 'text-(--bui-muted) bui-point-right-hollow',
         false: 'text-(--bui-primary) bui-point-right',
       },
+      flush: { true: 'touch:hidden' },
     },
     defaultVariants: { held: false },
   }),
@@ -168,8 +182,21 @@ export const picker = {
     base: 'min-w-0 flex-1 wrap-anywhere transition-opacity duration-200 ease-bui-out',
     variants: {
       disabled: { true: 'bui-disabled' },
+      /**
+       * Under a finger, its note open: faded like the rows around it,
+       * nothing would say which one the note is about
+       */
+      noted: { true: '' },
       setting: { true: 'grid grid-cols-subgrid' },
     },
+    compoundVariants: [
+      {
+        disabled: true,
+        noted: true,
+        className:
+          'touch:text-(--bui-muted) touch:opacity-100 touch:filter-none',
+      },
+    ],
   }),
   parts: cva({
     base: [
@@ -206,6 +233,7 @@ export const picker = {
       '*:not-first:not-nth-2:pl-regular *:not-first:not-nth-2:text-right',
       '*:last:not-nth-2:-mr-control',
     ],
+    variants: { flush: { true: 'touch:pl-0' } },
   }),
   field: cva({
     base: [
