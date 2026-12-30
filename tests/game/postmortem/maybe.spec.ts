@@ -227,16 +227,17 @@ test.describe('maybe', () => {
     await expect(there).not.toHaveAccessibleName(/maybe/);
   });
 
-  test('the line above the bar says what a tap does', async ({ page }) => {
+  test('a phone has no line over the bar for a maybe either', async ({
+    page,
+  }) => {
     await onBoard(page, HARD);
     test.skip(!(await touching(page)), 'the keys stand there instead');
+    const line = screen(page, 'Board').locator('[data-slot=legend]');
     await press(page, castMember(page, 'Rosa'));
-    const board = screen(page, 'Board');
-    await expect(
-      board.getByText('Tap to place Rosa. Not sure? Tap the ?'),
-    ).toBeVisible();
+    await expect(line).toHaveCount(0);
     await press(page, castMember(page, 'Rosa'));
-    await expect(board.getByText('Tap where Rosa might be')).toBeVisible();
+    await isMaybe(page, 'Rosa');
+    await expect(line).toHaveCount(0);
   });
 });
 

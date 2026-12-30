@@ -36,6 +36,7 @@ interface BoardLayoutProps {
   ghostSays: ReactNode;
   statements: ReactNode;
   actions: ReactNode;
+  /** The keys; nothing for a finger, whose room is the statements' */
   legend: ReactNode;
   /** The floating bubbles */
   children: ReactNode;
@@ -108,7 +109,9 @@ export const BoardLayout = ({
             statements
           )}
           <div className="w-full shrink-0" inert={isOver}>
-            {hasLegend && <div className="px-window">{legend}</div>}
+            {hasLegend && (
+              <div className="px-window empty:hidden">{legend}</div>
+            )}
             {actions}
           </div>
         </div>
@@ -142,7 +145,7 @@ export const BoardLayout = ({
             {statements}
             <div className={cn('flex flex-col', FOOT_GAP)} inert={isOver}>
               {actions}
-              <div className="pt-related">{legend}</div>
+              <div className="pt-related empty:hidden">{legend}</div>
             </div>
           </div>
         </div>
