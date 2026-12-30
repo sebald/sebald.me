@@ -237,225 +237,228 @@ test.describe('where they fit', () => {
     expect(await yellow(page, HARD)).toEqual([]);
   });
 
-  test('on a phone the selected face brings their statements back after the player scrolled away', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a list for the finger');
-    // No Maybe here, and more statements than a low phone shows
-    const incident = incidents.find(({ id }) => id === 'INC-001')!;
-    await page.setViewportSize({ width: 375, height: 600 });
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    );
-    const list = screen(page, 'Board').getByRole('list', {
-      name: 'Statements',
-    });
-    const theirsInSight = (id: string) =>
-      list.evaluate(
-        (ul, texts) => {
-          const { top, bottom } = ul.getBoundingClientRect();
-          return [...ul.querySelectorAll('[data-point]')].some(line => {
-            const box = line.getBoundingClientRect();
-            return (
-              texts.includes(line.textContent!) &&
-              box.top >= top - 1 &&
-              box.bottom <= bottom + 1
-            );
-          });
-        },
-        incident.clues
-          .filter(clue => namedIn(clue).some(named => named === id))
-          .map(({ text }) => text),
-      );
-    const jo = memberOf(incident, 'Jo');
-    await press(page, castMember(page, 'Jo'));
-    await expect.poll(() => theirsInSight(jo.id)).toBe(true);
-    await list.evaluate(ul => ul.scrollTo(0, ul.scrollHeight));
-    await expect.poll(() => theirsInSight(jo.id)).toBe(false);
-    await page.waitForTimeout(300);
-    await press(page, castMember(page, 'Jo'));
-    await expect.poll(() => theirsInSight(jo.id)).toBe(true);
-    await expect(castMember(page, 'Jo')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-
-    // And the next one's come by themselves
-    await list.evaluate(ul => ul.scrollTo(0, ul.scrollHeight));
-    await page.waitForTimeout(300);
-    await press(page, cell(page, incident, incident.solution.get(jo.id)!));
-    const next = nextUnplaced(incident, emptyBoard(), jo.id)!;
-    await expect.poll(() => theirsInSight(next)).toBe(true);
-  });
-
-  test('on a phone a tick that closes the hint leaves the list where it is', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a list for the finger');
-    const incident = incidents.find(({ id }) => id === 'INC-005')!;
-    await page.setViewportSize({ width: 375, height: 667 });
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, ...solvedBefore(incident.id), save =>
-        startIncident(save, incident.id),
-      ),
-    );
-    const board = screen(page, 'Board');
-    const list = board.getByRole('list', { name: 'Statements' });
-    const hint = board.getByRole('region', { name: 'Hint' });
-    const scrolled = () => list.evaluate(ul => ul.scrollTop);
-    await press(page, board.getByRole('button', { name: /Hint$/ }));
-    await expect(hint).toBeVisible();
-    await expect.poll(scrolled).toBeGreaterThan(0);
-    await page.waitForTimeout(300);
-    const before = await scrolled();
-
-    const box = list
-      .locator('[data-hinted]')
-      .last()
-      .getByRole('button')
-      .first();
-    const { x, y, width, height } = (await box.boundingBox())!;
-    const there = [x + width / 2, y + height / 2] as const;
-    await page.touchscreen.tap(...there);
-    await expect(hint).toBeHidden();
-    await expect(list.locator('[aria-pressed="true"]')).toHaveCount(1);
-    await page.waitForTimeout(400);
-    expect(await scrolled()).toBe(before);
-
-    // So a second tap on the same spot takes the tick back
-    await page.touchscreen.tap(...there);
-    await expect(list.locator('[aria-pressed="true"]')).toHaveCount(0);
-
-    // Someone else's statement still comes into sight
-    await press(page, castMember(page, incident.cast[0]!.name));
-    await press(page, castMember(page, incident.cast.at(-1)!.name));
-    await expect(list.locator('[data-about]').first()).toBeInViewport();
-  });
-
-  test('on a phone a hint asked for again after a tick brings its statement back', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a list for the finger');
-    const incident = incidents.find(({ id }) => id === 'INC-005')!;
-    await page.setViewportSize({ width: 375, height: 667 });
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, ...solvedBefore(incident.id), save =>
-        startIncident(save, incident.id),
-      ),
-    );
-    const board = screen(page, 'Board');
-    const list = board.getByRole('list', { name: 'Statements' });
-    const hint = board.getByRole('region', { name: 'Hint' });
-    const ask = board.getByRole('button', { name: /Hint$/ });
-    await press(page, ask);
-    await expect(hint).toBeVisible();
-    await page.waitForTimeout(300);
-    // Below the hint's own, so that the ticked one can be whole without it
-    await press(
-      page,
-      list.locator('[data-point="clue 4"]').getByRole('button').first(),
-    );
-    await expect(hint).toBeHidden();
-    await list.evaluate(ul => ul.scrollTo(0, 0));
-    await page.waitForTimeout(400);
-    await press(page, ask);
-    await expect(hint).toBeVisible();
-    await page.waitForTimeout(400);
-    const isWhole = await list.evaluate(ul => {
-      const { top, bottom } = ul.getBoundingClientRect();
-      const start = top + parseFloat(getComputedStyle(ul).paddingTop);
-      return [...ul.querySelectorAll('[data-hinted]')].map(line => {
-        const box = line.getBoundingClientRect();
-        return box.top >= start - 1 && box.bottom <= bottom + 1;
-      });
-    });
-    expect(isWhole).toEqual([true]);
-  });
-
-  test.describe('by a number key, in a window too low for every statement', () => {
-    const rosa = memberOf(HARD, 'Rosa');
-    const own = HARD.clues.find(clue => namedIn(clue).includes(rosa.id))!;
-    const lines = (page: Page) =>
-      screen(page, 'Board')
-        .getByRole('list', { name: 'Statements' })
-
-        // Those out of sight have no role
-        .locator('[data-point]');
-    /**
-     * Rosa's only statement is the last of seven, and out of sight. Low enough
-     * for that also on Linux, where fewer of them take a second line
-     */
-    const lastInSight = async (page: Page) => {
-      await page.setViewportSize({ width: 800, height: 410 });
+  test(
+    'on a phone the selected face brings their statements back after the player scrolled away',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      // No Maybe here, and more statements than a low phone shows
+      const incident = incidents.find(({ id }) => id === 'INC-001')!;
+      await page.setViewportSize({ width: 375, height: 600 });
       await onBoard(
         page,
-        saveWith(skipOnboarding, ...solvedBefore(HARD.id), save =>
-          startIncident(save, HARD.id),
-        ),
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
       );
-      await expect(lines(page).last()).toHaveText(own.text);
-      await expect(lines(page).last()).toBeHidden();
-      const shown = await lines(page).evaluateAll(all =>
-        all.flatMap((line, n) =>
-          getComputedStyle(line).visibility === 'visible' ? [n] : [],
-        ),
-      );
-      return lines(page).nth(shown.at(-1)!);
-    };
-    const pickRosa = async (page: Page) => {
-      await page.keyboard.press(String(HARD.cast.length));
-      await expect(castMember(page, rosa.name)).toHaveAttribute(
+      const list = screen(page, 'Board').getByRole('list', {
+        name: 'Statements',
+      });
+      const theirsInSight = (id: string) =>
+        list.evaluate(
+          (ul, texts) => {
+            const { top, bottom } = ul.getBoundingClientRect();
+            return [...ul.querySelectorAll('[data-point]')].some(line => {
+              const box = line.getBoundingClientRect();
+              return (
+                texts.includes(line.textContent!) &&
+                box.top >= top - 1 &&
+                box.bottom <= bottom + 1
+              );
+            });
+          },
+          incident.clues
+            .filter(clue => namedIn(clue).some(named => named === id))
+            .map(({ text }) => text),
+        );
+      const jo = memberOf(incident, 'Jo');
+      await press(page, castMember(page, 'Jo'));
+      await expect.poll(() => theirsInSight(jo.id)).toBe(true);
+      await list.evaluate(ul => ul.scrollTo(0, ul.scrollHeight));
+      await expect.poll(() => theirsInSight(jo.id)).toBe(false);
+      await page.waitForTimeout(300);
+      await press(page, castMember(page, 'Jo'));
+      await expect.poll(() => theirsInSight(jo.id)).toBe(true);
+      await expect(castMember(page, 'Jo')).toHaveAttribute(
         'aria-pressed',
         'true',
       );
-    };
 
-    test.beforeEach(({ page: _ }, { project }) => {
-      test.skip(project.name === 'phone', 'a mouse and keys');
-    });
+      // And the next one's come by themselves
+      await list.evaluate(ul => ul.scrollTo(0, ul.scrollHeight));
+      await page.waitForTimeout(300);
+      await press(page, cell(page, incident, incident.solution.get(jo.id)!));
+      const next = nextUnplaced(incident, emptyBoard(), jo.id)!;
+      await expect.poll(() => theirsInSight(next)).toBe(true);
+    },
+  );
 
-    test('their statement comes into sight after a box was ticked', async ({
-      page,
-    }) => {
-      const line = await lastInSight(page);
-      await line.getByRole('button').first().click();
-      await page.mouse.move(0, 0);
-      await pickRosa(page);
-      await expect(lines(page).last()).toBeVisible();
-      await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), rosa.id));
-    });
+  test(
+    'on a phone a tick that closes the hint leaves the list where it is',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      const incident = incidents.find(({ id }) => id === 'INC-005')!;
+      await page.setViewportSize({ width: 375, height: 667 });
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, ...solvedBefore(incident.id), save =>
+          startIncident(save, incident.id),
+        ),
+      );
+      const board = screen(page, 'Board');
+      const list = board.getByRole('list', { name: 'Statements' });
+      const hint = board.getByRole('region', { name: 'Hint' });
+      const scrolled = () => list.evaluate(ul => ul.scrollTop);
+      await press(page, board.getByRole('button', { name: /Hint$/ }));
+      await expect(hint).toBeVisible();
+      await expect.poll(scrolled).toBeGreaterThan(0);
+      await page.waitForTimeout(300);
+      const before = await scrolled();
 
-    test('a statement that slides under the resting mouse is not looked at until the mouse moves', async ({
-      page,
-    }) => {
-      const line = await lastInSight(page);
-      const { x, y, width, height } = (await line.boundingBox())!;
-      const [atX, atY] = [x + width / 2, y + height / 2];
-      await page.mouse.move(atX, atY);
-      await expect(line).toHaveAttribute('data-looked');
-      await pickRosa(page);
-      await expect(lines(page).last()).toBeVisible();
-      // Longer than a statement's place takes to come
-      await page.waitForTimeout(500);
-      await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), rosa.id));
+      const box = list
+        .locator('[data-hinted]')
+        .last()
+        .getByRole('button')
+        .first();
+      const { x, y, width, height } = (await box.boundingBox())!;
+      const there = [x + width / 2, y + height / 2] as const;
+      await page.touchscreen.tap(...there);
+      await expect(hint).toBeHidden();
+      await expect(list.locator('[aria-pressed="true"]')).toHaveCount(1);
+      await page.waitForTimeout(400);
+      expect(await scrolled()).toBe(before);
 
-      const under = () =>
-        lines(page).evaluateAll(
-          (all, y) =>
-            all.findIndex(each => {
-              const box = each.getBoundingClientRect();
-              return box.top <= y && box.bottom > y;
-            }),
-          atY,
+      // So a second tap on the same spot takes the tick back
+      await page.touchscreen.tap(...there);
+      await expect(list.locator('[aria-pressed="true"]')).toHaveCount(0);
+
+      // Someone else's statement still comes into sight
+      await press(page, castMember(page, incident.cast[0]!.name));
+      await press(page, castMember(page, incident.cast.at(-1)!.name));
+      await expect(list.locator('[data-about]').first()).toBeInViewport();
+    },
+  );
+
+  test(
+    'on a phone a hint asked for again after a tick brings its statement back',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      const incident = incidents.find(({ id }) => id === 'INC-005')!;
+      await page.setViewportSize({ width: 375, height: 667 });
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, ...solvedBefore(incident.id), save =>
+          startIncident(save, incident.id),
+        ),
+      );
+      const board = screen(page, 'Board');
+      const list = board.getByRole('list', { name: 'Statements' });
+      const hint = board.getByRole('region', { name: 'Hint' });
+      const ask = board.getByRole('button', { name: /Hint$/ });
+      await press(page, ask);
+      await expect(hint).toBeVisible();
+      await page.waitForTimeout(300);
+      // Below the hint's own, so that the ticked one can be whole without it
+      await press(
+        page,
+        list.locator('[data-point="clue 4"]').getByRole('button').first(),
+      );
+      await expect(hint).toBeHidden();
+      await list.evaluate(ul => ul.scrollTo(0, 0));
+      await page.waitForTimeout(400);
+      await press(page, ask);
+      await expect(hint).toBeVisible();
+      await page.waitForTimeout(400);
+      const isWhole = await list.evaluate(ul => {
+        const { top, bottom } = ul.getBoundingClientRect();
+        const start = top + parseFloat(getComputedStyle(ul).paddingTop);
+        return [...ul.querySelectorAll('[data-hinted]')].map(line => {
+          const box = line.getBoundingClientRect();
+          return box.top >= start - 1 && box.bottom <= bottom + 1;
+        });
+      });
+      expect(isWhole).toEqual([true]);
+    },
+  );
+
+  test.describe(
+    'by a number key, in a window too low for every statement',
+    { tag: '@desktop-only' },
+    () => {
+      const rosa = memberOf(HARD, 'Rosa');
+      const own = HARD.clues.find(clue => namedIn(clue).includes(rosa.id))!;
+      const lines = (page: Page) =>
+        screen(page, 'Board')
+          .getByRole('list', { name: 'Statements' })
+
+          // Those out of sight have no role
+          .locator('[data-point]');
+      /**
+       * Rosa's only statement is the last of seven, and out of sight. Low enough
+       * for that also on Linux, where fewer of them take a second line
+       */
+      const lastInSight = async (page: Page) => {
+        await page.setViewportSize({ width: 800, height: 410 });
+        await onBoard(
+          page,
+          saveWith(skipOnboarding, ...solvedBefore(HARD.id), save =>
+            startIncident(save, HARD.id),
+          ),
         );
-      const now = await under();
-      await page.mouse.move(atX + 3, atY);
-      await expect(lines(page).nth(now)).toHaveAttribute('data-looked');
-    });
-  });
+        await expect(lines(page).last()).toHaveText(own.text);
+        await expect(lines(page).last()).toBeHidden();
+        const shown = await lines(page).evaluateAll(all =>
+          all.flatMap((line, n) =>
+            getComputedStyle(line).visibility === 'visible' ? [n] : [],
+          ),
+        );
+        return lines(page).nth(shown.at(-1)!);
+      };
+      const pickRosa = async (page: Page) => {
+        await page.keyboard.press(String(HARD.cast.length));
+        await expect(castMember(page, rosa.name)).toHaveAttribute(
+          'aria-pressed',
+          'true',
+        );
+      };
+
+      test('their statement comes into sight after a box was ticked', async ({
+        page,
+      }) => {
+        const line = await lastInSight(page);
+        await line.getByRole('button').first().click();
+        await page.mouse.move(0, 0);
+        await pickRosa(page);
+        await expect(lines(page).last()).toBeVisible();
+        await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), rosa.id));
+      });
+
+      test('a statement that slides under the resting mouse is not looked at until the mouse moves', async ({
+        page,
+      }) => {
+        const line = await lastInSight(page);
+        const { x, y, width, height } = (await line.boundingBox())!;
+        const [atX, atY] = [x + width / 2, y + height / 2];
+        await page.mouse.move(atX, atY);
+        await expect(line).toHaveAttribute('data-looked');
+        await pickRosa(page);
+        await expect(lines(page).last()).toBeVisible();
+        // Longer than a statement's place takes to come
+        await page.waitForTimeout(500);
+        await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), rosa.id));
+
+        const under = () =>
+          lines(page).evaluateAll(
+            (all, y) =>
+              all.findIndex(each => {
+                const box = each.getBoundingClientRect();
+                return box.top <= y && box.bottom > y;
+              }),
+            atY,
+          );
+        const now = await under();
+        await page.mouse.move(atX + 3, atY);
+        await expect(lines(page).nth(now)).toHaveAttribute('data-looked');
+      });
+    },
+  );
 });
 
 test.describe('a press on a statement', () => {
@@ -526,34 +529,36 @@ test.describe('a press on a statement', () => {
     }
   });
 
-  test('on a phone the first press after opening leaves it under the finger', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a list for the finger');
-    await onHard(page);
-    const line = lineOf(page, PAIR);
-    const { x, y, width, height } = (await line.boundingBox())!;
-    const tap = () => page.touchscreen.tap(x + width / 2, y + height / 2);
-    await tap();
-    await isPicked(page, 'Lena');
-    await page.waitForTimeout(400);
-    await tap();
-    await isPicked(page, 'Nadia');
-  });
+  test(
+    'on a phone the first press after opening leaves it under the finger',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      await onHard(page);
+      const line = lineOf(page, PAIR);
+      const { x, y, width, height } = (await line.boundingBox())!;
+      const tap = () => page.touchscreen.tap(x + width / 2, y + height / 2);
+      await tap();
+      await isPicked(page, 'Lena');
+      await page.waitForTimeout(400);
+      await tap();
+      await isPicked(page, 'Nadia');
+    },
+  );
 
-  test('of a mouse gives way to the next statement pointed at', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'a mouse');
-    await onHard(page);
-    await say(page, ABOUT_THEO);
-    const own = canGoTo(HARD, emptyBoard(), theo.id);
-    await expectYellow(page, HARD, own);
-    await look(page, NOBODY.text);
-    await expectYellow(page, HARD, clueCells(HARD, NOBODY));
-    await page.mouse.move(0, 0);
-    await expectYellow(page, HARD, own);
-  });
+  test(
+    'of a mouse gives way to the next statement pointed at',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onHard(page);
+      await say(page, ABOUT_THEO);
+      const own = canGoTo(HARD, emptyBoard(), theo.id);
+      await expectYellow(page, HARD, own);
+      await look(page, NOBODY.text);
+      await expectYellow(page, HARD, clueCells(HARD, NOBODY));
+      await page.mouse.move(0, 0);
+      await expectYellow(page, HARD, own);
+    },
+  );
 
   test('that names nobody to place selects nobody and shows its place', async ({
     page,
@@ -651,21 +656,22 @@ test.describe('a press on a statement', () => {
     await expectYellow(page, HARD, null);
   });
 
-  test('leaves the option its say while the statement is still marked', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a mouse leaves it for the options');
-    await page.addInitScript(() => {
-      if (!localStorage.getItem('postmortem:can-go'))
-        localStorage.setItem('postmortem:can-go', 'off');
-    });
-    await onHard(page);
-    await say(page, ABOUT_THEO);
-    const about = HARD.clues.find(({ text }) => text === ABOUT_THEO)!;
-    await expectYellow(page, HARD, clueCells(HARD, about));
-    await chooseMore(page, 'Options');
-    await choose(page, /^Show where they fit/);
-    await choose(page, 'Close');
-    await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), theo.id));
-  });
+  test(
+    'leaves the option its say while the statement is still marked',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      await page.addInitScript(() => {
+        if (!localStorage.getItem('postmortem:can-go'))
+          localStorage.setItem('postmortem:can-go', 'off');
+      });
+      await onHard(page);
+      await say(page, ABOUT_THEO);
+      const about = HARD.clues.find(({ text }) => text === ABOUT_THEO)!;
+      await expectYellow(page, HARD, clueCells(HARD, about));
+      await chooseMore(page, 'Options');
+      await choose(page, /^Show where they fit/);
+      await choose(page, 'Close');
+      await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), theo.id));
+    },
+  );
 });

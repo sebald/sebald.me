@@ -7,6 +7,10 @@ const PORT = Number(process.env.GAME_PORT ?? 3000);
 /** In the Playwright image (`pnpm vrt:game`) or CI, where screenshots match */
 const LINUX = process.platform === 'linux';
 
+// Filter before the automatic console fixture opens a page for a skipped test.
+const exclude = (other: RegExp) =>
+  LINUX || process.env.GAME_SCREENS ? other : [other, /@screens/];
+
 /**
  * The game played through its screens (`tests/game`): what a player can
  * do on each, by keys and by touch, anywhere, against the dev server
@@ -15,8 +19,6 @@ const LINUX = process.platform === 'linux';
  */
 export default defineConfig({
   testDir: './tests/game',
-  // `GAME_SCREENS=1` runs them elsewhere too, to try a change (not to commit)
-  grepInvert: LINUX || process.env.GAME_SCREENS ? undefined : /@screens/,
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
   expect: {
     toHaveScreenshot: {
@@ -42,12 +44,17 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
+      grepInvert: exclude(/@phone-only/),
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },
       },
     },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'phone',
+      grepInvert: exclude(/@desktop-only/),
+      use: { ...devices['Pixel 7'] },
+    },
   ],
   webServer: {
     command: BUILT

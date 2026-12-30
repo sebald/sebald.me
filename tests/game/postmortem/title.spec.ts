@@ -269,24 +269,25 @@ test.describe('the title', () => {
       .toContainEqual({ type: 'screen', name: 'options' });
   });
 
-  test('the options are as wide as their rows, whatever they show', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'a phone gives them its whole width');
-    await open(page);
-    await choose(page, 'Options');
-    const options = page.getByRole('dialog', { name: 'Options' });
-    const width = async () => (await options.boundingBox())!.width;
-    const first = await width();
-    expect(first).toBeLessThan(page.viewportSize()!.width / 3);
-    // Sound, music, names and dots: with the cursor, switched, with a note
-    for (let line = 0; line < 4; line++) {
-      await page.keyboard.press('Enter');
-      expect(await width()).toBe(first);
-      await page.keyboard.press('ArrowDown');
-      expect(await width()).toBe(first);
-    }
-  });
+  test(
+    'the options are as wide as their rows, whatever they show',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await open(page);
+      await choose(page, 'Options');
+      const options = page.getByRole('dialog', { name: 'Options' });
+      const width = async () => (await options.boundingBox())!.width;
+      const first = await width();
+      expect(first).toBeLessThan(page.viewportSize()!.width / 3);
+      // Sound, music, names and dots: with the cursor, switched, with a note
+      for (let line = 0; line < 4; line++) {
+        await page.keyboard.press('Enter');
+        expect(await width()).toBe(first);
+        await page.keyboard.press('ArrowDown');
+        expect(await width()).toBe(first);
+      }
+    },
+  );
 
   test('the options name keys only where there are some', async ({ page }, {
     project,
@@ -308,17 +309,20 @@ test.describe('the title', () => {
     ).toBeVisible();
   });
 
-  test('is played by keys alone', async ({ page }, { project }) => {
-    test.skip(project.name === 'phone', 'keys on the desktop');
-    await open(page);
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
-    await expect(screen(page, 'Incidents')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(screen(page, 'Title')).toBeVisible();
-    await page.keyboard.press('Enter');
-    await expect(screen(page, 'Briefing')).toBeVisible();
-  });
+  test(
+    'is played by keys alone',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await open(page);
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(screen(page, 'Incidents')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(screen(page, 'Title')).toBeVisible();
+      await page.keyboard.press('Enter');
+      await expect(screen(page, 'Briefing')).toBeVisible();
+    },
+  );
 
   test('with everything resolved it says why there is nothing to continue', async ({
     page,

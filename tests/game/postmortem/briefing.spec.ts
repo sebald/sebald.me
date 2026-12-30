@@ -130,25 +130,26 @@ test.describe('the ghost in Day One’s briefing', () => {
     await expect(skip(page)).toBeVisible();
   };
 
-  test('leaves Start as the first choice, and Escape as the way back', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'keys are the desktop’s');
-    await offered(page);
-    await expect(
-      screen(page, 'Briefing').getByRole('button', { name: 'Start' }),
-    ).toHaveAttribute('aria-current', 'true');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(skip(page)).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(screen(page, 'Incidents')).toBeVisible();
-    expect((await storedSave(page)).onboarding.skipped).toBe(false);
-    await choose(page, /^INC-000 Day One/);
-    await choose(page, 'Start');
-    await expect(screen(page, 'Board')).toBeVisible();
-  });
+  test(
+    'leaves Start as the first choice, and Escape as the way back',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await offered(page);
+      await expect(
+        screen(page, 'Briefing').getByRole('button', { name: 'Start' }),
+      ).toHaveAttribute('aria-current', 'true');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await expect(skip(page)).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(screen(page, 'Incidents')).toBeVisible();
+      expect((await storedSave(page)).onboarding.skipped).toBe(false);
+      await choose(page, /^INC-000 Day One/);
+      await choose(page, 'Start');
+      await expect(screen(page, 'Board')).toBeVisible();
+    },
+  );
 
   test('reads its question to a screen reader', async ({ page }) => {
     await offered(page);

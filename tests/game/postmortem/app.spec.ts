@@ -264,11 +264,7 @@ const holder = async (page: Page) => {
 const after = (page: Page, left: number, gap: number) =>
   page.waitForTimeout(Math.max(0, gap - (Date.now() - left)));
 
-test.describe('a double tap on an answer', () => {
-  test.beforeEach(({ isMobile }) => {
-    test.skip(!isMobile, 'a phone only');
-  });
-
+test.describe('a double tap on an answer', { tag: '@phone-only' }, () => {
   const toQuestion = async (page: Page, offer: boolean) => {
     await openWith(page, saveWith(allPlaced));
     if (offer) await offerInstall(page);

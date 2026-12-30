@@ -236,37 +236,42 @@ test.describe('hints', () => {
       [360, 640],
       [390, 844],
     ] as const)
-      test(`the ghost stands on no cell of the room it asks about, at ${width} by ${height}`, async ({
-        page,
-      }, { project }) => {
-        test.skip(project.name === 'desktop', 'a phone has the least room');
-        await page.setViewportSize({ width, height });
-        const { incident, lit } = beforeQuestion;
-        await onBoard(page, saveWith(skipOnboarding, at(beforeQuestion)));
-        await ask(page);
-        await expect(button(page, /^Who\?/)).toBeVisible();
-        const figure = page.locator('[data-slot=ghost]');
-        const hidden = async () => {
-          const ghost = (await figure.boundingBox())!;
-          const shares = await Promise.all(
-            lit.map(async position => {
-              const box = (await cell(page, incident, position).boundingBox())!;
-              const across =
-                Math.min(box.x + box.width, ghost.x + ghost.width) -
-                Math.max(box.x, ghost.x);
-              const down =
-                Math.min(box.y + box.height, ghost.y + ghost.height) -
-                Math.max(box.y, ghost.y);
-              return (
-                (Math.max(0, across) * Math.max(0, down)) /
-                (box.width * box.height)
-              );
-            }),
-          );
-          return Math.max(...shares);
-        };
-        await expect.poll(hidden).toBeLessThan(0.1);
-      });
+      test(
+        `the ghost stands on no cell of the room it asks about, at ${width} by ${height}`,
+        { tag: '@phone-only' },
+        async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          const { incident, lit } = beforeQuestion;
+          await onBoard(page, saveWith(skipOnboarding, at(beforeQuestion)));
+          await ask(page);
+          await expect(button(page, /^Who\?/)).toBeVisible();
+          const figure = page.locator('[data-slot=ghost]');
+          const hidden = async () => {
+            const ghost = (await figure.boundingBox())!;
+            const shares = await Promise.all(
+              lit.map(async position => {
+                const box = (await cell(
+                  page,
+                  incident,
+                  position,
+                ).boundingBox())!;
+                const across =
+                  Math.min(box.x + box.width, ghost.x + ghost.width) -
+                  Math.max(box.x, ghost.x);
+                const down =
+                  Math.min(box.y + box.height, ghost.y + ghost.height) -
+                  Math.max(box.y, ghost.y);
+                return (
+                  (Math.max(0, across) * Math.max(0, down)) /
+                  (box.width * box.height)
+                );
+              }),
+            );
+            return Math.max(...shares);
+          };
+          await expect.poll(hidden).toBeLessThan(0.1);
+        },
+      );
   });
 
   test('places someone on their only cell when asked, as the player would, and one Undo takes it back', async ({
@@ -310,88 +315,93 @@ test.describe('hints', () => {
     await expect.poll(placed).toEqual(before);
   });
 
-  test('with keys alone too, and the keyboard is back on the board after it', async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    const spot = beforePlacing('first');
-    const { incident, member } = spot;
-    const { name } = incident.cast.find(({ id }) => id === member)!;
-    await onBoard(page, saveWith(skipOnboarding, atPlacing(spot)));
-    const isPlaced = async () =>
-      member in
-      ((await storedSave(page)).incidents[incident.id]?.current?.board
-        .placements ?? {});
-    const focused = screen(page, 'Board').locator('[role=gridcell]:focus');
+  test(
+    'with keys alone too, and the keyboard is back on the board after it',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      const spot = beforePlacing('first');
+      const { incident, member } = spot;
+      const { name } = incident.cast.find(({ id }) => id === member)!;
+      await onBoard(page, saveWith(skipOnboarding, atPlacing(spot)));
+      const isPlaced = async () =>
+        member in
+        ((await storedSave(page)).incidents[incident.id]?.current?.board
+          .placements ?? {});
+      const focused = screen(page, 'Board').locator('[role=gridcell]:focus');
 
-    await page.keyboard.press('h');
-    const place = button(page, new RegExp(`^Place ${name}\\b`));
-    await expect(place).toBeVisible();
-    for (let i = 0; i < 40; i++) {
-      if (await place.evaluate(e => e === document.activeElement)) break;
-      await page.keyboard.press('Tab');
-    }
-    await expect(place).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(ghost(page)).toBeHidden();
-    await expect.poll(isPlaced).toBe(true);
-    await expect(focused).toHaveCount(1);
+      await page.keyboard.press('h');
+      const place = button(page, new RegExp(`^Place ${name}\\b`));
+      await expect(place).toBeVisible();
+      for (let i = 0; i < 40; i++) {
+        if (await place.evaluate(e => e === document.activeElement)) break;
+        await page.keyboard.press('Tab');
+      }
+      await expect(place).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(ghost(page)).toBeHidden();
+      await expect.poll(isPlaced).toBe(true);
+      await expect(focused).toHaveCount(1);
 
-    await page.keyboard.press('u');
-    await expect.poll(isPlaced).toBe(false);
-    await expect(focused).toHaveCount(1);
-  });
+      await page.keyboard.press('u');
+      await expect.poll(isPlaced).toBe(false);
+      await expect(focused).toHaveCount(1);
+    },
+  );
 
-  test('A takes the step while its button is on show, and leaves the keyboard where it was', async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    const { id } = beforeFact.incident;
-    await onBoard(page, saveWith(skipOnboarding, atFact));
-    const boardNow = async () =>
-      (await storedSave(page)).incidents[id]?.current?.board;
-    const heard = (text: string) =>
-      expect(
-        page.locator('[aria-live]').filter({ hasText: text }).first(),
+  test(
+    'A takes the step while its button is on show, and leaves the keyboard where it was',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      const { id } = beforeFact.incident;
+      await onBoard(page, saveWith(skipOnboarding, atFact));
+      const boardNow = async () =>
+        (await storedSave(page)).incidents[id]?.current?.board;
+      const heard = (text: string) =>
+        expect(
+          page.locator('[aria-live]').filter({ hasText: text }).first(),
+        ).toBeAttached();
+      const before = await boardNow();
+      await page.keyboard.press('ArrowRight');
+      const focused = screen(page, 'Board').locator('[role=gridcell]:focus');
+      const name = await focused.getAttribute('aria-label');
+
+      await page.keyboard.press('a');
+      await expect(ghost(page)).toBeHidden();
+      await page.keyboard.press('h');
+      await expect(button(page, /^What then\?/)).toBeVisible();
+      await heard('H: What then? Escape: Got it.');
+      await page.keyboard.press('a');
+      await expect(ghost(page)).toContainText(fact);
+      expect(await boardNow()).toEqual(before);
+
+      await page.keyboard.press('h');
+      await expect(button(page, /^Add the X.\(A\)/)).toBeVisible();
+      await heard('A: Add the X. Escape: I’ll do it myself.');
+      await expect(focused).toHaveAttribute('aria-label', name!);
+      await page.keyboard.press('a');
+      await expect(ghost(page)).toBeHidden();
+      await expect.poll(boardNow).not.toEqual(before);
+      await expect(focused).toHaveCount(1);
+      await page.keyboard.press('u');
+      await expect.poll(boardNow).toEqual(before);
+    },
+  );
+
+  test(
+    'a finger’s hint says nothing of keys',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(skipOnboarding, atFact));
+      await ask(page);
+      await expect(ghost(page)).toContainText(fact);
+      await expect(
+        page.locator('[aria-live]').filter({ hasText: fact }).first(),
       ).toBeAttached();
-    const before = await boardNow();
-    await page.keyboard.press('ArrowRight');
-    const focused = screen(page, 'Board').locator('[role=gridcell]:focus');
-    const name = await focused.getAttribute('aria-label');
-
-    await page.keyboard.press('a');
-    await expect(ghost(page)).toBeHidden();
-    await page.keyboard.press('h');
-    await expect(button(page, /^What then\?/)).toBeVisible();
-    await heard('H: What then? Escape: Got it.');
-    await page.keyboard.press('a');
-    await expect(ghost(page)).toContainText(fact);
-    expect(await boardNow()).toEqual(before);
-
-    await page.keyboard.press('h');
-    await expect(button(page, /^Add the X.\(A\)/)).toBeVisible();
-    await heard('A: Add the X. Escape: I’ll do it myself.');
-    await expect(focused).toHaveAttribute('aria-label', name!);
-    await page.keyboard.press('a');
-    await expect(ghost(page)).toBeHidden();
-    await expect.poll(boardNow).not.toEqual(before);
-    await expect(focused).toHaveCount(1);
-    await page.keyboard.press('u');
-    await expect.poll(boardNow).toEqual(before);
-  });
-
-  test('a finger’s hint says nothing of keys', async ({ page }, info) => {
-    test.skip(info.project.name !== 'phone', 'the phone’s');
-    await onBoard(page, saveWith(skipOnboarding, atFact));
-    await ask(page);
-    await expect(ghost(page)).toContainText(fact);
-    await expect(
-      page.locator('[aria-live]').filter({ hasText: fact }).first(),
-    ).toBeAttached();
-    await expect(
-      page.locator('[aria-live]').filter({ hasText: 'Escape:' }),
-    ).toHaveCount(0);
-  });
+      await expect(
+        page.locator('[aria-live]').filter({ hasText: 'Escape:' }),
+      ).toHaveCount(0);
+    },
+  );
 
   test('places the last one too, and the ghost then asks its question', async ({
     page,
@@ -463,30 +473,32 @@ test.describe('hints', () => {
     await expect(red).toHaveCount(0);
   });
 
-  test('H opens a hint and closes it, and never makes the step', async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    await onBoard(page, saveWith(started));
-    const before = (await current(page))?.board;
-    await page.keyboard.press('h');
-    await expect(ghost(page)).toBeVisible();
-    await page.keyboard.press('h');
-    await expect(ghost(page)).toBeHidden();
-    expect((await current(page))?.board).toEqual(before);
-  });
+  test(
+    'H opens a hint and closes it, and never makes the step',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(started));
+      const before = (await current(page))?.board;
+      await page.keyboard.press('h');
+      await expect(ghost(page)).toBeVisible();
+      await page.keyboard.press('h');
+      await expect(ghost(page)).toBeHidden();
+      expect((await current(page))?.board).toEqual(before);
+    },
+  );
 
-  test('H goes on after a fact, Esc closes it before it opens More', async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    await onBoard(page, saveWith(skipOnboarding, atFact));
-    await page.keyboard.press('h');
-    await expect(ghost(page)).toContainText(fact);
-    await page.keyboard.press('h');
-    await expect(ghost(page)).toContainText(step);
-    await page.keyboard.press('Escape');
-    await expect(ghost(page)).toBeHidden();
-    await expect(moreMenu(page)).toBeHidden();
-  });
+  test(
+    'H goes on after a fact, Esc closes it before it opens More',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(skipOnboarding, atFact));
+      await page.keyboard.press('h');
+      await expect(ghost(page)).toContainText(fact);
+      await page.keyboard.press('h');
+      await expect(ghost(page)).toContainText(step);
+      await page.keyboard.press('Escape');
+      await expect(ghost(page)).toBeHidden();
+      await expect(moreMenu(page)).toBeHidden();
+    },
+  );
 });

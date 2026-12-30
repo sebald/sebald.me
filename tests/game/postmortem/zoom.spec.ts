@@ -58,11 +58,7 @@ const noSideways = async (page: Page) =>
 /** What the browser makes of a laptop's 1280 by 800 at a zoom of 200% */
 test.use({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 });
 
-test.describe('zoomed to 200%', () => {
-  test.beforeEach(({ page: _ }, { project }) => {
-    test.skip(project.name === 'phone', 'a laptop’s zoom');
-  });
-
+test.describe('zoomed to 200%', { tag: '@desktop-only' }, () => {
   test('the game plays, by keyboard, without scrolling sideways', async ({
     page,
   }) => {
@@ -225,65 +221,70 @@ test.describe('zoomed to 125%', () => {
 
   // With one device pixel for each of the art's they were 38 CSS pixels wide,
   // and their names too small to read
-  test('the faces beside the board keep their size', async ({ page }, {
-    project,
-  }) => {
-    test.skip(project.name === 'phone', 'a laptop’s zoom');
-    await onBoard(page);
-    const faces = screen(page, 'Board')
-      .getByRole('group', { name: 'Cast', exact: true })
-      .getByRole('button');
-    const { width } = (await faces.first().boundingBox())!;
-    expect(width).toBeGreaterThan(60);
-  });
+  test(
+    'the faces beside the board keep their size',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page);
+      const faces = screen(page, 'Board')
+        .getByRole('group', { name: 'Cast', exact: true })
+        .getByRole('button');
+      const { width } = (await faces.first().boundingBox())!;
+      expect(width).toBeGreaterThan(60);
+    },
+  );
 });
 
 test.describe('zoomed to 125% on a 1x screen', () => {
   test.use({ viewport: { width: 1024, height: 640 }, deviceScaleFactor: 1.25 });
 
-  test('six faces fill their tiles', async ({ page }, { project }) => {
-    test.skip(project.name === 'phone', 'a laptop’s zoom');
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    );
-    const frames = screen(page, 'Board')
-      .getByRole('group', { name: 'Cast', exact: true })
-      .locator('[data-slot=sprite]');
-    // The board settles its layout first; an object's picture has air around it
-    await expect
-      .poll(() =>
-        frames.evaluateAll(all =>
-          all
-            .slice(0, 5)
-            .map(
-              frame =>
-                frame.firstElementChild!.getBoundingClientRect().width >=
-                frame.getBoundingClientRect().width - 1,
-            ),
-        ),
-      )
-      .toEqual(Array(5).fill(true));
-  });
+  test(
+    'six faces fill their tiles',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      );
+      const frames = screen(page, 'Board')
+        .getByRole('group', { name: 'Cast', exact: true })
+        .locator('[data-slot=sprite]');
+      // The board settles its layout first; an object's picture has air around it
+      await expect
+        .poll(() =>
+          frames.evaluateAll(all =>
+            all
+              .slice(0, 5)
+              .map(
+                frame =>
+                  frame.firstElementChild!.getBoundingClientRect().width >=
+                  frame.getBoundingClientRect().width - 1,
+              ),
+          ),
+        )
+        .toEqual(Array(5).fill(true));
+    },
+  );
 });
 
 test.describe('a laptop’s 1280 by 800 on a 2x screen', () => {
   test.use({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
 
   // Half a CSS pixel short of it, they were drawn a quarter smaller
-  test('six faces have four device pixels for each of the art’s', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'a laptop');
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    );
-    const art = screen(page, 'Board')
-      .getByRole('group', { name: 'Cast', exact: true })
-      .locator('[data-slot=sprite] > *')
-      .first();
-    // 48 of them, two CSS pixels each
-    await expect.poll(async () => (await art.boundingBox())!.width).toBe(96);
-  });
+  test(
+    'six faces have four device pixels for each of the art’s',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      );
+      const art = screen(page, 'Board')
+        .getByRole('group', { name: 'Cast', exact: true })
+        .locator('[data-slot=sprite] > *')
+        .first();
+      // 48 of them, two CSS pixels each
+      await expect.poll(async () => (await art.boundingBox())!.width).toBe(96);
+    },
+  );
 });

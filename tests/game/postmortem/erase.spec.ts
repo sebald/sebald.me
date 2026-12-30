@@ -83,8 +83,7 @@ test.describe('erasing the save', () => {
     ).toBeVisible();
   });
 
-  test('is done by keys alone', async ({ page }, { project }) => {
-    test.skip(project.name === 'phone', 'keys on the desktop');
+  test('is done by keys alone', { tag: '@desktop-only' }, async ({ page }) => {
     await openWith(page, played);
     await choose(page, 'Options');
     await choose(page, /^Erase save/);
