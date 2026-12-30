@@ -710,10 +710,6 @@ test.describe('the ending', () => {
       page,
       board(page).getByRole('button', { name: /^Keep looking/ }),
     );
-    if (await touching(page))
-      await expect(
-        board(page).getByText('Tap someone to move them'),
-      ).toBeVisible();
     const taken = [...places.values()];
     const free = of.board.cells
       .flat()

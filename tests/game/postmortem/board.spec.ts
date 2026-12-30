@@ -1626,15 +1626,39 @@ test.describe('the board', () => {
     await heard(/^No X: /);
   });
 
-  test('the line above the bar offers no hold for an X', async ({ page }, {
-    project,
-  }) => {
+  test('on a phone no line stands over the bar, and the statements reach down to it', async ({
+    page,
+  }, { project }) => {
     test.skip(project.name !== 'phone', 'the keys stand there instead');
+    // A page high enough to have had the line
+    await page.setViewportSize({ width: 412, height: 839 });
+    await onBoard(page, saveWith(started));
+    const board = screen(page, 'Board');
+    const line = board.locator('[data-slot=legend]');
+    await press(page, castMember(page, 'Jo'));
+    await expect(line).toHaveCount(0);
+    await press(page, crossTool(page));
+    await expect(line).toHaveCount(0);
+    const list = (await board
+      .getByRole('list', { name: 'Statements' })
+      .boundingBox())!;
+    const undo = (await board
+      .getByRole('button', { name: 'Undo' })
+      .boundingBox())!;
+    expect(undo.y - (list.y + list.height)).toBeLessThan(1);
+  });
+
+  test('a finger on a wide screen reads no line under the actions', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a finger');
+    // A tablet on its side: a phone's asks to be turned back
+    await page.setViewportSize({ width: 1180, height: 820 });
     await onBoard(page, saveWith(started));
     await press(page, castMember(page, 'Jo'));
     await expect(
       screen(page, 'Board').locator('[data-slot=legend]'),
-    ).toHaveText('Tap to place Jo');
+    ).toBeHidden();
   });
 
   test('takes no X by a long press', async ({ page }, { project }) => {

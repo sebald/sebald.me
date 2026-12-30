@@ -36,6 +36,7 @@ interface BoardLayoutProps {
   ghostSays: ReactNode;
   statements: ReactNode;
   actions: ReactNode;
+  /** The keys, on the wide board only */
   legend: ReactNode;
   /** The floating bubbles */
   children: ReactNode;
@@ -63,7 +64,7 @@ export const BoardLayout = ({
   children,
 }: BoardLayoutProps) => {
   const { tall } = usePixels();
-  const { legend: hasLegend, offTop } = useTallBoard();
+  const { offTop } = useTallBoard();
   const topHeight = useTopRow();
   const most = useBoardMost(size);
   return (
@@ -108,7 +109,6 @@ export const BoardLayout = ({
             statements
           )}
           <div className="w-full shrink-0" inert={isOver}>
-            {hasLegend && <div className="px-window">{legend}</div>}
             {actions}
           </div>
         </div>
@@ -142,7 +142,7 @@ export const BoardLayout = ({
             {statements}
             <div className={cn('flex flex-col', FOOT_GAP)} inert={isOver}>
               {actions}
-              <div className="pt-related">{legend}</div>
+              <div className="pt-related empty:hidden">{legend}</div>
             </div>
           </div>
         </div>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CELL } from '../assets/manifest';
-import { keepsBoard, LEGEND, listRoom, tallBoard } from './tall-board';
+import { keepsBoard, listRoom, tallBoard } from './tall-board';
 import measured from './tall-board.fixture.json' with { type: 'json' };
 
 const WIDTHS = Object.keys(measured.cells[2]).map(Number);
@@ -234,64 +234,20 @@ describe('tallBoard', () => {
   });
 });
 
-describe('the legend over the buttons', () => {
-  const legendOn = (
-    width: number,
-    height: number,
-    dpr: number,
-    from = height,
-  ) =>
-    tallBoard({ ...pageOf(width, height), dpr }, 6, {
-      ...pageOf(width, from),
-      dpr,
-    }).legend;
-
-  it('stands there where the statements can spare its line, also without the question', () => {
-    for (const [width, height, dpr, legend] of [
-      [375, 553, 2, false],
-      [360, 640, 3, false],
-      [411, 778, 2.625, false],
-      [411, 802, 2.625, true],
-      [412, 839, 2.625, true],
-      [411, 858, 2.625, true],
-    ] as const)
-      assert.equal(legendOn(width, height, dpr), legend, `${width}x${height}`);
+describe('the room over the buttons', () => {
+  it('is the statements’ alone: no line is kept there', () => {
+    assert.ok(!('legend' in boardOn(412, 839, 2.625)));
   });
 
-  it('comes and goes with a browser’s bars', () => {
-    assert.equal(legendOn(411, 778, 2.625, 802), false);
-    assert.equal(legendOn(411, 802, 2.625, 778), true);
-  });
-
-  it('costs no pick of any incident a statement, whatever height the board opened at', () => {
-    const lost: string[] = [];
-    for (const { width, page, dpr } of everyPage)
-      for (let from = page - 60; from <= page + 60; from += 10) {
-        if (from < 540 || from > 900) continue;
-        const opened = { ...pageOf(width, from), dpr: Number(dpr) };
-        const now = { ...pageOf(width, page), dpr: Number(dpr) };
-        const { art, names, legend } = tallBoard(now, 6, opened);
-        if (!legend) continue;
-        const room = roomOn(width, page, art, names);
-        const allowed = new Set(fewer(width, page, dpr, room));
-        lost.push(
-          ...fewer(width, page, dpr, room - LEGEND).filter(
-            pick => !allowed.has(pick),
-          ),
-        );
-      }
-    assert.deepEqual(lost.slice(0, 5), []);
-  });
-
-  it('stands on Day One only where its bubble has the room', () => {
-    for (const [height, legend] of [
+  it('keeps Day One’s smaller building off the top only where its bubble has the room', () => {
+    for (const [height, offTop] of [
       [553, false],
       [664, true],
       [858, true],
     ] as const)
       assert.equal(
-        tallBoard({ ...pageOf(390, height), dpr: 3 }, 4).legend,
-        legend,
+        tallBoard({ ...pageOf(390, height), dpr: 3 }, 4).offTop,
+        offTop,
         `390x${height}`,
       );
   });
