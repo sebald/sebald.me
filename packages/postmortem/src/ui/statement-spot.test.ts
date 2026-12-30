@@ -96,13 +96,13 @@ describe('roomAfter', () => {
 
 describe('statementScroll', () => {
   it('keeps the up arrow lit and stops at the last words before the snap space', () => {
-    const list = { height: 450, view: 120 };
-    assert.deepEqual(statementScroll({ ...list, top: 200 }, 30), {
+    const list = { height: 420, view: 120 };
+    assert.deepEqual(statementScroll({ ...list, top: 200 }), {
       top: 200,
       height: 420,
       view: 120,
     });
-    assert.deepEqual(statementScroll({ ...list, top: 330 }, 30), {
+    assert.deepEqual(statementScroll({ ...list, top: 330 }), {
       top: 300,
       height: 420,
       view: 120,

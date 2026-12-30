@@ -135,11 +135,9 @@ export const moveTo = (
   return isEnough && whole.length >= best.count ? null : best;
 };
 
-/** The snap space after the last line contains nothing more to read. */
-export const statementScroll = (
-  { top, height, view }: Scroll,
-  after: number,
-): Scroll => {
-  const end = Math.max(view, height - after);
-  return { top: Math.max(0, Math.min(top, end - view)), height: end, view };
-};
+/** Scrolling into the snap space must leave the thumb at the end of the track. */
+export const statementScroll = ({ top, height, view }: Scroll): Scroll => ({
+  top: Math.max(0, Math.min(top, height - view)),
+  height,
+  view,
+});

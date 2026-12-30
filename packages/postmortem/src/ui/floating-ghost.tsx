@@ -23,6 +23,7 @@ import { GhostPicture, useLevel } from './ghost-picture';
 import type { Box } from './room-signs';
 import { artPx, artUnit, useGhostPixel } from './sprite';
 import { cn } from './styles.utils';
+import { RAIL_START, RAIL_WIDTH } from './use-tall-list';
 
 /** What the ghost can point at says so in `data-point` */
 export const pointAt = {
@@ -334,7 +335,19 @@ export const FloatingGhost = ({
             .filter(({ y, height }) => next && next.bubble.y < y + height)
             .map(({ y }) => foot + scale - y)
         : [];
-      root.style.setProperty(LOWERED, `${Math.max(0, ...under)}px`);
+      const inset = Math.max(0, ...under);
+      root.style.setProperty(LOWERED, `${inset}px`);
+      // A bubble can cover the rail even when the highlighted words are clear.
+      const list = tall && root.querySelector('[aria-label=Statements]');
+      if (list) {
+        const { x, y, width } = boxOf(list);
+        const overRail =
+          next &&
+          next.bubble.y <= y &&
+          next.bubble.x + bubble.offsetWidth > x + width - RAIL_WIDTH;
+        const overlap = overRail ? foot + scale - y : 0;
+        root.style.setProperty(RAIL_START, `${Math.max(inset, overlap)}px`);
+      }
     };
     const told = [says, points, needs, bright, read].join('\n');
     const leaves =
@@ -357,6 +370,7 @@ export const FloatingGhost = ({
     return () => {
       watch.disconnect();
       root.style.removeProperty(LOWERED);
+      root.style.removeProperty(RAIL_START);
     };
   }, [
     stage,
