@@ -68,7 +68,7 @@ describe('the ghost’s lines after Day One', () => {
     const maybe = GHOST_LINES.find(({ id }) => id === 'maybe')!;
     assert.equal(
       sayTo(maybe, { name: 'Lena', key: 2 }),
-      'Not sure? Tap Lena again, then each cell where they could be.',
+      'Not sure? Tap the ? on Lena, then each cell where they could be.',
     );
     const move = GHOST_LINES.find(({ id }) => id === 'move-first')!;
     assert.equal(

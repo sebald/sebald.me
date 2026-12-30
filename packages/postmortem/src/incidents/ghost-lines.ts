@@ -106,7 +106,7 @@ export const GHOST_LINES: readonly GhostLine[] = [
   {
     id: 'maybe',
     when: { kind: 'openedSeverity', severities: ['SEV-2', 'SEV-1'] },
-    say: 'Not sure? Tap {name} again, then each cell where they could be.',
+    say: 'Not sure? Tap the ? on {name}, then each cell where they could be.',
   },
   {
     id: 'move-first',
