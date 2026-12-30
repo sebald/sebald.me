@@ -24,10 +24,11 @@ export const pictureText = (incident: Incident, picture: Picture): string => {
       )
       .join('; ');
   const emptied = emptiedIn(picture);
-  const { could, out } = picture;
-  const isPlain = could.length === 0 && !out;
+  const { could, here, out } = picture;
+  const isPlain = could.length === 0 && !here && !out;
   return [
     picture.text,
+    here && `Here: ${list([here])}.`,
     ...could.map(({ member, cells }) => `${nameOf(member)}: ${list(cells)}.`),
     // In a “what if” the X lies on the person it is about
     out &&
