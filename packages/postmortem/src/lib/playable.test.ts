@@ -88,6 +88,25 @@ describe('playability', () => {
     mentions(faults, 'never used');
   });
 
+  it('revisits the clues only on the first read of notes', () => {
+    const incident = example();
+    let reads = 0;
+    const play = playability({
+      ...incident,
+      get clues() {
+        reads++;
+        return incident.clues;
+      },
+    });
+    assert.deepEqual(play.faults, []);
+    reads = 0;
+    const notes = play.notes;
+    assert.ok(reads > 0);
+    reads = 0;
+    assert.equal(play.notes, notes);
+    assert.equal(reads, 0);
+  });
+
   it('notes a statement the solve could do without', () => {
     // It places Bo at once, so the last cells of the back row are not needed
     const extra = { subject: 'bo', type: 'rowOrColumn', axis: 'row', index: 1 };
