@@ -766,8 +766,11 @@ test.describe('the board', () => {
       await atRest(page);
       await page.waitForTimeout(300);
       expect(await widthNow(), `${from} to ${to}`).toBe(opened);
-      for (const { name } of incidents.find(({ id }) => id === 'INC-001')!
-        .cast) {
+      // Who is picked as it opens comes last: until then the question is in sight
+      const [first, ...others] = incidents.find(
+        ({ id }) => id === 'INC-001',
+      )!.cast;
+      for (const { name } of [...others, first!]) {
         await press(page, castMember(page, name));
         await atRest(page);
         expect(
@@ -1718,34 +1721,60 @@ test.describe('the board', () => {
     ).toBeVisible();
   });
 
-  test('on a phone the incident’s name is only read out, the question stands over the building where there is room, and S shows every statement', async ({
+  test('on a phone the incident’s name is only read out, and S shows every statement', async ({
     page,
   }, { project }) => {
     test.skip(project.name !== 'phone', 'phones');
     const result = parseIncident(inc001);
     if (!result.ok) throw new Error(result.errors.join('\n'));
     const { title } = result.incident;
-    await page.setViewportSize({ width: 412, height: 868 });
     await onBoard(
       page,
       saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
     );
-    const board = screen(page, 'Board');
-    const heading = board.getByRole('heading', { name: new RegExp(title) });
+    const heading = screen(page, 'Board').getByRole('heading', {
+      name: new RegExp(title),
+    });
     await expect(heading).toHaveCount(1);
     expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(1);
-    const goal = board.getByText(goalText(result.incident), { exact: true });
-    const plan = board.locator('[data-plan]');
-    const over = async () => {
-      const { y, height } = (await goal.boundingBox())!;
-      return y >= 0 && y + height <= (await plan.boundingBox())!.y + 0.5;
-    };
-    expect(await over()).toBe(true);
     await openStatements(page);
     await expect(
       page.getByRole('dialog', { name: 'Statements' }),
     ).toBeVisible();
   });
+
+  for (const [name, start, id] of [
+    ['Day One', startDayOne, 'INC-000'],
+    [
+      'an incident',
+      (save: Save) => startIncident(skipOnboarding(save), 'INC-001'),
+      'INC-001',
+    ],
+  ] as const)
+    test(`on a phone the question of ${name} is the list’s first line, however high the page is`, async ({
+      page,
+    }, { project }) => {
+      test.skip(project.name !== 'phone', 'phones');
+      const incident = incidents.find(one => one.id === id) ?? dayOne();
+      // In a browser, and with the screen to itself
+      for (const height of [740, 839, 915]) {
+        await page.setViewportSize({ width: 412, height });
+        await onBoard(page, saveWith(start));
+        const board = screen(page, 'Board');
+        await expect(
+          board
+            .getByRole('list', { name: 'Statements' })
+            .getByText(goalText(incident), { exact: true }),
+          `${height}`,
+        ).toBeInViewport({ ratio: 0.95, timeout: 3000 });
+        const over = board.locator('p', { hasText: goalText(incident) });
+        await expect(over).toHaveCount(1);
+        expect(
+          (await over.boundingBox())!.height,
+          `${height}`,
+        ).toBeLessThanOrEqual(1);
+      }
+    });
 
   for (const deviceScaleFactor of [1, 2])
     test.describe(`at a pixel ratio of ${deviceScaleFactor}`, () => {

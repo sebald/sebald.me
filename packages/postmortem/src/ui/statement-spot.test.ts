@@ -29,6 +29,19 @@ describe('airOf', () => {
 });
 
 describe('moveTo', () => {
+  it('keeps its first statement as the question over it goes, unless another place shows more', () => {
+    const wish = {
+      wanted: [1],
+      together: false,
+      whole: [0, 1],
+      gainsRoom: true,
+    };
+    const even = { words: [41, 41, 41, 41, 41], room: 123 };
+    assert.deepEqual(moveTo(even, 0, wish), { first: 0, count: 3 });
+    const highFirst = { words: [80, 41, 41, 41, 41], room: 123 };
+    assert.deepEqual(moveTo(highFirst, 0, wish), { first: 1, count: 3 });
+  });
+
   const words = [ONE, ONE, ONE, THREE, ONE, ONE];
   const list = { words, room: 125 };
   const wish = { together: false, whole: [0, 1, 2] };

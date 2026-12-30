@@ -108,13 +108,15 @@ interface Wish {
   together: boolean;
   /** Whole now, by index */
   whole: readonly number[];
+  /** The question over them goes, and its room is theirs */
+  gainsRoom?: boolean;
 }
 
 /** Where the list goes, or null: it stays where it shows what it has to, and as much as it can */
 export const moveTo = (
   list: List,
   air: number,
-  { wanted, together, whole }: Wish,
+  { wanted, together, whole, gainsRoom = false }: Wish,
 ): Spot | null => {
   if (wanted.length === 0)
     return whole.length > 0 ? null : spotWith([0], list, air, false);
@@ -123,5 +125,10 @@ export const moveTo = (
     wanted.filter(n => n >= first && n < first + count).length;
   const now = wanted.filter(n => whole.includes(n)).length;
   const isEnough = now >= (together ? Math.max(1, seenAt(best)) : 1);
+  if (gainsRoom) {
+    const first = whole[0] ?? 0;
+    const same = { first, count: endFrom(first, list, air) - first };
+    return isEnough && same.count >= best.count ? same : best;
+  }
   return isEnough && whole.length >= best.count ? null : best;
 };

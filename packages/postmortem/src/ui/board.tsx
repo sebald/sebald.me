@@ -328,7 +328,7 @@ const Play = ({
 }) => {
   const { tall, rows, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
-  const { heading, names } = useTallBoard();
+  const { names } = useTallBoard();
   const { refuse, showing: refusing, cell: refused } = useRefused();
   const announce = useAnnounce();
   const track = useTrack();
@@ -1302,7 +1302,12 @@ const Play = ({
       stage={stageRef}
       label="Ghost"
       fit={low ? 'low' : 'large'}
-      keepsClear={isLast || mending !== null}
+      keepsClear={
+        isLast ||
+        mending !== null ||
+        // Between the two a phone has only the faces and other statements
+        (tall && goal !== null && pointedOut[0]?.kind === 'statement')
+      }
       says={says.say}
       targets={pointedOut
         .slice(0, 1)
@@ -1700,7 +1705,7 @@ const Play = ({
     shownClue?.clue ?? (lineShows && isBesideLine ? beside : null);
   // The question gets the room; the space stays, so the bar does too
   const lines =
-    ending === null && (statementCount > 0 || (tall && !heading)) ? (
+    ending === null && (statementCount > 0 || tall) ? (
       <StatementLines
         incident={told}
         board={board}
@@ -1712,7 +1717,8 @@ const Play = ({
         onLook={lookAtStatement}
         // On the phone the list goes on under the finger
         onAll={!tall ? () => setOverlay('statements') : undefined}
-        question={heading ? undefined : goalText(incident)}
+        question={goalText(incident)}
+        questionHold={peekHold}
         className="w-full"
       />
     ) : (
@@ -1746,9 +1752,7 @@ const Play = ({
         title={
           <BoardTitle incident={incident} hold={tall ? undefined : peekHold} />
         }
-        goal={
-          <BoardGoal incident={incident} hold={tall ? peekHold : undefined} />
-        }
+        goal={<BoardGoal incident={incident} />}
         resting={resting}
         plan={
           <>

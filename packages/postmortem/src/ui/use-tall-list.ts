@@ -48,6 +48,8 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
   }, []);
   const [goesOn, setGoesOn] = useState(false);
   const last = useRef('');
+  /** What it opened for, until something else is picked */
+  const opened = useRef<string | null>(moved);
   const place = useRef(() => {});
   const show = () => {
     const root = list.current;
@@ -75,16 +77,28 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
       });
       const focused = having('data-focused');
       const hinted = having('data-hinted');
+      const about = having('data-about');
+      // It opens on the question, though that may cost a statement, but not
+      // the last one in sight
+      const isOpening =
+        opened.current === moved &&
+        root.scrollTop === 0 &&
+        hinted.length === 0 &&
+        whole.length > 0 &&
+        (about.length === 0 || about.some(n => whole.includes(n)));
+      // Then it scrolls past the question even with one of theirs in sight, or
+      // that would keep its room from the statements
+      const hasLeft = !isOpening && opened.current !== null;
+      if (hasLeft) opened.current = null;
       const spot =
-        focused.length > 0 && whole.includes(focused[0]!)
+        isOpening || (focused.length > 0 && whole.includes(focused[0]!))
           ? null
           : moveTo(now, air, {
               wanted:
-                [focused, hinted, having('data-about')].find(
-                  some => some.length > 0,
-                ) ?? [],
+                [focused, hinted, about].find(some => some.length > 0) ?? [],
               together: focused.length === 0 && hinted.length > 0,
               whole,
+              gainsRoom: hasLeft,
             });
       if (spot) {
         const asks = question?.getBoundingClientRect().height ?? 0;
