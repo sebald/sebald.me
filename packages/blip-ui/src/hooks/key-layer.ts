@@ -234,6 +234,7 @@ const SELECTOR = Object.keys(WIDGETS)
 export const focusTakes = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null;
   if (!target?.closest) return false;
+  if (event.key === 'Enter' && target.closest('a[href]')) return true;
   if (target.closest('input,textarea,select,[contenteditable=true]'))
     return true;
   // A focused stepper steps on Enter and Space itself, a grid's cell
