@@ -1,4 +1,10 @@
-import { startIncident } from '@sebald/postmortem/lib/progress';
+import type { Page } from '@playwright/test';
+import {
+  resolveIncident,
+  skipOnboarding,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
+import type { Save } from '@sebald/postmortem/lib/save';
 
 import {
   choose,
@@ -11,7 +17,14 @@ import {
   screen,
   storedSave,
   test,
+  touching,
 } from './game';
+
+/** Longer than a second tap comes after the first (`SECOND_TAP_MS`) */
+const DELIBERATE_MS = 600;
+
+const skip = (page: Page) =>
+  screen(page, 'Briefing').getByRole('button', { name: 'Skip Day One' });
 
 test.describe('the briefing', () => {
   test('tells the incident, asks its question and names the suspects', async ({
@@ -85,4 +98,258 @@ test.describe('the briefing', () => {
     await choose(page, 'Continue');
     await expect(screen(page, 'Board')).toBeVisible();
   });
+});
+
+test.describe('the ghost in Day One’s briefing', () => {
+  test('takes a new player past Day One without its board', async ({
+    page,
+  }) => {
+    const events = await recordEvents(page);
+    await open(page);
+    await choose(page, 'Start');
+    await expect(screen(page, 'Briefing')).toContainText('Want to skip it?');
+    await page.waitForTimeout(DELIBERATE_MS);
+    await choose(page, 'Skip Day One');
+    await expect(
+      screen(page, 'Briefing').getByRole('heading', {
+        name: 'The Missing Yoghurt',
+      }),
+    ).toBeVisible();
+    await expect(skip(page)).toHaveCount(0);
+    const save = await storedSave(page);
+    expect(save.onboarding.skipped).toBe(true);
+    expect(save.incidents['INC-000']?.current ?? null).toBeNull();
+    const sent = await events();
+    expect(sent).toContainEqual({ type: 'onboarding:skip' });
+    expect(sent).not.toContainEqual({ type: 'screen', name: 'board' });
+  });
+
+  const offered = async (page: Page) => {
+    await open(page);
+    await choose(page, 'Start');
+    await expect(skip(page)).toBeVisible();
+  };
+
+  test('leaves Start as the first choice, and Escape as the way back', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'keys are the desktop’s');
+    await offered(page);
+    await expect(
+      screen(page, 'Briefing').getByRole('button', { name: 'Start' }),
+    ).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(skip(page)).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(screen(page, 'Incidents')).toBeVisible();
+    expect((await storedSave(page)).onboarding.skipped).toBe(false);
+    await choose(page, /^INC-000 Day One/);
+    await choose(page, 'Start');
+    await expect(screen(page, 'Board')).toBeVisible();
+  });
+
+  test('reads its question to a screen reader', async ({ page }) => {
+    await offered(page);
+    const asks = 'On Day One I show you how to play. Want to skip it?';
+    await expect(
+      page.locator('[aria-live=polite]', { hasText: asks }),
+    ).toHaveCount(1);
+    await expect(
+      page.getByRole('list', { name: asks }).getByRole('button'),
+    ).toHaveAccessibleName('Skip Day One');
+  });
+
+  test('takes no second tap for an answer, on the way in or out', async ({
+    page,
+  }) => {
+    test.skip(!(await touching(page)), 'a finger’s');
+    await open(page);
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 60_000));
+    await choose(page, 'Start');
+    await skip(page).tap();
+    await expect(
+      screen(page, 'Briefing').getByRole('heading', { name: 'Day One' }),
+    ).toBeVisible();
+    await page.clock.runFor(DELIBERATE_MS);
+    await page.clock.resume();
+    // Start of the next briefing is where a second tap could land
+    const { x, y } = (await skip(page).boundingBox())!;
+    await page.touchscreen.tap(x + 20, y + 20);
+    const next = await screen(page, 'Briefing')
+      .getByRole('button', { name: 'Start' })
+      .boundingBox();
+    await page.touchscreen.tap(next!.x + 40, next!.y + 20);
+    await expect(
+      screen(page, 'Briefing').getByRole('heading', {
+        name: 'The Missing Yoghurt',
+      }),
+    ).toBeVisible();
+    await page.waitForTimeout(DELIBERATE_MS);
+    await expect(screen(page, 'Board')).toHaveCount(0);
+  });
+
+  test('still asks with Day One half done', async ({ page }) => {
+    await openWith(
+      page,
+      saveWith(save => startIncident(save, 'INC-000')),
+    );
+    await choose(page, 'Incidents');
+    await choose(page, /^INC-000 Day One/);
+    await expect(skip(page)).toBeVisible();
+    await page.waitForTimeout(DELIBERATE_MS);
+    await choose(page, 'Skip Day One');
+    await expect(screen(page, 'Briefing')).toContainText('The Missing Yoghurt');
+    expect(
+      (await storedSave(page)).incidents['INC-000']?.current ?? null,
+    ).toBeNull();
+  });
+
+  for (const [when, step] of [
+    ['skipped', skipOnboarding],
+    [
+      'solved',
+      (save: Save) =>
+        resolveIncident(startIncident(save, 'INC-000'), 'INC-000')!.save,
+    ],
+  ] as const)
+    test(`no longer asks once Day One is ${when}`, async ({ page }) => {
+      await openWith(page, saveWith(step));
+      await choose(page, 'Incidents');
+      const all = page.getByRole('tab', { name: /^All/ });
+      if (when === 'solved') await all.click();
+      await choose(page, /^INC-000 Day One/);
+      await expect(screen(page, 'Briefing')).toContainText('Day One');
+      await expect(skip(page)).toHaveCount(0);
+    });
+
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('can be tapped after the window got lower', async ({ page }) => {
+      test.skip(!(await touching(page)), 'phones');
+      await offered(page);
+      await page.waitForTimeout(DELIBERATE_MS);
+      await page.setViewportSize({ width: 412, height: 500 });
+      // The bar glides up over what was above it
+      await page.waitForTimeout(400);
+      await skip(page).tap({ timeout: 5000 });
+      await expect(screen(page, 'Briefing')).toContainText(
+        'The Missing Yoghurt',
+      );
+    });
+  });
+
+  for (const half of [false, true])
+    test(`can be tapped on every phone${half ? ', half done' : ''}`, async ({
+      page,
+    }) => {
+      test.skip(!(await touching(page)), 'phones');
+      test.slow();
+      await openWith(
+        page,
+        saveWith(save => (half ? startIncident(save, 'INC-000') : save)),
+      );
+      await choose(page, 'Incidents');
+      await choose(page, /^INC-000 Day One/);
+      await expect(skip(page)).toBeVisible();
+      const hidden: string[] = [];
+      for (const width of [320, 344, 360, 375, 390, 412, 430])
+        for (const height of [
+          480, 512, 520, 568, 616, 624, 640, 664, 720, 900,
+        ]) {
+          await page.setViewportSize({ width, height });
+          await expect
+            .poll(() =>
+              screen(page, 'Briefing').evaluate(
+                (stage, size) => {
+                  // The stage rounds to its own pixels
+                  const { width, height } = stage.getBoundingClientRect();
+                  return Math.max(
+                    Math.abs(width - size.width),
+                    Math.abs(height - size.height),
+                  );
+                },
+                { width, height },
+              ),
+            )
+            .toBeLessThan(3);
+          await skip(page).scrollIntoViewIfNeeded();
+          const isHit = await skip(page).evaluate(async line => {
+            await new Promise(done =>
+              requestAnimationFrame(() => requestAnimationFrame(done)),
+            );
+            const { left, top, width, height } = line.getBoundingClientRect();
+            return line.contains(
+              document.elementFromPoint(left + width / 2, top + height / 2),
+            );
+          });
+          if (!isHit) hidden.push(`${width}x${height}`);
+        }
+      expect(hidden).toEqual([]);
+    });
+
+  for (const [width, height] of [
+    [412, 839],
+    [390, 664],
+    [360, 640],
+    [375, 553],
+    [320, 568],
+    [1280, 800],
+    [960, 540],
+  ] as const)
+    for (const half of [false, true])
+      test(`covers nothing at ${width} by ${height}${half ? ', half done' : ''}`, async ({
+        page,
+      }, { project }) => {
+        test.skip(
+          (project.name === 'phone') !== width < height,
+          'the other device’s',
+        );
+        await page.setViewportSize({ width, height });
+        await openWith(
+          page,
+          saveWith(save => (half ? startIncident(save, 'INC-000') : save)),
+        );
+        await choose(page, 'Incidents');
+        await choose(page, /^INC-000 Day One/);
+        await expect(skip(page)).toBeVisible();
+        const covered = await screen(page, 'Briefing').evaluate(stage => {
+          const offer = [
+            ...stage.querySelectorAll(
+              '[data-slot=ghost], [data-slot=speech-bubble]',
+            ),
+          ];
+          const boxes = offer.map(part => part.getBoundingClientRect());
+          const hits = (box: DOMRect) =>
+            boxes.some(
+              ({ left, right, top, bottom }) =>
+                box.left < right &&
+                left < box.right &&
+                box.top < bottom &&
+                top < box.bottom,
+            );
+          const words = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+          const under: string[] = [];
+          while (words.nextNode()) {
+            const text = words.currentNode;
+            const parent = text.parentElement!;
+            if (offer.some(part => part.contains(text))) continue;
+            if (parent.clientWidth === 1) continue;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            if ([...range.getClientRects()].some(hits))
+              under.push(text.nodeValue!);
+          }
+          for (const part of stage.querySelectorAll(
+            '[data-slot=portrait], [data-slot=controls]',
+          ))
+            if (hits(part.getBoundingClientRect()))
+              under.push(part.getAttribute('data-slot')!);
+          return under;
+        });
+        expect(covered).toEqual([]);
+      });
 });

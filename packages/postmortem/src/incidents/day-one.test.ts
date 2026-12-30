@@ -148,15 +148,14 @@ describe('Day One’s board', () => {
 });
 
 describe('Day One’s beats', () => {
-  it('come in this order, and only the first offers to skip', () => {
+  it('come in this order', () => {
     assert.deepEqual(
-      DAY_ONE_BEATS.map(({ id, move, skip }) =>
-        [id, move.kind === 'do' ? move.goal.kind : 'next', skip && 'skip']
-          .filter(Boolean)
-          .join(' '),
+      DAY_ONE_BEATS.map(
+        ({ id, move }) =>
+          `${id} ${move.kind === 'do' ? move.goal.kind : 'next'}`,
       ),
       [
-        'task next skip',
+        'task next',
         'floor place',
         'desk refuse',
         'thing refuse',

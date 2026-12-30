@@ -15,7 +15,7 @@ The first incident teaches the game as "Ask around": the ghost floats over the s
 
 - Title: Start on a first visit
 - Incident list: INC-000
-- The first bubble: Skip Day One
+- Its briefing: Skip Day One, in the ghost's bubble
 - More: Restart incident, Skip Day One
 
 ## Driving it with Playwright
@@ -25,7 +25,7 @@ Preconditions: none.
 - **The whole walk.** `R onboarding.spec.ts -g "walks a new player"`. With `EVIDENCE` it keeps a picture of each beat
 - **Mistakes, closing, keys.** `R onboarding.spec.ts -g "says what is wrong|put away|by keys"`
 - **Resume and restart.** `R onboarding.spec.ts -g "starts over"`
-- **Skip.** `R onboarding.spec.ts -g "is skipped"` and `R board.spec.ts -g "skips Day One"`. INC-001's briefing follows
+- **Skip.** `R briefing.spec.ts -g "the ghost"` and `R board.spec.ts -g "skips Day One"`. INC-001's briefing follows
 
 ## Gotchas
 

@@ -87,8 +87,6 @@ interface BeatBase {
   pickable: readonly CastId[];
   /** Told instead, with a Next, when the board shows its goal as it comes up. Without it such a beat is passed over */
   already?: Beat;
-  /** Offers “Skip Day One” in the bubble */
-  skip?: true;
 }
 
 /**
@@ -259,7 +257,6 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     statements: 0,
     pickable: [],
     move: next,
-    skip: true,
   },
   {
     id: 'floor',
