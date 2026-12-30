@@ -1626,6 +1626,17 @@ test.describe('the board', () => {
     await heard(/^No X: /);
   });
 
+  test('the line above the bar offers no hold for an X', async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name !== 'phone', 'the keys stand there instead');
+    await onBoard(page, saveWith(started));
+    await press(page, castMember(page, 'Jo'));
+    await expect(
+      screen(page, 'Board').locator('[data-slot=legend]'),
+    ).toHaveText('Tap to place Jo');
+  });
+
   test('takes no X by a long press', async ({ page }, { project }) => {
     test.skip(project.name !== 'phone', 'a finger');
     await onBoard(page, saveWith(placed));

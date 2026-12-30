@@ -28,19 +28,15 @@ const touchLine = ({
   tool,
   picked,
   canDoubt,
-  canCross,
   isFull,
   isEnding,
 }: BoardLegendProps): string => {
   if (isEnding) return 'Tap who it was';
   if (tool === 'cross out') return 'Tap for an X';
-  if (picked === null) {
-    if (isFull) return 'Tap someone to move them';
-    return canCross ? 'Hold for an X' : '';
-  }
+  if (picked === null) return isFull ? 'Tap someone to move them' : '';
   if (tool === 'maybe') return `Tap where ${picked} might be`;
   if (canDoubt) return unsureLine(picked);
-  return `Tap to place ${picked}${canCross ? ', hold for an X' : ''}`;
+  return `Tap to place ${picked}`;
 };
 
 const keysFor = (
