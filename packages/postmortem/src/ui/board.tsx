@@ -230,7 +230,7 @@ interface Looking {
   from: 'statement' | 'cast' | 'board';
   /** The statement looked at, whose place is lit too */
   clue?: number;
-  /** A press on it selected someone, whose cells are yellow and not its place */
+  /** A press on it selected someone: their cells are yellow, if they are on show, and not its place */
   hasPicked?: boolean;
 }
 
@@ -1154,24 +1154,27 @@ const Play = ({
     whereIs,
     onPoint: locate,
     onPress: (index, by, member) => {
-      // The mouse is still on it, so nothing is put away
-      const look = () =>
-        lookAtStatement(
-          by === 'touch' && looking?.clue === index ? null : index,
-        );
-      if (ghost || incident.severity === 'onboarding')
-        return by === 'touch' && member !== undefined ? locate(member) : look();
+      if (ghost || incident.severity === 'onboarding') {
+        if (by === 'mouse') return tick(index);
+        if (member !== undefined) return locate(member);
+        return lookAtStatement(looking?.clue === index ? null : index);
+      }
       const pick = pickedBy(incident.clues[index]!, placements, selected);
-      if (pick === null) return look();
+      const hasPicked = pick !== null;
       // A repeated face press toggles Maybe. Another press on a statement never does
-      const isNew = pick !== selected || crossing;
+      const isNew = hasPicked && (pick !== selected || crossing);
       if (isNew) {
         select(pick);
         announce(`${capital(nameOf(pick))} selected`);
       }
-      if (showsCanGo) lookAtStatement(index, true);
-      else if (isNew) lookAtStatement(index);
-      else look();
+      const isAgain =
+        // The mouse is still on it, so it puts nothing away
+        by === 'touch' &&
+        looking?.clue === index &&
+        !isNew &&
+        !(hasPicked && showsCanGo);
+      if (isAgain) lookAtStatement(null);
+      else lookAtStatement(index, hasPicked);
     },
   };
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
@@ -1199,7 +1202,8 @@ const Play = ({
   }, [ghost, open, says, board]);
 
   // Under a hint only its own tape lies on the floor
-  const looked = ghost || looking?.hasPicked ? undefined : looking?.clue;
+  const looked =
+    ghost || (looking?.hasPicked && showsCanGo) ? undefined : looking?.clue;
   const light = useMemo(
     () =>
       looked === undefined ? null : lightOf(incident, incident.clues[looked]!),

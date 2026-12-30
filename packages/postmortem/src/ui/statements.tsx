@@ -231,11 +231,12 @@ interface StatementLinesProps {
  * that name the selected person on a lighter ground. The box ticks one off (or back on). Looking at a
  * statement shows its people and its place: a mouse points at it, a finger
  * taps it. A click or a tap beside the box also selects someone it names who
- * is still to place (`pickedBy`). Only whole lines:
- * beside a wide board never scrolled by hand, with `onAll` for the rest, on
- * a phone by the finger (`useTallList`). The list moves only when none of
- * the selected person's, or not all of a hint's, are in sight. Where not
- * even that one fits it shows cut, and scrolls
+ * is still to place (`pickedBy`); in Day One and under an open hint a click
+ * ticks instead. Only whole lines: beside a wide board never scrolled by
+ * hand, with `onAll` for the rest, on a phone by the finger (`useTallList`).
+ * The list moves only when none of the selected person's, or not all of a
+ * hint's, are in sight. Where not even that one fits it shows cut, and
+ * scrolls
  */
 export const StatementLines = ({
   incident,

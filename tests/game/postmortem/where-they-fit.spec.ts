@@ -601,7 +601,9 @@ test.describe('a press on a statement', () => {
     );
   });
 
-  test('selects nobody under an open hint', async ({ page }) => {
+  test('selects nobody under an open hint, where a click ticks', async ({
+    page,
+  }) => {
     await onHard(page);
     await press(page, castMember(page, 'Lena'));
     await press(
@@ -612,23 +614,25 @@ test.describe('a press on a statement', () => {
     await isPicked(page, 'Lena');
     await expect(boxOf(page, ABOUT_THEO)).toHaveAttribute(
       'aria-pressed',
-      'false',
+      String(!(await touching(page))),
     );
   });
 
-  test('selects nobody in Day One', async ({ page }) => {
+  test('selects nobody in Day One, where a click ticks and a tap shows its place', async ({
+    page,
+  }) => {
     await onBoard(page, saveWith(startDayOne));
     await press(page, castMember(page, 'Jo'));
-    await say(page, 'Uwe was by a window.');
+    const { clues } = dayOne();
+    const about = clues.find(({ text }) => text === 'Uwe was by a window.')!;
+    await say(page, about.text);
     await isPicked(page, 'Jo');
-    await expectYellow(
-      page,
-      dayOne(),
-      clueCells(
-        dayOne(),
-        dayOne().clues.find(({ text }) => text === 'Uwe was by a window.')!,
-      ),
+    const isTouch = await touching(page);
+    await expect(boxOf(page, about.text)).toHaveAttribute(
+      'aria-pressed',
+      String(!isTouch),
     );
+    if (isTouch) await expectYellow(page, dayOne(), clueCells(dayOne(), about));
   });
 
   test('shows the statement’s own place with the option off', async ({
@@ -645,5 +649,23 @@ test.describe('a press on a statement', () => {
     if (await touching(page)) await say(page, ABOUT_THEO);
     else await page.mouse.move(0, 0);
     await expectYellow(page, HARD, null);
+  });
+
+  test('leaves the option its say while the statement is still marked', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a mouse leaves it for the options');
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('postmortem:can-go'))
+        localStorage.setItem('postmortem:can-go', 'off');
+    });
+    await onHard(page);
+    await say(page, ABOUT_THEO);
+    const about = HARD.clues.find(({ text }) => text === ABOUT_THEO)!;
+    await expectYellow(page, HARD, clueCells(HARD, about));
+    await chooseMore(page, 'Options');
+    await choose(page, /^Show where they fit/);
+    await choose(page, 'Close');
+    await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), theo.id));
   });
 });

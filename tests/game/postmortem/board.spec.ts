@@ -937,7 +937,7 @@ test.describe('the board', () => {
     }
   });
 
-  test('a name in a statement says where that person is; a click on it ticks nothing, a tap points', async ({
+  test('a name in a statement says where that person is; a click on it ticks the line, a tap points', async ({
     page,
   }, { project }) => {
     await onBoard(page, saveWith(placed));
@@ -967,8 +967,9 @@ test.describe('the board', () => {
       return;
     }
     await joName.click();
+    await expect(line).toHaveAttribute('aria-pressed', 'true');
+    await joName.click();
     await expect(line).toHaveAttribute('aria-pressed', 'false');
-    await expect(pointed).toHaveCount(0);
     // As a screen reader presses it: a click without a pointer
     await joName.evaluate((name: HTMLElement) => name.click());
     await expect(pointed).toBeAttached();
