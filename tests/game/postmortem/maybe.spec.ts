@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
+import { canGoTo } from '@sebald/postmortem/lib/can-go';
 import {
   type IncidentId,
   parseIncident,
@@ -261,12 +262,15 @@ test.describe('picking from statements', () => {
     const lit = () =>
       page
         .locator('[data-slot=floor-sheet]')
-        .evaluateAll(sheets =>
-          sheets.some(e => getComputedStyle(e).opacity === '1'),
+        .evaluateAll(
+          sheets =>
+            sheets.filter(e => getComputedStyle(e).opacity === '1').length,
         );
-    await expect.poll(lit).toBe(true);
+    // The table itself too, where nobody can be
+    const fits = canGoTo(HARD, emptyBoard(), memberOf(HARD, 'Nadia').id)!;
+    await expect.poll(lit).toBeGreaterThan(fits.length);
     await words.tap();
-    await expect.poll(lit).toBe(false);
+    await expect.poll(lit).toBe(fits.length);
     await isCertain(page, 'Nadia');
     await press(page, nadia);
     await list.getByText('to themselves.').tap();

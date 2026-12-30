@@ -204,6 +204,8 @@ interface StatementLinesProps {
   at: number | null;
   /** The statements an open hint or the ghost talks about */
   hinted: readonly number[];
+  /** A new number brings a statement of the selected person back into sight */
+  askedAgain: number;
   pointing: Pointing;
   onTick: (clue: number) => void;
   /** The statement under the pointer, tapped or with the keyboard's focus, or null when it leaves */
@@ -233,6 +235,7 @@ export const StatementLines = ({
   selected,
   at,
   hinted,
+  askedAgain,
   pointing,
   onTick,
   onLook,
@@ -338,7 +341,7 @@ export const StatementLines = ({
   const { attach, goesOn } = useTallList({
     tall,
     needed,
-    moved: `${selected} ${hinted.join()}`,
+    moved: `${selected} ${askedAgain} ${hinted.join()}`,
   });
   const setList = useCallback(
     (root: HTMLUListElement | null) => {

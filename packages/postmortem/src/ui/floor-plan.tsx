@@ -98,6 +98,8 @@ export interface FloorPlanProps {
   lit: readonly Position[];
   /** The cells the statement looked at is about; the same array as long as it is the same statement */
   light: readonly Position[] | null;
+  /** Where the selected person can still go: under the statement's own cells, whose light comes and goes over it */
+  canGo: readonly Position[] | null;
   /** Figures a name in a statement or a face in the cast row points at */
   pointed: readonly CastId[];
   /** Everything fits: the lights are down, and once someone is named only their room is lit */
@@ -591,6 +593,7 @@ export const FloorPlan = ({
   selected,
   lit,
   light,
+  canGo,
   pointed,
   allNames,
   ending,
@@ -618,7 +621,8 @@ export const FloorPlan = ({
   const { size, cells } = incident.board;
   const calm = useCalmLight(light);
   // The hint and the ending darken the board, and say something else with it
-  const marked = hint || ending ? null : calm;
+  const open = hint || ending ? null : canGo;
+  const marked = hint || ending ? null : (calm ?? canGo);
   const building = buildingSize(size);
   const art = useBoardPixel(size);
   const signScales = useSignScales(size);
@@ -822,7 +826,12 @@ export const FloorPlan = ({
                 row={row}
                 column={column}
                 aria-label={[
-                  cellLabel(incident, board, position),
+                  cellLabel(
+                    incident,
+                    board,
+                    position,
+                    open && hasCell(open, position) ? selected : null,
+                  ),
                   ending === 'asking' &&
                     who !== null &&
                     who !== incident.target &&

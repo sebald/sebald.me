@@ -306,6 +306,10 @@ describe('cellLabel', () => {
     );
     assert.match(cellLabel(incident, state, at(3, 3)), /, X$/);
     assert.match(cellLabel(incident, state, at(3, 4)), /, maybe Jo, Finn$/);
+    assert.match(
+      cellLabel(incident, state, at(3, 4), jo),
+      /, Jo can go here, maybe Jo, Finn$/,
+    );
   });
 });
 

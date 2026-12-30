@@ -62,3 +62,9 @@ export const [useTickOff, setTickOff] = createSwitch(
   'postmortem:ticks',
   () => true,
 );
+
+/** Whether the cells where the selected person can still go are yellow */
+export const [useShowCanGo, setShowCanGo] = createSwitch(
+  'postmortem:can-go',
+  () => true,
+);
