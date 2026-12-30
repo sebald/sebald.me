@@ -44,18 +44,19 @@ const SHOTS = [
   },
 ] as const;
 
-test('stories', async ({ page, baseURL }) => {
-  const index = (await (await fetch(`${baseURL}/index.json`)).json()) as {
-    entries: Record<string, Entry>;
-  };
-  const stories = Object.values(index.entries).filter(
-    entry => entry.type === 'story' && !entry.tags?.includes('no-vrt'),
-  );
-  expect(stories.length).toBeGreaterThan(0);
-  // One test for every screenshot: give each its own time, not 30s for all
-  test.setTimeout(stories.length * SHOTS.length * 15_000);
+test.describe.configure({ mode: 'parallel' });
 
-  for (const shot of SHOTS) {
+for (const shot of SHOTS) {
+  test(`stories ${shot.name}`, async ({ page, baseURL }) => {
+    const index = (await (await fetch(`${baseURL}/index.json`)).json()) as {
+      entries: Record<string, Entry>;
+    };
+    const stories = Object.values(index.entries).filter(
+      entry => entry.type === 'story' && !entry.tags?.includes('no-vrt'),
+    );
+    expect(stories.length).toBeGreaterThan(0);
+    test.setTimeout(stories.length * 15_000);
+
     await page.setViewportSize(shot.viewport);
     for (const { id, tags } of stories) {
       if (tags?.includes(`no-vrt-${shot.name}`)) continue;
@@ -105,8 +106,8 @@ test('stories', async ({ page, baseURL }) => {
           .toHaveScreenshot(`${id}-${shot.name}.png`);
       });
     }
-  }
-});
+  });
+}
 
 /**
  * No story draws a window in a window, those left out of the screenshots
