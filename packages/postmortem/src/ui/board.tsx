@@ -29,6 +29,7 @@ import { GHOST_POSES } from '../assets/manifest';
 import type { Beat, BeatMistake, BeatTarget } from '../incidents/day-one';
 import { type GhostLine, inWords, sayTo } from '../incidents/ghost-lines';
 import type { Position } from '../lib/board';
+import { canGoTo } from '../lib/can-go';
 import { isPerson } from '../lib/cast';
 import { changeText, tickedText } from '../lib/change-text';
 import { typeCheat } from '../lib/cheats';
@@ -140,7 +141,12 @@ import { SHORT_ROWS, Stage } from './stage';
 import { lightOf } from './statement-light';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
-import { setShowNames, useShowNames, useTickOff } from './switches';
+import {
+  setShowNames,
+  useShowCanGo,
+  useShowNames,
+  useTickOff,
+} from './switches';
 import { useTrack } from './tracking';
 import { useAir } from './use-air';
 import { useRefused } from './use-refused';
@@ -430,6 +436,10 @@ const Play = ({
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `onGrid` as it was when the layout changed: React sends no blur for a cell that is gone
   }, [restarted, tall]);
   const allNames = useShowNames();
+  // Day One's ghost points at its cells itself
+  const showsCanGo = useShowCanGo() && incident.severity !== 'onboarding';
+  /** How often someone already selected was asked for again, whose statements the player may have scrolled away */
+  const [askedAgain, setAskedAgain] = useState(0);
 
   // Stopped once the culprit is named, so the time is in the save before
   // the run ends
@@ -928,6 +938,7 @@ const Play = ({
     setLooking(null);
     if (point(member) || !mayPick(game, member, incident))
       return void send({ kind: 'pass' });
+    if (member === selected && showsCanGo) setAskedAgain(askedAgain + 1);
     if (member === selected && !crossing) {
       send({ kind: 'pass' });
       return switchMaybe(!maybe);
@@ -1191,6 +1202,16 @@ const Play = ({
     () =>
       looked === undefined ? null : lightOf(incident, incident.clues[looked]!),
     [looked, incident],
+  );
+
+  // Ticks and maybes make a new board, but leave these two as they are
+  const { crossed } = board;
+  const canGo = useMemo(
+    () =>
+      showsCanGo && selected !== null
+        ? canGoTo(incident, { placements, crossed }, selected)
+        : null,
+    [showsCanGo, incident, placements, crossed, selected],
   );
 
   const look = (position: GridPosition) => {
@@ -1598,6 +1619,7 @@ const Play = ({
         hidesCursor={away || (ghost !== null && !walked)}
         fresh={left.fresh}
         light={light}
+        canGo={canGo}
         pointed={figuresPointed}
         // On a short phone the ghost's question lies over the names, or there are none
         allNames={
@@ -1704,6 +1726,7 @@ const Play = ({
         selected={selected}
         at={looking?.clue ?? null}
         hinted={picture?.clues ?? (stressed === null ? [] : [stressed])}
+        askedAgain={askedAgain}
         pointing={pointing}
         onTick={tick}
         onLook={lookAtStatement}

@@ -213,13 +213,16 @@ const takenText = (
   return taken.length > 0 ? `${taken.join(' and ')} taken` : null;
 };
 
-/** A cell as a screen reader hears it */
+/** A cell as a screen reader hears it, `canGo` whoever's yellow it has */
 export const cellLabel = (
   incident: Incident,
   board: BoardState,
   position: Position,
+  canGo: CastId | null = null,
 ): string => {
   const parts = [placeLabel(incident, position)];
+  if (canGo !== null)
+    parts.push(`${capital(nameOf(incident, canGo))} can go here`);
   const there = standingAt(board, position);
   if (there !== null) parts.push(nameOf(incident, there));
   else {

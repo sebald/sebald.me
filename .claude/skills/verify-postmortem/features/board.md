@@ -5,6 +5,7 @@ The floor plan where the player places people by the rules: one per row and colu
 ## Sub-features
 
 - `board-place`: place the selected person, pick them up again
+- `board-where-they-fit`: the cells where the selected person can still go are yellow
 - `board-refuse`: a move the rules forbid says why
 - `board-x`: an X for empty
 - `board-maybe`: a small face with a “?” for maybe, in SEV-2 and SEV-1
@@ -24,6 +25,7 @@ Preconditions: the flows open Day One's board from a save (`onBoard`).
 
 - **Everything on it.** `R board.spec.ts`
 - **Placing.** `-g "places the selected person"`. The cell's name then ends with the person, and the next one is selected
+- **Where they fit.** `R where-they-fit.spec.ts`: the yellow sheets by cell, and the option that turns them off
 - **Refusing.** `-g "refuses a move"`. The reason is on screen and in the live region
 - **The X.** `-g "X"`
 - **Maybe.** `R maybe.spec.ts`: the picked face pressed again, its number or N

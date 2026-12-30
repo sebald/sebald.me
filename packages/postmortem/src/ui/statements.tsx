@@ -193,8 +193,8 @@ const TickBox = ({ ticked }: { ticked: boolean }) => (
 const wantedIn = (items: readonly Element[]) => {
   const having = (name: string) =>
     items.flatMap((line, n) => (line.hasAttribute(name) ? [n] : []));
-  const focused = having('data-focused');
-  if (focused.length > 0) return { wanted: focused, together: false };
+  const held = having('data-held');
+  if (held.length > 0) return { wanted: held, together: false };
   const hinted = having('data-hinted');
   if (hinted.length > 0) return { wanted: hinted, together: true };
   return { wanted: having('data-about'), together: false };
@@ -208,6 +208,8 @@ interface StatementLinesProps {
   at: number | null;
   /** The statements an open hint or the ghost talks about */
   hinted: readonly number[];
+  /** A new number brings a statement of the selected person back into sight */
+  askedAgain: number;
   pointing: Pointing;
   onTick: (clue: number) => void;
   /** The statement under the pointer, tapped or with the keyboard's focus, or null when it leaves */
@@ -237,6 +239,7 @@ export const StatementLines = ({
   selected,
   at,
   hinted,
+  askedAgain,
   pointing,
   onTick,
   onLook,
@@ -248,7 +251,26 @@ export const StatementLines = ({
   const { tall } = usePixels();
   const { needed } = useTallBoard();
   const lines = statementsFor(incident, selected);
+  /** Only by the keyboard: a click on a box leaves the focus there too */
   const [focused, setFocused] = useState<number | null>(null);
+  const asked = `${selected} ${askedAgain}`;
+  const open = hinted.join();
+  /**
+   * The box last pressed. A tick closes the hint, which must not move the
+   * list under the finger: it stays until someone is picked or a hint opens
+   */
+  const [pressed, setPressed] = useState<{
+    index: number;
+    asked: string;
+    open: string;
+  } | null>(null);
+  const holds =
+    pressed?.asked === asked && (open === '' || open === pressed.open);
+  if (pressed && !holds) setPressed(null);
+  // Closed, it is over: the same hint opened again is a new one
+  else if (pressed?.open && open === '') setPressed({ ...pressed, open });
+  const held = focused ?? (holds ? pressed.index : null);
+  const mouse = useRef('');
 
   const list = useRef<HTMLUListElement>(null);
   const [fitting, setFitting] = useState({
@@ -342,7 +364,7 @@ export const StatementLines = ({
   const { attach, size } = useTallList({
     tall,
     needed,
-    moved: `${selected} ${hinted.join()}`,
+    moved: `${asked} ${open}`,
   });
   const setList = useCallback(
     (root: HTMLUListElement | null) => {
@@ -395,15 +417,13 @@ export const StatementLines = ({
             const ticked = board.ticked.has(index);
             const looked = at === index;
             const hidden =
-              !tall &&
-              (n < fitting.from || n >= fitting.to) &&
-              focused !== index;
+              !tall && (n < fitting.from || n >= fitting.to) && held !== index;
             const people = looked ? namedIn(clue) : [];
             return (
               // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is for a mouse or a finger
               <li
                 key={index}
-                data-focused={focused === index || undefined}
+                data-held={held === index || undefined}
                 data-about={mine || undefined}
                 data-looked={looked || undefined}
                 data-hinted={hinted.includes(index) || undefined}
@@ -415,11 +435,16 @@ export const StatementLines = ({
                   else if (pointerType === 'touch') pointing.onTap(index);
                   else onLook(looked ? null : index);
                 }}
-                onPointerEnter={event =>
-                  event.pointerType === 'mouse' &&
-                  !isUnseen(event.currentTarget) &&
-                  onLook(index)
-                }
+                // Not as it enters: the list can also move under a mouse that
+                // rests, and a browser may then send a move that is none
+                onPointerMove={event => {
+                  if (event.pointerType !== 'mouse') return;
+                  const now = `${event.clientX} ${event.clientY}`;
+                  const hasMoved = now !== mouse.current;
+                  mouse.current = now;
+                  if (hasMoved && !looked && !isUnseen(event.currentTarget))
+                    onLook(index);
+                }}
                 onPointerLeave={event =>
                   event.pointerType === 'mouse' && onLook(null)
                 }
@@ -442,13 +467,16 @@ export const StatementLines = ({
                   aria-label={clue.text}
                   onClick={event => {
                     event.stopPropagation();
+                    setPressed({ index, asked, open });
                     onTick(index);
                   }}
+                  onPointerDown={() => setFocused(null)}
                   onFocus={event => {
+                    // A press on the box ticks, it does not look. Asked now:
+                    // the next key makes this true for a click's focus too
+                    if (!event.currentTarget.matches(':focus-visible')) return;
                     setFocused(index);
-                    // A press on the box ticks, it does not look
-                    if (event.currentTarget.matches(':focus-visible'))
-                      onLook(index);
+                    onLook(index);
                   }}
                   onBlur={() => {
                     setFocused(null);
