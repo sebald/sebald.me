@@ -17,6 +17,8 @@ export interface TallBoard {
   names: boolean;
   /** Whether Day One's smaller building stands off the top: the ghost's bubble has room there, and else lies over the cells it asks for */
   offTop: boolean;
+  /** Whether the legend stands over the buttons: whole or not at all */
+  legend: boolean;
   /** The height the statements need so that none shows less than it has to */
   needed: number;
 }
@@ -33,8 +35,11 @@ const BESIDE = { nameless: 92.1, named: 105 };
 /** With less than this under a building as wide as the screen the names give way */
 const NAMES_FROM = 180;
 
-/** With more than this under Day One's smaller building, it stands off the top and the ghost's bubble has the room over it */
-const OFF_TOP_FROM = 300;
+/** The legend's line, 19.1 measured */
+export const LEGEND = 19.5;
+
+/** Under a small building the ghost's bubble needs this much, and so stands there before the legend does, or the room over it */
+const LEGEND_FROM = 300;
 
 /** The list calls a line cut by less than a pixel whole; only half of it, as the list rests on device pixels */
 const ROUNDING = 0.5;
@@ -176,7 +181,7 @@ const drawn = (page: TallPage, size: number) => {
   );
   if (size < 6) {
     const under = height - art * buildingSize(size).height;
-    return { art, names: true, offTop: under > OFF_TOP_FROM };
+    return { art, names: true, hasRoom: under > LEGEND_FROM };
   }
   return { art, names };
 };
@@ -194,8 +199,11 @@ export const tallBoard = (
   size = 6,
   opened = page,
 ): TallBoard => {
-  const { offTop = false, ...board } = drawn(opened, size);
-  return { ...board, needed: needOf(page), offTop };
+  const { hasRoom, ...board } = drawn(opened, size);
+  const needed = needOf(page);
+  const legend =
+    hasRoom ?? listRoom({ height: page.height, ...board }) - LEGEND >= needed;
+  return { ...board, needed, legend, offTop: hasRoom ?? false };
 };
 
 /** Whether the building stays as it is on a page that changes under an open board: it would move under the player's finger */

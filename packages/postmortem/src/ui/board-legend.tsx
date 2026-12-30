@@ -1,4 +1,6 @@
-import { Legend, useInputKind } from '@sebald/blip-ui';
+import { Legend, useInputKind, usePixels } from '@sebald/blip-ui';
+
+import { cn } from './styles.utils';
 
 interface BoardLegendProps {
   /** What a press on a free cell comes to */
@@ -10,12 +12,10 @@ interface BoardLegendProps {
   isEnding: boolean;
 }
 
-const keysFor = ({
-  tool,
-  canMaybe,
-  canCross,
-  isEnding,
-}: BoardLegendProps): [string, string][] => {
+const keysFor = (
+  { tool, canMaybe, canCross, isEnding }: BoardLegendProps,
+  tall: boolean,
+): [string, string][] => {
   // The name first, then its key, as on the buttons above it
   if (isEnding)
     return [
@@ -28,24 +28,32 @@ const keysFor = ({
     [tool, '(Enter)'],
   ];
   if (canCross && tool !== 'cross out') keys.push(['cross out', '(X)']);
-  keys.push(
-    canMaybe ? [tool === 'maybe' ? 'place' : 'maybe', '(N)'] : ['names', '(L)'],
-  );
+  // No room for both; Options shows the names too
+  if (!tall)
+    keys.push(
+      canMaybe
+        ? [tool === 'maybe' ? 'place' : 'maybe', '(N)']
+        : ['names', '(L)'],
+    );
   return keys;
 };
 
 /**
- * The keys, under the wide board's actions. A finger gets no line: Day One and
- * the ghost teach the taps. The tall board has none either, its room is the
- * statements'
+ * The keys. A finger gets no line: Day One and the ghost teach the taps, and
+ * a phone's room is the statements'. By what the player uses, not by the
+ * layout: a desktop page zoomed to 200% is tall too
  */
 export const BoardLegend = (props: BoardLegendProps) => {
+  const { tall } = usePixels();
   if (useInputKind() === 'touch') return null;
   return (
     <Legend
-      keys={keysFor(props)}
-      // One line: an entry that does not fit is left out whole
-      className="max-h-lh overflow-hidden text-right *:inline-block *:whitespace-pre"
+      keys={keysFor(props, tall)}
+      className={cn(
+        'text-right tall:whitespace-nowrap',
+        // One line: an entry that does not fit is left out whole
+        'not-tall:max-h-lh not-tall:overflow-hidden not-tall:*:inline-block not-tall:*:whitespace-pre',
+      )}
       touch=""
     />
   );

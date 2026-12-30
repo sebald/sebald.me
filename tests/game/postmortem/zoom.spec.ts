@@ -191,14 +191,16 @@ test.describe('zoomed to 200%', () => {
     }
   });
 
-  test('no line of keys stands over the bar', async ({ page }) => {
+  test('the line of keys is whole', async ({ page }) => {
     await onBoard(page);
-    await expect(
-      screen(page, 'Board').getByRole('button', { name: /^Undo/ }),
-    ).toBeVisible();
-    await expect(
-      screen(page, 'Board').locator('[data-slot=legend]'),
-    ).toHaveCount(0);
+    const stage = (await screen(page, 'Board').boundingBox())!;
+    for (const name of ['move', 'cross out']) {
+      const key = screen(page, 'Board').getByText(name, { exact: true });
+      await expect(key).toBeVisible();
+      const { x, width } = (await key.boundingBox())!;
+      expect(x).toBeGreaterThanOrEqual(stage.x);
+      expect(x + width).toBeLessThanOrEqual(stage.x + stage.width);
+    }
   });
 
   test('fullscreen, the last button is still in reach', async ({ page }) => {

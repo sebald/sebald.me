@@ -2,4 +2,4 @@
 '@sebald/postmortem': patch
 ---
 
-No line over the bar says what a tap does any more: the statements have its room on a phone, and a finger reads none on a wide screen either.
+For a finger no line says what a tap does any more: on a phone the statements have its room. A keyboard keeps its line of keys.
