@@ -28,7 +28,8 @@ import { Face, FaceTile } from './cast';
 import { Controls } from './controls';
 import { HUGS_ROWS } from './dialog-size';
 import { SEVERITY_LABELS } from './incidents';
-import { Page, Stage } from './stage';
+import { SkipOffer } from './skip-offer';
+import { Page, SHORT_ROWS, Stage } from './stage';
 import { cn } from './styles.utils';
 
 interface BriefingProps {
@@ -39,6 +40,8 @@ interface BriefingProps {
   onStart: () => void;
   onContinue: () => void;
   onBack: () => void;
+  /** Day One, until it is solved or skipped: the ghost asks */
+  onSkip?: () => void;
 }
 
 /** A suspect's face without its border, in stage pixels; on a low stage smaller, so the menu stays in view */
@@ -59,6 +62,9 @@ const PHONE_EMS = 36;
 /** Narrower than this (390 px) five jobs in a row touch: Designer beside Designer */
 const JOBS_EMS = 22.5;
 
+/** A phone with fewer rows (375 by 553 has 472) has no room for the ghost under the window; with a board in progress, whose menu has a line more, already below `SHORT_ROWS` */
+const OFFER_ROWS = 465;
+
 /** The incident's ticket, in the order it is needed: what happened, what to find out, who it could be */
 export const Briefing = ({
   children,
@@ -77,6 +83,7 @@ const Ticket = ({
   onStart,
   onContinue,
   onBack,
+  onSkip,
 }: BriefingProps) => {
   const { tall, rows, columns, scale } = usePixels();
   const font = fontSizeFor(scale, tall);
@@ -193,6 +200,13 @@ const Ticket = ({
               )}
               {/* Upright the bar of controls has it */}
               {!tall && (playing ? <PickerGroup>{back}</PickerGroup> : back)}
+              {onSkip && (
+                <SkipOffer
+                  size={incident.board.size}
+                  short={tall && rows < (playing ? SHORT_ROWS : OFFER_ROWS)}
+                  onSkip={onSkip}
+                />
+              )}
             </Picker>
           </Actions>
           {keys && (

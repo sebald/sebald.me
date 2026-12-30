@@ -28,6 +28,7 @@ import {
   keepBoard,
   keepSaid,
   nextUp,
+  onboarded,
   playFor,
   resolveIncident,
   restartIncident,
@@ -264,6 +265,9 @@ const Shelf = ({
           onStart={() => start(incident.id)}
           onContinue={() => setScreen({ name: 'board', id: incident.id })}
           onBack={toIncidents}
+          onSkip={
+            incident.id === DAY_ONE && !onboarded(save) ? skip : undefined
+          }
         >
           {offer}
         </screens.Briefing>

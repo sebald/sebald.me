@@ -1328,16 +1328,11 @@ const Play = ({
             ]),
       ]}
       controls={
-        <>
-          {explains ? (
-            <Choice key="next" label="Next" keys="G" onClick={goOn} />
-          ) : (
-            <Choice key="close" label="Close" keys="Esc" onClick={hushGhost} />
-          )}
-          {beat?.skip && !mistake && onSkip && (
-            <Choice label="Skip Day One" onClick={onSkip} />
-          )}
-        </>
+        explains ? (
+          <Choice key="next" label="Next" keys="G" onClick={goOn} />
+        ) : (
+          <Choice key="close" label="Close" keys="Esc" onClick={hushGhost} />
+        )
       }
     >
       {!explains && <YourTurn inLine={low} />}

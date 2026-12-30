@@ -898,13 +898,13 @@ test.describe('Day One, “Ask around”', () => {
     expect((await storedSave(page)).onboarding.beats).toBe(0);
   });
 
-  test('is skipped from its first bubble', async ({ page }) => {
+  test('no longer offers to skip in its first bubble', async ({ page }) => {
     await openAt(page, 'task');
-    await press(
-      page,
+    await expect(
+      ghost(page).getByRole('button', { name: /^Next/ }),
+    ).toBeVisible();
+    await expect(
       ghost(page).getByRole('button', { name: 'Skip Day One' }),
-    );
-    await expect(screen(page, 'Briefing')).toContainText('The Missing Yoghurt');
-    expect((await storedSave(page)).onboarding.skipped).toBe(true);
+    ).toHaveCount(0);
   });
 });
