@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { airOf, moveTo, roomAfter } from './statement-spot';
+import { airOf, moveTo, roomAfter, statementScroll } from './statement-spot';
 
 /** Words of one, two and three lines */
 const [ONE, TWO, THREE] = [28, 40.8, 61.2];
@@ -91,5 +91,21 @@ describe('roomAfter', () => {
     const words = [ONE, ONE, ONE, ONE];
     assert.equal(roomAfter({ words, room: 100 }, 0), 18);
     assert.equal(roomAfter({ words, room: 400 }, 0), 0);
+  });
+});
+
+describe('statementScroll', () => {
+  it('keeps the up arrow lit and stops at the last words before the snap space', () => {
+    const list = { height: 450, view: 120 };
+    assert.deepEqual(statementScroll({ ...list, top: 200 }, 30), {
+      top: 200,
+      height: 420,
+      view: 120,
+    });
+    assert.deepEqual(statementScroll({ ...list, top: 330 }, 30), {
+      top: 300,
+      height: 420,
+      view: 120,
+    });
   });
 });

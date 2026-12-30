@@ -39,14 +39,14 @@ interface TallListOptions {
 /**
  * The statements under a phone's board: a list for the finger, which goes to
  * those about the picked person or in the hint by itself. At rest only whole
- * ones show. Returns the list's ref callback, and whether it goes on below
+ * ones show. Returns the list's ref callback, and the space below the last line
  */
 export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
   const list = useRef<HTMLUListElement>(null);
   const attach = useCallback((root: HTMLUListElement | null) => {
     list.current = root;
   }, []);
-  const [goesOn, setGoesOn] = useState(false);
+  const [after, setAfter] = useState(0);
   const last = useRef('');
   /** What it opened for, until something else is picked */
   const opened = useRef<string | null>(moved);
@@ -68,7 +68,9 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
       last.current = state;
       const air = airOf(now, needed);
       root.style.setProperty(AIR, `${air}px`);
-      root.style.setProperty(AFTER, `${roomAfter(now, air)}px`);
+      const space = roomAfter(now, air);
+      root.style.setProperty(AFTER, `${space}px`);
+      setAfter(space);
       const having = (name: string) =>
         lines.flatMap((line, n) => (line.hasAttribute(name) ? [n] : []));
       const whole = lines.flatMap((line, n) => {
@@ -124,7 +126,6 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
     const isCut = whole === undefined || whole <= top + WHOLE;
     for (const [n, line] of [...root.children].entries())
       line.toggleAttribute(UNSEEN, !isCut && ends[n]! > bottom + WHOLE);
-    setGoesOn((ends.at(-1) ?? 0) > bottom + WHOLE);
   };
   useLayoutEffect(() => {
     place.current = show;
@@ -149,5 +150,5 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
       showAll(root);
     };
   }, [tall]);
-  return { attach, goesOn };
+  return { attach, after };
 };
