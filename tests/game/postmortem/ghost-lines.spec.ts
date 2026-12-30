@@ -355,14 +355,14 @@ test.describe('what the ghost says after Day One', () => {
   }) => {
     await onBoard(page, 'INC-032', 'maybe');
     await press(page, castMember(page, 'Lena'));
-    await says(page, 'Not sure? Tap Lena again, then each cell');
+    await says(page, 'Not sure? Tap the ? on Lena, then each cell');
     await press(page, castMember(page, 'Rosa'));
-    await says(page, 'Not sure? Tap Rosa again, then each cell');
+    await says(page, 'Not sure? Tap the ? on Rosa, then each cell');
     // Nobody to tap again
     await press(page, crossTool(page));
     await quiet(page);
     await press(page, castMember(page, 'Rosa'));
-    await says(page, 'Not sure? Tap Rosa again, then each cell');
+    await says(page, 'Not sure? Tap the ? on Rosa, then each cell');
 
     // Neither the face nor its sign lies under the bubble
     const face = (await castMember(page, 'Rosa').boundingBox())!;

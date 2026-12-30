@@ -1686,11 +1686,8 @@ const Play = ({
   const legend = (
     <BoardLegend
       tool={crossing ? 'cross out' : maybe ? 'maybe' : 'place'}
-      picked={selected === null ? null : shortName(nameOf(selected))}
-      canDoubt={canMaybe && waiting}
       canMaybe={canMaybe}
       canCross={canCross}
-      isFull={check !== 'open'}
       isEnding={ending !== null}
     />
   );
