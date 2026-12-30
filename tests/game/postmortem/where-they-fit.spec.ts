@@ -289,6 +289,51 @@ test.describe('where they fit', () => {
     await expect.poll(() => theirsInSight(next)).toBe(true);
   });
 
+  test('on a phone a tick that closes the hint leaves the list where it is', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a list for the finger');
+    const incident = incidents.find(({ id }) => id === 'INC-005')!;
+    await page.setViewportSize({ width: 375, height: 667 });
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, ...solvedBefore(incident.id), save =>
+        startIncident(save, incident.id),
+      ),
+    );
+    const board = screen(page, 'Board');
+    const list = board.getByRole('list', { name: 'Statements' });
+    const hint = board.getByRole('region', { name: 'Hint' });
+    const scrolled = () => list.evaluate(ul => ul.scrollTop);
+    await press(page, board.getByRole('button', { name: /Hint$/ }));
+    await expect(hint).toBeVisible();
+    await expect.poll(scrolled).toBeGreaterThan(0);
+    await page.waitForTimeout(300);
+    const before = await scrolled();
+
+    const box = list
+      .locator('[data-hinted]')
+      .last()
+      .getByRole('button')
+      .first();
+    const { x, y, width, height } = (await box.boundingBox())!;
+    const there = [x + width / 2, y + height / 2] as const;
+    await page.touchscreen.tap(...there);
+    await expect(hint).toBeHidden();
+    await expect(list.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await page.waitForTimeout(400);
+    expect(await scrolled()).toBe(before);
+
+    // So a second tap on the same spot takes the tick back
+    await page.touchscreen.tap(...there);
+    await expect(list.locator('[aria-pressed="true"]')).toHaveCount(0);
+
+    // Someone else's statement still comes into sight
+    await press(page, castMember(page, incident.cast[0]!.name));
+    await press(page, castMember(page, incident.cast.at(-1)!.name));
+    await expect(list.locator('[data-about]').first()).toBeInViewport();
+  });
+
   test.describe('by a number key, in a window too low for every statement', () => {
     const rosa = memberOf(HARD, 'Rosa');
     const own = HARD.clues.find(clue => namedIn(clue).includes(rosa.id))!;

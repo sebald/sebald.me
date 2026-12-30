@@ -189,8 +189,8 @@ const TickBox = ({ ticked }: { ticked: boolean }) => (
 const wantedIn = (items: readonly Element[]) => {
   const having = (name: string) =>
     items.flatMap((line, n) => (line.hasAttribute(name) ? [n] : []));
-  const focused = having('data-focused');
-  if (focused.length > 0) return { wanted: focused, together: false };
+  const held = having('data-held');
+  if (held.length > 0) return { wanted: held, together: false };
   const hinted = having('data-hinted');
   if (hinted.length > 0) return { wanted: hinted, together: true };
   return { wanted: having('data-about'), together: false };
@@ -247,8 +247,23 @@ export const StatementLines = ({
   const { tall } = usePixels();
   const { needed } = useTallBoard();
   const lines = statementsFor(incident, selected);
-  /** Only by the keyboard: a click on a box leaves the focus there too, and is over */
+  /** Only by the keyboard: a click on a box leaves the focus there too */
   const [focused, setFocused] = useState<number | null>(null);
+  const asked = `${selected} ${askedAgain}`;
+  const open = hinted.join();
+  /**
+   * The box last pressed. A tick closes the hint, which must not move the
+   * list under the finger: it stays until someone is picked or a hint opens
+   */
+  const [pressed, setPressed] = useState<{
+    index: number;
+    asked: string;
+    open: string;
+  } | null>(null);
+  const holds =
+    pressed?.asked === asked && (open === '' || open === pressed.open);
+  if (pressed && !holds) setPressed(null);
+  const held = focused ?? (holds ? pressed.index : null);
   const mouse = useRef('');
 
   const list = useRef<HTMLUListElement>(null);
@@ -343,7 +358,7 @@ export const StatementLines = ({
   const { attach, goesOn } = useTallList({
     tall,
     needed,
-    moved: `${selected} ${askedAgain} ${hinted.join()}`,
+    moved: `${asked} ${open}`,
   });
   const setList = useCallback(
     (root: HTMLUListElement | null) => {
@@ -395,15 +410,13 @@ export const StatementLines = ({
             const ticked = board.ticked.has(index);
             const looked = at === index;
             const hidden =
-              !tall &&
-              (n < fitting.from || n >= fitting.to) &&
-              focused !== index;
+              !tall && (n < fitting.from || n >= fitting.to) && held !== index;
             const people = looked ? namedIn(clue) : [];
             return (
               // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is for a mouse or a finger
               <li
                 key={index}
-                data-focused={focused === index || undefined}
+                data-held={held === index || undefined}
                 data-about={mine || undefined}
                 data-looked={looked || undefined}
                 data-hinted={hinted.includes(index) || undefined}
@@ -447,6 +460,7 @@ export const StatementLines = ({
                   aria-label={clue.text}
                   onClick={event => {
                     event.stopPropagation();
+                    setPressed({ index, asked, open });
                     onTick(index);
                   }}
                   onPointerDown={() => setFocused(null)}
