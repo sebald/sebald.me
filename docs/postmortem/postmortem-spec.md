@@ -481,7 +481,7 @@ Hints are unlimited in every incident; from INC-002 on, each one used is counted
 A hint is one picture. The board goes dark but for the cells the step needs, where taken rows and columns keep their shade, and shows on them what the bubble says in a sentence or two:
 
 - who could be where, as faint figures on cells with a yellow sheet on the floor
-- the one cell left in a row or column, with a yellow sheet and no figure: someone goes there, and nobody can say yet who
+- the one cell left in a row or column, with a yellow sheet and no figure: someone goes there, and the hint names nobody
 - where the X goes; when a cell is ruled out for one person only, their small face stands beside it
 - the statements the step uses, lit where they are in the list, which moves to the first of them if one is out of sight
 
