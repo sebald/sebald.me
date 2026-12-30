@@ -15,8 +15,8 @@ export interface TallBoard {
   art: number;
   /** Whether there is room for names under the faces */
   names: boolean;
-  /** Whether the question stands over the building */
-  heading: boolean;
+  /** Whether Day One's smaller building stands off the top: the ghost's bubble has room there, and else lies over the cells it asks for */
+  offTop: boolean;
   /** Whether the legend stands over the buttons: whole or not at all */
   legend: boolean;
   /** The height the statements need so that none shows less than it has to */
@@ -35,14 +35,11 @@ const BESIDE = { nameless: 92.1, named: 105 };
 /** With less than this under a building as wide as the screen the names give way */
 const NAMES_FROM = 180;
 
-/** What the question over the building and the legend take of the list, in CSS pixels, with the wider room around the faces there */
-export const HEADING = 60;
-
-/** The legend's own line of that, 19.1 measured */
+/** The legend's line, 19.1 measured */
 export const LEGEND = 19.5;
 
-/** Under a small building the ghost's bubble needs this much, and so stands there before the question does */
-const HEADING_FROM = 300;
+/** Under a small building the ghost's bubble needs this much, and so stands there before the legend does, or the room over it */
+const LEGEND_FROM = 300;
 
 /** The list calls a line cut by less than a pixel whole; only half of it, as the list rests on device pixels */
 const ROUNDING = 0.5;
@@ -173,20 +170,6 @@ export const listRoom = ({
 }: Pick<TallPage, 'height'> & Pick<TallBoard, 'art' | 'names'>) =>
   height - art * BUILDING.height - (names ? BESIDE.named : BESIDE.nameless);
 
-/** Whether the list can spare the question's room, also once the browser's bars are back: the board stays as it opened (`keepsBoard`) */
-const sparesHeading = (page: TallPage, art: number, names: boolean) => {
-  const row = page.width / STAGE_WIDTH;
-  for (let lower = 0; lower <= BARS; lower += row) {
-    const height = page.height - lower;
-    if (
-      listRoom({ height, art, names }) - HEADING <
-      needOf({ ...page, height })
-    )
-      return false;
-  }
-  return true;
-};
-
 const drawn = (page: TallPage, size: number) => {
   const { width, height } = page;
   const full = width / BUILDING.width;
@@ -198,9 +181,9 @@ const drawn = (page: TallPage, size: number) => {
   );
   if (size < 6) {
     const under = height - art * buildingSize(size).height;
-    return { art, names: true, heading: under > HEADING_FROM };
+    return { art, names: true, hasRoom: under > LEGEND_FROM };
   }
-  return { art, names, heading: sparesHeading(page, art, names) };
+  return { art, names };
 };
 
 /**
@@ -216,12 +199,11 @@ export const tallBoard = (
   size = 6,
   opened = page,
 ): TallBoard => {
-  const board = drawn(opened, size);
+  const { hasRoom, ...board } = drawn(opened, size);
   const needed = needOf(page);
-  // Day One's bubble needs that room (`HEADING_FROM`)
-  const sparesLegend =
-    size >= 6 && listRoom({ height: page.height, ...board }) - LEGEND >= needed;
-  return { ...board, needed, legend: board.heading || sparesLegend };
+  const legend =
+    hasRoom ?? listRoom({ height: page.height, ...board }) - LEGEND >= needed;
+  return { ...board, needed, legend, offTop: hasRoom ?? false };
 };
 
 /** Whether the building stays as it is on a page that changes under an open board: it would move under the player's finger */

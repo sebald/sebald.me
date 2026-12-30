@@ -27,15 +27,9 @@ export const BoardTitle = ({ incident, hold }: HeadingProps) => (
   </h2>
 );
 
-export const BoardGoal = ({ incident, hold }: HeadingProps) => (
-  <p
-    {...hold}
-    data-goal
-    className={cn(
-      'm-0 text-[1.15em] text-(--bui-primary) tall:text-center tall:text-[0.9em] tall:text-balance',
-      hold?.className,
-    )}
-  >
+/** On a phone it is the statements' first line, and here only read out */
+export const BoardGoal = ({ incident }: { incident: Incident }) => (
+  <p data-goal className="m-0 text-[1.15em] text-(--bui-primary) tall:sr-only">
     {goalText(incident)}
   </p>
 );

@@ -24,6 +24,7 @@ import type { CastId, CastMember, Incident } from '../lib/incident';
 import { capital, namedIn } from '../lib/named';
 import type { BoardState } from '../lib/play';
 import { statementsFor } from '../lib/press';
+import type { useHold } from './cheats';
 import { pointAt } from './floating-ghost';
 import { READING } from './reading';
 import { cn } from './styles.utils';
@@ -209,8 +210,10 @@ interface StatementLinesProps {
   onLook: (clue: number | null) => void;
   /** Opens every statement */
   onAll?: () => void;
-  /** What is asked, as the list's first line on a phone without room for it over the board */
+  /** What is asked, as the list's first line on a phone */
   question?: string;
+  /** Held, the question shows the solution, where the host allows it */
+  questionHold?: ReturnType<typeof useHold>;
   className?: string;
 }
 
@@ -235,6 +238,7 @@ export const StatementLines = ({
   onLook,
   onAll,
   question,
+  questionHold,
   className,
 }: StatementLinesProps) => {
   const { tall } = usePixels();
@@ -371,9 +375,13 @@ export const StatementLines = ({
           {tall && question && (
             // Read out over the board, where it is in every layout
             <li
+              {...questionHold}
               aria-hidden
               data-question
-              className="flex min-h-[41px] shrink-0 snap-start items-center px-window text-[0.9em] text-(--bui-primary)"
+              className={cn(
+                'flex min-h-[41px] shrink-0 snap-start items-center px-window text-[0.9em] text-(--bui-primary)',
+                questionHold?.className,
+              )}
             >
               {question}
             </li>

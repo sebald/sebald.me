@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CELL } from '../assets/manifest';
-import { HEADING, keepsBoard, LEGEND, listRoom, tallBoard } from './tall-board';
+import { keepsBoard, LEGEND, listRoom, tallBoard } from './tall-board';
 import measured from './tall-board.fixture.json' with { type: 'json' };
 
 const WIDTHS = Object.keys(measured.cells[2]).map(Number);
@@ -234,67 +234,6 @@ describe('tallBoard', () => {
   });
 });
 
-describe('the question over the building', () => {
-  it('stands there where the statements can spare the room, and nowhere else', () => {
-    for (const [width, height, dpr, heading] of [
-      [375, 553, 2, false],
-      [360, 640, 3, false],
-      [390, 664, 3, false],
-      [402, 714, 3, false],
-      [411, 778, 2.625, false],
-      [411, 802, 2.625, false],
-      [412, 839, 2.625, false],
-      [411, 858, 2.625, true],
-    ] as const)
-      assert.equal(
-        boardOn(width, height, dpr).heading,
-        heading,
-        `${width}x${height}`,
-      );
-  });
-
-  it('costs no pick of any incident a statement', () => {
-    assert.deepEqual(
-      everyPage
-        .flatMap(({ width, page, dpr }) => {
-          const { art, names, heading } = boardOn(width, page, Number(dpr));
-          return heading
-            ? fewer(width, page, dpr, roomOn(width, page, art, names) - HEADING)
-            : [];
-        })
-        .slice(0, 5),
-      [],
-    );
-  });
-
-  it('costs none either where a browser’s bars come back under an open board', () => {
-    const lost: string[] = [];
-    for (const opened of everyPage) {
-      const { width, dpr } = opened;
-      const kept = boardOn(width, opened.page, Number(dpr));
-      if (!kept.heading) continue;
-      for (let page = opened.page - 10; page >= opened.page - 60; page -= 10) {
-        if (page < 540) break;
-        // The building keeps its size, and that alone may cost one
-        const room = roomOn(width, page, kept.art, kept.names);
-        const allowed = new Set(fewer(width, page, dpr, room));
-        lost.push(
-          ...fewer(width, page, dpr, room - HEADING).filter(
-            pick => !allowed.has(pick),
-          ),
-        );
-      }
-    }
-    assert.deepEqual(lost.slice(0, 5), []);
-  });
-
-  it('stands over Day One’s smaller building sooner', () => {
-    const page = { ...pageOf(390, 664), dpr: 3 };
-    assert.equal(tallBoard(page).heading, false);
-    assert.equal(tallBoard(page, 4).heading, true);
-  });
-});
-
 describe('the legend over the buttons', () => {
   const legendOn = (
     width: number,
@@ -331,9 +270,8 @@ describe('the legend over the buttons', () => {
         if (from < 540 || from > 900) continue;
         const opened = { ...pageOf(width, from), dpr: Number(dpr) };
         const now = { ...pageOf(width, page), dpr: Number(dpr) };
-        const { art, names, heading, legend } = tallBoard(now, 6, opened);
-        // The question's room has the legend's in it
-        if (!legend || heading) continue;
+        const { art, names, legend } = tallBoard(now, 6, opened);
+        if (!legend) continue;
         const room = roomOn(width, page, art, names);
         const allowed = new Set(fewer(width, page, dpr, room));
         lost.push(
@@ -345,14 +283,17 @@ describe('the legend over the buttons', () => {
     assert.deepEqual(lost.slice(0, 5), []);
   });
 
-  it('stands under Day One’s question only, whose bubble needs the room', () => {
-    for (const height of [553, 640, 664, 740, 802, 858]) {
-      const { heading, legend } = tallBoard(
-        { ...pageOf(390, height), dpr: 3 },
-        4,
+  it('stands on Day One only where its bubble has the room', () => {
+    for (const [height, legend] of [
+      [553, false],
+      [664, true],
+      [858, true],
+    ] as const)
+      assert.equal(
+        tallBoard({ ...pageOf(390, height), dpr: 3 }, 4).legend,
+        legend,
+        `390x${height}`,
       );
-      assert.equal(legend, heading, `390x${height}`);
-    }
   });
 });
 

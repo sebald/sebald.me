@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { DRAFT_FILES } from '@sebald/postmortem/drafts';
 import { CHEAT_CODE } from '@sebald/postmortem/lib/cheats';
+import { goalText } from '@sebald/postmortem/lib/ending';
 import type { IncidentFile } from '@sebald/postmortem/lib/incident';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
 import { keepBoard } from '@sebald/postmortem/lib/progress';
@@ -9,6 +10,7 @@ import { DRAFTS_SAVE_KEY, parseSave } from '@sebald/postmortem/lib/save';
 import { BUILT } from '../server';
 import {
   atRest,
+  castMember,
   cell,
   choose,
   dayOne,
@@ -16,6 +18,7 @@ import {
   goBack,
   nameCulprit,
   openWith,
+  press,
   recordEvents,
   saveWith,
   screen,
@@ -30,11 +33,15 @@ const incident = dayOne();
 
 const started = saveWith(save => startDayOne(save));
 
-const solved = saveWith(save =>
+const [lastId, lastPosition] = [...incident.solution].at(-1)!;
+
+/** All but the last person: with everyone placed the ghost asks, and a phone has no question to hold */
+const nearlySolved = saveWith(save =>
   keepBoard(
     startDayOne(save),
     'INC-000',
     [...incident.solution]
+      .slice(0, -1)
       .map(([member, position]): Action => ({
         kind: 'place',
         member,
@@ -52,16 +59,17 @@ const onBoard = async (page: Page, save: typeof started) => {
 
 /**
  * The cheat as a developer reaches it: the code typed on the desktop, the
- * incident's title held on the phone (Chrome's own touch events, which
+ * question over the statements held on the phone (Chrome's own touch events, which
  * Playwright's tap cannot hold)
  */
 const peek = async (page: Page) => {
   if (!(await touching(page))) return page.keyboard.type(CHEAT_CODE);
-  const title = screen(page, 'Board').getByRole('heading', {
-    name: new RegExp(incident.title),
-  });
+  const question = screen(page, 'Board')
+    .getByRole('list', { name: 'Statements' })
+    .getByText(goalText(incident), { exact: true });
+  await question.scrollIntoViewIfNeeded();
   await atRest(page);
-  const box = (await title.boundingBox())!;
+  const box = (await question.boundingBox())!;
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', {
@@ -111,9 +119,14 @@ test.describe('the cheat, where the host allows it (the dev server)', () => {
     page,
   }) => {
     const events = await recordEvents(page);
-    await onBoard(page, solved);
+    await onBoard(page, nearlySolved);
     await peek(page);
-    await expect(solutionShown(page)).toHaveCount(incident.solution.size);
+    await expect(solutionShown(page)).not.toHaveCount(0);
+    await press(
+      page,
+      castMember(page, incident.cast.find(({ id }) => id === lastId)!.name),
+    );
+    await press(page, cell(page, incident, lastPosition));
     await nameCulprit(page, 'Uwe');
     await expect(screen(page, 'Result')).toBeVisible();
     await expect(screen(page, 'Result')).toContainText(

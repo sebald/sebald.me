@@ -42,11 +42,11 @@ const LOWERED = '--statements-lowered';
 /** For each pixel hidden: what the player needs now is worth more than all the rest together */
 const NEEDED = 50;
 const REST = [
-  ['[aria-label=Statements] > li', 25],
+  ['[aria-label=Statements] > [data-point]', 25],
   ['[aria-label=Cast]', 6],
   ['[aria-label=Actions]', 8],
   ['[data-taken]', 8],
-  ['h2, [data-goal]', 4],
+  ['h2, [data-goal], [data-question]', 4],
 ] as const;
 /** Beside a wide board there is room, so its walls count too: a statement may be about their windows */
 const PLAN = { tall: '[role=grid]', wide: '[data-plan]' };

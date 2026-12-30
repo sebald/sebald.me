@@ -224,8 +224,12 @@ test.describe('the ending', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placedAt({})));
+    // On a phone it is in the list, and over the board only read out
+    const around = (await touching(page))
+      ? board(page).getByRole('list', { name: 'Statements' })
+      : board(page);
     await expect(
-      board(page).getByText('Who was alone with the laptop?', { exact: true }),
+      around.getByText('Who was alone with the laptop?', { exact: true }),
     ).toBeVisible();
     await expect(action(page, 'Hint')).toBeVisible();
     await expect(board(page).getByRole('button', { name: /File/ })).toHaveCount(

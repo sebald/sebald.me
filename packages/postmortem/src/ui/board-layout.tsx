@@ -63,7 +63,7 @@ export const BoardLayout = ({
   children,
 }: BoardLayoutProps) => {
   const { tall } = usePixels();
-  const { heading, legend: hasLegend } = useTallBoard();
+  const { legend: hasLegend, offTop } = useTallBoard();
   const topHeight = useTopRow();
   const most = useBoardMost(size);
   return (
@@ -85,15 +85,12 @@ export const BoardLayout = ({
           ref={stageRef}
           className="absolute inset-0 flex flex-col items-center"
         >
-          <div className={cn('w-full shrink-0', heading && 'py-joined')}>
-            {title}
-            {/* Else the statements start with it, and here it is only read out */}
-            <div className={heading ? undefined : 'sr-only'}>{goal}</div>
+          {title}
+          {goal}
+          <div className={cn('shrink-0', offTop && 'pt-[calc(var(--px)*26)]')}>
+            <div className="relative">{plan}</div>
           </div>
-          <div className="relative shrink-0">{plan}</div>
-          <div
-            className={cn('w-full shrink-0', heading ? 'py-[6px]' : 'py-px')}
-          >
+          <div className={cn('w-full shrink-0', offTop ? 'py-[6px]' : 'py-px')}>
             {cast}
           </div>
           {ghostSays ? (
