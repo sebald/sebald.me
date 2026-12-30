@@ -18,6 +18,17 @@ on:
       - 'playwright.game.config.ts'
       - '.github/workflows/game.yml'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Compare Game timings on the same commit
+        type: choice
+        default: default
+        options:
+          - default
+          - 3 workers
+          - 4 workers
+          - 2 shards
+          - 4 shards
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -50,7 +61,12 @@ jobs:
         run: scripts/baseline-gate.sh game | tee -a "$GITHUB_OUTPUT"
 
   game:
+    name: ${{ strategy.job-total == 1 && 'game' || format('game ({0}/{1})', matrix.shard, strategy.job-total) }}
     needs: gate
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.mode == '4 shards' && '[1,2,3,4]' || inputs.mode == '2 shards' && '[1,2]' || '[1]') }}
     # Not only when the gate succeeded: a failed gate must not skip the suites
     if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
@@ -75,13 +91,22 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Play the game
-        run: pnpm test:game
+        env:
+          MODE: ${{ inputs.mode }}
+          SHARD: ${{ matrix.shard }}
+          TOTAL: ${{ strategy.job-total }}
+        run: |
+          case "$MODE" in
+            '3 workers'|'4 workers') pnpm test:game --workers="${MODE%% *}" ;;
+            '2 shards'|'4 shards') pnpm test:game --shard="$SHARD/$TOTAL" ;;
+            *) pnpm test:game ;;
+          esac
 
       - name: Upload report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: game-report
+          name: ${{ strategy.job-total == 1 && 'game-report' || format('game-report-{0}', matrix.shard) }}
           path: |
             playwright-report/
             test-results/
