@@ -659,6 +659,7 @@ export const FloorPlan = ({
         [
           ...board.placements.values(),
           ...(hint?.could.flatMap(({ cells }) => cells) ?? []),
+          ...(hint?.here ? [hint.here] : []),
         ],
         signScales,
       ),
