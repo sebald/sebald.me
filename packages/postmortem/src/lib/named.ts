@@ -18,12 +18,18 @@ export const namedIn = (clue: Clue): readonly CastId[] => {
   return 'other' in clue ? [clue.subject, clue.other] : [clue.subject];
 };
 
-export const onlyUnplaced = (
+/**
+ * Whom a press on a statement selects: the first it names who is still to
+ * place, or the other one if that is who is selected, so that pressing again
+ * goes from one to the other. Null where nobody is left
+ */
+export const pickedBy = (
   clue: Clue,
   placements: Placements,
+  selected: CastId | null,
 ): CastId | null => {
-  const available = namedIn(clue).filter(id => !placements.has(id));
-  return available.length === 1 ? available[0]! : null;
+  const [first, other] = namedIn(clue).filter(id => !placements.has(id));
+  return (first === selected ? other : null) ?? first ?? null;
 };
 
 /** Says where someone was not */

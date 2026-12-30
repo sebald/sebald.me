@@ -44,7 +44,9 @@ export interface Pointing {
   highlight: ReadonlySet<CastId>;
   /** Where someone is on the board, for their name's label: "the window row, by the left wall" */
   whereIs: (member: CastId) => string;
-  onTap: (index: number, member?: CastId) => void;
+  /** A press on a statement beside its box, on this name in it or on none */
+  onPress: (index: number, by: 'mouse' | 'touch', member?: CastId) => void;
+  /** A screen reader's press on a name */
   onPoint: (member: CastId) => void;
 }
 
@@ -62,10 +64,10 @@ const Words = ({ struck, children }: { struck: boolean; children: string }) =>
 /**
  * A statement's text with the people it names marked, the first time only
  * (Uwe was in the IT corner). With `pointing`, each of those names is a
- * control: a tap can pick that person, a screen reader’s press locates them.
- * A mouse has shown them by pointing at the line, so its click goes on
- * to the line, which ticks. Out of the Tab order: the statement's own button
- * points at everyone it names when it takes the focus
+ * control for a screen reader, whose press locates that person. A finger or
+ * a mouse on it presses the statement, as anywhere else on the line. Out of
+ * the Tab order: the statement's own button points at everyone it names when
+ * it takes the focus
  */
 const StatementText = ({
   incident,
@@ -136,7 +138,8 @@ const StatementText = ({
               const { pointerType } = event.nativeEvent as PointerEvent;
               if (pointerType === 'mouse') return;
               event.stopPropagation();
-              if (pointerType === 'touch') pointing.onTap(index, member.id);
+              if (pointerType === 'touch')
+                pointing.onPress(index, 'touch', member.id);
               else pointing.onPoint(member.id);
             }}
             className={cn(
@@ -226,12 +229,14 @@ interface StatementLinesProps {
 /**
  * Witness statements as a list, always in the incident's own order, those
  * that name the selected person on a lighter ground. The box ticks one off (or back on). Looking at a
- * statement shows its people and its place: a mouse points at it (and a
- * click anywhere on it ticks), a finger taps its text. Only whole lines:
- * beside a wide board never scrolled by hand, with `onAll` for the rest, on
- * a phone by the finger (`useTallList`). The list moves only when none of
- * the selected person's, or not all of a hint's, are in sight. Where not
- * even that one fits it shows cut, and scrolls
+ * statement shows its people and its place: a mouse points at it, a finger
+ * taps it. A click or a tap beside the box also selects someone it names who
+ * is still to place (`pickedBy`); in Day One and under an open hint a click
+ * ticks instead. Only whole lines: beside a wide board never scrolled by
+ * hand, with `onAll` for the rest, on a phone by the finger (`useTallList`).
+ * The list moves only when none of the selected person's, or not all of a
+ * hint's, are in sight. Where not even that one fits it shows cut, and
+ * scrolls
  */
 export const StatementLines = ({
   incident,
@@ -420,7 +425,7 @@ export const StatementLines = ({
               !tall && (n < fitting.from || n >= fitting.to) && held !== index;
             const people = looked ? namedIn(clue) : [];
             return (
-              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is for a mouse or a finger
+              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers, which select by the faces; the rest of the line is for a mouse or a finger
               <li
                 key={index}
                 data-held={held === index || undefined}
@@ -431,8 +436,8 @@ export const StatementLines = ({
                 onClick={event => {
                   if (isUnseen(event.currentTarget)) return;
                   const { pointerType } = event.nativeEvent as PointerEvent;
-                  if (pointerType === 'mouse') onTick(index);
-                  else if (pointerType === 'touch') pointing.onTap(index);
+                  if (pointerType === 'mouse' || pointerType === 'touch')
+                    pointing.onPress(index, pointerType);
                   else onLook(looked ? null : index);
                 }}
                 // Not as it enters: the list can also move under a mouse that
