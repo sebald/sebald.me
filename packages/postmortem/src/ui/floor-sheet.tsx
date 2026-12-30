@@ -15,10 +15,10 @@ const ring = (
 };
 
 /**
- * A sheet on a cell's floor, where the board says “look here”: what a
- * statement is about, where a hint or the ghost in Day One points, and in
- * red whoever stands wrong. As deep as the floor that shows, so none of it
- * lies on a wall
+ * A sheet on a cell’s floor, where the board says “look here”: where the
+ * selected person can still go, what a statement is about, where a hint or
+ * the ghost in Day One points, and in red whoever stands wrong. As deep as
+ * the floor that shows, so none of it lies on a wall
  */
 export const FloorSheet = ({
   depth,

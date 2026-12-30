@@ -24,9 +24,11 @@ import { Install, installHintNow } from './install';
 import { promptInstall } from './install-prompt';
 import { SHORT_ROWS } from './stage';
 import {
+  setShowCanGo,
   setShowNames,
   setTakenDots,
   setTickOff,
+  useShowCanGo,
   useShowNames,
   useTakenDots,
   useTickOff,
@@ -57,6 +59,7 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
   const names = useShowNames();
   const dots = useTakenDots();
   const ticks = useTickOff();
+  const canGo = useShowCanGo();
   const { tall, rows } = usePixels();
   const short = tall && rows < SHORT_ROWS;
   // On a low phone the lines need the room between them, and the legend's
@@ -104,6 +107,13 @@ export const OptionsDialog = ({ onClose, save, onDrafts }: OptionsProps) => {
             'Names on the board',
             () => setShowNames(!names),
             `A name under every placed figure.${keys ? ' L on the board.' : ''}`,
+          )}
+          {setting(
+            'can-go',
+            canGo,
+            'Show where they fit',
+            () => setShowCanGo(!canGo),
+            'Yellow cells where the picked person can still go.',
           )}
           {setting(
             'ticks',
