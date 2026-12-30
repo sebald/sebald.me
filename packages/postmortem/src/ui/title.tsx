@@ -235,8 +235,18 @@ const TitleView = ({
           <CallLetters still>{callFor(kind)}</CallLetters>
         </p>
       )}
-      <p className="absolute inset-x-0 bottom-[calc(var(--px)*6)] m-0 px-edge text-center text-[0.85em] text-balance text-(--bui-text-bright) tall:bottom-[calc(var(--bui-bar)+var(--px)*8)] tall:px-[calc(var(--px)*13)] tall:text-[0.7em]">
-        {FICTION}
+      <p className="absolute inset-x-0 bottom-[calc(var(--px)*6)] m-0 px-edge text-center text-[0.85em] text-balance text-(--bui-text-bright) tall:bottom-[calc(var(--bui-bar)+var(--px)*4)] tall:px-[calc(var(--px)*13)] tall:text-[0.7em] tall:leading-tight">
+        {FICTION}{' '}
+        <a
+          href="/game-licence.txt"
+          target="_blank"
+          rel="noopener"
+          className="whitespace-nowrap outline-none hover:underline focus-visible:bui-focus-line"
+          aria-label="© 2026 Sebastian Sebald — Game licence (opens in a new tab)"
+          onClick={event => event.stopPropagation()}
+        >
+          © 2026 Sebastian Sebald
+        </a>
       </p>
       {view === 'menu' && (
         <p

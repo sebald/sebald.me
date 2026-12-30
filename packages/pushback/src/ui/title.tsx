@@ -367,7 +367,17 @@ export const TitleScreen = ({
               : 0,
           }}
         >
-          {FICTION}
+          {FICTION}{' '}
+          <a
+            href="/game-licence.txt"
+            target="_blank"
+            rel="noopener"
+            className="whitespace-nowrap outline-none hover:underline focus-visible:bui-focus-line"
+            aria-label="© 2026 Sebastian Sebald — Game licence (opens in a new tab)"
+            onClick={event => event.stopPropagation()}
+          >
+            © 2026 Sebastian Sebald
+          </a>
         </p>
       )}
       {!covered && (

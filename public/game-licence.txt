@@ -1,0 +1,25 @@
+Pushback and Postmortem
+Non-commercial game licence
+
+© 2026 Sebastian Sebald
+
+You may copy, modify, share and host either game, in whole or in part,
+free of charge, under the following conditions.
+
+1. Keep this copyright notice and licence with each copy. Credit Sebastian
+   Sebald in the game and clearly identify any changes you make.
+
+2. Do not earn money from the game, its parts or modified versions.
+   This includes sales, paid access, in-game purchases, advertising,
+   sponsorships and bundling the game with a paid product or service.
+   This applies even if players can play for free or your costs exceed
+   your revenue.
+
+For commercial use, get Sebastian Sebald's written permission first.
+
+This licence covers only the rights Sebastian Sebald holds in the code,
+writing, artwork and other assets specific to the Pushback and Postmortem
+packages. It does not cover the rest of sebald.me, Blip UI, fonts or
+third-party materials and dependencies. Their own terms apply.
+
+Nothing here limits uses that the law already permits without permission.

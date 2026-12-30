@@ -241,3 +241,18 @@ test.describe('the title', () => {
     ).toBeVisible();
   });
 });
+
+test('the licence opens without starting play', async ({ page, isMobile }) => {
+  await open(page);
+  const link = screen(page).getByRole('link', { name: /Game licence/ });
+  await expect(link).toHaveText('© 2026 Sebastian Sebald');
+  const popup = page.waitForEvent('popup');
+  if (isMobile) await link.tap();
+  else await link.press('Enter');
+  const licence = await popup;
+  await expect(licence.getByText(/Non-commercial game licence/)).toBeVisible();
+  await licence.close();
+  await expect(
+    screen(page).getByText(/(Press Enter|Tap) to play/),
+  ).toBeVisible();
+});
