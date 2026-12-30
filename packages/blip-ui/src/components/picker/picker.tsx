@@ -853,6 +853,7 @@ const Row = ({
           data-cursor-target
           className={styles.label({
             disabled,
+            noted: picker.touch && (marked || held),
             setting: Boolean(onStep) && !columns,
             className:
               look !== 'accent' ? placed : columns && 'grid grid-cols-subgrid',

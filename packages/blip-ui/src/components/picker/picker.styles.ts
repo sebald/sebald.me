@@ -182,8 +182,21 @@ export const picker = {
     base: 'min-w-0 flex-1 wrap-anywhere transition-opacity duration-200 ease-bui-out',
     variants: {
       disabled: { true: 'bui-disabled' },
+      /**
+       * Under a finger, its note open: faded like the rows around it,
+       * nothing would say which one the note is about
+       */
+      noted: { true: '' },
       setting: { true: 'grid grid-cols-subgrid' },
     },
+    compoundVariants: [
+      {
+        disabled: true,
+        noted: true,
+        className:
+          'touch:text-(--bui-muted) touch:opacity-100 touch:filter-none',
+      },
+    ],
   }),
   parts: cva({
     base: [

@@ -97,7 +97,7 @@ const Heading = ({ severity, all, save }: HeadingProps) => {
       data-heading
       // The shadow covers a pixel over it: between two whole pixels a line of
       // the row passing under it would show there
-      className="sticky top-0 z-1 bg-(--bui-surface) px-control pb-joined text-(--bui-muted) shadow-[0_-1px_0_var(--bui-surface)]"
+      className="sticky top-0 z-1 bg-(--bui-surface) px-control pb-joined text-(--bui-muted) shadow-[0_-1px_0_var(--bui-surface)] touch:pl-0"
     >
       <h3 className="m-0 flex items-baseline justify-between font-normal">
         {SEVERITY_LABELS[severity]}

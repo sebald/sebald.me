@@ -65,6 +65,25 @@ test.describe('on a phone', () => {
     expect(name!.x).toBeCloseTo(row!.x, 0);
   });
 
+  for (const name of ['Music', 'Erase save'])
+    test(`${name}, tapped, stands out by its text while its note is open`, async ({
+      page,
+    }) => {
+      await open(page, 'components-picker--in-a-window');
+      const words = page
+        .getByRole('button', { name })
+        .locator('[data-cursor-target]');
+      const look = () =>
+        words.evaluate(el => {
+          const { color, opacity } = getComputedStyle(el);
+          return `${color} ${opacity}`;
+        });
+      const before = await look();
+      // Forced: Playwright taps nothing that is off
+      await words.tap({ force: true });
+      await expect.poll(look).not.toBe(before);
+    });
+
   test('a key brings the cursor and its room back', async ({ page }) => {
     await open(page, 'components-picker--save-slots');
     await page.keyboard.press('ArrowDown');
