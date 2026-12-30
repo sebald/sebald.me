@@ -548,7 +548,7 @@ export const Picker = ({
             aria-hidden
             role="presentation"
             data-slot="picker-header"
-            className={styles.header()}
+            className={styles.header({ flush: touch })}
           >
             <span />
             {columns!.map((name, at) => (
@@ -813,6 +813,8 @@ const Row = ({
           selected: marked,
           disabled,
           stepsShown: marked || picker.touch,
+          flush: picker.touch,
+          held,
           variant: look,
           className: columns && styles.itemColumned(),
         })}
@@ -841,7 +843,11 @@ const Row = ({
           aria-hidden
           data-slot="cursor"
           data-held={held || undefined}
-          className={styles.cursor({ shown: marked || held, held })}
+          className={styles.cursor({
+            shown: marked || held,
+            held,
+            flush: picker.touch,
+          })}
         />
         <span
           data-cursor-target
