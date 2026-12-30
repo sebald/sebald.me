@@ -1,0 +1,8 @@
+.marigold {
+  --ui-panel-glint: rgb(255 255 255 / 0.75);
+  --ui-panel-edge: linear-gradient(
+    135deg,
+    rgb(14 10 8 / 0.04),
+    rgb(14 10 8 / 0.23)
+  );
+}

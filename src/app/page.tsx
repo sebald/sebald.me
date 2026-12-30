@@ -6,6 +6,8 @@ import { Link } from '@/ui/link';
 import { TimeLogo } from '@/ui/logo-time';
 import { Text } from '@/ui/text';
 
+import styles from './page.module.css';
+
 // Set apart from the notes by size and brightness alone: the name outranks
 // every note title, the intro is brighter than the note descriptions
 const Intro = () => (
@@ -135,9 +137,6 @@ const CurrentWork = () => (
     <Entry
       icon={{
         src: '/home/marigold-icon.svg',
-        // The panel's white light vanishes on a ground this light
-        className:
-          '[--ui-panel-glint:rgb(255_255_255/0.75)] [--ui-panel-edge:linear-gradient(135deg,rgb(14_10_8/0.04),rgb(14_10_8/0.23))]',
       }}
       name="Marigold"
       href={MARIGOLD}
