@@ -51,7 +51,7 @@ export default defineConfig({
   ],
   webServer: {
     command: BUILT
-      ? `pnpm build && pnpm start --port ${PORT}`
+      ? `${process.env.VRT_NEXT_BUILT === '1' ? '' : 'pnpm build && '}pnpm start --port ${PORT}`
       : `pnpm dev --port ${PORT}`,
     url: `http://localhost:${PORT}/lab/pushback`,
     reuseExistingServer: !process.env.CI,
