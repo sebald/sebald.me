@@ -100,7 +100,7 @@ export const SkipOffer = ({
     <li
       ref={offer}
       className={cn(
-        'group/offer flex items-center',
+        'flex items-center',
         'not-tall:absolute not-tall:right-section not-tall:bottom-[calc(var(--px)*16)] not-tall:w-[calc(var(--px)*132)]',
         'tall:not-data-[fit=row]:absolute tall:not-data-[fit=row]:top-full tall:not-data-[fit=row]:mt-related',
         // The ghost's art has room on its sides: the figure starts where the window does
@@ -112,7 +112,7 @@ export const SkipOffer = ({
       <span
         aria-hidden
         data-slot="ghost"
-        className="hidden shrink-0 group-data-[fit=ghost]/offer:block"
+        className="block shrink-0 alone:hidden"
         style={{ width: artPx(GHOST.width), height: artPx(GHOST.height) }}
       >
         <span className={cn('block size-full', FLOATS)}>
@@ -126,19 +126,15 @@ export const SkipOffer = ({
         offset={isBeside ? TAIL[tall ? 'tall' : 'wide'] : -20}
         className={cn(
           'min-w-0 tall:pb-0',
-          'group-not-data-[fit=ghost]/offer:w-full group-not-data-[fit=ghost]/offer:py-0 group-not-data-[fit=ghost]/offer:[clip-path:inset(0)]',
+          'alone:w-full alone:py-0 alone:[clip-path:inset(0)]',
           'animate-ghost-says motion-reduce:animate-none',
         )}
         style={{ animationDelay: `${COMES_MS}ms` }}
       >
-        <div className="group-not-data-[fit=ghost]/offer:-mr-control group-not-data-[fit=ghost]/offer:flex group-not-data-[fit=ghost]/offer:items-center group-not-data-[fit=ghost]/offer:justify-between">
+        <div className="alone:-mr-control alone:flex alone:items-center alone:justify-between">
           <span id={id}>
-            <span className="hidden group-data-[fit=ghost]/offer:inline">
-              {ASKS}
-            </span>
-            <span className="group-data-[fit=ghost]/offer:hidden">
-              {ASKS_SHORT}
-            </span>
+            <span className="alone:hidden">{ASKS}</span>
+            <span className="not-alone:hidden">{ASKS_SHORT}</span>
           </span>
           <ul
             aria-labelledby={id}
