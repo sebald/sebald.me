@@ -14,6 +14,10 @@ import { airOf, moveTo, roomAfter, WHOLE } from './statement-spot';
 export const AIR = '--statement-air';
 export const AFTER = '--statements-after';
 
+/** ScrollRail’s arrows are five pixels wide at 2.6 CSS pixels each. */
+export const RAIL_WIDTH = 13;
+export const RAIL_START = '--rail-start';
+
 /**
  * On a line that is not whole at rest: unseen, and it does nothing. Not cut
  * off with a clip: that takes no touch, so a finger there scrolled nothing,
@@ -39,14 +43,14 @@ interface TallListOptions {
 /**
  * The statements under a phone's board: a list for the finger, which goes to
  * those about the picked person or in the hint by itself. At rest only whole
- * ones show. Returns the list's ref callback, and whether it goes on below
+ * ones show. Returns the list's ref callback, and the rail’s measurements
  */
 export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
   const list = useRef<HTMLUListElement>(null);
   const attach = useCallback((root: HTMLUListElement | null) => {
     list.current = root;
   }, []);
-  const [goesOn, setGoesOn] = useState(false);
+  const [size, setSize] = useState({ height: 0, view: 0 });
   const last = useRef('');
   /** What it opened for, until something else is picked */
   const opened = useRef<string | null>(moved);
@@ -58,7 +62,8 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
     const question = root.querySelector('[data-question]');
     const box = root.getBoundingClientRect();
     // Lowered while the ghost's bubble lies over the top of the list
-    const top = box.top + parseFloat(getComputedStyle(root).paddingTop);
+    const style = getComputedStyle(root);
+    const top = box.top + parseFloat(style.paddingTop);
     const words = lines.map(
       line => line.lastElementChild!.getBoundingClientRect().height,
     );
@@ -111,20 +116,25 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
         root.scrollTop = isRoomy ? 0 : root.scrollTop + first - top;
       }
     }
-    rest(root);
+    const inset = parseFloat(style.getPropertyValue(RAIL_START)) || 0;
+    rest(root, box.top + inset);
   };
-  const rest = (root: HTMLElement) => {
-    const { bottom } = root.getBoundingClientRect();
+  const rest = (root: HTMLElement, start: number) => {
+    const { top, bottom } = root.getBoundingClientRect();
     const ends = [...root.children].map(
       line => line.getBoundingClientRect().bottom,
     );
+    // scrollHeight includes snap space and rounds off the last line’s edge.
+    const view = Math.max(0, bottom - start);
+    const height = root.scrollTop + (ends.at(-1) ?? start) - start;
+    setSize(last =>
+      last.height === height && last.view === view ? last : { height, view },
+    );
     const whole = ends.filter(end => end <= bottom + WHOLE).at(-1);
-    const { top } = root.getBoundingClientRect();
     // Not where even one is too high: it shows cut, and goes on
     const isCut = whole === undefined || whole <= top + WHOLE;
     for (const [n, line] of [...root.children].entries())
       line.toggleAttribute(UNSEEN, !isCut && ends[n]! > bottom + WHOLE);
-    setGoesOn((ends.at(-1) ?? 0) > bottom + WHOLE);
   };
   useLayoutEffect(() => {
     place.current = show;
@@ -149,5 +159,5 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
       showAll(root);
     };
   }, [tall]);
-  return { attach, goesOn };
+  return { attach, size };
 };

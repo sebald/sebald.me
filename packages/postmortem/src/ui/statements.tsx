@@ -4,12 +4,15 @@ import {
   Actions,
   Dialog,
   Legend,
+  overflows,
   Picker,
   PickerGroup,
   PickerItem,
+  ScrollRail,
   Title,
   useKeydown,
   usePixels,
+  useScroll,
 } from '@sebald/blip-ui';
 import {
   type RefObject,
@@ -27,10 +30,11 @@ import { statementsFor } from '../lib/press';
 import type { useHold } from './cheats';
 import { pointAt } from './floating-ghost';
 import { READING } from './reading';
+import { statementScroll } from './statement-spot';
 import { cn } from './styles.utils';
 import { freeIn, STATEMENTS_ROOM } from './use-air';
 import { useTallBoard } from './use-tall-board';
-import { isUnseen, useTallList } from './use-tall-list';
+import { isUnseen, RAIL_WIDTH, useTallList } from './use-tall-list';
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -335,7 +339,7 @@ export const StatementLines = ({
     watch.observe(list.current);
     return () => watch.disconnect();
   }, [measure]);
-  const { attach, goesOn } = useTallList({
+  const { attach, size } = useTallList({
     tall,
     needed,
     moved: `${selected} ${hinted.join()}`,
@@ -361,6 +365,7 @@ export const StatementLines = ({
           aria-label="Statements"
           data-cut={fitting.cut || undefined}
           onScroll={measure}
+          style={tall ? { paddingRight: RAIL_WIDTH } : undefined}
           className={cn(
             'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 leading-[calc(1.4+0.25*var(--air,1))]',
             'tall:flex-1 tall:snap-y tall:snap-proximity tall:scroll-pt-(--statements-lowered,0px) tall:overflow-y-auto tall:overscroll-contain tall:pt-(--statements-lowered,0px) tall:leading-[1.2] tall:[scrollbar-width:none]',
@@ -420,7 +425,7 @@ export const StatementLines = ({
                 }
                 className={cn(
                   'group/line relative flex shrink-0 cursor-pointer items-center px-related py-[calc(var(--px)*(1+1.75*var(--air,1)))] text-(--bui-text)',
-                  'tall:min-h-[calc(41px+var(--statement-air,0px))] tall:snap-start tall:py-[calc(var(--statement-air,0px)/2)] tall:pr-related tall:pl-0',
+                  'tall:min-h-[calc(41px+var(--statement-air,0px))] tall:snap-start tall:py-[calc(var(--statement-air,0px)/2)] tall:pl-0',
                   'data-about:bg-(--bui-surface) data-about:text-(--bui-text-bright)',
                   'data-hinted:bg-(--bui-surface-light) data-hinted:text-(--bui-text-bright) data-hinted:shadow-[inset_var(--px)_0_0_var(--bui-primary)]',
                   ticked && 'text-(--bui-muted) data-about:text-(--bui-muted)',
@@ -471,15 +476,8 @@ export const StatementLines = ({
             );
           })}
         </ul>
-        {goesOn && (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute right-related bottom-0 leading-none text-(--bui-text-selected)"
-          >
-            ▾
-          </span>
-        )}
-        {more && (
+        {tall && <StatementRail list={list} size={size} />}
+        {!tall && more && (
           <span
             aria-hidden
             className="pointer-events-none absolute right-0 bottom-0 bg-(--bui-surface) pr-related pl-[1ch] leading-[1.3] text-(--bui-text-selected)"
@@ -498,6 +496,24 @@ export const StatementLines = ({
         </button>
       )}
     </div>
+  );
+};
+
+const StatementRail = ({
+  list,
+  size,
+}: {
+  list: RefObject<HTMLUListElement | null>;
+  size: { height: number; view: number };
+}) => {
+  const { top } = useScroll(list, size);
+  const scroll = statementScroll({ top, ...size });
+  if (scroll.view <= 0 || !overflows(scroll)) return null;
+  return (
+    <ScrollRail
+      scroll={scroll}
+      className="pointer-events-none absolute top-(--rail-start,0px) right-0 bottom-0 [--bui-px:2.6px]"
+    />
   );
 };
 

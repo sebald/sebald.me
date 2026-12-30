@@ -1,3 +1,5 @@
+import type { Scroll } from '@sebald/blip-ui';
+
 /** The least a statement takes on a phone, in CSS pixels: two lines of text */
 export const LEAST_LINE = 41;
 
@@ -132,3 +134,10 @@ export const moveTo = (
   }
   return isEnough && whole.length >= best.count ? null : best;
 };
+
+/** Scrolling into the snap space must leave the thumb at the end of the track. */
+export const statementScroll = ({ top, height, view }: Scroll): Scroll => ({
+  top: Math.max(0, Math.min(top, height - view)),
+  height,
+  view,
+});

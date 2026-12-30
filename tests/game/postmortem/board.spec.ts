@@ -551,12 +551,97 @@ test.describe('the board', () => {
     await page.close();
   });
 
+  test.describe('statement rail', () => {
+    test.use({ viewport: { width: 402, height: 714 }, deviceScaleFactor: 2 });
+
+    test.beforeEach(async ({ page }, { project }) => {
+      test.skip(project.name !== 'phone', 'phones');
+      await playOn(page, 'INC-034');
+    });
+
+    const listOf = (page: Page) =>
+      screen(page, 'Board').getByRole('list', { name: 'Statements' });
+    const railOf = (page: Page) => listOf(page).locator('+ [aria-hidden=true]');
+    const directions = async (page: Page) =>
+      railOf(page).evaluate(rail => {
+        const [up, track, down] = rail.children;
+        const lit = (arrow: Element) =>
+          getComputedStyle(arrow).color !==
+          getComputedStyle(track!).backgroundColor;
+        return [lit(up!), lit(down!)];
+      });
+
+    test('lights the directions with statements to read at the top, middle and end', async ({
+      page,
+    }) => {
+      const list = listOf(page);
+      await swipe(list, -2000);
+      expect(await directions(page)).toEqual([false, true]);
+      await swipe(list, 80);
+      expect(await directions(page)).toEqual([true, true]);
+      await swipe(list, 2000);
+      expect(await directions(page)).toEqual([true, false]);
+    });
+
+    test('picking Lena leaves the last statement whole and the down arrow dim', async ({
+      page,
+    }) => {
+      await press(page, castMember(page, 'Lena'));
+      await atRest(page);
+      const cut = await listOf(page).evaluate(
+        list =>
+          list.lastElementChild!.getBoundingClientRect().bottom -
+          list.getBoundingClientRect().bottom,
+      );
+      expect(cut).toBeLessThanOrEqual(1);
+      expect(await directions(page)).toEqual([true, false]);
+    });
+
+    test('a hint lowers the rail with the visible part of the list', async ({
+      page,
+    }) => {
+      await press(page, action(page, 'Hint'));
+      const hint = page.getByRole('region', { name: 'Hint' });
+      await expect(hint).toBeVisible();
+      await atRest(page);
+      const edge = await listOf(page).evaluate(
+        list =>
+          list.getBoundingClientRect().top +
+          parseFloat(getComputedStyle(list).paddingTop),
+      );
+      const bubble = (await hint.boundingBox())!;
+      expect(bubble.y + bubble.height).toBeGreaterThan(
+        (await listOf(page).boundingBox())!.y,
+      );
+      const rail = railOf(page);
+      expect((await rail.boundingBox())!.y).toBeGreaterThanOrEqual(
+        Math.max(edge, bubble.y + bubble.height),
+      );
+      const fractions = await rail.evaluate(element => {
+        const list = element.previousElementSibling!;
+        const track = element.children[1]!;
+        const top = element.getBoundingClientRect().top;
+        const height =
+          list.scrollTop +
+          list.lastElementChild!.getBoundingClientRect().bottom -
+          top;
+        return {
+          shown:
+            track.firstElementChild!.getBoundingClientRect().height /
+            track.getBoundingClientRect().height,
+          visible: (list.getBoundingClientRect().bottom - top) / height,
+        };
+      });
+      expect(fractions.shown).toBeCloseTo(fractions.visible, 2);
+    });
+  });
+
   test('on a short phone a finger under the last whole statement scrolls the list, and a tap there does nothing', async ({
     browser,
   }, { project }) => {
     test.skip(project.name !== 'phone', 'a short phone');
     const page = await shortPhone(browser, project.use.baseURL!);
-    await playOn(page, 'INC-045');
+    await playOn(page, 'INC-034');
     const list = screen(page, 'Board').getByRole('list', {
       name: 'Statements',
     });
