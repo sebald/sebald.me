@@ -80,9 +80,17 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
         const { top: head, bottom } = line.getBoundingClientRect();
         return head >= top - WHOLE && bottom <= box.bottom + WHOLE ? [n] : [];
       });
-      const held = having('data-held');
+      const pinned = having('data-held');
       const hinted = having('data-hinted');
       const about = having('data-about');
+      // A press on a statement selects, and the next press may be meant for
+      // the same one: it stays under the finger
+      const held =
+        pinned.length > 0
+          ? pinned
+          : hinted.length > 0
+            ? []
+            : having('data-looked').filter(n => about.includes(n));
       // It opens on the question, though that may cost a statement, but not
       // the last one in sight
       const isOpening =
@@ -96,11 +104,12 @@ export const useTallList = ({ tall, needed, moved }: TallListOptions) => {
       const hasLeft = !isOpening && opened.current !== null;
       if (hasLeft) opened.current = null;
       const spot =
-        isOpening || (held.length > 0 && whole.includes(held[0]!))
+        isOpening || held.some(n => whole.includes(n))
           ? null
           : moveTo(now, air, {
-              wanted: [held, hinted, about].find(some => some.length > 0) ?? [],
-              together: held.length === 0 && hinted.length > 0,
+              wanted:
+                [pinned, hinted, about].find(some => some.length > 0) ?? [],
+              together: pinned.length === 0 && hinted.length > 0,
               whole,
               gainsRoom: hasLeft,
             });

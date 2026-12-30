@@ -56,7 +56,7 @@ import {
 } from '../lib/guide';
 import { emptiedIn, pictureText } from '../lib/hint-text';
 import type { CastId, Incident } from '../lib/incident';
-import { capital, namedIn, onlyUnplaced } from '../lib/named';
+import { capital, namedIn, pickedBy } from '../lib/named';
 import type { Action, BoardState } from '../lib/play';
 import {
   cellLabel,
@@ -230,6 +230,8 @@ interface Looking {
   from: 'statement' | 'cast' | 'board';
   /** The statement looked at, whose place is lit too */
   clue?: number;
+  /** A press on it selected someone, whose cells are yellow and not its place */
+  hasPicked?: boolean;
 }
 
 /** The cells a hint's step writes on */
@@ -1132,12 +1134,13 @@ const Play = ({
     const { rowNames, columnNames } = incident.board;
     return `${rowNames[at[0] - 1]}, ${columnNames[at[1] - 1]}`;
   };
-  const lookAtStatement = (clue: number | null) =>
+  const lookAtStatement = (clue: number | null, hasPicked = false) =>
     setLooking(
       clue === null
         ? null
         : {
             clue,
+            hasPicked,
             from: 'statement',
             members: namedIn(incident.clues[clue]!),
           },
@@ -1150,26 +1153,25 @@ const Play = ({
     highlight,
     whereIs,
     onPoint: locate,
-    onTap: (index, member) => {
-      if (member === undefined && looking?.clue === index)
-        return lookAtStatement(null);
-      const pick = member ?? onlyUnplaced(incident.clues[index]!, placements);
-      if (
-        pick === null ||
-        placements.has(pick) ||
-        crossing ||
-        maybe ||
-        ghost ||
-        incident.severity === 'onboarding'
-      ) {
-        return member === undefined ? lookAtStatement(index) : locate(member);
-      }
-      // A repeated face press toggles Maybe. Reading another clue about them never does.
-      if (pick !== selected) {
+    onPress: (index, by, member) => {
+      // The mouse is still on it, so nothing is put away
+      const look = () =>
+        lookAtStatement(
+          by === 'touch' && looking?.clue === index ? null : index,
+        );
+      if (ghost || incident.severity === 'onboarding')
+        return by === 'touch' && member !== undefined ? locate(member) : look();
+      const pick = pickedBy(incident.clues[index]!, placements, selected);
+      if (pick === null) return look();
+      // A repeated face press toggles Maybe. Another press on a statement never does
+      const isNew = pick !== selected || crossing;
+      if (isNew) {
         select(pick);
         announce(`${capital(nameOf(pick))} selected`);
       }
-      lookAtStatement(index);
+      if (showsCanGo) lookAtStatement(index, true);
+      else if (isNew) lookAtStatement(index);
+      else look();
     },
   };
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
@@ -1197,7 +1199,7 @@ const Play = ({
   }, [ghost, open, says, board]);
 
   // Under a hint only its own tape lies on the floor
-  const looked = ghost ? undefined : looking?.clue;
+  const looked = ghost || looking?.hasPicked ? undefined : looking?.clue;
   const light = useMemo(
     () =>
       looked === undefined ? null : lightOf(incident, incident.clues[looked]!),
@@ -1729,7 +1731,7 @@ const Play = ({
         askedAgain={askedAgain}
         pointing={pointing}
         onTick={tick}
-        onLook={lookAtStatement}
+        onLook={clue => lookAtStatement(clue)}
         // On the phone the list goes on under the finger
         onAll={!tall ? () => setOverlay('statements') : undefined}
         question={goalText(incident)}

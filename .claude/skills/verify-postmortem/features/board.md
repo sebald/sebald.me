@@ -10,7 +10,7 @@ The floor plan where the player places people by the rules: one per row and colu
 - `board-x`: an X for empty
 - `board-maybe`: a small face with a “?” for maybe, in SEV-2 and SEV-1
 - `board-undo`: undo and redo
-- `board-statements`: tick a statement, point at its people
+- `board-statements`: tick a statement by its box, point at its people, select them by a press beside the box
 - `board-more`: More, its switches, restart, leave
 
 ## How to get to it (user POV)
@@ -30,7 +30,7 @@ Preconditions: the flows open Day One's board from a save (`onBoard`).
 - **The X.** `-g "X"`
 - **Maybe.** `R maybe.spec.ts`: the picked face pressed again, its number or N
 - **By keys only.** `-g "plays by keys alone"`
-- **Statements.** `-g "statement"`
+- **Statements.** `-g "statement"`; selecting by them is in `where-they-fit.spec.ts`, `-g "a press on a statement"`
 - **More.** `-g "More"`. Restarting asks first. `openMore`, `moreLine` and `chooseMore` in `game.ts`; its lines are `menuitem` or `menuitemcheckbox`, not buttons
 
 ## Gotchas

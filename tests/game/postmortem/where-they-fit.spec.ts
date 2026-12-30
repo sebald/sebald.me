@@ -457,3 +457,193 @@ test.describe('where they fit', () => {
     });
   });
 });
+
+test.describe('a press on a statement', () => {
+  const isPicked = (page: Page, name: string) =>
+    expect(castMember(page, name)).toHaveAttribute('aria-pressed', 'true');
+  const byType = (type: string, subject: typeof nadia) =>
+    HARD.clues.find(clue => clue.type === type && clue.subject === subject.id)!
+      .text;
+  const ABOUT_THEO = byType('inRoom', theo);
+  const PAIR = byType('relativePosition', lena);
+  const NOBODY = HARD.clues.find(({ type }) => type === 'roomCount')!;
+  const say = (page: Page, text: string) =>
+    press(page, lineOf(page, text).getByText(text.split(' ').at(-1)!));
+  const boxOf = (page: Page, text: string) =>
+    lineOf(page, text).getByRole('button', { name: text, exact: true });
+
+  test('selects who it is about and shows where they can go, its box ticks it', async ({
+    page,
+  }) => {
+    await onHard(page);
+    await press(page, castMember(page, 'Lena'));
+    for (let i = 0; i < 2; i++) {
+      await say(page, ABOUT_THEO);
+      await isPicked(page, 'Theo');
+      await expect(castMember(page, 'Theo')).toHaveAccessibleName(
+        /^Theo, not placed$/,
+      );
+      await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), theo.id));
+    }
+    await expect(boxOf(page, ABOUT_THEO)).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await press(page, boxOf(page, PAIR));
+    await expect(boxOf(page, PAIR)).toHaveAttribute('aria-pressed', 'true');
+    await isPicked(page, 'Theo');
+  });
+
+  test('about two goes from one to the other, on a name or beside it, and stays where it is', async ({
+    page,
+  }) => {
+    await onHard(page);
+    await press(page, castMember(page, 'Theo'));
+    await atRest(page);
+    const line = lineOf(page, PAIR);
+    const top = async () => Math.round((await line.boundingBox())!.y);
+    const before = await top();
+    const words = line.getByText('was in the row');
+    const name = line.getByRole('button', { name: /^Lena: / });
+    for (const [target, member] of [
+      [words, lena],
+      [name, nadia],
+      [name, lena],
+      [words, nadia],
+    ] as const) {
+      await press(page, target);
+      await isPicked(page, member.name);
+      await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), member.id));
+      expect(await top()).toBe(before);
+    }
+
+    // With Nadia placed only Lena is left, whichever name is pressed
+    await press(page, cell(page, HARD, HARD.solution.get(nadia.id)!));
+    await press(page, castMember(page, 'Theo'));
+    for (let i = 0; i < 2; i++) {
+      await press(page, line.getByRole('button', { name: /^Nadia: / }));
+      await isPicked(page, 'Lena');
+    }
+  });
+
+  test('on a phone the first press after opening leaves it under the finger', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a list for the finger');
+    await onHard(page);
+    const line = lineOf(page, PAIR);
+    const { x, y, width, height } = (await line.boundingBox())!;
+    const tap = () => page.touchscreen.tap(x + width / 2, y + height / 2);
+    await tap();
+    await isPicked(page, 'Lena');
+    await page.waitForTimeout(400);
+    await tap();
+    await isPicked(page, 'Nadia');
+  });
+
+  test('of a mouse gives way to the next statement pointed at', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a mouse');
+    await onHard(page);
+    await say(page, ABOUT_THEO);
+    const own = canGoTo(HARD, emptyBoard(), theo.id);
+    await expectYellow(page, HARD, own);
+    await look(page, NOBODY.text);
+    await expectYellow(page, HARD, clueCells(HARD, NOBODY));
+    await page.mouse.move(0, 0);
+    await expectYellow(page, HARD, own);
+  });
+
+  test('that names nobody to place selects nobody and shows its place', async ({
+    page,
+  }) => {
+    await onHard(page);
+    await press(page, castMember(page, 'Theo'));
+    await say(page, NOBODY.text);
+    await isPicked(page, 'Theo');
+    await expectYellow(page, HARD, clueCells(HARD, NOBODY));
+    if (await touching(page)) await say(page, NOBODY.text);
+    else await page.mouse.move(0, 0);
+    await expectYellow(page, HARD, canGoTo(HARD, emptyBoard(), theo.id));
+
+    await press(page, cell(page, HARD, HARD.solution.get(theo.id)!));
+    await press(page, castMember(page, 'Lena'));
+    await say(page, ABOUT_THEO);
+    await isPicked(page, 'Lena');
+  });
+
+  test('never switches a maybe, and ends Cross out', async ({ page }) => {
+    await onHard(page);
+    await press(page, castMember(page, 'Theo'));
+    await press(page, castMember(page, 'Theo'));
+    const maybe = castMember(page, 'Theo');
+    await expect(maybe).toHaveAccessibleName(/, maybe,/);
+    await say(page, ABOUT_THEO);
+    await say(page, ABOUT_THEO);
+    await expect(maybe).toHaveAccessibleName(/, maybe,/);
+    await press(page, lineOf(page, PAIR).getByText('was in the row'));
+    await expect(castMember(page, 'Lena')).toHaveAccessibleName(
+      /^Lena, not placed$/,
+    );
+
+    await press(page, crossTool(page));
+    await expect(crossTool(page)).toHaveAttribute('aria-pressed', 'true');
+    await say(page, ABOUT_THEO);
+    await expect(crossTool(page)).toHaveAttribute('aria-pressed', 'false');
+    await isPicked(page, 'Theo');
+    // Whoever was selected before, too
+    await press(page, crossTool(page));
+    await say(page, ABOUT_THEO);
+    await expect(crossTool(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(castMember(page, 'Theo')).toHaveAccessibleName(
+      /^Theo, not placed$/,
+    );
+  });
+
+  test('selects nobody under an open hint', async ({ page }) => {
+    await onHard(page);
+    await press(page, castMember(page, 'Lena'));
+    await press(
+      page,
+      screen(page, 'Board').getByRole('button', { name: /^Hint/ }),
+    );
+    await say(page, ABOUT_THEO);
+    await isPicked(page, 'Lena');
+    await expect(boxOf(page, ABOUT_THEO)).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  test('selects nobody in Day One', async ({ page }) => {
+    await onBoard(page, saveWith(startDayOne));
+    await press(page, castMember(page, 'Jo'));
+    await say(page, 'Uwe was by a window.');
+    await isPicked(page, 'Jo');
+    await expectYellow(
+      page,
+      dayOne(),
+      clueCells(
+        dayOne(),
+        dayOne().clues.find(({ text }) => text === 'Uwe was by a window.')!,
+      ),
+    );
+  });
+
+  test('shows the statement’s own place with the option off', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('postmortem:can-go', 'off'),
+    );
+    await onHard(page);
+    await say(page, ABOUT_THEO);
+    await isPicked(page, 'Theo');
+    const about = HARD.clues.find(({ text }) => text === ABOUT_THEO)!;
+    await expectYellow(page, HARD, clueCells(HARD, about));
+    if (await touching(page)) await say(page, ABOUT_THEO);
+    else await page.mouse.move(0, 0);
+    await expectYellow(page, HARD, null);
+  });
+});
