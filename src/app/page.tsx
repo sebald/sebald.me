@@ -137,7 +137,7 @@ const CurrentWork = () => (
         src: '/home/marigold-icon.svg',
         // The panel's white light vanishes on a ground this light
         className:
-          '[--ui-panel-edge:linear-gradient(135deg,rgb(14_10_8/0.03),rgb(14_10_8/0.16))]',
+          '[--ui-panel-glint:rgb(255_255_255/0.75)] [--ui-panel-edge:linear-gradient(135deg,rgb(14_10_8/0.04),rgb(14_10_8/0.23))]',
       }}
       name="Marigold"
       href={MARIGOLD}
