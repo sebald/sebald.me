@@ -137,6 +137,7 @@ const CurrentWork = () => (
     <Entry
       icon={{
         src: '/home/marigold-icon.svg',
+        className: styles.marigold,
       }}
       name="Marigold"
       href={MARIGOLD}
