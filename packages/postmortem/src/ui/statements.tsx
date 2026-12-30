@@ -247,7 +247,9 @@ export const StatementLines = ({
   const { tall } = usePixels();
   const { needed } = useTallBoard();
   const lines = statementsFor(incident, selected);
+  /** Only by the keyboard: a click on a box leaves the focus there too, and is over */
   const [focused, setFocused] = useState<number | null>(null);
+  const mouse = useRef('');
 
   const list = useRef<HTMLUListElement>(null);
   const [fitting, setFitting] = useState({
@@ -413,11 +415,16 @@ export const StatementLines = ({
                   else if (pointerType === 'touch') pointing.onTap(index);
                   else onLook(looked ? null : index);
                 }}
-                onPointerEnter={event =>
-                  event.pointerType === 'mouse' &&
-                  !isUnseen(event.currentTarget) &&
-                  onLook(index)
-                }
+                // Not as it enters: the list can also move under a mouse that
+                // rests, and a browser may then send a move that is none
+                onPointerMove={event => {
+                  if (event.pointerType !== 'mouse') return;
+                  const now = `${event.clientX} ${event.clientY}`;
+                  const hasMoved = now !== mouse.current;
+                  mouse.current = now;
+                  if (hasMoved && !looked && !isUnseen(event.currentTarget))
+                    onLook(index);
+                }}
                 onPointerLeave={event =>
                   event.pointerType === 'mouse' && onLook(null)
                 }
@@ -442,11 +449,13 @@ export const StatementLines = ({
                     event.stopPropagation();
                     onTick(index);
                   }}
+                  onPointerDown={() => setFocused(null)}
                   onFocus={event => {
+                    // A press on the box ticks, it does not look. Asked now:
+                    // the next key makes this true for a click's focus too
+                    if (!event.currentTarget.matches(':focus-visible')) return;
                     setFocused(index);
-                    // A press on the box ticks, it does not look
-                    if (event.currentTarget.matches(':focus-visible'))
-                      onLook(index);
+                    onLook(index);
                   }}
                   onBlur={() => {
                     setFocused(null);

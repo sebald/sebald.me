@@ -288,4 +288,84 @@ test.describe('where they fit', () => {
     const next = nextUnplaced(incident, emptyBoard(), jo.id)!;
     await expect.poll(() => theirsInSight(next)).toBe(true);
   });
+
+  test.describe('by a number key, in a window too low for every statement', () => {
+    const LOW = incidents.find(({ id }) => id === 'INC-005')!;
+    const production = LOW.cast.at(-1)!;
+    const own = LOW.clues.find(clue => namedIn(clue).includes(production.id))!;
+    const lines = (page: Page) =>
+      screen(page, 'Board')
+        .getByRole('list', { name: 'Statements' })
+
+        // Those out of sight have no role
+        .locator('[data-point]');
+    /** Production's only statement is the last of eight, and out of sight */
+    const lastInSight = async (page: Page) => {
+      await page.setViewportSize({ width: 800, height: 450 });
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, ...solvedBefore(LOW.id), save =>
+          startIncident(save, LOW.id),
+        ),
+      );
+      await expect(lines(page).last()).toHaveText(own.text);
+      await expect(lines(page).last()).toBeHidden();
+      const shown = await lines(page).evaluateAll(all =>
+        all.flatMap((line, n) =>
+          getComputedStyle(line).visibility === 'visible' ? [n] : [],
+        ),
+      );
+      return lines(page).nth(shown.at(-1)!);
+    };
+    const pickProduction = async (page: Page) => {
+      await page.keyboard.press(String(LOW.cast.length));
+      await expect(castMember(page, production.name)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    };
+
+    test.beforeEach(({ page: _ }, { project }) => {
+      test.skip(project.name === 'phone', 'a mouse and keys');
+    });
+
+    test('their statement comes into sight after a box was ticked', async ({
+      page,
+    }) => {
+      const line = await lastInSight(page);
+      await line.getByRole('button').first().click();
+      await page.mouse.move(0, 0);
+      await pickProduction(page);
+      await expect(lines(page).last()).toBeVisible();
+      await expectYellow(page, LOW, canGoTo(LOW, emptyBoard(), production.id));
+    });
+
+    test('a statement that slides under the resting mouse is not looked at until the mouse moves', async ({
+      page,
+    }) => {
+      const line = await lastInSight(page);
+      const { x, y, width, height } = (await line.boundingBox())!;
+      const [atX, atY] = [x + width / 2, y + height / 2];
+      await page.mouse.move(atX, atY);
+      await expect(line).toHaveAttribute('data-looked');
+      await pickProduction(page);
+      await expect(lines(page).last()).toBeVisible();
+      // Longer than a statement's place takes to come
+      await page.waitForTimeout(500);
+      await expectYellow(page, LOW, canGoTo(LOW, emptyBoard(), production.id));
+
+      const under = () =>
+        lines(page).evaluateAll(
+          (all, y) =>
+            all.findIndex(each => {
+              const box = each.getBoundingClientRect();
+              return box.top <= y && box.bottom > y;
+            }),
+          atY,
+        );
+      const now = await under();
+      await page.mouse.move(atX + 3, atY);
+      await expect(lines(page).nth(now)).toHaveAttribute('data-looked');
+    });
+  });
 });
