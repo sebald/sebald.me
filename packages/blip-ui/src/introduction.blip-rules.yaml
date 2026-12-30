@@ -59,6 +59,10 @@ rules:
     fix: |
       /* the game's CSS: sentences stop growing at 16 px */
       [data-stage] { --bui-reading-max: 1rem; }
+  - id: F-HIERARCHY-1
+    text: Show structure, grouping, emphasis and what can be pressed first by whitespace, spacing and visual hierarchy (a spacing role, the order, a text's colour, size and weight from its role or part); add no line, background, box or decorative mark for it. What the kit's parts draw as their own (a Window's frame, a Button's face, a MenuDivider, a field's underline, the cursor) is not meant.
+    web: contradicts
+    markers: [review]
   - id: F-DISABLED-1
     text: Show what cannot be used right now as bui-disabled, never an opacity of your own.
     web: contradicts
