@@ -263,6 +263,8 @@ export const StatementLines = ({
   const holds =
     pressed?.asked === asked && (open === '' || open === pressed.open);
   if (pressed && !holds) setPressed(null);
+  // Closed, it is over: the same hint opened again is a new one
+  else if (pressed?.open && open === '') setPressed({ ...pressed, open });
   const held = focused ?? (holds ? pressed.index : null);
   const mouse = useRef('');
 

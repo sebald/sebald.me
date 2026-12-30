@@ -334,6 +334,47 @@ test.describe('where they fit', () => {
     await expect(list.locator('[data-about]').first()).toBeInViewport();
   });
 
+  test('on a phone a hint asked for again after a tick brings its statement back', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a list for the finger');
+    const incident = incidents.find(({ id }) => id === 'INC-005')!;
+    await page.setViewportSize({ width: 375, height: 667 });
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, ...solvedBefore(incident.id), save =>
+        startIncident(save, incident.id),
+      ),
+    );
+    const board = screen(page, 'Board');
+    const list = board.getByRole('list', { name: 'Statements' });
+    const hint = board.getByRole('region', { name: 'Hint' });
+    const ask = board.getByRole('button', { name: /Hint$/ });
+    await press(page, ask);
+    await expect(hint).toBeVisible();
+    await page.waitForTimeout(300);
+    // Below the hint's own, so that the ticked one can be whole without it
+    await press(
+      page,
+      list.locator('[data-point="clue 4"]').getByRole('button').first(),
+    );
+    await expect(hint).toBeHidden();
+    await list.evaluate(ul => ul.scrollTo(0, 0));
+    await page.waitForTimeout(400);
+    await press(page, ask);
+    await expect(hint).toBeVisible();
+    await page.waitForTimeout(400);
+    const isWhole = await list.evaluate(ul => {
+      const { top, bottom } = ul.getBoundingClientRect();
+      const start = top + parseFloat(getComputedStyle(ul).paddingTop);
+      return [...ul.querySelectorAll('[data-hinted]')].map(line => {
+        const box = line.getBoundingClientRect();
+        return box.top >= start - 1 && box.bottom <= bottom + 1;
+      });
+    });
+    expect(isWhole).toEqual([true]);
+  });
+
   test.describe('by a number key, in a window too low for every statement', () => {
     const rosa = memberOf(HARD, 'Rosa');
     const own = HARD.clues.find(clue => namedIn(clue).includes(rosa.id))!;
