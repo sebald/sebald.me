@@ -29,7 +29,7 @@ import { Controls } from './controls';
 import { HUGS_ROWS } from './dialog-size';
 import { SEVERITY_LABELS } from './incidents';
 import { SkipOffer } from './skip-offer';
-import { Page, SHORT_ROWS, Stage } from './stage';
+import { Page, Stage } from './stage';
 import { cn } from './styles.utils';
 
 interface BriefingProps {
@@ -59,11 +59,11 @@ const KEYS_ROWS = 230;
 /** The same as `WIDE_ROWS` for a phone, in ems as text has a smallest size: 360 by 640 has the room, 320 by 568 does not */
 const PHONE_EMS = 36;
 
+/** More of them where the ghost's offer comes under the suspects' jobs and a board in progress, a line each: 412 by 640 has not the room, 390 by 664 has */
+const OFFER_EMS = 2;
+
 /** Narrower than this (390 px) five jobs in a row touch: Designer beside Designer */
 const JOBS_EMS = 22.5;
-
-/** A phone with fewer rows (375 by 553 has 472) has no room for the ghost under the window; with a board in progress, whose menu has a line more, already below `SHORT_ROWS` */
-const OFFER_ROWS = 465;
 
 /** The incident's ticket, in the order it is needed: what happened, what to find out, who it could be */
 export const Briefing = ({
@@ -87,10 +87,11 @@ const Ticket = ({
 }: BriefingProps) => {
   const { tall, rows, columns, scale } = usePixels();
   const font = fontSizeFor(scale, tall);
-  const low = tall ? (rows * scale) / font < PHONE_EMS : rows < WIDE_ROWS;
+  const jobs = !tall || (columns * scale) / font >= JOBS_EMS;
+  const least = PHONE_EMS + (onSkip && playing && jobs ? OFFER_EMS : 0);
+  const low = tall ? (rows * scale) / font < least : rows < WIDE_ROWS;
   const tiny = tall && low;
   const keys = tall ? !low : rows >= KEYS_ROWS;
-  const jobs = !tall || (columns * scale) / font >= JOBS_EMS;
   const [asking, setAsking] = useState(false);
   useKeys({ Escape: onBack }, !asking);
   const target = incident.cast.find(member => member.id === incident.target);
@@ -201,11 +202,7 @@ const Ticket = ({
               {/* Upright the bar of controls has it */}
               {!tall && (playing ? <PickerGroup>{back}</PickerGroup> : back)}
               {onSkip && (
-                <SkipOffer
-                  size={incident.board.size}
-                  short={tall && rows < (playing ? SHORT_ROWS : OFFER_ROWS)}
-                  onSkip={onSkip}
-                />
+                <SkipOffer size={incident.board.size} onSkip={onSkip} />
               )}
             </Picker>
           </Actions>

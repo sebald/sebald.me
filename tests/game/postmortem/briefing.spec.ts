@@ -225,6 +225,72 @@ test.describe('the ghost in Day One’s briefing', () => {
       await expect(skip(page)).toHaveCount(0);
     });
 
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('can be tapped after the window got lower', async ({ page }) => {
+      test.skip(!(await touching(page)), 'phones');
+      await offered(page);
+      await page.waitForTimeout(DELIBERATE_MS);
+      await page.setViewportSize({ width: 412, height: 500 });
+      // The bar glides up over what was above it
+      await page.waitForTimeout(400);
+      await skip(page).tap({ timeout: 5000 });
+      await expect(screen(page, 'Briefing')).toContainText(
+        'The Missing Yoghurt',
+      );
+    });
+  });
+
+  for (const half of [false, true])
+    test(`can be tapped on every phone${half ? ', half done' : ''}`, async ({
+      page,
+    }) => {
+      test.skip(!(await touching(page)), 'phones');
+      test.slow();
+      await openWith(
+        page,
+        saveWith(save => (half ? startIncident(save, 'INC-000') : save)),
+      );
+      await choose(page, 'Incidents');
+      await choose(page, /^INC-000 Day One/);
+      await expect(skip(page)).toBeVisible();
+      const hidden: string[] = [];
+      for (const width of [320, 344, 360, 375, 390, 412, 430])
+        for (const height of [
+          480, 512, 520, 568, 616, 624, 640, 664, 720, 900,
+        ]) {
+          await page.setViewportSize({ width, height });
+          await expect
+            .poll(() =>
+              screen(page, 'Briefing').evaluate(
+                (stage, size) => {
+                  // The stage rounds to its own pixels
+                  const { width, height } = stage.getBoundingClientRect();
+                  return Math.max(
+                    Math.abs(width - size.width),
+                    Math.abs(height - size.height),
+                  );
+                },
+                { width, height },
+              ),
+            )
+            .toBeLessThan(3);
+          await skip(page).scrollIntoViewIfNeeded();
+          const isHit = await skip(page).evaluate(async line => {
+            await new Promise(done =>
+              requestAnimationFrame(() => requestAnimationFrame(done)),
+            );
+            const { left, top, width, height } = line.getBoundingClientRect();
+            return line.contains(
+              document.elementFromPoint(left + width / 2, top + height / 2),
+            );
+          });
+          if (!isHit) hidden.push(`${width}x${height}`);
+        }
+      expect(hidden).toEqual([]);
+    });
+
   for (const [width, height] of [
     [412, 839],
     [390, 664],

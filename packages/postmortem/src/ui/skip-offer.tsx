@@ -7,11 +7,10 @@ import {
   useInputKind,
   usePixels,
 } from '@sebald/blip-ui';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { GHOST } from '../assets/manifest';
 import { FLOATS } from './floats';
-import { Tailless } from './ghost';
 import { ENTERS } from './ghost-dissolve';
 import { GhostPicture, preloadGhost, useLevel } from './ghost-picture';
 import { SECOND_TAP_MS, swallowSecondTap } from './second-tap';
@@ -36,91 +35,84 @@ const ON_PAPER = [
   '[--bui-text-selected:var(--bui-paper-foreground)]',
 ];
 
+/** The best first: with the ghost, in one line without it, and that line in the menu, which scrolls */
+const FITS = ['ghost', 'line', 'row'] as const;
+
+/** Between the offer and the bar of controls at least, in stage pixels */
+const APART = 2;
+
 /**
  * The ghost in Day One's briefing, asking whether to skip it. A line of the
  * briefing's menu, its last, so the arrows reach it and there is one cursor.
  * It stands off the menu, in the window's free corner or under a phone's
- * window, and takes no room there: nothing moves as it comes
+ * window, and takes no room there: nothing moves as it comes. Only on a phone
+ * too low for a line under the window is it in the menu itself
  */
 export const SkipOffer = ({
   size,
-  short,
   onSkip,
 }: {
   /** Cells a side of the incident's board, whose ghost it is */
   size: number;
-  /** A phone with room for one line under the window: the words alone, without the ghost */
-  short: boolean;
   onSkip: () => void;
 }) => {
   const id = useId();
-  const { tall, rows } = usePixels();
-  const asks = short ? ASKS_SHORT : ASKS;
+  const { tall, rows, scale } = usePixels();
   const announce = useAnnounce();
   const touch = useInputKind() === 'touch';
   const level = useLevel(ENTERS, COMES_MS);
+  const art = useGhostPixel(size);
   const shownAt = useRef(Infinity);
+  const offer = useRef<HTMLLIElement>(null);
+  const [isBeside, setIsBeside] = useState(true);
+  // Measured, as no CSS tells a line of the menu how much is free under the
+  // window it is in. Tried on the element itself: a render for each would
+  // start its way in again
+  useLayoutEffect(() => {
+    const own = offer.current;
+    const page = own?.closest('[data-slot=screen]');
+    const card = own?.closest('[data-slot=window]');
+    const bar = own
+      ?.closest('[data-stage]')
+      ?.querySelector('[data-slot=controls]');
+    if (!own || !page || !card || !bar) return;
+    const fitIn = () => {
+      for (const fit of tall ? FITS : FITS.slice(0, 1)) {
+        own.dataset.fit = fit;
+        const { bottom } = own.getBoundingClientRect();
+        if (bottom + APART * scale <= bar.getBoundingClientRect().top) break;
+      }
+      setIsBeside(own.dataset.fit === 'ghost');
+    };
+    fitIn();
+    // The page glides to a new height, and the bar with it
+    const watch = new ResizeObserver(fitIn);
+    watch.observe(page);
+    watch.observe(card);
+    return () => watch.disconnect();
+  }, [tall, scale]);
   useEffect(() => {
     shownAt.current = performance.now();
     preloadGhost(['talk']);
-    announce(asks);
-  }, [announce, asks]);
-  const art = useGhostPixel(size);
-  const row = (
-    <ul
-      aria-labelledby={id}
-      className={cn(
-        'm-0 list-none p-0',
-        // The row's room for a cursor, which a finger never shows
-        touch && '-ml-cursor-column',
-        ON_PAPER,
-      )}
-    >
-      <PickerItem
-        id="skip"
-        onSelect={() => {
-          // The second tap on the title's Start, which was where this is now
-          if (performance.now() - shownAt.current <= SECOND_TAP_MS) return;
-          swallowSecondTap();
-          onSkip();
-        }}
-      >
-        <span className="underline decoration-dotted decoration-[length:max(1px,var(--px)/2)] underline-offset-[0.3em]">
-          Skip Day One
-        </span>
-      </PickerItem>
-    </ul>
-  );
-  const comes = {
-    className: 'animate-ghost-says motion-reduce:animate-none',
-    style: { animationDelay: `${COMES_MS}ms` },
-  };
-  if (short)
-    return (
-      <li className="absolute -inset-x-1 top-full mt-related">
-        <Tailless className={cn('py-0', comes.className)} style={comes.style}>
-          <div className="-mr-control flex items-center justify-between">
-            <span id={id}>{asks}</span>
-            {row}
-          </div>
-        </Tailless>
-      </li>
-    );
+    announce(offer.current?.dataset.fit === 'ghost' ? ASKS : ASKS_SHORT);
+  }, [announce]);
   return (
     <li
+      ref={offer}
       className={cn(
-        'absolute flex items-center',
-        'not-tall:right-section not-tall:bottom-[calc(var(--px)*16)] not-tall:w-[calc(var(--px)*132)]',
+        'group/offer flex items-center',
+        'not-tall:absolute not-tall:right-section not-tall:bottom-[calc(var(--px)*16)] not-tall:w-[calc(var(--px)*132)]',
+        'tall:not-data-[fit=row]:absolute tall:not-data-[fit=row]:top-full tall:not-data-[fit=row]:mt-related',
         // The ghost's art has room on its sides: the figure starts where the window does
-        'tall:-right-1 tall:-left-3 tall:top-full',
-        tall && (rows < SHORT_ROWS ? 'mt-related' : 'mt-section'),
+        'tall:data-[fit=ghost]:-right-1 tall:data-[fit=ghost]:-left-3 tall:data-[fit=line]:-inset-x-1',
+        tall && rows >= SHORT_ROWS && 'data-[fit=ghost]:mt-section!',
       )}
       style={artUnit(art)}
     >
       <span
         aria-hidden
         data-slot="ghost"
-        className="block shrink-0"
+        className="hidden shrink-0 group-data-[fit=ghost]/offer:block"
         style={{ width: artPx(GHOST.width), height: artPx(GHOST.height) }}
       >
         <span className={cn('block size-full', FLOATS)}>
@@ -130,12 +122,49 @@ export const SkipOffer = ({
       <SpeechBubble
         side="left"
         align="start"
-        offset={TAIL[tall ? 'tall' : 'wide']}
-        className={cn('min-w-0 tall:pb-0', comes.className)}
-        style={comes.style}
+        // Off the bubble, as in `Tailless`, with nobody beside it to point at
+        offset={isBeside ? TAIL[tall ? 'tall' : 'wide'] : -20}
+        className={cn(
+          'min-w-0 tall:pb-0',
+          'group-not-data-[fit=ghost]/offer:w-full group-not-data-[fit=ghost]/offer:py-0 group-not-data-[fit=ghost]/offer:[clip-path:inset(0)]',
+          'animate-ghost-says motion-reduce:animate-none',
+        )}
+        style={{ animationDelay: `${COMES_MS}ms` }}
       >
-        <span id={id}>{asks}</span>
-        {row}
+        <div className="group-not-data-[fit=ghost]/offer:-mr-control group-not-data-[fit=ghost]/offer:flex group-not-data-[fit=ghost]/offer:items-center group-not-data-[fit=ghost]/offer:justify-between">
+          <span id={id}>
+            <span className="hidden group-data-[fit=ghost]/offer:inline">
+              {ASKS}
+            </span>
+            <span className="group-data-[fit=ghost]/offer:hidden">
+              {ASKS_SHORT}
+            </span>
+          </span>
+          <ul
+            aria-labelledby={id}
+            className={cn(
+              'm-0 list-none p-0',
+              // The row's room for a cursor, which a finger never shows
+              touch && '-ml-cursor-column',
+              ON_PAPER,
+            )}
+          >
+            <PickerItem
+              id="skip"
+              onSelect={() => {
+                // The second tap on the title's Start, which was where this is now
+                if (performance.now() - shownAt.current <= SECOND_TAP_MS)
+                  return;
+                swallowSecondTap();
+                onSkip();
+              }}
+            >
+              <span className="underline decoration-dotted decoration-[length:max(1px,var(--px)/2)] underline-offset-[0.3em]">
+                Skip Day One
+              </span>
+            </PickerItem>
+          </ul>
+        </div>
       </SpeechBubble>
     </li>
   );
