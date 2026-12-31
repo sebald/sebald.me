@@ -111,7 +111,7 @@ export const NAMES: Record<CharacterId, string> = {
   'web-address': 'the web address',
 };
 
-/** What a person does in the office, for the small line under their name. Statements never use it */
+/** What a person does in the office, for the second line of their nameplate. Statements never use it */
 export const JOBS: Record<PersonId, string> = {
   'pm-jo': 'PM',
   'pm-piet': 'PM',
@@ -127,4 +127,10 @@ export const JOBS: Record<PersonId, string> = {
   it: 'IT',
   'agile-coach': 'Agile Coach',
   leni: 'Office dog',
+};
+
+/** A job that is too long for the plate on a small face, on a phone or in a small window. For the eye: a screen reader hears `JOBS` */
+export const SHORT_JOBS: Partial<Record<PersonId, string>> = {
+  'agile-coach': 'Coach',
+  leni: 'Dog',
 };

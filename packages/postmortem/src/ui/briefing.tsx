@@ -8,10 +8,12 @@ import {
   Legend,
   NamedPortrait,
   Nameplate,
+  NameplateInfo,
   Picker,
   PickerGroup,
   PickerItem,
   Portrait,
+  PortraitList,
   ScreenTitle,
   Text,
   Title,
@@ -22,9 +24,9 @@ import {
 } from '@sebald/blip-ui';
 import { type CSSProperties, type PropsWithChildren, useState } from 'react';
 
-import { isPerson, JOBS } from '../lib/cast';
+import { isPerson, JOBS, SHORT_JOBS } from '../lib/cast';
 import { goalText } from '../lib/ending';
-import type { Incident } from '../lib/incident';
+import type { CastMember, Incident } from '../lib/incident';
 import { capital } from '../lib/named';
 import { cardName, Face, FaceTile } from './cast';
 import { Controls } from './controls';
@@ -49,7 +51,7 @@ interface BriefingProps {
 /** A suspect's face without its border, in stage pixels; on a low stage smaller, so the menu stays in view */
 const SUSPECT_TILE = {
   wide: { usual: 28, low: 22 },
-  tall: { usual: 40, low: 30 },
+  tall: { usual: 40, low: 36 },
 } as const;
 
 /** The target's on a low phone, the least that leaves “Yoghurt” on its plate letters to read */
@@ -70,8 +72,17 @@ const PHONE_EMS = 36;
 /** More of them where the ghost's offer comes under the suspects' jobs and a board in progress, a line each: 412 by 640 has not the room, 390 by 664 has */
 const OFFER_EMS = 2;
 
-/** Narrower than this (390 px) five jobs in a row touch: Designer beside Designer */
-const JOBS_EMS = 22.5;
+/** Narrower than this (357 px) “Designer” has letters of less than 9.5 px on a plate. On a low phone no job shows, for the room under it */
+const JOBS_EMS = 21;
+
+/** A face so wide, in CSS pixels, has “Agile Coach” on its plate in letters of 10 px, a smaller one only “Coach” */
+const LONG_JOBS_FROM = 70;
+
+/** Nothing for a thing, which has no job */
+const jobOf = ({ character }: CastMember, short = false) =>
+  isPerson(character)
+    ? (short && SHORT_JOBS[character]) || JOBS[character]
+    : '';
 
 /** The incident's ticket, in the order it is needed: what happened, what to find out, who it could be */
 export const Briefing = ({
@@ -95,16 +106,18 @@ const Ticket = ({
 }: BriefingProps) => {
   const { tall, rows, columns, scale } = usePixels();
   const font = fontSizeFor(scale, tall);
-  const jobs = !tall || (columns * scale) / font >= JOBS_EMS;
-  const least = PHONE_EMS + (onSkip && playing && jobs ? OFFER_EMS : 0);
+  const fitsJobs = !tall || (columns * scale) / font >= JOBS_EMS;
+  const least = PHONE_EMS + (onSkip && playing && fitsJobs ? OFFER_EMS : 0);
   const low = tall ? (rows * scale) / font < least : rows < WIDE_ROWS;
   const tiny = tall && low;
+  const hasJobs = fitsJobs && !tiny;
   const keys = tall ? !low : rows >= KEYS_ROWS;
   const [asking, setAsking] = useState(false);
   useKeys({ Escape: onBack }, !asking);
   const target = incident.cast.find(member => member.id === incident.target);
 
   const tile = SUSPECT_TILE[tall ? 'tall' : 'wide'][low ? 'low' : 'usual'];
+  const isSmall = tile * scale < LONG_JOBS_FROM;
   const intro = (
     <p className="m-0">
       <Typewriter aria-hidden sound>
@@ -174,33 +187,38 @@ const Ticket = ({
             </div>
             <div className="flex flex-col gap-related">
               <Text size="small">Suspects</Text>
-              <ul
+              <PortraitList
                 aria-label="Suspects"
-                className="m-0 grid w-fit max-w-full list-none auto-cols-fr grid-flow-col gap-section p-0 tall:gap-regular tall:text-[0.85em]"
-                style={tileOf(tile)}
+                className="gap-section tall:gap-regular tall:text-[0.93em]"
               >
-                {incident.suspects.map(member => (
-                  <li
-                    key={member.id}
-                    className="flex flex-col items-start gap-related leading-[1.2]"
-                  >
-                    <Portrait className="size-(--tile)">
-                      <FaceTile member={member} />
-                    </Portrait>
-                    <div className="min-w-0">
-                      {capital(member.name)}
-                      {isPerson(member.character) && (
-                        <Text
-                          size="small"
-                          className={jobs ? undefined : 'sr-only'}
+                {incident.suspects.map(member => {
+                  const name = capital(member.name);
+                  const job = jobOf(member);
+                  return (
+                    <li key={member.id}>
+                      <NamedPortrait>
+                        <Portrait
+                          className="size-(--tile)"
+                          style={tileOf(tile)}
                         >
-                          {JOBS[member.character]}
-                        </Text>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                          <FaceTile member={member} />
+                        </Portrait>
+                        <Nameplate>
+                          {name}
+                          {job && hasJobs && (
+                            <NameplateInfo>
+                              {jobOf(member, isSmall)}
+                            </NameplateInfo>
+                          )}
+                        </Nameplate>
+                        <span className="sr-only">
+                          {[name, job].filter(Boolean).join(', ')}
+                        </span>
+                      </NamedPortrait>
+                    </li>
+                  );
+                })}
+              </PortraitList>
             </div>
           </Content>
           <Actions>

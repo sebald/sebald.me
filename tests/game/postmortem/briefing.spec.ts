@@ -53,7 +53,7 @@ test.describe('the briefing', () => {
     await choose(page, 'Incidents');
     await choose(page, /^INC-001 /);
     const briefing = screen(page, 'Briefing');
-    const plate = briefing.locator('[data-slot=nameplate]');
+    const plate = briefing.locator('[data-slot=nameplate]').first();
     await expect(plate).toHaveText('Yoghurt');
     await expect(plate).toHaveAttribute('aria-hidden', 'true');
     const sizes =
@@ -89,6 +89,67 @@ test.describe('the briefing', () => {
         expect(own.y).toBeLessThan(edge);
         expect(own.y + own.height).toBeGreaterThan(edge);
       }).toPass();
+    }
+  });
+
+  test('has each suspect’s name and job on a plate, whole, and reads both out in full', async ({
+    page,
+  }, { project }) => {
+    await openWith(page, saveWith(skipOnboarding));
+    await choose(page, 'Incidents');
+    await choose(page, /^INC-001 /);
+    const suspects = screen(page, 'Briefing').getByRole('list', {
+      name: 'Suspects',
+    });
+    const plates = suspects.locator('[data-slot=nameplate]');
+    const phone = project.name === 'phone';
+    for (const [width, height, dog] of phone
+      ? ([
+          [412, 839, 'Dog'],
+          [390, 844, 'Dog'],
+          [360, 640, 'Dog'],
+          [375, 553, ''],
+          [320, 568, ''],
+        ] as const)
+      : ([
+          [1280, 800, 'Office dog'],
+          [776, 500, 'Dog'],
+        ] as const)) {
+      await page.setViewportSize({ width, height });
+      // The page glides to its new size
+      await expect(async () => {
+        expect(await plates.allTextContents()).toEqual(
+          dog
+            ? ['JoPM', 'NadiaPM', 'BoDev', 'WalterBoss', `Leni${dog}`]
+            : ['Jo', 'Nadia', 'Bo', 'Walter', 'Leni'],
+        );
+        const spare = await plates.evaluateAll(all =>
+          all.map(plate => {
+            const box = plate.firstElementChild!.getBoundingClientRect();
+            const texts = document.createTreeWalker(plate, 4);
+            const range = document.createRange();
+            let least = Infinity;
+            while (texts.nextNode()) {
+              range.selectNodeContents(texts.currentNode);
+              const { left, right } = range.getBoundingClientRect();
+              least = Math.min(least, left - box.left, box.right - right);
+            }
+            return least;
+          }),
+        );
+        expect(Math.min(...spare), `${width} by ${height}`).toBeGreaterThan(0);
+        await expect(
+          screen(page, 'Briefing').getByRole('button', { name: 'Start' }),
+        ).toBeInViewport({ ratio: 0.99 });
+      }).toPass();
+      await expect(suspects).toMatchAriaSnapshot(`
+        - list "Suspects":
+          - listitem: Jo, PM
+          - listitem: Nadia, PM
+          - listitem: Bo, Dev
+          - listitem: Walter, Boss
+          - listitem: Leni, Office dog
+      `);
     }
   });
 
