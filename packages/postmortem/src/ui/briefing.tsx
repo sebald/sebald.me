@@ -6,6 +6,8 @@ import {
   Content,
   fontSizeFor,
   Legend,
+  NamedPortrait,
+  Nameplate,
   Picker,
   PickerGroup,
   PickerItem,
@@ -24,7 +26,7 @@ import { isPerson, JOBS } from '../lib/cast';
 import { goalText } from '../lib/ending';
 import type { Incident } from '../lib/incident';
 import { capital } from '../lib/named';
-import { Face, FaceTile } from './cast';
+import { cardName, Face, FaceTile } from './cast';
 import { Controls } from './controls';
 import { HUGS_ROWS } from './dialog-size';
 import { SEVERITY_LABELS } from './incidents';
@@ -49,6 +51,12 @@ const SUSPECT_TILE = {
   wide: { usual: 28, low: 22 },
   tall: { usual: 40, low: 30 },
 } as const;
+
+/** The target's on a low phone, the least that leaves “Yoghurt” on its plate letters to read */
+const TINY_TARGET = 38;
+
+const tileOf = (size: number) =>
+  ({ '--tile': `calc(var(--px) * ${size})` }) as CSSProperties;
 
 /** From here on the wide stage has room for the whole menu below the usual sizes */
 const WIDE_ROWS = 250;
@@ -133,11 +141,26 @@ const Ticket = ({
             <div
               className={cn(
                 'flex items-center',
-                tiny ? 'gap-regular' : 'gap-section',
+                // The plate hangs into the gap below, or Day One's ghost has no room at 375 by 553
+                tiny ? '-mb-joined gap-regular' : 'gap-section',
               )}
             >
               {target && (
-                <Face member={target} size={tiny ? 'medium' : 'large'} />
+                <NamedPortrait>
+                  {tiny ? (
+                    <Portrait
+                      className="size-(--tile)"
+                      style={tileOf(TINY_TARGET)}
+                    >
+                      <FaceTile member={target} />
+                    </Portrait>
+                  ) : (
+                    <Face member={target} size="large" />
+                  )}
+                  <Nameplate variant="special">
+                    {cardName(target, tall)}
+                  </Nameplate>
+                </NamedPortrait>
               )}
               <div className="flex min-w-0 flex-1 flex-col gap-regular">
                 {!tall && intro}
@@ -151,9 +174,7 @@ const Ticket = ({
               <ul
                 aria-label="Suspects"
                 className="m-0 grid w-fit max-w-full list-none auto-cols-fr grid-flow-col gap-section p-0 tall:gap-regular tall:text-[0.85em]"
-                style={
-                  { '--tile': `calc(var(--px) * ${tile})` } as CSSProperties
-                }
+                style={tileOf(tile)}
               >
                 {incident.suspects.map(member => (
                   <li

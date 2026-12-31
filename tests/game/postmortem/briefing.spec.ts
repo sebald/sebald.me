@@ -46,6 +46,51 @@ test.describe('the briefing', () => {
     await expect(briefing).toContainText('Who was alone with the laptop?');
   });
 
+  test('has the target’s name in brass on its picture, large enough to read on every phone', async ({
+    page,
+  }, { project }) => {
+    await openWith(page, saveWith(skipOnboarding));
+    await choose(page, 'Incidents');
+    await choose(page, /^INC-001 /);
+    const briefing = screen(page, 'Briefing');
+    const plate = briefing.locator('[data-slot=nameplate]');
+    await expect(plate).toHaveText('Yoghurt');
+    await expect(plate).toHaveAttribute('aria-hidden', 'true');
+    const sizes =
+      project.name === 'phone'
+        ? [
+            [412, 839],
+            [390, 664],
+            [375, 553],
+            [360, 640],
+          ]
+        : [
+            [1280, 800],
+            [776, 500],
+          ];
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await expect
+        .poll(
+          () =>
+            plate
+              .locator('> span')
+              .evaluate(e => parseFloat(getComputedStyle(e).fontSize)),
+          `${width} by ${height}`,
+        )
+        .toBeGreaterThan(10.5);
+      const face = (await briefing
+        .locator('[data-slot=portrait]')
+        .first()
+        .boundingBox())!;
+      const { x, y, width: wide, height: high } = (await plate.boundingBox())!;
+      expect(x).toBeGreaterThanOrEqual(face.x - 0.5);
+      expect(x + wide).toBeLessThanOrEqual(face.x + face.width + 0.5);
+      expect(y).toBeLessThanOrEqual(face.y + face.height);
+      expect(y + high).toBeGreaterThan(face.y + face.height);
+    }
+  });
+
   test('starts the incident on a fresh board and says so', async ({ page }) => {
     const events = await recordEvents(page);
     await open(page);
