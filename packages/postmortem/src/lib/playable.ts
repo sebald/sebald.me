@@ -214,6 +214,24 @@ const aloneIsClear = (incident: Incident): boolean => {
 const quoted = (incident: Incident, i: number) =>
   `clues[${i}] "${incident.clues[i]!.text}"`;
 
+const notesFor = (
+  incident: Incident,
+  used: ReadonlySet<number>,
+  limit: MarkingTechnique,
+) => {
+  const notes: string[] = [];
+  incident.clues.forEach((_, i) => {
+    if (!used.has(i)) return;
+    const without = {
+      ...incident,
+      clues: incident.clues.filter((_clue, other) => other !== i),
+    };
+    if (solveByMarking(without, limit).solved)
+      notes.push(`${quoted(incident, i)}: the solve finishes without it`);
+  });
+  return notes;
+};
+
 /** The easy severities start with someone to place, so the first move is never a search for an X */
 export const needsFoothold = (severity: Severity) =>
   severity === 'onboarding' || severity === 'SEV-4';
@@ -257,7 +275,6 @@ export const playability = (incident: Incident): Playability => {
   const severity = severityBy(incident, record);
   const opening = openingOf(incident, limit);
   const faults: string[] = [];
-  const notes: string[] = [];
 
   if (!solved)
     faults.push(
@@ -267,18 +284,10 @@ export const playability = (incident: Incident): Playability => {
     if (severity !== stated)
       faults.push(`severity: rates ${severity}, the file says ${stated}`);
     incident.clues.forEach((_, i) => {
-      if (!used.has(i)) {
+      if (!used.has(i))
         faults.push(
           `${quoted(incident, i)}: never used, no placement rests on it`,
         );
-        return;
-      }
-      const without = {
-        ...incident,
-        clues: incident.clues.filter((_clue, other) => other !== i),
-      };
-      if (solveByMarking(without, limit).solved)
-        notes.push(`${quoted(incident, i)}: the solve finishes without it`);
     });
   }
   if (opening < MIN_OPENING)
@@ -331,6 +340,7 @@ export const playability = (incident: Incident): Playability => {
   if (whatIfs > MAX_WHAT_IFS)
     faults.push(`what if: ${whatIfs} needed, at most ${MAX_WHAT_IFS}`);
 
+  let notes: string[] | undefined;
   return {
     severity,
     record,
@@ -343,6 +353,8 @@ export const playability = (incident: Incident): Playability => {
     opening,
     needed,
     faults,
-    notes,
+    get notes() {
+      return (notes ??= solved ? notesFor(incident, used, limit) : []);
+    },
   };
 };
