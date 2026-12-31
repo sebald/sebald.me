@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 import { nameplateSize } from '../../src/components/nameplate/nameplate.layout';
 import { escapes } from './layout';
@@ -194,6 +194,121 @@ for (const [scale, layout] of [
     expect(await escapes(page)).toEqual([]);
   });
 
+/** Device pixels of brass between a screw and the nearest letter, or `none` without screws */
+const brass = async (page: Page, root: Locator) => {
+  const [box, scale] = await root.evaluate(one => {
+    const { x, y, width, height } = one
+      .querySelector(':scope > span > span:nth-child(2)')!
+      .getBoundingClientRect();
+    return [{ x, y, width, height }, devicePixelRatio] as const;
+  });
+  if (!box.height) return 'none';
+  const picture = (await page.screenshot()).toString('base64');
+  return page.evaluate(
+    async ([picture, box, scale]) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${picture}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      const at = (x: number, y: number) =>
+        data.slice((y * image.width + x) * 4, (y * image.width + x) * 4 + 3);
+      const is = (x: number, y: number, colour: number[]) =>
+        colour.every((one, i) => Math.abs(one - at(x, y)[i]!) <= 8);
+      const screw = [0x3a, 0x24, 0x13];
+      const letter = (x: number, y: number) => at(x, y)[0]! < 0xc7 - 28;
+      const middle = Math.floor((box.y + box.height / 2) * scale);
+      const gaps = [
+        Math.floor((box.x + box.height / 2) * scale),
+        Math.floor((box.x + box.width - box.height / 2) * scale),
+      ].map((x, side) => {
+        if (!is(x, middle, screw))
+          throw new Error('no screw where it should be');
+        let [left, right, bottom] = [x, x, middle];
+        while (is(left - 1, middle, screw)) left--;
+        while (is(right + 1, middle, screw)) right++;
+        while (is(x, bottom + 1, screw)) bottom++;
+        // In a corner it runs into the rim, which is as dark as a letter
+        const top = Math.ceil(box.y * scale);
+        let gap = 0;
+        for (; gap < 9; gap++) {
+          for (let across = left - 1; across <= right + 1; across++)
+            if (letter(across, bottom + 1 + gap)) return gap;
+          for (let down = top + 1; down <= bottom + 1; down++)
+            if (letter(side ? left - 1 - gap : right + 1 + gap, down))
+              return gap;
+        }
+        return gap;
+      });
+      return Math.min(...gaps);
+    },
+    [picture, box, scale] as const,
+  );
+};
+
+/** Names and the widths at which their screws once touched a letter, or a letter's dot */
+const TIGHT_NAMES = {
+  Yoghurt: [38, 34, 46],
+  Kitchen: [38, 34],
+  Roadmap: [38, 34],
+  Laptop: [42, 32],
+  Budget: [42],
+  Marker: [42, 56],
+  Walter: [32, 56],
+  Production: [52, 50],
+  Leni: [29, 26, 39],
+};
+
+for (const deviceScaleFactor of [1, 2, 3])
+  test.describe(`at ${deviceScaleFactor} device pixels to one`, () => {
+    test.use({ deviceScaleFactor });
+
+    test('a screw has brass between it and the letters, or is not there', async ({
+      page,
+    }) => {
+      const touching: string[] = [];
+      for (const [name, widths] of Object.entries(TIGHT_NAMES)) {
+        await page.goto(
+          `/iframe.html?id=components-nameplate--default&viewMode=story&globals=scale:3;layout:${deviceScaleFactor > 1 ? 'tall' : 'wide'}&args=variant:special;children:${name}`,
+        );
+        const root = plate(page, name);
+        await root.waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        for (const width of widths)
+          for (const letters of [11.3, 30]) {
+            await root.evaluate(
+              (one, [width, letters]) => {
+                const { style } = one as HTMLElement;
+                style.width = `${width}px`;
+                style.setProperty('--bui-nameplate-letters', `${letters}px`);
+              },
+              [width, letters] as const,
+            );
+            const gap = await brass(page, root);
+            if (gap === 0) touching.push(`${name} in ${width}, ${letters}`);
+            if (name === 'Yoghurt' && width === 46 && deviceScaleFactor > 1)
+              expect(gap, 'the screws of a phone’s cast row').not.toBe('none');
+          }
+      }
+      expect(touching).toEqual([]);
+    });
+
+    test('nor does one with a second line', async ({ page }) => {
+      await open(page, 'overview');
+      const root = plate(page, 'YoghurtGone');
+      for (const width of [38, 34, 46]) {
+        await root.evaluate((one, width) => {
+          one.style.width = `${width}px`;
+        }, width);
+        expect(await brass(page, root), `${width}`).not.toBe(0);
+      }
+    });
+  });
+
 for (const [scale, layout, face, least] of [
   [1.125, 'tall', 46, 10.5],
   [1.219, 'tall', 46, 10.5],
@@ -204,7 +319,7 @@ for (const [scale, layout, face, least] of [
     page,
   }) => {
     await open(page, 'cast-with-keys', scale, layout);
-    const { size, gaps, over, under } = await page
+    const { size, gaps, over } = await page
       .locator('[data-slot=faces]')
       .evaluate((row, face) => {
         // Without "Cross out" "Yoghurt" is the longest name, as in a game's row on a phone
@@ -220,25 +335,21 @@ for (const [scale, layout, face, least] of [
         const plate = [
           ...row.querySelectorAll('[data-slot=nameplate] > span'),
         ].find(one => one.textContent === 'Yoghurt')!;
-        const [, screws, name] = plate.children;
+        const name = plate.children[2];
         const text = document.createRange();
         text.selectNodeContents(name!);
         const letters = text.getBoundingClientRect();
         const box = plate.getBoundingClientRect();
         const size = parseFloat(getComputedStyle(plate).fontSize);
-        // The tallest letters of Fira Code start 0.1 of their size below the line's top
-        const top = name!.getBoundingClientRect().top + 0.1 * size;
         return {
           size,
           gaps: [letters.left - box.left, box.right - letters.right],
           over: box.width - face,
-          under: top - screws!.getBoundingClientRect().bottom,
         };
       }, face);
     expect(size).toBeGreaterThan(least);
     for (const gap of gaps) expect(gap).toBeGreaterThan(0.5);
     expect(over).toBeLessThan(0.1);
-    expect(under).toBeGreaterThan(0.4);
   });
 
 for (const [scale, layout] of [
