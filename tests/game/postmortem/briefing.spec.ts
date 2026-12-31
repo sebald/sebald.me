@@ -70,24 +70,25 @@ test.describe('the briefing', () => {
           ];
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width: width!, height: height! });
-      await expect
-        .poll(
-          () =>
-            plate
-              .locator('> span')
-              .evaluate(e => parseFloat(getComputedStyle(e).fontSize)),
-          `${width} by ${height}`,
-        )
-        .toBeGreaterThan(10.5);
-      const face = (await briefing
-        .locator('[data-slot=portrait]')
-        .first()
-        .boundingBox())!;
-      const { x, y, width: wide, height: high } = (await plate.boundingBox())!;
-      expect(x).toBeGreaterThanOrEqual(face.x - 0.5);
-      expect(x + wide).toBeLessThanOrEqual(face.x + face.width + 0.5);
-      expect(y).toBeLessThanOrEqual(face.y + face.height);
-      expect(y + high).toBeGreaterThan(face.y + face.height);
+      // The page glides to its new size
+      await expect(async () => {
+        const letters = await plate
+          .locator('> span')
+          .evaluate(e => parseFloat(getComputedStyle(e).fontSize));
+        expect(letters, `${width} by ${height}`).toBeGreaterThan(10.5);
+        const face = (await briefing
+          .locator('[data-slot=portrait]')
+          .first()
+          .boundingBox())!;
+        const own = (await plate.locator('> span').boundingBox())!;
+        expect(own.x).toBeGreaterThanOrEqual(face.x - 0.5);
+        expect(own.x + own.width).toBeLessThanOrEqual(
+          face.x + face.width + 0.5,
+        );
+        const edge = face.y + face.height;
+        expect(own.y).toBeLessThan(edge);
+        expect(own.y + own.height).toBeGreaterThan(edge);
+      }).toPass();
     }
   });
 

@@ -140,13 +140,14 @@ test.describe('motion on the board', () => {
       'true',
     );
     const phone = project.name === 'phone';
+    // The face and its plate: a face alone would leave its name behind
     expect(await motion(cast)).toEqual(phone ? ['once', 'once'] : []);
     await press(page, cell(page, first, [1, 3]));
     await expect(castMember(page, 'Jo')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    expect(await motion(cast)).toEqual(phone ? ['once'] : []);
+    expect(await motion(cast)).toEqual(phone ? ['once', 'once'] : []);
     await press(page, castMember(page, 'Bo'));
     expect(await motion(cast)).toEqual([]);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -483,48 +484,5 @@ test.describe('the late wave', () => {
     // others, by chance, sits the wave out
     await expect.poll(() => motion(figure(inc.culprit))).toHaveLength(3);
     expect(await motion(figure(inc.target))).toHaveLength(1);
-  });
-});
-
-test.describe('who is next hops into view', { tag: '@phone-only' }, () => {
-  /** What of the faces has hopped since the board opened */
-  const hopping = async (page: Parameters<typeof choose>[0]) => {
-    await page.addInitScript(() =>
-      document.addEventListener('animationstart', event => {
-        if (event.animationName !== 'next-face') return;
-        const { dataset } = event.target as HTMLElement;
-        const seen = ((window as { __hops?: string[] }).__hops ??= []);
-        seen.push(dataset.slot!);
-      }),
-    );
-    const result = parseIncident(inc001);
-    if (!result.ok) throw new Error(result.errors.join('\n'));
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    );
-    await press(page, castMember(page, 'Jo'));
-    await press(page, cell(page, result.incident, [6, 2]));
-    await expect(castMember(page, 'Nadia')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await page.waitForTimeout(300);
-    return () =>
-      page.evaluate(() => (window as { __hops?: string[] }).__hops ?? []);
-  };
-
-  test.describe('with motion', () => {
-    test.use({ reducedMotion: 'no-preference' });
-
-    test('with its plate, as one thing', async ({ page }) => {
-      const parts = await (await hopping(page))();
-      expect(new Set(parts)).toContain('portrait');
-      expect(new Set(parts)).toContain('nameplate');
-    });
-  });
-
-  test('not with reduced motion', async ({ page }) => {
-    expect(await (await hopping(page))()).toEqual([]);
   });
 });

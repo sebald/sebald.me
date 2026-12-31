@@ -732,10 +732,10 @@ test.describe('the board', () => {
     async ({ browser }, { project }) => {
       for (const [width, height, deviceScaleFactor, cellWidth, free] of [
         [375, 553, 2, 57.7, 14.5],
-        [360, 640, 3, 56.5, 7],
+        [360, 640, 3, 56.9, 4.7],
         [390, 664, 3, 62.4, 0],
         [402, 714, 3, 64.3, 0],
-        [411, 778, 2.625, 64.6, 7],
+        [411, 778, 2.625, 65, 4.9],
         [411, 802, 2.625, 65.8, 0],
         [430, 739, 3, 68.8, 0],
       ] as const) {
@@ -888,7 +888,7 @@ test.describe('the board', () => {
           ).toBeGreaterThanOrEqual(statements);
         }
         // That much lower it is another window
-        await page.setViewportSize({ width: 411, height: 640 });
+        await page.setViewportSize({ width: 411, height: 650 });
         await expect.poll(widthNow).not.toBe(opened);
         await page.close();
       }
