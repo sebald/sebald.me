@@ -11,8 +11,8 @@ import {
 } from '../lib/result-card';
 import { PLAYER_SHEETS } from '../lib/sprites';
 import { ARENA_ROOMS, ARENA_SHEETS } from './arena-sheets';
+import { loadImage } from './load-image';
 import { PALETTE } from './palette';
-import { loadImage } from './sheets';
 
 const CARD_SIZE = {
   width: CARD.width * CARD.unit,

@@ -167,6 +167,7 @@ export const Pushback = () => {
             open
               ? {
                   role: open.role,
+                  look: open.look,
                   beaten: Object.keys(open.beaten).length,
                   slots: open.run.slots.length,
                 }

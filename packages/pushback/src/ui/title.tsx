@@ -15,7 +15,6 @@ import {
   useIdle,
   useScroll,
 } from '@sebald/blip-ui';
-import NextImage from 'next/image';
 import {
   type RefObject,
   useCallback,
@@ -26,7 +25,7 @@ import {
 
 import logo from '../assets/sheets/logo.png';
 import { ATTRACT_AFTER_MS } from '../lib/attract';
-import type { Mode } from '../lib/characters';
+import type { Look, Mode } from '../lib/characters';
 import {
   PAIRS,
   type PairId,
@@ -36,7 +35,7 @@ import {
   poolPairs,
 } from '../lib/lines';
 import type { Shape } from '../lib/shape';
-import { PLAYER_IDS } from '../lib/sprites';
+import { PLAYER_IDS, PLAYER_SHEETS } from '../lib/sprites';
 import { tallShift } from '../lib/title-scene';
 import { VERSION } from '../lib/version';
 import { preloadPeople, preloadRoom } from './arena-sheets';
@@ -58,7 +57,7 @@ interface TitleScreenProps {
   onMode: (mode: Mode) => void;
   onStart: () => void;
   onContinue: () => void;
-  running?: { role: Role; beaten: number; slots: number };
+  running?: { role: Role; look: Look; beaten: number; slots: number };
   save: SaveSummary;
   glossary: readonly PairId[];
   onErase: () => void;
@@ -208,12 +207,17 @@ export const TitleScreen = ({
   const partsRef = useRef<HTMLDivElement>(null);
   const { entering, enter } = useEnterMenu(partsRef);
 
-  // While the title waits for a key: who can be picked and the room behind
-  // them (about 400 KB), so Pick a role opens drawn
+  // Preload only once the player opens the menu (never on an idle splash),
+  // and only the active run's player sheet when continuing instead of all six
+  const runningRole = running?.role;
+  const runningLook = running?.look;
   useEffect(() => {
+    if (!open) return;
     preloadRoom('office');
-    preloadPeople(PLAYER_IDS);
-  }, []);
+    if (runningRole && runningLook)
+      preloadPeople([PLAYER_SHEETS[runningRole][runningLook]]);
+    else preloadPeople(PLAYER_IDS);
+  }, [open, runningRole, runningLook]);
 
   useIdle(ATTRACT_AFTER_MS, () => onAttract?.(), Boolean(onAttract));
 
@@ -251,13 +255,14 @@ export const TitleScreen = ({
           {/* Pressed on the way to the menu, so not the part that is centred
             by a transform of its own */}
           <span data-title="logo" className="block">
-            <NextImage
-              src={logo}
+            {/* oxlint-disable-next-line next/no-img-element -- pre-scaled pixel art served unoptimized; avoids next/image client runtime */}
+            <img
+              src={logo.src}
               alt="Pushback"
               width={LOGO_NATIVE.width}
               height={LOGO_NATIVE.height}
-              unoptimized
-              priority
+              fetchPriority="high"
+              decoding="async"
               draggable={false}
               className="block [image-rendering:pixelated]"
               style={{ width: px(at.logo.width), height: px(at.logo.height) }}

@@ -30,7 +30,6 @@ import { LAYOUT } from '../lib/stage';
 import { Controls, useBack } from './controls';
 import { Backdrop } from './frame';
 import { ArenaPortrait } from './portrait';
-import { canShareImage, resultImage, shareResult } from './share';
 import { Stage, px } from './stage';
 import { cn } from './styles.utils';
 import { useTrack } from './tracking';
@@ -44,6 +43,17 @@ interface ResultScreenProps {
 }
 
 const noChange = () => () => {};
+
+const canShareImage = (): boolean => {
+  if (typeof navigator === 'undefined' || !navigator.canShare) return false;
+  try {
+    return navigator.canShare({
+      files: [new File([''], 'pushback.png', { type: 'image/png' })],
+    });
+  } catch {
+    return false;
+  }
+};
 
 const FACE = { wide: 72, tall: 48 };
 
@@ -101,10 +111,13 @@ export const ResultScreen = ({
   const sharing = useSyncExternalStore(noChange, canShareImage, () => false);
   const [sent, setSent] = useState<'shared' | 'saved' | null>(null);
   // Drawn as the screen opens, so a press opens the share sheet at once:
-  // a sheet only opens close to the press, Safari's especially
+  // a sheet only opens close to the press, Safari's especially. Loaded on
+  // demand so the result-card renderer stays out of the opening bundle
   const picture = useRef<Promise<Blob | undefined>>(undefined);
   useEffect(() => {
-    picture.current = resultImage({ run, glossary }).catch(() => undefined);
+    picture.current = import('./share')
+      .then(({ resultImage }) => resultImage({ run, glossary }))
+      .catch(() => undefined);
   }, [run, glossary]);
   // One share at a time: a second press while a sheet is open would fail
   const busy = useRef(false);
@@ -124,6 +137,7 @@ export const ResultScreen = ({
     if (busy.current) return;
     busy.current = true;
     try {
+      const { shareResult } = await import('./share');
       const done = await shareResult(
         { run, glossary },
         { picture: await picture.current },

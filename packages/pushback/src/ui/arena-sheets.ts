@@ -16,7 +16,7 @@ import piet from '../assets/arena/pm-piet.webp';
 import studio from '../assets/arena/studio.webp';
 import type { ArenaId } from '../lib/arena/cast';
 import type { SceneId } from '../lib/characters';
-import { loadImage } from './sheets';
+import { loadImage } from './load-image';
 
 export const ARENA_SHEETS: Record<ArenaId, StaticImageData> = {
   'pm-jo': jo,
