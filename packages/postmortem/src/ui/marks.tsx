@@ -203,9 +203,15 @@ const MarkTile = ({ member: { character } }: { member: CastMember }) => (
   </span>
 );
 
-/** The X to pick, the one the board shows, on a tile as large as a face's */
+/** The X to pick, the one the board shows, on a tile as large as a face's and as dark as a dimmed one's: Blip UI's `Portrait` draws those at a brightness of 0.55 */
 export const CrossFace = () => (
-  <span aria-hidden className={TILE_BOX}>
+  <span
+    aria-hidden
+    className={cn(
+      TILE_BOX,
+      'bg-[color-mix(in_srgb,var(--bui-surface-light)_55%,black)]',
+    )}
+  >
     <span
       className="h-3/5"
       style={{

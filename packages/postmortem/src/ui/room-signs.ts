@@ -1,3 +1,5 @@
+import { nameplateSize } from '@sebald/blip-ui';
+
 import {
   BASELINE,
   CELL,
@@ -5,6 +7,7 @@ import {
   type Size,
   sizeOf,
   TOKEN,
+  WALLS,
 } from '../assets/manifest';
 import type {
   Board,
@@ -21,7 +24,7 @@ export const ROOM_SIGNS: Record<RoomKind, { name: string; plate: string }> = {
   openSpace: { name: 'Open', plate: '#4a4e5c' },
   lounge: { name: 'Lounge', plate: '#6e3a30' },
   kitchen: { name: 'Kitchen', plate: '#6b4520' },
-  reception: { name: 'Reception', plate: '#6b4a24' },
+  reception: { name: 'Reception', plate: '#684823' },
   bossOffice: { name: 'Boss’s', plate: '#4f2d1e' },
   designStudio: { name: 'Design', plate: '#5c3a68' },
   phoneBooth: { name: 'Phone', plate: '#2c5546' },
@@ -30,24 +33,58 @@ export const ROOM_SIGNS: Record<RoomKind, { name: string; plate: string }> = {
   serverRoom: { name: 'Server', plate: '#2b3743' },
 };
 
-export const SIGN_TEXT = '#fff8e8';
-export const SIGN_RIM = '#2a2438';
+/**
+ * How high a sign's letters are, in stage pixels, where nothing asks for
+ * another size. Larger ones make a higher plate, which hides more of whoever
+ * stands there
+ */
+export const SIGN_LETTERS = 4.75;
 
-/** In stage pixels: the letters are 5 high and 3 wide in the game's monospaced font */
-export const SIGN_FONT = 5;
-const LETTER = 3;
-const HEIGHT = 6.5;
+/** On the wide stage, in the kit's pixels: as high as its small text */
+const WIDE_LETTERS = 4;
+
+/** On a phone, in CSS pixels, where that is larger */
+const TALL_LETTERS = 12;
 
 /**
- * `scale` makes it smaller than drawn, since a large board would blow it
- * up, or larger, for a small phone. There its sides are narrow, or six
- * letters would no longer fit over one cell
+ * How high the letters of a board's signs may be, in its stage pixels, the
+ * best first (`roomSignsOf`): on the wide stage they keep the size of the
+ * text beside the board, however large that is, on a small phone they grow
+ * to be read
  */
-export const signSize = (kind: RoomKind, scale = 1): Size => ({
-  width:
-    ROOM_SIGNS[kind].name.length * LETTER * scale + (scale > 1 ? 1 : 3 * scale),
-  height: HEIGHT * scale,
-});
+export const signLetters = ({
+  tall,
+  scale,
+  art,
+}: {
+  tall: boolean;
+  /** CSS pixels per stage pixel of the kit's, and of the board's */
+  scale: number;
+  art: number;
+}): readonly number[] =>
+  tall
+    ? [Math.max(SIGN_LETTERS, TALL_LETTERS / art), SIGN_LETTERS]
+    : [Math.min(SIGN_LETTERS, (WIDE_LETTERS * scale) / art)];
+
+/** How far a sign keeps from the middle of the walls beside it: clear of them, or on them where it is too long for one cell */
+const WALL_HALF = 1.5;
+const ON_WALLS = 0.5;
+const STEP = 0.5;
+
+/** Between the walls of one cell */
+const ONE_CELL = CELL - WALL_HALF * 2;
+
+/** Of a letter's size: the least room beside a long name. With less the plate makes its letters smaller */
+const TIGHT = 0.14;
+
+/** A long name's plate gives up the room beside its letters for one cell, so it hides less and has more places to go */
+export const signSize = (kind: RoomKind, letters = SIGN_LETTERS): Size => {
+  const options = { variant: 'place', letters } as const;
+  const { width, height } = nameplateSize(ROOM_SIGNS[kind].name, options);
+  const sides = nameplateSize('', options).width;
+  const tight = width - sides + TIGHT * 2 * letters;
+  return { width: Math.min(width, Math.max(tight, ONE_CELL)), height };
+};
 
 export interface Box extends Size {
   x: number;
@@ -58,16 +95,16 @@ export interface Box extends Size {
 export interface RoomSign extends Box {
   room: RoomId;
   kind: RoomKind;
-  scale: number;
+  /** How high its letters are, in stage pixels */
+  letters: number;
 }
 
-const WALL_HALF = 1.5;
-const STEP = 0.5;
-
-// From the line under the row: the foot of a sign on the floor, at the wall's
-// top edge, or the head of one on the front wall
-const ON_FLOOR = -1.5;
-const ON_FRONT = 0.5;
+// From the line under the row: the foot of a sign over a wall between rooms,
+// as low as the wall's top edge reaches, so it hides little more than feet, or
+// of one on the front wall, as low as it goes, so the name of whoever stands
+// over it hangs low too and leaves their legs in sight
+const ON_WALL = WALLS.top - WALLS.inside.rise;
+const ON_FRONT = WALLS.top + WALLS.front;
 
 /** How much of two boxes overlaps */
 export const area = (a: Box, b: Box) =>
@@ -95,10 +132,20 @@ const furnitureBox = (piece: Furniture): Box => {
   };
 };
 
-/** What a sign should not hide of someone: their figure, and the foot of their cell, where the name tag is */
+/** How far over their cell's lower edge the plate with someone's name begins: under their feet */
+export const NAME_ABOVE = 1.5;
+
+/** The lower part of a figure, which hides less of them than the rest */
+const FOOT = 6.5;
+
+/** As high as the plate of a short name gets */
+const NAME_HEIGHT = 8.5;
+
+/** What a sign should not hide of someone: their figure, the foot of their cell, and their name under it */
 export const personBoxes = ([row, column]: Position): {
   figure: Box;
   foot: Box;
+  name: Box;
 } => {
   const height = TOKEN.height + BASELINE;
   return {
@@ -110,22 +157,28 @@ export const personBoxes = ([row, column]: Position): {
     },
     foot: {
       x: cellLeft(column),
-      y: cellBottom(row) - HEIGHT,
+      y: cellBottom(row) - FOOT,
       width: CELL,
-      height: HEIGHT,
+      height: FOOT,
+    },
+    name: {
+      x: cellLeft(column),
+      y: cellBottom(row) - NAME_ABOVE,
+      width: CELL,
+      height: NAME_HEIGHT,
     },
   };
 };
 
-// Over someone's feet the name tag can make room; over the head of someone
-// in the row below nothing can
+// Their name can make room and feet say little about who it is; a head in
+// the row below is worth the most
 const HEAD = 4;
 
 const hides = (sign: Box, people: readonly Position[]) =>
   people.reduce((sum, position) => {
-    const { figure, foot } = personBoxes(position);
-    const feet = area(sign, foot);
-    return sum + (feet > 0 ? feet : area(sign, figure) * HEAD);
+    const { figure, foot, name } = personBoxes(position);
+    const low = area(sign, foot) + area(sign, name);
+    return sum + (low > 0 ? low : area(sign, figure) * HEAD);
   }, 0);
 
 /** The front wall's double door and its windows, which a sign must not cover */
@@ -166,8 +219,8 @@ const stripsOf = (board: Board, room: RoomId): Strip[] => {
       else if (first !== null) {
         strips.push({
           row,
-          from: cellLeft(first) + WALL_HALF,
-          to: cellLeft(column) - WALL_HALF,
+          from: cellLeft(first),
+          to: cellLeft(column),
         });
         first = null;
       }
@@ -176,14 +229,20 @@ const stripsOf = (board: Board, room: RoomId): Strip[] => {
   return strips;
 };
 
-/** Every place a sign fits, best first: low in the room, clear of furniture, near the middle */
-const placesOf = (board: Board, room: RoomId, { width, height }: Size) => {
+/** Every place a sign fits `apart` from the middle of the walls beside it, best first: low in the room, clear of furniture, near the middle */
+const placesApart = (
+  board: Board,
+  room: RoomId,
+  { width, height }: Size,
+  apart: number,
+) => {
   const furniture = board.furniture.map(furnitureBox);
   const openings = openingsOf(board);
   return stripsOf(board, room)
-    .flatMap(({ row, from, to }) => {
+    .flatMap(({ row, ...strip }) => {
+      const [from, to] = [strip.from + apart, strip.to - apart];
       const isFront = row === board.size;
-      const y = cellBottom(row) + (isFront ? ON_FRONT : ON_FLOOR - height);
+      const y = cellBottom(row) + (isFront ? ON_FRONT : ON_WALL) - height;
       return Array.from(
         { length: Math.max(0, Math.floor((to - from - width) / STEP) + 1) },
         (_, step): Box => ({ x: from + step * STEP, y, width, height }),
@@ -201,6 +260,12 @@ const placesOf = (board: Board, room: RoomId, { width, height }: Size) => {
     .map(({ box }) => box);
 };
 
+/** Those on the walls last, for where the others hide more of someone */
+const placesOf = (board: Board, room: RoomId, size: Size) => [
+  ...placesApart(board, room, size, WALL_HALF),
+  ...placesApart(board, room, size, ON_WALLS),
+];
+
 /** The rooms whose sign has no place: too narrow at every lower wall, or only the entrance and windows there */
 export const roomsWithoutSign = (board: Board): RoomId[] =>
   board.rooms
@@ -209,33 +274,70 @@ export const roomsWithoutSign = (board: Board): RoomId[] =>
 
 /**
  * Each room's sign: at the bottom of the room, on the front wall where the
- * room reaches it and else on its last strip of floor, out of the way of
- * everyone on the board, the target too. Where they leave it no place it
- * hides as little of them as it can, and `tagLift` moves the name tag there.
- * Of `scales` it takes the first that fits the room, whoever stands there,
+ * room reaches it and else over the wall under its last strip of floor, out
+ * of the way of everyone on the board, the target too. Where they leave it no
+ * place it hides as little of them as it can, and `nameSpot` moves the name there.
+ * Of `letters` it takes the first that fits the room, whoever stands there,
  * so a sign keeps its size while people move
  */
 export const roomSignsOf = (
   board: Board,
   people: readonly Position[],
-  scales: readonly number[] = [1],
+  letters: readonly number[] = [SIGN_LETTERS],
 ): RoomSign[] =>
   board.rooms.flatMap(({ id, kind }) => {
-    for (const scale of scales) {
-      const [place] = placesOf(board, id, signSize(kind, scale))
+    for (const size of letters) {
+      const [place] = placesOf(board, id, signSize(kind, size))
         .map(box => ({ box, hidden: hides(box, people) }))
         .sort((a, b) => a.hidden - b.hidden);
-      if (place) return [{ room: id, kind, scale, ...place.box }];
+      if (place) return [{ room: id, kind, letters: size, ...place.box }];
     }
     return [];
   });
 
-/** How far up a person's name tag moves so that no sign covers it, in stage pixels */
-export const tagLift = (
+/** An edge of a name's plate, in stage pixels over the lower edge of its cell */
+export type NameSpot = { top: number } | { bottom: number };
+
+/** Someone this low is an object or lies down: a plate over their feet would cover all of them */
+const LOW = 20;
+
+/**
+ * Where someone's name goes: under their feet, half in the cell below, where
+ * nobody else can be, and under a sign over the wall there. Where one on the
+ * front wall is in its way it stands on the sign, over their shoes, and over
+ * the head of someone low. Where a sign behind them leaves too little room
+ * for that, it is where it hides less of them. All in stage pixels, `width`
+ * and `height` its plate's
+ */
+export const nameSpot = (
   signs: readonly RoomSign[],
-  position: Position,
-): number => {
-  const { foot } = personBoxes(position);
-  const sign = signs.find(box => area(box, foot) > 0);
-  return sign ? cellBottom(position[0]) - sign.y : 0;
+  [row, column]: Position,
+  {
+    width,
+    height,
+    head,
+  }: Size & {
+    /** The top of the figure, in stage pixels over the lower edge of its cell */
+    head: number;
+  },
+): NameSpot => {
+  const plate = {
+    ...personBoxes([row, column]).name,
+    x: cellLeft(column) + (CELL - width) / 2,
+    width,
+    height,
+  };
+  const line = cellBottom(row);
+  const sign = signs.find(box => area(box, plate) > 0);
+  if (!sign) return { top: NAME_ABOVE };
+  const foot = sign.y + sign.height - line;
+  if (Math.round(foot) < ON_FRONT) return { top: -foot };
+  const onSign = line - sign.y;
+  if (head >= LOW) return { bottom: onSign };
+  const over = { ...plate, y: line - head - height };
+  const behind = signs.find(box => area(box, over) > 0);
+  if (!behind) return { bottom: head };
+  const underIt = line - behind.y - behind.height - height;
+  const feetHidden = onSign + height - BASELINE;
+  return { bottom: feetHidden < head - underIt ? onSign : underIt };
 };

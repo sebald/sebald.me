@@ -29,8 +29,8 @@ export const STAGE_WIDTH = 320;
 /** By the building of every incident after Day One, whose cells are then as large on its smaller one */
 const BUILDING = buildingSize(6);
 
-/** What faces and buttons take of the page beside the building at most, in CSS pixels, without names and with them: up to 1.8 less in some incidents */
-const BESIDE = { nameless: 92.1, named: 105 };
+/** What faces and buttons take of the page beside the building at most, in CSS pixels, without names and with them: up to 1.9 less in some incidents */
+const BESIDE = { nameless: 92.1, named: 102.9 };
 
 /** With less than this under a building as wide as the screen the names give way */
 const NAMES_FROM = 180;

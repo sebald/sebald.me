@@ -1,6 +1,13 @@
 'use client';
 
-import { Grid, GridCell, type GridPosition } from '@sebald/blip-ui';
+import {
+  Grid,
+  GridCell,
+  type GridPosition,
+  Nameplate,
+  nameplateSize,
+  usePixels,
+} from '@sebald/blip-ui';
 import {
   type CSSProperties,
   type ReactNode,
@@ -29,7 +36,7 @@ import { furnitureAt } from '../lib/rules';
 import { isWhatIf, type Picture } from '../lib/shown-hint';
 import { answerOf } from './answers';
 import { Building } from './building';
-import { shortName } from './cast';
+import { cardName } from './cast';
 import { ContactShadow } from './contact-shadow';
 import {
   type Ducking,
@@ -39,7 +46,7 @@ import {
   NOT_THEM,
 } from './ending';
 import { FigureLine } from './figure-line';
-import { figureName } from './figure-name';
+import { figureName, headOf } from './figure-name';
 import { pointAt } from './floating-ghost';
 import { FloorSheet } from './floor-sheet';
 import { GhostFigure } from './ghost-figure';
@@ -67,22 +74,21 @@ import {
 } from './marks';
 import { riseStyle, touchdownStyle } from './rise';
 import {
+  type NameSpot,
+  nameSpot,
   ROOM_SIGNS,
   type RoomSign,
-  SIGN_FONT,
-  SIGN_RIM,
-  SIGN_TEXT,
   furnitureName,
   roomSignsOf,
-  tagLift,
 } from './room-signs';
 import {
   artPx,
   artUnit,
   spriteBackground,
   useBoardPixel,
+  useKitPixel,
   useOnDevicePixels,
-  useSignScales,
+  useSignLetters,
 } from './sprite';
 import { isSeat, standOf } from './stand';
 import { useCalmLight } from './statement-light';
@@ -491,44 +497,38 @@ const HintCell = ({
   );
 };
 
-/** How wide a letter of the game's typeface is, all the same, in em */
-const LETTER = 0.6;
-
 /** Names whose letters would get too small in a cell, short on the board only */
-const TAGS: Partial<Record<CharacterId, string>> = { production: 'Prod' };
+const SHORT_NAMES: Partial<Record<CharacterId, string>> = {
+  production: 'Prod',
+};
+
+/** The letters of a name on the board, in the kit's pixels: `Nameplate`'s own */
+const NAME_LETTERS = { wide: 5, tall: 9 };
 
 /**
- * Who a figure is, along the bottom of its own cell and never past it, so
- * it covers no other cell's furniture. No word breaks: a long one
- * ("yoghurt" on a phone) makes the name's letters smaller
+ * Who a figure is, never wider than its own cell. Over the signs, and under
+ * the marks and the cursor's tape in the cell below
  */
-const NameTag = ({
-  member,
-  lift,
+const FigureName = ({
+  name,
+  isTarget,
+  spot,
 }: {
-  member: CastMember;
-  /** How far up it moves off a room's sign, in stage pixels */
-  lift: number;
-}) => {
-  const name = TAGS[member.character] ?? shortName(member.name);
-  const longest = Math.max(...name.split(' ').map(word => word.length));
-  return (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 z-12 flex justify-center overflow-hidden [--tag:calc(var(--px)*5)] tall:[--tag:calc(var(--px)*9)]"
-      style={{ bottom: artPx(lift) }}
-    >
-      <span
-        className="max-w-full bg-(--bui-ink)/85 px-[calc(var(--px)*0.5)] text-center leading-[1.15] text-(--bui-text-bright)"
-        style={{
-          fontSize: `min(var(--tag), calc((${artPx(CELL)} - var(--px)) / ${longest * LETTER}))`,
-        }}
-      >
-        {name}
-      </span>
-    </span>
-  );
-};
+  name: string;
+  isTarget: boolean;
+  spot: NameSpot;
+}) => (
+  <span
+    className="pointer-events-none absolute inset-x-0 z-6 flex justify-center"
+    style={
+      'top' in spot
+        ? { top: artPx(CELL_HEIGHT - spot.top) }
+        : { bottom: artPx(spot.bottom) }
+    }
+  >
+    <Nameplate variant={isTarget ? 'special' : 'default'}>{name}</Nameplate>
+  </span>
+);
 
 /**
  * A room's short name on its plate, over the figures and under the
@@ -539,24 +539,24 @@ const Sign = ({ sign, out }: { sign: RoomSign; out: boolean }) => {
   const { name, plate } = ROOM_SIGNS[sign.kind];
   return (
     <span
-      aria-hidden
       data-slot="room-sign"
       className={cn(
-        'pointer-events-none absolute z-5 flex items-center justify-center leading-none whitespace-nowrap transition-opacity duration-[375ms] ease-[steps(3)] motion-reduce:transition-none',
+        'pointer-events-none absolute z-5 transition-opacity duration-[375ms] ease-[steps(3)] motion-reduce:transition-none',
         out && 'opacity-0',
       )}
-      style={{
-        left: artPx(sign.x),
-        top: artPx(sign.y),
-        width: artPx(sign.width),
-        height: artPx(sign.height),
-        fontSize: artPx(SIGN_FONT * sign.scale),
-        color: SIGN_TEXT,
-        backgroundColor: plate,
-        boxShadow: `inset 0 0 0 ${artPx(0.5 * sign.scale)} ${SIGN_RIM}`,
-      }}
+      style={
+        {
+          left: artPx(sign.x),
+          top: artPx(sign.y),
+          width: artPx(sign.width),
+          '--bui-nameplate-letters': artPx(sign.letters),
+          '--bui-nameplate-place': plate,
+          '--bui-nameplate-place-light': `color-mix(in srgb, ${plate}, white 22%)`,
+          '--bui-nameplate-place-shade': `color-mix(in srgb, ${plate}, black 35%)`,
+        } as CSSProperties
+      }
     >
-      {name}
+      <Nameplate variant="place">{name}</Nameplate>
     </span>
   );
 };
@@ -626,7 +626,9 @@ export const FloorPlan = ({
   const marked = hint || ending ? null : (calm ?? canGo);
   const building = buildingSize(size);
   const art = useBoardPixel(size);
-  const signScales = useSignScales(size);
+  const signLetters = useSignLetters(size);
+  const kitPixel = useKitPixel(size);
+  const { tall } = usePixels();
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   useEffect(() => {
@@ -661,9 +663,9 @@ export const FloorPlan = ({
           ...(hint?.could.flatMap(({ cells }) => cells) ?? []),
           ...(hint?.here ? [hint.here] : []),
         ],
-        signScales,
+        signLetters,
       ),
-    [incident, board, signScales, hint],
+    [incident, board, signLetters, hint],
   );
   // Too dark to read with the lights down, and one alone would point at
   // the answer: the culprit's room gets its sign back with its lights
@@ -678,6 +680,21 @@ export const FloorPlan = ({
       seat={seat}
     />
   );
+  const nameOnBoard = (member: CastMember) =>
+    SHORT_NAMES[member.character] ?? cardName(member, tall);
+  const spotOf = (id: CastId, position: Position, seat: SeatType | null) => {
+    const member = castById.get(id)!;
+    const { width, height } = nameplateSize(nameOnBoard(member), {
+      variant: id === incident.target ? 'special' : 'default',
+      letters: NAME_LETTERS[tall ? 'tall' : 'wide'] * kitPixel,
+    });
+    const shrunk = Math.min(1, CELL / width);
+    return nameSpot(signs, position, {
+      width: width * shrunk,
+      height: height * shrunk,
+      head: headOf(member.character, seat),
+    });
+  };
   const lightsDown = (cells: readonly Position[]) =>
     (hint && !cells.some(at => hasCell(hint.lit, at))) ||
     (lights !== null &&
@@ -949,9 +966,10 @@ export const FloorPlan = ({
                     figure
                   )}
                   {who !== null && (allNames || who === selected) && (
-                    <NameTag
-                      member={castById.get(who)!}
-                      lift={tagLift(signs, position)}
+                    <FigureName
+                      name={nameOnBoard(castById.get(who)!)}
+                      isTarget={isTarget}
+                      spot={spotOf(who, position, seat)}
                     />
                   )}
                   {hint && (

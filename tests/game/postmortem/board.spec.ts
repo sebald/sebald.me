@@ -41,6 +41,8 @@ import {
   touching,
   startDayOne,
   reload,
+  faceOf,
+  plateOf,
 } from './game';
 
 const incident = dayOne();
@@ -343,19 +345,12 @@ test.describe('the board', () => {
     'a statement keeps the keyboard’s focus and stays in sight, whoever is selected',
     { tag: '@desktop-only' },
     async ({ page }) => {
-      const result = parseIncident(inc001);
-      if (!result.ok) throw new Error(result.errors.join('\n'));
-      const { cast, clues } = result.incident;
+      // So low that two of its statements don't fit, with or without a hint
+      await page.setViewportSize({ width: 770, height: 460 });
+      const { cast, clues } = await playOn(page, 'INC-018');
       const last = clues.at(-1)!;
       const keyOf = (id: string) =>
         String(cast.findIndex(someone => someone.id === id) + 1);
-      // So low that two statements don't fit, with or without a hint
-      await page.setViewportSize({ width: 770, height: 500 });
-      await onBoard(
-        page,
-        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-      );
-      await atRest(page);
       await page.keyboard.press(keyOf(last.subject));
       await expect(
         screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
@@ -730,10 +725,10 @@ test.describe('the board', () => {
     async ({ browser }, { project }) => {
       for (const [width, height, deviceScaleFactor, cellWidth, free] of [
         [375, 553, 2, 57.7, 14.5],
-        [360, 640, 3, 56.5, 7],
+        [360, 640, 3, 56.9, 4.7],
         [390, 664, 3, 62.4, 0],
         [402, 714, 3, 64.3, 0],
-        [411, 778, 2.625, 64.6, 7],
+        [411, 778, 2.625, 65, 4.9],
         [411, 802, 2.625, 65.8, 0],
         [430, 739, 3, 68.8, 0],
       ] as const) {
@@ -803,19 +798,23 @@ test.describe('the board', () => {
           expect(box.x, size).toBeGreaterThanOrEqual(0);
           expect(box.x + box.width, size).toBeLessThanOrEqual(width);
         }
-        const target = row.getByRole('button', { name: /, the target/ });
-        const face = (await target.boundingBox())!;
-        const tag = (await row.getByText('Target').boundingBox())!;
-        expect(tag.x, size).toBeGreaterThanOrEqual(face.x);
-        expect(tag.x + tag.width, size).toBeLessThanOrEqual(
-          face.x + face.width,
+        const face = (await portraits[5]!.boundingBox())!;
+        const plate = plateOf(faceOf(row, /, the target/));
+        await expect(plate).toHaveText('Yoghurt');
+        const box = (await plate.boundingBox())!;
+        expect(box.x, size).toBeGreaterThanOrEqual(face.x - 0.1);
+        expect(box.x + box.width, size).toBeLessThanOrEqual(
+          face.x + face.width + 0.1,
         );
-        // On the face, not on a line of its own
-        expect(tag.y + tag.height, size).toBeLessThanOrEqual(
-          (await portraits[5]!.boundingBox())!.y + 46,
+        // Across the face's lower edge, or whole on it where nobody else has a name
+        const edge = face.y + face.height;
+        expect(
+          Math.abs(box.y + (names ? box.height / 2 : box.height) - edge),
+          size,
+        ).toBeLessThanOrEqual(1);
+        await expect(row.locator('[data-slot=nameplate]')).toHaveCount(
+          names ? 6 : 1,
         );
-        const name = row.locator('[data-slot=face-name]').first();
-        expect((await name.boundingBox())!.height > 5, size).toBe(names);
         await expect(
           screen(page, 'Board').getByRole('button', { name: /^X.*cross out/ }),
         ).toBeVisible();
@@ -882,7 +881,7 @@ test.describe('the board', () => {
           ).toBeGreaterThanOrEqual(statements);
         }
         // That much lower it is another window
-        await page.setViewportSize({ width: 411, height: 640 });
+        await page.setViewportSize({ width: 411, height: 650 });
         await expect.poll(widthNow).not.toBe(opened);
         await page.close();
       }
@@ -918,11 +917,99 @@ test.describe('the board', () => {
       const plan = screen(page, 'Board');
       await expect(plan.getByRole('gridcell')).toHaveCount(size * size);
       for (const { kind } of rooms) {
-        const sign = plan.getByText(ROOM_SIGNS[kind].name, { exact: true });
+        const sign = plan
+          .locator('[data-slot=room-sign]')
+          .filter({ hasText: ROOM_SIGNS[kind].name });
         await expect(sign).toBeVisible();
         await expect(sign).toHaveCSS('opacity', '1');
       }
     }
+  });
+
+  test('a name on the board is one line under its figure and covers nobody, the target’s in brass', async ({
+    page,
+  }) => {
+    const result = parseIncident(inc001);
+    if (!result.ok) throw new Error(result.errors.join());
+    const { cast, solution, target } = result.incident;
+    await onBoard(
+      page,
+      saveWith(
+        skipOnboarding,
+        save => startIncident(save, 'INC-001'),
+        save =>
+          keepBoard(
+            save,
+            'INC-001',
+            // Without Jo, or the ghost would ask who it was
+            [...solution]
+              .filter(([member]) => member !== 'jo')
+              .reduce(
+                (board, [member, position]) =>
+                  act(board, { kind: 'place', member, position }),
+                emptyBoard(),
+              ),
+          ),
+      ),
+    );
+    const grid = screen(page, 'Board').getByRole('grid');
+    const plates = grid.locator('[data-slot=nameplate]');
+    await expect(plates).toHaveCount(0);
+    await page.keyboard.press('l');
+    await expect(plates).toHaveCount(cast.length - 1);
+    await atRest(page);
+    const figures = await grid.locator('[data-figure]').evaluateAll(all =>
+      all.map(figure => {
+        const { top, bottom, left, right } = figure.getBoundingClientRect();
+        const { figure: id } = (figure as HTMLElement).dataset;
+        return { id, top, bottom, left, right };
+      }),
+    );
+    const signs = await page.locator('[data-slot=room-sign]').evaluateAll(all =>
+      all.map(sign => {
+        const { top, bottom, left, right } = sign.getBoundingClientRect();
+        return { top, bottom, left, right };
+      }),
+    );
+    const colours = new Map<string, string>();
+    for (const [name, id] of [
+      ['Yoghurt', 'yoghurt'],
+      ['Leni', 'leni'],
+      ['Nadia', 'nadia'],
+      ['Walter', 'boss'],
+      ['Bo', 'bo'],
+    ] as const) {
+      const plate = plates.filter({ hasText: new RegExp(`^${name}$`) });
+      await expect(plate).toHaveCount(1);
+      const { top, bottom, left, right, letters, colour } =
+        await plate.evaluate(element => {
+          const box = element.firstElementChild!;
+          const { top, bottom, left, right } = box.getBoundingClientRect();
+          return {
+            top,
+            bottom,
+            left,
+            right,
+            letters: parseFloat(getComputedStyle(box).fontSize),
+            colour: getComputedStyle(box.firstElementChild!).backgroundColor,
+          };
+        });
+      expect(bottom - top, `${name}, one line`).toBeLessThan(letters * 2);
+      colours.set(id, colour);
+      const over = (box: (typeof signs)[number]) =>
+        right - 0.5 > box.left && left + 0.5 < box.right
+          ? Math.max(0, Math.min(bottom, box.bottom) - Math.max(top, box.top))
+          : 0;
+      for (const sign of signs) expect(over(sign), name).toBeLessThan(1);
+      for (const figure of figures) {
+        const height = figure.bottom - figure.top;
+        // Walter stands on the front wall's sign, which fills his room
+        const most = id === 'boss' && figure.id === 'boss' ? height / 4 : 1;
+        expect(over(figure), `${name} over ${figure.id}`).toBeLessThan(most);
+      }
+    }
+    expect(colours.get(target)).not.toBe(colours.get('leni'));
+    expect(new Set(colours.values()).size).toBe(2);
   });
 
   test(
@@ -1501,8 +1588,10 @@ test.describe('the board', () => {
         incident,
         incident.board.furniture.find(({ type }) => type === 'desk')!.cells[0]!,
       );
+      // Without the refusal, whose tail may reach into the cell it points at
+      const style = '[data-slot^=notification] { visibility: hidden }';
       const showsOn = async (at: Locator, plain: Buffer) =>
-        looksDifferent(page, plain, await at.screenshot());
+        looksDifferent(page, plain, await at.screenshot({ style }));
       const mouseOut = () => page.mouse.move(0, 0);
 
       // A mouse that never pressed anything takes no cursor away
@@ -1663,7 +1752,7 @@ test.describe('the board', () => {
                       );
                 }
                 const name = card.querySelector(
-                  '[data-slot=face-name] > span',
+                  '[data-slot=nameplate] > span',
                 )!;
                 return {
                   name: name.textContent,
@@ -1873,19 +1962,13 @@ test.describe('the board', () => {
     'says how many statements there are',
     { tag: '@desktop-only' },
     async ({ page }) => {
-      const result = parseIncident(inc001);
-      if (!result.ok) throw new Error(result.errors.join('\n'));
-      const all = result.incident.clues.length;
-      await page.setViewportSize({ width: 770, height: 500 });
-      await onBoard(
-        page,
-        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-      );
+      await page.setViewportSize({ width: 770, height: 460 });
+      const { clues } = await playOn(page, 'INC-018');
       await press(page, action(page, 'Hint'));
       await press(
         page,
         screen(page, 'Board').getByRole('button', {
-          name: `All statements (${all})`,
+          name: `All statements (${clues.length})`,
           exact: true,
         }),
       );

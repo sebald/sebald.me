@@ -140,13 +140,14 @@ test.describe('motion on the board', () => {
       'true',
     );
     const phone = project.name === 'phone';
+    // The face and its plate: a face alone would leave its name behind
     expect(await motion(cast)).toEqual(phone ? ['once', 'once'] : []);
     await press(page, cell(page, first, [1, 3]));
     await expect(castMember(page, 'Jo')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    expect(await motion(cast)).toEqual(phone ? ['once'] : []);
+    expect(await motion(cast)).toEqual(phone ? ['once', 'once'] : []);
     await press(page, castMember(page, 'Bo'));
     expect(await motion(cast)).toEqual([]);
     await page.emulateMedia({ reducedMotion: 'reduce' });

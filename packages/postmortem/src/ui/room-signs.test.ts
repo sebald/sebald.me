@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { CELL, CELL_HEIGHT } from '../assets/manifest';
-import { contrast, luminance } from '../assets/read-picture';
+import { ATLAS_BOXES } from '../assets/atlas';
+import { BASELINE, CELL, CELL_HEIGHT, WALLS } from '../assets/manifest';
+import { contrast, luminance, readPicture } from '../assets/read-picture';
 import { INCIDENT_FILES } from '../incidents';
 import {
   type Board,
@@ -11,16 +13,22 @@ import {
   type RoomId,
   type RoomKind,
 } from '../lib/board';
+import { isPerson } from '../lib/cast';
 import { parseIncident } from '../lib/incident';
+import { figureName } from './figure-name';
 import {
+  area,
   type Box,
+  nameSpot,
+  personBoxes,
   ROOM_SIGNS,
   roomSignsOf,
   roomsWithoutSign,
-  SIGN_TEXT,
+  SIGN_LETTERS,
+  signLetters,
   signSize,
-  tagLift,
 } from './room-signs';
+import { isSeat, standOf } from './stand';
 import { CELLS_AT } from './walls';
 
 const incidents = INCIDENT_FILES.map(file => {
@@ -109,33 +117,52 @@ const boardOf = (
 const signOf = (board: Board, room: string, people: readonly Position[] = []) =>
   roomSignsOf(board, people).find(sign => sign.room === room)!;
 
+const { height: HEIGHT } = signSize('kitchen');
 const middle = ({ x, width }: Box) => x + width / 2;
 const lineUnder = (row: number) => CELLS_AT.y + row * CELL_HEIGHT;
+const FRONT = WALLS.top + WALLS.front;
+
+/** Their name's plate, and how far their head is over the lower edge of their cell */
+const STANDING = { width: 23, height: 8.5, head: 30 };
+const LYING = { width: 17, height: 8.5, head: 12.5 };
+const THING = { width: 24, height: 7, head: 18 };
+
+/** How much of each their name may hide, in stage pixels from below or above: shoes, and the rim of a thing right under a sign */
+const HIDDEN = new Map([
+  [STANDING, 4],
+  [LYING, 0],
+  [THING, 2.5],
+]);
 
 describe('where a sign hangs', () => {
   const two = boardOf(['KKKK', 'KKKK', 'OOOO', 'OOOO'], { entrance: 4 });
 
-  it('is the last strip of floor over a wall, in the middle', () => {
+  it('is the wall under the last strip of floor, in the middle', () => {
     const sign = signOf(two, 'K');
-    assert.equal(sign.y, lineUnder(2) - 8);
+    assert.equal(sign.y, lineUnder(2) + 1 - HEIGHT);
     assert.ok(Math.abs(middle(sign) - (CELLS_AT.x + 2 * CELL)) <= 0.5);
   });
 
   it('stands on the same foot when it is smaller', () => {
-    const [full, small] = [1, 0.6].map(scale =>
-      roomSignsOf(two, [], [scale]).find(({ room }) => room === 'K')!,
+    const [full, small] = [4, 3].map(letters =>
+      roomSignsOf(two, [], [letters]).find(({ room }) => room === 'K')!,
     );
     assert.ok(small!.width < full!.width);
     assert.equal(small!.y + small!.height, full!.y + full!.height);
   });
 
-  it('is the front wall where the room reaches it, off the floor', () => {
-    assert.equal(signOf(two, 'O').y, lineUnder(4) + 0.5);
+  it('is the foot of the front wall where the room reaches it, however large it is', () => {
+    for (const letters of [3, SIGN_LETTERS]) {
+      const [sign] = roomSignsOf(two, [], [letters]).filter(
+        ({ room }) => room === 'O',
+      );
+      assert.equal(sign!.y + sign!.height, lineUnder(4) + FRONT);
+    }
   });
 
   it('is the lower of two walls', () => {
     const steps = boardOf(['KKKK', 'KKOO', 'OOOO', 'OOOO']);
-    assert.equal(signOf(steps, 'K').y, lineUnder(2) - 8);
+    assert.equal(signOf(steps, 'K').y, lineUnder(2) + 1 - HEIGHT);
   });
 
   it('is beside the furniture', () => {
@@ -162,7 +189,7 @@ describe('where a sign hangs', () => {
     ] satisfies Position[][]) {
       const board = boardOf(['KKKKK', 'KKKKK', 'OOOOO', 'OOOOO', 'OOOOO']);
       const sign = signOf(board, 'K', people);
-      assert.equal(sign.y, lineUnder(2) - 8);
+      assert.equal(sign.y, lineUnder(2) + 1 - HEIGHT);
       assert.ok(sign.x >= cellBox([2, 4]).x - 2, `${people} ${sign.x}`);
     }
   });
@@ -176,18 +203,23 @@ describe('where a sign hangs', () => {
       [1, 4],
     ];
     const sign = signOf(board, 'K', people);
-    assert.equal(sign.y, lineUnder(2) - 8);
+    assert.equal(sign.y, lineUnder(2) + 1 - HEIGHT);
     assert.ok(middle(sign) < CELLS_AT.x + CELL);
-    assert.equal(tagLift([sign], [2, 1]), 8);
+    const spot = nameSpot([sign], [2, 1], STANDING);
+    assert.ok('top' in spot && Math.abs(spot.top + 1) < 0.01, 'under the sign');
   });
 
   it('is nowhere when the entrance or a window leaves too little', () => {
-    const rows = ['OOOO', 'OOOO', 'OOOO', 'RROO'];
+    const rows = ['OOOO', 'OOOO', 'OOOO', 'ROOO'];
+    const wider = ['OOOO', 'OOOO', 'OOOO', 'RROO'];
     const reception = (board: Board) =>
       roomsWithoutSign(board).includes('R' as RoomId);
-    assert.equal(reception(boardOf(rows, { entrance: 4 })), false);
+    assert.equal(reception(boardOf(wider, { entrance: 4 })), false);
     assert.equal(reception(boardOf(rows, { entrance: 1 })), true);
-    assert.equal(reception(boardOf(rows, { entrance: 4, windows: [2] })), true);
+    assert.equal(
+      reception(boardOf(wider, { entrance: 4, windows: [2] })),
+      true,
+    );
   });
 });
 
@@ -204,14 +236,27 @@ describe('roomSignsOf', () => {
     }
   });
 
-  it('gives every room a larger one on a small phone, a long name only where it fits', () => {
+  it('has letters of at least 11 CSS pixels on the smallest board a phone gets', () => {
+    const art = 2.36;
+    const letters = signLetters({ tall: true, scale: 1.125, art });
+    let grown = 0;
     for (const { id, board, solution } of incidents) {
-      const signs = roomSignsOf(board, [...solution.values()], [1.2, 1.1, 1]);
+      const signs = roomSignsOf(board, [...solution.values()], letters);
       assert.equal(signs.length, board.rooms.length, id);
-      for (const { kind, scale } of signs)
-        if (ROOM_SIGNS[kind].name.length <= 7)
-          assert.ok(scale > 1, `${id} ${kind}`);
+      for (const { kind, letters } of signs) {
+        assert.ok(letters * art >= 11, `${id} ${kind}`);
+        if (letters > SIGN_LETTERS) grown++;
+      }
     }
+    assert.ok(grown > 0);
+  });
+
+  it('keeps the size of the text beside a wide board, however large that is', () => {
+    const [small, large] = [2, 4].map(
+      art => signLetters({ tall: false, scale: 2, art })[0]! * art,
+    );
+    assert.equal(small, 8);
+    assert.equal(large, 8);
   });
 
   it('keeps a sign on its own floor or on the front wall below it', () => {
@@ -238,7 +283,7 @@ describe('roomSignsOf', () => {
       ({ kind }) => kind === 'kitchen',
     )!;
     assert.ok(!touch(kitchen, cellBox(yoghurt)));
-    assert.ok(kitchen.x >= cellBox([3, 2]).x + 22);
+    assert.ok(kitchen.x >= cellBox([3, 2]).x + 21);
   });
 
   it('covers neither the entrance nor a window of the front wall', () => {
@@ -268,52 +313,157 @@ describe('roomSignsOf', () => {
   });
 });
 
-describe('tagLift', () => {
-  it('moves a name tag above the sign it would lie under, and no other', () => {
-    let lifted = 0;
-    for (const { id, board, solution } of incidents)
-      for (const people of crowds(board, solution.values())) {
-        const signs = roomSignsOf(board, people);
-        for (const person of people) {
-          const lift = tagLift(signs, person);
-          const cell = cellBox(person);
-          const tag = {
-            ...cell,
-            y: cell.y + CELL_HEIGHT - 6 - lift,
-            height: 6,
-          };
+describe('what the signs hide with a case solved', async () => {
+  const atlases = [
+    { boxes: ATLAS_BOXES['pixel-figures'], file: 'atlas/pixel-figures.webp' },
+    { boxes: ATLAS_BOXES['pixel-objects'], file: 'atlas/pixel-objects.webp' },
+  ];
+  const pictures = await Promise.all(
+    atlases.map(async ({ boxes, file }) => ({
+      boxes,
+      picture: await readPicture(file),
+    })),
+  );
+
+  type Point = readonly [x: number, y: number];
+
+  /** Everyone at their place in the solution, by the pixels they are drawn with */
+  const drawn = incidents.flatMap(({ id, board, solution, cast, target }) => {
+    const figures = cast.map(({ id: who, character }) => {
+      const position = solution.get(who)!;
+      const seat =
+        board.furniture
+          .filter(({ cells }) =>
+            cells.some(cell => `${cell}` === `${position}`),
+          )
+          .map(({ type }) => type)
+          .find(isSeat) ?? null;
+      const name = figureName(character, who === target, seat);
+      const { boxes, picture } = pictures.find(({ boxes }) => name in boxes)!;
+      const box = boxes[name]!;
+      const { width, height, bottom } = standOf(name, box, seat);
+      const left = middle(cellBox(position)) - width / 2;
+      const top = lineUnder(position[0]) - bottom - height;
+      const points: Point[] = [];
+      for (let y = 0; y < box.height; y++)
+        for (let x = 0; x < box.width; x++) {
+          const at = (box.y + y) * picture.width + box.x + x;
+          if (picture.data[at * 4 + 3]! > 60)
+            points.push([
+              left + ((x + 0.5) / box.width) * width,
+              top + ((y + 0.5) / box.height) * height,
+            ]);
+        }
+      return { who, points, person: isPerson(character) };
+    });
+    return [{ id, board, people: [...solution.values()], figures }];
+  });
+
+  // The board's and the kit's pixels in CSS pixels, as measured
+  for (const [screen, stage] of [
+    ['360 by 640', { tall: true, scale: 1.125, art: 2.37 }],
+    ['390 by 844', { tall: true, scale: 1.219, art: 2.6 }],
+    ['776 by 500', { tall: false, scale: 2.275, art: 2 }],
+    ['1280 by 800', { tall: false, scale: 3.5, art: 4 }],
+  ] as const)
+    it(`is an eighth of a person at most, at ${screen}`, () => {
+      for (const { id, board, people, figures } of drawn) {
+        const signs = roomSignsOf(board, people, signLetters(stage));
+        for (const { who, points, person } of figures) {
+          const hidden = points.filter(([x, y]) =>
+            signs.some(sign => area(sign, { x, y, width: 0.01, height: 0.01 })),
+          ).length;
+          const share = hidden / points.length;
+          // INC-034's inbox is on the only wall its room has for “Reception”
           assert.ok(
-            signs.every(sign => !touch(sign, tag)),
-            `${id} ${person}`,
+            share <= (person ? 1 / 8 : 0.6),
+            `${id} ${who}: ${Math.round(share * 100)} %`,
           );
-          const unmoved = { ...tag, y: tag.y + lift };
-          if (lift > 0) {
-            lifted++;
-            assert.ok(signs.some(sign => touch(sign, unmoved)));
-          }
         }
       }
-    assert.ok(lifted > 0);
+    });
+});
+
+describe('nameSpot', () => {
+  const incident = incidents.find(({ id }) => id === 'INC-001')!;
+  /** The server room, one cell wide, whose sign fills the front wall under it */
+  const overASign: Position = [6, 5];
+  const signs = roomSignsOf(incident.board, [overASign]);
+
+  it('is under the feet of whoever stands there', () => {
+    const away: Position = [1, 2];
+    assert.deepEqual(nameSpot(signs, away, STANDING), { top: 1.5 });
+    assert.deepEqual(nameSpot(signs, away, LYING), { top: 1.5 });
+  });
+
+  it('is on a sign in its way, or over the head of someone low', () => {
+    const onIt = nameSpot(signs, overASign, STANDING);
+    assert.ok('bottom' in onIt);
+    assert.ok(Math.abs(onIt.bottom - (HEIGHT - FRONT)) < 0.01);
+    assert.deepEqual(nameSpot(signs, overASign, LYING), {
+      bottom: LYING.head,
+    });
+  });
+
+  it('is under them where the name is too short to touch the sign', () => {
+    const { x, width } = personBoxes([6, 1]).name;
+    const beside = { ...signs[0]!, x: x + width - 4, y: lineUnder(6) };
+    assert.deepEqual(nameSpot([beside], [6, 1], { ...STANDING, width: 14 }), {
+      top: 1.5,
+    });
+  });
+
+  it('is never on a sign, nor on more of a figure than its shoes, in any incident', () => {
+    let moved = 0;
+    for (const letters of [3, 5])
+      for (const { id, board, solution } of incidents)
+        for (const people of crowds(board, solution.values())) {
+          const signs = roomSignsOf(board, people, [letters]);
+          for (const position of people)
+            for (const who of [STANDING, LYING, THING]) {
+              const { width, height, head } = who;
+              const spot = nameSpot(signs, position, who);
+              const { name } = personBoxes(position);
+              const line = lineUnder(position[0]);
+              const plate = {
+                x: name.x + (name.width - width) / 2,
+                y:
+                  'top' in spot ? line - spot.top : line - spot.bottom - height,
+                width,
+                height,
+              };
+              const at = `${id} ${position}`;
+              assert.ok(
+                signs.every(sign => area(sign, plate) === 0),
+                at,
+              );
+              if ('bottom' in spot) moved++;
+              const figure = {
+                ...plate,
+                y: line - head,
+                height: head - BASELINE,
+              };
+              const hidden = area(plate, figure) / width;
+              assert.ok(hidden <= HIDDEN.get(who)! + 0.01, at);
+            }
+        }
+    assert.ok(moved > 0);
   });
 });
 
 describe('a sign', () => {
-  it('fits one cell with up to six letters, two with more', () => {
-    for (const kind of ROOM_KINDS) {
-      const { width } = signSize(kind);
-      const cells = ROOM_SIGNS[kind].name.length <= 6 ? 1 : 2;
-      assert.ok(width <= cells * CELL - 3, kind);
-      assert.ok(cells === 1 || width > CELL - 3, kind);
-    }
-  });
-
   it('reads at 7:1 in the light, and at 4.5:1 where a taken row dims it', () => {
+    const tokens = readFileSync(
+      new URL('../../../blip-ui/src/tokens.css', import.meta.url),
+      'utf8',
+    );
+    const text = /--bui-nameplate-place-foreground: (#\w{6})/.exec(tokens)![1]!;
     const TAKEN = 0.68; // the brightness in TAKEN_FILTER
     for (const kind of ROOM_KINDS) {
       const ratio = (dim: number) =>
-        contrast(lightOf(SIGN_TEXT, dim), lightOf(ROOM_SIGNS[kind].plate, dim));
-      assert.ok(ratio(1) >= 7, kind);
-      assert.ok(ratio(TAKEN) >= 4.5, kind);
+        contrast(lightOf(text, dim), lightOf(ROOM_SIGNS[kind].plate, dim));
+      assert.ok(ratio(1) >= 7, `${kind} ${ratio(1)}`);
+      assert.ok(ratio(TAKEN) >= 4.5, `${kind} ${ratio(TAKEN)}`);
     }
   });
 });

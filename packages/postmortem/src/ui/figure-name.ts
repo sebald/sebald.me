@@ -1,4 +1,9 @@
-import { TARGET_POSES, type SpriteName } from '../assets/manifest';
+import {
+  BASELINE,
+  SEAT_LIFT,
+  TARGET_POSES,
+  type SpriteName,
+} from '../assets/manifest';
 import type { SeatType } from '../lib/board';
 import { type CharacterId, isPerson } from '../lib/cast';
 
@@ -15,4 +20,15 @@ export const figureName = (
       ? `token/${character}/${seat ? 'sitting' : 'standing'}`
       : `object/${character}`
   ) satisfies SpriteName;
+};
+
+/** How high Leni and the highest of the objects are drawn in their pictures, and everyone else, in stage pixels */
+const DRAWN = { leniSitting: 9.5, leni: 14, object: 16, person: 28 };
+
+/** How far the top of someone's drawing is over the lower edge of their cell */
+export const headOf = (character: CharacterId, seat: SeatType | null) => {
+  const lift = BASELINE + (seat === null ? 0 : SEAT_LIFT[seat]);
+  if (!isPerson(character)) return lift + DRAWN.object;
+  if (character !== 'leni') return lift + DRAWN.person;
+  return lift + (seat ? DRAWN.leniSitting : DRAWN.leni);
 };

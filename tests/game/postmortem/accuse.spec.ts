@@ -25,11 +25,13 @@ import {
   choose,
   dayOne,
   expect,
+  faceOf,
   longPress,
   moreMenu,
   nameCulprit,
   openStatements,
   openWith,
+  plateOf,
   press,
   recordEvents,
   reload,
@@ -142,11 +144,14 @@ const namesOnFigures = async (page: Page, of: Incident) => {
   for (const { id, name } of of.cast) {
     const face = castMember(page, name);
     await expect(face).toHaveCount(1);
-    const under = (await cards
-      .locator('[data-slot=face-name]')
-      .nth(of.cast.findIndex(one => one.id === id))
-      .boundingBox())!;
-    expect(under.height, `${name}, no name under the face`).toBeLessThan(2);
+    await expect(
+      plateOf(
+        cards
+          .locator('[data-slot=face]')
+          .nth(of.cast.findIndex(one => one.id === id)),
+      ),
+      `${name}, only the target has a plate on the face`,
+    ).toHaveCount(id === of.target ? 1 : 0);
     if (id === of.target) continue;
     const figure = board(page)
       .getByRole('gridcell')
@@ -160,8 +165,8 @@ const namesOnFigures = async (page: Page, of: Incident) => {
     .all())
     expect(await hiddenParts(portrait), 'a face').toEqual([]);
   expect(
-    await hiddenParts(cards.getByText('Target', { exact: true })),
-    'Target',
+    await hiddenParts(plateOf(faceOf(cards, /, the target/))),
+    'the target’s plate',
   ).toEqual([]);
 };
 
@@ -413,10 +418,9 @@ test.describe('the ending', () => {
         const spare = await cards.evaluate(row => {
           const card = row.lastElementChild!;
           const text = document.createRange();
-          const target = [...card.querySelectorAll('*')].find(
-            part => part.children.length === 0 && part.textContent === 'Target',
-          )!;
-          text.selectNodeContents(target);
+          text.selectNodeContents(
+            card.querySelector('[data-slot=nameplate] > span > :last-child')!,
+          );
           const line = text.getBoundingClientRect();
           const { left, right } = card.getBoundingClientRect();
           return Math.min(line.left - left, right - line.right);
@@ -462,7 +466,7 @@ test.describe('the ending', () => {
         const cards = board(page).getByRole('group', { name: 'Cast' });
         if (height < 640) await namesOnFigures(page, yoghurt());
         else
-          for (const name of ['Walter', 'Target'])
+          for (const name of ['Walter', 'Yoghurt'])
             await expect(
               cards.getByText(name, { exact: true }),
               `${name} at ${width} by ${height}`,
@@ -693,7 +697,9 @@ test.describe('the ending', () => {
     const [row, column] = SOLVED['laptop']!;
     const scene = cells[row - 1]![column - 1]!.room;
     const sign = (kind: (typeof rooms)[number]['kind']) =>
-      board(page).getByText(ROOM_SIGNS[kind].name, { exact: true });
+      board(page)
+        .locator('[data-slot=room-sign]')
+        .filter({ hasText: ROOM_SIGNS[kind].name });
     await onBoard(page, saveWith(placedAt(SOLVED)));
     await asked(page);
     for (const { kind } of rooms)
