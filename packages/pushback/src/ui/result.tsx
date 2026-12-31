@@ -27,6 +27,7 @@ import type { SavedRun } from '../lib/save';
 import { LEAST } from '../lib/shape';
 import { PLAYER_SHEETS, type SheetId } from '../lib/sprites';
 import { LAYOUT } from '../lib/stage';
+import { canShareImage } from './can-share';
 import { Controls, useBack } from './controls';
 import { Backdrop } from './frame';
 import { ArenaPortrait } from './portrait';
@@ -43,17 +44,6 @@ interface ResultScreenProps {
 }
 
 const noChange = () => () => {};
-
-const canShareImage = (): boolean => {
-  if (typeof navigator === 'undefined' || !navigator.canShare) return false;
-  try {
-    return navigator.canShare({
-      files: [new File([''], 'pushback.png', { type: 'image/png' })],
-    });
-  } catch {
-    return false;
-  }
-};
 
 const FACE = { wide: 72, tall: 48 };
 
@@ -110,14 +100,34 @@ export const ResultScreen = ({
   // same menu
   const sharing = useSyncExternalStore(noChange, canShareImage, () => false);
   const [sent, setSent] = useState<'shared' | 'saved' | null>(null);
-  // Drawn as the screen opens, so a press opens the share sheet at once:
-  // a sheet only opens close to the press, Safari's especially. Loaded on
-  // demand so the result-card renderer stays out of the opening bundle
-  const picture = useRef<Promise<Blob | undefined>>(undefined);
+  // Drawn as the screen opens, so a press opens the share sheet synchronously
+  // in the user gesture (Safari's window is short). Loaded on demand so the
+  // result-card renderer stays out of the opening bundle
+  type ShareModule = typeof import('./share');
+  const ready = useRef<{
+    shareResult: ShareModule['shareResult'];
+    blob?: Blob;
+  } | null>(null);
+  const pending = useRef<Promise<{
+    shareResult: ShareModule['shareResult'];
+    blob?: Blob;
+  }> | null>(null);
   useEffect(() => {
-    picture.current = import('./share')
-      .then(({ resultImage }) => resultImage({ run, glossary }))
-      .catch(() => undefined);
+    let live = true;
+    ready.current = null;
+    const job = import('./share').then(async mod => {
+      const blob = await mod
+        .resultImage({ run, glossary })
+        .catch(() => undefined);
+      const settled = { shareResult: mod.shareResult, blob };
+      if (live) ready.current = settled;
+      return settled;
+    });
+    pending.current = job;
+    void job.catch(() => {});
+    return () => {
+      live = false;
+    };
   }, [run, glossary]);
   // One share at a time: a second press while a sheet is open would fail
   const busy = useRef(false);
@@ -137,11 +147,21 @@ export const ResultScreen = ({
     if (busy.current) return;
     busy.current = true;
     try {
-      const { shareResult } = await import('./share');
-      const done = await shareResult(
-        { run, glossary },
-        { picture: await picture.current },
-      );
+      const prepared = ready.current;
+      const done = prepared
+        ? await prepared.shareResult(
+            { run, glossary },
+            { picture: prepared.blob },
+          )
+        : await (
+            pending.current ??
+            import('./share').then(mod => ({
+              shareResult: mod.shareResult,
+              blob: undefined as Blob | undefined,
+            }))
+          ).then(({ shareResult, blob }) =>
+            shareResult({ run, glossary }, { picture: blob }),
+          );
       setSent(done === 'cancelled' ? null : done);
       if (done !== 'cancelled')
         track({ type: 'result:share', method: done, finished: run.finished });

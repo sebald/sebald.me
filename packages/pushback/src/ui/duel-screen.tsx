@@ -398,7 +398,7 @@ export const DuelScreen = ({
   const onStep = (ms: number) => {
     clock.current += ms;
     if (!step) return;
-    const stepId = `${key}:${cursor.index}`;
+    const stepId = `${key}:${cursor.index}:${step.kind}`;
     const prev =
       stepTime.current.at === stepId
         ? stepTime.current.elapsed
@@ -410,7 +410,10 @@ export const DuelScreen = ({
         const typed = reduced ? 0 : typingDuration(step.text);
         if (!cursor.skipped && elapsed >= typed + holdFor(step.text, step.hold))
           advance();
-        else if ((!typingDone && prev < typed) || (throwing && prev < 250))
+        else if (
+          (!typingDone && prev < typed) ||
+          (!reduced && throwing && prev < 250)
+        )
           setCursor({ ...cursor, elapsed });
         break;
       }
@@ -425,12 +428,12 @@ export const DuelScreen = ({
         break;
       case 'reveal':
         if (demo && elapsed >= step.ms) advance();
-        else if (prev < REST_MS || (landed && !cast && prev < 900))
+        else if (prev < REST_MS || (!reduced && landed && !cast && prev < 900))
           setCursor({ ...cursor, elapsed });
         break;
       case 'beat':
         if (elapsed >= step.ms) advance();
-        else if (landed && !cast && prev < 900)
+        else if (!reduced && landed && !cast && prev < 900)
           setCursor({ ...cursor, elapsed });
         break;
       case 'menu': {
@@ -451,12 +454,16 @@ export const DuelScreen = ({
         const helps = buddyHelps(state, whisperedOn);
         const limit = state.silence?.limit ?? null;
         const buddyNow = helps
-          ? buddyStep(state.silence?.elapsed ?? elapsed, limit)
+          ? buddyStep(
+              state.silence ? state.silence.elapsed + ms : elapsed,
+              limit,
+            )
           : 0;
         const buddyPrev = helps
-          ? buddyStep(state.silence?.elapsed ?? prev, limit)
+          ? buddyStep(state.silence ? state.silence.elapsed : prev, limit)
           : 0;
-        if (buddyNow > 0) setWhisperedOn(state.exchanges);
+        if (buddyNow > 0 && whisperedOn !== state.exchanges)
+          setWhisperedOn(state.exchanges);
         if (prev < REST_MS || buddyNow !== buddyPrev)
           setCursor({ ...cursor, elapsed });
         break;

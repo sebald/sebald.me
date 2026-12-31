@@ -255,14 +255,13 @@ export const TitleScreen = ({
           {/* Pressed on the way to the menu, so not the part that is centred
             by a transform of its own */}
           <span data-title="logo" className="block">
-            {/* oxlint-disable-next-line next/no-img-element -- pre-scaled pixel art served unoptimized; avoids next/image client runtime */}
+            {/* oxlint-disable-next-line nextjs/no-img-element -- pre-scaled pixel art served unoptimized; avoids next/image client runtime */}
             <img
               src={logo.src}
               alt="Pushback"
               width={LOGO_NATIVE.width}
               height={LOGO_NATIVE.height}
               fetchPriority="high"
-              decoding="async"
               draggable={false}
               className="block [image-rendering:pixelated]"
               style={{ width: px(at.logo.width), height: px(at.logo.height) }}

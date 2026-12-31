@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { Save } from '@sebald/pushback/lib/save';
-import { PLAYER_IDS } from '@sebald/pushback/lib/sprites';
+import { PLAYER_IDS, PLAYER_SHEETS } from '@sebald/pushback/lib/sprites';
 
 import {
   choose,
@@ -17,12 +17,18 @@ import {
 } from './game';
 
 test.describe('the title', { tag: '@desktop-only' }, () => {
-  test('fetches who can be picked before a key is pressed', async ({
+  test('fetches who can be picked once the menu opens, not on the splash', async ({
     page,
   }) => {
     const requested: string[] = [];
     page.on('request', request => requested.push(request.url()));
     await open(page);
+    expect(
+      PLAYER_IDS.filter(sheet =>
+        requested.some(url => url.includes(`/${sheet}.`)),
+      ),
+    ).toEqual([]);
+    await page.keyboard.press('Enter');
     // Next adds a hash to a file's name: match on its base name
     await expect
       .poll(() =>
@@ -31,6 +37,26 @@ test.describe('the title', { tag: '@desktop-only' }, () => {
         ),
       )
       .toEqual([]);
+  });
+
+  test('with a saved run, fetches only the active character sheet on menu open', async ({
+    page,
+  }) => {
+    const requested: string[] = [];
+    page.on('request', request => requested.push(request.url()));
+    const save = saveWith({});
+    const active = PLAYER_SHEETS[save.run!.role][save.run!.look];
+    await openWith(page, save);
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(() => requested.some(url => url.includes(`/${active}.`)))
+      .toBe(true);
+    expect(
+      PLAYER_IDS.filter(
+        sheet =>
+          sheet !== active && requested.some(url => url.includes(`/${sheet}.`)),
+      ),
+    ).toEqual([]);
   });
 
   test('opens on the splash, Enter shows the menu', async ({ page }) => {

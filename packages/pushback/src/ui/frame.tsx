@@ -64,6 +64,9 @@ const Room = ({ scene, view }: RoomProps) => {
         srcSet={assets.poster.src}
       />
       <img
+        ref={img => {
+          if (img?.complete && img.naturalWidth > 0) setLoaded(key);
+        }}
         src={loop.src}
         alt=""
         width={SCENE.width}
@@ -87,7 +90,7 @@ const Room = ({ scene, view }: RoomProps) => {
 const StillRoom = ({ image }: { image: StaticImageData }) => {
   const { crisp } = useArtPixels();
   return (
-    // oxlint-disable-next-line next/no-img-element -- pre-scaled pixel art served unoptimized; avoids next/image client runtime
+    // oxlint-disable-next-line nextjs/no-img-element -- pre-scaled pixel art served unoptimized; avoids next/image client runtime
     <img
       src={image.src}
       alt=""
