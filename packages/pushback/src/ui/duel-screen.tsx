@@ -338,17 +338,17 @@ export const DuelScreen = ({
   // Centre the stage in the viewport when the player starts a duel, so the
   // panel is never below the fold; never for the demo, which starts by
   // itself and would pull a reader below the game back up, and never on a
-  // phone or scrolling stage (`Stage`'s `InView` leaves those alone)
+  // scrolling stage (`Stage`'s `InView` leaves those alone)
   const rootRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (demo || tall || scrolls) return;
+    if (demo || scrolls) return;
     const frame = requestAnimationFrame(() => {
       rootRef.current
         ?.closest('[data-stage]')
         ?.scrollIntoView({ block: 'center', behavior: 'auto' });
     });
     return () => cancelAnimationFrame(frame);
-  }, [demo, tall, scrolls]);
+  }, [demo, scrolls]);
 
   const steps = useMemo(() => scriptFor(state, fought), [state, fought]);
   // A new script starts at step 0 in the same render, so a stale elapsed
@@ -515,8 +515,9 @@ export const DuelScreen = ({
       pauseDuel();
   });
   useEffect(() => {
-    document.addEventListener('visibilitychange', onHidden);
-    return () => document.removeEventListener('visibilitychange', onHidden);
+    const listener = () => onHidden();
+    document.addEventListener('visibilitychange', listener);
+    return () => document.removeEventListener('visibilitychange', listener);
   }, []);
 
   // Ahead of the menu's own listener (a layout effect of the screen's mount,
@@ -776,6 +777,8 @@ export const DuelScreen = ({
   const roomRef = useRef<HTMLDivElement>(null);
   const heightRef = useRef<HTMLSpanElement>(null);
   const [room, setRoom] = useState<{
+    tall: boolean;
+    scale: number;
     need: number;
     fixed: number;
   } | null>(null);
@@ -786,15 +789,24 @@ export const DuelScreen = ({
       const need = el.offsetHeight;
       const fixed = heightRef.current?.offsetHeight ?? 0;
       setRoom(prev =>
-        prev && prev.need === need && prev.fixed === fixed
+        prev &&
+        prev.tall === tall &&
+        prev.scale === shownScale &&
+        prev.need === need &&
+        prev.fixed === fixed
           ? prev
-          : { need, fixed },
+          : { tall, scale: shownScale, need, fixed },
       );
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
-  const growing = !reduced && room !== null && room.need > room.fixed + 1;
+  }, [tall, shownScale]);
+  const currentRoom =
+    room && room.tall === tall && room.scale === shownScale ? room : null;
+  const growing =
+    !reduced &&
+    currentRoom !== null &&
+    currentRoom.need > currentRoom.fixed + 1;
   // Held upright, the tallest the window has needed this duel: the room
   // and the window centre on that, so they settle once (on the first long
   // menu) instead of moving with every one (set while rendering, React's
@@ -811,12 +823,15 @@ export const DuelScreen = ({
   if (
     tallest.tall !== tall ||
     tallest.scale !== shownScale ||
-    (tall && room && room.need > tallestValue)
+    (tall && currentRoom && currentRoom.need > tallestValue)
   ) {
     setTallest({
       tall,
       scale: shownScale,
-      value: tall && room ? Math.max(tallestValue, room.need) : TALL_WINDOW,
+      value:
+        tall && currentRoom
+          ? Math.max(tallestValue, currentRoom.need)
+          : TALL_WINDOW,
     });
   }
 
@@ -1242,8 +1257,8 @@ export const DuelScreen = ({
                 left: px(shape.reply.left),
                 width: px(shape.reply.width),
                 bottom: px(LAYOUT.panel.x),
-                height: room
-                  ? `max(${px(shape.reply.height)}, ${room.need}px)`
+                height: currentRoom
+                  ? `max(${px(shape.reply.height)}, ${currentRoom.need}px)`
                   : px(shape.reply.height),
                 // A long menu grows the window up over the room, never
                 // over the bars: past that the list scrolls
@@ -1253,8 +1268,8 @@ export const DuelScreen = ({
                 left: px(WINDOW_X),
                 right: px(WINDOW_X),
                 top: px(TALL_TOP),
-                height: room
-                  ? `max(${tallestValue}px, ${room.need}px)`
+                height: currentRoom
+                  ? `max(${tallestValue}px, ${currentRoom.need}px)`
                   : TALL_WINDOW,
                 maxHeight: `calc(100% - ${px(TALL_TOP + 3)} - var(--bui-bar))`,
               }

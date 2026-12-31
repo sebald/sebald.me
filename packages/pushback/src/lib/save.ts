@@ -6,7 +6,7 @@ import {
   type Mode,
 } from './characters';
 import type { DuelState } from './duel';
-import { type PairId, type Role, ROLES, isPairId } from './lines';
+import { type PairId, type Role, ROLES, isCloserId, isPairId } from './lines';
 import { type RunState, createRunState, recordDuel } from './run';
 import { type KeyValueStorage, readJson, writeJson } from './storage';
 
@@ -67,8 +67,18 @@ const isRunSlot = (value: unknown): boolean => {
     TIERS.has(slot.tier) &&
     isFiniteNumber(slot.accuracy) &&
     isFiniteNumber(slot.menu) &&
+    slot.menu > 0 &&
+    (slot.sure === undefined || isFiniteNumber(slot.sure)) &&
     DECOYS.has(slot.decoys) &&
     typeof slot.silence === 'boolean'
+  );
+};
+
+const isFumbles = (value: unknown): boolean => {
+  if (value === undefined) return true;
+  if (!isRecord(value)) return false;
+  return ROLES.every(
+    role => value[role] === undefined || isFiniteNumber(value[role]),
   );
 };
 
@@ -97,7 +107,8 @@ const isSavedRun = (value: unknown): value is SavedRun => {
     value.run.slots.length === 0 ||
     !value.run.slots.every(isRunSlot) ||
     !Array.isArray(value.run.deck) ||
-    !value.run.deck.every(id => isPairId(id)) ||
+    value.run.deck.length === 0 ||
+    !value.run.deck.every(id => isPairId(id) && !isCloserId(id)) ||
     !isRecord(value.beaten) ||
     !Array.isArray(value.lost) ||
     !value.lost.every(isFiniteNumber) ||
@@ -105,6 +116,7 @@ const isSavedRun = (value: unknown): value is SavedRun => {
     !value.collected.every(id => isPairId(id)) ||
     typeof value.finished !== 'boolean' ||
     !isFiniteNumber(value.attempts) ||
+    !isFumbles(value.fumbles) ||
     !isStats(value.stats)
   )
     return false;

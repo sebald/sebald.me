@@ -186,7 +186,7 @@ export interface NoteBit {
   seed: number;
   rises?: boolean;
   sways?: boolean;
-  /** The tick it came to lie at, set as it is drawn */
+  /** The tick it came to lie at, set by `Arena.tick()` */
   landedAt?: number;
 }
 

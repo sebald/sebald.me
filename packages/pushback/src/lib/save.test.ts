@@ -155,6 +155,85 @@ describe('save', () => {
       null,
       'incomplete missesByPool',
     );
+    const emptySlots = {
+      ...save.run!,
+      run: { ...save.run!.run, slots: [] },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: emptySlots }))?.run,
+      null,
+      'empty slots',
+    );
+    const emptyDeck = {
+      ...save.run!,
+      run: { ...save.run!.run, deck: [] },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: emptyDeck }))?.run,
+      null,
+      'empty deck',
+    );
+    const closerInDeck = {
+      ...save.run!,
+      run: { ...save.run!.run, deck: ['pm-mic-1'] },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: closerInDeck }))?.run,
+      null,
+      'closer id in deck',
+    );
+    const badSlotMenu = {
+      ...save.run!,
+      run: {
+        ...save.run!.run,
+        slots: [
+          {
+            ...save.run!.run.slots[0]!,
+            slot: { ...save.run!.run.slots[0]!.slot, menu: 0 },
+          },
+        ],
+      },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badSlotMenu }))?.run,
+      null,
+      'non-positive slot menu',
+    );
+    const badSlotSure = {
+      ...save.run!,
+      run: {
+        ...save.run!.run,
+        slots: [
+          {
+            ...save.run!.run.slots[0]!,
+            slot: { ...save.run!.run.slots[0]!.slot, sure: 'bad' },
+          },
+        ],
+      },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badSlotSure }))?.run,
+      null,
+      'non-number slot sure',
+    );
+    const badBeaten = {
+      ...save.run!,
+      beaten: { 0: { flawless: 'yes', score: 100 } },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badBeaten }))?.run,
+      null,
+      'corrupted beaten entry',
+    );
+    const badFumbles = {
+      ...save.run!,
+      fumbles: { pm: 'bad' },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badFumbles }))?.run,
+      null,
+      'corrupted fumbles',
+    );
   });
 
   it('does nothing without storage', () => {

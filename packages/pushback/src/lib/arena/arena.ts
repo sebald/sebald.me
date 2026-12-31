@@ -282,7 +282,11 @@ export class Arena {
     if (this.down !== null && id === 'lose') return;
     f.talking = id === 'talk' || id === 'boast';
     // Cut short on the way in, waiting outside, or by a start: at their place, on the floor
-    if (f.doing === 'enter' || f.doing === 'caught' || f.doing === 'outside')
+    if (
+      id !== 'enter' &&
+      id !== 'outside' &&
+      (f.doing === 'enter' || f.doing === 'caught' || f.doing === 'outside')
+    )
       f.x = f.y = f.from = 0;
     f.mouth = null;
     const act = GESTURES[id](this, f, line);

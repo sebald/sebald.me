@@ -15,19 +15,23 @@ describe('ticks', () => {
     const origRaf = globalThis.requestAnimationFrame;
     const origCancel = globalThis.cancelAnimationFrame;
     const origNow = performance.now;
-    let fakeNow = 1000;
+    const fakeNow = 1000;
+    let cancelled = 0;
     performance.now = () => fakeNow;
     globalThis.requestAnimationFrame = cb => {
       callbacks.push(cb);
       return callbacks.length;
     };
-    globalThis.cancelAnimationFrame = () => {};
+    globalThis.cancelAnimationFrame = () => {
+      cancelled++;
+    };
     try {
       let steps = 0;
+      let draws = 0;
       const stop = runTicks(
         60,
         () => steps++,
-        () => {},
+        () => draws++,
       );
       // Frame 1 arrives with a vsync timestamp earlier than performance.now()
       callbacks.shift()!(990);
@@ -35,7 +39,13 @@ describe('ticks', () => {
       // Next frame is 17 ms after 990 (1007): should step once immediately
       callbacks.shift()!(1007);
       assert.equal(steps, 1);
+      assert.equal(draws, 1);
+      // 60 s tab-switch jump clamps to CATCH_UP_MS (100 ms = 6 steps at 60 fps) and draws once
+      callbacks.shift()!(61_007);
+      assert.equal(steps, 7);
+      assert.equal(draws, 2);
       stop();
+      assert.equal(cancelled, 1);
     } finally {
       performance.now = origNow;
       globalThis.requestAnimationFrame = origRaf;
