@@ -302,55 +302,56 @@ test.describe('the ghost in Day One’s briefing', () => {
     [960, 540],
   ] as const)
     for (const half of [false, true])
-      test(`covers nothing at ${width} by ${height}${half ? ', half done' : ''}`, async ({
-        page,
-      }, { project }) => {
-        test.skip(
-          (project.name === 'phone') !== width < height,
-          'the other device’s',
-        );
-        await page.setViewportSize({ width, height });
-        await openWith(
-          page,
-          saveWith(save => (half ? startIncident(save, 'INC-000') : save)),
-        );
-        await choose(page, 'Incidents');
-        await choose(page, /^INC-000 Day One/);
-        await expect(skip(page)).toBeVisible();
-        const covered = await screen(page, 'Briefing').evaluate(stage => {
-          const offer = [
-            ...stage.querySelectorAll(
-              '[data-slot=ghost], [data-slot=speech-bubble]',
-            ),
-          ];
-          const boxes = offer.map(part => part.getBoundingClientRect());
-          const hits = (box: DOMRect) =>
-            boxes.some(
-              ({ left, right, top, bottom }) =>
-                box.left < right &&
-                left < box.right &&
-                box.top < bottom &&
-                top < box.bottom,
+      test(
+        `covers nothing at ${width} by ${height}${half ? ', half done' : ''}`,
+        { tag: width < height ? '@phone-only' : '@desktop-only' },
+        async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          await openWith(
+            page,
+            saveWith(save => (half ? startIncident(save, 'INC-000') : save)),
+          );
+          await choose(page, 'Incidents');
+          await choose(page, /^INC-000 Day One/);
+          await expect(skip(page)).toBeVisible();
+          const covered = await screen(page, 'Briefing').evaluate(stage => {
+            const offer = [
+              ...stage.querySelectorAll(
+                '[data-slot=ghost], [data-slot=speech-bubble]',
+              ),
+            ];
+            const boxes = offer.map(part => part.getBoundingClientRect());
+            const hits = (box: DOMRect) =>
+              boxes.some(
+                ({ left, right, top, bottom }) =>
+                  box.left < right &&
+                  left < box.right &&
+                  box.top < bottom &&
+                  top < box.bottom,
+              );
+            const words = document.createTreeWalker(
+              stage,
+              NodeFilter.SHOW_TEXT,
             );
-          const words = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
-          const under: string[] = [];
-          while (words.nextNode()) {
-            const text = words.currentNode;
-            const parent = text.parentElement!;
-            if (offer.some(part => part.contains(text))) continue;
-            if (parent.clientWidth === 1) continue;
-            const range = document.createRange();
-            range.selectNodeContents(text);
-            if ([...range.getClientRects()].some(hits))
-              under.push(text.nodeValue!);
-          }
-          for (const part of stage.querySelectorAll(
-            '[data-slot=portrait], [data-slot=controls]',
-          ))
-            if (hits(part.getBoundingClientRect()))
-              under.push(part.getAttribute('data-slot')!);
-          return under;
-        });
-        expect(covered).toEqual([]);
-      });
+            const under: string[] = [];
+            while (words.nextNode()) {
+              const text = words.currentNode;
+              const parent = text.parentElement!;
+              if (offer.some(part => part.contains(text))) continue;
+              if (parent.clientWidth === 1) continue;
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              if ([...range.getClientRects()].some(hits))
+                under.push(text.nodeValue!);
+            }
+            for (const part of stage.querySelectorAll(
+              '[data-slot=portrait], [data-slot=controls]',
+            ))
+              if (hits(part.getBoundingClientRect()))
+                under.push(part.getAttribute('data-slot')!);
+            return under;
+          });
+          expect(covered).toEqual([]);
+        },
+      );
 });

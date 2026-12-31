@@ -751,49 +751,51 @@ test.describe('the ending', () => {
   });
 
   for (const by of ['cell', 'face', 'number'] as const)
-    test(`the culprit named by their ${by} resolves the incident`, async ({
-      page,
-    }, info) => {
-      test.skip(
-        by === 'number' && info.project.name === 'phone',
-        'a phone has no number keys',
-      );
-      const events = await recordEvents(page);
-      await onBoard(page, saveWith(placedAt(SOLVED)));
-      await asked(page);
-      if (by === 'cell') await press(page, at(page, 'it'));
-      else if (by === 'face') await press(page, castMember(page, 'Uwe'));
-      else
-        await page.keyboard.press(
-          String(incident.cast.findIndex(({ id }) => id === 'it') + 1),
+    test(
+      `the culprit named by their ${by} resolves the incident`,
+      by === 'number' ? { tag: '@desktop-only' } : {},
+      async ({ page }) => {
+        const events = await recordEvents(page);
+        await onBoard(page, saveWith(placedAt(SOLVED)));
+        await asked(page);
+        if (by === 'cell') await press(page, at(page, 'it'));
+        else if (by === 'face') await press(page, castMember(page, 'Uwe'));
+        else
+          await page.keyboard.press(
+            String(incident.cast.findIndex(({ id }) => id === 'it') + 1),
+          );
+        await says(page, 'Uwe! Alone with the laptop the whole time.');
+        await heard(page, 'Uwe! Alone with the laptop the whole time.');
+        const result = screen(page, 'Result');
+        await expect(result).toBeVisible();
+        await expect(
+          result.getByText(incident.reveal, { exact: false }),
+        ).toBeVisible();
+        await expect(
+          result.getByText('Root cause: Uwe').first(),
+        ).toBeAttached();
+        await expect(result.getByText('Time')).toBeVisible();
+        await expect(result.getByText('Wrong person named')).toBeVisible();
+        await expect(
+          result.getByText(
+            'It was Uwe, alone with the laptop in the IT corner.',
+          ),
+        ).toBeVisible();
+        await expect.poll(events).toContainEqual(
+          expect.objectContaining({
+            type: 'incident:resolve',
+            incident: 'INC-000',
+          }),
         );
-      await says(page, 'Uwe! Alone with the laptop the whole time.');
-      await heard(page, 'Uwe! Alone with the laptop the whole time.');
-      const result = screen(page, 'Result');
-      await expect(result).toBeVisible();
-      await expect(
-        result.getByText(incident.reveal, { exact: false }),
-      ).toBeVisible();
-      await expect(result.getByText('Root cause: Uwe').first()).toBeAttached();
-      await expect(result.getByText('Time')).toBeVisible();
-      await expect(result.getByText('Wrong person named')).toBeVisible();
-      await expect(
-        result.getByText('It was Uwe, alone with the laptop in the IT corner.'),
-      ).toBeVisible();
-      await expect.poll(events).toContainEqual(
-        expect.objectContaining({
-          type: 'incident:resolve',
-          incident: 'INC-000',
-        }),
-      );
-      await expect.poll(events).toContainEqual({ type: 'onboarding:finish' });
-      const progress = (await storedSave(page)).incidents['INC-000'];
-      expect(progress?.current).toBeNull();
-      expect(progress?.best).not.toBeNull();
+        await expect.poll(events).toContainEqual({ type: 'onboarding:finish' });
+        const progress = (await storedSave(page)).incidents['INC-000'];
+        expect(progress?.current).toBeNull();
+        expect(progress?.best).not.toBeNull();
 
-      await choose(page, 'Next: The Missing Yoghurt');
-      await expect(screen(page, 'Briefing')).toBeVisible();
-    });
+        await choose(page, 'Next: The Missing Yoghurt');
+        await expect(screen(page, 'Briefing')).toBeVisible();
+      },
+    );
 
   test('a press skips on to the result, and is no press there', async ({
     page,

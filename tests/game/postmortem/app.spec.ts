@@ -434,18 +434,21 @@ test.describe('asking to install it, after Day One', () => {
     await solveAnew(page);
   });
 
-  test('takes Escape for an answer', async ({ page }, { project }) => {
-    test.skip(onPhone(project.name), 'a phone has no Escape');
-    await openWith(page, saveWith(allPlaced));
-    await solve(page);
-    await choose(page, 'Back to incidents');
-    await expect(question(page)).toBeVisible();
-    await page.waitForTimeout(400);
-    await page.keyboard.press('Escape');
-    await expect(question(page)).toBeHidden();
-    await expect(screen(page, 'Incidents')).toBeVisible();
-    await solveAnew(page);
-  });
+  test(
+    'takes Escape for an answer',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await openWith(page, saveWith(allPlaced));
+      await solve(page);
+      await choose(page, 'Back to incidents');
+      await expect(question(page)).toBeVisible();
+      await page.waitForTimeout(400);
+      await page.keyboard.press('Escape');
+      await expect(question(page)).toBeHidden();
+      await expect(screen(page, 'Incidents')).toBeVisible();
+      await solveAnew(page);
+    },
+  );
 
   test('does not come back after a reload with no answer', async ({ page }) => {
     await openWith(page, saveWith(allPlaced));
@@ -551,7 +554,7 @@ test.describe('asking to install it, after Day One', () => {
   });
 });
 
-test.describe('asking on an iPhone', () => {
+test.describe('asking on an iPhone', { tag: '@phone-only' }, () => {
   test.use({
     userAgent:
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1',
@@ -559,8 +562,7 @@ test.describe('asking on an iPhone', () => {
 
   test('says before the answer that progress does not come along', async ({
     page,
-  }, { project }) => {
-    test.skip(!onPhone(project.name), 'a phone only');
+  }) => {
     await openWith(page, saveWith(allPlaced));
     await solve(page);
     await onward(page);
