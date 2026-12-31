@@ -84,17 +84,17 @@ It is a component of its own and not a `variant` of `Tag`: a tag is a word in a 
 
 ### In Postmortem
 
-1. Signs, names on the board and every name in the cast row are `Nameplate`s (decided). “Cross out” has one too (decided), so the whole row is built alike.
+1. Signs, names on the board and every name in the cast row are `Nameplate`s (decided). The X tile has one too (decided), so the whole row is built alike. It reads “Cross” on desktop (the user’s choice, P175) and “X” on a phone; a screen reader still hears “Cross out”.
 2. The word “Target” goes, on desktop and phone. Screen readers still hear “, the target”.
 3. Things look like people. A look of their own would say nothing new: the only thing in a cast is the target.
 4. A name on the board is the cast row’s one word (`cardName`): “Yoghurt”, not “Nadia’s yoghurt”. This ends fault 1.
-5. The plate sits lower: it begins right under the feet and reaches into the cell below, where nobody else can be (a column has one person), so it covers no figure. It lies under the marks and the cursor there. Where a sign on the front wall is in its way (a room one cell wide) it stands on the sign, which hangs at the wall’s foot, so it hides no more than the person’s shoes on a phone and nothing on desktop, and over the head of someone low (`nameSpot`).
+5. The plate sits lower: it begins right under the feet and reaches into the cell below, where nobody else can be (a column has one person), so it covers no figure. Under a sign over a wall between rooms it begins at the sign’s foot. It lies under the marks and the cursor there. Where a sign on the front wall is in its way (a room one cell wide) it stands on the sign, which hangs at the wall’s foot, so it hides no more than the person’s shoes on a phone and nothing on desktop, and over the head of someone low (`nameSpot`).
 6. On the board the target’s plate follows the same switch as everyone’s. Names stay off where the player wants them off.
 7. In the cast row the plate lies on its portrait (decided): its middle on the portrait’s bottom line, over the frame and the marks, so portrait, plate and key are one thing. Only its lower half takes room. The key sits in the portrait’s upper left corner, flush with the frame (decided), so the name keeps the letters it has without one and the row needs no `FaceInfo`. The pin stays in the upper right.
 8. Low phones without names keep the target’s plate. It lies whole on the picture, its foot on the lower edge: half of it below would cost the statements that height, and the ghost’s question, which has to begin right under the faces, covered it. The same where a long hint covers the names.
 9. In the cast row a plate keeps what the plain name does today: all have one letter size, someone placed has a quieter one, and the keyboard’s focus shows as a line below the plate. A plate is never wider than its face, also on a phone, where that leaves about 45 CSS pixels.
-10. A sign’s letters are 4.75 stage pixels high at most where it isn’t made larger for a small phone, not 5: a plate has more room beside its letters than the old sign, and “Reception” in INC-026 has no more. On a floor one cell wide a sign may reach over the walls beside it.
-11. The “Cross out” tile gets the dark ground that placed people and things have (decided). The X on it stays bright.
+10. A sign’s letters are 4.75 stage pixels high at most where it isn’t made larger for a small phone, not 5: larger letters make a higher plate, which hides more of whoever stands there. A sign over a wall between rooms has its foot on that wall’s top edge, 2.5 lower than the old one, and a long name gives up most of the room beside its letters, where its plate is wider than one cell. So the higher plate hides no more of anyone than the old sign did, with every incident’s solution placed. Where a sign would hide less of someone there, it may reach over the walls beside it.
+11. The X tile gets the dark ground that placed people and things have (decided). The X on it stays bright.
 12. On the incident screen the target’s large portrait has the brass plaque. On a low phone its picture is 38 stage pixels instead of 24, or its letters were 6 CSS pixels high. The suspects have plates too (the user's wish: plates wherever they fit, not only in the game), all with one letter size, and their job is the plate’s second line, smaller and quieter, a `NameplateInfo` (the user’s choice, P170 A). On faces under 70 CSS pixels, on phones and in small windows, long jobs have a short form there (“Dog”, “Coach”, `SHORT_JOBS`); phones that are low, or narrower than 357, show none. A screen reader always hears them in full, as “Leni, Office dog”. Nothing there can be pressed, so they are `NamedPortrait`s in a `PortraitList`, not `Face`s. Not plates: the photo’s caption, the office guide’s captions, names in sentences.
 
 ### Limits on the look
@@ -106,7 +106,6 @@ It is a component of its own and not a `variant` of `Tag`: a tag is a word in a 
 ## To try while building
 
 - Brass beside the yellow frame, when the target is the one picked.
-- “Cross out”, the longest name in most rows: it sets the letters of all the others.
 - The brass plate with its screws at a phone’s 45 CSS pixels.
 
 ## Done when

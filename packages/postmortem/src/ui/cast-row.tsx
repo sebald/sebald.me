@@ -191,7 +191,7 @@ export const CastRow = ({
           </Portrait>
           <KeyCap aria-hidden>X</KeyCap>
           {hasNames && (
-            <Nameplate className={name}>{tall ? 'X' : 'Cross out'}</Nameplate>
+            <Nameplate className={name}>{tall ? 'X' : 'Cross'}</Nameplate>
           )}
         </Face>
       </Faces>
