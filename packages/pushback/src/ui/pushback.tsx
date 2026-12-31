@@ -60,7 +60,12 @@ export const Pushback = () => {
   const [screen, setScreen] = useState<Screen>({ name: 'title' });
   const track = useTrack();
 
-  useEffect(() => writeSave(save), [save]);
+  // Persist only after a change: visiting without playing must not write an
+  // empty save over storage or flip the next visit into a returning one
+  const initialSave = useRef(save);
+  useEffect(() => {
+    if (save !== initialSave.current) writeSave(save);
+  }, [save]);
 
   const shown: ScreenName | null =
     screen.name === 'attract'

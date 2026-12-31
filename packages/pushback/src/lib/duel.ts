@@ -526,6 +526,10 @@ export const reduce = (state: DuelState, action: DuelAction): DuelState => {
 export const isFlawless = (state: DuelState): boolean =>
   state.winner === 'player' && state.stats.exchangesLost === 0;
 
+/** Flawless stars, call and bonus are only earned without buddy mode */
+export const earnedFlawless = (state: DuelState): boolean =>
+  isFlawless(state) && state.setup.buddy !== true;
+
 export const duelScore = (state: DuelState): number => {
   if (state.winner !== 'player') return 0;
   const { stats } = state;
@@ -534,7 +538,7 @@ export const duelScore = (state: DuelState): number => {
     stats.speed +
     stats.micDrops * SCORE.micDrop +
     SCORE.win +
-    (isFlawless(state) ? SCORE.flawless : 0) +
+    (earnedFlawless(state) ? SCORE.flawless : 0) +
     (state.boss ? SCORE.boss : 0);
   return Math.round((points * state.rules.score) / 10) * 10;
 };

@@ -11,6 +11,7 @@ import { ghostSheet } from './ghost-parts';
 import { PALETTE } from './palette';
 import { useSprite } from './sheets';
 import { px } from './stage';
+import { clampDelta } from './ticks';
 
 /**
  * How much of the ghost is there while it comes and goes. It keeps its own
@@ -31,7 +32,7 @@ export const useGhostPart = (
     let frame = 0;
     let last = performance.now();
     const loop = (now: number) => {
-      const by = Math.max(0, now - last);
+      const by = clampDelta(now - last, 100);
       last = now;
       into.current = wanted
         ? Math.min(GHOST_WAY_MS, into.current + by)

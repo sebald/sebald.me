@@ -9,6 +9,7 @@ import {
   lengthOf,
 } from './arena';
 import { ARENA, type ArenaId, PORTRAIT, PORTRAITS } from './cast';
+import type { Of } from './effects';
 import { loadActor } from './load';
 import { LIPS } from './mouths';
 import { BEHIND } from './steps';
@@ -638,6 +639,45 @@ describe('a gesture', () => {
         }
       }
     }
+  });
+
+  it('resets a fighter waiting outside when a talk gesture takes over', () => {
+    const arena = new Arena(JO_BO);
+    arena.expect();
+    assert.ok(arena.fighters[0].x < 0);
+    arena.gesture(0, 'talk', 'Got a minute?');
+    arena.tick();
+    assert.deepEqual([arena.fighters[0].x, arena.fighters[0].y], [0, 0]);
+  });
+
+  it('records sticky-note landing and paper-jet trail during tick without paint', async () => {
+    const arena = new Arena(JO_BO);
+    const note = arena.add({
+      kind: 'bit',
+      x: 100,
+      y: ARENA.floor - 4,
+      vx: 1,
+      vy: 2,
+      gravity: 0.2,
+      colour: 0,
+      seed: 0,
+      life: 30,
+    });
+    for (let i = 0; i < 10; i++) arena.tick();
+    assert.ok(note.landedAt !== undefined && note.landedAt > 0);
+
+    const theo = await loadActor('designer-theo');
+    const jetArena = new Arena({ left: theo, right: JO_BO.right });
+    jetArena.start(0, 'epic');
+    let maxTrail = 0;
+    while (jetArena.busy) {
+      jetArena.tick();
+      const jet = jetArena.effects.find(
+        (e): e is Of<'jet'> => e.kind === 'jet',
+      );
+      if (jet?.trail) maxTrail = Math.max(maxTrail, jet.trail.length);
+    }
+    assert.ok(maxTrail > 0 && maxTrail <= 26, `trail length ${maxTrail}`);
   });
 
   it('leaves the loser on the floor', () => {

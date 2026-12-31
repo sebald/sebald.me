@@ -100,6 +100,35 @@ describe('events', () => {
     const lost = duelEnded(playDuel(fresh, 0, false));
     assert.equal(lost?.type === 'duel:end' && lost.result, 'lost');
     assert.equal(lost?.type === 'duel:end' && lost.score, 0);
+
+    const easy = startRun(emptySave('easy'), 'dev', 'b', 7);
+    let easyDuel = createDuel(
+      duelSetupFor(easy.run!, 0, {
+        seed: 1,
+        silence: false,
+        buddy: true,
+        mode: 'easy',
+      }),
+    );
+    easyDuel = reduce(easyDuel, { type: 'begin' });
+    for (let guard = 0; guard < 100 && easyDuel.phase !== 'end'; guard++) {
+      if (easyDuel.phase === 'defend') {
+        easyDuel = reduce(easyDuel, {
+          type: 'counter',
+          phrase: easyDuel.exchange!.answer,
+        });
+      } else if (easyDuel.phase === 'attack') {
+        easyDuel = reduce(easyDuel, {
+          type: 'throw',
+          phrase: easyDuel.closer ?? easyDuel.hand[0]!,
+        });
+      } else {
+        easyDuel = reduce(easyDuel, { type: 'continue' });
+      }
+    }
+    const easyEvent = duelEnded(easyDuel);
+    assert.equal(easyEvent?.type, 'duel:end');
+    if (easyEvent?.type === 'duel:end') assert.equal(easyEvent.flawless, false);
   });
 
   it('a duel not over yet ends nothing, but can be left', () => {

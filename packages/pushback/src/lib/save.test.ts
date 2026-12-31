@@ -114,6 +114,49 @@ describe('save', () => {
     }
   });
 
+  it('drops a run with corrupted ids, seed or stats', () => {
+    const save = startRun(emptySave(), 'pm', 'a', 1);
+    const badSlot = {
+      ...save.run!,
+      run: {
+        ...save.run!.run,
+        slots: [{ ...save.run!.run.slots[0]!, character: 'nobody' }],
+      },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badSlot }))?.run,
+      null,
+      'unknown character',
+    );
+    const badDeck = {
+      ...save.run!,
+      run: { ...save.run!.run, deck: ['not-a-pair'] },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badDeck }))?.run,
+      null,
+      'unknown deck pair',
+    );
+    const badSeed = {
+      ...save.run!,
+      run: { ...save.run!.run, seed: 'oops' },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badSeed }))?.run,
+      null,
+      'non-number seed',
+    );
+    const badStats = {
+      ...save.run!,
+      stats: { ...save.run!.stats, missesByPool: { pm: 0 } },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badStats }))?.run,
+      null,
+      'incomplete missesByPool',
+    );
+  });
+
   it('does nothing without storage', () => {
     assert.equal(loadSave(undefined), null);
     writeSave(emptySave(), undefined);

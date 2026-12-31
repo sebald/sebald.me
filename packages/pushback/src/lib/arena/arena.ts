@@ -281,8 +281,9 @@ export class Arena {
     // Down already, by the blow itself
     if (this.down !== null && id === 'lose') return;
     f.talking = id === 'talk' || id === 'boast';
-    // Cut short on the way in or by a start: at their place, on the floor
-    if (f.doing === 'enter' || f.doing === 'caught') f.x = f.y = f.from = 0;
+    // Cut short on the way in, waiting outside, or by a start: at their place, on the floor
+    if (f.doing === 'enter' || f.doing === 'caught' || f.doing === 'outside')
+      f.x = f.y = f.from = 0;
     f.mouth = null;
     const act = GESTURES[id](this, f, line);
     // Called while still on the way home: that first, it may be in mid-hop
@@ -433,7 +434,14 @@ export class Arena {
     const order = this.front === left ? [right, left] : [left, right];
     for (const f of order) this.advance(f);
     if (!this.busy) this.front = null;
-    for (const e of this.effects) e.t++;
+    for (const e of this.effects) {
+      e.t++;
+      if (e.kind === 'bit' && !e.rises && e.landedAt === undefined) {
+        const ground = ARENA.floor + 1 + (e.seed % 4) * 2;
+        const y = e.y + e.vy * e.t + (e.gravity * e.t * e.t) / 2;
+        if (y >= ground) e.landedAt = e.t;
+      }
+    }
     this.effects = this.effects.filter(e => e.t < e.life);
     if (this.night) {
       if (this.dark !== this.night && ++this.dusk % DUSK_TICKS === 0)

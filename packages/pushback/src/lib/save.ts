@@ -1,4 +1,10 @@
-import { type Look, LOOKS, MODE_ORDER, type Mode } from './characters';
+import {
+  CHARACTERS,
+  type Look,
+  LOOKS,
+  MODE_ORDER,
+  type Mode,
+} from './characters';
 import type { DuelState } from './duel';
 import { type PairId, type Role, ROLES, isPairId } from './lines';
 import { type RunState, createRunState, recordDuel } from './run';
@@ -41,19 +47,74 @@ export const emptySave = (
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isSavedRun = (value: unknown): value is SavedRun =>
-  isRecord(value) &&
-  ROLES.includes(value.role as Role) &&
-  (value.look === 'a' || value.look === 'b') &&
-  isRecord(value.run) &&
-  Array.isArray((value.run as { slots?: unknown }).slots) &&
-  Array.isArray((value.run as { deck?: unknown }).deck) &&
-  isRecord(value.beaten) &&
-  Array.isArray(value.lost) &&
-  Array.isArray(value.collected) &&
-  typeof value.finished === 'boolean' &&
-  typeof value.attempts === 'number' &&
-  isRecord(value.stats);
+const CHARACTER_IDS = new Set<string>(CHARACTERS.map(c => c.id));
+const TIERS = new Set<unknown>([1, 2, 3, 'boss']);
+const DECOYS = new Set<unknown>(['any', 'two', 'same', 'all']);
+
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+const isRunSlot = (value: unknown): boolean => {
+  if (!isRecord(value)) return false;
+  if (
+    typeof value.character !== 'string' ||
+    !CHARACTER_IDS.has(value.character)
+  )
+    return false;
+  const { slot } = value;
+  return (
+    isRecord(slot) &&
+    TIERS.has(slot.tier) &&
+    isFiniteNumber(slot.accuracy) &&
+    isFiniteNumber(slot.menu) &&
+    DECOYS.has(slot.decoys) &&
+    typeof slot.silence === 'boolean'
+  );
+};
+
+const isStats = (value: unknown): boolean => {
+  if (
+    !isRecord(value) ||
+    !isFiniteNumber(value.exchangesWon) ||
+    !isFiniteNumber(value.exchangesLost) ||
+    !isFiniteNumber(value.micDrops) ||
+    !isFiniteNumber(value.speed) ||
+    !isRecord(value.missesByPool)
+  )
+    return false;
+  const misses = value.missesByPool;
+  return ROLES.every(role => isFiniteNumber(misses[role]));
+};
+
+const isSavedRun = (value: unknown): value is SavedRun => {
+  if (
+    !isRecord(value) ||
+    !ROLES.includes(value.role as Role) ||
+    (value.look !== 'a' && value.look !== 'b') ||
+    !isRecord(value.run) ||
+    !isFiniteNumber(value.run.seed) ||
+    !Array.isArray(value.run.slots) ||
+    value.run.slots.length === 0 ||
+    !value.run.slots.every(isRunSlot) ||
+    !Array.isArray(value.run.deck) ||
+    !value.run.deck.every(id => isPairId(id)) ||
+    !isRecord(value.beaten) ||
+    !Array.isArray(value.lost) ||
+    !value.lost.every(isFiniteNumber) ||
+    !Array.isArray(value.collected) ||
+    !value.collected.every(id => isPairId(id)) ||
+    typeof value.finished !== 'boolean' ||
+    !isFiniteNumber(value.attempts) ||
+    !isStats(value.stats)
+  )
+    return false;
+  return Object.values(value.beaten).every(
+    entry =>
+      isRecord(entry) &&
+      typeof entry.flawless === 'boolean' &&
+      isFiniteNumber(entry.score),
+  );
+};
 
 const parseRun = (value: unknown): SavedRun | null =>
   isSavedRun(value)

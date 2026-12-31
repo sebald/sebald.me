@@ -98,11 +98,14 @@ const loadSprite = (key: SheetKey): Promise<Sprite> => {
   if (done) return Promise.resolve(done);
   let pending = building.get(key);
   if (!pending) {
-    pending = build(key).then(sprite => {
-      sprites.set(key, sprite);
-      building.delete(key);
-      return sprite;
-    });
+    pending = build(key)
+      .then(sprite => {
+        sprites.set(key, sprite);
+        return sprite;
+      })
+      .finally(() => {
+        building.delete(key);
+      });
     building.set(key, pending);
   }
   return pending;

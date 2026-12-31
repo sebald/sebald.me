@@ -54,7 +54,7 @@ const focusRetry = (ms: number) => {
   return () => clearTimeout(timer);
 };
 
-const RETRY = `document.addEventListener('click', event => event.target.closest('[data-opening] [data-retry]') && location.reload());setTimeout(() => !document.activeElement?.closest('a, button') && document.querySelector('[data-opening] [data-retry]')?.focus({ preventScroll: true }), ${LATE_MS + 50})`;
+const RETRY = `(()=>{const onClick=event=>{if(!document.querySelector('[data-opening]'))document.removeEventListener('click',onClick);else if(event.target.closest('[data-opening] [data-retry]'))location.reload()};document.addEventListener('click',onClick);setTimeout(()=>!document.activeElement?.closest('a, button')&&document.querySelector('[data-opening] [data-retry]')?.focus({preventScroll:true}),${LATE_MS + 50})})()`;
 
 const Retry = ({ children }: { children: string }) => (
   <Stage.Center>

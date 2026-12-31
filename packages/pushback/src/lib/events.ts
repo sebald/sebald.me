@@ -1,6 +1,11 @@
 import type { Attempt } from './ai';
 import type { CharacterId, Look, Mode, Tier } from './characters';
-import { type DuelSetup, type DuelState, duelScore, isFlawless } from './duel';
+import {
+  type DuelSetup,
+  type DuelState,
+  duelScore,
+  earnedFlawless,
+} from './duel';
 import type { Role } from './lines';
 import { duelSetupFor, runScore } from './run';
 import { type Save, type SavedRun, hasProgress, openRun } from './save';
@@ -146,7 +151,7 @@ export const duelEnded = (duel: DuelState): PushbackEvent | null =>
         ...duelInfo(duel.setup),
         result: duel.winner === 'player' ? 'won' : 'lost',
         score: duelScore(duel),
-        flawless: isFlawless(duel),
+        flawless: earnedFlawless(duel),
         exchangesWon: duel.stats.exchangesWon,
         exchangesLost: duel.stats.exchangesLost,
         micDrops: duel.stats.micDrops,

@@ -16,8 +16,8 @@ import {
   type DuelState,
   type DuelStats,
   duelScore,
+  earnedFlawless,
   emptyStats,
-  isFlawless,
 } from './duel';
 import { type PairId, type Role, closersOf, deckPool } from './lines';
 import { openingFor } from './opening';
@@ -172,9 +172,7 @@ export const recordDuel = <T extends RunState>(
   const won = duel.winner === 'player';
   const beaten = { ...state.beaten };
   if (won) {
-    const flawless =
-      (isFlawless(duel) && duel.setup.buddy !== true) ||
-      beaten[index]?.flawless === true;
+    const flawless = earnedFlawless(duel) || beaten[index]?.flawless === true;
     beaten[index] = {
       flawless,
       score: Math.max(duelScore(duel), beaten[index]?.score ?? 0),

@@ -606,6 +606,14 @@ describe('the score', () => {
       },
     };
     assert.equal(duelScore({ ...won, rules: MODES.easy.rules }), 1680);
+    assert.equal(
+      duelScore({
+        ...won,
+        setup: { ...won.setup, buddy: true },
+        rules: MODES.easy.rules,
+      }),
+      1180,
+    );
     assert.equal(duelScore({ ...won, rules: MODES.normal.rules }), 2520);
     assert.equal(duelScore({ ...won, rules: MODES.hard.rules }), 3360);
     assert.equal(duelScore({ ...won, winner: 'opponent' }), 0);

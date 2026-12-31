@@ -16,6 +16,7 @@ import type { FrameModel } from './draw';
 import { SCENE_ASSETS, loopFor } from './scenes';
 import { Stage, px } from './stage';
 import { cn } from './styles.utils';
+import { clampDelta } from './ticks';
 import { useShape } from './window-shape';
 
 const sceneLoop = (scene: SceneId, crisp: boolean) => {
@@ -213,7 +214,7 @@ const FrameBody = ({
     let last = performance.now();
     let acc = 0;
     const loop = (now: number) => {
-      acc += now - last;
+      acc += clampDelta(now - last, FRAME_MS * 2);
       last = now;
       if (acc >= FRAME_MS) {
         const steps = Math.floor(acc / FRAME_MS);
