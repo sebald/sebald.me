@@ -17,9 +17,7 @@ import {
  * What the game tells its host (`onEvent`, and the DOM event the suite
  * listens to): the moments of a run in the order they happen
  */
-test.describe('the events', () => {
-  test.skip(({ isMobile }) => isMobile, 'played by keys');
-
+test.describe('the events', { tag: '@desktop-only' }, () => {
   test('a new run, a duel won', async ({ page }) => {
     await recordEvents(page);
     await toRoster(page);

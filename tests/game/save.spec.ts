@@ -24,9 +24,7 @@ import {
  * before it loads, so a test begins deep in a run instead of playing
  * its way there
  */
-test.describe('a save to come back to', () => {
-  test.skip(({ isMobile }) => isMobile, 'played by keys');
-
+test.describe('a save to come back to', { tag: '@desktop-only' }, () => {
   test('Continue picks the run up where it was left', async ({ page }) => {
     await openWith(page, saveWith({ beaten: 1 }));
     await press(page, 'Enter');

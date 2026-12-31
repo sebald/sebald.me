@@ -51,11 +51,11 @@ const largest = async (part: Locator) => Math.max(...(await sizes(part)));
 const lines = (page: Page) =>
   screen(page, 'Board').getByRole('list', { name: 'Statements' });
 
-for (const reader of [16, 20])
-  test(
-    `words to read stop at the reader’s size, ${reader} px`,
-    { tag: '@desktop-only' },
-    async ({ page }) => {
+test.describe('the wide board', { tag: '@desktop-only' }, () => {
+  for (const reader of [16, 20])
+    test(`words to read stop at the reader’s size, ${reader} px`, async ({
+      page,
+    }) => {
       await setReader(page, reader);
       await onBoard(page);
       const board = screen(page, 'Board');
@@ -97,17 +97,15 @@ for (const reader of [16, 20])
         expect(await largest(content)).toBeCloseTo(reader, 1);
         expect(Math.min(...(await sizes(content)))).toBeGreaterThanOrEqual(13);
       }
-    },
-  );
+    });
 
-for (const [reader, side] of [
-  [16, 18],
-  [20, 22.5],
-] as const)
-  test(
-    `a statement’s box is ${side} px at a reader’s ${reader}, beside its first line, and as easy to press`,
-    { tag: '@desktop-only' },
-    async ({ page }) => {
+  for (const [reader, side] of [
+    [16, 18],
+    [20, 22.5],
+  ] as const)
+    test(`a statement’s box is ${side} px at a reader’s ${reader}, beside its first line, and as easy to press`, async ({
+      page,
+    }) => {
       await setReader(page, reader);
       await onBoard(page);
       const line = lines(page).getByRole('listitem').first();
@@ -130,5 +128,5 @@ for (const [reader, side] of [
       await page.mouse.click(area.x + area.width - 1, area.y + area.height / 2);
       await expect(tick).toHaveAttribute('aria-pressed', 'true');
       await expect(tick).toBeFocused();
-    },
-  );
+    });
+});

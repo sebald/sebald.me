@@ -16,9 +16,7 @@ import {
   toMenu,
 } from './game';
 
-test.describe('the title', () => {
-  test.skip(({ isMobile }) => isMobile, 'played by keys');
-
+test.describe('the title', { tag: '@desktop-only' }, () => {
   test('fetches who can be picked before a key is pressed', async ({
     page,
   }) => {

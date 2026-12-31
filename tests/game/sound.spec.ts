@@ -32,9 +32,7 @@ const recordFades = (page: Page) =>
 const fadesOf = (page: Page) =>
   page.evaluate(() => (window as unknown as { __fades: boolean[] }).__fades);
 
-test.describe('the music of a duel', () => {
-  test.skip(({ isMobile }) => isMobile, 'played by keys');
-
+test.describe('the music of a duel', { tag: '@desktop-only' }, () => {
   for (const wrong of [false, true])
     test(`runs through to ${wrong ? 'YOU LOSE' : 'YOU WIN'}`, async ({
       page,
