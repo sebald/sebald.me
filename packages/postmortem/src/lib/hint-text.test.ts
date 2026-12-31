@@ -62,6 +62,23 @@ describe('a hint for a screen reader', () => {
     for (const { incident, view } of whatIfs)
       assert.doesNotMatch(pictureText(incident, view), / Not /);
   });
+
+  it('names a line’s last open cell so “here” is not left unspoken', () => {
+    const lines = all.filter(({ step }) => step.because.kind === 'line');
+    assert.ok(lines.length > 0);
+    for (const { incident, step, view } of lines) {
+      assert.ok(step.because.kind === 'line');
+      const [row, column] = step.because.cells[0]!;
+      const { rowNames, columnNames } = incident.board;
+      const said = pictureText(incident, [view, ...view.next].at(-1)!);
+      assert.ok(
+        said.includes(
+          `Here: ${rowNames[row - 1]}, ${columnNames[column - 1]}.`,
+        ),
+        said,
+      );
+    }
+  });
 });
 
 describe('what a “what if” would leave empty', () => {

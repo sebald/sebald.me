@@ -418,7 +418,8 @@ const outlineOf = (
 const isPointedAt = (hint: DrawnHint, position: Position) =>
   !isWhatIf(hint) &&
   !hasCell(hint.amiss, position) &&
-  hint.could.some(({ cells }) => hasCell(cells, position));
+  (hint.could.some(({ cells }) => hasCell(cells, position)) ||
+    (hint.here !== undefined && samePosition(hint.here, position)));
 
 /**
  * What a hint draws over a cell. In a “what if” a dashed line says that the
@@ -658,6 +659,7 @@ export const FloorPlan = ({
         [
           ...board.placements.values(),
           ...(hint?.could.flatMap(({ cells }) => cells) ?? []),
+          ...(hint?.here ? [hint.here] : []),
         ],
         signScales,
       ),
@@ -741,7 +743,7 @@ export const FloorPlan = ({
           className="absolute inset-0"
           style={{ clipPath: roomShape(hint.lit, size) }}
         >
-          <Building incident={incident} taken={NONE_TAKEN} />
+          <Building incident={incident} taken={taken} />
         </div>
       )}
       {crimeScene.length > 0 && (
@@ -899,7 +901,6 @@ export const FloorPlan = ({
                       dim={
                         lightsDown(piece.cells) ??
                         (ending === null &&
-                        !hint &&
                         piece.cells.every(at => hasCell(taken, at))
                           ? TAKEN_FILTER
                           : undefined)

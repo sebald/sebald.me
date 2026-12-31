@@ -43,6 +43,8 @@ export interface Picture {
   /** Cells that stay lit, everything drawn among them */
   lit: readonly Position[];
   could: readonly Figure[];
+  /** The one cell left, when nobody is named for it yet */
+  here?: Position;
   /** Cells the step rules out, for one person or (null) for everyone; without those already crossed */
   out: { member: CastId | null; cells: readonly Position[] } | null;
   /** A question: the next picture answers it */
@@ -535,10 +537,11 @@ const seenPicture = (
     case 'line': {
       const other = because.axis === 'row' ? 'column' : 'row';
       return {
-        text: `Every ${because.axis} has one of the cast, and here only this cell is left. So the rest of its ${other} stays empty.`,
+        text: `This ${because.axis} has only one cell left, so one of the cast must go here. The rest of its ${other} stays empty.`,
         clues: [],
         lit: lineCells(incident, because.axis, because.index),
         could: [],
+        here: because.cells[0],
         out,
       };
     }
@@ -854,6 +857,7 @@ const onto = (board: BoardState, picture: Picture): Picture => {
     out,
     lit: distinct([
       ...picture.lit,
+      ...(picture.here ? [picture.here] : []),
       ...picture.could.flatMap(({ cells }) => cells),
       ...(out?.cells ?? []),
     ]),

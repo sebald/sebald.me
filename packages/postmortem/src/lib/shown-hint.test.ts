@@ -304,6 +304,24 @@ describe('showHint, by the reason', () => {
     }
   });
 
+  it('points at a line’s last cell and says why its crossing line stays empty', () => {
+    const lines = because('line');
+    assert.ok(lines.length > 0);
+    for (const { step, view } of lines) {
+      assert.ok(step.because.kind === 'line');
+      const { axis, cells } = step.because;
+      const other = axis === 'row' ? 'column' : 'row';
+      const picture = last(view);
+      assert.deepEqual(picture.here, cells[0]);
+      assert.equal(
+        picture.text,
+        `This ${axis} has only one cell left, so one of the cast must go here. The rest of its ${other} stays empty.`,
+      );
+      assert.ok(holds(picture.lit, cells[0]!));
+      assert.ok(!holds(picture.out?.cells ?? [], cells[0]!));
+    }
+  });
+
   it('lights only statements it uses', () => {
     for (const { step, view } of because('person')) {
       assert.ok(step.because.kind === 'person');

@@ -1435,6 +1435,7 @@ const Play = ({
         ...shown.emptied,
         // “That leaves only this cell”, not one of those it rules out
         ...(answers.action?.kind === 'place' ? [answers.action.position] : []),
+        ...(picture.here ? [picture.here] : []),
         ...(picture.out?.cells ?? []),
         ...shown.amiss,
         ...picture.lit,
@@ -1445,6 +1446,7 @@ const Play = ({
       asOne={picture.asks}
       needed={[
         ...shown.emptied,
+        ...(picture.here ? [picture.here] : []),
         ...picture.could.flatMap(({ cells }) => cells),
         ...(picture.out?.cells ?? []),
         ...shown.amiss,
