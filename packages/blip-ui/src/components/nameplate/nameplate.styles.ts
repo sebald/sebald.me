@@ -77,13 +77,22 @@ export const nameplate = {
   /**
    * Beside the name, or where that has no room for them in the upper corners,
    * smaller, from the rim down through the light: any lower they touch a tall
-   * letter, and in the lower corners one that reaches below the line. The factor
-   * makes `--fits` a step, far below nothing or far above any size
+   * letter, and in the lower corners one that reaches below the line. Where they
+   * would touch one there too, none. `--gap` is the least room beside a letter,
+   * `--clear` the least above it: a device pixel, and what a browser may draw
+   * the letters too high by. Chrome sets them on whole pixels, so that depends
+   * on where the plate stands; the numbers are the most measured in Chrome,
+   * Safari's engine and Firefox. Over a second line (`--more`) one still touched
+   * in Chrome on Linux, so there the corners stay empty. The factors make
+   * `--fits` and `--shows` steps, far below nothing or far above any size
    */
   screws: cva({
     base: [
-      '[--whole:max(2px,round(0.25em,1px))] [--fits:calc((var(--beside)-var(--edge)-var(--line)-var(--whole)-0.5px)*999)]',
-      '[--screw:clamp(max(1px,min(max(2px,var(--whole)-1px),round(down,0.4em-var(--line),1px))),var(--fits),var(--whole))]',
+      '[--whole:max(2px,round(0.25em,1px))] [--fits:calc((var(--beside)-var(--edge)-var(--line)-var(--whole)-var(--gap))*999)]',
+      '[--small:max(1px,min(max(2px,var(--whole)-1px),round(down,0.4em-var(--line),1px)))]',
+      '[--clear:2.3px] [--gap:1px] [@media(min-resolution:2dppx)]:[--clear:min(0.1em+0.85px,2.1px)] [@media(min-resolution:2dppx)]:[--gap:0.5px]',
+      '[--shows:calc((max(var(--above)*1em-var(--clear),var(--beside)-var(--edge)-var(--gap))-var(--line)-var(--small)-var(--more)*9)*9999)]',
+      '[--screw:clamp(clamp(0px,var(--shows),var(--small)),var(--fits),var(--whole))]',
       'absolute inset-x-[calc(var(--edge)+var(--line))] top-[clamp(var(--line),var(--fits),(100%-var(--screw))/2)] -z-1 h-(--screw) border-x-(length:--screw) border-(--n-rim)',
     ],
   }),

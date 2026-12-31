@@ -33,7 +33,8 @@ name on a board, the name on a face's lower edge.
 4. **Second line**, a `NameplateInfo` straight in the plate: a job, smaller than the
    name and quieter
 5. **Screws**, one at each end of the special one, in its upper corners where
-   there is no room beside the name
+   there is no room beside the name, and none where they could touch a letter there
+   or the plate has a second line
 
 ## Variants
 
@@ -43,7 +44,8 @@ name on a board, the name on a face's lower edge.
 | `place`   | Slate, or the room's own colour | Where this is                                            |
 | `special` | A brass plaque with two screws  | The one everything is about, at most one of it on screen |
 
-The screws tell the special one apart without its colour.
+The screws tell the special one apart without its colour. A plate too narrow for them has
+only the brass, so never let the plate alone say what is special.
 
 <Canvas of={NameplateStories.Overview} />
 
@@ -82,7 +84,7 @@ one with a single line, and the rest hangs below.
 
 Under a portrait of 52 CSS pixels "Designer" keeps its full size, "Agile Coach"
 goes down to 7.7 pixels: give a phone a short form, "Coach".
-`nameplateSize(name, { info })` counts the line in.
+`nameplateSize(name, { info })` counts the line in. An empty or blank one is no line.
 
 ## Colours
 

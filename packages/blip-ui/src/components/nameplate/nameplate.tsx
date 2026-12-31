@@ -67,7 +67,11 @@ export const Nameplate = ({
   const parts = Children.toArray(children);
   const name = oneLine(parts.filter(isText).join(''));
   const line = parts.find(isInfo);
-  const { letters, info, side } = plateOf(name, variant, line?.props.children);
+  const { letters, info, side, above } = plateOf(
+    name,
+    variant,
+    line?.props.children,
+  );
   const report = use(NameContext);
   useLayoutEffect(
     () => report?.({ plate: letters, info }),
@@ -83,6 +87,7 @@ export const Nameplate = ({
           '--letters': letters,
           '--info': info,
           '--side': side,
+          '--above': above,
         } as CSSProperties
       }
     >
@@ -90,7 +95,7 @@ export const Nameplate = ({
         <span className={styles.face()} />
         {variant === 'special' && <span className={styles.screws()} />}
         <span className={styles.name()}>{name}</span>
-        {parts.filter(part => !isText(part))}
+        {parts.filter(part => !isText(part) && (info > 0 || !isInfo(part)))}
       </span>
     </span>
   );

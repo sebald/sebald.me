@@ -13,7 +13,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-PORTRAIT-4
-    text: Lay a Nameplate on a portrait that is only shown with NamedPortrait, and put several in a PortraitList, so all plates have one letter size; never with a position or margin of your own.
+    text: Lay a Nameplate on a portrait that is only shown with NamedPortrait, and put several in a PortraitList, so all plates have one letter size; never with a position or margin of your own, nor a KeyCap, as there is nothing to press.
     web: neutral
     markers: [review]
   - id: A-PORTRAIT-2

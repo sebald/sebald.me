@@ -20,6 +20,20 @@ const SIDE = {
 /** A name as its plate shows it: one line, whatever breaks and spaces it is written with */
 export const oneLine = (name: string) => name.trim().replace(/\s+/g, ' ');
 
+/**
+ * How far below a plate's top a letter begins, of the letters' size: Fira Code's
+ * baseline is 1.185 down, less the letter's height (0.688 for a capital). The
+ * last is for all others, up to a capital with an accent
+ */
+const ABOVE = [
+  { letters: /^[A-Zacegm-z\d]$/, above: 0.497 },
+  { letters: /^[bdfhkl]$/, above: 0.436 },
+  { letters: /^[ijäöü]$/, above: 0.412 },
+  { letters: /^/, above: 0.27 },
+];
+const aboveOf = (letter = '') =>
+  ABOVE.find(({ letters }) => letters.test(letter))!.above;
+
 const widthOf = (words: string) => [...oneLine(words)].length * LETTER;
 
 /** A plate's size in `em` of its name; `info` is the second line's width in its own */
@@ -27,10 +41,12 @@ export const plateOf = (name: string, variant: Variant, line = '') => {
   const letters = widthOf(name);
   const info = widthOf(line);
   const side = SIDE[variant];
+  const shown = [...oneLine(name)];
   return {
     letters,
     info,
     side,
+    above: Math.min(aboveOf(shown[0]), aboveOf(shown.at(-1))),
     width: Math.max(letters, info * INFO) + 2 * side,
     height: HEIGHT + (info ? INFO_ROOM + INFO : 0),
   };

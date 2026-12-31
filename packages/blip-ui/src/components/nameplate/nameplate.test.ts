@@ -67,6 +67,27 @@ describe('nameplateSize', () => {
 });
 
 describe('a nameplate', () => {
+  it('has no second line for an empty or blank one, drawn or reckoned', () => {
+    const html = (...info: string[]) =>
+      renderToStaticMarkup(
+        createElement(
+          Nameplate,
+          {} as NameplateProps,
+          'Leni',
+          ...info.map(line =>
+            createElement(NameplateInfo, { key: 'info' } as never, line),
+          ),
+        ),
+      );
+    for (const blank of ['', ' ', '\n']) {
+      assert.equal(html(blank), html());
+      assert.deepEqual(
+        nameplateSize('Leni', { info: blank }),
+        nameplateSize('Leni'),
+      );
+    }
+  });
+
   it('has its second line beside the name, not in it', () => {
     const html = renderToStaticMarkup(
       createElement(
