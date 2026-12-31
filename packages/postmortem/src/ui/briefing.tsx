@@ -154,10 +154,14 @@ const Ticket = ({
             <div
               className={cn(
                 'flex items-center',
-                // The plate hangs into the gap below on a low stage, or the menu
-                // ends past an 800 by 560 window, and Day One's ghost has no room
-                // on 375 by 553
-                low && (tall ? '-mb-joined' : '-mb-related'),
+                // The plate hangs into the gap below, or the menu scrolls on 360
+                // by 640, ends past an 800 by 560 window, and Day One's ghost has
+                // no room on 375 by 553
+                low
+                  ? tall
+                    ? '-mb-joined'
+                    : '-mb-related'
+                  : 'tall:-mb-regular',
                 tiny ? 'gap-regular' : 'gap-section',
               )}
             >

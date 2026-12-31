@@ -187,6 +187,39 @@ test.describe('the briefing', () => {
       ).toBeInViewport({ ratio: 0.99 });
   });
 
+  test(
+    'shows its menu without scrolling on a phone as before the nameplates',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      for (const [id, width, height] of [
+        ['INC-023', 360, 640],
+        ['INC-003', 375, 620],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await openWith(
+          page,
+          saveWith(
+            skipOnboarding,
+            save => startIncident(save, 'INC-001'),
+            save => resolveIncident(save, 'INC-001')!.save,
+            save => startIncident(save, id),
+          ),
+        );
+        await choose(page, 'Incidents');
+        await choose(page, new RegExp(`^${id} `));
+        const menu = screen(page, 'Briefing')
+          .getByRole('list')
+          .filter({ hasText: 'Continue' });
+        await expect
+          .poll(
+            () => menu.evaluate(list => list.scrollHeight - list.clientHeight),
+            { message: `${id} at ${width} by ${height}`, timeout: 3000 },
+          )
+          .toBe(0);
+      }
+    },
+  );
+
   test('asks before a fresh start replaces the board in progress', async ({
     page,
   }) => {
