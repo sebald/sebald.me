@@ -30,7 +30,9 @@ name on a board, the name on a face's lower edge.
 2. **Name**, in one line
 3. **Key**, a `KeyCap` after the name, in the name's colour, a `related` gap
    from it. Gone under a finger, and the plate closes up
-4. **Screws**, one at each end of the special one, in its upper corners where
+4. **Second line**, a `NameplateInfo` straight in the plate: a job, smaller than the
+   name and quieter
+5. **Screws**, one at each end of the special one, in its upper corners where
    there is no room beside the name
 
 ## Variants
@@ -63,16 +65,36 @@ and with all its room.
 
 <Canvas of={NameplateStories.OnABoard} />
 
+## A second line
+
+```tsx
+<Nameplate>
+  Leni
+  <NameplateInfo>Office dog</NameplateInfo>
+</Nameplate>
+```
+
+For a word or two about what is named, as a job. Its letters are 0.85 of the name's. A long
+one widens the plate, then takes the room beside it, then gets smaller letters of its
+own; the name keeps its size. In a `Faces` or a `PortraitList` all names have one size
+and all second lines another. On a portrait the plate lies as far over the lower edge as
+one with a single line, and the rest hangs below.
+
+Under a portrait of 52 CSS pixels "Designer" keeps its full size, "Agile Coach"
+goes down to 7.7 pixels: give a phone a short form, "Coach".
+`nameplateSize(name, { info })` counts the line in.
+
 ## Colours
 
-`--bui-nameplate` is the face, `-light`, `-shade`, `-rim` and `-foreground` the
-rest; the same five for `--bui-nameplate-place` and
+`--bui-nameplate` is the face, `-light`, `-shade`, `-rim`, `-foreground` and `-info`, the second line's, the
+rest; the same six for `--bui-nameplate-place` and
 `--bui-nameplate-special`. Set them on the stage. For the colour of one room
 set `--bui-nameplate-place` and its light and shade on the element that places
 its sign.
 
-The letters read at 7.32:1 or more, and at 4.97:1 where a face is `done` or
-`disabled`. The brass is browner and darker than the primary, which stays "look here".
+The letters read at 7.03:1 or more, and at 4.83:1 where a face is `done` or
+`disabled`. On slate and brass that leaves the second line little room to be quieter: there its
+size tells it apart. The brass is browner and darker than the primary, which stays "look here".
 
 ## On a face
 

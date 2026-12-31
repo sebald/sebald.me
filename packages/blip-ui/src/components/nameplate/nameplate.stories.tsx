@@ -6,7 +6,7 @@ import { Face as Art } from '../portrait/examples/speaker-line';
 import { Portrait } from '../portrait/portrait';
 import { CastWithKeys as CastWithKeysExample } from './examples/cast-with-keys';
 import { OnABoard as OnABoardExample } from './examples/on-a-board';
-import { Nameplate } from './nameplate';
+import { Nameplate, NameplateInfo } from './nameplate';
 
 const meta = {
   title: 'Components/Nameplate',
@@ -30,6 +30,12 @@ export const Default: Story = {};
 const VARIANTS = ['default', 'place', 'special'] as const;
 const NAMES = { default: 'Nadia', place: 'Kitchen', special: 'Yoghurt' };
 
+const INFOS = {
+  default: ['Leni', 'Office dog'],
+  place: ['Kitchen', 'Floor 2'],
+  special: ['Yoghurt', 'Gone'],
+} as const;
+
 const STATES: [string, Partial<FaceProps>][] = [
   ['Rest', {}],
   ['Chosen', { chosen: true }],
@@ -40,7 +46,7 @@ const STATES: [string, Partial<FaceProps>][] = [
 
 /**
  * Each variant plain, with a key, and in a container too narrow for its
- * letters, then on faces in each state
+ * letters, then with a second line, then on faces in each state
  */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
@@ -59,6 +65,20 @@ export const Overview: Story = {
             <Nameplate variant={variant}>Production</Nameplate>
           </div>,
         ])}
+      </div>
+      <div className="flex items-start gap-section">
+        {VARIANTS.map(variant => (
+          <Nameplate key={variant} variant={variant}>
+            {INFOS[variant][0]}
+            <NameplateInfo>{INFOS[variant][1]}</NameplateInfo>
+          </Nameplate>
+        ))}
+        <div className="w-[3.5em]">
+          <Nameplate>
+            Leni
+            <NameplateInfo>Office dog</NameplateInfo>
+          </Nameplate>
+        </div>
       </div>
       {(['default', 'special'] as const).map(variant => (
         <Faces

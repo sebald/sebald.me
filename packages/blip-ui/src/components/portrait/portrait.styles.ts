@@ -94,12 +94,10 @@ export const portrait = {
     ],
     defaultVariants: { size: 'medium' },
   }),
-  /** The line spans all three columns, so one wider than the art widens the outer two alike */
   named: cva({
     base: [
-      'relative grid grid-cols-[1fr_[art]_auto_1fr] content-start text-(--bui-text)',
+      'relative grid w-max grid-cols-[[art]_auto] content-start text-(--bui-text)',
       PLATED,
-      '*:data-[slot=text]:col-span-full *:data-[slot=text]:row-start-3 *:data-[slot=text]:pt-related *:data-[slot=text]:text-center *:data-[slot=text]:leading-[1.2] tall:*:data-[slot=text]:pt-joined',
     ],
   }),
   list: cva({

@@ -5,7 +5,13 @@ import { describe, it } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { Nameplate, type NameplateProps, nameplateSize } from './nameplate';
+import {
+  Nameplate,
+  NameplateInfo,
+  type NameplateInfoProps,
+  type NameplateProps,
+  nameplateSize,
+} from './nameplate';
 import { nameplate } from './nameplate.styles';
 
 const near = (actual: number, expected: number) =>
@@ -43,6 +49,17 @@ describe('nameplateSize', () => {
     );
   });
 
+  it('is higher with a second line, and wider only where that is the longer one', () => {
+    const plain = nameplateSize('Leni');
+    const short = nameplateSize('Leni', { info: 'PM' });
+    near(short.width, plain.width);
+    near(short.height, plain.height + 6);
+    near(
+      nameplateSize('Leni', { info: 'Office dog' }).width,
+      5 * (10 * 0.6 * 0.85 + 1),
+    );
+  });
+
   it('counts a typographic apostrophe and an emoji as one letter', () => {
     assert.deepEqual(nameplateSize('Boss’s'), nameplateSize('Lounge'));
     assert.deepEqual(nameplateSize('🍓'), nameplateSize('a'));
@@ -50,6 +67,19 @@ describe('nameplateSize', () => {
 });
 
 describe('a nameplate', () => {
+  it('has its second line beside the name, not in it', () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        Nameplate,
+        {} as NameplateProps,
+        'Leni',
+        createElement(NameplateInfo, {} as NameplateInfoProps, 'Office\ndog'),
+      ),
+    );
+    assert.match(html, />Leni<\/span><span data-slot="nameplate-info"/);
+    assert.match(html, />Office dog</);
+  });
+
   it('is hidden from screen readers, with screws only when special', () => {
     const html = (variant?: 'special') =>
       renderToStaticMarkup(
@@ -97,8 +127,10 @@ describe('the plates’ colours', () => {
     '--bui-nameplate-special',
   ])
     it(`${face} reads at 7:1, and at 4.5:1 when quiet`, () => {
-      assert.ok(contrast(face, `${face}-foreground`) >= 7);
-      assert.ok(contrast(face, `${face}-foreground`, quiet) >= 4.5);
+      for (const words of [`${face}-foreground`, `${face}-info`]) {
+        assert.ok(contrast(face, words) >= 7);
+        assert.ok(contrast(face, words, quiet) >= 4.5);
+      }
     });
 
   it('the brass is darker than the primary', () => {

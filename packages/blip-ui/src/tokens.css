@@ -93,16 +93,19 @@
   --bui-nameplate-shade: #0f1428;
   --bui-nameplate-rim: #0b0d16;
   --bui-nameplate-foreground: #f3eedc;
+  --bui-nameplate-info: #a9afd4;
   --bui-nameplate-place: #454a5c;
   --bui-nameplate-place-light: #6b7288;
   --bui-nameplate-place-shade: #2f3342;
   --bui-nameplate-place-rim: #0b0d16;
   --bui-nameplate-place-foreground: #f3eedc;
+  --bui-nameplate-place-info: #e2e8ff;
   --bui-nameplate-special: #c79a5b;
   --bui-nameplate-special-light: #f3d9a4;
   --bui-nameplate-special-shade: #8a5f30;
   --bui-nameplate-special-rim: #3a2413;
   --bui-nameplate-special-foreground: #1c0f06;
+  --bui-nameplate-special-info: #20140c;
 
   /* A spark: the hottest highlight, a flash */
   --bui-spark: #fffdf2;

@@ -278,6 +278,8 @@ export {
 export { Tag, type TagProps } from './components/tag/tag';
 export {
   Nameplate,
+  NameplateInfo,
+  type NameplateInfoProps,
   type NameplateProps,
   type NameplateSizeOptions,
   nameplateSize,
