@@ -7,6 +7,7 @@ import {
   type Size,
   sizeOf,
   TOKEN,
+  WALLS,
 } from '../assets/manifest';
 import type {
   Board,
@@ -87,9 +88,10 @@ const ON_WALLS = 0.5;
 const STEP = 0.5;
 
 // From the line under the row: the foot of a sign on the floor, at the wall's
-// top edge, or the head of one on the front wall
+// top edge, or of one on the front wall, as low as it goes, so the name of
+// whoever stands over it hangs low too and leaves their legs in sight
 const ON_FLOOR = -1.5;
-const ON_FRONT = 0.5;
+const ON_FRONT = WALLS.top + WALLS.front;
 
 /** How much of two boxes overlaps */
 export const area = (a: Box, b: Box) =>
@@ -227,7 +229,7 @@ const placesApart = (
     .flatMap(({ row, ...strip }) => {
       const [from, to] = [strip.from + apart, strip.to - apart];
       const isFront = row === board.size;
-      const y = cellBottom(row) + (isFront ? ON_FRONT : ON_FLOOR - height);
+      const y = cellBottom(row) + (isFront ? ON_FRONT : ON_FLOOR) - height;
       return Array.from(
         { length: Math.max(0, Math.floor((to - from - width) / STEP) + 1) },
         (_, step): Box => ({ x: from + step * STEP, y, width, height }),
@@ -288,7 +290,7 @@ const LOW = 20;
 /**
  * Where someone's name goes: under their feet, half in the cell below, where
  * nobody else can be. Where a sign on the front wall is in its way it stands
- * on the sign, across their shins, and over the head of someone low, as far
+ * on the sign, over their shoes, and over the head of someone low, as far
  * as a sign on the floor behind them leaves room. All in stage pixels, `width`
  * and `height` its plate's
  */

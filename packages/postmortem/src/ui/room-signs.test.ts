@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { CELL, CELL_HEIGHT } from '../assets/manifest';
+import { BASELINE, CELL, CELL_HEIGHT, WALLS } from '../assets/manifest';
 import { contrast, luminance } from '../assets/read-picture';
 import { INCIDENT_FILES } from '../incidents';
 import {
@@ -116,11 +116,19 @@ const signOf = (board: Board, room: string, people: readonly Position[] = []) =>
 const { height: HEIGHT } = signSize('kitchen');
 const middle = ({ x, width }: Box) => x + width / 2;
 const lineUnder = (row: number) => CELLS_AT.y + row * CELL_HEIGHT;
+const FRONT = WALLS.top + WALLS.front;
 
 /** Their name's plate, and how far their head is over the lower edge of their cell */
 const STANDING = { width: 23, height: 8.5, head: 30 };
 const LYING = { width: 17, height: 8.5, head: 12.5 };
 const THING = { width: 24, height: 7, head: 18 };
+
+/** How much of each their name may hide, in stage pixels from below or above: shoes, and the rim of a thing right under a sign */
+const HIDDEN = new Map([
+  [STANDING, 4],
+  [LYING, 0],
+  [THING, 1.5],
+]);
 
 describe('where a sign hangs', () => {
   const two = boardOf(['KKKK', 'KKKK', 'OOOO', 'OOOO'], { entrance: 4 });
@@ -139,8 +147,13 @@ describe('where a sign hangs', () => {
     assert.equal(small!.y + small!.height, full!.y + full!.height);
   });
 
-  it('is the front wall where the room reaches it, off the floor', () => {
-    assert.equal(signOf(two, 'O').y, lineUnder(4) + 0.5);
+  it('is the foot of the front wall where the room reaches it, however large it is', () => {
+    for (const letters of [3, SIGN_LETTERS]) {
+      const [sign] = roomSignsOf(two, [], [letters]).filter(
+        ({ room }) => room === 'O',
+      );
+      assert.equal(sign!.y + sign!.height, lineUnder(4) + FRONT);
+    }
   });
 
   it('is the lower of two walls', () => {
@@ -302,8 +315,10 @@ describe('nameSpot', () => {
     assert.deepEqual(nameSpot(signs, [2, 2], LYING), { top: 1.5 });
   });
 
-  it('is on a sign in its way, across the shins, or over the head of someone low', () => {
-    assert.deepEqual(nameSpot(signs, overASign, STANDING), { bottom: -0.5 });
+  it('is on a sign in its way, or over the head of someone low', () => {
+    const onIt = nameSpot(signs, overASign, STANDING);
+    assert.ok('bottom' in onIt);
+    assert.ok(Math.abs(onIt.bottom - (HEIGHT - FRONT)) < 0.01);
     assert.deepEqual(nameSpot(signs, overASign, LYING), {
       bottom: LYING.head,
     });
@@ -317,7 +332,7 @@ describe('nameSpot', () => {
     });
   });
 
-  it('is never on a sign, nor on more of a figure than its shins, in any incident', () => {
+  it('is never on a sign, nor on more of a figure than its shoes, in any incident', () => {
     let moved = 0;
     for (const letters of [3, 5])
       for (const { id, board, solution } of incidents)
@@ -342,9 +357,13 @@ describe('nameSpot', () => {
                 at,
               );
               if ('bottom' in spot) moved++;
-              const figure = { ...plate, y: line - head, height: head - 2 };
-              const hidden = area(plate, figure) / area(figure, figure);
-              assert.ok(hidden <= (who === LYING ? 0 : 0.25), at);
+              const figure = {
+                ...plate,
+                y: line - head,
+                height: head - BASELINE,
+              };
+              const hidden = area(plate, figure) / width;
+              assert.ok(hidden <= HIDDEN.get(who)! + 0.01, at);
             }
         }
     assert.ok(moved > 0);
