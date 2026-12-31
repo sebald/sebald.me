@@ -49,14 +49,19 @@ interface Playing {
   stop: () => void;
   pause: () => void;
   resume: () => void;
-  backfill: (fromLayer: number, toLayer: number) => void;
+  backfill: (toLayer: number) => void;
+}
+
+interface ReverbBus {
+  send: GainNode;
+  ret: GainNode;
 }
 
 interface Graph {
   ctx: AudioContext;
   chip: GainNode;
-  reverbSend: GainNode;
-  reverbReturn: GainNode;
+  reverbBuffer: AudioBuffer;
+  reverb: ReverbBus | null;
   musicLevel: GainNode;
   duck: GainNode;
   effects: GainNode;
@@ -174,15 +179,30 @@ const build = (): Graph => {
     })
     .catch(() => {})
     .finally(() => URL.revokeObjectURL(blob));
-  const convolver = ctx.createConvolver();
-  convolver.buffer = gatedImpulse(ctx);
-  const reverbReturn = gainOf(ctx, 0.5);
-  convolver.connect(reverbReturn).connect(chip);
-  const reverbSend = gainOf(ctx, 1);
-  reverbSend.connect(convolver);
+  const reverbBuffer = gatedImpulse(ctx);
   const effects = gainOf(ctx, 0.9);
   effects.connect(master);
-  return { ctx, chip, reverbSend, reverbReturn, musicLevel, duck, effects };
+  return {
+    ctx,
+    chip,
+    reverbBuffer,
+    reverb: null,
+    musicLevel,
+    duck,
+    effects,
+  };
+};
+
+const reverbBusOf = (g: Graph): ReverbBus => {
+  if (g.reverb) return g.reverb;
+  const convolver = g.ctx.createConvolver();
+  convolver.buffer = g.reverbBuffer;
+  const ret = gainOf(g.ctx, 0.5);
+  convolver.connect(ret).connect(g.chip);
+  const send = gainOf(g.ctx, 1);
+  send.connect(convolver);
+  g.reverb = { send, ret };
+  return g.reverb;
 };
 
 /** The key or tap that made the context, so it is not yet one the player heard */
@@ -271,11 +291,10 @@ const fadeOut = (piece: Playing, seconds: number) => {
 };
 
 const start = (piece: Piece, at: number): Playing => {
-  const { ctx, chip, reverbSend, reverbReturn } = graph!;
+  const { ctx, chip } = graph!;
+  const { send: reverbSend } = reverbBusOf(graph!);
   const schedule = compile(piece);
   const target = piece.gain ?? 0.85;
-  reverbReturn.gain.cancelScheduledValues(Math.max(0, at - 0.01));
-  reverbReturn.gain.setValueAtTime(0.5, Math.max(0, at - 0.01));
   const level = gainOf(ctx, 0);
   level.gain.setValueAtTime(0, at - 0.01);
   level.gain.linearRampToValueAtTime(target, at);
@@ -299,6 +318,9 @@ const start = (piece: Piece, at: number): Playing => {
   let next = 0;
   let pausedAt: number | null = paused ? ctx.currentTime : null;
   let timer: ReturnType<typeof setInterval> | null = null;
+  // Highest layer already synthesized per absolute step, so toggling layers
+  // down and back up never stacks duplicate oscillators
+  const synthesized = new Map<number, number>();
   const stopTimer = () => {
     if (timer !== null) {
       clearInterval(timer);
@@ -309,6 +331,9 @@ const start = (piece: Piece, at: number): Playing => {
     const horizon = ctx.currentTime + LOOKAHEAD;
     while (next < limit && origin + next * schedule.stepSeconds < horizon) {
       const time = origin + next * schedule.stepSeconds;
+      synthesized.set(next, layer);
+      const stale = next - schedule.steps - 4;
+      if (stale >= 0) synthesized.delete(stale);
       for (const event of schedule.byStep[next % schedule.steps]!) {
         if (trackLayers[event.track]! > layer) continue;
         instrumentOf(chips[event.track]!, event.sound)?.(
@@ -322,6 +347,55 @@ const start = (piece: Piece, at: number): Playing => {
       next++;
     }
     if (next >= limit) stopTimer();
+  };
+  const backfill = (toLayer: number, expiredDelta = 0) => {
+    if (pausedAt !== null || next === 0) return;
+    const now = ctx.currentTime;
+    const stepSec = schedule.stepSeconds;
+    const nowStep = Math.floor((now - origin) / stepSec);
+    const from = Math.max(0, nowStep - schedule.steps);
+    for (let step = from; step < next; step++) {
+      const already = synthesized.get(step) ?? -1;
+      if (expiredDelta === 0 && toLayer <= already) continue;
+      const startAt = origin + step * stepSec;
+      for (const event of schedule.byStep[step % schedule.steps]!) {
+        const tl = trackLayers[event.track]!;
+        if (tl > toLayer) continue;
+        const dur = event.steps * stepSec * 0.9;
+        const endAt = startAt + dur;
+        const wasRunning =
+          tl <= already &&
+          (expiredDelta === 0 || startAt - expiredDelta + dur > now);
+        if (wasRunning) continue;
+        if (startAt >= now) {
+          instrumentOf(chips[event.track]!, event.sound)?.(
+            startAt,
+            event.midi,
+            dur,
+            event.velocity,
+            tracks[event.track]!,
+          );
+          continue;
+        }
+        // Never fire already-passed drums, 1-step arps or near-ended tails off-beat
+        const chip = chips[event.track]!;
+        if (
+          chip === 'dac' ||
+          chip === 'noise' ||
+          event.steps <= 1 ||
+          endAt - now < 0.05
+        )
+          continue;
+        instrumentOf(chip, event.sound)?.(
+          now,
+          event.midi,
+          endAt - now,
+          event.velocity,
+          tracks[event.track]!,
+        );
+      }
+      if (toLayer > already) synthesized.set(step, toLayer);
+    }
   };
   const begin = () => {
     if (next >= limit || timer !== null) return;
@@ -343,39 +417,30 @@ const start = (piece: Piece, at: number): Playing => {
     },
     resume: () => {
       if (pausedAt === null) return;
-      origin =
-        next === 0
-          ? Math.max(origin, ctx.currentTime + 0.05)
-          : origin + (ctx.currentTime - pausedAt);
-      pausedAt = null;
-      begin();
-    },
-    backfill: (fromLayer, toLayer) => {
-      if (pausedAt !== null || toLayer <= fromLayer || next === 0) return;
       const now = ctx.currentTime;
-      const stepSec = schedule.stepSeconds;
-      const nowStep = Math.floor((now - origin) / stepSec);
-      // Replay any sustained note still sounding at `now` and any lookahead
-      // notes already passed by `next` on the newly unmuted tracks
-      const from = Math.max(0, nowStep - schedule.steps);
-      for (let step = from; step < next; step++) {
-        const startAt = origin + step * stepSec;
-        for (const event of schedule.byStep[step % schedule.steps]!) {
-          const tl = trackLayers[event.track]!;
-          if (tl <= fromLayer || tl > toLayer) continue;
-          const endAt = startAt + event.steps * stepSec * 0.9;
-          if (endAt <= now) continue;
-          const playAt = Math.max(now, startAt);
-          instrumentOf(chips[event.track]!, event.sound)?.(
-            playAt,
-            event.midi,
-            endAt - playAt,
-            event.velocity,
-            tracks[event.track]!,
+      const delta = now - pausedAt;
+      pausedAt = null;
+      if (next === 0) {
+        origin = Math.max(origin, now + 0.05);
+      } else {
+        origin += delta;
+        if (delta >= LOOKAHEAD) {
+          // Pre-pause lookahead steps already played silently while muted:
+          // rewind `next` to `now` so resuming never leaves a silent hole
+          const rewind = Math.min(
+            next,
+            Math.max(0, Math.ceil((now - origin) / schedule.stepSeconds)),
           );
+          for (let s = rewind; s < next; s++) synthesized.delete(s);
+          next = rewind;
+          backfill(layer, delta);
+        } else {
+          backfill(layer, 0);
         }
       }
+      begin();
     },
+    backfill: toLayer => backfill(toLayer, 0),
   };
 };
 
@@ -427,21 +492,34 @@ export const cut = () => {
   wanted = null;
   if (playing && graph) {
     fadeOut(playing, 0.04);
-    const now = graph.ctx.currentTime;
-    const { gain } = graph.reverbReturn;
-    gain.cancelScheduledValues(now);
-    gain.setValueAtTime(gain.value, now);
-    gain.linearRampToValueAtTime(0, now + 0.04);
+    const bus = graph.reverb;
+    if (bus) {
+      const now = graph.ctx.currentTime;
+      bus.ret.gain.cancelScheduledValues(now);
+      bus.ret.gain.setValueAtTime(bus.ret.gain.value, now);
+      bus.ret.gain.linearRampToValueAtTime(0, now + 0.04);
+      // Retire this convolver so a jingle starting right after `cut()` never
+      // cancels the fade or clicks the old 200 ms reverb tail back in
+      graph.reverb = null;
+      unref(
+        setTimeout(
+          () => {
+            bus.send.disconnect();
+            bus.ret.disconnect();
+          },
+          (0.04 + 3) * 1000,
+        ),
+      );
+    }
     playing = null;
   }
 };
 
 /** Bring in the tracks up to this layer, fade out those above */
 export const layers = (value: number) => {
-  const prev = layer;
   layer = value;
   if (!playing || !graph) return;
-  playing.backfill(prev, value);
+  playing.backfill(value);
   const { piece, tracks } = playing;
   piece.tracks.forEach((track, i) =>
     tracks[i]!.gain.setTargetAtTime(

@@ -259,6 +259,14 @@ test('does not synthesize muted layers or paused music, backfills on layer raise
     currentCtx!.currentTime = 0.2;
     engine.layers(1);
     assert.equal(started, 1, 'raising layers backfills the held note');
+    // Dropping and re-raising layers before the note ends does not double-synthesize it
+    engine.layers(0);
+    engine.layers(1);
+    assert.equal(
+      started,
+      1,
+      're-raising layers does not double-synthesize an already-running note',
+    );
     engine.layers(0);
 
     // Pausing stops scheduling; advancing time while paused and unpausing still plays step 0
@@ -276,7 +284,16 @@ test('does not synthesize muted layers or paused music, backfills on layer raise
     assert.equal(
       convolvers,
       1,
-      'switching pieces reuses a single shared ConvolverNode',
+      'normal piece switches reuse a single shared ConvolverNode',
+    );
+
+    // cut() retires the shared convolver so a subsequent jingle gets a clean bus
+    engine.cut();
+    engine.music(pieceB);
+    assert.equal(
+      convolvers,
+      2,
+      'music after cut() allocates a clean ConvolverNode so the cut tail never bleeds',
     );
 
     // Effect disconnects its gain node when the last scheduled source finishes
@@ -302,6 +319,74 @@ test('does not synthesize muted layers or paused music, backfills on layer raise
     );
     source!.onended!();
     assert.equal(disconnects, 1, 'effect output disconnects onended');
+  } finally {
+    engine.cut();
+    unarm();
+  }
+});
+
+test('backfill skips already-passed 1-step notes and unpausing mid-piece rewinds lookahead', async () => {
+  const engine = await load();
+  const unarm = engine.arm();
+  engine.setSettings({ sound: false, music: true });
+  // At 120 BPM, stepSeconds = 0.125s; step 0 starts at 0.05s, step 1 at 0.175s
+  const piece = {
+    name: 'arp-and-pad',
+    bpm: 120,
+    chords: ['Cm' as const],
+    tracks: [
+      {
+        chip: 'psg' as const,
+        voice: 'lead' as const,
+        line: 'C5 - - - - - - - - - - - - - - -',
+        layer: 0 as const,
+      },
+      {
+        chip: 'psg' as const,
+        voice: 'lead' as const,
+        line: '. C5 . . . . . . . . . . . . . .',
+        layer: 0 as const,
+      },
+      {
+        chip: 'psg' as const,
+        voice: 'arp' as const,
+        line: 'C5 . . . . . . . . . . . . . . .',
+        layer: 1 as const,
+      },
+    ],
+  };
+  try {
+    started = 0;
+    engine.music(piece);
+    // At t = 0: horizon = 0.14s -> schedules step 0 (0.05s), next = 1
+    assert.equal(started, 1);
+    // Advance to t = 0.10s (mid step 0: startAt = 0.05 < now = 0.10 < endAt = 0.1625)
+    currentCtx!.currentTime = 0.1;
+    engine.layers(1);
+    // 1-step arp at step 0 already passed -> must NOT fire off-beat
+    assert.equal(
+      started,
+      1,
+      'backfill does not fire an already-passed 1-step arp off-beat',
+    );
+
+    // Now test unpausing mid-piece after a long pause (step 1 was in lookahead at t = 0.05)
+    // Start fresh at t = 1.0 (origin = 1.25): step 0 at 1.25, step 1 at 1.375
+    engine.layers(0);
+    currentCtx!.currentTime = 1.0;
+    engine.music({ ...piece, name: 'resume-check' });
+    // Advance to 1.26 so horizon = 1.40 schedules step 0 (1.25) and step 1 (1.375)
+    currentCtx!.currentTime = 1.26;
+    // Pause right after step 0 starts, then unpause 4 seconds later
+    engine.pause(true);
+    started = 0;
+    currentCtx!.currentTime = 5.26;
+    engine.pause(false);
+    // Step 0's sustained pad (ended during pause) and step 1 (at 5.375 < 5.40) both play
+    assert.ok(
+      started >= 1,
+      'unpausing after a long pause restores music immediately with no lookahead hole',
+    );
   } finally {
     engine.cut();
     unarm();
