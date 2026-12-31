@@ -109,6 +109,61 @@ for (const [scale, layout] of [
     expect(listed[0]!.job).toBeLessThan(listed[0]!.name);
   });
 
+for (const [scale, layout] of [
+  [3, 'wide'],
+  [2.25, 'wide'],
+  [1.256, 'tall'],
+] as const)
+  for (const id of [
+    'portrait--suspects',
+    'nameplate--cast-with-keys',
+    'nameplate--overview',
+  ])
+    test(`${id} at ${scale}x ${layout}: a plate on a portrait is 90% as wide, or up to all of it for a long name`, async ({
+      page,
+    }) => {
+      await page.goto(
+        `/iframe.html?id=components-${id}&viewMode=story&globals=scale:${scale};layout:${layout}`,
+      );
+      await page.locator('[data-slot=nameplate]').first().waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const plates = await page
+        .locator('[data-slot=face], [data-slot=named-portrait]')
+        .evaluateAll(all =>
+          all.map(root => {
+            const plate = root.querySelector('[data-slot=nameplate] > span')!;
+            const { left, right, width } = plate.getBoundingClientRect();
+            const art = root
+              .querySelector('[data-slot=portrait]')!
+              .getBoundingClientRect();
+            const words = [...plate.children].slice(1).map(line => {
+              const letters = document.createRange();
+              letters.selectNodeContents(line);
+              return letters.getBoundingClientRect().width;
+            });
+            return {
+              name: plate.textContent!,
+              share: width / art.width,
+              // On the wide stage 1.25 px beside the words is the least
+              needed: (Math.max(...words) + 2.5) / art.width,
+              offMiddle: (left + right - art.left - art.right) / 2,
+            };
+          }),
+        );
+      expect(plates.length).toBeGreaterThan(1);
+      for (const { name, share, needed, offMiddle } of plates) {
+        expect(Math.abs(offMiddle), name).toBeLessThan(0.1);
+        if (layout === 'wide')
+          expect(share, name).toBeCloseTo(Math.max(0.9, needed), 2);
+        else if (/^(Jo|Bo)(PM|$)/.test(name))
+          expect(share, name).toBeCloseTo(0.9, 2);
+        else {
+          expect(share, name).toBeGreaterThan(0.895);
+          expect(share, name).toBeLessThan(1.005);
+        }
+      }
+    });
+
 test('a named portrait reads as its words in a list, with nothing to press', async ({
   page,
 }) => {
