@@ -1596,7 +1596,7 @@ test.describe('the board', () => {
         incident.board.furniture.find(({ type }) => type === 'desk')!.cells[0]!,
       );
       // Without the refusal, whose tail may reach into the cell it points at
-      const style = '[data-slot=speech-bubble] { visibility: hidden }';
+      const style = '[data-slot^=notification] { visibility: hidden }';
       const showsOn = async (at: Locator, plain: Buffer) =>
         looksDifferent(page, plain, await at.screenshot({ style }));
       const mouseOut = () => page.mouse.move(0, 0);
