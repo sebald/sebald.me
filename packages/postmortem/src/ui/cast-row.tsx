@@ -119,7 +119,7 @@ export const CastRow = ({
                 className={cn(
                   picked &&
                     member.id === next &&
-                    'tall:touch:motion-safe:[&>:is([data-slot=portrait],[data-slot=face-mark])]:animate-next-face',
+                    'tall:touch:motion-safe:[&>:is([data-slot=portrait],[data-slot=face-mark],[data-slot=nameplate],[data-slot=key-cap])]:animate-next-face',
                 )}
                 data-point={pointAt.cast(member.id)}
                 chosen={picked && (sign ? 'maybe' : true)}
