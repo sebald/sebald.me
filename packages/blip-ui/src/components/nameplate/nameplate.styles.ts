@@ -1,6 +1,14 @@
 import { type ClassValue, cva } from '../../utils/styles';
 import type { NameplateProps } from './nameplate';
 
+/**
+ * The least room beside a name: a plate gives up the rest before its letters
+ * get smaller. Half of it is rim. On a phone three quarters of a pixel, which
+ * leaves "Yoghurt" more than 10.5 px letters under a face of 46; a desktop
+ * may have one device pixel to a CSS pixel and needs more for the two to show
+ */
+export const TIGHT = '[--tight:1.25px] tall:[--tight:0.75px]';
+
 export const nameplate = {
   /**
    * As wide as the plate it holds would like to be, and no wider than its
@@ -15,6 +23,7 @@ export const nameplate = {
       // What a key adds to a plate: its box, in the plate's letters, and its gap
       '[--key-gap:0px] [--key:0] has-data-[slot=key-cap]:[--key-gap:--theme(--spacing-related)] has-data-[slot=key-cap]:[--key:1.125]',
       '[--most:var(--bui-nameplate-letters,calc(var(--px)*5))] tall:[--most:var(--bui-nameplate-letters,calc(var(--px)*9))]',
+      TIGHT,
       '[--natural:calc(var(--most)*(var(--width)+var(--key))+var(--key-gap))]',
     ],
     variants: {
@@ -38,9 +47,10 @@ export const nameplate = {
   plate: cva({
     base: [
       'relative isolate mx-auto flex items-center justify-center gap-related',
-      'text-[length:min(var(--most),calc((100cqi-max(var(--key-gap),var(--keys-gap,0px)))/(max(var(--width),var(--widest,0))+max(var(--key),var(--keys,0)))),calc(100cqi/(var(--longest,0.001)*0.615)))]',
-      'h-[calc(var(--height)*1em)] w-[calc((var(--width)+var(--key))*1em+var(--key-gap))]',
+      'text-[length:min(var(--most),calc((100cqi-var(--tight)*2-max(var(--key-gap),var(--keys-gap,0px)))/(max(var(--letters),var(--widest,0))+max(var(--key),var(--keys,0)))),calc(100cqi/(var(--longest,0.001)*0.615)))]',
+      'h-[calc(var(--height)*1em)] w-[min(100cqi,calc((var(--width)+var(--key))*1em+var(--key-gap)))]',
       '[--line:max(1px,round(0.14em,1px))]',
+      '[--beside:min(calc(var(--side)*1em),calc((100cqi-(var(--letters)+var(--key))*1em-var(--key-gap))/2))] [--edge:min(var(--line),calc(var(--beside)/2))]',
       // How much of its height a `Face` puts over the portrait's edge; only the rest takes room
       'mt-[calc(var(--rise,0)*var(--height)*-1em)]',
       // The rim left and right; the face over it has the rim above and below
@@ -55,12 +65,22 @@ export const nameplate = {
   }),
   face: cva({
     base: [
-      'absolute inset-x-(--line) inset-y-0 -z-1 border-y-(length:--line) border-(--n-rim) bg-(--n-face)',
+      'absolute inset-x-(--edge) inset-y-0 -z-1 border-y-(length:--line) border-(--n-rim) bg-(--n-face)',
       'before:absolute before:inset-0 before:border-t-(length:--line) before:border-b-(length:--line) before:border-t-(--n-light) before:border-b-(--n-shade)',
     ],
   }),
+  /**
+   * Beside the name, or where that has no room for them in the upper corners,
+   * smaller, from the rim down through the light: any lower they touch a tall
+   * letter, and in the lower corners one that reaches below the line. The factor
+   * makes `--fits` a step, far below nothing or far above any size
+   */
   screws: cva({
-    base: 'absolute inset-x-[calc(var(--line)*2)] inset-y-0 -z-1 my-auto h-(--screw) border-x-(length:--screw) border-(--n-rim) [--screw:max(2px,round(0.25em,1px))]',
+    base: [
+      '[--whole:max(2px,round(0.25em,1px))] [--fits:calc((var(--beside)-var(--edge)-var(--line)-var(--whole)-0.5px)*999)]',
+      '[--screw:clamp(max(1px,min(max(2px,var(--whole)-1px),round(down,0.4em-var(--line),1px))),var(--fits),var(--whole))]',
+      'absolute inset-x-[calc(var(--edge)+var(--line))] top-[clamp(var(--line),var(--fits),(100%-var(--screw))/2)] -z-1 h-(--screw) border-x-(length:--screw) border-(--n-rim)',
+    ],
   }),
   /** Exact, as a `FaceName`'s: Chrome on Linux sets letters on whole pixels, wider than their room */
   name: cva({

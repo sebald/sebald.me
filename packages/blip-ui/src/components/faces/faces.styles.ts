@@ -1,4 +1,5 @@
 import { cva } from '../../utils/styles';
+import { TIGHT } from '../nameplate/nameplate.styles';
 import { GROW, PLATED } from '../portrait/portrait.styles';
 
 /**
@@ -81,7 +82,8 @@ export const faces = {
   word: cva({
     base: [
       EXACT,
-      'text-[length:min(var(--most),calc(100cqi/(var(--longest,var(--letters))*0.615)),calc((100cqi-var(--keys-gap,0px))/(var(--widest,0.001)+var(--keys,0))))] [--most:min(0.85em,var(--bui-reading))] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
+      TIGHT,
+      'text-[length:min(var(--most),calc(100cqi/(var(--longest,var(--letters))*0.615)),calc((100cqi-var(--tight)*2-var(--keys-gap,0px))/(var(--widest,0.001)+var(--keys,0))))] [--most:min(0.85em,var(--bui-reading))] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
     ],
   }),
   /** Far enough below the name that its focus line doesn't run through a key */

@@ -75,7 +75,7 @@ There is no shared nameplate. Four pieces of code draw one, each its own way:
 - **`special` is a brass plaque** (decided): a brass face, dark engraved letters, a screw at each end. The screws are the shape that tells it apart.
 - **It places nothing.** The board, a `Face` and a scene place it by `data-slot="nameplate"`.
 - **Its size can be known before it is drawn:** a pure function, text to stage pixels, like `stampSize`. `room-signs.ts` uses it in place of its own numbers.
-- **It fits its container:** letters shrink before the plate grows wider than its room; one line, always.
+- **It fits its container:** short of room it gives up its sides first, then its letters shrink, and it never grows wider than its room; one line, always. The screws of `special` then sit in the upper corners.
 - **Hidden from screen readers,** like `Stamp`: what it names says so itself.
 - It takes no focus and doesn’t move by itself. The lights’ fade stays the game’s.
 

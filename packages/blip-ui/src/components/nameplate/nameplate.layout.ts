@@ -6,7 +6,7 @@ type Variant = NonNullable<NameplateProps['variant']>;
 const LETTER = 0.6;
 const HEIGHT = 1.7;
 
-/** Of a letter's size: the room left and right of the name, a screw's too */
+/** Of a letter's size: the room left and right of the name, a screw's too, where there is enough of it */
 const SIDE = {
   default: 0.5,
   place: 0.5,
@@ -17,10 +17,11 @@ const SIDE = {
 export const oneLine = (name: string) => name.trim().replace(/\s+/g, ' ');
 
 /** A plate's size in `em`, so all of it follows from how large its letters are */
-export const plateOf = (name: string, variant: Variant) => ({
-  width: [...oneLine(name)].length * LETTER + 2 * SIDE[variant],
-  height: HEIGHT,
-});
+export const plateOf = (name: string, variant: Variant) => {
+  const letters = [...oneLine(name)].length * LETTER;
+  const side = SIDE[variant];
+  return { letters, side, width: letters + 2 * side, height: HEIGHT };
+};
 
 export interface NameplateSizeOptions {
   variant?: Variant;
