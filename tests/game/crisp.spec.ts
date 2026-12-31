@@ -39,14 +39,12 @@ const holds = () => {
 };
 
 for (const ratio of [1.25, 1.5]) {
-  test.describe(`at ${ratio}x`, () => {
-    test.skip(({ isMobile }) => isMobile, 'a desktop ratio');
+  test.describe(`at ${ratio}x`, { tag: '@desktop-only' }, () => {
     test.use({ deviceScaleFactor: ratio });
     holds();
   });
 }
 
-test.describe('on the tall stage at 2.625x', () => {
-  test.skip(({ isMobile }) => !isMobile, 'a phone held upright');
+test.describe('on the tall stage at 2.625x', { tag: '@phone-only' }, () => {
   holds();
 });

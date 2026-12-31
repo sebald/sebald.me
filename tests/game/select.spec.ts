@@ -40,23 +40,23 @@ test.describe('picking a character', () => {
 
   for (const key of ['Enter', 'Space'])
     for (const focused of ['PM, Jo', /to start as Jo, PM$/])
-      test(`${key} with the focus on ${focused} starts the run once`, async ({
-        page,
-        isMobile,
-      }) => {
-        test.skip(isMobile, 'played by keys');
-        await recordEvents(page);
-        await toMenu(page);
-        await choose(page, 'Start');
-        await screen(page)
-          .getByRole('button', { name: focused })
-          .focus({ timeout: 5000 });
-        await page.keyboard.press(key);
-        await settle(page, 500);
-        await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
-        const events = await eventsOf(page);
-        expect(events.filter(({ type }) => type === 'run:start')).toHaveLength(
-          1,
-        );
-      });
+      test(
+        `${key} with the focus on ${focused} starts the run once`,
+        { tag: '@desktop-only' },
+        async ({ page }) => {
+          await recordEvents(page);
+          await toMenu(page);
+          await choose(page, 'Start');
+          await screen(page)
+            .getByRole('button', { name: focused })
+            .focus({ timeout: 5000 });
+          await page.keyboard.press(key);
+          await settle(page, 500);
+          await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
+          const events = await eventsOf(page);
+          expect(
+            events.filter(({ type }) => type === 'run:start'),
+          ).toHaveLength(1);
+        },
+      );
 });

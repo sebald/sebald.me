@@ -442,17 +442,18 @@ test.describe('what the ghost says after Day One', () => {
     expect((await storedSave(page)).said).toContain('number-keys');
   });
 
-  test('nothing about the number keys to a player who uses them', async ({
-    page,
-  }) => {
-    test.skip(await touching(page), 'no keys there');
-    const names = byId('INC-001').cast.map(({ name }) => name);
-    await onBoard(page, 'INC-001', 'number-keys');
-    await page.keyboard.press('2');
-    for (const at of [2, 3, 4, 1, 2])
-      await press(page, castMember(page, names[at]!));
-    await quiet(page);
-  });
+  test(
+    'nothing about the number keys to a player who uses them',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      const names = byId('INC-001').cast.map(({ name }) => name);
+      await onBoard(page, 'INC-001', 'number-keys');
+      await page.keyboard.press('2');
+      for (const at of [2, 3, 4, 1, 2])
+        await press(page, castMember(page, names[at]!));
+      await quiet(page);
+    },
+  );
 
   test('never on Day One, which has its own words', async ({ page }) => {
     const save = saveWith(save => startIncident(save, 'INC-000'));

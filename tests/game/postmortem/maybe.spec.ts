@@ -31,7 +31,6 @@ import {
   screen,
   storedSave,
   test,
-  touching,
 } from './game';
 
 const incidents = INCIDENT_FILES.map(file => {
@@ -227,16 +226,17 @@ test.describe('maybe', () => {
     await expect(there).not.toHaveAccessibleName(/maybe/);
   });
 
-  test('a phone has no line over the bar for a maybe either', async ({
-    page,
-  }) => {
-    await onBoard(page, HARD);
-    test.skip(!(await touching(page)), 'the keys stand there instead');
-    const line = screen(page, 'Board').locator('[data-slot=legend]');
-    await press(page, castMember(page, 'Rosa'));
-    await expect(line).toHaveCount(0);
-    await press(page, castMember(page, 'Rosa'));
-    await isMaybe(page, 'Rosa');
-    await expect(line).toHaveCount(0);
-  });
+  test(
+    'a phone has no line over the bar for a maybe either',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      await onBoard(page, HARD);
+      const line = screen(page, 'Board').locator('[data-slot=legend]');
+      await press(page, castMember(page, 'Rosa'));
+      await expect(line).toHaveCount(0);
+      await press(page, castMember(page, 'Rosa'));
+      await isMaybe(page, 'Rosa');
+      await expect(line).toHaveCount(0);
+    },
+  );
 });

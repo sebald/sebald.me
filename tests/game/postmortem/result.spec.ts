@@ -118,43 +118,43 @@ test.describe('the culprit’s line on the card', () => {
   });
 });
 
-test.describe('the room between its parts gives way on a low phone', () => {
-  test.beforeEach(({ page: _ }, { project }) => {
-    test.skip(project.name !== 'phone', 'held upright');
-  });
-
-  test('before the menu scrolls', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 596 });
-    await openWith(
-      page,
-      saveWith(
-        skipOnboarding,
-        save => startIncident(save, 'INC-001'),
-        save => keepBoard(save, 'INC-001', fullBoard(yoghurt)),
-      ),
-    );
-    await choose(page, 'Continue');
-    await nameCulprit(page, 'Leni');
-    const share = screen(page, 'Result').getByRole('button', {
-      name: /^(Share…|Copy result)$/,
+test.describe(
+  'the room between its parts gives way on a low phone',
+  { tag: '@phone-only' },
+  () => {
+    test('before the menu scrolls', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 596 });
+      await openWith(
+        page,
+        saveWith(
+          skipOnboarding,
+          save => startIncident(save, 'INC-001'),
+          save => keepBoard(save, 'INC-001', fullBoard(yoghurt)),
+        ),
+      );
+      await choose(page, 'Continue');
+      await nameCulprit(page, 'Leni');
+      const share = screen(page, 'Result').getByRole('button', {
+        name: /^(Share…|Copy result)$/,
+      });
+      await expect(share).toBeInViewport({ ratio: 0.999 });
     });
-    await expect(share).toBeInViewport({ ratio: 0.999 });
-  });
 
-  test('before the ghost moves up over the incident’s line', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 375, height: 553 });
-    await toResult(page);
-    const result = screen(page, 'Result');
-    const menu = result.getByRole('list', { name: 'Postmortem' });
-    const words = result.getByText('Not bad for a first day.');
-    await expect(words).toBeVisible();
-    await expect
-      .poll(async () => (await words.boundingBox())!.y)
-      .toBeGreaterThan((await menu.boundingBox())!.y);
-  });
-});
+    test('before the ghost moves up over the incident’s line', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 553 });
+      await toResult(page);
+      const result = screen(page, 'Result');
+      const menu = result.getByRole('list', { name: 'Postmortem' });
+      const words = result.getByText('Not bad for a first day.');
+      await expect(words).toBeVisible();
+      await expect
+        .poll(async () => (await words.boundingBox())!.y)
+        .toBeGreaterThan((await menu.boundingBox())!.y);
+    });
+  },
+);
 
 test.describe('the result handed on', () => {
   test('copied where there is no share sheet', async ({ page }) => {

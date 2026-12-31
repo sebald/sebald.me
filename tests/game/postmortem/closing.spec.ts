@@ -212,50 +212,55 @@ test.describe('the closing screen', () => {
     ).toHaveCount(0);
   });
 
-  test('opens and closes by keys, one press each', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    await openWith(page, saveWith(skipOnboarding, ...others, fullBoard));
-    await toResult(page);
-    const line = screen(page, 'Result').getByRole('button', {
-      name: 'Check the fridge',
-    });
-    await expect(line).toHaveAttribute('aria-current', 'true');
-    await page.keyboard.press('Enter');
-    await expect(fridge(page).getByRole('button')).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(screen(page, 'Incidents')).toBeVisible();
-    await choose(page, 'Check the fridge');
-    await expect(fridge(page)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(screen(page, 'Incidents')).toBeVisible();
-  });
-
-  test('closes by its own keys only, and not by the press that opened it', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'keys are the desktop’s');
-    await openWith(page, complete);
-    await choose(page, 'Incidents');
-    const line = screen(page, 'Incidents').getByRole('button', {
-      name: 'Check the fridge',
-    });
-    await line.focus();
-    // Held: the second is the first one's repeat
-    await page.keyboard.down('Enter');
-    await expect(fridge(page).getByRole('button')).toBeFocused();
-    await page.keyboard.down('Enter');
-    await page.keyboard.up('Enter');
-    for (const key of ['a', 'ArrowDown', 'Tab']) await page.keyboard.press(key);
-    await fridge(page).click({ position: { x: 40, y: 40 } });
-    await expect(fridge(page)).toBeVisible();
-    // The press on the picture took the focus away
-    for (const key of ['Enter', 'Space']) {
-      await page.keyboard.press(key);
+  test(
+    'opens and closes by keys, one press each',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await openWith(page, saveWith(skipOnboarding, ...others, fullBoard));
+      await toResult(page);
+      const line = screen(page, 'Result').getByRole('button', {
+        name: 'Check the fridge',
+      });
+      await expect(line).toHaveAttribute('aria-current', 'true');
+      await page.keyboard.press('Enter');
+      await expect(fridge(page).getByRole('button')).toBeFocused();
+      await page.keyboard.press('Enter');
       await expect(screen(page, 'Incidents')).toBeVisible();
       await choose(page, 'Check the fridge');
+      await expect(fridge(page)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(screen(page, 'Incidents')).toBeVisible();
+    },
+  );
+
+  test(
+    'closes by its own keys only, and not by the press that opened it',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await openWith(page, complete);
+      await choose(page, 'Incidents');
+      const line = screen(page, 'Incidents').getByRole('button', {
+        name: 'Check the fridge',
+      });
+      await line.focus();
+      // Held: the second is the first one's repeat
+      await page.keyboard.down('Enter');
       await expect(fridge(page).getByRole('button')).toBeFocused();
-    }
-  });
+      await page.keyboard.down('Enter');
+      await page.keyboard.up('Enter');
+      for (const key of ['a', 'ArrowDown', 'Tab'])
+        await page.keyboard.press(key);
+      await fridge(page).click({ position: { x: 40, y: 40 } });
+      await expect(fridge(page)).toBeVisible();
+      // The press on the picture took the focus away
+      for (const key of ['Enter', 'Space']) {
+        await page.keyboard.press(key);
+        await expect(screen(page, 'Incidents')).toBeVisible();
+        await choose(page, 'Check the fridge');
+        await expect(fridge(page).getByRole('button')).toBeFocused();
+      }
+    },
+  );
 
   test('gives way to the list where it does not load', async ({
     page,

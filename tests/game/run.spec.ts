@@ -24,9 +24,7 @@ import {
   toRoster,
 } from './game';
 
-test.describe('a run', () => {
-  test.skip(({ isMobile }) => isMobile, 'played by keys');
-
+test.describe('a run', { tag: '@desktop-only' }, () => {
   test('picking a role: the arrows change role and look, Escape goes back', async ({
     page,
   }) => {

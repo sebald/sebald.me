@@ -18,9 +18,7 @@ import {
   toRoster,
 } from './game';
 
-test.describe('on a phone, by touch', () => {
-  test.skip(({ isMobile }) => !isMobile, 'a phone held upright');
-
+test.describe('on a phone, by touch', { tag: '@phone-only' }, () => {
   const tap = (page: Page, name: string | RegExp) =>
     screen(page)
       .getByRole('button', { name, exact: typeof name === 'string' })

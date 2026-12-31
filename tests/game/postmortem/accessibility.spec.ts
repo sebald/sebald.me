@@ -98,20 +98,23 @@ test.describe('accessibility', () => {
     expect(await faults(page)).toEqual([]);
   });
 
-  test('a long page scrolls by keys', async ({ page }, { project }) => {
-    test.skip(project.name === 'phone', 'a phone has no keys');
-    await page.setViewportSize({ width: 1024, height: 642 });
-    await open(page);
-    await choose(page, 'How to play');
-    await page.keyboard.press('ArrowRight');
-    const last = page
-      .getByRole('tabpanel', { name: 'Furniture' })
-      .getByRole('listitem')
-      .filter({ hasText: 'The main branch' });
-    await expect(last).not.toBeInViewport({ ratio: 0.9 });
-    for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowDown');
-    await expect(last).toBeInViewport({ ratio: 0.9 });
-  });
+  test(
+    'a long page scrolls by keys',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 642 });
+      await open(page);
+      await choose(page, 'How to play');
+      await page.keyboard.press('ArrowRight');
+      const last = page
+        .getByRole('tabpanel', { name: 'Furniture' })
+        .getByRole('listitem')
+        .filter({ hasText: 'The main branch' });
+      await expect(last).not.toBeInViewport({ ratio: 0.9 });
+      for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowDown');
+      await expect(last).toBeInViewport({ ratio: 0.9 });
+    },
+  );
 
   test('the incident list and a briefing', async ({ page }) => {
     await openWith(

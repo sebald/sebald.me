@@ -208,50 +208,54 @@ test.describe('the incident list', () => {
     ]);
   });
 
-  test('goes to the first and the last incident by Home and End', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'a phone has no keys');
-    await openWith(page, saveWith(dayOneResolved, firstResolved));
-    await choose(page, 'Incidents');
-    const list = screen(page, 'Incidents');
-    const rows = list.getByRole('button', { name: /^INC-/ });
-    await page.keyboard.press('End');
-    await expect(rows.last()).toHaveAttribute('aria-current', 'true');
-    await expect(rows.last()).toBeFocused();
-    await expect(rows.last()).toBeInViewport({ ratio: 0.95 });
-    await page.keyboard.press('ArrowUp');
-    await expect(rows.nth(-2)).toHaveAttribute('aria-current', 'true');
-    await page.keyboard.press('Home');
-    await expect(rows.first()).toHaveAttribute('aria-current', 'true');
-    await expect(
-      list.getByRole('heading', { name: 'Onboarding' }),
-    ).toBeInViewport({ ratio: 0.95 });
-  });
-
-  test('keeps the row of the cursor clear of the heading over it', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'a phone has no keys');
-    await openWith(page, saveWith(dayOneResolved, firstResolved));
-    await choose(page, 'Incidents');
-    const list = screen(page, 'Incidents');
-    const rows = list.getByRole('button', { name: /^INC-/ });
-    await page.keyboard.press('End');
-    for (let at = (await rows.count()) - 2; at >= 0; at -= 1) {
+  test(
+    'goes to the first and the last incident by Home and End',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await openWith(page, saveWith(dayOneResolved, firstResolved));
+      await choose(page, 'Incidents');
+      const list = screen(page, 'Incidents');
+      const rows = list.getByRole('button', { name: /^INC-/ });
+      await page.keyboard.press('End');
+      await expect(rows.last()).toHaveAttribute('aria-current', 'true');
+      await expect(rows.last()).toBeFocused();
+      await expect(rows.last()).toBeInViewport({ ratio: 0.95 });
       await page.keyboard.press('ArrowUp');
-      await expect(rows.nth(at)).toHaveAttribute('aria-current', 'true');
-      // What lies on top at the row's upper edge is the row, not a heading
-      await expect
-        .poll(() =>
-          rows.nth(at).evaluate(row => {
-            const { left, top } = row.getBoundingClientRect();
-            return row.contains(document.elementFromPoint(left + 20, top + 2));
-          }),
-        )
-        .toBe(true);
-    }
-  });
+      await expect(rows.nth(-2)).toHaveAttribute('aria-current', 'true');
+      await page.keyboard.press('Home');
+      await expect(rows.first()).toHaveAttribute('aria-current', 'true');
+      await expect(
+        list.getByRole('heading', { name: 'Onboarding' }),
+      ).toBeInViewport({ ratio: 0.95 });
+    },
+  );
+
+  test(
+    'keeps the row of the cursor clear of the heading over it',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await openWith(page, saveWith(dayOneResolved, firstResolved));
+      await choose(page, 'Incidents');
+      const list = screen(page, 'Incidents');
+      const rows = list.getByRole('button', { name: /^INC-/ });
+      await page.keyboard.press('End');
+      for (let at = (await rows.count()) - 2; at >= 0; at -= 1) {
+        await page.keyboard.press('ArrowUp');
+        await expect(rows.nth(at)).toHaveAttribute('aria-current', 'true');
+        // What lies on top at the row's upper edge is the row, not a heading
+        await expect
+          .poll(() =>
+            rows.nth(at).evaluate(row => {
+              const { left, top } = row.getBoundingClientRect();
+              return row.contains(
+                document.elementFromPoint(left + 20, top + 2),
+              );
+            }),
+          )
+          .toBe(true);
+      }
+    },
+  );
 
   test('opens an incident on its briefing and goes back', async ({ page }) => {
     await openWith(page, saveWith());
@@ -375,29 +379,31 @@ test.describe('the incident list', () => {
     await expect(marked).toHaveAttribute('aria-current', 'true');
   });
 
-  test('grows with a very large window', async ({ page }, { project }) => {
-    test.skip(project.name === 'phone', 'a phone is never that large');
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await open(page);
-    await choose(page, 'Incidents');
-    const line = screen(page, 'Incidents').getByRole('button', {
-      name: /^INC-000/,
-    });
-    const height = async () => (await line.boundingBox())!.height;
-    const usual = await height();
-    await page.setViewportSize({ width: 2560, height: 1440 });
-    await expect.poll(height).toBeGreaterThan(usual * 1.2);
-    await expect(
-      screen(page, 'Incidents')
-        .getByRole('button', { name: 'Back to main menu' })
-        .last(),
-    ).toBeInViewport({ ratio: 1 });
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await expect.poll(height).toBe(usual);
-  });
+  test(
+    'grows with a very large window',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await open(page);
+      await choose(page, 'Incidents');
+      const line = screen(page, 'Incidents').getByRole('button', {
+        name: /^INC-000/,
+      });
+      const height = async () => (await line.boundingBox())!.height;
+      const usual = await height();
+      await page.setViewportSize({ width: 2560, height: 1440 });
+      await expect.poll(height).toBeGreaterThan(usual * 1.2);
+      await expect(
+        screen(page, 'Incidents')
+          .getByRole('button', { name: 'Back to main menu' })
+          .last(),
+      ).toBeInViewport({ ratio: 1 });
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await expect.poll(height).toBe(usual);
+    },
+  );
 
-  test('fills a desktop window', async ({ page }, { project }) => {
-    test.skip(project.name === 'phone', 'a phone is filled by the tall stage');
+  test('fills a desktop window', { tag: '@desktop-only' }, async ({ page }) => {
     await openWith(page, saveWith(skipOnboarding));
     await choose(page, 'Incidents');
     const list = screen(page, 'Incidents');
@@ -505,44 +511,46 @@ test.describe('the incident list', () => {
     await expect(screen(page, 'Title')).toBeVisible();
   });
 
-  test('Enter opens the incident, not the sound just clicked', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'a phone has no mouse');
-    await openWith(page, saveWith());
-    await choose(page, 'Incidents');
-    const sound = screen(page, 'Incidents').getByRole('button', {
-      name: 'Sound (M)',
-    });
-    await sound.click();
-    const pressed = await sound.getAttribute('aria-pressed');
-    await page.keyboard.press('Enter');
-    await expect(screen(page, 'Briefing')).toBeVisible();
-    await expect(
-      screen(page, 'Briefing').getByRole('button', { name: 'Sound (M)' }),
-    ).toHaveAttribute('aria-pressed', pressed!);
-  });
+  test(
+    'Enter opens the incident, not the sound just clicked',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await openWith(page, saveWith());
+      await choose(page, 'Incidents');
+      const sound = screen(page, 'Incidents').getByRole('button', {
+        name: 'Sound (M)',
+      });
+      await sound.click();
+      const pressed = await sound.getAttribute('aria-pressed');
+      await page.keyboard.press('Enter');
+      await expect(screen(page, 'Briefing')).toBeVisible();
+      await expect(
+        screen(page, 'Briefing').getByRole('button', { name: 'Sound (M)' }),
+      ).toHaveAttribute('aria-pressed', pressed!);
+    },
+  );
 
-  test('the mouse wheel moves the list, never the page', async ({ page }, {
-    project,
-  }) => {
-    test.skip(project.name === 'phone', 'a finger drags it there');
-    await page.setViewportSize({ width: 1024, height: 600 });
-    await openWith(page, saveWith(dayOneResolved, firstResolved));
-    await choose(page, 'Incidents');
-    const lines = screen(page, 'Incidents').getByRole('button', {
-      name: /^INC-/,
-    });
-    await lines.nth(3).hover();
-    const scrolled = await page.evaluate(() => window.scrollY);
-    for (let turn = 0; turn < 8; turn++) await page.mouse.wheel(0, 400);
-    await expect(lines.last()).toBeInViewport({ ratio: 0.99 });
-    for (let turn = 0; turn < 8; turn++) await page.mouse.wheel(0, 400);
-    await page.waitForTimeout(500);
-    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
-    for (let turn = 0; turn < 12; turn++) await page.mouse.wheel(0, -400);
-    await expect(lines.first()).toBeInViewport({ ratio: 0.99 });
-    await page.waitForTimeout(500);
-    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
-  });
+  test(
+    'the mouse wheel moves the list, never the page',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 600 });
+      await openWith(page, saveWith(dayOneResolved, firstResolved));
+      await choose(page, 'Incidents');
+      const lines = screen(page, 'Incidents').getByRole('button', {
+        name: /^INC-/,
+      });
+      await lines.nth(3).hover();
+      const scrolled = await page.evaluate(() => window.scrollY);
+      for (let turn = 0; turn < 8; turn++) await page.mouse.wheel(0, 400);
+      await expect(lines.last()).toBeInViewport({ ratio: 0.99 });
+      for (let turn = 0; turn < 8; turn++) await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+      for (let turn = 0; turn < 12; turn++) await page.mouse.wheel(0, -400);
+      await expect(lines.first()).toBeInViewport({ ratio: 0.99 });
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+    },
+  );
 });

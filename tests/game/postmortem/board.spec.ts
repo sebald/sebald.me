@@ -280,107 +280,110 @@ test.describe('the board', () => {
     expect(refusals).toBeGreaterThan(2);
   });
 
-  test('selecting someone moves no statement', async ({ page }, {
-    project,
-  }) => {
-    test.skip(project.name === 'phone', 'a phone cannot show them all');
-    await onBoard(page, saveWith(started));
-    await atRest(page);
-    const lines = statementLines(page);
-    const places = () =>
-      lines.evaluateAll(all =>
-        all.map(line => {
-          const { top, height } = line.getBoundingClientRect();
-          return [line.textContent, Math.round(top), Math.round(height)];
-        }),
-      );
-    const before = await places();
-    expect(before.length).toBeGreaterThan(2);
-    for (const name of ['Uwe', 'Finn', 'Jo', 'Laptop']) {
-      await press(page, castMember(page, name));
+  test(
+    'selecting someone moves no statement',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(started));
       await atRest(page);
-      expect(await places(), name).toEqual(before);
-    }
-  });
-
-  test('on a phone the statements stay while one of the selected person is in sight and as many show as can, else they go to one of theirs', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a phone shows some of them');
-    const { cast, clues } = incidents.find(({ id }) => id === 'INC-001')!;
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    );
-    await atRest(page);
-    for (const { id, name } of [...cast, ...cast.toReversed()]) {
-      const before = await wholeLines(page);
-      const about = clues
-        .filter(clue => namedIn(clue).includes(id))
-        .map(({ text }) => text);
-      await press(page, castMember(page, name));
-      await atRest(page);
-      const after = await wholeLines(page);
-      expect(
-        after.some(text => about.includes(text)),
-        name,
-      ).toBe(true);
-      if (
-        before.some(text => about.includes(text)) &&
-        after.length <= before.length
-      )
-        expect(after, name).toEqual(before);
-      // In the incident's order, none left out in between
-      const texts = clues.map(({ text }) => text);
-      const from = texts.indexOf(after[0]!);
-      expect(after).toEqual(texts.slice(from, from + after.length));
-    }
-  });
-
-  test('a statement keeps the keyboard’s focus and stays in sight, whoever is selected', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'keys are the desktop’s');
-    const result = parseIncident(inc001);
-    if (!result.ok) throw new Error(result.errors.join('\n'));
-    const { cast, clues } = result.incident;
-    const last = clues.at(-1)!;
-    const keyOf = (id: string) =>
-      String(cast.findIndex(someone => someone.id === id) + 1);
-    // So low that two statements don't fit, with or without a hint
-    await page.setViewportSize({ width: 770, height: 500 });
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    );
-    await atRest(page);
-    await page.keyboard.press(keyOf(last.subject));
-    await expect(
-      screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
-    ).toBeVisible();
-    const box = statementLines(page).getByRole('button', {
-      name: last.text,
-      exact: true,
-    });
-    await box.focus();
-    await page.keyboard.press('h');
-    for (const { id } of cast) {
-      await page.keyboard.press(keyOf(id));
-      await expect(box).toBeFocused();
-      // In the list, not in the window: the page may still be scrolling
-      await expect
-        .poll(() =>
-          box.evaluate(button => {
-            const line = button.closest('li')!.getBoundingClientRect();
-            const list = button.closest('ul')!.getBoundingClientRect();
-            return line.top >= list.top - 1 && line.bottom <= list.bottom + 1;
+      const lines = statementLines(page);
+      const places = () =>
+        lines.evaluateAll(all =>
+          all.map(line => {
+            const { top, height } = line.getBoundingClientRect();
+            return [line.textContent, Math.round(top), Math.round(height)];
           }),
+        );
+      const before = await places();
+      expect(before.length).toBeGreaterThan(2);
+      for (const name of ['Uwe', 'Finn', 'Jo', 'Laptop']) {
+        await press(page, castMember(page, name));
+        await atRest(page);
+        expect(await places(), name).toEqual(before);
+      }
+    },
+  );
+
+  test(
+    'on a phone the statements stay while one of the selected person is in sight and as many show as can, else they go to one of theirs',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      const { cast, clues } = incidents.find(({ id }) => id === 'INC-001')!;
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      );
+      await atRest(page);
+      for (const { id, name } of [...cast, ...cast.toReversed()]) {
+        const before = await wholeLines(page);
+        const about = clues
+          .filter(clue => namedIn(clue).includes(id))
+          .map(({ text }) => text);
+        await press(page, castMember(page, name));
+        await atRest(page);
+        const after = await wholeLines(page);
+        expect(
+          after.some(text => about.includes(text)),
+          name,
+        ).toBe(true);
+        if (
+          before.some(text => about.includes(text)) &&
+          after.length <= before.length
         )
-        .toBe(true);
-    }
-    await page.keyboard.press('Enter');
-    await expect(box).toHaveAttribute('aria-pressed', 'true');
-  });
+          expect(after, name).toEqual(before);
+        // In the incident's order, none left out in between
+        const texts = clues.map(({ text }) => text);
+        const from = texts.indexOf(after[0]!);
+        expect(after).toEqual(texts.slice(from, from + after.length));
+      }
+    },
+  );
+
+  test(
+    'a statement keeps the keyboard’s focus and stays in sight, whoever is selected',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      const result = parseIncident(inc001);
+      if (!result.ok) throw new Error(result.errors.join('\n'));
+      const { cast, clues } = result.incident;
+      const last = clues.at(-1)!;
+      const keyOf = (id: string) =>
+        String(cast.findIndex(someone => someone.id === id) + 1);
+      // So low that two statements don't fit, with or without a hint
+      await page.setViewportSize({ width: 770, height: 500 });
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      );
+      await atRest(page);
+      await page.keyboard.press(keyOf(last.subject));
+      await expect(
+        screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
+      ).toBeVisible();
+      const box = statementLines(page).getByRole('button', {
+        name: last.text,
+        exact: true,
+      });
+      await box.focus();
+      await page.keyboard.press('h');
+      for (const { id } of cast) {
+        await page.keyboard.press(keyOf(id));
+        await expect(box).toBeFocused();
+        // In the list, not in the window: the page may still be scrolling
+        await expect
+          .poll(() =>
+            box.evaluate(button => {
+              const line = button.closest('li')!.getBoundingClientRect();
+              const list = button.closest('ul')!.getBoundingClientRect();
+              return line.top >= list.top - 1 && line.bottom <= list.bottom + 1;
+            }),
+          )
+          .toBe(true);
+      }
+      await page.keyboard.press('Enter');
+      await expect(box).toHaveAttribute('aria-pressed', 'true');
+    },
+  );
 
   test('a statement looked at lays sheets where it is about, but a hint’s stay its own', async ({
     page,
@@ -422,140 +425,148 @@ test.describe('the board', () => {
     expect(await seen()).toEqual(pointedAt);
   });
 
-  test('a tap on a statement shows its people, a tap on its box ticks it', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a finger');
-    await onBoard(page, saveWith(placed));
-    await press(page, castMember(page, 'Uwe'));
-    await atRest(page);
-    const line = statementLines(page).filter({
-      hasText: 'Uwe was by a window.',
-    });
-    const box = line.getByRole('button', {
-      name: 'Uwe was by a window.',
-      exact: true,
-    });
-    const figure = cell(page, incident, IT_CELL);
-    await page.waitForLoadState('networkidle');
-    const plain = await figure.screenshot();
-    const pointedAt = async () =>
-      looksDifferent(page, plain, await figure.screenshot());
+  test(
+    'a tap on a statement shows its people, a tap on its box ticks it',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(placed));
+      await press(page, castMember(page, 'Uwe'));
+      await atRest(page);
+      const line = statementLines(page).filter({
+        hasText: 'Uwe was by a window.',
+      });
+      const box = line.getByRole('button', {
+        name: 'Uwe was by a window.',
+        exact: true,
+      });
+      const figure = cell(page, incident, IT_CELL);
+      await page.waitForLoadState('networkidle');
+      const plain = await figure.screenshot();
+      const pointedAt = async () =>
+        looksDifferent(page, plain, await figure.screenshot());
 
-    await line.getByText('window.').tap();
-    await expect.poll(pointedAt).toBe(true);
-    await expect(box).toHaveAttribute('aria-pressed', 'false');
-    await line.getByText('window.').tap();
-    await expect.poll(pointedAt).toBe(false);
+      await line.getByText('window.').tap();
+      await expect.poll(pointedAt).toBe(true);
+      await expect(box).toHaveAttribute('aria-pressed', 'false');
+      await line.getByText('window.').tap();
+      await expect.poll(pointedAt).toBe(false);
 
-    await box.tap();
-    await expect(box).toHaveAttribute('aria-pressed', 'true');
-    expect(await pointedAt()).toBe(false);
-  });
+      await box.tap();
+      await expect(box).toHaveAttribute('aria-pressed', 'true');
+      expect(await pointedAt()).toBe(false);
+    },
+  );
 
-  test('on a short phone a statement of whoever is picked is whole, and a refusal leaves it in sight', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a short phone');
-    // Names of two words, and statements of three lines
-    for (const id of ['INC-001', 'INC-004', 'INC-011', 'INC-044'] as const) {
+  test(
+    'on a short phone a statement of whoever is picked is whole, and a refusal leaves it in sight',
+    { tag: '@phone-only' },
+    async ({ browser }, { project }) => {
+      // Names of two words, and statements of three lines
+      for (const id of ['INC-001', 'INC-004', 'INC-011', 'INC-044'] as const) {
+        const page = await shortPhone(browser, project.use.baseURL!);
+        const { cast, clues } = await playOn(page, id);
+        const list = screen(page, 'Board').getByRole('list', {
+          name: 'Statements',
+        });
+        for (const { id: someone, name } of cast) {
+          await press(page, castMember(page, name));
+          const about = clues
+            .filter(clue => namedIn(clue).includes(someone))
+            .map(({ text }) => text);
+          const whole = await wholeLines(page);
+          expect(
+            whole.some(text => about.includes(text)),
+            `${id}, ${name}`,
+          ).toBe(true);
+        }
+        const before = await wholeLines(page);
+        await press(
+          page,
+          page.getByRole('gridcell', { name: /, desk/ }).first(),
+        );
+        const message = screen(page, 'Board').getByText(
+          'Nobody sits on a desk.',
+        );
+        await expect(message).toBeVisible();
+        const { y, height } = (await message.boundingBox())!;
+        expect(y + height).toBeLessThan((await list.boundingBox())!.y);
+        expect(await wholeLines(page)).toEqual(before);
+        await page.close();
+      }
+    },
+  );
+
+  test(
+    'the incidents with the longest statements show as many of them as before the building filled the width',
+    { tag: '@phone-only' },
+    async ({ browser }, { project }) => {
+      const page = await browser.newPage({
+        viewport: { width: 360, height: 640 },
+        deviceScaleFactor: 3,
+        isMobile: true,
+        hasTouch: true,
+        baseURL: project.use.baseURL,
+      });
+      // Whose pick needs a line of three between two others, and had all three
+      for (const [id, nth] of [
+        ['INC-007', 5],
+        ['INC-011', 5],
+        ['INC-026', 2],
+      ] as const) {
+        const { cast } = await playOn(page, id);
+        for (const { name } of cast.slice(0, nth + 1))
+          await press(page, castMember(page, name));
+        await atRest(page);
+        expect((await wholeLines(page)).length, id).toBeGreaterThanOrEqual(3);
+      }
+      await page.close();
+    },
+  );
+
+  test(
+    'on a short phone the finger reaches every statement, the question over them too, and nothing but a pick moves them back',
+    { tag: '@phone-only' },
+    async ({ browser }, { project }) => {
       const page = await shortPhone(browser, project.use.baseURL!);
-      const { cast, clues } = await playOn(page, id);
+      const last = await playOn(page, 'INC-045');
       const list = screen(page, 'Board').getByRole('list', {
         name: 'Statements',
       });
-      for (const { id: someone, name } of cast) {
-        await press(page, castMember(page, name));
-        const about = clues
-          .filter(clue => namedIn(clue).includes(someone))
-          .map(({ text }) => text);
-        const whole = await wholeLines(page);
-        expect(
-          whole.some(text => about.includes(text)),
-          `${id}, ${name}`,
-        ).toBe(true);
+      const first = last.cast[0]!;
+      await press(page, castMember(page, first.name));
+      const seen = new Set<string>();
+      for (let i = 0; i < 2 * last.clues.length; i++) {
+        for (const text of await wholeLines(page)) seen.add(text);
+        await swipe(list, 45);
       }
-      const before = await wholeLines(page);
-      await press(page, page.getByRole('gridcell', { name: /, desk/ }).first());
-      const message = screen(page, 'Board').getByText('Nobody sits on a desk.');
-      await expect(message).toBeVisible();
-      const { y, height } = (await message.boundingBox())!;
-      expect(y + height).toBeLessThan((await list.boundingBox())!.y);
-      expect(await wholeLines(page)).toEqual(before);
+      expect([...seen].toSorted()).toEqual(
+        last.clues.map(({ text }) => text).toSorted(),
+      );
+
+      // A tick draws the list again, and leaves it where the finger did
+      const there = await wholeLines(page);
+      await press(
+        page,
+        statementLines(page)
+          .filter({ hasText: there[0]! })
+          .getByRole('button', { name: there[0]!, exact: true }),
+      );
+      await expect(
+        statementLines(page).locator('button[aria-pressed=true]').first(),
+      ).toBeAttached();
+      expect(await wholeLines(page)).toEqual(there);
+
+      await swipe(list, -2000);
+      const question = list.getByText(goalText(last), { exact: true });
+      await expect(question).toBeInViewport({ ratio: 0.95 });
       await page.close();
-    }
-  });
+    },
+  );
 
-  test('the incidents with the longest statements show as many of them as before the building filled the width', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a phone');
-    const page = await browser.newPage({
-      viewport: { width: 360, height: 640 },
-      deviceScaleFactor: 3,
-      isMobile: true,
-      hasTouch: true,
-      baseURL: project.use.baseURL,
-    });
-    // Whose pick needs a line of three between two others, and had all three
-    for (const [id, nth] of [
-      ['INC-007', 5],
-      ['INC-011', 5],
-      ['INC-026', 2],
-    ] as const) {
-      const { cast } = await playOn(page, id);
-      for (const { name } of cast.slice(0, nth + 1))
-        await press(page, castMember(page, name));
-      await atRest(page);
-      expect((await wholeLines(page)).length, id).toBeGreaterThanOrEqual(3);
-    }
-    await page.close();
-  });
-
-  test('on a short phone the finger reaches every statement, the question over them too, and nothing but a pick moves them back', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a short phone');
-    const page = await shortPhone(browser, project.use.baseURL!);
-    const last = await playOn(page, 'INC-045');
-    const list = screen(page, 'Board').getByRole('list', {
-      name: 'Statements',
-    });
-    const first = last.cast[0]!;
-    await press(page, castMember(page, first.name));
-    const seen = new Set<string>();
-    for (let i = 0; i < 2 * last.clues.length; i++) {
-      for (const text of await wholeLines(page)) seen.add(text);
-      await swipe(list, 45);
-    }
-    expect([...seen].toSorted()).toEqual(
-      last.clues.map(({ text }) => text).toSorted(),
-    );
-
-    // A tick draws the list again, and leaves it where the finger did
-    const there = await wholeLines(page);
-    await press(
-      page,
-      statementLines(page)
-        .filter({ hasText: there[0]! })
-        .getByRole('button', { name: there[0]!, exact: true }),
-    );
-    await expect(
-      statementLines(page).locator('button[aria-pressed=true]').first(),
-    ).toBeAttached();
-    expect(await wholeLines(page)).toEqual(there);
-
-    await swipe(list, -2000);
-    const question = list.getByText(goalText(last), { exact: true });
-    await expect(question).toBeInViewport({ ratio: 0.95 });
-    await page.close();
-  });
-
-  test.describe('statement rail', () => {
+  test.describe('statement rail', { tag: '@phone-only' }, () => {
     test.use({ viewport: { width: 402, height: 714 }, deviceScaleFactor: 2 });
 
-    test.beforeEach(async ({ page }, { project }) => {
-      test.skip(project.name !== 'phone', 'phones');
+    test.beforeEach(async ({ page }) => {
       await playOn(page, 'INC-034');
     });
 
@@ -636,239 +647,247 @@ test.describe('the board', () => {
     });
   });
 
-  test('on a short phone a finger under the last whole statement scrolls the list, and a tap there does nothing', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a short phone');
-    const page = await shortPhone(browser, project.use.baseURL!);
-    await playOn(page, 'INC-034');
-    const list = screen(page, 'Board').getByRole('list', {
-      name: 'Statements',
-    });
-    // Where the next statement lies, unseen
-    const strip = await list.evaluate(ul => {
-      const { top, bottom } = ul.getBoundingClientRect();
-      const next = [...ul.querySelectorAll('[data-point]')]
-        .map(line => line.getBoundingClientRect())
-        .find(line => line.bottom > bottom + 1)!;
-      return {
-        height: bottom - next.top,
-        middle: (next.top + bottom) / 2 - top,
-      };
-    });
-    expect(strip.height).toBeGreaterThan(8);
+  test(
+    'on a short phone a finger under the last whole statement scrolls the list, and a tap there does nothing',
+    { tag: '@phone-only' },
+    async ({ browser }, { project }) => {
+      const page = await shortPhone(browser, project.use.baseURL!);
+      await playOn(page, 'INC-034');
+      const list = screen(page, 'Board').getByRole('list', {
+        name: 'Statements',
+      });
+      // Where the next statement lies, unseen
+      const strip = await list.evaluate(ul => {
+        const { top, bottom } = ul.getBoundingClientRect();
+        const next = [...ul.querySelectorAll('[data-point]')]
+          .map(line => line.getBoundingClientRect())
+          .find(line => line.bottom > bottom + 1)!;
+        return {
+          height: bottom - next.top,
+          middle: (next.top + bottom) / 2 - top,
+        };
+      });
+      expect(strip.height).toBeGreaterThan(8);
 
-    const { width } = (await list.boundingBox())!;
-    const scrolled = () => list.evaluate(ul => ul.scrollTop);
-    const before = await scrolled();
-    // Its tick button, then its words
-    for (const x of [20, width / 2]) {
-      const { x: left, y: top } = (await list.boundingBox())!;
-      await page.touchscreen.tap(left + x, top + strip.middle);
-      await page.waitForTimeout(300);
-      await expect(list.locator('[aria-pressed=true]')).toHaveCount(0);
-      await expect(list.locator('[data-looked]')).toHaveCount(0);
-      expect(await scrolled()).toBe(before);
-    }
+      const { width } = (await list.boundingBox())!;
+      const scrolled = () => list.evaluate(ul => ul.scrollTop);
+      const before = await scrolled();
+      // Its tick button, then its words
+      for (const x of [20, width / 2]) {
+        const { x: left, y: top } = (await list.boundingBox())!;
+        await page.touchscreen.tap(left + x, top + strip.middle);
+        await page.waitForTimeout(300);
+        await expect(list.locator('[aria-pressed=true]')).toHaveCount(0);
+        await expect(list.locator('[data-looked]')).toHaveCount(0);
+        expect(await scrolled()).toBe(before);
+      }
 
-    await swipe(list, 45, strip.middle);
-    expect(await scrolled()).toBeGreaterThan(before + 20);
-    await page.close();
-  });
+      await swipe(list, 45, strip.middle);
+      expect(await scrolled()).toBeGreaterThan(before + 20);
+      await page.close();
+    },
+  );
 
-  test('a statement higher than its list starts with its first word and goes on under the finger', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a short phone');
-    const page = await shortPhone(browser, project.use.baseURL!);
-    const { clues, cast } = await playOn(page, 'INC-004');
-    const { subject } = clues.toSorted(
-      (a, b) => b.text.length - a.text.length,
-    )[0]!;
-    // Within a browser's bars, so the building stays and the list gives way
-    await page.setViewportSize({ width: 375, height: 520 });
-    const list = screen(page, 'Board').getByRole('list', {
-      name: 'Statements',
-    });
-    await press(
-      page,
-      castMember(page, cast.find(({ id }) => id === subject)!.name),
-    );
-    const top = () =>
-      list.evaluate(ul => {
-        const edge = ul.getBoundingClientRect().top;
-        return Math.min(
-          ...[...ul.querySelectorAll('[data-about]')].map(line =>
-            Math.abs(line.getBoundingClientRect().top - edge),
-          ),
+  test(
+    'a statement higher than its list starts with its first word and goes on under the finger',
+    { tag: '@phone-only' },
+    async ({ browser }, { project }) => {
+      const page = await shortPhone(browser, project.use.baseURL!);
+      const { clues, cast } = await playOn(page, 'INC-004');
+      const { subject } = clues.toSorted(
+        (a, b) => b.text.length - a.text.length,
+      )[0]!;
+      // Within a browser's bars, so the building stays and the list gives way
+      await page.setViewportSize({ width: 375, height: 520 });
+      const list = screen(page, 'Board').getByRole('list', {
+        name: 'Statements',
+      });
+      await press(
+        page,
+        castMember(page, cast.find(({ id }) => id === subject)!.name),
+      );
+      const top = () =>
+        list.evaluate(ul => {
+          const edge = ul.getBoundingClientRect().top;
+          return Math.min(
+            ...[...ul.querySelectorAll('[data-about]')].map(line =>
+              Math.abs(line.getBoundingClientRect().top - edge),
+            ),
+          );
+        });
+      await expect.poll(top).toBeLessThan(1);
+      expect(await list.evaluate(ul => ul.clientHeight)).toBeGreaterThan(20);
+      const before = await list.evaluate(ul => ul.scrollTop);
+      await list.evaluate(ul => ul.scrollBy(0, 15));
+      expect(await list.evaluate(ul => ul.scrollTop)).toBeGreaterThan(before);
+      await page.close();
+    },
+  );
+
+  test(
+    'the building is as wide as a phone, or a little less where a statement would be lost',
+    { tag: '@phone-only' },
+    async ({ browser }, { project }) => {
+      for (const [width, height, deviceScaleFactor, cellWidth, free] of [
+        [375, 553, 2, 57.7, 14.5],
+        [360, 640, 3, 56.5, 7],
+        [390, 664, 3, 62.4, 0],
+        [402, 714, 3, 64.3, 0],
+        [411, 778, 2.625, 64.6, 7],
+        [411, 802, 2.625, 65.8, 0],
+        [430, 739, 3, 68.8, 0],
+      ] as const) {
+        const page = await browser.newPage({
+          viewport: { width, height },
+          deviceScaleFactor,
+          isMobile: true,
+          hasTouch: true,
+          baseURL: project.use.baseURL,
+        });
+        const size = `${width}x${height}`;
+        await openWith(
+          page,
+          saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
         );
-      });
-    await expect.poll(top).toBeLessThan(1);
-    expect(await list.evaluate(ul => ul.clientHeight)).toBeGreaterThan(20);
-    const before = await list.evaluate(ul => ul.scrollTop);
-    await list.evaluate(ul => ul.scrollBy(0, 15));
-    expect(await list.evaluate(ul => ul.scrollTop)).toBeGreaterThan(before);
-    await page.close();
-  });
-
-  test('the building is as wide as a phone, or a little less where a statement would be lost', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'phones');
-    for (const [width, height, deviceScaleFactor, cellWidth, free] of [
-      [375, 553, 2, 57.7, 14.5],
-      [360, 640, 3, 56.5, 7],
-      [390, 664, 3, 62.4, 0],
-      [402, 714, 3, 64.3, 0],
-      [411, 778, 2.625, 64.6, 7],
-      [411, 802, 2.625, 65.8, 0],
-      [430, 739, 3, 68.8, 0],
-    ] as const) {
-      const page = await browser.newPage({
-        viewport: { width, height },
-        deviceScaleFactor,
-        isMobile: true,
-        hasTouch: true,
-        baseURL: project.use.baseURL,
-      });
-      const size = `${width}x${height}`;
-      await openWith(
-        page,
-        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-      );
-      await choose(page, 'Continue');
-      const board = screen(page, 'Board');
-      const first = board.getByRole('gridcell').first();
-      await expect(first).toBeVisible();
-      const cellBox = (await first.boundingBox())!;
-      expect(Math.abs(cellBox.width - cellWidth), size).toBeLessThan(0.4);
-      const walls = (await board.locator('[data-plan]').boundingBox())!;
-      const left = walls.x;
-      const right = width - walls.x - walls.width;
-      // Half a device pixel at most, to stand on whole ones
-      expect(Math.abs(left - free / 2), size).toBeLessThan(1);
-      expect(Math.abs(right - free / 2), size).toBeLessThan(1);
-      await page.close();
-    }
-  });
-
-  test('on every phone the target says so without scrolling, and every face and the X are as large as a thumb', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'phones');
-    for (const [width, height, deviceScaleFactor, names] of [
-      [375, 553, 2, false],
-      [360, 640, 3, true],
-      [390, 664, 3, true],
-      [411, 778, 2.625, true],
-      [430, 739, 3, true],
-    ] as const) {
-      const page = await browser.newPage({
-        viewport: { width, height },
-        deviceScaleFactor,
-        isMobile: true,
-        hasTouch: true,
-        baseURL: project.use.baseURL,
-      });
-      const size = `${width}x${height}`;
-      await openWith(
-        page,
-        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-      );
-      await choose(page, 'Continue');
-      const row = screen(page, 'Board').getByRole('group', { name: 'Cast' });
-      const portraits = await screen(page, 'Board')
-        .getByRole('group', { name: 'Put on the board' })
-        .locator('[data-slot=portrait]')
-        .all();
-      expect(portraits).toHaveLength(7);
-      for (const portrait of portraits) {
-        const box = (await portrait.boundingBox())!;
-        expect(box.width, size).toBeGreaterThanOrEqual(44);
-        expect(box.height, size).toBeGreaterThanOrEqual(44);
-        expect(box.x, size).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width, size).toBeLessThanOrEqual(width);
+        await choose(page, 'Continue');
+        const board = screen(page, 'Board');
+        const first = board.getByRole('gridcell').first();
+        await expect(first).toBeVisible();
+        const cellBox = (await first.boundingBox())!;
+        expect(Math.abs(cellBox.width - cellWidth), size).toBeLessThan(0.4);
+        const walls = (await board.locator('[data-plan]').boundingBox())!;
+        const left = walls.x;
+        const right = width - walls.x - walls.width;
+        // Half a device pixel at most, to stand on whole ones
+        expect(Math.abs(left - free / 2), size).toBeLessThan(1);
+        expect(Math.abs(right - free / 2), size).toBeLessThan(1);
+        await page.close();
       }
-      const target = row.getByRole('button', { name: /, the target/ });
-      const face = (await target.boundingBox())!;
-      const tag = (await row.getByText('Target').boundingBox())!;
-      expect(tag.x, size).toBeGreaterThanOrEqual(face.x);
-      expect(tag.x + tag.width, size).toBeLessThanOrEqual(face.x + face.width);
-      // On the face, not on a line of its own
-      expect(tag.y + tag.height, size).toBeLessThanOrEqual(
-        (await portraits[5]!.boundingBox())!.y + 46,
-      );
-      const name = row.locator('[data-slot=face-name]').first();
-      expect((await name.boundingBox())!.height > 5, size).toBe(names);
-      await expect(
-        screen(page, 'Board').getByRole('button', { name: /^X.*cross out/ }),
-      ).toBeVisible();
-      await page.close();
-    }
-  });
+    },
+  );
 
-  test('Day One’s cells are as large as every other incident’s', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'phones');
-    const widthOn = async (save: Save) => {
-      await onBoard(page, save);
-      const first = screen(page, 'Board').getByRole('gridcell').first();
-      return (await first.boundingBox())!.width;
-    };
-    const small = await widthOn(saveWith(started));
-    const large = await widthOn(
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    );
-    expect(small).toBeCloseTo(large, 1);
-  });
+  test(
+    'on every phone the target says so without scrolling, and every face and the X are as large as a thumb',
+    { tag: '@phone-only' },
+    async ({ browser }, { project }) => {
+      for (const [width, height, deviceScaleFactor, names] of [
+        [375, 553, 2, false],
+        [360, 640, 3, true],
+        [390, 664, 3, true],
+        [411, 778, 2.625, true],
+        [430, 739, 3, true],
+      ] as const) {
+        const page = await browser.newPage({
+          viewport: { width, height },
+          deviceScaleFactor,
+          isMobile: true,
+          hasTouch: true,
+          baseURL: project.use.baseURL,
+        });
+        const size = `${width}x${height}`;
+        await openWith(
+          page,
+          saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+        );
+        await choose(page, 'Continue');
+        const row = screen(page, 'Board').getByRole('group', { name: 'Cast' });
+        const portraits = await screen(page, 'Board')
+          .getByRole('group', { name: 'Put on the board' })
+          .locator('[data-slot=portrait]')
+          .all();
+        expect(portraits).toHaveLength(7);
+        for (const portrait of portraits) {
+          const box = (await portrait.boundingBox())!;
+          expect(box.width, size).toBeGreaterThanOrEqual(44);
+          expect(box.height, size).toBeGreaterThanOrEqual(44);
+          expect(box.x, size).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width, size).toBeLessThanOrEqual(width);
+        }
+        const target = row.getByRole('button', { name: /, the target/ });
+        const face = (await target.boundingBox())!;
+        const tag = (await row.getByText('Target').boundingBox())!;
+        expect(tag.x, size).toBeGreaterThanOrEqual(face.x);
+        expect(tag.x + tag.width, size).toBeLessThanOrEqual(
+          face.x + face.width,
+        );
+        // On the face, not on a line of its own
+        expect(tag.y + tag.height, size).toBeLessThanOrEqual(
+          (await portraits[5]!.boundingBox())!.y + 46,
+        );
+        const name = row.locator('[data-slot=face-name]').first();
+        expect((await name.boundingBox())!.height > 5, size).toBe(names);
+        await expect(
+          screen(page, 'Board').getByRole('button', { name: /^X.*cross out/ }),
+        ).toBeVisible();
+        await page.close();
+      }
+    },
+  );
 
-  test('the building keeps its size while the browser’s bars come and go', async ({
-    browser,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'phones');
-    // As many statements as before the building filled the width, on the page it becomes
-    for (const [from, to, statements] of [
-      [802, 778, 5],
-      [778, 802, 2],
-    ] as const) {
-      const page = await browser.newPage({
-        viewport: { width: 411, height: from },
-        deviceScaleFactor: 2.625,
-        isMobile: true,
-        hasTouch: true,
-        baseURL: project.use.baseURL,
-      });
-      await openWith(
-        page,
+  test(
+    'Day One’s cells are as large as every other incident’s',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      const widthOn = async (save: Save) => {
+        await onBoard(page, save);
+        const first = screen(page, 'Board').getByRole('gridcell').first();
+        return (await first.boundingBox())!.width;
+      };
+      const small = await widthOn(saveWith(started));
+      const large = await widthOn(
         saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
       );
-      await choose(page, 'Continue');
-      const plan = screen(page, 'Board').locator('[data-plan]');
-      const widthNow = async () => (await plan.boundingBox())!.width;
-      const opened = await widthNow();
-      await page.setViewportSize({ width: 411, height: to });
-      await atRest(page);
-      await page.waitForTimeout(300);
-      expect(await widthNow(), `${from} to ${to}`).toBe(opened);
-      // Who is picked as it opens comes last: until then the question is in sight
-      const [first, ...others] = incidents.find(
-        ({ id }) => id === 'INC-001',
-      )!.cast;
-      for (const { name } of [...others, first!]) {
-        await press(page, castMember(page, name));
+      expect(small).toBeCloseTo(large, 1);
+    },
+  );
+
+  test(
+    'the building keeps its size while the browser’s bars come and go',
+    { tag: '@phone-only' },
+    async ({ browser }, { project }) => {
+      // As many statements as before the building filled the width, on the page it becomes
+      for (const [from, to, statements] of [
+        [802, 778, 5],
+        [778, 802, 2],
+      ] as const) {
+        const page = await browser.newPage({
+          viewport: { width: 411, height: from },
+          deviceScaleFactor: 2.625,
+          isMobile: true,
+          hasTouch: true,
+          baseURL: project.use.baseURL,
+        });
+        await openWith(
+          page,
+          saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+        );
+        await choose(page, 'Continue');
+        const plan = screen(page, 'Board').locator('[data-plan]');
+        const widthNow = async () => (await plan.boundingBox())!.width;
+        const opened = await widthNow();
+        await page.setViewportSize({ width: 411, height: to });
         await atRest(page);
-        expect(
-          (await wholeLines(page)).length,
-          `${from} to ${to}, ${name}`,
-        ).toBeGreaterThanOrEqual(statements);
+        await page.waitForTimeout(300);
+        expect(await widthNow(), `${from} to ${to}`).toBe(opened);
+        // Who is picked as it opens comes last: until then the question is in sight
+        const [first, ...others] = incidents.find(
+          ({ id }) => id === 'INC-001',
+        )!.cast;
+        for (const { name } of [...others, first!]) {
+          await press(page, castMember(page, name));
+          await atRest(page);
+          expect(
+            (await wholeLines(page)).length,
+            `${from} to ${to}, ${name}`,
+          ).toBeGreaterThanOrEqual(statements);
+        }
+        // That much lower it is another window
+        await page.setViewportSize({ width: 411, height: 640 });
+        await expect.poll(widthNow).not.toBe(opened);
+        await page.close();
       }
-      // That much lower it is another window
-      await page.setViewportSize({ width: 411, height: 640 });
-      await expect.poll(widthNow).not.toBe(opened);
-      await page.close();
-    }
-  });
+    },
+  );
 
   test('every room wears its name, and goes on doing so as people arrive', async ({
     page,
@@ -906,36 +925,37 @@ test.describe('the board', () => {
     }
   });
 
-  test('a statement’s box is easy to hit with a finger', async ({ page }, {
-    project,
-  }) => {
-    test.skip(project.name !== 'phone', 'a finger');
-    await onBoard(page, saveWith(started));
-    for (const [width, height] of [
-      [360, 640],
-      [375, 667],
-      [430, 932],
-    ] as const) {
-      await page.setViewportSize({ width, height });
-      await atRest(page);
-      const boxes = await statementLines(page).evaluateAll(lines =>
-        lines.map(line => {
-          const { x, y, width, height } = line
-            .querySelector('button')!
-            .getBoundingClientRect();
-          return { x, y, width, height };
-        }),
-      );
-      for (const [i, box] of boxes.entries()) {
-        expect(box.width).toBeGreaterThanOrEqual(43.9);
-        expect(box.height).toBeGreaterThanOrEqual(43.9);
-        if (i > 0)
-          expect(box.y).toBeGreaterThanOrEqual(
-            boxes[i - 1]!.y + boxes[i - 1]!.height - 0.1,
-          );
+  test(
+    'a statement’s box is easy to hit with a finger',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(started));
+      for (const [width, height] of [
+        [360, 640],
+        [375, 667],
+        [430, 932],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await atRest(page);
+        const boxes = await statementLines(page).evaluateAll(lines =>
+          lines.map(line => {
+            const { x, y, width, height } = line
+              .querySelector('button')!
+              .getBoundingClientRect();
+            return { x, y, width, height };
+          }),
+        );
+        for (const [i, box] of boxes.entries()) {
+          expect(box.width).toBeGreaterThanOrEqual(43.9);
+          expect(box.height).toBeGreaterThanOrEqual(43.9);
+          if (i > 0)
+            expect(box.y).toBeGreaterThanOrEqual(
+              boxes[i - 1]!.y + boxes[i - 1]!.height - 0.1,
+            );
+        }
       }
-    }
-  });
+    },
+  );
 
   test('a name in a statement says where that person is; a click on it ticks the line, a tap points', async ({
     page,
@@ -1040,169 +1060,182 @@ test.describe('the board', () => {
     for (const seen of heights.values()) expect(new Set(seen).size).toBe(1);
   });
 
-  test('title and question share one line over the board, and the faces start where it does', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'the wide stage');
-    const board = screen(page, 'Board');
-    const words = (of: (typeof incidents)[number]) =>
-      of.title.length + goalText(of).length;
-    const longest = incidents.reduce((a, b) => (words(b) > words(a) ? b : a));
-    for (const { id } of [incident, longest]) {
-      const index = incidents.findIndex(one => one.id === id);
-      await openWith(
-        page,
-        id === incident.id
-          ? saveWith(started)
-          : saveWith(skipOnboarding, ...solvedBefore(index), save =>
-              startIncident(save, id),
-            ),
-      );
-      await choose(page, 'Continue');
-      // The narrowest has the least room for the longest words
+  test(
+    'title and question share one line over the board, and the faces start where it does',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      const board = screen(page, 'Board');
+      const words = (of: (typeof incidents)[number]) =>
+        of.title.length + goalText(of).length;
+      const longest = incidents.reduce((a, b) => (words(b) > words(a) ? b : a));
+      for (const { id } of [incident, longest]) {
+        const index = incidents.findIndex(one => one.id === id);
+        await openWith(
+          page,
+          id === incident.id
+            ? saveWith(started)
+            : saveWith(skipOnboarding, ...solvedBefore(index), save =>
+                startIncident(save, id),
+              ),
+        );
+        await choose(page, 'Continue');
+        // The narrowest has the least room for the longest words
+        for (const [width, height] of [
+          [770, 500],
+          [1280, 800],
+          [1920, 1080],
+        ] as const) {
+          await page.setViewportSize({ width, height });
+          await expect(async () => {
+            const [title, goal, plan, faces] = await Promise.all(
+              ['h2', '[data-goal]', '[data-plan]', '[data-point=faces]'].map(
+                async part => (await board.locator(part).boundingBox())!,
+              ),
+            );
+            expect(title!.x).toBeCloseTo(plan!.x, 0);
+            expect(goal!.x + goal!.width).toBeCloseTo(
+              faces!.x + faces!.width,
+              0,
+            );
+            expect(title!.x + title!.width + 12).toBeLessThan(goal!.x);
+            expect(goal!.y + goal!.height).toBeLessThanOrEqual(faces!.y);
+            expect(Math.abs(faces!.y - plan!.y)).toBeLessThanOrEqual(1);
+            expect(goal!.height).toBeLessThan(title!.height * 1.5);
+          }).toPass({ timeout: 5000 });
+        }
+      }
+    },
+  );
+
+  test(
+    'on a very large screen its cells stop growing, and it stays in the middle with its column',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await page.setViewportSize({ width: 3840, height: 2160 });
+      const board = screen(page, 'Board');
+      const boxOf = async (part: string) =>
+        (await board.locator(part).boundingBox())!;
+      for (const save of [
+        saveWith(started),
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      ]) {
+        await onBoard(page, save);
+        await expect(async () => {
+          const cell = (await board
+            .getByRole('gridcell')
+            .first()
+            .boundingBox())!;
+          expect(cell.width).toBeCloseTo(192, 0);
+          const [title, plan, faces, keys] = await Promise.all(
+            [
+              'h2',
+              '[data-plan]',
+              '[data-point=faces]',
+              '[data-slot=legend]',
+            ].map(boxOf),
+          );
+          const left = plan!.x;
+          const right = 3840 - (faces!.x + faces!.width);
+          expect(Math.abs(left - right)).toBeLessThan(4);
+          const stage = (await board.boundingBox())!;
+          const over = title!.y - stage.y;
+          const end = Math.max(plan!.y + plan!.height, keys!.y + keys!.height);
+          expect(Math.abs(over - (stage.y + stage.height - end))).toBeLessThan(
+            24,
+          );
+          expect(faces!.x - (plan!.x + plan!.width)).toBeLessThan(60);
+          // It has something to say on Day One only, and stays with them
+          for (const ghost of await board
+            .locator('[data-slot=ghost], [data-ghost]')
+            .all()) {
+            const { x, y, width, height } = (await ghost.boundingBox())!;
+            expect(x).toBeGreaterThan(plan!.x - 60);
+            expect(x + width).toBeLessThan(faces!.x + faces!.width + 60);
+            expect(y).toBeGreaterThan(title!.y - 60);
+            expect(y + height).toBeLessThan(end + 60);
+          }
+        }).toPass({ timeout: 10_000 });
+      }
+    },
+  );
+
+  test(
+    'the keys under its bar end where the bar ends, on one line',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(started));
+      const board = screen(page, 'Board');
+      const bar = board.getByRole('group', { name: 'Actions' });
+      const keys = board.locator('[data-slot=legend]');
       for (const [width, height] of [
-        [770, 500],
+        [770, 560],
         [1280, 800],
         [1920, 1080],
       ] as const) {
         await page.setViewportSize({ width, height });
         await expect(async () => {
-          const [title, goal, plan, faces] = await Promise.all(
-            ['h2', '[data-goal]', '[data-plan]', '[data-point=faces]'].map(
-              async part => (await board.locator(part).boundingBox())!,
-            ),
-          );
-          expect(title!.x).toBeCloseTo(plan!.x, 0);
-          expect(goal!.x + goal!.width).toBeCloseTo(faces!.x + faces!.width, 0);
-          expect(title!.x + title!.width + 12).toBeLessThan(goal!.x);
-          expect(goal!.y + goal!.height).toBeLessThanOrEqual(faces!.y);
-          expect(Math.abs(faces!.y - plan!.y)).toBeLessThanOrEqual(1);
-          expect(goal!.height).toBeLessThan(title!.height * 1.5);
-        }).toPass({ timeout: 5000 });
+          const end = (await bar.boundingBox())!;
+          const { shown, lines } = await keys.evaluate(legend => {
+            const box = legend.getBoundingClientRect();
+            const rects = [...legend.children]
+              .map(key => key.getBoundingClientRect())
+              .filter(({ bottom }) => bottom <= box.bottom + 1);
+            return {
+              shown: Math.max(...rects.map(({ right }) => right)),
+              lines: new Set(rects.map(({ top }) => Math.round(top))).size,
+            };
+          });
+          expect(Math.abs(shown - (end.x + end.width))).toBeLessThan(2);
+          expect(lines).toBe(1);
+        }).toPass();
       }
-    }
-  });
+    },
+  );
 
-  test('on a very large screen its cells stop growing, and it stays in the middle with its column', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'the wide stage');
-    await page.setViewportSize({ width: 3840, height: 2160 });
-    const board = screen(page, 'Board');
-    const boxOf = async (part: string) =>
-      (await board.locator(part).boundingBox())!;
-    for (const save of [
-      saveWith(started),
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    ]) {
-      await onBoard(page, save);
+  test(
+    'a statement points at its people, whichever word is under the pointer and by the keyboard',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(placed));
+      await press(page, castMember(page, 'Jo'));
+      const figure = cell(page, incident, IT_CELL);
+      const statements = screen(page, 'Board').getByRole('list', {
+        name: 'Statements',
+      });
+      const line = statements
+        .getByRole('listitem')
+        .filter({ hasText: 'Uwe was by a window.' });
+      await page.mouse.move(0, 0);
+      await atRest(page);
+      // The person's art is in once two pictures in a row are the same
+      let plain = await figure.screenshot();
       await expect(async () => {
-        const cell = (await board.getByRole('gridcell').first().boundingBox())!;
-        expect(cell.width).toBeCloseTo(192, 0);
-        const [title, plan, faces, keys] = await Promise.all(
-          ['h2', '[data-plan]', '[data-point=faces]', '[data-slot=legend]'].map(
-            boxOf,
-          ),
-        );
-        const left = plan!.x;
-        const right = 3840 - (faces!.x + faces!.width);
-        expect(Math.abs(left - right)).toBeLessThan(4);
-        const stage = (await board.boundingBox())!;
-        const over = title!.y - stage.y;
-        const end = Math.max(plan!.y + plan!.height, keys!.y + keys!.height);
-        expect(Math.abs(over - (stage.y + stage.height - end))).toBeLessThan(
-          24,
-        );
-        expect(faces!.x - (plan!.x + plan!.width)).toBeLessThan(60);
-        // It has something to say on Day One only, and stays with them
-        for (const ghost of await board
-          .locator('[data-slot=ghost], [data-ghost]')
-          .all()) {
-          const { x, y, width, height } = (await ghost.boundingBox())!;
-          expect(x).toBeGreaterThan(plan!.x - 60);
-          expect(x + width).toBeLessThan(faces!.x + faces!.width + 60);
-          expect(y).toBeGreaterThan(title!.y - 60);
-          expect(y + height).toBeLessThan(end + 60);
-        }
-      }).toPass({ timeout: 10_000 });
-    }
-  });
-
-  test('the keys under its bar end where the bar ends, on one line', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'the wide stage');
-    await onBoard(page, saveWith(started));
-    const board = screen(page, 'Board');
-    const bar = board.getByRole('group', { name: 'Actions' });
-    const keys = board.locator('[data-slot=legend]');
-    for (const [width, height] of [
-      [770, 560],
-      [1280, 800],
-      [1920, 1080],
-    ] as const) {
-      await page.setViewportSize({ width, height });
-      await expect(async () => {
-        const end = (await bar.boundingBox())!;
-        const { shown, lines } = await keys.evaluate(legend => {
-          const box = legend.getBoundingClientRect();
-          const rects = [...legend.children]
-            .map(key => key.getBoundingClientRect())
-            .filter(({ bottom }) => bottom <= box.bottom + 1);
-          return {
-            shown: Math.max(...rects.map(({ right }) => right)),
-            lines: new Set(rects.map(({ top }) => Math.round(top))).size,
-          };
-        });
-        expect(Math.abs(shown - (end.x + end.width))).toBeLessThan(2);
-        expect(lines).toBe(1);
+        const last = plain;
+        plain = await figure.screenshot();
+        expect(plain.equals(last)).toBe(true);
       }).toPass();
-    }
-  });
+      const pointedAt = async () =>
+        looksDifferent(page, plain, await figure.screenshot());
 
-  test('a statement points at its people, whichever word is under the pointer and by the keyboard', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'a pointer or the keyboard');
-    await onBoard(page, saveWith(placed));
-    await press(page, castMember(page, 'Jo'));
-    const figure = cell(page, incident, IT_CELL);
-    const statements = screen(page, 'Board').getByRole('list', {
-      name: 'Statements',
-    });
-    const line = statements
-      .getByRole('listitem')
-      .filter({ hasText: 'Uwe was by a window.' });
-    await page.mouse.move(0, 0);
-    await atRest(page);
-    // The person's art is in once two pictures in a row are the same
-    let plain = await figure.screenshot();
-    await expect(async () => {
-      const last = plain;
-      plain = await figure.screenshot();
-      expect(plain.equals(last)).toBe(true);
-    }).toPass();
-    const pointedAt = async () =>
-      looksDifferent(page, plain, await figure.screenshot());
+      await line.getByText('window.').hover();
+      await expect.poll(pointedAt).toBe(true);
+      await page.mouse.move(0, 0);
+      await expect.poll(pointedAt).toBe(false);
 
-    await line.getByText('window.').hover();
-    await expect.poll(pointedAt).toBe(true);
-    await page.mouse.move(0, 0);
-    await expect.poll(pointedAt).toBe(false);
-
-    const unfocused = await line.screenshot();
-    await castMember(page, 'the laptop').focus();
-    const tick = line.getByRole('button', { name: 'Uwe was by a window.' });
-    for (let i = 0; i < 6; i++) {
-      await page.keyboard.press('Tab');
-      if (await tick.evaluate(e => e === document.activeElement)) break;
-    }
-    await expect(tick).toBeFocused();
-    await expect.poll(pointedAt).toBe(true);
-    expect(await looksDifferent(page, unfocused, await line.screenshot())).toBe(
-      true,
-    );
-  });
+      const unfocused = await line.screenshot();
+      await castMember(page, 'the laptop').focus();
+      const tick = line.getByRole('button', { name: 'Uwe was by a window.' });
+      for (let i = 0; i < 6; i++) {
+        await page.keyboard.press('Tab');
+        if (await tick.evaluate(e => e === document.activeElement)) break;
+      }
+      await expect(tick).toBeFocused();
+      await expect.poll(pointedAt).toBe(true);
+      expect(
+        await looksDifferent(page, unfocused, await line.screenshot()),
+      ).toBe(true);
+    },
+  );
 
   test('turns names on the board on and off, by L, in More or in Options', async ({
     page,
@@ -1371,37 +1404,38 @@ test.describe('the board', () => {
     expect(board?.placements).toEqual({ it: IT_CELL, jo: SOFA });
   });
 
-  test('the X key picks the X, which stays for one cell after the other', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'the X key');
-    await onBoard(page, saveWith(placed));
-    const x = crossTool(page);
-    await press(page, castMember(page, 'Jo'));
-    await page.keyboard.press('x');
-    await expect(x).toHaveAttribute('aria-pressed', 'true');
-    expect((await boardIn(page))?.crossed).toEqual([]);
+  test(
+    'the X key picks the X, which stays for one cell after the other',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(placed));
+      const x = crossTool(page);
+      await press(page, castMember(page, 'Jo'));
+      await page.keyboard.press('x');
+      await expect(x).toHaveAttribute('aria-pressed', 'true');
+      expect((await boardIn(page))?.crossed).toEqual([]);
 
-    for (const position of [FLOOR, SOFA])
-      await press(page, cell(page, incident, position));
-    await expect
-      .poll(async () => (await boardIn(page))?.crossed)
-      .toEqual([FLOOR, SOFA]);
-    await page.keyboard.press('x');
-    await expect(x).toHaveAttribute('aria-pressed', 'true');
+      for (const position of [FLOOR, SOFA])
+        await press(page, cell(page, incident, position));
+      await expect
+        .poll(async () => (await boardIn(page))?.crossed)
+        .toEqual([FLOOR, SOFA]);
+      await page.keyboard.press('x');
+      await expect(x).toHaveAttribute('aria-pressed', 'true');
 
-    // A quick X by the right button leaves a picked person picked
-    await page.keyboard.press('1');
-    await expect(x).toHaveAttribute('aria-pressed', 'false');
-    await cell(page, incident, FLOOR).click({ button: 'right' });
-    await expect
-      .poll(async () => (await boardIn(page))?.crossed)
-      .toEqual([SOFA]);
-    await expect(castMember(page, 'Jo')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-  });
+      // A quick X by the right button leaves a picked person picked
+      await page.keyboard.press('1');
+      await expect(x).toHaveAttribute('aria-pressed', 'false');
+      await cell(page, incident, FLOOR).click({ button: 'right' });
+      await expect
+        .poll(async () => (await boardIn(page))?.crossed)
+        .toEqual([SOFA]);
+      await expect(castMember(page, 'Jo')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    },
+  );
 
   test('shows what a press would put down, and puts nothing down itself', async ({
     page,
@@ -1455,79 +1489,80 @@ test.describe('the board', () => {
     }
   });
 
-  test('the cursor goes with the mouse and comes back with the keys, which change nothing unseen', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'the mouse');
-    await onBoard(page, saveWith(started));
-    await page.waitForLoadState('networkidle');
-    const target = cell(page, incident, FLOOR);
-    const desk = cell(
-      page,
-      incident,
-      incident.board.furniture.find(({ type }) => type === 'desk')!.cells[0]!,
-    );
-    const showsOn = async (at: Locator, plain: Buffer) =>
-      looksDifferent(page, plain, await at.screenshot());
-    const mouseOut = () => page.mouse.move(0, 0);
+  test(
+    'the cursor goes with the mouse and comes back with the keys, which change nothing unseen',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(started));
+      await page.waitForLoadState('networkidle');
+      const target = cell(page, incident, FLOOR);
+      const desk = cell(
+        page,
+        incident,
+        incident.board.furniture.find(({ type }) => type === 'desk')!.cells[0]!,
+      );
+      const showsOn = async (at: Locator, plain: Buffer) =>
+        looksDifferent(page, plain, await at.screenshot());
+      const mouseOut = () => page.mouse.move(0, 0);
 
-    // A mouse that never pressed anything takes no cursor away
-    await target.hover();
-    await mouseOut();
-    await atRest(page);
-    const byKeys = await target.screenshot();
-    await press(page, castMember(page, 'Uwe'));
-    await mouseOut();
-    await atRest(page);
-    const empty = await target.screenshot();
-    expect(await looksDifferent(page, byKeys, empty)).toBe(true);
+      // A mouse that never pressed anything takes no cursor away
+      await target.hover();
+      await mouseOut();
+      await atRest(page);
+      const byKeys = await target.screenshot();
+      await press(page, castMember(page, 'Uwe'));
+      await mouseOut();
+      await atRest(page);
+      const empty = await target.screenshot();
+      expect(await looksDifferent(page, byKeys, empty)).toBe(true);
 
-    const plainDesk = await desk.screenshot();
-    await desk.hover();
-    await expect.poll(() => showsOn(desk, plainDesk)).toBe(true);
-    await desk.click();
-    await mouseOut();
-    await expect.poll(() => showsOn(desk, plainDesk)).toBe(false);
+      const plainDesk = await desk.screenshot();
+      await desk.hover();
+      await expect.poll(() => showsOn(desk, plainDesk)).toBe(true);
+      await desk.click();
+      await mouseOut();
+      await expect.poll(() => showsOn(desk, plainDesk)).toBe(false);
 
-    await press(page, crossTool(page));
-    await target.hover();
-    await page.mouse.down();
-    await page.mouse.up();
-    await expect(target).toHaveAccessibleName(/, X(, |$)/);
-    await target.click();
-    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
-    await mouseOut();
-    await expect.poll(() => showsOn(target, empty)).toBe(false);
-    await page.keyboard.press('Enter');
-    await expect.poll(() => showsOn(target, empty)).toBe(true);
-    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
-    await page.keyboard.press('Enter');
-    await expect(target).toHaveAccessibleName(/, X(, |$)/);
-    await page.keyboard.press('Enter');
-    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+      await press(page, crossTool(page));
+      await target.hover();
+      await page.mouse.down();
+      await page.mouse.up();
+      await expect(target).toHaveAccessibleName(/, X(, |$)/);
+      await target.click();
+      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+      await mouseOut();
+      await expect.poll(() => showsOn(target, empty)).toBe(false);
+      await page.keyboard.press('Enter');
+      await expect.poll(() => showsOn(target, empty)).toBe(true);
+      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+      await page.keyboard.press('Enter');
+      await expect(target).toHaveAccessibleName(/, X(, |$)/);
+      await page.keyboard.press('Enter');
+      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
 
-    // The X key shows the cursor as well, so the next Enter counts
-    await press(page, castMember(page, 'Uwe'));
-    await mouseOut();
-    await expect.poll(() => showsOn(target, empty)).toBe(false);
-    await page.keyboard.press('x');
-    await expect.poll(() => showsOn(target, empty)).toBe(true);
-    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
-    await page.keyboard.press('Enter');
-    await expect(target).toHaveAccessibleName(/, X(, |$)/);
-    await page.keyboard.press('Enter');
-    await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+      // The X key shows the cursor as well, so the next Enter counts
+      await press(page, castMember(page, 'Uwe'));
+      await mouseOut();
+      await expect.poll(() => showsOn(target, empty)).toBe(false);
+      await page.keyboard.press('x');
+      await expect.poll(() => showsOn(target, empty)).toBe(true);
+      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
+      await page.keyboard.press('Enter');
+      await expect(target).toHaveAccessibleName(/, X(, |$)/);
+      await page.keyboard.press('Enter');
+      await expect(target).not.toHaveAccessibleName(/, X(, |$)/);
 
-    await target.hover();
-    await target.click();
-    await target.click();
-    await mouseOut();
-    await expect.poll(() => showsOn(target, empty)).toBe(false);
-    await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('ArrowRight');
-    await expect(target).toBeFocused();
-    await expect.poll(() => showsOn(target, empty)).toBe(true);
-  });
+      await target.hover();
+      await target.click();
+      await target.click();
+      await mouseOut();
+      await expect.poll(() => showsOn(target, empty)).toBe(false);
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowRight');
+      await expect(target).toBeFocused();
+      await expect.poll(() => showsOn(target, empty)).toBe(true);
+    },
+  );
 
   test('leaves an X alone on its cell, but keeps the cursor for the keys', async ({
     page,
@@ -1576,81 +1611,88 @@ test.describe('the board', () => {
   });
 
   for (const width of [360, 375, 390])
-    test(`every name stays on its own card in the cast row, picked or not, and large enough to read, in the tightest rows of any incident, ${width} wide`, async ({
-      browser,
-    }, { project }) => {
-      test.skip(project.name !== 'phone', 'phones have the least room');
-      test.setTimeout(60_000);
-      const page = await browser.newPage({
-        viewport: { width, height: 760 },
-        deviceScaleFactor: 2,
-        isMobile: true,
-        hasTouch: true,
-      });
-      // A row's longest name gives all of it their size, so a row with only
-      // shorter ones than those seen has more room
-      for (const rows of castRows.values()) {
-        let seen = 0;
-        for (const incident of rows) {
-          const most = mostLetters(incident);
-          if (most <= seen) break;
-          const { id } = incident;
-          const index = incidents.indexOf(incident);
-          await onBoard(
-            page,
-            saveWith(skipOnboarding, ...solvedBefore(index), save =>
-              startIncident(save, id),
-            ),
-          );
-          const row = screen(page, 'Board').getByRole('group', {
-            name: 'Cast',
-          });
-          const target = row.getByRole('button', { name: /, the target/ });
-          // On Day One its turn comes later
-          if (id !== 'INC-000') {
-            await press(page, target);
-            await expect(target).toHaveAttribute('aria-pressed', 'true');
+    test(
+      `every name stays on its own card in the cast row, picked or not, and large enough to read, in the tightest rows of any incident, ${width} wide`,
+      { tag: '@phone-only' },
+      async ({ browser }) => {
+        test.setTimeout(60_000);
+        const page = await browser.newPage({
+          viewport: { width, height: 760 },
+          deviceScaleFactor: 2,
+          isMobile: true,
+          hasTouch: true,
+        });
+        // A row's longest name gives all of it their size, so a row with only
+        // shorter ones than those seen has more room
+        for (const rows of castRows.values()) {
+          let seen = 0;
+          for (const incident of rows) {
+            const most = mostLetters(incident);
+            if (most <= seen) break;
+            const { id } = incident;
+            const index = incidents.indexOf(incident);
+            await onBoard(
+              page,
+              saveWith(skipOnboarding, ...solvedBefore(index), save =>
+                startIncident(save, id),
+              ),
+            );
+            const row = screen(page, 'Board').getByRole('group', {
+              name: 'Cast',
+            });
+            const target = row.getByRole('button', { name: /, the target/ });
+            // On Day One its turn comes later
+            if (id !== 'INC-000') {
+              await press(page, target);
+              await expect(target).toHaveAttribute('aria-pressed', 'true');
+            }
+            const cards = await row.evaluate(row =>
+              [...row.children].map(card => {
+                const box = card.getBoundingClientRect();
+                const texts = document.createTreeWalker(card, 4);
+                const range = document.createRange();
+                let spare = Infinity;
+                while (texts.nextNode()) {
+                  range.selectNodeContents(texts.currentNode);
+                  for (const { left, right, width } of range.getClientRects())
+                    if (width > 0)
+                      spare = Math.min(
+                        spare,
+                        left - box.left,
+                        box.right - right,
+                      );
+                }
+                const name = card.querySelector(
+                  '[data-slot=face-name] > span',
+                )!;
+                return {
+                  name: name.textContent,
+                  spare,
+                  size: parseFloat(getComputedStyle(name).fontSize),
+                  left: box.left,
+                  right: box.right,
+                };
+              }),
+            );
+            for (const [i, { name, spare, size, left }] of cards.entries()) {
+              const card = `${name}, ${id} at ${width}`;
+              expect(spare, card).toBeGreaterThanOrEqual(0);
+              expect(size, card).toBeGreaterThan(10.5);
+              expect(left, card).toBeGreaterThan(cards[i - 1]?.right ?? 0);
+            }
+            const x = (await crossTool(page).boundingBox())!;
+            const apart = x.x - cards.at(-1)!.right;
+            expect(apart).toBeGreaterThan(cards[1]!.left - cards[0]!.right);
+            expect(x.width).toBeGreaterThanOrEqual(44);
+            expect(x.x + x.width).toBeLessThanOrEqual(width);
+            const letters = Math.max(...cards.map(({ name }) => name!.length));
+            expect(letters, id).toBeLessThanOrEqual(most);
+            seen = Math.max(seen, letters);
           }
-          const cards = await row.evaluate(row =>
-            [...row.children].map(card => {
-              const box = card.getBoundingClientRect();
-              const texts = document.createTreeWalker(card, 4);
-              const range = document.createRange();
-              let spare = Infinity;
-              while (texts.nextNode()) {
-                range.selectNodeContents(texts.currentNode);
-                for (const { left, right, width } of range.getClientRects())
-                  if (width > 0)
-                    spare = Math.min(spare, left - box.left, box.right - right);
-              }
-              const name = card.querySelector('[data-slot=face-name] > span')!;
-              return {
-                name: name.textContent,
-                spare,
-                size: parseFloat(getComputedStyle(name).fontSize),
-                left: box.left,
-                right: box.right,
-              };
-            }),
-          );
-          for (const [i, { name, spare, size, left }] of cards.entries()) {
-            const card = `${name}, ${id} at ${width}`;
-            expect(spare, card).toBeGreaterThanOrEqual(0);
-            expect(size, card).toBeGreaterThan(10.5);
-            expect(left, card).toBeGreaterThan(cards[i - 1]?.right ?? 0);
-          }
-          const x = (await crossTool(page).boundingBox())!;
-          const apart = x.x - cards.at(-1)!.right;
-          expect(apart).toBeGreaterThan(cards[1]!.left - cards[0]!.right);
-          expect(x.width).toBeGreaterThanOrEqual(44);
-          expect(x.x + x.width).toBeLessThanOrEqual(width);
-          const letters = Math.max(...cards.map(({ name }) => name!.length));
-          expect(letters, id).toBeLessThanOrEqual(most);
-          seen = Math.max(seen, letters);
         }
-      }
-      await page.close();
-    });
+        await page.close();
+      },
+    );
 
   test('undoes and redoes a move', async ({ page }) => {
     await onBoard(page, saveWith(started));
@@ -1711,157 +1753,170 @@ test.describe('the board', () => {
     await heard(/^No X: /);
   });
 
-  test('on a phone no line stands over the bar, and the statements reach down to it', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'the keys stand there instead');
-    // A page high enough to have had the line
-    await page.setViewportSize({ width: 412, height: 839 });
-    await onBoard(page, saveWith(started));
-    const board = screen(page, 'Board');
-    const line = board.locator('[data-slot=legend]');
-    await press(page, castMember(page, 'Jo'));
-    await expect(line).toHaveCount(0);
-    await press(page, crossTool(page));
-    await expect(line).toHaveCount(0);
-    const list = (await board
-      .getByRole('list', { name: 'Statements' })
-      .boundingBox())!;
-    const undo = (await board
-      .getByRole('button', { name: 'Undo' })
-      .boundingBox())!;
-    expect(undo.y - (list.y + list.height)).toBeLessThan(1);
-  });
+  test(
+    'on a phone no line stands over the bar, and the statements reach down to it',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      // A page high enough to have had the line
+      await page.setViewportSize({ width: 412, height: 839 });
+      await onBoard(page, saveWith(started));
+      const board = screen(page, 'Board');
+      const line = board.locator('[data-slot=legend]');
+      await press(page, castMember(page, 'Jo'));
+      await expect(line).toHaveCount(0);
+      await press(page, crossTool(page));
+      await expect(line).toHaveCount(0);
+      const list = (await board
+        .getByRole('list', { name: 'Statements' })
+        .boundingBox())!;
+      const undo = (await board
+        .getByRole('button', { name: 'Undo' })
+        .boundingBox())!;
+      expect(undo.y - (list.y + list.height)).toBeLessThan(1);
+    },
+  );
 
-  test('a finger on a wide screen reads no line under the actions', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a finger');
-    // A tablet on its side: a phone's asks to be turned back
-    await page.setViewportSize({ width: 1180, height: 820 });
-    await onBoard(page, saveWith(started));
-    await press(page, castMember(page, 'Jo'));
-    await expect(
-      screen(page, 'Board').locator('[data-slot=legend]'),
-    ).toBeHidden();
-  });
+  test(
+    'a finger on a wide screen reads no line under the actions',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      // A tablet on its side: a phone's asks to be turned back
+      await page.setViewportSize({ width: 1180, height: 820 });
+      await onBoard(page, saveWith(started));
+      await press(page, castMember(page, 'Jo'));
+      await expect(
+        screen(page, 'Board').locator('[data-slot=legend]'),
+      ).toBeHidden();
+    },
+  );
 
-  test('takes no X by a long press', async ({ page }, { project }) => {
-    test.skip(project.name !== 'phone', 'a finger');
-    await onBoard(page, saveWith(placed));
-    await longPress(page, cell(page, incident, FLOOR));
-    // The X after it is saved too, so the save is one from after the hold
-    await press(page, crossTool(page));
-    await press(page, cell(page, incident, SOFA));
-    await expect
-      .poll(async () => (await boardIn(page))?.crossed)
-      .toEqual([SOFA]);
-  });
+  test(
+    'takes no X by a long press',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(placed));
+      await longPress(page, cell(page, incident, FLOOR));
+      // The X after it is saved too, so the save is one from after the hold
+      await press(page, crossTool(page));
+      await press(page, cell(page, incident, SOFA));
+      await expect
+        .poll(async () => (await boardIn(page))?.crossed)
+        .toEqual([SOFA]);
+    },
+  );
 
-  test('all four corners of the cursor show on a desk', async ({ page }, {
-    project,
-  }) => {
-    test.skip(project.name === 'phone', 'the keyboard’s cursor');
-    await onBoard(page, saveWith(started));
-    await page.waitForLoadState('networkidle');
-    const desk = incident.board.furniture.find(({ type }) => type === 'desk')!;
-    const target = cell(page, incident, desk.cells[0]!);
-    // The arms of the tape, in from its outer edge, which showed beside a
-    // desk even when the desk lay over it
-    const corners = async () => {
-      // The first focus scrolls the page to the stage
-      await atRest(page);
-      const { x, y, width, height } = (await target.boundingBox())!;
-      const px = width / 24;
-      return Promise.all(
-        [x + 3 * px, x + width - 6 * px].flatMap(left =>
-          [y + 2 * px, y + height - 6 * px].map(top =>
-            page.screenshot({
-              clip: { x: left, y: top, width: 3 * px, height: 5 * px },
-            }),
+  test(
+    'all four corners of the cursor show on a desk',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(started));
+      await page.waitForLoadState('networkidle');
+      const desk = incident.board.furniture.find(
+        ({ type }) => type === 'desk',
+      )!;
+      const target = cell(page, incident, desk.cells[0]!);
+      // The arms of the tape, in from its outer edge, which showed beside a
+      // desk even when the desk lay over it
+      const corners = async () => {
+        // The first focus scrolls the page to the stage
+        await atRest(page);
+        const { x, y, width, height } = (await target.boundingBox())!;
+        const px = width / 24;
+        return Promise.all(
+          [x + 3 * px, x + width - 6 * px].flatMap(left =>
+            [y + 2 * px, y + height - 6 * px].map(top =>
+              page.screenshot({
+                clip: { x: left, y: top, width: 3 * px, height: 5 * px },
+              }),
+            ),
           ),
-        ),
-      );
-    };
-    const without = await corners();
-    await target.evaluate(element => element.focus({ preventScroll: true }));
-    await page.keyboard.press('Shift');
-    for (const [i, corner] of (await corners()).entries())
-      // Some 100 of 405 change, none where the desk covers the tape
-      expect(await looksDifferent(page, without[i]!, corner, 40)).toBe(true);
-  });
-
-  test('a sign says where the picked person cannot go', async ({ page }, {
-    project,
-  }) => {
-    test.skip(project.name === 'phone', 'the mouse');
-    await onBoard(page, saveWith(started));
-    await page.waitForLoadState('networkidle');
-    const middleOf = async (type: string) => {
-      const piece = incident.board.furniture.find(one => one.type === type)!;
-      const target = cell(page, incident, piece.cells[0]!);
-      await atRest(page);
-      const { x, y, width, height } = (await target.boundingBox())!;
-      const clip = {
-        x: x + width / 3,
-        y: y + height / 3,
-        width: width / 3,
-        height: height / 3,
+        );
       };
-      await page.mouse.move(0, 0);
-      const before = await page.screenshot({ clip });
-      await target.hover();
-      const after = await page.screenshot({ clip });
-      return looksDifferent(page, before, after, (width * height) / 60);
-    };
-    await press(page, castMember(page, 'Finn'));
-    expect(await middleOf('desk')).toBe(true);
-  });
+      const without = await corners();
+      await target.evaluate(element => element.focus({ preventScroll: true }));
+      await page.keyboard.press('Shift');
+      for (const [i, corner] of (await corners()).entries())
+        // Some 100 of 405 change, none where the desk covers the tape
+        expect(await looksDifferent(page, without[i]!, corner, 40)).toBe(true);
+    },
+  );
 
-  test('says how many statements there are', async ({ page }, { project }) => {
-    test.skip(project.name === 'phone', 'its list goes on under the finger');
-    const result = parseIncident(inc001);
-    if (!result.ok) throw new Error(result.errors.join('\n'));
-    const all = result.incident.clues.length;
-    await page.setViewportSize({ width: 770, height: 500 });
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    );
-    await press(page, action(page, 'Hint'));
-    await press(
-      page,
-      screen(page, 'Board').getByRole('button', {
-        name: `All statements (${all})`,
-        exact: true,
-      }),
-    );
-    await expect(
-      page.getByRole('dialog', { name: 'Statements' }),
-    ).toBeVisible();
-  });
+  test(
+    'a sign says where the picked person cannot go',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await onBoard(page, saveWith(started));
+      await page.waitForLoadState('networkidle');
+      const middleOf = async (type: string) => {
+        const piece = incident.board.furniture.find(one => one.type === type)!;
+        const target = cell(page, incident, piece.cells[0]!);
+        await atRest(page);
+        const { x, y, width, height } = (await target.boundingBox())!;
+        const clip = {
+          x: x + width / 3,
+          y: y + height / 3,
+          width: width / 3,
+          height: height / 3,
+        };
+        await page.mouse.move(0, 0);
+        const before = await page.screenshot({ clip });
+        await target.hover();
+        const after = await page.screenshot({ clip });
+        return looksDifferent(page, before, after, (width * height) / 60);
+      };
+      await press(page, castMember(page, 'Finn'));
+      expect(await middleOf('desk')).toBe(true);
+    },
+  );
 
-  test('on a phone the incident’s name is only read out, and S shows every statement', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'phones');
-    const result = parseIncident(inc001);
-    if (!result.ok) throw new Error(result.errors.join('\n'));
-    const { title } = result.incident;
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-    );
-    const heading = screen(page, 'Board').getByRole('heading', {
-      name: new RegExp(title),
-    });
-    await expect(heading).toHaveCount(1);
-    expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(1);
-    await openStatements(page);
-    await expect(
-      page.getByRole('dialog', { name: 'Statements' }),
-    ).toBeVisible();
-  });
+  test(
+    'says how many statements there are',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      const result = parseIncident(inc001);
+      if (!result.ok) throw new Error(result.errors.join('\n'));
+      const all = result.incident.clues.length;
+      await page.setViewportSize({ width: 770, height: 500 });
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      );
+      await press(page, action(page, 'Hint'));
+      await press(
+        page,
+        screen(page, 'Board').getByRole('button', {
+          name: `All statements (${all})`,
+          exact: true,
+        }),
+      );
+      await expect(
+        page.getByRole('dialog', { name: 'Statements' }),
+      ).toBeVisible();
+    },
+  );
+
+  test(
+    'on a phone the incident’s name is only read out, and S shows every statement',
+    { tag: '@phone-only' },
+    async ({ page }) => {
+      const result = parseIncident(inc001);
+      if (!result.ok) throw new Error(result.errors.join('\n'));
+      const { title } = result.incident;
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      );
+      const heading = screen(page, 'Board').getByRole('heading', {
+        name: new RegExp(title),
+      });
+      await expect(heading).toHaveCount(1);
+      expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(1);
+      await openStatements(page);
+      await expect(
+        page.getByRole('dialog', { name: 'Statements' }),
+      ).toBeVisible();
+    },
+  );
 
   for (const [name, start, id] of [
     ['Day One', startDayOne, 'INC-000'],
@@ -1871,124 +1926,130 @@ test.describe('the board', () => {
       'INC-001',
     ],
   ] as const)
-    test(`on a phone the question of ${name} is the list’s first line, however high the page is`, async ({
-      page,
-    }, { project }) => {
-      test.skip(project.name !== 'phone', 'phones');
-      const incident = incidents.find(one => one.id === id) ?? dayOne();
-      // In a browser, and with the screen to itself
-      for (const height of [740, 839, 915]) {
-        await page.setViewportSize({ width: 412, height });
-        await onBoard(page, saveWith(start));
-        const board = screen(page, 'Board');
-        await expect(
-          board
-            .getByRole('list', { name: 'Statements' })
-            .getByText(goalText(incident), { exact: true }),
-          `${height}`,
-        ).toBeInViewport({ ratio: 0.95, timeout: 3000 });
-        const over = board.locator('p', { hasText: goalText(incident) });
-        await expect(over).toHaveCount(1);
-        expect(
-          (await over.boundingBox())!.height,
-          `${height}`,
-        ).toBeLessThanOrEqual(1);
-      }
-    });
+    test(
+      `on a phone the question of ${name} is the list’s first line, however high the page is`,
+      { tag: '@phone-only' },
+      async ({ page }) => {
+        const incident = incidents.find(one => one.id === id) ?? dayOne();
+        // In a browser, and with the screen to itself
+        for (const height of [740, 839, 915]) {
+          await page.setViewportSize({ width: 412, height });
+          await onBoard(page, saveWith(start));
+          const board = screen(page, 'Board');
+          await expect(
+            board
+              .getByRole('list', { name: 'Statements' })
+              .getByText(goalText(incident), { exact: true }),
+            `${height}`,
+          ).toBeInViewport({ ratio: 0.95, timeout: 3000 });
+          const over = board.locator('p', { hasText: goalText(incident) });
+          await expect(over).toHaveCount(1);
+          expect(
+            (await over.boundingBox())!.height,
+            `${height}`,
+          ).toBeLessThanOrEqual(1);
+        }
+      },
+    );
 
   for (const deviceScaleFactor of [1, 2])
     test.describe(`at a pixel ratio of ${deviceScaleFactor}`, () => {
       test.use({ deviceScaleFactor });
 
-      test('the largest board ends before the faces and the statements', async ({
-        page,
-      }, { project }) => {
-        test.skip(project.name === 'phone', 'they stand below the board there');
-        const largest = Math.max(...incidents.map(({ board }) => board.size));
-        const index = incidents.findIndex(
-          ({ board }) => board.size === largest,
-        );
-        await onBoard(
-          page,
-          saveWith(skipOnboarding, ...solvedBefore(index), save =>
-            startIncident(save, incidents[index]!.id),
-          ),
-        );
-        const board = screen(page, 'Board').getByRole('grid');
-        const beside = [
-          screen(page, 'Board').getByRole('group', { name: 'Cast' }),
-          statementLines(page).first(),
-        ];
-        for (const [width, height] of [
-          [1180, 740],
-          [1280, 800],
-          [1280, 850],
-          [1440, 900],
-          [1920, 1080],
-        ] as const) {
-          await page.setViewportSize({ width, height });
-          await expect(async () => {
-            const { x, width: wide } = (await board.boundingBox())!;
-            // Its outer wall stands outside the grid, 13 to 18 px
-            for (const part of beside)
-              expect((await part.boundingBox())!.x).toBeGreaterThan(
-                x + wide + 20,
-              );
-          }, `${width} by ${height}`).toPass({ timeout: 2000 });
-        }
-      });
+      test(
+        'the largest board ends before the faces and the statements',
+        { tag: '@desktop-only' },
+        async ({ page }) => {
+          const largest = Math.max(...incidents.map(({ board }) => board.size));
+          const index = incidents.findIndex(
+            ({ board }) => board.size === largest,
+          );
+          await onBoard(
+            page,
+            saveWith(skipOnboarding, ...solvedBefore(index), save =>
+              startIncident(save, incidents[index]!.id),
+            ),
+          );
+          const board = screen(page, 'Board').getByRole('grid');
+          const beside = [
+            screen(page, 'Board').getByRole('group', { name: 'Cast' }),
+            statementLines(page).first(),
+          ];
+          for (const [width, height] of [
+            [1180, 740],
+            [1280, 800],
+            [1280, 850],
+            [1440, 900],
+            [1920, 1080],
+          ] as const) {
+            await page.setViewportSize({ width, height });
+            await expect(async () => {
+              const { x, width: wide } = (await board.boundingBox())!;
+              // Its outer wall stands outside the grid, 13 to 18 px
+              for (const part of beside)
+                expect((await part.boundingBox())!.x).toBeGreaterThan(
+                  x + wide + 20,
+                );
+            }, `${width} by ${height}`).toPass({ timeout: 2000 });
+          }
+        },
+      );
     });
 
-  test('a low window shows all eight statements, the spacing gives way', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name === 'phone', 'a phone never shows them all');
-    const index = incidents.findIndex(({ clues }) => clues.length === 8);
-    const { id, clues } = incidents[index]!;
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, ...solvedBefore(index), save =>
-        startIncident(save, id),
-      ),
-    );
-    const actions = (await action(page, 'Hint').boundingBox())!;
-    for (const { text } of clues) {
-      const line = statementLines(page).getByRole('button', {
-        name: text,
-        exact: true,
-      });
-      await expect(line).toBeVisible();
-      const { y, height } = (await line.boundingBox())!;
-      expect(y + height).toBeLessThanOrEqual(actions.y);
-    }
-    await expect(
-      screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
-    ).toHaveCount(0);
-  });
+  test(
+    'a low window shows all eight statements, the spacing gives way',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      const index = incidents.findIndex(({ clues }) => clues.length === 8);
+      const { id, clues } = incidents[index]!;
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, ...solvedBefore(index), save =>
+          startIncident(save, id),
+        ),
+      );
+      const actions = (await action(page, 'Hint').boundingBox())!;
+      for (const { text } of clues) {
+        const line = statementLines(page).getByRole('button', {
+          name: text,
+          exact: true,
+        });
+        await expect(line).toBeVisible();
+        const { y, height } = (await line.boundingBox())!;
+        expect(y + height).toBeLessThanOrEqual(actions.y);
+      }
+      await expect(
+        screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
+      ).toHaveCount(0);
+    },
+  );
 
-  test('a hint leaves the buttons in sight', async ({ page }, { project }) => {
-    test.skip(project.name === 'phone', 'its bar is far below the board');
-    // Its first hint points at the lowest rows, right beside the buttons
-    const index = incidents.findIndex(({ id }) => id === 'INC-005');
-    await onBoard(
-      page,
-      saveWith(skipOnboarding, ...solvedBefore(index), save =>
-        startIncident(save, 'INC-005'),
-      ),
-    );
-    await action(page, 'Hint').click();
-    const hint = page.getByRole('region', { name: 'Hint' });
-    await expect(hint).toBeVisible();
-    const bubble = (await hint.boundingBox())!;
-    for (const name of ['Undo', 'Redo', 'Hint']) {
-      const { x, y, height } = (await action(page, name).boundingBox())!;
-      const isBeside = bubble.x + bubble.width <= x;
-      const isAbove = bubble.y + bubble.height <= y;
-      const isBelow = bubble.y >= y + height;
-      expect(isBeside || isAbove || isBelow, name).toBe(true);
-    }
-  });
+  test(
+    'a hint leaves the buttons in sight',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      // Its first hint points at the lowest rows, right beside the buttons
+      const index = incidents.findIndex(({ id }) => id === 'INC-005');
+      await onBoard(
+        page,
+        saveWith(skipOnboarding, ...solvedBefore(index), save =>
+          startIncident(save, 'INC-005'),
+        ),
+      );
+      await action(page, 'Hint').click();
+      const hint = page.getByRole('region', { name: 'Hint' });
+      await expect(hint).toBeVisible();
+      const bubble = (await hint.boundingBox())!;
+      for (const name of ['Undo', 'Redo', 'Hint']) {
+        const { x, y, height } = (await action(page, name).boundingBox())!;
+        const isBeside = bubble.x + bubble.width <= x;
+        const isAbove = bubble.y + bubble.height <= y;
+        const isBelow = bubble.y >= y + height;
+        expect(isBeside || isAbove || isBelow, name).toBe(true);
+      }
+    },
+  );
 
   test('no name on the board breaks a word or leaves its cell', async ({
     page,
@@ -2071,8 +2132,7 @@ test.describe('the board', () => {
     await expect(all).toBeHidden();
   });
 
-  test('plays by keys alone', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
+  test('plays by keys alone', { tag: '@desktop-only' }, async ({ page }) => {
     await onBoard(page, saveWith(started));
     await page.keyboard.press('2');
     await page.keyboard.press('1');

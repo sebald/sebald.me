@@ -9,23 +9,24 @@ test.describe('sound', () => {
     await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('M turns it on and off, and the choice is kept', async ({ page }, {
-    project,
-  }) => {
-    test.skip(project.name === 'phone', 'keys on the desktop');
-    await open(page);
-    await page.keyboard.press('m');
-    await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'true');
+  test(
+    'M turns it on and off, and the choice is kept',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await open(page);
+      await page.keyboard.press('m');
+      await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'true');
 
-    await page.reload();
-    await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'true');
+      await page.reload();
+      await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'true');
 
-    // Sound kept on but not heard yet: the first M only starts it
-    await page.keyboard.press('m');
-    await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'true');
-    await page.keyboard.press('m');
-    await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'false');
-  });
+      // Sound kept on but not heard yet: the first M only starts it
+      await page.keyboard.press('m');
+      await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('m');
+      await expect(soundSwitch(page)).toHaveAttribute('aria-pressed', 'false');
+    },
+  );
 
   test('the switch and Options agree', async ({ page }) => {
     await open(page);

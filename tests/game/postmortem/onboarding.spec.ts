@@ -588,25 +588,26 @@ test.describe('Day One, “Ask around”', () => {
     await says(page, 'laptop');
   });
 
-  test('takes its first X by the X key and Enter', async ({ page }, {
-    project,
-  }) => {
-    test.skip(project.name === 'phone', 'keys are the desktop’s');
-    await openAt(page, 'finn');
-    await page.keyboard.press('x');
-    await expect(empty(page)).toHaveAttribute('aria-pressed', 'false');
-    await next(page);
-    await says(page, 'x');
-    await page.keyboard.press('x');
-    await expect(empty(page)).toHaveAttribute('aria-pressed', 'true');
-    await says(page, 'x');
-    for (let i = 0; i < 3; i++) {
-      await page.keyboard.press('ArrowUp');
-      await page.keyboard.press('ArrowLeft');
-    }
-    await page.keyboard.press('Enter');
-    await says(page, 'one-window');
-  });
+  test(
+    'takes its first X by the X key and Enter',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await openAt(page, 'finn');
+      await page.keyboard.press('x');
+      await expect(empty(page)).toHaveAttribute('aria-pressed', 'false');
+      await next(page);
+      await says(page, 'x');
+      await page.keyboard.press('x');
+      await expect(empty(page)).toHaveAttribute('aria-pressed', 'true');
+      await says(page, 'x');
+      for (let i = 0; i < 3; i++) {
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowLeft');
+      }
+      await page.keyboard.press('Enter');
+      await says(page, 'one-window');
+    },
+  );
 
   test('moves nobody by the press meant for an X', async ({ page }) => {
     await openAt(page, 'x');
@@ -676,45 +677,47 @@ test.describe('Day One, “Ask around”', () => {
     await says(page, 'undo');
   });
 
-  test('goes on, away and back by keys, and Escape still opens More', async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    await openAt(page, 'undo');
-    await page.keyboard.press('g');
-    await says(page, 'lines');
-    await page.keyboard.press('Escape');
-    await expect(ghost(page)).toBeHidden();
-    await page.keyboard.press('g');
-    await says(page, 'lines');
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('Escape');
-    await expect(moreMenu(page)).toBeVisible();
-  });
+  test(
+    'goes on, away and back by keys, and Escape still opens More',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await openAt(page, 'undo');
+      await page.keyboard.press('g');
+      await says(page, 'lines');
+      await page.keyboard.press('Escape');
+      await expect(ghost(page)).toBeHidden();
+      await page.keyboard.press('g');
+      await says(page, 'lines');
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await expect(moreMenu(page)).toBeVisible();
+    },
+  );
 
-  test('leaves the focus on the board when its buttons go', async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    await openAt(page, 'undo');
-    const onBoard = () =>
-      expect(board(page).locator('[role=gridcell]:focus')).toHaveCount(1);
-    await ghost(page).getByRole('button', { name: /^Next/ }).focus();
-    await page.keyboard.press('g');
-    await says(page, 'lines');
-    await onBoard();
-    await ghost(page)
-      .getByRole('button', { name: /^Close/ })
-      .focus();
-    await page.keyboard.press('Escape');
-    await onBoard();
-    await board(page)
-      .getByRole('button', { name: 'Ghost, say it again' })
-      .focus();
-    await page.keyboard.press('Enter');
-    await says(page, 'lines');
-    await onBoard();
-  });
+  test(
+    'leaves the focus on the board when its buttons go',
+    { tag: '@desktop-only' },
+    async ({ page }) => {
+      await openAt(page, 'undo');
+      const onBoard = () =>
+        expect(board(page).locator('[role=gridcell]:focus')).toHaveCount(1);
+      await ghost(page).getByRole('button', { name: /^Next/ }).focus();
+      await page.keyboard.press('g');
+      await says(page, 'lines');
+      await onBoard();
+      await ghost(page)
+        .getByRole('button', { name: /^Close/ })
+        .focus();
+      await page.keyboard.press('Escape');
+      await onBoard();
+      await board(page)
+        .getByRole('button', { name: 'Ghost, say it again' })
+        .focus();
+      await page.keyboard.press('Enter');
+      await says(page, 'lines');
+      await onBoard();
+    },
+  );
 
   test('lets a mistake be undone after coming back to it', async ({ page }) => {
     await openWith(
@@ -832,43 +835,46 @@ test.describe('Day One, “Ask around”', () => {
     { width: 375, height: 553, deviceScaleFactor: 2 },
     { width: 360, height: 640, deviceScaleFactor: 3 },
   ] as const)
-    test(`leaves the buttons in the bar free in every step, on a phone of ${size.width} by ${size.height}`, async ({
-      browser,
-    }, { project }) => {
-      test.skip(project.name !== 'phone', 'phones');
-      test.setTimeout(180_000);
-      const free = async (page: Page, what: string) => {
-        await atRest(page);
-        const bubble = (await ghost(page).boundingBox())!;
-        const bar = (await board(page)
-          .getByRole('group', { name: 'Actions' })
-          .boundingBox())!;
-        expect
-          .soft(bubble.y + bubble.height - bar.y, what)
-          .toBeLessThanOrEqual(1);
-      };
-      const page = await browser.newPage({
-        viewport: size,
-        deviceScaleFactor,
-        isMobile: true,
-        hasTouch: true,
-        reducedMotion: 'reduce',
-        baseURL: project.use.baseURL,
-      });
-      const at = `${size.width}x${size.height}`;
-      for (const { id } of DAY_ONE_BEATS) {
-        await openAt(page, id);
-        await free(page, `${id} at ${at}`);
-      }
-      // As a player gets there, with whoever they just placed
-      await openAt(page, 'floor');
-      await placeOn(page, 'jo', [3, 3]);
-      await says(page, 'desk');
-      await free(page, `desk after floor at ${at}`);
-      await press(page, action(page, 'Undo'));
-      await expect(cell(page, incident, [3, 3])).not.toHaveAccessibleName(/Jo/);
-      await page.close();
-    });
+    test(
+      `leaves the buttons in the bar free in every step, on a phone of ${size.width} by ${size.height}`,
+      { tag: '@phone-only' },
+      async ({ browser }, { project }) => {
+        test.setTimeout(180_000);
+        const free = async (page: Page, what: string) => {
+          await atRest(page);
+          const bubble = (await ghost(page).boundingBox())!;
+          const bar = (await board(page)
+            .getByRole('group', { name: 'Actions' })
+            .boundingBox())!;
+          expect
+            .soft(bubble.y + bubble.height - bar.y, what)
+            .toBeLessThanOrEqual(1);
+        };
+        const page = await browser.newPage({
+          viewport: size,
+          deviceScaleFactor,
+          isMobile: true,
+          hasTouch: true,
+          reducedMotion: 'reduce',
+          baseURL: project.use.baseURL,
+        });
+        const at = `${size.width}x${size.height}`;
+        for (const { id } of DAY_ONE_BEATS) {
+          await openAt(page, id);
+          await free(page, `${id} at ${at}`);
+        }
+        // As a player gets there, with whoever they just placed
+        await openAt(page, 'floor');
+        await placeOn(page, 'jo', [3, 3]);
+        await says(page, 'desk');
+        await free(page, `desk after floor at ${at}`);
+        await press(page, action(page, 'Undo'));
+        await expect(cell(page, incident, [3, 3])).not.toHaveAccessibleName(
+          /Jo/,
+        );
+        await page.close();
+      },
+    );
 
   test('shows its whole bubble in the window, zoomed or on a low phone', async ({
     page,
