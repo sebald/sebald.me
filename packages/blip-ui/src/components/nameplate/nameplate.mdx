@@ -30,7 +30,8 @@ name on a board, the name on a face's lower edge.
 2. **Name**, in one line
 3. **Key**, a `KeyCap` after the name, in the name's colour, a `related` gap
    from it. Gone under a finger, and the plate closes up
-4. **Screws**, one at each end of the special one
+4. **Screws**, one at each end of the special one, in its upper corners where
+   there is no room beside the name
 
 ## Variants
 
@@ -49,14 +50,16 @@ The screws tell the special one apart without its colour.
 The plate follows from its letters. They are 5 stage pixels high, 9 on the
 tall stage, or what `--bui-nameplate-letters` says on an element around
 it. In a `Face` they are as large as a `FaceName`'s, unless that is set. Where
-the plate would be wider than its container they get smaller. Line breaks
+the plate would be wider than its container it first gives up the room beside
+the name, down to about a pixel, and only then the letters get smaller. "Yoghurt"
+under a face of 46 CSS pixels on a phone has letters of 10.6. Line breaks
 and repeated spaces in a name count as one space.
 
 `nameplateSize(name, { variant, letters })` gives the room a plate takes, to
 place it before it is drawn: `Kitchen` is 26 by 8.5 stage pixels. `letters`
 is the same length as `--bui-nameplate-letters`, and the size comes in the
 pixels it counts, a board's own too. It is the size of a plate without a key
-and with room for its letters.
+and with all its room.
 
 <Canvas of={NameplateStories.OnABoard} />
 
@@ -88,6 +91,10 @@ takes about a quarter of a narrow one, and the letters shrink for it.
 A `Stamp` in a `FaceMark` stands at the same edge, half under the plate: move
 the mark up.
 
+A portrait that is only looked at takes a plate the same way in a
+[NamedPortrait](?path=/docs/components-portrait--docs), with its name once more
+in words for a screen reader.
+
 ## Usage
 
 - **Do** put it over a scene as it is: it is opaque, so it reads on any ground.
@@ -99,5 +106,5 @@ the mark up.
 
 ## Accessibility
 
-- `aria-hidden`: what it names says so itself, a cell or a face in its label
+- `aria-hidden`: what it names says so itself, a cell or a face in its label, a `NamedPortrait` in hidden words
 - The control a key belongs to names it in `aria-keyshortcuts`

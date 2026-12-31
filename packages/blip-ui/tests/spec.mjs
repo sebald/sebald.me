@@ -42,7 +42,8 @@ const DEPENDENTS = {
   ledger: ['hud', 'pause'],
   tag: ['hud'],
   'key-cap': ['nameplate'],
-  faces: ['nameplate'],
+  faces: ['nameplate', 'portrait'],
+  nameplate: ['portrait'],
   readout: ['shop', 'hud'],
   meter: ['hud'],
   window: [

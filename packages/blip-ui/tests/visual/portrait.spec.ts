@@ -45,6 +45,8 @@ for (const [id, scale, layout] of [
   ['party-card', 1, 'wide'],
   ['overview', 1, 'wide'],
   ['party-card', 1.256, 'tall'],
+  ['suspects', 3, 'wide'],
+  ['suspects', 1.256, 'tall'],
 ] as const) {
   test(`${id} at ${scale}x ${layout}: nothing cut off, the cursor has room`, async ({
     page,
@@ -55,6 +57,77 @@ for (const [id, scale, layout] of [
     expect(await cursorRoom(page)).toEqual([]);
   });
 }
+
+for (const [scale, layout] of [
+  [3, 'wide'],
+  [2.25, 'wide'],
+  [1.256, 'tall'],
+] as const)
+  test(`at ${scale}x ${layout} a plate lies on its portrait's lower edge, and all of a list have one letter size`, async ({
+    page,
+  }) => {
+    await page.goto(story('suspects', scale, layout));
+    await page.locator('[data-slot=nameplate]').first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const shown = await page
+      .locator('[data-slot=named-portrait]')
+      .evaluateAll(all =>
+        all.map(root => {
+          const box = (part: string) =>
+            root.querySelector(part)?.getBoundingClientRect();
+          const art = box('[data-slot=portrait]')!;
+          const plate = box('[data-slot=nameplate] > span')!;
+          const line = box('[data-slot=text]');
+          const middle = (rect: DOMRect) => rect.x + rect.width / 2;
+          return {
+            offEdge: Math.abs(plate.y + plate.height / 2 - art.bottom),
+            offMiddle: Math.max(
+              ...[plate, line].map(rect =>
+                rect ? Math.abs(middle(rect) - middle(art)) : 0,
+              ),
+            ),
+            wider: plate.width - art.width,
+            lineOver: line ? plate.bottom - line.top : 0,
+            square: Math.abs(art.width - art.height),
+            letters: getComputedStyle(
+              root.querySelector('[data-slot=nameplate] > span')!,
+            ).fontSize,
+          };
+        }),
+      );
+    expect(shown).toHaveLength(5);
+    for (const one of shown) {
+      expect(one.offEdge).toBeLessThan(1);
+      expect(one.offMiddle).toBeLessThan(0.1);
+      expect(one.wider).toBeLessThan(0.1);
+      expect(one.lineOver).toBeLessThan(0.1);
+      expect(one.square).toBeLessThan(0.1);
+    }
+    expect(new Set(shown.slice(1).map(one => one.letters)).size).toBe(1);
+  });
+
+test('a named portrait reads as its words in a list, with nothing to press', async ({
+  page,
+}) => {
+  await page.goto(story('suspects'));
+  const list = page.getByRole('list', { name: 'Suspects' });
+  await expect(list).toMatchAriaSnapshot(`
+    - list "Suspects":
+      - listitem:
+        - text: Jo
+        - paragraph: PM
+      - listitem:
+        - text: Nadia
+        - paragraph: Designer
+      - listitem:
+        - text: Walter
+        - paragraph: Boss
+      - listitem:
+        - text: Leni
+        - paragraph: Office dog
+  `);
+  await expect(page.getByRole('button')).toHaveCount(0);
+});
 
 const open = async (page: Page, args = '', scale = 3) => {
   await page.goto(`${story('default', scale)}&args=${args}`);

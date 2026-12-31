@@ -27,6 +27,18 @@ const CHOSEN = [
   'outline-solid outline-[length:calc(var(--portrait-line)+var(--portrait-grow))] outline-offset-[calc(var(--portrait-line)*-1)]',
 ];
 
+/**
+ * A portrait with its `Nameplate`, in a grid whose column for the art is named
+ * `art`: the plate half over the portrait's lower edge and over all that lies on
+ * it, wherever it is written. Its row is as wide as the art, which it doesn't widen
+ */
+export const PLATED = [
+  '*:data-[slot=portrait]:col-start-[art] *:data-[slot=portrait]:row-start-1',
+  '*:data-[slot=nameplate]:pointer-events-none *:data-[slot=nameplate]:z-1 *:data-[slot=nameplate]:order-1 *:data-[slot=nameplate]:col-start-[art] *:data-[slot=nameplate]:row-start-2 *:data-[slot=nameplate]:[--rise:0.5]',
+  '*:data-[slot=nameplate]:w-full *:data-[slot=nameplate]:[contain-intrinsic-inline-size:0px]',
+  '*:data-[slot=nameplate]:[--most:var(--bui-nameplate-letters,min(0.85em,var(--bui-reading)))] tall:*:data-[slot=nameplate]:[--most:var(--bui-nameplate-letters,0.75em)]',
+];
+
 /** The art's box is its `size`; the frame lies round it and takes nothing from it */
 export const portrait = {
   root: cva({
@@ -81,6 +93,17 @@ export const portrait = {
       },
     ],
     defaultVariants: { size: 'medium' },
+  }),
+  /** The line spans all three columns, so one wider than the art widens the outer two alike */
+  named: cva({
+    base: [
+      'relative grid grid-cols-[1fr_[art]_auto_1fr] content-start text-(--bui-text)',
+      PLATED,
+      '*:data-[slot=text]:col-span-full *:data-[slot=text]:row-start-3 *:data-[slot=text]:pt-related *:data-[slot=text]:text-center *:data-[slot=text]:leading-[1.2] tall:*:data-[slot=text]:pt-joined',
+    ],
+  }),
+  list: cva({
+    base: 'm-0 grid w-fit max-w-full list-none auto-cols-fr grid-flow-col gap-regular p-0',
   }),
   image: cva({
     base: 'block size-full object-cover [image-rendering:pixelated]',

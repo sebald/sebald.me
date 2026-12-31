@@ -32,8 +32,8 @@ const isText = (child: ReactNode) =>
 
 /**
  * The name of someone, something or a place on a plate over a scene or on a
- * face's lower edge. Its letters get smaller rather than the plate wider than its
- * container. Decorative: what it names says so itself
+ * face's lower edge. Where its container is
+ * narrow it gives up the room beside the name, then its letters get smaller. Decorative: what it names says so itself
  */
 export const Nameplate = ({
   variant = 'default',
@@ -42,15 +42,22 @@ export const Nameplate = ({
 }: NameplateProps) => {
   const parts = Children.toArray(children);
   const name = oneLine(parts.filter(isText).join(''));
-  const { width, height } = plateOf(name, variant);
+  const { letters, side, width, height } = plateOf(name, variant);
   const report = use(NameContext);
-  useLayoutEffect(() => report?.({ plate: width }), [report, width]);
+  useLayoutEffect(() => report?.({ plate: letters }), [report, letters]);
   return (
     <span
       aria-hidden
       data-slot="nameplate"
       className={styles.root({ variant, className })}
-      style={{ '--width': width, '--height': height } as CSSProperties}
+      style={
+        {
+          '--letters': letters,
+          '--side': side,
+          '--width': width,
+          '--height': height,
+        } as CSSProperties
+      }
     >
       <span className={styles.plate()}>
         <span className={styles.face()} />

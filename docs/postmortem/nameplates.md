@@ -75,7 +75,7 @@ There is no shared nameplate. Four pieces of code draw one, each its own way:
 - **`special` is a brass plaque** (decided): a brass face, dark engraved letters, a screw at each end. The screws are the shape that tells it apart.
 - **It places nothing.** The board, a `Face` and a scene place it by `data-slot="nameplate"`.
 - **Its size can be known before it is drawn:** a pure function, text to stage pixels, like `stampSize`. `room-signs.ts` uses it in place of its own numbers.
-- **It fits its container:** letters shrink before the plate grows wider than its room; one line, always.
+- **It fits its container:** short of room it gives up its sides first, then its letters shrink, and it never grows wider than its room; one line, always. The screws of `special` then sit in the upper corners.
 - **Hidden from screen readers,** like `Stamp`: what it names says so itself.
 - It takes no focus and doesn’t move by itself. The lights’ fade stays the game’s.
 
@@ -94,6 +94,7 @@ It is a component of its own and not a `variant` of `Tag`: a tag is a word in a 
 9. In the cast row a plate keeps what the plain name does today: all have one letter size, someone placed has a quieter one, and the keyboard’s focus shows as a line below the plate. A plate is never wider than its face, also on a phone, where that leaves about 45 CSS pixels.
 10. A sign’s letters are 4.75 stage pixels high at most where it isn’t made larger for a small phone, not 5: a plate has more room beside its letters than the old sign, and “Reception” in INC-026 has no more. On a floor one cell wide a sign may reach over the walls beside it.
 11. The “Cross out” tile gets the dark ground that placed people and things have (decided). The X on it stays bright.
+12. On the incident screen the suspects have a plate on their portraits (the user's wish: plates wherever they fit, not only in the game), all with one letter size, and their job stays a quiet line under it. The target’s large portrait has the brass plaque. Nothing there can be pressed, so they are `NamedPortrait`s in a `PortraitList`, not `Face`s, and screen readers hear what they hear today. Not plates: the photo’s caption, the office guide’s captions, names in sentences.
 
 ### Limits on the look
 

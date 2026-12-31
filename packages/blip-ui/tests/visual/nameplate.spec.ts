@@ -155,6 +155,53 @@ for (const [scale, layout] of [
     expect(await escapes(page)).toEqual([]);
   });
 
+for (const [scale, layout, face, least] of [
+  [1.125, 'tall', 46, 10.5],
+  [1.219, 'tall', 46, 10.5],
+  [1.125, 'tall', 30, 6.7],
+  [2.35, 'wide', 47.5, 10.5],
+] as const)
+  test(`at ${scale}x ${layout} under a face of ${face} px the sides give way before the letters`, async ({
+    page,
+  }) => {
+    await open(page, 'cast-with-keys', scale, layout);
+    const { size, gaps, over, under } = await page
+      .locator('[data-slot=faces]')
+      .evaluate((row, face) => {
+        // Without "Cross out" "Yoghurt" is the longest name, as in a game's row on a phone
+        for (const one of row.querySelectorAll<HTMLElement>('[data-slot=face]'))
+          if (one.textContent!.includes('Cross')) one.style.display = 'none';
+        (row as HTMLElement).style.setProperty('--widest', String(7 * 0.6));
+        for (const art of row.querySelectorAll<HTMLElement>(
+          '[data-slot=portrait]',
+        )) {
+          art.style.boxSizing = 'border-box';
+          art.style.width = art.style.height = `${face}px`;
+        }
+        const plate = [
+          ...row.querySelectorAll('[data-slot=nameplate] > span'),
+        ].find(one => one.textContent === 'Yoghurt')!;
+        const [, screws, name] = plate.children;
+        const text = document.createRange();
+        text.selectNodeContents(name!);
+        const letters = text.getBoundingClientRect();
+        const box = plate.getBoundingClientRect();
+        const size = parseFloat(getComputedStyle(plate).fontSize);
+        // The tallest letters of Fira Code start 0.1 of their size below the line's top
+        const top = name!.getBoundingClientRect().top + 0.1 * size;
+        return {
+          size,
+          gaps: [letters.left - box.left, box.right - letters.right],
+          over: box.width - face,
+          under: top - screws!.getBoundingClientRect().bottom,
+        };
+      }, face);
+    expect(size).toBeGreaterThan(least);
+    for (const gap of gaps) expect(gap).toBeGreaterThan(0.5);
+    expect(over).toBeLessThan(0.1);
+    expect(under).toBeGreaterThan(0.4);
+  });
+
 for (const [scale, layout] of [
   [3, 'wide'],
   [1.256, 'tall'],

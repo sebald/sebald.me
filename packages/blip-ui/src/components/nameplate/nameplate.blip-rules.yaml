@@ -26,7 +26,7 @@ rules:
     web: neutral
     markers: [review]
   - id: A-NAMEPLATE-1
-    text: Say in the label of what a Nameplate names what the plate says, and that it is the special one; the plate is hidden from screen readers.
+    text: Say in the label of what a Nameplate names, or in sr-only words beside it where that has none, what the plate says, and that it is the special one; the plate is hidden from screen readers.
     web: aligns
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html
