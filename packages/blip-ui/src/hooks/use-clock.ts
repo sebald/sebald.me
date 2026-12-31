@@ -7,7 +7,10 @@ export const TICK_MS = 125;
 
 type ClockListener = (now: number) => void;
 
-const listeners = new Set<{ fn: ClockListener }>();
+type ClockEntry = { fn: ClockListener };
+
+const listeners = new Set<ClockEntry>();
+let snapshot: ClockEntry[] | null = null;
 let frame: number | null = null;
 let generation = 0;
 
@@ -17,25 +20,39 @@ const schedule = () => {
   frame = requestAnimationFrame(now => {
     if (token !== generation) return;
     frame = null;
+    const list = (snapshot ??= Array.from(listeners));
+    let error: unknown;
+    let failed = false;
     try {
-      for (const entry of Array.from(listeners)) {
-        if (listeners.has(entry)) entry.fn(now);
+      for (const entry of list) {
+        if (!listeners.has(entry)) continue;
+        try {
+          entry.fn(now);
+        } catch (err) {
+          if (!failed) {
+            error = err;
+            failed = true;
+          }
+        }
       }
     } finally {
       schedule();
     }
+    if (failed) throw error;
   });
 };
 
 export const subscribeClock = (listener: ClockListener): (() => void) => {
-  const entry = { fn: listener };
+  const entry: ClockEntry = { fn: listener };
   let active = true;
   listeners.add(entry);
+  snapshot = null;
   schedule();
   return () => {
     if (!active) return;
     active = false;
     listeners.delete(entry);
+    snapshot = null;
     if (listeners.size === 0 && frame !== null) {
       generation++;
       cancelAnimationFrame(frame);

@@ -100,6 +100,7 @@ describe('shared clock ticker', () => {
     withFakeRaf(({ callbacks, track }) => {
       const seenB: number[] = [];
       const seenC: number[] = [];
+      const seenD: number[] = [];
       let unsubB: () => void = () => {};
       track(
         subscribeClock(() => {
@@ -117,8 +118,14 @@ describe('shared clock ticker', () => {
           seenC.push(now);
         }),
       );
+      track(subscribeClock(now => seenD.push(now)));
       assert.throws(() => callbacks.shift()!(125), /boom/);
       assert.deepEqual(seenB, []);
+      assert.deepEqual(
+        seenD,
+        [125],
+        'subscribers after a throwing listener still receive the tick',
+      );
       assert.equal(
         callbacks.length,
         1,
@@ -126,6 +133,7 @@ describe('shared clock ticker', () => {
       );
       callbacks.shift()!(250);
       assert.deepEqual(seenC, [250]);
+      assert.deepEqual(seenD, [125, 250]);
     });
   });
 });
