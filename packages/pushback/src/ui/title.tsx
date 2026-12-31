@@ -13,6 +13,7 @@ import {
   useAnnounce,
   useAnyKey,
   useIdle,
+  usePixels,
   useScroll,
 } from '@sebald/blip-ui';
 import {
@@ -49,7 +50,7 @@ import { cn } from './styles.utils';
 import { TitleArt } from './title-art';
 import { useTrack } from './tracking';
 import { useSfx } from './use-sound';
-import { shapeOf, useStageScale } from './window-shape';
+import { shapeOf } from './window-shape';
 
 interface TitleScreenProps {
   start?: 'splash' | 'menu';
@@ -83,8 +84,7 @@ const HOW_TO_STEP = 0.5;
  * Where the arrows would scroll the points, they do: any other key closes
  * them. Whether this press was one
  */
-const scrollsHowTo = (points: HTMLElement | null): boolean => {
-  const press = window.event;
+const scrollsHowTo = (points: HTMLElement | null, press: Event): boolean => {
   if (!points || !(press instanceof KeyboardEvent)) return false;
   const way = { ArrowUp: -1, ArrowDown: 1 }[press.key];
   if (!way || points.scrollHeight <= points.clientHeight + 1) return false;
@@ -157,7 +157,13 @@ const onPicture = ({ picture, logo }: Shape) => ({
 
 type TitleView = 'splash' | 'menu' | 'how' | 'options' | 'glossary' | 'confirm';
 
-export const TitleScreen = ({
+export const TitleScreen = (props: TitleScreenProps) => (
+  <Stage label="Pushback, title">
+    <TitleContent {...props} />
+  </Stage>
+);
+
+const TitleContent = ({
   start = 'splash',
   mode,
   onMode,
@@ -188,8 +194,8 @@ export const TitleScreen = ({
   // does not land on the menu that comes back under the finger; not the
   // press that opened it)
   const pointsRef = useRef<HTMLDivElement>(null);
-  useAnyKey(() => {
-    if (scrollsHowTo(pointsRef.current)) return;
+  useAnyKey(event => {
+    if (scrollsHowTo(pointsRef.current, event)) return;
     effect('cancel');
     close();
   }, view === 'how');
@@ -199,7 +205,7 @@ export const TitleScreen = ({
   useEffect(() => {
     if (!open) say(call);
   }, [open, call, say]);
-  const measure = useStageScale();
+  const measure = usePixels();
   const { tall, rows } = measure;
   const shape = shapeOf(measure);
   const at = shape ? onPicture(shape) : TALL;
@@ -233,7 +239,7 @@ export const TitleScreen = ({
   const collected = poolPairs(glossary).length;
 
   return (
-    <Stage label="Pushback, title">
+    <>
       <TitleArt
         key={tall ? shift : 'wide'}
         shape={tall ? 'tall' : 'wide'}
@@ -431,6 +437,6 @@ export const TitleScreen = ({
           glossary and the roles you shipped stay.
         </Confirm>
       )}
-    </Stage>
+    </>
   );
 };

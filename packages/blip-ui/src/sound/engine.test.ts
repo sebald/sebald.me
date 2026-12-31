@@ -4,6 +4,7 @@ import { test } from 'node:test';
 const SOUND_KEY = 'game:sound';
 
 let started = 0;
+let convolvers = 0;
 
 const node = (): any =>
   new Proxy(function () {}, {
@@ -33,7 +34,14 @@ class FakeContext {
     made++;
     return new Proxy(this, {
       get: (target, key, receiver) =>
-        key in target ? Reflect.get(target, key, receiver) : node(),
+        key === 'createConvolver'
+          ? () => {
+              convolvers++;
+              return node();
+            }
+          : key in target
+            ? Reflect.get(target, key, receiver)
+            : node(),
     });
   }
   resume = async () => {};
@@ -62,6 +70,7 @@ const stored = () => JSON.parse(store.get(SOUND_KEY) ?? 'null');
 
 const load = async () => {
   made = 0;
+  convolvers = 0;
   startState = 'running';
   store.clear();
   for (const k of Object.keys(listeners)) delete listeners[k];
@@ -183,4 +192,51 @@ test('an effect ends early when what it returned is called, on its own', async (
   engine.effect({ notes: [note, note] })();
   engine.effect({ notes: [note] });
   assert.equal(started, 3, 'the one after it still starts');
+});
+
+test('does not synthesize muted layers or paused music, and shares one convolver', async () => {
+  const engine = await load();
+  const unarm = engine.arm();
+  engine.setSettings({ sound: false, music: true });
+  const pieceA = {
+    name: 'A',
+    bpm: 120,
+    chords: ['Cm' as const],
+    tracks: [
+      {
+        chip: 'psg' as const,
+        voice: 'lead' as const,
+        line: 'C5 - - - . . . . . . . . . . . .',
+        layer: 1 as const,
+        reverb: 0.3,
+      },
+    ],
+  };
+  const pieceB = {
+    name: 'B',
+    bpm: 120,
+    chords: ['Cm' as const],
+    tracks: [
+      {
+        chip: 'psg' as const,
+        voice: 'lead' as const,
+        line: 'C5 - - - . . . . . . . . . . . .',
+        layer: 0 as const,
+        reverb: 0.3,
+      },
+    ],
+  };
+  started = 0;
+  engine.music(pieceA);
+  assert.equal(started, 0, 'layer 1 track is not synthesized while layer is 0');
+  engine.pause(true);
+  engine.music(pieceB);
+  assert.equal(started, 0, 'paused music does not synthesize notes');
+  assert.equal(
+    convolvers,
+    1,
+    'switching pieces reuses a single shared ConvolverNode',
+  );
+  engine.cut();
+  unarm();
 });

@@ -8,6 +8,7 @@ import {
   stampSize,
   useReducedMotion,
   useKeys,
+  usePixels,
 } from '@sebald/blip-ui';
 import { useState } from 'react';
 
@@ -24,7 +25,6 @@ import { ArenaPortrait } from './portrait';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn, cva } from './styles.utils';
 import { useSfx } from './use-sound';
-import { useStageScale } from './window-shape';
 
 const FACE = { wide: 48, tall: 72 } as const;
 
@@ -86,11 +86,13 @@ interface SelectScreenProps {
   onBack: () => void;
 }
 
-export const SelectScreen = ({
-  shipped,
-  onConfirm,
-  onBack,
-}: SelectScreenProps) => {
+export const SelectScreen = (props: SelectScreenProps) => (
+  <Stage label="Pushback, pick a role">
+    <SelectContent {...props} />
+  </Stage>
+);
+
+const SelectContent = ({ shipped, onConfirm, onBack }: SelectScreenProps) => {
   const effect = useSfx();
   const [cursor, setCursor] = useState({ column: 0, row: 0 });
   const role = ROLES[cursor.column]!;
@@ -126,7 +128,7 @@ export const SelectScreen = ({
   });
   const back = useBack(onBack);
 
-  const { tall, rows, scale } = useStageScale();
+  const { tall, rows, scale } = usePixels();
   const place = tall
     ? {
         ...TALL_PLACE,
@@ -141,7 +143,7 @@ export const SelectScreen = ({
   };
 
   return (
-    <Stage label="Pushback, pick a role">
+    <>
       <Backdrop />
 
       <ScreenTitle>Pick a role</ScreenTitle>
@@ -263,6 +265,6 @@ export const SelectScreen = ({
         touch="Tap a face to choose"
       />
       <Controls escape={{ kind: 'back', onPress: back }} />
-    </Stage>
+    </>
   );
 };

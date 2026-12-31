@@ -55,19 +55,23 @@ const same = (a: PixelsValue, b: PixelsValue) =>
   a.crisp === b.crisp &&
   a.backing === b.backing;
 
+let svhProbe: HTMLDivElement | null = null;
+
 /**
  * The height of the small viewport, the one with the browser's bars
  * shown: it holds still while they collapse and come back on a scroll,
- * so the tall stage does not jump with them
+ * so the tall stage does not jump with them. Reuses one hidden probe so
+ * resizes never mutate the DOM.
  */
 const smallViewportHeight = () => {
-  const probe = document.createElement('div');
-  probe.style.cssText =
-    'position:fixed;top:0;height:100svh;width:0;visibility:hidden';
-  document.body.append(probe);
-  const height = probe.offsetHeight || window.innerHeight;
-  probe.remove();
-  return height;
+  if (!svhProbe || !svhProbe.isConnected) {
+    svhProbe = document.createElement('div');
+    svhProbe.setAttribute('aria-hidden', 'true');
+    svhProbe.style.cssText =
+      'position:fixed;top:0;height:100svh;width:0;visibility:hidden;pointer-events:none;contain:strict';
+    document.body.append(svhProbe);
+  }
+  return svhProbe.offsetHeight || window.innerHeight;
 };
 
 /**

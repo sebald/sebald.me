@@ -34,7 +34,7 @@ import { ArenaPortrait } from './portrait';
 import { Stage, px } from './stage';
 import { cn } from './styles.utils';
 import { useTrack } from './tracking';
-import { shapeOf, useStageScale } from './window-shape';
+import { shapeOf } from './window-shape';
 
 interface ResultScreenProps {
   run: SavedRun;
@@ -87,7 +87,13 @@ const WIDE_CARD = LEAST.width - 6;
  */
 const ROOMY = 750;
 
-export const ResultScreen = ({
+export const ResultScreen = (props: ResultScreenProps) => (
+  <Stage label="Pushback, result">
+    <ResultContent {...props} />
+  </Stage>
+);
+
+const ResultContent = ({
   run,
   glossary,
   onBack,
@@ -175,7 +181,7 @@ export const ResultScreen = ({
   };
 
   const back = useBack(onBack);
-  const measure = useStageScale();
+  const measure = usePixels();
   const shape = shapeOf(measure);
   const short = measure.tall && measure.rows * measure.scale < ROOMY;
 
@@ -214,7 +220,7 @@ export const ResultScreen = ({
   );
 
   return (
-    <Stage label="Pushback, result">
+    <>
       {shape && <Backdrop />}
       <div
         className={cn(
@@ -346,6 +352,6 @@ export const ResultScreen = ({
         </Window>
       </div>
       <Controls escape={{ kind: 'back', onPress: back }} />
-    </Stage>
+    </>
   );
 };

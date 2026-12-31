@@ -45,16 +45,17 @@ interface Playing {
   schedule: Schedule;
   tracks: GainNode[];
   level: GainNode;
+  reverb: GainNode;
   timer: ReturnType<typeof setInterval>;
 }
 
 interface Graph {
   ctx: AudioContext;
   chip: GainNode;
+  reverbSend: GainNode;
   musicLevel: GainNode;
   duck: GainNode;
   effects: GainNode;
-  reverb: AudioBuffer;
 }
 
 let graph: Graph | null = null;
@@ -169,9 +170,14 @@ const build = (): Graph => {
     })
     .catch(() => {})
     .finally(() => URL.revokeObjectURL(blob));
+  const convolver = ctx.createConvolver();
+  convolver.buffer = gatedImpulse(ctx);
+  convolver.connect(gainOf(ctx, 0.5)).connect(chip);
+  const reverbSend = gainOf(ctx, 1);
+  reverbSend.connect(convolver);
   const effects = gainOf(ctx, 0.9);
   effects.connect(master);
-  return { ctx, chip, musicLevel, duck, effects, reverb: gatedImpulse(ctx) };
+  return { ctx, chip, reverbSend, musicLevel, duck, effects };
 };
 
 /** The key or tap that made the context, so it is not yet one the player heard */
@@ -236,50 +242,68 @@ export const arm = () => {
   };
 };
 
+const unref = (timer: unknown) =>
+  (timer as { unref?: () => void } | null)?.unref?.();
+
 const fadeOut = (piece: Playing, seconds: number) => {
   if (!graph) return;
   clearInterval(piece.timer);
   const now = graph.ctx.currentTime;
-  piece.level.gain.cancelScheduledValues(now);
-  piece.level.gain.setValueAtTime(piece.level.gain.value, now);
-  piece.level.gain.linearRampToValueAtTime(0, now + seconds);
-  setTimeout(() => piece.level.disconnect(), (seconds + 3) * 1000);
+  for (const gain of [piece.level.gain, piece.reverb.gain]) {
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    gain.linearRampToValueAtTime(0, now + seconds);
+  }
+  unref(
+    setTimeout(
+      () => {
+        piece.level.disconnect();
+        piece.reverb.disconnect();
+      },
+      (seconds + 3) * 1000,
+    ),
+  );
 };
 
 const start = (piece: Piece, at: number): Playing => {
-  const { ctx, chip, reverb } = graph!;
+  const { ctx, chip, reverbSend } = graph!;
   const schedule = compile(piece);
+  const target = piece.gain ?? 0.85;
   const level = gainOf(ctx, 0);
   level.gain.setValueAtTime(0, at - 0.01);
-  level.gain.linearRampToValueAtTime(piece.gain ?? 0.85, at);
+  level.gain.linearRampToValueAtTime(target, at);
   level.connect(chip);
   const dry = gainOf(ctx, 1);
   dry.connect(level);
-  const convolver = ctx.createConvolver();
-  convolver.buffer = reverb;
-  convolver.connect(gainOf(ctx, 0.5)).connect(level);
+  const reverb = gainOf(ctx, 0);
+  reverb.gain.setValueAtTime(0, at - 0.01);
+  reverb.gain.linearRampToValueAtTime(target, at);
+  reverb.connect(reverbSend);
   const tracks = piece.tracks.map(track => {
     const gain = gainOf(ctx, track.layer <= layer ? 1 : 0);
     gain.connect(dry);
-    if (track.reverb)
-      gain.connect(gainOf(ctx, track.reverb)).connect(convolver);
+    if (track.reverb) gain.connect(gainOf(ctx, track.reverb)).connect(reverb);
     return gain;
   });
   const chips = piece.tracks.map(track => track.chip);
+  const trackLayers = piece.tracks.map(track => track.layer);
   const limit = piece.once ? schedule.steps : Infinity;
   let next = 0;
   const tick = () => {
     const horizon = ctx.currentTime + LOOKAHEAD;
     while (next < limit && at + next * schedule.stepSeconds < horizon) {
-      const time = at + next * schedule.stepSeconds;
-      for (const event of schedule.byStep[next % schedule.steps]!) {
-        instrumentOf(chips[event.track]!, event.sound)?.(
-          time,
-          event.midi,
-          event.steps * schedule.stepSeconds * 0.9,
-          event.velocity,
-          tracks[event.track]!,
-        );
+      if (!paused) {
+        const time = at + next * schedule.stepSeconds;
+        for (const event of schedule.byStep[next % schedule.steps]!) {
+          if (trackLayers[event.track]! > layer) continue;
+          instrumentOf(chips[event.track]!, event.sound)?.(
+            time,
+            event.midi,
+            event.steps * schedule.stepSeconds * 0.9,
+            event.velocity,
+            tracks[event.track]!,
+          );
+        }
       }
       next++;
     }
@@ -287,7 +311,7 @@ const start = (piece: Piece, at: number): Playing => {
   };
   const timer = setInterval(tick, TICK_MS);
   tick();
-  return { piece, schedule, tracks, level, timer };
+  return { piece, schedule, tracks, level, reverb, timer };
 };
 
 /** The music's level: silent while paused, half under something said */
@@ -377,7 +401,15 @@ export const effect = (sound: Effect): (() => void) => {
   out.connect(effects);
   playEffect(sound, out, ctx.currentTime + 0.01);
   if (sound.duck) dip(sound.duck.depth, sound.duck.ms);
-  return () => out.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+  const end =
+    sound.notes.reduce(
+      (max, note) => Math.max(max, note.at + note.seconds),
+      0,
+    ) + 0.25;
+  unref(setTimeout(() => out.disconnect(), Math.ceil(end * 1000)));
+  return () => {
+    out.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+  };
 };
 
 /** A voice's blip for the last letter of what was typed */
