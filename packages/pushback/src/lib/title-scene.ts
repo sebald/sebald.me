@@ -109,9 +109,18 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
       lands: landing(),
     };
   });
-  let rings: Ring[] = [];
+  const rings: Ring[] = [];
   let tick = 0;
   let struck: number | null = null;
+  const view = {
+    rain: rain as readonly Readonly<Drop>[],
+    rings: rings as readonly Readonly<Ring>[],
+    seen: 0,
+    flash: 0,
+    bolt: false,
+    lampOut: false,
+    redOut: false,
+  };
 
   const fall = (drop: Drop) => {
     const speed = drop.far ? 3 : 5;
@@ -128,8 +137,13 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
   return {
     step: () => {
       tick++;
-      rings = rings.filter(ring => ++ring.age < RING_TICKS);
-      rain.forEach(fall);
+      let write = 0;
+      for (let i = 0; i < rings.length; i++) {
+        const ring = rings[i]!;
+        if (++ring.age < RING_TICKS) rings[write++] = ring;
+      }
+      rings.length = write;
+      for (let i = 0; i < rain.length; i++) fall(rain[i]!);
       if (struck !== null && ++struck >= SEEN.length) struck = null;
     },
     /** Lightning, from its first and brightest tick */
@@ -141,19 +155,15 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
     },
     look: () => {
       const round = tick % LAMP_EVERY;
-      return {
-        rain: rain as readonly Readonly<Drop>[],
-        rings: rings as readonly Readonly<Ring>[],
-        /** How much of the boss the lightning shows */
-        seen: struck === null ? 0 : SEEN[struck]!,
-        flash: struck === null ? 0 : (FLASH[struck] ?? 0),
-        bolt: struck !== null && struck < BOLT_TICKS,
-        lampOut:
-          struck === null &&
-          tick > LAMP_FIRST &&
-          LAMP_OUT.some(([from, to]) => round >= from && round < to),
-        redOut: struck === null && tick % RED_EVERY >= RED_ON,
-      };
+      view.seen = struck === null ? 0 : SEEN[struck]!;
+      view.flash = struck === null ? 0 : (FLASH[struck] ?? 0);
+      view.bolt = struck !== null && struck < BOLT_TICKS;
+      view.lampOut =
+        struck === null &&
+        tick > LAMP_FIRST &&
+        LAMP_OUT.some(([from, to]) => round >= from && round < to);
+      view.redOut = struck === null && tick % RED_EVERY >= RED_ON;
+      return view;
     },
   };
 };

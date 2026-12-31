@@ -10,7 +10,7 @@ const BALL = { size: 74, middle: 37 } as const;
 const ballTurns = (sheet: HTMLImageElement) => {
   const { x, y, width, height } = drawings.e5;
   return [0, 1, 2, 3].map(turn => {
-    const { canvas, ctx } = canvasOf(BALL.size, BALL.size);
+    const { canvas, ctx } = canvasOf(BALL.size, BALL.size, true);
     ctx.translate(BALL.middle, BALL.middle);
     ctx.rotate((turn * Math.PI) / 2);
     ctx.drawImage(

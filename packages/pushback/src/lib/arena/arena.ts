@@ -307,7 +307,9 @@ export class Arena {
   strike(side: 0 | 1, kind: StrikeKind, short: boolean, deciding = false) {
     this.reset();
     this.deciding = deciding;
-    const { toHit, length } = lengthOf(this.actors, side, kind);
+    const { toHit, length } = short
+      ? lengthOf(this.actors, side, kind)
+      : { toHit: 0, length: 0 };
     this.strikeNow = {
       by: this.fighters[side],
       epic: kind === 'epic',
@@ -435,18 +437,28 @@ export class Arena {
     if (this.down !== null) this.down++;
     this.shaken = null;
     const [left, right] = this.fighters;
-    const order = this.front === left ? [right, left] : [left, right];
-    for (const f of order) this.advance(f);
-    if (!this.busy) this.front = null;
-    for (const e of this.effects) {
-      e.t++;
-      if (e.kind === 'bit' && !e.rises && e.landedAt === undefined) {
-        const ground = ARENA.floor + 1 + (e.seed % 4) * 2;
-        const y = e.y + e.vy * e.t + (e.gravity * e.t * e.t) / 2;
-        if (y >= ground) e.landedAt = e.t;
-      }
+    if (this.front === left) {
+      this.advance(right);
+      this.advance(left);
+    } else {
+      this.advance(left);
+      this.advance(right);
     }
-    this.effects = this.effects.filter(e => e.t < e.life);
+    if (!this.busy) this.front = null;
+    if (this.effects.length > 0) {
+      let write = 0;
+      for (let i = 0; i < this.effects.length; i++) {
+        const e = this.effects[i]!;
+        e.t++;
+        if (e.kind === 'bit' && !e.rises && e.landedAt === undefined) {
+          const ground = ARENA.floor + 1 + (e.seed % 4) * 2;
+          const y = e.y + e.vy * e.t + (e.gravity * e.t * e.t) / 2;
+          if (y >= ground) e.landedAt = e.t;
+        }
+        if (e.t < e.life) this.effects[write++] = e;
+      }
+      this.effects.length = write;
+    }
     if (this.night) {
       if (this.dark !== this.night && ++this.dusk % DUSK_TICKS === 0)
         this.dark += Math.sign(this.night - this.dark);
@@ -458,6 +470,16 @@ export class Arena {
     }
   }
 
+  /**
+   * Key for skipping redundant paints on static idle ticks; null whenever
+   * effects or freeze-shake are active so animated frames always paint.
+   */
+  visualKey(): string | null {
+    if (this.effects.length > 0 || this.frozen > 0) return null;
+    const [l, r] = this.fighters;
+    return `${l.x},${l.y},${l.drawing},${l.flip ? 1 : 0},${l.sink},${l.turns},${l.dyed ? 1 : 0},${l.hidden ? 1 : 0},${l.below ? 1 : 0},${l.stuck ? 1 : 0},${l.mouth ?? ''},${l.chair ? `${l.chair.x}:${l.chair.turned ? 1 : 0}` : ''}|${r.x},${r.y},${r.drawing},${r.flip ? 1 : 0},${r.sink},${r.turns},${r.dyed ? 1 : 0},${r.hidden ? 1 : 0},${r.below ? 1 : 0},${r.stuck ? 1 : 0},${r.mouth ?? ''},${r.chair ? `${r.chair.x}:${r.chair.turned ? 1 : 0}` : ''}|${this.dark},${this.spot?.side ?? -1},${this.front?.side ?? -1},${this.reach}`;
+  }
+
   private advance(f: Fighter) {
     if (!f.act || f.act.next().done) {
       f.act = f.beaten ? beaten(f) : idle(this, f);
@@ -467,12 +489,17 @@ export class Arena {
   }
 }
 
+const LENGTHS = new Map<string, { toHit: number; length: number }>();
+
 /** A move's ticks to the hit and to the end, measured by running it once */
 export const lengthOf = (
   actors: Actors,
   side: 0 | 1,
   kind: StrikeKind,
 ): { toHit: number; length: number } => {
+  const key = `${actors.left.id}:${actors.right.id}:${side}:${kind}`;
+  const cached = LENGTHS.get(key);
+  if (cached) return cached;
   const arena = new Arena(actors);
   let ticks = 0;
   let toHit: number | null = null;
@@ -482,7 +509,9 @@ export const lengthOf = (
     ticks++;
     arena.tick();
   } while (arena.busy);
-  return { toHit: toHit ?? ticks, length: ticks };
+  const measured = { toHit: toHit ?? ticks, length: ticks };
+  LENGTHS.set(key, measured);
+  return measured;
 };
 
 export const drawingOf = (f: Fighter) => f.actor.drawings[f.drawing]!;

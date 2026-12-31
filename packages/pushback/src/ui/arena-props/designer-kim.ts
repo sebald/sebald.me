@@ -44,48 +44,62 @@ const [PINK, MINT, AMBER, VIOLET] = [
   ['#2c1a5c', '#4c2f9c', '#7d57e0', '#b69bff', '#e6dcff'],
 ].map(ramp => ramp.map(rgb)) as [Rgb[], Rgb[], Rgb[], Rgb[]];
 
-const toneOf = ([r, g, b]: Rgb) => {
-  const most = Math.max(r, g, b);
-  const range = most - Math.min(r, g, b);
-  const sector =
-    most === r
-      ? (g - b) / range + 6
-      : most === g
-        ? (b - r) / range + 2
-        : (r - g) / range + 4;
-  return {
-    hue: range ? (sector % 6) * 60 : 0,
-    colourful: range / Math.max(1, most),
-    light: (r * 3 + g * 6 + b) / 10,
-  };
-};
-
 /** Swaps every colour of a sheet for a wrong one, except ink and the skin */
 const dyed = (
   { drawings, face, seated }: Fighter['actor'],
   sheet: HTMLImageElement,
 ) => {
-  const { canvas, ctx } = canvasOf(sheet.width, sheet.height);
+  const { canvas, ctx } = canvasOf(sheet.width, sheet.height, true);
   ctx.drawImage(sheet, 0, 0);
   const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const { data } = image;
-  const at = (i: number): Rgb => [data[i]!, data[i + 1]!, data[i + 2]!];
 
-  // The skin is whatever is warm around the face
-  const skin = new Set<string>();
+  // The skin is whatever is warm around the face (packed 24-bit RGB keys)
+  const skin = new Set<number>();
   const from = seated ? drawings.k4 : drawings.h1;
   for (let y = face[1] - 9; y < face[1] + 9; y++)
     for (let x = face[0] - 9; x < face[0] + 9; x++) {
       const i = ((from.y + y) * canvas.width + from.x + x) * 4;
       if (!data[i + 3]) continue;
-      const { hue, colourful } = toneOf(at(i));
-      if ((hue < 42 || hue > 345) && colourful > 0.3) skin.add(`${at(i)}`);
+      const r = data[i]!;
+      const g = data[i + 1]!;
+      const b = data[i + 2]!;
+      const most = r > g ? (r > b ? r : b) : g > b ? g : b;
+      const least = r < g ? (r < b ? r : b) : g < b ? g : b;
+      const range = most - least;
+      const colourful = range / (most > 1 ? most : 1);
+      if (colourful <= 0.3) continue;
+      const sector = range
+        ? most === r
+          ? (g - b) / range + 6
+          : most === g
+            ? (b - r) / range + 2
+            : (r - g) / range + 4
+        : 0;
+      const hue = range ? (sector % 6) * 60 : 0;
+      if (hue < 42 || hue > 345) skin.add((r << 16) | (g << 8) | b);
     }
 
   for (let i = 0; i < data.length; i += 4) {
-    if (!data[i + 3] || skin.has(`${at(i)}`)) continue;
-    const { hue, colourful, light } = toneOf(at(i));
+    if (!data[i + 3]) continue;
+    const r = data[i]!;
+    const g = data[i + 1]!;
+    const b = data[i + 2]!;
+    if (skin.has((r << 16) | (g << 8) | b)) continue;
+    const light = (r * 3 + g * 6 + b) / 10;
     if (light < 38) continue;
+    const most = r > g ? (r > b ? r : b) : g > b ? g : b;
+    const least = r < g ? (r < b ? r : b) : g < b ? g : b;
+    const range = most - least;
+    const colourful = range / (most > 1 ? most : 1);
+    const sector = range
+      ? most === r
+        ? (g - b) / range + 6
+        : most === g
+          ? (b - r) / range + 2
+          : (r - g) / range + 4
+      : 0;
+    const hue = range ? (sector % 6) * 60 : 0;
     const ramp =
       colourful < 0.22
         ? PINK
@@ -94,30 +108,62 @@ const dyed = (
           : hue < 170
             ? VIOLET
             : AMBER;
-    const step = [62, 96, 140, 196].filter(edge => light >= edge).length;
-    data.set(ramp[step]!, i);
+    const step =
+      light < 62 ? 0 : light < 96 ? 1 : light < 140 ? 2 : light < 196 ? 3 : 4;
+    const colour = ramp[step]!;
+    data[i] = colour[0];
+    data[i + 1] = colour[1];
+    data[i + 2] = colour[2];
   }
   ctx.putImageData(image, 0, 0);
   return canvas;
 };
 
-export const props: MakeProps = ({ box, note, scene, sheetOf }) => {
+const TORNADO_ROWS = Array.from({ length: 24 }, (_, row) => {
+  const y = row * 8;
+  const r = Math.round(9 + (y / 188) ** 1.35 * 62);
+  const u = new Float32Array(2 * r);
+  const bend = new Int16Array(2 * r);
+  for (let idx = 0; idx < 2 * r; idx++) {
+    const i = idx - r;
+    const ratio = i / r;
+    u[idx] = Math.asin(ratio) / Math.PI;
+    bend[idx] = Math.round(Math.sqrt(1 - ratio * ratio) * r * 0.17);
+  }
+  return { y, row, r, u, bend };
+});
+
+export const props: MakeProps = ({ ctx, box, note, scene, sheetOf }) => {
   /** Ribbons of the four colours, wound round a funnel: its far or near side */
   const tornado = (near: boolean) => (e: Of<'tornado'>) => {
-    for (let y = 0; y < e.height; y += 8) {
-      const row = y / 8;
-      const r = Math.round(9 + (y / 188) ** 1.35 * 62);
-      const x = e.x + Math.round(Math.sin(e.t / 8 + y / 34) * (2 + y / 20));
+    const ribbonHeight = near ? 4 : 3;
+    const cutoff = near ? 0.44 : 0.68;
+    for (let k = 0; k < TORNADO_ROWS.length; k++) {
+      const { y, row, r, u, bend } = TORNADO_ROWS[k]!;
+      if (y >= e.height) break;
+      const x = Math.round(
+        e.x + Math.round(Math.sin(e.t / 8 + y / 34) * (2 + y / 20)),
+      );
       const [bright, shade] = NOTES[(row % 4) as 0];
-      for (let i = -r; i < r; i++) {
-        const u = Math.asin(i / r) / Math.PI;
-        const phase = (near ? u : 1 - u) * 1.5 - e.t * 0.075 + row * 0.37;
+      const baseTop = FLOOR - 2 - y;
+      const basePhase = -e.t * 0.075 + row * 0.37;
+      let currentColour: string = near ? bright : shade;
+      ctx.fillStyle = currentColour;
+      for (let idx = 0; idx < 2 * r; idx++) {
+        const phase = (near ? u[idx]! : 1 - u[idx]!) * 1.5 + basePhase;
         const along = phase - Math.floor(phase);
-        if (along > (near ? 0.44 : 0.68)) continue;
-        const bend = Math.round(Math.sqrt(1 - (i / r) ** 2) * r * 0.17);
-        const top = FLOOR - 2 - y + (near ? bend : -bend);
-        const lit = along > 0.38 ? LIGHT : bright;
-        box(x + i, top, 1, near ? 4 : 3, near ? lit : shade);
+        if (along > cutoff) continue;
+        const colour = near ? (along > 0.38 ? LIGHT : bright) : shade;
+        if (colour !== currentColour) {
+          currentColour = colour;
+          ctx.fillStyle = colour;
+        }
+        ctx.fillRect(
+          x + idx - r,
+          baseTop + (near ? bend[idx]! : -bend[idx]!),
+          1,
+          ribbonHeight,
+        );
       }
     }
     // Sixteen loose cards go round with it

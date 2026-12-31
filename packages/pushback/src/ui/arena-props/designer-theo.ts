@@ -1,7 +1,7 @@
 import drawings from '../../assets/arena/designer-theo.json';
 import type { Fighter } from '../../lib/arena/arena';
 import { ARENA } from '../../lib/arena/cast';
-import { type MakeProps, canvasOf, sprite } from './kit';
+import { type MakeProps, bakeArt, canvasOf, sprite } from './kit';
 
 const { floor: FLOOR } = ARENA;
 
@@ -32,9 +32,8 @@ const AIR = '#8fdcf0';
 const mirrored = (rows: readonly string[]) =>
   rows.map(row => [...row].reverse().join(''));
 
-/** Climbs and dives in five fixed steps: whole columns, moved by whole pixels */
-const tilted = (steepness: number) => {
-  const step = Math.max(-2, Math.min(2, Math.round(steepness * 3))) * 0.22;
+const buildTilted = (stepIndex: number) => {
+  const step = stepIndex * 0.22;
   const top = -Math.ceil(Math.abs(step) * 13);
   return Array.from({ length: PLANE.length - 2 * top }, (_, j) =>
     Array.from(
@@ -43,6 +42,11 @@ const tilted = (steepness: number) => {
     ).join(''),
   );
 };
+
+/** Five fixed climb/dive steps, precomputed once for both directions */
+const TILTED = [-2, -1, 0, 1, 2].map(buildTilted);
+const TILTED_LEFT = TILTED.map(mirrored);
+const PLANE_FRONT_LEFT = mirrored(PLANE_FRONT);
 
 /** The jet's sheet: eight headings, an eighth of a turn apart, and the wreck */
 const CELL = 112;
@@ -97,6 +101,8 @@ const headOf = (
   return { head: turned.canvas, half, ry };
 };
 
+type BakedHead = ReturnType<typeof headOf>;
+
 /** The jet with whoever sits in it, looking out by `out` rows */
 const jetWith = (
   rider: Fighter['actor'],
@@ -104,6 +110,7 @@ const jetWith = (
   sheet: HTMLImageElement,
   n: number,
   out: number,
+  heads: Map<string, BakedHead>,
 ) => {
   const { canvas, ctx } = canvasOf(JET, JET);
   const { jet, crash } = drawings;
@@ -135,9 +142,15 @@ const jetWith = (
 
   const { at, up, turns } = COCKPITS[n as 0];
   const [x, y] = [at[0] + 24, at[1] + 24];
-  const { head, half, ry } = headOf(rider, theirs, turns);
+  const headKey = `${rider.id}:${turns}`;
+  let baked = heads.get(headKey);
+  if (!baked) {
+    baked = headOf(rider, theirs, turns);
+    heads.set(headKey, baked);
+  }
+  const { head, half, ry } = baked;
   const by = out - 14 + ry - 2;
-  const layer = canvasOf(JET, JET);
+  const layer = canvasOf(JET, JET, true);
   layer.ctx.drawImage(
     head,
     Math.round(x + up[0] * by) - half,
@@ -156,20 +169,50 @@ const jetWith = (
   return canvas;
 };
 
-export const props: MakeProps = ({ ctx, art, box, sheetOf }, sheet) => {
+export const props: MakeProps = ({ ctx, stamp, box, sheetOf }, sheet) => {
+  const planes = new Map<string, HTMLCanvasElement>();
+  const planeSprite = (key: string, rows: readonly string[]) => {
+    let baked = planes.get(key);
+    if (!baked) {
+      baked = bakeArt(rows, PAPER);
+      planes.set(key, baked);
+    }
+    return baked;
+  };
   const plane = (x: number, y: number, vx: number, vy: number) => {
-    const rows =
-      vx && Math.abs(vx) < 0.7
-        ? PLANE_FRONT
-        : tilted(vy / Math.max(0.1, Math.abs(vx)));
-    art(vx < 0 ? mirrored(rows) : rows, x, y, PAPER);
+    const left = vx < 0;
+    if (vx && Math.abs(vx) < 0.7) {
+      stamp(
+        planeSprite(
+          left ? 'front-l' : 'front-r',
+          left ? PLANE_FRONT_LEFT : PLANE_FRONT,
+        ),
+        x,
+        y,
+      );
+      return;
+    }
+    const idx =
+      Math.max(
+        -2,
+        Math.min(2, Math.round((vy / Math.max(0.1, Math.abs(vx))) * 3)),
+      ) + 2;
+    stamp(
+      planeSprite(
+        `${left ? 'l' : 'r'}:${idx}`,
+        (left ? TILTED_LEFT : TILTED)[idx]!,
+      ),
+      x,
+      y,
+    );
   };
 
+  const heads = new Map<string, BakedHead>();
   const jets = new Map<string, HTMLCanvasElement>();
   const jetOf = ({ actor }: Fighter, n: number, out: number) => {
     const key = `${actor.id} ${n} ${out}`;
     const jet =
-      jets.get(key) ?? jetWith(actor, sheetOf(actor.id), sheet, n, out);
+      jets.get(key) ?? jetWith(actor, sheetOf(actor.id), sheet, n, out, heads);
     jets.set(key, jet);
     return jet;
   };

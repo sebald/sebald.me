@@ -17,18 +17,46 @@ export const NOTES = [
 
 export type Colours = Record<string, string>;
 
-const context = (canvas: HTMLCanvasElement) => {
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+const context = (canvas: HTMLCanvasElement, readback: boolean) => {
+  const ctx = readback
+    ? canvas.getContext('2d', { willReadFrequently: true })
+    : canvas.getContext('2d');
   if (!ctx) throw new Error('No 2d context');
   ctx.imageSmoothingEnabled = false;
   return ctx;
 };
 
-export const canvasOf = (width: number, height: number) => {
+export const canvasOf = (width: number, height: number, readback = false) => {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  return { canvas, ctx: context(canvas) };
+  return { canvas, ctx: context(canvas, readback) };
+};
+
+/** Pre-bakes a pixel-art sprite with its 1px ink outline onto a cached canvas */
+export const bakeArt = (
+  rows: readonly string[],
+  c: Colours,
+): HTMLCanvasElement => {
+  const w = rows[0]!.length;
+  const h = rows.length;
+  const { canvas, ctx } = canvasOf(w + 2, h + 2);
+  const on = (i: number, j: number) => {
+    const cell = rows[j]?.[i];
+    return cell !== undefined && cell !== '.';
+  };
+  for (let j = -1; j <= h; j++) {
+    for (let i = -1; i <= w; i++) {
+      if (on(i, j)) {
+        ctx.fillStyle = c[rows[j]![i]!]!;
+        ctx.fillRect(i + 1, j + 1, 1, 1);
+      } else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) {
+        ctx.fillStyle = INK;
+        ctx.fillRect(i + 1, j + 1, 1, 1);
+      }
+    }
+  }
+  return canvas;
 };
 
 export const lazy = <T>(make: () => T) => {
@@ -47,6 +75,8 @@ export interface Kit {
   box: (x: number, y: number, w: number, h: number, colour: string) => void;
   /** A small picture written as text, with an ink line round it */
   art: (rows: readonly string[], x: number, y: number, c: Colours) => void;
+  /** Draws a pre-baked sprite canvas centred on `(x, y)` */
+  stamp: (sprite: HTMLCanvasElement, x: number, y: number) => void;
   /** A sticky note in one of its four folds: in one of `NOTES`, or a paper and shade of its own */
   note: (
     fold: number,

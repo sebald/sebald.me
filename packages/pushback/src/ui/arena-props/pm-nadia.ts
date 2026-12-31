@@ -1,6 +1,6 @@
 import drawings from '../../assets/arena/pm-nadia.json';
 import { ARENA } from '../../lib/arena/cast';
-import { INK, LIGHT, type MakeProps, canvasOf } from './kit';
+import { INK, LIGHT, type MakeProps, bakeArt, canvasOf } from './kit';
 
 const { floor: FLOOR } = ARENA;
 
@@ -63,7 +63,7 @@ const recolour = (pixels: Uint8ClampedArray, who: number) => {
 
 const handOf = (sheet: HTMLImageElement, colour: number, down: boolean) => {
   const { x, y, width, height } = drawings.hand;
-  const { canvas, ctx } = canvasOf(width, height);
+  const { canvas, ctx } = canvasOf(width, height, true);
   ctx.drawImage(sheet, x, y, width, height, 0, 0, width, height);
   const flat = ctx.getImageData(0, 0, width, height);
   if (colour) recolour(flat.data, colour - 1);
@@ -83,13 +83,29 @@ const handOf = (sheet: HTMLImageElement, colour: number, down: boolean) => {
   return turned.canvas;
 };
 
-export const props: MakeProps = ({ ctx, box, art }, sheet) => {
+export const props: MakeProps = ({ ctx, box, stamp }, sheet) => {
   const hands = new Map<string, HTMLCanvasElement>();
   const hand = (colour: number, down: boolean) => {
     const key = `${colour}${down}`;
     const picture = hands.get(key) ?? handOf(sheet, colour, down);
     hands.set(key, picture);
     return picture;
+  };
+  const cardSprites = new Map<string, HTMLCanvasElement>();
+  const cardSprite = (colour: number, flat: boolean) => {
+    const key = `${colour}:${flat ? 1 : 0}`;
+    let baked = cardSprites.get(key);
+    if (!baked) {
+      baked = bakeArt(flat ? CARD : EDGE, {
+        r: CARDS[colour as 0],
+        w: '#ffffff',
+        g: '#9aa3bd',
+        s: '#c9cfe0',
+        k: '#4a4668',
+      });
+      cardSprites.set(key, baked);
+    }
+    return baked;
   };
   return {
     over: {
@@ -137,13 +153,7 @@ export const props: MakeProps = ({ ctx, box, art }, sheet) => {
           flying && flying < 30
             ? (flying >> 2) % 2 === 1
             : !down && (t >> 2) % 3 !== 1;
-        art(flat ? CARD : EDGE, x, y, {
-          r: CARDS[e.colour as 0],
-          w: '#ffffff',
-          g: '#9aa3bd',
-          s: '#c9cfe0',
-          k: '#4a4668',
-        });
+        stamp(cardSprite(e.colour, flat), x, y);
       },
       ping(e) {
         const { t, x } = e;
