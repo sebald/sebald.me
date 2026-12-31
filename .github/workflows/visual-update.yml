@@ -34,6 +34,11 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
       options: --ipc=host
 
+    # Each Playwright invocation starts a fresh server on the same build.
+    env:
+      VRT_NEXT_BUILT: '1'
+      BLIP_SPEC_BUILT: '1'
+
     steps:
       - uses: actions/checkout@v7
 
@@ -76,6 +81,14 @@ jobs:
             exit 1
           fi
 
+      - name: Build the site and games
+        if: steps.suites.outputs.site == 'true' || steps.suites.outputs.game == 'true'
+        run: pnpm build
+
+      - name: Build Storybook
+        if: steps.suites.outputs.blip-ui == 'true'
+        run: pnpm build-storybook
+
       - name: Update baselines
         if: steps.suites.outputs.site == 'true'
         run: pnpm exec playwright test --update-snapshots
@@ -94,20 +107,18 @@ jobs:
           # The checkout is owned by a different user than the container's
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           # Only the suites' own baselines; unselected ones are untouched
-          DIRS=""
-          [ "${{ steps.suites.outputs.site }}" = true ] && DIRS="$DIRS tests/visual/__screenshots__"
-          [ "${{ steps.suites.outputs.game }}" = true ] && DIRS="$DIRS tests/game/__screenshots__"
-          [ "${{ steps.suites.outputs.blip-ui }}" = true ] && DIRS="$DIRS packages/blip-ui/tests/visual/__screenshots__"
-          # `git status`, not `git diff`: a new test's baselines are untracked
-          # shellcheck disable=SC2086
-          if [ -z "$(git status --porcelain -- $DIRS)" ]; then
+          git diff --cached --exit-code
+          set --
+          [ "${{ steps.suites.outputs.site }}" = true ] && set -- "$@" ':(glob)tests/visual/__screenshots__/**/*.png'
+          [ "${{ steps.suites.outputs.game }}" = true ] && set -- "$@" ':(glob)tests/game/__screenshots__/**/*.png'
+          [ "${{ steps.suites.outputs.blip-ui }}" = true ] && set -- "$@" ':(glob)packages/blip-ui/tests/visual/__screenshots__/**/*.png'
+          git add -- "$@"
+          if git diff --cached --quiet; then
             echo "Baselines are up to date"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898810+github-actions[bot]@users.noreply.github.com'
-          # shellcheck disable=SC2086
-          git add $DIRS
           git commit -m 'test: update VRT baselines'
           echo "made=true" >> "$GITHUB_OUTPUT"
 
@@ -118,6 +129,15 @@ jobs:
       # (scripts/baseline-gate.sh).
       - name: Verify the baselines
         run: |
+          # Reusing a build is safe only while its inputs are unchanged.
+          check_clean() {
+            changes=$(git status --porcelain)
+            if [ -n "$changes" ]; then
+              echo "$changes" >&2
+              exit 1
+            fi
+          }
+          check_clean
           status=0
           if [ "${{ steps.suites.outputs.site }}" = true ]; then
             pnpm exec playwright test || status=1
@@ -128,6 +148,7 @@ jobs:
           if [ "${{ steps.suites.outputs.game }}" = true ]; then
             pnpm exec playwright test --config playwright.game.config.ts || status=1
           fi
+          check_clean
           exit $status
 
       # Last, so a run that succeeded is one whose commit was verified
