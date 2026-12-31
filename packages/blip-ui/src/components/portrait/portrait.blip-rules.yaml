@@ -17,7 +17,7 @@ rules:
     web: neutral
     markers: [review]
   - id: A-PORTRAIT-2
-    text: Write the name once more in an sr-only element in a NamedPortrait, as its plate is hidden, unless words beside the portrait say it.
+    text: Write what the plate says, the name and the job, once more in an sr-only element in a NamedPortrait, as its plate is hidden, unless words beside the portrait say it.
     web: aligns
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html

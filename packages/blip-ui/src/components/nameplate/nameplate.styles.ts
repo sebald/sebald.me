@@ -24,16 +24,16 @@ export const nameplate = {
       '[--key-gap:0px] [--key:0] has-data-[slot=key-cap]:[--key-gap:--theme(--spacing-related)] has-data-[slot=key-cap]:[--key:1.125]',
       '[--most:var(--bui-nameplate-letters,calc(var(--px)*5))] tall:[--most:var(--bui-nameplate-letters,calc(var(--px)*9))]',
       TIGHT,
-      '[--natural:calc(var(--most)*(var(--width)+var(--key))+var(--key-gap))]',
+      '[--natural:calc(max(var(--most)*(var(--letters)+var(--key))+var(--key-gap),var(--most)*var(--info)*0.85)+var(--most)*var(--side)*2)]',
     ],
     variants: {
       variant: {
         default:
-          '[--n-face:var(--bui-nameplate)] [--n-foreground:var(--bui-nameplate-foreground)] [--n-light:var(--bui-nameplate-light)] [--n-rim:var(--bui-nameplate-rim)] [--n-shade:var(--bui-nameplate-shade)]',
+          '[--n-face:var(--bui-nameplate)] [--n-foreground:var(--bui-nameplate-foreground)] [--n-info:var(--bui-nameplate-info)] [--n-light:var(--bui-nameplate-light)] [--n-rim:var(--bui-nameplate-rim)] [--n-shade:var(--bui-nameplate-shade)]',
         place:
-          '[--n-face:var(--bui-nameplate-place)] [--n-foreground:var(--bui-nameplate-place-foreground)] [--n-light:var(--bui-nameplate-place-light)] [--n-rim:var(--bui-nameplate-place-rim)] [--n-shade:var(--bui-nameplate-place-shade)]',
+          '[--n-face:var(--bui-nameplate-place)] [--n-foreground:var(--bui-nameplate-place-foreground)] [--n-info:var(--bui-nameplate-place-info)] [--n-light:var(--bui-nameplate-place-light)] [--n-rim:var(--bui-nameplate-place-rim)] [--n-shade:var(--bui-nameplate-place-shade)]',
         special:
-          '[--n-face:var(--bui-nameplate-special)] [--n-foreground:var(--bui-nameplate-special-foreground)] [--n-light:var(--bui-nameplate-special-light)] [--n-rim:var(--bui-nameplate-special-rim)] [--n-shade:var(--bui-nameplate-special-shade)]',
+          '[--n-face:var(--bui-nameplate-special)] [--n-foreground:var(--bui-nameplate-special-foreground)] [--n-info:var(--bui-nameplate-special-info)] [--n-light:var(--bui-nameplate-special-light)] [--n-rim:var(--bui-nameplate-special-rim)] [--n-shade:var(--bui-nameplate-special-shade)]',
       } satisfies Record<NonNullable<NameplateProps['variant']>, ClassValue>,
     },
     defaultVariants: { variant: 'default' },
@@ -46,13 +46,18 @@ export const nameplate = {
    */
   plate: cva({
     base: [
-      'relative isolate mx-auto flex items-center justify-center gap-related',
+      'relative isolate mx-auto flex flex-wrap content-center items-center justify-center gap-x-related gap-y-[0.25em]',
       'text-[length:min(var(--most),calc((100cqi-var(--tight)*2-max(var(--key-gap),var(--keys-gap,0px)))/(max(var(--letters),var(--widest,0))+max(var(--key),var(--keys,0)))),calc(100cqi/(var(--longest,0.001)*0.615)))]',
-      'h-[calc(var(--height)*1em)] w-[min(100cqi,calc((var(--width)+var(--key))*1em+var(--key-gap)))]',
+      // The second line's letters: in a list those of its longest one
+      '[--job:min(0.85em,calc((100cqi-var(--tight)*2)/max(var(--info),var(--widest-info,0),0.001)))]',
+      '[--words:max(calc((var(--letters)+var(--key))*1em+var(--key-gap)),calc(var(--info)*var(--job)))]',
+      // Its gap, itself, and a little under it for a `g`
+      '[--more:0px] has-data-[slot=nameplate-info]:[--more:calc(0.35em+var(--job))] has-data-[slot=nameplate-info]:pb-[0.1em]',
+      'h-[calc(1.7em+var(--more))] w-[min(100cqi,calc(var(--words)+var(--side)*2em))]',
       '[--line:max(1px,round(0.14em,1px))]',
-      '[--beside:min(calc(var(--side)*1em),calc((100cqi-(var(--letters)+var(--key))*1em-var(--key-gap))/2))] [--edge:min(var(--line),calc(var(--beside)/2))]',
-      // How much of its height a `Face` puts over the portrait's edge; only the rest takes room
-      'mt-[calc(var(--rise,0)*var(--height)*-1em)]',
+      '[--beside:min(calc(var(--side)*1em),calc((100cqi-var(--words))/2))] [--edge:min(var(--line),calc(var(--beside)/2))]',
+      // How much of a plate with one line a `Face` puts over the portrait's edge; only the rest takes room
+      'mt-[calc(var(--rise,0)*-1.7em)]',
       // The rim left and right; the face over it has the rim above and below
       'before:absolute before:inset-x-0 before:inset-y-(--line) before:-z-1 before:bg-(--n-rim)',
       'group-data-quiet/face:brightness-80',
@@ -85,5 +90,9 @@ export const nameplate = {
   /** Exact, as a `FaceName`'s: Chrome on Linux sets letters on whole pixels, wider than their room */
   name: cva({
     base: 'leading-none whitespace-nowrap text-(--n-foreground) [text-rendering:geometricPrecision]',
+  }),
+  /** A row to itself, below a key too */
+  info: cva({
+    base: 'order-1 w-full text-center text-[length:var(--job)] leading-none whitespace-nowrap text-(--n-info) [text-rendering:geometricPrecision]',
   }),
 };

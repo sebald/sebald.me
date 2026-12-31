@@ -21,6 +21,14 @@ rules:
     text: Reckon a plate's room with nameplateSize, with the variant and the letters it is drawn with, never with numbers of your own.
     web: neutral
     markers: [review]
+  - id: C-NAMEPLATE-7
+    text: Put a second line on a plate as a NameplateInfo straight in the Nameplate, never a line break, a Text or a wrapper of your own, which the plate can't size.
+    web: neutral
+    markers: [review]
+  - id: T-NAMEPLATE-2
+    text: Keep a NameplateInfo to a word or two about who or what is named, a job, and give a narrow plate a short form of it.
+    web: neutral
+    markers: [review]
   - id: T-NAMEPLATE-1
     text: Keep a name to one word or two; it stands in one line, and a long one gets small letters.
     web: neutral

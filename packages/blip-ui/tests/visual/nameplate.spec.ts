@@ -34,13 +34,16 @@ for (const [scale, layout, letters] of SHOWN)
     page,
   }) => {
     await open(page, 'overview', scale, layout);
-    for (const [name, variant] of [
+    for (const [name, variant, info = ''] of [
       ['Nadia', 'default'],
       ['Kitchen', 'place'],
       ['Yoghurt', 'special'],
+      ['Leni', 'default', 'Office dog'],
+      ['Kitchen', 'place', 'Floor 2'],
+      ['Yoghurt', 'special', 'Gone'],
     ] as const) {
-      const { width, height } = await drawn(page, name);
-      const size = nameplateSize(name, { variant, letters });
+      const { width, height } = await drawn(page, `${name}${info}`);
+      const size = nameplateSize(name, { variant, letters, info });
       expect(Math.abs(width - size.width * scale)).toBeLessThan(0.1);
       expect(Math.abs(height - size.height * scale)).toBeLessThan(0.1);
     }
@@ -65,15 +68,27 @@ test('gets smaller letters in a container of any width, never a second line', as
       for (let width = 40; width <= 130; width++) {
         box.style.width = `${width}px`;
         const plate = one.firstElementChild!.getBoundingClientRect();
-        const name = one.querySelector(':scope > span > span:last-of-type')!;
-        const letters = document.createRange();
-        letters.selectNodeContents(name);
-        const text = letters.getBoundingClientRect();
+        const spans = [
+          ...one.querySelectorAll(':scope > span > span:not(:empty)'),
+        ];
+        const lines = spans.map(span => {
+          const letters = document.createRange();
+          letters.selectNodeContents(span);
+          return letters;
+        });
+        // The boxes, one letter's size high: a range is as high as the font, which is more
+        const [name, info] = spans.map(span => span.getBoundingClientRect());
         if (
           plate.width > width + 0.1 ||
-          text.left < plate.left ||
-          text.right > plate.right ||
-          letters.getClientRects().length !== 1
+          lines.some(line => {
+            const { left, right } = line.getBoundingClientRect();
+            return (
+              left < plate.left ||
+              right > plate.right ||
+              line.getClientRects().length !== 1
+            );
+          }) ||
+          (info && (info.top < name!.bottom || info.bottom > plate.bottom))
         )
           wrong.push(`${one.textContent} in ${width}`);
       }
@@ -81,6 +96,30 @@ test('gets smaller letters in a container of any width, never a second line', as
     return wrong;
   });
   expect(off).toEqual([]);
+});
+
+test('a long second line takes the plate’s sides, then gets smaller, and never the name', async ({
+  page,
+}) => {
+  await open(page, 'overview');
+  const sizes = await plate(page, 'LeniOffice dog').evaluate(root => {
+    const box = root.parentElement!.appendChild(document.createElement('div'));
+    box.append(root);
+    const [name, info] = ['span', '[data-slot=nameplate-info]'].map(part =>
+      root.querySelector(part),
+    );
+    return [200, 80, 50].map(width => {
+      box.style.width = `${width}px`;
+      return [name, info].map(one =>
+        parseFloat(getComputedStyle(one!).fontSize),
+      );
+    });
+  });
+  // 76.5 px of letters: with all its sides, with a little, and too long
+  expect(sizes[0]).toEqual([15, 12.75]);
+  expect(sizes[1]).toEqual([15, 12.75]);
+  expect(sizes[2]![0]).toBe(15);
+  expect(sizes[2]![1]).toBeCloseTo(47.5 / 6, 1);
 });
 
 test('fits a parent of any kind, and keeps its width in one that fits its content', async ({
@@ -271,6 +310,20 @@ test('a face’s plate is darker once dealt with, and has a line below it with t
 
 test.describe('in forced colours', () => {
   test.use({ forcedColors: 'active' });
+
+  test('both lines show', async ({ page }) => {
+    await open(page, 'overview');
+    const [ground, ...lines] = await plate(page, 'LeniOffice dog').evaluate(
+      root => [
+        getComputedStyle(document.body).backgroundColor,
+        ...[...root.querySelectorAll('span > span:not(:empty)')]
+          .filter(one => one.childElementCount === 0)
+          .map(one => getComputedStyle(one).color),
+      ],
+    );
+    expect(lines).toHaveLength(2);
+    for (const colour of lines) expect(colour).not.toBe(ground);
+  });
 
   test('the focused face’s line still shows, and no other', async ({
     page,

@@ -124,17 +124,16 @@ export const PortraitFallback = ({
 
 export interface NamedPortraitProps {
   /**
-   * A `Portrait`, its `Nameplate`, the name once more in words for a screen
-   * reader (`sr-only`), as the plate is hidden, and a small `Text` as needed
+   * A `Portrait`, its `Nameplate`, and what that says once more in words for a
+   * screen reader (`sr-only`), as the plate is hidden
    */
   children: ReactNode;
   className?: string;
 }
 
 /**
- * A portrait to look at with its name on its lower edge, as on a `Face`, and a
- * quiet line under it. Nothing to press, and no role of its own: in a list it
- * goes in the item
+ * A portrait to look at with its name on its lower edge, as on a `Face`.
+ * Nothing to press, and no role of its own: in a list it goes in the item
  */
 export const NamedPortrait = ({ className, children }: NamedPortraitProps) => (
   <div data-slot="named-portrait" className={portrait.named({ className })}>

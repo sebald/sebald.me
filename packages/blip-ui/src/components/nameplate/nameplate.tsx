@@ -3,6 +3,8 @@
 import {
   Children,
   type CSSProperties,
+  isValidElement,
+  type ReactElement,
   type ReactNode,
   use,
   useLayoutEffect,
@@ -22,10 +24,32 @@ export interface NameplateProps {
    * @default 'default'
    */
   variant?: 'default' | 'place' | 'special';
-  /** The name, in one line, and after it a `KeyCap` of one letter where a key picks what it names */
+  /**
+   * The name, in one line, and after it a `KeyCap` of one letter where a key
+   * picks what it names, or a `NameplateInfo` for a second line
+   */
   children: ReactNode;
   className?: string;
 }
+
+export interface NameplateInfoProps {
+  /** A word or two, in one line */
+  children: string;
+  className?: string;
+}
+
+/**
+ * A second, quieter line on a `Nameplate`: a job, straight in the plate. A long one gets smaller
+ * letters of its own, the name keeps its size
+ */
+export const NameplateInfo = ({ className, children }: NameplateInfoProps) => (
+  <span data-slot="nameplate-info" className={styles.info({ className })}>
+    {oneLine(children)}
+  </span>
+);
+
+const isInfo = (child: ReactNode): child is ReactElement<NameplateInfoProps> =>
+  isValidElement(child) && child.type === NameplateInfo;
 
 const isText = (child: ReactNode) =>
   typeof child === 'string' || typeof child === 'number';
@@ -42,9 +66,13 @@ export const Nameplate = ({
 }: NameplateProps) => {
   const parts = Children.toArray(children);
   const name = oneLine(parts.filter(isText).join(''));
-  const { letters, side, width, height } = plateOf(name, variant);
+  const line = parts.find(isInfo);
+  const { letters, info, side } = plateOf(name, variant, line?.props.children);
   const report = use(NameContext);
-  useLayoutEffect(() => report?.({ plate: letters }), [report, letters]);
+  useLayoutEffect(
+    () => report?.({ plate: letters, info }),
+    [report, letters, info],
+  );
   return (
     <span
       aria-hidden
@@ -53,9 +81,8 @@ export const Nameplate = ({
       style={
         {
           '--letters': letters,
+          '--info': info,
           '--side': side,
-          '--width': width,
-          '--height': height,
         } as CSSProperties
       }
     >

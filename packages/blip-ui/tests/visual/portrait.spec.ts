@@ -63,7 +63,7 @@ for (const [scale, layout] of [
   [2.25, 'wide'],
   [1.256, 'tall'],
 ] as const)
-  test(`at ${scale}x ${layout} a plate lies on its portrait's lower edge, and all of a list have one letter size`, async ({
+  test(`at ${scale}x ${layout} a plate lies as far over its portrait's lower edge with a job as without, and a list has one size for names and one for jobs`, async ({
     page,
   }) => {
     await page.goto(story('suspects', scale, layout));
@@ -77,33 +77,36 @@ for (const [scale, layout] of [
             root.querySelector(part)?.getBoundingClientRect();
           const art = box('[data-slot=portrait]')!;
           const plate = box('[data-slot=nameplate] > span')!;
-          const line = box('[data-slot=text]');
+          const size = (part: string) => {
+            const one = root.querySelector(part);
+            return one ? parseFloat(getComputedStyle(one).fontSize) : undefined;
+          };
+          const name = size('[data-slot=nameplate] > span')!;
           const middle = (rect: DOMRect) => rect.x + rect.width / 2;
           return {
-            offEdge: Math.abs(plate.y + plate.height / 2 - art.bottom),
-            offMiddle: Math.max(
-              ...[plate, line].map(rect =>
-                rect ? Math.abs(middle(rect) - middle(art)) : 0,
-              ),
-            ),
+            // Half of a plate with one line, 1.7 of its letters high
+            offEdge: Math.abs(art.bottom - plate.top - 0.85 * name),
+            offMiddle: Math.abs(middle(plate) - middle(art)),
             wider: plate.width - art.width,
-            lineOver: line ? plate.bottom - line.top : 0,
+            room: root.getBoundingClientRect().bottom - plate.bottom,
             square: Math.abs(art.width - art.height),
-            letters: getComputedStyle(
-              root.querySelector('[data-slot=nameplate] > span')!,
-            ).fontSize,
+            name,
+            job: size('[data-slot=nameplate-info]'),
           };
         }),
       );
     expect(shown).toHaveLength(5);
     for (const one of shown) {
-      expect(one.offEdge).toBeLessThan(1);
+      expect(one.offEdge).toBeLessThan(0.1);
       expect(one.offMiddle).toBeLessThan(0.1);
       expect(one.wider).toBeLessThan(0.1);
-      expect(one.lineOver).toBeLessThan(0.1);
+      expect(Math.abs(one.room)).toBeLessThan(0.1);
       expect(one.square).toBeLessThan(0.1);
     }
-    expect(new Set(shown.slice(1).map(one => one.letters)).size).toBe(1);
+    const listed = shown.slice(1);
+    expect(new Set(listed.map(({ name }) => name)).size).toBe(1);
+    expect(new Set(listed.map(({ job }) => job)).size).toBe(1);
+    expect(listed[0]!.job).toBeLessThan(listed[0]!.name);
   });
 
 test('a named portrait reads as its words in a list, with nothing to press', async ({
@@ -113,18 +116,10 @@ test('a named portrait reads as its words in a list, with nothing to press', asy
   const list = page.getByRole('list', { name: 'Suspects' });
   await expect(list).toMatchAriaSnapshot(`
     - list "Suspects":
-      - listitem:
-        - text: Jo
-        - paragraph: PM
-      - listitem:
-        - text: Nadia
-        - paragraph: Designer
-      - listitem:
-        - text: Walter
-        - paragraph: Boss
-      - listitem:
-        - text: Leni
-        - paragraph: Office dog
+      - listitem: Jo, PM
+      - listitem: Nadia, Designer
+      - listitem: Walter, Boss
+      - listitem: Leni, Office dog
   `);
   await expect(page.getByRole('button')).toHaveCount(0);
 });

@@ -1,6 +1,5 @@
-import { Nameplate } from '../../nameplate/nameplate';
+import { Nameplate, NameplateInfo } from '../../nameplate/nameplate';
 import { Content } from '../../parts/parts';
-import { Text } from '../../text/text';
 import { Window } from '../../window/window';
 import {
   NamedPortrait,
@@ -18,7 +17,7 @@ const SUSPECTS = [
 
 /**
  * Who a case is about, to look at and not to press. The plates are hidden from
- * a screen reader, so each name is there once more in words. The large one is
+ * a screen reader, so each name and job is there once more in words. The large one is
  * named in the question beside it
  */
 export function Suspects() {
@@ -41,9 +40,13 @@ export function Suspects() {
                 <Portrait className="tall:size-[calc(var(--px)*40)]">
                   <PortraitFallback>{name.slice(0, 2)}</PortraitFallback>
                 </Portrait>
-                <Nameplate>{name}</Nameplate>
-                <span className="sr-only">{name}</span>
-                <Text size="small">{job}</Text>
+                <Nameplate>
+                  {name}
+                  <NameplateInfo>{job}</NameplateInfo>
+                </Nameplate>
+                <span className="sr-only">
+                  {name}, {job}
+                </span>
               </NamedPortrait>
             </li>
           ))}

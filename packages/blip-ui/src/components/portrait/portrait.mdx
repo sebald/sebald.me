@@ -128,28 +128,29 @@ which cuts off what is past its frame. `NamedPortrait` holds the two and lays th
 plate half over the portrait's lower edge, as a `Face` does. It takes any `size`, or a
 `size-*` class on the `Portrait`, and the plate gets no wider than the art.
 
-A small `Text` under it is the quiet line, a job. It keeps its size: where it is wider than
-the art it makes room on both sides, and where there is none it breaks between words.
+A job goes on the plate too, as its second line, a `NameplateInfo`.
 
 `PortraitList` puts several side by side, an `li` for each, and gives all plates
-the letter size the longest name needs. One portrait alone needs no list.
+the letter size the longest name needs, and all jobs that of the longest job. One portrait alone needs no list.
 
 ```tsx
 <PortraitList aria-label="Suspects">
   <li>
     <NamedPortrait>
       <Portrait>…</Portrait>
-      <Nameplate>Leni</Nameplate>
-      <span className="sr-only">Leni</span>
-      <Text size="small">Office dog</Text>
+      <Nameplate>
+        Leni
+        <NameplateInfo>Office dog</NameplateInfo>
+      </Nameplate>
+      <span className="sr-only">Leni, Office dog</span>
     </NamedPortrait>
   </li>
 </PortraitList>
 ```
 
-The plate is hidden from a screen reader, so write the name once more in an
-`sr-only` element, before the line. Leave it off only where words beside the portrait
-say the name. Where the line has no room, give it `sr-only` too rather than leave it out.
+The plate is hidden from a screen reader, so write all it says once more in an
+`sr-only` element, the job in full where the plate has a short form. Leave it off only
+where words beside the portrait say it.
 
 <Canvas of={PortraitStories.Suspects} />
 
