@@ -112,15 +112,6 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
   const rings: Ring[] = [];
   let tick = 0;
   let struck: number | null = null;
-  const view = {
-    rain: rain as readonly Readonly<Drop>[],
-    rings: rings as readonly Readonly<Ring>[],
-    seen: 0,
-    flash: 0,
-    bolt: false,
-    lampOut: false,
-    redOut: false,
-  };
 
   const fall = (drop: Drop) => {
     const speed = drop.far ? 3 : 5;
@@ -155,15 +146,18 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
     },
     look: () => {
       const round = tick % LAMP_EVERY;
-      view.seen = struck === null ? 0 : SEEN[struck]!;
-      view.flash = struck === null ? 0 : (FLASH[struck] ?? 0);
-      view.bolt = struck !== null && struck < BOLT_TICKS;
-      view.lampOut =
-        struck === null &&
-        tick > LAMP_FIRST &&
-        LAMP_OUT.some(([from, to]) => round >= from && round < to);
-      view.redOut = struck === null && tick % RED_EVERY >= RED_ON;
-      return view;
+      return {
+        rain: rain as readonly Readonly<Drop>[],
+        rings: rings as readonly Readonly<Ring>[],
+        seen: struck === null ? 0 : SEEN[struck]!,
+        flash: struck === null ? 0 : (FLASH[struck] ?? 0),
+        bolt: struck !== null && struck < BOLT_TICKS,
+        lampOut:
+          struck === null &&
+          tick > LAMP_FIRST &&
+          LAMP_OUT.some(([from, to]) => round >= from && round < to),
+        redOut: struck === null && tick % RED_EVERY >= RED_ON,
+      };
     },
   };
 };

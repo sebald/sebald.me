@@ -477,7 +477,7 @@ export class Arena {
   visualKey(): string | null {
     if (this.effects.length > 0 || this.frozen > 0) return null;
     const [l, r] = this.fighters;
-    return `${l.x},${l.y},${l.drawing},${l.flip ? 1 : 0},${l.sink},${l.turns},${l.dyed ? 1 : 0},${l.hidden ? 1 : 0},${l.below ? 1 : 0},${l.stuck ? 1 : 0},${l.mouth ?? ''},${l.chair ? `${l.chair.x}:${l.chair.turned ? 1 : 0}` : ''}|${r.x},${r.y},${r.drawing},${r.flip ? 1 : 0},${r.sink},${r.turns},${r.dyed ? 1 : 0},${r.hidden ? 1 : 0},${r.below ? 1 : 0},${r.stuck ? 1 : 0},${r.mouth ?? ''},${r.chair ? `${r.chair.x}:${r.chair.turned ? 1 : 0}` : ''}|${this.dark},${this.spot?.side ?? -1},${this.front?.side ?? -1},${this.reach}`;
+    return `${l.x},${l.y},${l.base},${l.drawing},${l.flip ? 1 : 0},${l.sink},${l.turns},${l.dyed ? 1 : 0},${l.hidden ? 1 : 0},${l.below ? 1 : 0},${l.stuck ? 1 : 0},${l.doing === 'attack' ? 1 : 0},${l.mouth ?? ''},${l.chair ? `${l.chair.x}:${l.chair.turned ? 1 : 0}` : ''}|${r.x},${r.y},${r.base},${r.drawing},${r.flip ? 1 : 0},${r.sink},${r.turns},${r.dyed ? 1 : 0},${r.hidden ? 1 : 0},${r.below ? 1 : 0},${r.stuck ? 1 : 0},${r.mouth ?? ''},${r.chair ? `${r.chair.x}:${r.chair.turned ? 1 : 0}` : ''}|${this.dark},${this.spot?.side ?? -1},${this.front?.side ?? -1}`;
   }
 
   private advance(f: Fighter) {
@@ -489,16 +489,27 @@ export class Arena {
   }
 }
 
-const LENGTHS = new Map<string, { toHit: number; length: number }>();
+type MoveLength = Readonly<{ toHit: number; length: number }>;
+const LENGTHS = new WeakMap<Actor, WeakMap<Actor, Map<string, MoveLength>>>();
 
 /** A move's ticks to the hit and to the end, measured by running it once */
 export const lengthOf = (
   actors: Actors,
   side: 0 | 1,
   kind: StrikeKind,
-): { toHit: number; length: number } => {
-  const key = `${actors.left.id}:${actors.right.id}:${side}:${kind}`;
-  const cached = LENGTHS.get(key);
+): MoveLength => {
+  let byRight = LENGTHS.get(actors.left);
+  if (!byRight) {
+    byRight = new WeakMap();
+    LENGTHS.set(actors.left, byRight);
+  }
+  let byMove = byRight.get(actors.right);
+  if (!byMove) {
+    byMove = new Map();
+    byRight.set(actors.right, byMove);
+  }
+  const key = `${side}:${kind}`;
+  const cached = byMove.get(key);
   if (cached) return cached;
   const arena = new Arena(actors);
   let ticks = 0;
@@ -509,8 +520,11 @@ export const lengthOf = (
     ticks++;
     arena.tick();
   } while (arena.busy);
-  const measured = { toHit: toHit ?? ticks, length: ticks };
-  LENGTHS.set(key, measured);
+  const measured: MoveLength = Object.freeze({
+    toHit: toHit ?? ticks,
+    length: ticks,
+  });
+  byMove.set(key, measured);
   return measured;
 };
 

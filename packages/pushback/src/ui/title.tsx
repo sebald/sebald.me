@@ -235,7 +235,6 @@ export const TitleScreen = ({
         shape={tall ? 'tall' : 'wide'}
         shift={shift}
         struck={entering}
-        paused={covered || view === 'confirm'}
       />
       <div ref={partsRef} className="contents">
         {/* As wide as the logo: placed from the middle, a heading would

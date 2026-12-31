@@ -413,14 +413,16 @@ export const createArenaPainter = ({
         const rx = 14 + q * 120;
         const ry = 2 + q * 6;
         ctx.fillStyle = t < 8 ? LIGHT : GLOW;
-        for (let i = 0; i < 360; i++) {
-          const a = (i * Math.PI) / 180;
-          ctx.fillRect(
-            Math.round(e.x + Math.cos(a) * rx),
-            Math.round(FLOOR + 1 + Math.sin(a) * ry),
-            thick,
-            h,
-          );
+        let lastX = Number.NaN;
+        let lastY = Number.NaN;
+        for (let i = 0; i < 720; i++) {
+          const a = (i * Math.PI) / 360;
+          const x = Math.round(e.x + Math.cos(a) * rx);
+          const y = Math.round(FLOOR + 1 + Math.sin(a) * ry);
+          if (x === lastX && y === lastY) continue;
+          lastX = x;
+          lastY = y;
+          ctx.fillRect(x, y, thick, h);
         }
       },
       crack(e) {

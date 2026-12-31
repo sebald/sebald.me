@@ -108,9 +108,23 @@ const createPainter = (
     if (redOut) lay(layers.redOut);
     if (lampOut) lay(layers.lampOut);
     if (shift > 0) {
-      // The sky over the picture is its own, mirrored: clouds have no way up
+      // The sky over the picture is its own, mirrored: clouds have no way up.
+      // Drawn directly from the sources so 1x direct-paint never self-blits
+      // the on-screen GPU canvas (`tallShift` stays above `layers.window`)
       ctx.setTransform(1, 0, 0, -1, 0, shift);
-      ctx.drawImage(ctx.canvas, 0, shift, width, shift, 0, 0, width, shift);
+      ctx.drawImage(picture, 0, 0, width, shift, 0, 0, width, shift);
+      if (flash && layers.sky) {
+        ctx.globalAlpha = flash * LIT;
+        const [fx, fy] = layers.sky.from;
+        ctx.drawImage(sheet, fx, fy, width, shift, 0, 0, width, shift);
+        ctx.globalAlpha = 1;
+      }
+      if (bolt && layers.bolt) {
+        const [fx, fy] = layers.bolt.from;
+        const [bw] = layers.bolt.size;
+        const [tx] = layers.bolt.to;
+        ctx.drawImage(sheet, fx, fy, bw, shift, tx, 0, bw, shift);
+      }
       ctx.setTransform(1, 0, 0, 1, 0, shift);
     }
     for (const far of [true, false]) {
@@ -136,6 +150,7 @@ const createPainter = (
       if (x + out < width) ctx.fillRect(x + out, y, 1, 1);
       if (out === 1) ctx.fillRect(x, y - 1, 1, 1);
     }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   };
 };
 
@@ -151,20 +166,13 @@ interface TitleArtProps {
    * open before its light has shown who stands in the window
    */
   struck: boolean;
-  /** Stop ticking when covered by a modal */
-  paused?: boolean;
 }
 
 /** The main screen's picture, on one canvas: the office at night, in the rain */
-export const TitleArt = ({
-  shape,
-  shift = 0,
-  struck,
-  paused = false,
-}: TitleArtProps) => {
+export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
   const still = useReducedMotion();
-  const { backing, crisp } = usePixels();
-  const canvasScale = crisp ? 1 : backing;
+  const { scale, backing, crisp } = usePixels();
+  const canvasScale = crisp && Number.isInteger(scale * 4) ? 1 : backing;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [painter, setPainter] = useState<Painter | null>(null);
   const [scene] = useState(() => createTitleScene(shape, shift));
@@ -218,8 +226,8 @@ export const TitleArt = ({
       };
     }
     draw();
-    return still || paused ? undefined : runTicks(60, scene.step, draw);
-  }, [painter, scene, shift, width, height, canvasScale, still, paused]);
+    return still ? undefined : runTicks(60, scene.step, draw);
+  }, [painter, scene, shift, width, height, canvasScale, still]);
 
   return (
     <div

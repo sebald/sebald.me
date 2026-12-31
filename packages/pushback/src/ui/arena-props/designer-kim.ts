@@ -122,7 +122,7 @@ const dyed = (
 const TORNADO_ROWS = Array.from({ length: 24 }, (_, row) => {
   const y = row * 8;
   const r = Math.round(9 + (y / 188) ** 1.35 * 62);
-  const u = new Float32Array(2 * r);
+  const u = new Float64Array(2 * r);
   const bend = new Int16Array(2 * r);
   for (let idx = 0; idx < 2 * r; idx++) {
     const i = idx - r;
