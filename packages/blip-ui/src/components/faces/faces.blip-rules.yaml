@@ -27,7 +27,7 @@ rules:
     markers: [review]
     source: https://www.w3.org/TR/wai-aria-1.2/#aria-keyshortcuts
 when-not:
-  - text: A face that is only looked at, of a speaker or on a result, is a Portrait.
+  - text: A face that is only looked at, of a speaker or on a result, is a Portrait, with its name on it a NamedPortrait.
     use: portrait
   - text: Characters in a list, with more to read than a name, are PickerItems with a small Portrait each.
     use: picker

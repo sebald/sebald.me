@@ -93,6 +93,7 @@ It is a component of its own and not a `variant` of `Tag`: a tag is a word in a 
 8. Low phones without names keep the target’s plate. It lies on the picture’s lower edge as everywhere, and needs half its height below.
 9. In the cast row a plate keeps what the plain name does today: all have one letter size, someone placed has a quieter one, and the keyboard’s focus shows as a line below the plate. A plate is never wider than its face, also on a phone, where that leaves about 45 CSS pixels.
 10. The “Cross out” tile gets the dark ground that placed people and things have (decided). The X on it stays bright.
+11. On the incident screen the suspects have a plate on their portraits (the user's wish: plates wherever they fit, not only in the game), all with one letter size, and their job stays a quiet line under it. The target’s large portrait has the brass plaque. Nothing there can be pressed, so they are `NamedPortrait`s in a `PortraitList`, not `Face`s, and screen readers hear what they hear today. Not plates: the photo’s caption, the office guide’s captions, names in sentences.
 
 ### Limits on the look
 

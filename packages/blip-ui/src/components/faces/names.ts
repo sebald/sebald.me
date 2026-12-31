@@ -1,4 +1,9 @@
-import { createContext } from 'react';
+import {
+  createContext,
+  type CSSProperties,
+  useCallback,
+  useState,
+} from 'react';
 
 /** How much room a name of the row needs: letters without a plate, or a `Nameplate`'s width in `em` */
 export type NameRoom = { letters: number } | { plate: number };
@@ -7,3 +12,22 @@ export type NameRoom = { letters: number } | { plate: number };
 export const NameContext = createContext<
   ((room: NameRoom) => () => void) | null
 >(null);
+
+/** The longest name and the widest plate of the row, which give them all their size */
+export const useLongest = () => {
+  const [names, setNames] = useState<readonly NameRoom[]>([]);
+  const report = useCallback((room: NameRoom) => {
+    const name = { ...room };
+    setNames(all => [...all, name]);
+    return () => setNames(all => all.filter(one => one !== name));
+  }, []);
+  const letters = names.flatMap(name =>
+    'letters' in name ? name.letters : [],
+  );
+  const plates = names.flatMap(name => ('plate' in name ? name.plate : []));
+  const style = {
+    '--longest': letters.length ? Math.max(...letters) : undefined,
+    '--widest': plates.length ? Math.max(...plates) : undefined,
+  } as CSSProperties;
+  return { report, style };
+};

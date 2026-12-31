@@ -111,6 +111,7 @@ places, so the screen stays readable and the cursor has room.
 <Canvas of={PortraitStories.SpeakerLine} />
 <Canvas of={PortraitStories.PartyCard} />
 
+- **With its name on it**, one of several or alone, to look at: in a `NamedPortrait`, below
 - **Before the name in a `PickerItem`**, `small`, in a list of characters. The
   row is the control, the face its picture
 
@@ -119,6 +120,38 @@ a button. A portrait takes no focus and has no handlers; a face to press is a
 [Face](?path=/docs/components-faces--docs), which lists every place a face goes. On the stage itself the game places a portrait
 over its scene as it places any art; the kit's rule on what sits bare on the
 stage is about text.
+
+## With its name
+
+A [Nameplate](?path=/docs/components-nameplate--docs) can't go in a `Portrait`,
+which cuts off what is past its frame. `NamedPortrait` holds the two and lays the
+plate half over the portrait's lower edge, as a `Face` does. It takes any `size`, or a
+`size-*` class on the `Portrait`, and the plate gets no wider than the art.
+
+A small `Text` under it is the quiet line, a job. It keeps its size: where it is wider than
+the art it makes room on both sides, and where there is none it breaks between words.
+
+`PortraitList` puts several side by side, an `li` for each, and gives all plates
+the letter size the longest name needs. One portrait alone needs no list.
+
+```tsx
+<PortraitList aria-label="Suspects">
+  <li>
+    <NamedPortrait>
+      <Portrait>…</Portrait>
+      <Nameplate>Leni</Nameplate>
+      <span className="sr-only">Leni</span>
+      <Text size="small">Office dog</Text>
+    </NamedPortrait>
+  </li>
+</PortraitList>
+```
+
+The plate is hidden from a screen reader, so write the name once more in an
+`sr-only` element, before the line. Leave it off only where words beside the portrait
+say the name. Where the line has no room, give it `sr-only` too rather than leave it out.
+
+<Canvas of={PortraitStories.Suspects} />
 
 ## Usage
 
@@ -129,7 +162,9 @@ stage is about text.
   character, so the name is read once; give one when nothing does
 - **Don't** darken, grey or tint the art to show a state; `state` does it so
   every portrait shows it the same way
-- **Don't** use a portrait for a thing: an item or a place is art of its own
+- **Don't** use a portrait for a thing or a place, whose art is its own. The one
+  exception is a thing that is shown and named as the characters are, as what a
+  case is about
 
 <Rules for="portrait" />
 
@@ -138,6 +173,8 @@ stage is about text.
 - With an `aria-label` or `aria-labelledby`, `role="img"` named by it (the
   art inside is presentational, and `PortraitImage` has an empty `alt`). With
   neither, `aria-hidden`: a decorative face. Attributes you pass are never overridden
+- `NamedPortrait` has no role and nothing to press; `PortraitList` is a list with a
+  name. The words in them are read as text: "Leni, Office dog"
 - The state is not in the name: the text beside the portrait says it
   (`Odo, fallen`)
 - No focus: a portrait is not a control, and the cursor never goes to it

@@ -1,7 +1,7 @@
 page: portrait
 rules:
   - id: C-PORTRAIT-1
-    text: Place a Portrait only at the start of a Line or a SpeechBubble's words (for a speaker the bubble's tail does not point to), beside readouts in a readout window, in a Face, or small before the name in a PickerItem; never in Actions, Controls, a Legend or a Title, and never as something to press by itself.
+    text: Place a Portrait only at the start of a Line or a SpeechBubble's words (for a speaker the bubble's tail does not point to), beside readouts in a readout window, in a Face, in a NamedPortrait, or small before the name in a PickerItem; never in Actions, Controls, a Legend or a Title, and never as something to press by itself.
     web: neutral
     markers: [review]
   - id: C-PORTRAIT-2
@@ -12,6 +12,15 @@ rules:
     text: Keep a Portrait's frame, one stage pixel, and leave a stage pixel between the frames of two faces, as a chosen one grows by that much on a phone.
     web: neutral
     markers: [review]
+  - id: C-PORTRAIT-4
+    text: Lay a Nameplate on a portrait that is only shown with NamedPortrait, and put several in a PortraitList, so all plates have one letter size; never with a position or margin of your own.
+    web: neutral
+    markers: [review]
+  - id: A-PORTRAIT-2
+    text: Write the name once more in an sr-only element in a NamedPortrait, as its plate is hidden, unless words beside the portrait say it.
+    web: aligns
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html
   - id: A-PORTRAIT-1
     text: Give a Portrait an aria-label only when no text beside it names the character; with none it is hidden, and the name and the state (speaking, fallen) are said in words beside it.
     web: aligns

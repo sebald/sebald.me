@@ -9,11 +9,9 @@ import {
   createContext,
   isValidElement,
   use,
-  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from 'react';
 
 import { useKeydown, useKeyScope } from '../../hooks/key-layer';
@@ -23,7 +21,7 @@ import { KeyCap } from '../key-cap/key-cap';
 import { type FaceLook, FaceLookContext } from './face-look';
 import { isStep, stepFace } from './faces.keys';
 import { faces } from './faces.styles';
-import { NameContext, type NameRoom } from './names';
+import { NameContext, useLongest } from './names';
 
 interface Choice {
   value: string | undefined;
@@ -31,25 +29,6 @@ interface Choice {
 }
 
 const ChoiceContext = createContext<Choice | null>(null);
-
-/** The longest name and the widest plate of the row, which give them all their size */
-const useLongest = () => {
-  const [names, setNames] = useState<readonly NameRoom[]>([]);
-  const report = useCallback((room: NameRoom) => {
-    const name = { ...room };
-    setNames(all => [...all, name]);
-    return () => setNames(all => all.filter(one => one !== name));
-  }, []);
-  const letters = names.flatMap(name =>
-    'letters' in name ? name.letters : [],
-  );
-  const plates = names.flatMap(name => ('plate' in name ? name.plate : []));
-  const style = {
-    '--longest': letters.length ? Math.max(...letters) : undefined,
-    '--widest': plates.length ? Math.max(...plates) : undefined,
-  } as CSSProperties;
-  return { report, style };
-};
 
 export interface FacesProps {
   /** What the group is, for assistive technology ("Cast", "Your role") */

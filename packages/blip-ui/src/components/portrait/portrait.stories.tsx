@@ -5,6 +5,7 @@ import {
   Face,
   SpeakerLine as SpeakerLineExample,
 } from './examples/speaker-line';
+import { Suspects as SuspectsExample } from './examples/suspects';
 import { Portrait } from './portrait';
 
 const meta = {
@@ -112,4 +113,16 @@ export const SpeakerLine: Story = {
 export const PartyCard: Story = {
   parameters: { controls: { disable: true } },
   render: () => <PartyCardExample />,
+};
+
+export const Suspects: Story = {
+  parameters: { controls: { disable: true } },
+  decorators: [
+    Story => (
+      <div className="w-fit max-w-[calc(var(--px)*290)]">
+        <Story />
+      </div>
+    ),
+  ],
+  render: () => <SuspectsExample />,
 };
