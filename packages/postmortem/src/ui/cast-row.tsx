@@ -2,11 +2,10 @@
 
 import {
   Face,
-  FaceInfo,
   FaceMark,
-  FaceName,
   Faces,
   KeyCap,
+  Nameplate,
   Portrait,
   usePixels,
 } from '@sebald/blip-ui';
@@ -31,7 +30,7 @@ interface CastRowProps {
   crossing: boolean;
   /** Whether the one selected is only a maybe; null where nobody can be */
   maybe: boolean | null;
-  /** A long hint lies over the names: none, rather than their upper edges */
+  /** A long hint lies over the names: none but the target's, rather than their upper edges */
   nameless?: boolean;
   /** Everything fits: a press names the culprit instead of picking who is next */
   ending: EndingPhase | null;
@@ -53,16 +52,9 @@ interface CastRowProps {
 /** On a phone a face is as large as a thumb, its border included. On the wide stage `useFaceTile` */
 const TALL_TILE = 'tall:[--tile:44px]';
 
-/** On the lower edge of the target's face, where a phone has no line for it under the name */
-const TargetTag = () => (
-  <FaceMark className="mb-(--px) bg-(--bui-ink)/85 px-[2px] text-[10.5px] leading-[1.15] text-(--bui-text-bright)">
-    Target
-  </FaceMark>
-);
-
 /**
- * Each face has its name and number key, so a statement's name finds its
- * face. Placed people stay in the row and keep their key, which is how to
+ * Each face has its name on a plate and its number key, so a statement's name
+ * finds its face. Placed people stay in the row and keep their key, which is how to
  * move them. The X beside them is one more thing to pick, not a mode: one
  * frame says what a press does
  */
@@ -87,17 +79,8 @@ export const CastRow = ({
   const { style, crop } = useFaceTile(row, incident.cast.length + 1);
   const { tall } = usePixels();
   const { names } = useTallBoard();
-  const name = cn(
-    nameless && 'invisible',
-    tall &&
-      (names
-        ? // Just clear of a picked one's border, which grows by a stage pixel:
-          // every pixel of height is the statements'
-          'tall:pt-[calc(var(--px)+1px)] tall:leading-[0.85]'
-        : 'sr-only tall:pt-0'),
-  );
-  // The keys need no room where there are none
-  const info = cn('tall:touch:hidden', nameless && 'invisible');
+  const hasNames = !tall || names;
+  const name = nameless ? 'invisible' : undefined;
   return (
     <div
       ref={row}
@@ -159,7 +142,6 @@ export const CastRow = ({
                 <Portrait className="size-(--tile)">
                   <FaceTile member={member} crop={crop} />
                 </Portrait>
-                {tall && target && <TargetTag />}
                 {/* At the question everyone is placed, and it would only cover faces */}
                 {placed && ending === null && (
                   <FaceMark className={WHOLE_FACE}>
@@ -171,11 +153,25 @@ export const CastRow = ({
                     <MaybeSign on={sign} />
                   </FaceMark>
                 )}
-                <FaceName className={name}>{cardName(member, tall)}</FaceName>
-                <FaceInfo className={info}>
-                  {i < 9 && <KeyCap>{`${i + 1}`}</KeyCap>}
-                  {!tall && target && 'Target'}
-                </FaceInfo>
+                {i < 9 && <KeyCap aria-hidden>{`${i + 1}`}</KeyCap>}
+                {target && (nameless || !hasNames) ? (
+                  // Whole on the face, since a bubble may lie right under it, and
+                  // as wide: a mark widens its face
+                  <FaceMark className="w-0 min-w-full">
+                    <Nameplate variant="special">
+                      {cardName(member, tall)}
+                    </Nameplate>
+                  </FaceMark>
+                ) : (
+                  hasNames && (
+                    <Nameplate
+                      variant={target ? 'special' : 'default'}
+                      className={name}
+                    >
+                      {cardName(member, tall)}
+                    </Nameplate>
+                  )
+                )}
               </Face>
             );
           })}
@@ -193,10 +189,10 @@ export const CastRow = ({
           <Portrait className="size-(--tile)">
             <CrossFace />
           </Portrait>
-          <FaceName className={name}>{tall ? 'X' : 'Cross out'}</FaceName>
-          <FaceInfo className={info}>
-            <KeyCap>X</KeyCap>
-          </FaceInfo>
+          <KeyCap aria-hidden>X</KeyCap>
+          {hasNames && (
+            <Nameplate className={name}>{tall ? 'X' : 'Cross out'}</Nameplate>
+          )}
         </Face>
       </Faces>
     </div>

@@ -22,7 +22,7 @@ import {
   topRow,
   wideRoom,
 } from './art-pixel';
-import { SIGN_FONT } from './room-signs';
+import { signLetters } from './room-signs';
 import { useDevicePixelRatio } from './use-device-pixel-ratio';
 import { useTallBoard } from './use-tall-board';
 import { buildingSize } from './walls';
@@ -274,26 +274,17 @@ export const useBoardMost = (size: number) => {
   };
 };
 
-/** A sign's letters on the wide stage, in the kit's pixels: as high as its small text */
-const WIDE_SIGN_FONT = 4;
-
-/** A sign's letters on a small phone, in CSS pixels, the first that fits its room */
-const TALL_SIGN_FONTS = [12, 11];
-
-/**
- * How large the room signs are against how they are drawn (`roomSignsOf`),
- * the best first: on the wide stage they keep the size of the text beside
- * the board, however large that is, on a small phone they grow to be read
- */
-export const useSignScales = (size: number): readonly number[] => {
+/** How high the room signs' letters are on this board (`signLetters`) */
+export const useSignLetters = (size: number): readonly number[] => {
   const { tall, scale } = usePixels();
-  const board = parseFloat(useBoardPixel(size));
-  return useMemo(() => {
-    const drawn = SIGN_FONT * board;
-    return tall
-      ? [...TALL_SIGN_FONTS.map(font => font / drawn).filter(k => k > 1), 1]
-      : [Math.min(1, (WIDE_SIGN_FONT * scale) / drawn)];
-  }, [tall, scale, board]);
+  const art = parseFloat(useBoardPixel(size));
+  return useMemo(() => signLetters({ tall, scale, art }), [tall, scale, art]);
+};
+
+/** How many stage pixels of the board one of the kit's is */
+export const useKitPixel = (size: number): number => {
+  const { scale } = usePixels();
+  return scale / parseFloat(useBoardPixel(size));
 };
 
 /**

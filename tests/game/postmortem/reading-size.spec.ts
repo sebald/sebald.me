@@ -61,7 +61,9 @@ test.describe('the wide board', { tag: '@desktop-only' }, () => {
       const board = screen(page, 'Board');
       expect(await largest(lines(page))).toBeCloseTo(reader, 1);
       expect(
-        await largest(board.locator('[data-slot=face-name]').first()),
+        await largest(
+          board.locator('[data-slot=face] [data-slot=nameplate]').first(),
+        ),
       ).toBeLessThanOrEqual(reader);
       // What is no sentence goes on growing
       expect(

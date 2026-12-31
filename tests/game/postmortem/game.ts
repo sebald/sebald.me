@@ -390,6 +390,16 @@ export const castMember = (page: Page, name: string) =>
     .getByRole('group', { name: 'Cast' })
     .getByRole('button', { name: new RegExp(`^${escape(shown(name))},`) });
 
+/** A face of the cast row with all it shows: its button is laid over that */
+export const faceOf = (row: Locator, name: RegExp) =>
+  row
+    .locator('[data-slot=face]')
+    .filter({ has: row.page().getByRole('button', { name }) });
+
+/** The plate with someone's name on it, as large as it is drawn */
+export const plateOf = (face: Locator) =>
+  face.locator('[data-slot=nameplate] > span');
+
 /** The X beside the cast row */
 export const crossTool = (page: Page) =>
   screen(page, 'Board').getByRole('button', {
