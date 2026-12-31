@@ -91,7 +91,7 @@ import { Character } from './character';
 import { Controls } from './controls';
 import { DemoLabel } from './demo-label';
 import type { FrameModel } from './draw';
-import { useDuelArenaSync, useDuelProgressRef } from './duel-arena';
+import { useDuelArenaSync } from './duel-arena';
 import { useDuelAudio } from './duel-audio';
 import { PauseOverlay, type PauseState } from './duel-pause';
 import { Frame } from './frame';
@@ -347,10 +347,15 @@ export const DuelScreen = ({
 
   const step: Step | undefined =
     steps[Math.min(cursor.index, steps.length - 1)];
-  const progressRef = useDuelProgressRef(state.phase, step);
+  const stepKind = step?.kind;
+  const stepBefore = step?.kind === 'line' && Boolean(step.before);
   useLayoutEffect(() => {
-    duelProgress.current = progressRef.current;
-  });
+    duelProgress.current = {
+      phase: state.phase,
+      stepKind,
+      before: stepBefore,
+    };
+  }, [state.phase, stepKind, stepBefore]);
   // The run's first scene is in another room, with the player alone in it
   const before =
     step?.kind === 'line' && step.before && !beforeFight.failed && !failed

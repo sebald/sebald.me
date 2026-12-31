@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import type { Arena } from '../lib/arena/arena';
 import type { DuelState, Side } from '../lib/duel';
@@ -25,33 +19,6 @@ interface DuelArenaSyncOptions {
   thrower: Side | null;
 }
 
-/** Tracks committed duel progress for late-loading arena preparation */
-export const useDuelProgressRef = (
-  phase: DuelState['phase'],
-  step: Step | undefined,
-) => {
-  const ref = useRef<{
-    phase: DuelState['phase'];
-    stepKind?: Step['kind'];
-    before: boolean;
-  }>({
-    phase,
-    stepKind: undefined,
-    before: false,
-  });
-  const stepKind = step?.kind;
-  const stepBefore = step?.kind === 'line' && Boolean(step.before);
-  useLayoutEffect(() => {
-    ref.current = {
-      phase,
-      stepKind,
-      before: stepBefore,
-    };
-  }, [phase, stepKind, stepBefore]);
-  return ref;
-};
-
-/** Synchronizes duel script steps with imperative Arena choreography and hit events */
 export const useDuelArenaSync = ({
   arena,
   fought,

@@ -7,24 +7,39 @@ export const TICK_MS = 125;
 
 type ClockListener = (now: number) => void;
 
-const listeners = new Set<ClockListener>();
-let frame = 0;
+const listeners = new Set<{ fn: ClockListener }>();
+let frame: number | null = null;
+let generation = 0;
 
-const tickAll = (now: number) => {
-  for (const listener of listeners) listener(now);
-  if (listeners.size > 0) frame = requestAnimationFrame(tickAll);
-  else frame = 0;
+const schedule = () => {
+  if (frame !== null || listeners.size === 0) return;
+  const token = ++generation;
+  frame = requestAnimationFrame(now => {
+    if (token !== generation) return;
+    frame = null;
+    try {
+      for (const entry of Array.from(listeners)) {
+        if (listeners.has(entry)) entry.fn(now);
+      }
+    } finally {
+      schedule();
+    }
+  });
 };
 
-/** Subscribe to a single shared requestAnimationFrame loop across all active clocks */
 export const subscribeClock = (listener: ClockListener): (() => void) => {
-  listeners.add(listener);
-  if (!frame) frame = requestAnimationFrame(tickAll);
+  const entry = { fn: listener };
+  let active = true;
+  listeners.add(entry);
+  schedule();
   return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0 && frame) {
+    if (!active) return;
+    active = false;
+    listeners.delete(entry);
+    if (listeners.size === 0 && frame !== null) {
+      generation++;
       cancelAnimationFrame(frame);
-      frame = 0;
+      frame = null;
     }
   };
 };
@@ -43,7 +58,7 @@ export const useClock = (running = true, tick = TICK_MS): number => {
     let last = -1;
     const start = performance.now();
     return subscribeClock(now => {
-      const steps = Math.floor((now - start) / tick);
+      const steps = Math.max(0, Math.floor((now - start) / tick));
       if (steps !== last) {
         last = steps;
         setElapsed(steps * tick);

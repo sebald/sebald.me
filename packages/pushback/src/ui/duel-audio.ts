@@ -28,7 +28,6 @@ interface DuelAudioOptions {
   bubble: boolean;
 }
 
-/** Coordinates duel music cues, momentum layers, pause ducking, and combat SFX */
 export const useDuelAudio = ({
   state,
   scene,
