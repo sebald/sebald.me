@@ -29,6 +29,20 @@ describe('nameplateSize', () => {
     );
   });
 
+  it('takes a name as the plate shows it, in one line without spaces round it', () => {
+    assert.deepEqual(nameplateSize('Cross\nout'), nameplateSize('Cross out'));
+    assert.deepEqual(
+      nameplateSize('  Cross   out '),
+      nameplateSize('Cross out'),
+    );
+    assert.match(
+      renderToStaticMarkup(
+        createElement(Nameplate, {} as NameplateProps, ' Cross\nout '),
+      ),
+      />Cross out</,
+    );
+  });
+
   it('counts a typographic apostrophe and an emoji as one letter', () => {
     assert.deepEqual(nameplateSize('Boss’s'), nameplateSize('Lounge'));
     assert.deepEqual(nameplateSize('🍓'), nameplateSize('a'));

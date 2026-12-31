@@ -83,15 +83,16 @@ It is a component of its own and not a `variant` of `Tag`: a tag is a word in a 
 
 ### In Postmortem
 
-1. Signs, names on the board and every name in the cast row are `Nameplate`s (decided). “Cross out” stays plain text: it is a tool, not someone.
+1. Signs, names on the board and every name in the cast row are `Nameplate`s (decided). “Cross out” has one too (decided), so the whole row is built alike.
 2. The word “Target” goes, on desktop and phone. Screen readers still hear “, the target”.
 3. Things look like people. A look of their own would say nothing new: the only thing in a cast is the target.
 4. A name on the board is the cast row’s one word (`cardName`): “Yoghurt”, not “Nadia’s yoghurt”. This ends fault 1.
 5. The plate sits lower, across the feet and the cell’s edge, so low figures like Leni stay in sight. It may then reach into the cell below; `personBoxes` and `tagLift` have to know.
 6. On the board the target’s plate follows the same switch as everyone’s. Names stay off where the player wants them off.
-7. In the cast row the number key moves from its own line onto the plate. The name and its key then share the face’s width, about 75 CSS pixels at 1280×800, so long names (“Production”) get smaller letters than today.
-8. Low phones without names keep the target’s plate, on the lower edge of its picture.
-9. In the cast row a plate keeps what the plain name does today: all have one letter size, someone placed has a quieter one, and the keyboard’s focus shows as a line under the name. A plate is never wider than its face, also on a phone, where that leaves about 45 CSS pixels.
+7. In the cast row the plate lies on its portrait (decided): its middle on the portrait’s bottom line, over the frame and the marks, so portrait, plate and key are one thing. Only its lower half takes room. The key sits in the portrait’s upper left corner, flush with the frame (decided), so the name keeps the letters it has without one and the row needs no `FaceInfo`. The pin stays in the upper right.
+8. Low phones without names keep the target’s plate. It lies on the picture’s lower edge as everywhere, and needs half its height below.
+9. In the cast row a plate keeps what the plain name does today: all have one letter size, someone placed has a quieter one, and the keyboard’s focus shows as a line below the plate. A plate is never wider than its face, also on a phone, where that leaves about 45 CSS pixels.
+10. The “Cross out” tile gets the dark ground that placed people and things have (decided). The X on it stays bright.
 
 ### Limits on the look
 
@@ -102,8 +103,7 @@ It is a component of its own and not a `variant` of `Tag`: a tag is a word in a 
 ## To try while building
 
 - Brass beside the yellow frame, when the target is the one picked.
-- The longest names with a key, on the smallest desktop window: if the letters get too small, the key hangs on the plate’s edge or stays under it.
-- “Cross out” and its X: with the other keys on their plates, its key would be alone on the line below.
+- “Cross out”, the longest name in most rows: it sets the letters of all the others.
 - The brass plate with its screws at a phone’s 45 CSS pixels.
 
 ## Done when

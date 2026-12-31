@@ -237,7 +237,7 @@ export interface FaceProps extends Omit<
    * @default false
    */
   pointed?: boolean;
-  /** A `Portrait` first, then a `FaceMark`, a `FaceName` or a `Nameplate`, and a `FaceInfo` as needed */
+  /** A `Portrait` first, then a `FaceMark`, a `KeyCap`, a `FaceName` or a `Nameplate`, and a `FaceInfo` as needed */
   children: ReactNode;
   className?: string;
 }

@@ -18,8 +18,6 @@ export const faces = {
   root: cva({
     base: [
       'grid w-max gap-regular',
-      // Beside plates a bare name is as high as one, so they line up
-      'has-data-[slot=nameplate]:[--name-high:1.7]',
       // A key on any of its plates makes the letters of all smaller (`Nameplate`'s `--key`)
       'has-[[data-slot=nameplate]_[data-slot=key-cap]]:[--keys-gap:--theme(--spacing-related)] has-[[data-slot=nameplate]_[data-slot=key-cap]]:[--keys:1.125]',
     ],
@@ -31,9 +29,13 @@ export const faces = {
       'group/face relative grid w-max grid-cols-[auto] content-start justify-items-center text-(--bui-text)',
       '*:data-[slot=portrait]:col-start-1 *:data-[slot=portrait]:row-start-1',
       '*:data-[slot=face-mark]:col-start-1 *:data-[slot=face-mark]:row-start-1',
-      // As wide as the face, which it doesn't widen: the plate stands in the middle of it
-      '*:data-[slot=nameplate]:w-full *:data-[slot=nameplate]:pt-related tall:*:data-[slot=nameplate]:pt-joined',
-      '*:data-[slot=nameplate]:[--most:min(0.85em,var(--bui-reading))] tall:*:data-[slot=nameplate]:[--most:0.75em]',
+      // In the upper left corner, on the frame. Opaque, and as bright on a dimmed face. The tall stage's words are large for its faces: there the art limits it, or it takes more than half
+      '*:data-[slot=key-cap]:pointer-events-none *:data-[slot=key-cap]:z-1 *:data-[slot=key-cap]:order-1 *:data-[slot=key-cap]:col-start-1 *:data-[slot=key-cap]:row-start-1 *:data-[slot=key-cap]:self-start *:data-[slot=key-cap]:justify-self-start',
+      '*:data-[slot=key-cap]:bg-(--bui-ink) *:data-[slot=key-cap]:text-[length:min(0.75em,calc(var(--px)*8))] *:data-[slot=key-cap]:text-(--bui-text-bright)',
+      // Half over the portrait's lower edge and over all that lies on it, wherever it is written. The row is as wide as the face, which it doesn't widen
+      '*:data-[slot=nameplate]:pointer-events-none *:data-[slot=nameplate]:z-1 *:data-[slot=nameplate]:order-1 *:data-[slot=nameplate]:col-start-1 *:data-[slot=nameplate]:row-start-2 *:data-[slot=nameplate]:[--rise:0.5]',
+      '*:data-[slot=nameplate]:w-full *:data-[slot=nameplate]:[contain-intrinsic-inline-size:0px]',
+      '*:data-[slot=nameplate]:[--most:var(--bui-nameplate-letters,min(0.85em,var(--bui-reading)))] tall:*:data-[slot=nameplate]:[--most:var(--bui-nameplate-letters,0.75em)]',
     ],
     variants: {
       /** Its line, thicker on a phone, lies over the faces beside it */
@@ -45,7 +47,7 @@ export const faces = {
   button: cva({
     base: [
       'absolute inset-0 z-1 cursor-pointer touch-manipulation outline-none aria-disabled:cursor-default',
-      'group-not-has-[[data-slot=face-name],[data-slot=face]>[data-slot=nameplate]]/face:focus-visible:bui-focus',
+      'group-not-has-[[data-slot=face-name],[data-slot=nameplate]]/face:focus-visible:bui-focus',
     ],
   }),
   /**
@@ -70,14 +72,10 @@ export const faces = {
     },
   }),
   mark: cva({
-    base: [
-      'pointer-events-none z-1 self-end justify-self-center',
-      // A plate takes the face's width here too, and doesn't widen it
-      'has-data-[slot=nameplate]:w-full has-data-[slot=nameplate]:contain-inline-size *:data-[slot=nameplate]:w-full',
-    ],
+    base: 'pointer-events-none z-1 self-end justify-self-center',
   }),
   name: cva({
-    base: [FITTED, 'pt-related leading-[var(--name-high,1.1)] tall:pt-joined'],
+    base: [FITTED, 'pt-related leading-[1.1] tall:pt-joined'],
   }),
   /**
    * As large as the longest name of the row fits, so they all have one size and

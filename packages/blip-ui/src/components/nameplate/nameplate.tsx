@@ -9,7 +9,7 @@ import {
 } from 'react';
 
 import { NameContext } from '../faces/names';
-import { plateOf } from './nameplate.layout';
+import { oneLine, plateOf } from './nameplate.layout';
 import { nameplate as styles } from './nameplate.styles';
 
 export { nameplateSize, type NameplateSizeOptions } from './nameplate.layout';
@@ -31,8 +31,8 @@ const isText = (child: ReactNode) =>
   typeof child === 'string' || typeof child === 'number';
 
 /**
- * The name of someone, something or a place on a plate over a scene or under a
- * face. Its letters get smaller rather than the plate wider than its
+ * The name of someone, something or a place on a plate over a scene or on a
+ * face's lower edge. Its letters get smaller rather than the plate wider than its
  * container. Decorative: what it names says so itself
  */
 export const Nameplate = ({
@@ -41,7 +41,7 @@ export const Nameplate = ({
   children,
 }: NameplateProps) => {
   const parts = Children.toArray(children);
-  const name = parts.filter(isText).join('').trim();
+  const name = oneLine(parts.filter(isText).join(''));
   const { width, height } = plateOf(name, variant);
   const report = use(NameContext);
   useLayoutEffect(() => report?.({ plate: width }), [report, width]);

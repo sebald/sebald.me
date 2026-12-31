@@ -8,7 +8,7 @@ import * as NameplateStories from './nameplate.stories';
 # Nameplate
 
 The name of someone, something or a place, on a plate: a room's sign, a
-name on a board, the name under a face.
+name on a board, the name on a face's lower edge.
 
 <Canvas of={NameplateStories.Default} />
 <Controls of={NameplateStories.Default} />
@@ -48,7 +48,9 @@ The screws tell the special one apart without its colour.
 
 The plate follows from its letters. They are 5 stage pixels high, 9 on the
 tall stage, or what `--bui-nameplate-letters` says on an element around
-it. Where the plate would be wider than its container they get smaller.
+it. In a `Face` they are as large as a `FaceName`'s, unless that is set. Where
+the plate would be wider than its container they get smaller. Line breaks
+and repeated spaces in a name count as one space.
 
 `nameplateSize(name, { variant, letters })` gives the room a plate takes, to
 place it before it is drawn: `Kitchen` is 26 by 8.5 stage pixels. `letters`
@@ -69,20 +71,22 @@ its sign.
 The letters read at 7.32:1 or more, and at 4.97:1 where a face is `done` or
 `disabled`. The brass is browner and darker than the primary, which stays "look here".
 
-## Under a face
+## On a face
 
-A `Face` takes a plate in place of its `FaceName`. All plates of a `Faces`
+A `Face` takes a plate in place of its `FaceName`, straight in it. It puts the
+plate's middle on the portrait's lower edge, over the frame and any mark, so
+the two read as one thing, and gives only the lower half room. All plates of a `Faces`
 have one letter size. One whose face is `done` or `disabled` is darker,
 and the keyboard's focus is a line below it. No prop asks for either.
 
 <Canvas of={NameplateStories.CastWithKeys} />
 
-A key takes about a quarter of a narrow plate. Under a face of 75 CSS
-pixels a name of seven letters keeps about 10 of them, one of ten letters
-about 8. Where that is too small, put the key under the plate, in the
-`FaceInfo`.
+A key goes straight in the `Face`, not on the plate: the face puts it in the
+portrait's upper left corner, and the name keeps its room. On a plate a key
+takes about a quarter of a narrow one, and the letters shrink for it.
 
-On a face without room under it the plate goes in a `FaceMark`.
+A `Stamp` in a `FaceMark` stands at the same edge, half under the plate: move
+the mark up.
 
 ## Usage
 

@@ -4,16 +4,18 @@ import type { NameplateProps } from './nameplate';
 export const nameplate = {
   /**
    * As wide as the plate it holds would like to be, and no wider than its
-   * container: the letters measure themselves against it. Its width is set, as
-   * a size container has none of its own
+   * container: the letters measure themselves against it. A size container has
+   * no width of its own, so it is told one. Both lengths are needed: only a
+   * width with a percentage lets a grid's `auto` column get narrower, and
+   * only the intrinsic one gives a parent that fits its content a width
    */
   root: cva({
     base: [
-      '@container block h-fit max-w-full',
+      '@container block h-fit w-[min(100%,var(--natural))] min-w-0 [contain-intrinsic-inline-size:var(--natural)]',
       // What a key adds to a plate: its box, in the plate's letters, and its gap
       '[--key-gap:0px] [--key:0] has-data-[slot=key-cap]:[--key-gap:--theme(--spacing-related)] has-data-[slot=key-cap]:[--key:1.125]',
       '[--most:var(--bui-nameplate-letters,calc(var(--px)*5))] tall:[--most:var(--bui-nameplate-letters,calc(var(--px)*9))]',
-      'w-[calc(var(--most)*(var(--width)+var(--key))+var(--key-gap))]',
+      '[--natural:calc(var(--most)*(var(--width)+var(--key))+var(--key-gap))]',
     ],
     variants: {
       variant: {
@@ -39,10 +41,13 @@ export const nameplate = {
       'text-[length:min(var(--most),calc((100cqi-max(var(--key-gap),var(--keys-gap,0px)))/(max(var(--width),var(--widest,0))+max(var(--key),var(--keys,0)))),calc(100cqi/(var(--longest,0.001)*0.615)))]',
       'h-[calc(var(--height)*1em)] w-[calc((var(--width)+var(--key))*1em+var(--key-gap))]',
       '[--line:max(1px,round(0.14em,1px))]',
+      // How much of its height a `Face` puts over the portrait's edge; only the rest takes room
+      'mt-[calc(var(--rise,0)*var(--height)*-1em)]',
       // The rim left and right; the face over it has the rim above and below
       'before:absolute before:inset-x-0 before:inset-y-(--line) before:-z-1 before:bg-(--n-rim)',
       'group-data-quiet/face:brightness-80',
-      'after:absolute after:inset-x-0 after:top-full after:h-(--bui-px) group-has-focus-visible/face:after:bg-(--bui-primary) in-data-[slot=face-mark]:after:hidden',
+      // A border, as forced colours take a background away. It has no width without the focus: they would show a transparent one
+      'after:absolute after:inset-x-0 after:top-full after:border-(--bui-primary) group-has-focus-visible/face:after:border-b-(length:--bui-px)',
       '*:data-[slot=key-cap]:w-[1.5em] *:data-[slot=key-cap]:min-w-0 *:data-[slot=key-cap]:px-0 *:data-[slot=key-cap]:text-[0.75em] *:data-[slot=key-cap]:leading-none',
       // Drawn as everywhere, a line and a lip: filled it is louder than the name, and reads as a count
       '*:data-[slot=key-cap]:border-(--n-foreground) *:data-[slot=key-cap]:text-(--n-foreground)',
@@ -59,6 +64,6 @@ export const nameplate = {
   }),
   /** Exact, as a `FaceName`'s: Chrome on Linux sets letters on whole pixels, wider than their room */
   name: cva({
-    base: 'leading-none whitespace-pre text-(--n-foreground) [text-rendering:geometricPrecision]',
+    base: 'leading-none whitespace-nowrap text-(--n-foreground) [text-rendering:geometricPrecision]',
   }),
 };

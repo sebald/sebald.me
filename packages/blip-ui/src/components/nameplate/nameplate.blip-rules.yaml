@@ -14,7 +14,7 @@ rules:
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html
   - id: C-NAMEPLATE-4
-    text: Put a KeyCap of one letter after the name only where the plate has the room for it; under a narrow face it goes in the FaceInfo.
+    text: Put a KeyCap of one letter after the name only where the plate has the room for it; on a Face put it straight in the Face, which places it in the portrait's corner.
     web: neutral
     markers: [review]
   - id: C-NAMEPLATE-5
@@ -30,6 +30,10 @@ rules:
     web: aligns
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html
+  - id: C-NAMEPLATE-6
+    text: Put a Face's Nameplate straight in the Face, never in a FaceMark or a FaceName; the Face lays it over the portrait's lower edge.
+    web: neutral
+    markers: [review]
 when-not:
   - text: A state beside a name (`New`, `Done`) is a Tag, not a Nameplate.
     use: tag

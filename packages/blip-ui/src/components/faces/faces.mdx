@@ -52,10 +52,14 @@ list the row is the control and the face its picture.
    lines up. One very long name makes them all small. A line break in it (`Cross\nout`) puts two
    words over each other, where the one line would be too small to read.
    They grow no further than `--bui-reading-max`, where a game sets it
-   A [Nameplate](?path=/docs/components-nameplate--docs) goes in its place, straight in the `Face`: then all plates of a
-   `Faces`, and a bare name beside them, have the size the widest plate needs.
-   In a `FaceMark` it lies over the picture's lower edge, never wider than it
+   A [Nameplate](?path=/docs/components-nameplate--docs) goes in its place, straight in the `Face`, which lays it half
+   over the portrait's lower edge. All plates of a `Faces`, and a bare name
+   beside them, have the size the widest plate needs. Give a row plates or bare
+   names: the lines under a mix don't line up
 4. **FaceInfo**, the quiet line: a `KeyCap`, a word, or both
+5. **KeyCap**, straight in the `Face` instead of in a `FaceInfo`: it sits in the
+   portrait's upper left corner on a ground of its own, as bright on a dimmed
+   face. Give it `aria-hidden`, and keep that corner free of marks
 
 The whole column is the button, laid over the picture. The parts are for the
 eye; `aria-label` says all of it.

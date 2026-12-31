@@ -13,9 +13,12 @@ const SIDE = {
   special: 0.85,
 } as const satisfies Record<Variant, number>;
 
+/** A name as its plate shows it: one line, whatever breaks and spaces it is written with */
+export const oneLine = (name: string) => name.trim().replace(/\s+/g, ' ');
+
 /** A plate's size in `em`, so all of it follows from how large its letters are */
 export const plateOf = (name: string, variant: Variant) => ({
-  width: [...name].length * LETTER + 2 * SIDE[variant],
+  width: [...oneLine(name)].length * LETTER + 2 * SIDE[variant],
   height: HEIGHT,
 });
 

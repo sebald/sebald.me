@@ -6,43 +6,44 @@ import { KeyCap } from '../../key-cap/key-cap';
 import { Portrait, PortraitFallback } from '../../portrait/portrait';
 import { Nameplate } from '../nameplate';
 
-const CAST = ['Nadia', 'Bo', 'Walter', 'Yoghurt'];
-const TARGET = 'Yoghurt';
+const CAST = [
+  { name: 'Nadia', key: '1', label: 'Nadia' },
+  { name: 'Bo', key: '2', label: 'Bo, placed', placed: true },
+  { name: 'Walter', key: '3', label: 'Walter' },
+  { name: 'Yoghurt', key: '4', label: 'Yoghurt, the target', target: true },
+  { name: 'Cross out', key: 'X', label: 'Cross out', art: '×' },
+];
 
 /**
- * Plates under faces, each with the key that picks its face. Everything is
- * about the yoghurt, so its plate is the special one, and Bo's is quiet, as
- * he is on the board already
+ * Faces with a plate on the lower edge and their key in the corner.
+ * Everything is about the yoghurt, so its plate is the special one, and Bo's
+ * is quiet, as he is on the board already
  */
 export function CastWithKeys() {
   const [picked, setPicked] = useState('Nadia');
   useKeys(
-    Object.fromEntries(CAST.map((name, i) => [i + 1, () => setPicked(name)])),
+    Object.fromEntries(
+      CAST.map(({ name, key }) => [key.toLowerCase(), () => setPicked(name)]),
+    ),
   );
   return (
-    <Faces aria-label="Cast">
-      {CAST.map((name, i) => {
-        const target = name === TARGET;
-        const placed = name === 'Bo';
-        return (
-          <Face
-            key={name}
-            aria-label={`${name}${target ? ', the target' : ''}${placed ? ', placed' : ''}`}
-            aria-keyshortcuts={`${i + 1}`}
-            chosen={name === picked}
-            done={placed}
-            onClick={() => setPicked(name)}
-          >
-            <Portrait>
-              <PortraitFallback>{name.slice(0, 2)}</PortraitFallback>
-            </Portrait>
-            <Nameplate variant={target ? 'special' : 'default'}>
-              {name}
-              <KeyCap aria-hidden>{`${i + 1}`}</KeyCap>
-            </Nameplate>
-          </Face>
-        );
-      })}
+    <Faces aria-label="Put on the board">
+      {CAST.map(({ name, key, label, art, placed, target }) => (
+        <Face
+          key={name}
+          aria-label={label}
+          aria-keyshortcuts={key}
+          chosen={name === picked}
+          done={placed}
+          onClick={() => setPicked(name)}
+        >
+          <Portrait>
+            <PortraitFallback>{art ?? name.slice(0, 2)}</PortraitFallback>
+          </Portrait>
+          <KeyCap aria-hidden>{key}</KeyCap>
+          <Nameplate variant={target ? 'special' : 'default'}>{name}</Nameplate>
+        </Face>
+      ))}
     </Faces>
   );
 }
