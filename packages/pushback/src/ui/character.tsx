@@ -44,8 +44,10 @@ export const Character = ({
   const sprite = useSprite(sheet);
   const clock = useClock(!still);
   const [since, setSince] = useState({ pose, at: clock });
-  if (since.pose !== pose) setSince({ pose, at: clock });
-  const elapsed = since.pose === pose ? clock - since.at : 0;
+  // A pause stops the clock, which starts again from zero: the pose's time
+  // starts over with it rather than going negative
+  if (since.pose !== pose || clock < since.at) setSince({ pose, at: clock });
+  const elapsed = since.pose === pose ? Math.max(0, clock - since.at) : 0;
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useLayoutEffect(() => {

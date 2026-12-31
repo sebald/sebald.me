@@ -234,6 +234,31 @@ describe('save', () => {
       null,
       'corrupted fumbles',
     );
+    for (const [label, run] of [
+      [
+        'fractional seed',
+        { ...save.run!, run: { ...save.run!.run, seed: 1.5 } },
+      ],
+      ['fractional attempts', { ...save.run!, attempts: 0.5 }],
+      ['fractional fumbles', { ...save.run!, fumbles: { pm: 1.5 } }],
+      ['fractional lost slot', { ...save.run!, lost: [0.5] }],
+      [
+        'stakeholder before the last slot',
+        {
+          ...save.run!,
+          run: {
+            ...save.run!.run,
+            slots: [save.run!.run.slots.at(-1)!, ...save.run!.run.slots],
+          },
+        },
+      ],
+      ['nothing to throw', { ...save.run!, collected: ['pm-mic-1'] }],
+    ] as const)
+      assert.equal(
+        parseSave(JSON.stringify({ ...save, run }))?.run,
+        null,
+        label,
+      );
   });
 
   it('does nothing without storage', () => {

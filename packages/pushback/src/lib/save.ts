@@ -54,6 +54,10 @@ const DECOYS = new Set<unknown>(['any', 'two', 'same', 'all']);
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
 
+/** Counts, seeds and indices: a fraction would index past every list */
+const isCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+
 const isRunSlot = (value: unknown): boolean => {
   if (!isRecord(value)) return false;
   if (
@@ -66,7 +70,7 @@ const isRunSlot = (value: unknown): boolean => {
     isRecord(slot) &&
     TIERS.has(slot.tier) &&
     isFiniteNumber(slot.accuracy) &&
-    isFiniteNumber(slot.menu) &&
+    isCount(slot.menu) &&
     slot.menu > 0 &&
     (slot.sure === undefined || isFiniteNumber(slot.sure)) &&
     DECOYS.has(slot.decoys) &&
@@ -77,9 +81,7 @@ const isRunSlot = (value: unknown): boolean => {
 const isFumbles = (value: unknown): boolean => {
   if (value === undefined) return true;
   if (!isRecord(value)) return false;
-  return ROLES.every(
-    role => value[role] === undefined || isFiniteNumber(value[role]),
-  );
+  return ROLES.every(role => value[role] === undefined || isCount(value[role]));
 };
 
 const isStats = (value: unknown): boolean => {
@@ -102,20 +104,28 @@ const isSavedRun = (value: unknown): value is SavedRun => {
     !ROLES.includes(value.role as Role) ||
     (value.look !== 'a' && value.look !== 'b') ||
     !isRecord(value.run) ||
-    !isFiniteNumber(value.run.seed) ||
+    !isCount(value.run.seed) ||
     !Array.isArray(value.run.slots) ||
     value.run.slots.length === 0 ||
-    !value.run.slots.every(isRunSlot) ||
+    !value.run.slots.every(
+      (slot, i, all) =>
+        isRunSlot(slot) &&
+        // `openingFor` gives the Stakeholder's scene to the last slot only
+        ((slot as { character: string }).character !== 'stakeholder' ||
+          i === all.length - 1),
+    ) ||
     !Array.isArray(value.run.deck) ||
     value.run.deck.length === 0 ||
     !value.run.deck.every(id => isPairId(id) && !isCloserId(id)) ||
     !isRecord(value.beaten) ||
     !Array.isArray(value.lost) ||
-    !value.lost.every(isFiniteNumber) ||
+    !value.lost.every(isCount) ||
     !Array.isArray(value.collected) ||
     !value.collected.every(id => isPairId(id)) ||
+    // A hand is drawn from these: closers alone would leave an attack empty
+    !value.collected.some(id => !isCloserId(id as string)) ||
     typeof value.finished !== 'boolean' ||
-    !isFiniteNumber(value.attempts) ||
+    !isCount(value.attempts) ||
     !isFumbles(value.fumbles) ||
     !isStats(value.stats)
   )

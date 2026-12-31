@@ -782,31 +782,46 @@ export const DuelScreen = ({
     need: number;
     fixed: number;
   } | null>(null);
+  const measureRoom = useEffectEvent(() => {
+    const el = roomRef.current;
+    if (!el) return;
+    const need = el.offsetHeight;
+    const fixed = heightRef.current?.offsetHeight ?? 0;
+    setRoom(prev =>
+      prev &&
+      prev.tall === tall &&
+      prev.scale === shownScale &&
+      prev.need === need &&
+      prev.fixed === fixed
+        ? prev
+        : { tall, scale: shownScale, need, fixed },
+    );
+  });
+  // One observer for the window's life: `Stage` remounts it after a `small`
+  // or `turned` ask, which may leave the scale and orientation as they were
   useEffect(() => {
     const el = roomRef.current;
     if (!el) return;
-    const observer = new ResizeObserver(() => {
-      const need = el.offsetHeight;
-      const fixed = heightRef.current?.offsetHeight ?? 0;
-      setRoom(prev =>
-        prev &&
-        prev.tall === tall &&
-        prev.scale === shownScale &&
-        prev.need === need &&
-        prev.fixed === fixed
-          ? prev
-          : { tall, scale: shownScale, need, fixed },
-      );
-    });
+    const observer = new ResizeObserver(() => measureRoom());
     observer.observe(el);
     return () => observer.disconnect();
+  }, [measure.small, measure.turn]);
+  // Measured again before the paint at a new scale, not by a new observer
+  useLayoutEffect(() => {
+    measureRoom();
   }, [tall, shownScale]);
+  // The growing window and its height follow the last measure in this
+  // orientation, so a resize does not blank and restart its counters;
+  // only `tallest` waits for a measure at this very scale
+  const sameOrientationRoom = room && room.tall === tall ? room : null;
   const currentRoom =
-    room && room.tall === tall && room.scale === shownScale ? room : null;
+    sameOrientationRoom && sameOrientationRoom.scale === shownScale
+      ? sameOrientationRoom
+      : null;
   const growing =
     !reduced &&
-    currentRoom !== null &&
-    currentRoom.need > currentRoom.fixed + 1;
+    sameOrientationRoom !== null &&
+    sameOrientationRoom.need > sameOrientationRoom.fixed + 1;
   // Held upright, the tallest the window has needed this duel: the room
   // and the window centre on that, so they settle once (on the first long
   // menu) instead of moving with every one (set while rendering, React's
@@ -1257,8 +1272,8 @@ export const DuelScreen = ({
                 left: px(shape.reply.left),
                 width: px(shape.reply.width),
                 bottom: px(LAYOUT.panel.x),
-                height: currentRoom
-                  ? `max(${px(shape.reply.height)}, ${currentRoom.need}px)`
+                height: sameOrientationRoom
+                  ? `max(${px(shape.reply.height)}, ${sameOrientationRoom.need}px)`
                   : px(shape.reply.height),
                 // A long menu grows the window up over the room, never
                 // over the bars: past that the list scrolls
@@ -1268,8 +1283,8 @@ export const DuelScreen = ({
                 left: px(WINDOW_X),
                 right: px(WINDOW_X),
                 top: px(TALL_TOP),
-                height: currentRoom
-                  ? `max(${tallestValue}px, ${currentRoom.need}px)`
+                height: sameOrientationRoom
+                  ? `max(${tallestValue}px, ${sameOrientationRoom.need}px)`
                   : TALL_WINDOW,
                 maxHeight: `calc(100% - ${px(TALL_TOP + 3)} - var(--bui-bar))`,
               }
