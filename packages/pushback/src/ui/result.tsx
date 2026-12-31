@@ -87,13 +87,20 @@ const WIDE_CARD = LEAST.width - 6;
  */
 const ROOMY = 750;
 
-export const ResultScreen = (props: ResultScreenProps) => (
-  <Stage label="Pushback, result">
-    <ResultContent {...props} />
-  </Stage>
-);
+interface ResultContentProps {
+  run: SavedRun;
+  model: ReturnType<typeof resultModel>;
+  sharing: boolean;
+  copied: boolean;
+  sent: 'shared' | 'saved' | null;
+  copy: () => void;
+  share: () => void;
+  back: ReturnType<typeof useBack>;
+  onBack: () => void;
+  onNewRun?: () => void;
+}
 
-const ResultContent = ({
+export const ResultScreen = ({
   run,
   glossary,
   onBack,
@@ -181,6 +188,37 @@ const ResultContent = ({
   };
 
   const back = useBack(onBack);
+
+  return (
+    <Stage label="Pushback, result">
+      <ResultContent
+        run={run}
+        model={model}
+        sharing={sharing}
+        copied={copied}
+        sent={sent}
+        copy={copy}
+        share={share}
+        back={back}
+        onBack={onBack}
+        onNewRun={onNewRun}
+      />
+    </Stage>
+  );
+};
+
+const ResultContent = ({
+  run,
+  model,
+  sharing,
+  copied,
+  sent,
+  copy,
+  share,
+  back,
+  onBack,
+  onNewRun,
+}: ResultContentProps) => {
   const measure = usePixels();
   const shape = shapeOf(measure);
   const short = measure.tall && measure.rows * measure.scale < ROOMY;

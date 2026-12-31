@@ -493,6 +493,7 @@ export const nesPulse = (
     wobble.connect(gainOf(ctx, frequency * vibrato)).connect(osc.frequency);
   }
   osc.connect(env).connect(out);
+  return { source: osc as AudioScheduledSourceNode, end };
 };
 
 export const nesTriangle = (
@@ -504,13 +505,8 @@ export const nesTriangle = (
   slideTo?: number,
 ) => {
   const ctx = out.context;
-  const osc = oscillator(
-    ctx,
-    'triangle',
-    hz(midi),
-    time,
-    time + seconds + 0.05,
-  );
+  const end = time + seconds + 0.05;
+  const osc = oscillator(ctx, 'triangle', hz(midi), time, end);
   const env = gainOf(ctx, 0);
   env.gain.setValueAtTime(volume, time);
   env.gain.setValueAtTime(0, time + seconds);
@@ -518,6 +514,7 @@ export const nesTriangle = (
     osc.frequency.exponentialRampToValueAtTime(hz(slideTo), time + seconds);
   }
   osc.connect(env).connect(out);
+  return { source: osc as AudioScheduledSourceNode, end };
 };
 
 export const nesNoise = (
@@ -529,10 +526,11 @@ export const nesNoise = (
   metal = false,
 ) => {
   const ctx = out.context;
+  const end = time + seconds + 0.05;
   const source = noiseOf(
     ctx,
     time,
-    time + seconds + 0.05,
+    end,
     rate,
     metal ? kitOf(ctx).metal : kitOf(ctx).noise,
   );
@@ -543,6 +541,7 @@ export const nesNoise = (
   }
   env.gain.setValueAtTime(0, time + seconds);
   source.connect(env).connect(out);
+  return { source: source as AudioScheduledSourceNode, end };
 };
 
 export const instrumentOf = (

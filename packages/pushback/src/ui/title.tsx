@@ -157,14 +157,49 @@ const onPicture = ({ picture, logo }: Shape) => ({
 
 type TitleView = 'splash' | 'menu' | 'how' | 'options' | 'glossary' | 'confirm';
 
-export const TitleScreen = (props: TitleScreenProps) => (
-  <Stage label="Pushback, title">
-    <TitleContent {...props} />
-  </Stage>
-);
+interface TitleContentProps extends Omit<TitleScreenProps, 'start'> {
+  view: TitleView;
+  setView: (next: TitleView) => void;
+  returned?: string;
+  close: () => void;
+  show: (next: 'how' | 'options' | 'glossary') => void;
+}
+
+export const TitleScreen = ({
+  start = 'splash',
+  ...rest
+}: TitleScreenProps) => {
+  const [view, setView] = useState<TitleView>(start);
+  const [returned, setReturned] = useState<string>();
+  const close = useCallback(() => {
+    setReturned(view);
+    setView('menu');
+  }, [view]);
+  const track = useTrack();
+  const show = (next: 'how' | 'options' | 'glossary') => {
+    track({ type: 'screen', name: next });
+    setView(next);
+  };
+  return (
+    <Stage label="Pushback, title">
+      <TitleContent
+        {...rest}
+        view={view}
+        setView={setView}
+        returned={returned}
+        close={close}
+        show={show}
+      />
+    </Stage>
+  );
+};
 
 const TitleContent = ({
-  start = 'splash',
+  view,
+  setView,
+  returned,
+  close,
+  show,
   mode,
   onMode,
   onStart,
@@ -174,20 +209,9 @@ const TitleContent = ({
   onErase,
   onAttract,
   glossary,
-}: TitleScreenProps) => {
+}: TitleContentProps) => {
   const effect = useSfx();
-  const [view, setView] = useState<TitleView>(start);
-  const [returned, setReturned] = useState<string>();
-  const close = useCallback(() => {
-    setReturned(view);
-    setView('menu');
-  }, [view]);
   const open = view !== 'splash';
-  const track = useTrack();
-  const show = (next: 'how' | 'options' | 'glossary') => {
-    track({ type: 'screen', name: next });
-    setView(next);
-  };
   const over = view === 'how' || view === 'options';
   const covered = over || view === 'glossary';
   // Any key or a tap goes back (on the tap's click, so the rest of it

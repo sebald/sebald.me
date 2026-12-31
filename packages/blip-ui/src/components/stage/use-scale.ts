@@ -56,6 +56,7 @@ const same = (a: PixelsValue, b: PixelsValue) =>
   a.backing === b.backing;
 
 let svhProbe: HTMLDivElement | null = null;
+let activeScaleMounts = 0;
 
 /**
  * The height of the small viewport, the one with the browser's bars
@@ -64,6 +65,7 @@ let svhProbe: HTMLDivElement | null = null;
  * resizes never mutate the DOM.
  */
 const smallViewportHeight = () => {
+  if (!document.body) return window.innerHeight;
   if (!svhProbe || !svhProbe.isConnected) {
     svhProbe = document.createElement('div');
     svhProbe.setAttribute('aria-hidden', 'true');
@@ -112,6 +114,7 @@ export const useScale = (
     backing: BACKING,
   });
   useLayoutEffect(() => {
+    activeScaleMounts++;
     const size = { width, height };
     const wideSize = { width: wideWidth, height: wideHeight };
     const upright = window.matchMedia(UPRIGHT);
@@ -245,6 +248,10 @@ export const useScale = (
       upright.removeEventListener('change', measure);
       sideways.removeEventListener('change', measure);
       unwatch();
+      if (--activeScaleMounts === 0 && svhProbe) {
+        svhProbe.remove();
+        svhProbe = null;
+      }
     };
   }, [
     fixed,

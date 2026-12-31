@@ -5,22 +5,38 @@ const SOUND_KEY = 'game:sound';
 
 let started = 0;
 let convolvers = 0;
+let disconnects = 0;
+let lastSource: { onended?: (() => void) | null } | null = null;
+let currentCtx: FakeContext | null = null;
 
-const node = (): any =>
-  new Proxy(function () {}, {
-    get: (_, key) =>
-      key === 'then'
-        ? undefined
-        : key === 'value'
-          ? 0
-          : key === Symbol.toPrimitive
-            ? () => 0
-            : key === 'start'
-              ? () => void started++
-              : node(),
-    set: () => true,
+const node = (): any => {
+  const target: Record<string | symbol, unknown> = {};
+  const fn = function () {};
+  return new Proxy(fn, {
+    get: (_, key) => {
+      if (key in target) return target[key];
+      if (key === 'then') return undefined;
+      if (key === 'value') return 0;
+      if (key === Symbol.toPrimitive) return () => 0;
+      if (key === 'context') return currentCtx;
+      if (key === 'start')
+        return () => {
+          started++;
+          lastSource = target as { onended?: (() => void) | null };
+        };
+      if (key === 'disconnect')
+        return () => {
+          disconnects++;
+        };
+      return node();
+    },
+    set: (_, key, value) => {
+      target[key] = value;
+      return true;
+    },
     apply: () => node(),
   });
+};
 
 let made = 0;
 let startState = 'running';
@@ -32,7 +48,7 @@ class FakeContext {
   audioWorklet = undefined;
   constructor() {
     made++;
-    return new Proxy(this, {
+    const proxy = new Proxy(this, {
       get: (target, key, receiver) =>
         key === 'createConvolver'
           ? () => {
@@ -43,6 +59,8 @@ class FakeContext {
             ? Reflect.get(target, key, receiver)
             : node(),
     });
+    currentCtx = proxy;
+    return proxy;
   }
   resume = async () => {};
   suspend = async () => {};
@@ -71,6 +89,9 @@ const stored = () => JSON.parse(store.get(SOUND_KEY) ?? 'null');
 const load = async () => {
   made = 0;
   convolvers = 0;
+  disconnects = 0;
+  lastSource = null;
+  currentCtx = null;
   startState = 'running';
   store.clear();
   for (const k of Object.keys(listeners)) delete listeners[k];
@@ -194,10 +215,10 @@ test('an effect ends early when what it returned is called, on its own', async (
   assert.equal(started, 3, 'the one after it still starts');
 });
 
-test('does not synthesize muted layers or paused music, and shares one convolver', async () => {
+test('does not synthesize muted layers or paused music, backfills on layer raise and unpause, and disconnects effects onended', async () => {
   const engine = await load();
   const unarm = engine.arm();
-  engine.setSettings({ sound: false, music: true });
+  engine.setSettings({ sound: true, music: true });
   const pieceA = {
     name: 'A',
     bpm: 120,
@@ -206,7 +227,7 @@ test('does not synthesize muted layers or paused music, and shares one convolver
       {
         chip: 'psg' as const,
         voice: 'lead' as const,
-        line: 'C5 - - - . . . . . . . . . . . .',
+        line: 'C5 - - - - - - - - - - - - - - -',
         layer: 1 as const,
         reverb: 0.3,
       },
@@ -226,17 +247,63 @@ test('does not synthesize muted layers or paused music, and shares one convolver
       },
     ],
   };
-  started = 0;
-  engine.music(pieceA);
-  assert.equal(started, 0, 'layer 1 track is not synthesized while layer is 0');
-  engine.pause(true);
-  engine.music(pieceB);
-  assert.equal(started, 0, 'paused music does not synthesize notes');
-  assert.equal(
-    convolvers,
-    1,
-    'switching pieces reuses a single shared ConvolverNode',
-  );
-  engine.cut();
-  unarm();
+  try {
+    started = 0;
+    engine.music(pieceA);
+    assert.equal(
+      started,
+      0,
+      'layer 1 track is not synthesized while layer is 0',
+    );
+    // Raising layers mid-bar backfills the active sustained note immediately
+    currentCtx!.currentTime = 0.2;
+    engine.layers(1);
+    assert.equal(started, 1, 'raising layers backfills the held note');
+    engine.layers(0);
+
+    // Pausing stops scheduling; advancing time while paused and unpausing still plays step 0
+    started = 0;
+    engine.pause(true);
+    engine.music(pieceB);
+    assert.equal(started, 0, 'paused music does not synthesize notes');
+    currentCtx!.currentTime = 5;
+    engine.pause(false);
+    assert.equal(
+      started,
+      1,
+      'unpausing resumes from the paused step without skipping',
+    );
+    assert.equal(
+      convolvers,
+      1,
+      'switching pieces reuses a single shared ConvolverNode',
+    );
+
+    // Effect disconnects its gain node when the last scheduled source finishes
+    disconnects = 0;
+    lastSource = null;
+    engine.effect({
+      notes: [
+        {
+          channel: 'triangle',
+          at: 0,
+          midi: 60,
+          seconds: 0.1,
+          volume: 0.2,
+        },
+      ],
+    });
+    assert.equal(disconnects, 0, 'effect output stays connected while playing');
+    const source = lastSource as { onended?: (() => void) | null } | null;
+    assert.equal(
+      typeof source?.onended,
+      'function',
+      'effect wires onended on the last source',
+    );
+    source!.onended!();
+    assert.equal(disconnects, 1, 'effect output disconnects onended');
+  } finally {
+    engine.cut();
+    unarm();
+  }
 });

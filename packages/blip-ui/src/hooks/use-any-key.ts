@@ -32,7 +32,7 @@ export const eventNow = () => new Event('now').timeStamp;
  * it: for what goes with any press, not for what a press does.
  */
 export const usePresses = (
-  onPress: (started: number, event: Event) => boolean,
+  onPress: (started: number, event: KeyboardEvent | MouseEvent) => boolean,
   active = true,
   { alongside = false } = {},
 ) => {
@@ -92,13 +92,17 @@ export const usePresses = (
 
 /**
  * Any key or a tap, for "press start", "tap to continue" and leaving a
- * demo. A tap counts on its click, not its press: whatever opens under
+ * demo. `onPress` receives the triggering `KeyboardEvent` or `MouseEvent`.
+ * A tap counts on its click, not its press: whatever opens under
  * the finger would take the rest of it. The press that opened the screen
  * does not count too, however long it is held, and it hears only on its
  * layer (a dialog over it takes the presses). Plays nothing: what it does
  * decides how it sounds.
  */
-export const useAnyKey = (onPress: (event: Event) => void, active = true) => {
+export const useAnyKey = (
+  onPress: (event: KeyboardEvent | MouseEvent) => void,
+  active = true,
+) => {
   const since = useRef(Infinity);
   useEffect(() => {
     if (active) since.current = eventNow();

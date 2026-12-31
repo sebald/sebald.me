@@ -86,15 +86,47 @@ interface SelectScreenProps {
   onBack: () => void;
 }
 
-export const SelectScreen = (props: SelectScreenProps) => (
-  <Stage label="Pushback, pick a role">
-    <SelectContent {...props} />
-  </Stage>
-);
+interface Cursor {
+  column: number;
+  row: number;
+}
 
-const SelectContent = ({ shipped, onConfirm, onBack }: SelectScreenProps) => {
+interface SelectContentProps {
+  shipped: Partial<Record<Role, Look>>;
+  cursor: Cursor;
+  setCursor: (update: Cursor | ((prev: Cursor) => Cursor)) => void;
+  onConfirm: (role: Role, look: Look) => void;
+  back: ReturnType<typeof useBack>;
+}
+
+export const SelectScreen = ({
+  shipped,
+  onConfirm,
+  onBack,
+}: SelectScreenProps) => {
+  const [cursor, setCursor] = useState<Cursor>({ column: 0, row: 0 });
+  const back = useBack(onBack);
+  return (
+    <Stage label="Pushback, pick a role">
+      <SelectContent
+        shipped={shipped}
+        cursor={cursor}
+        setCursor={setCursor}
+        onConfirm={onConfirm}
+        back={back}
+      />
+    </Stage>
+  );
+};
+
+const SelectContent = ({
+  shipped,
+  cursor,
+  setCursor,
+  onConfirm,
+  back,
+}: SelectContentProps) => {
   const effect = useSfx();
-  const [cursor, setCursor] = useState({ column: 0, row: 0 });
   const role = ROLES[cursor.column]!;
   const look: Look = cursor.row === 0 ? 'a' : 'b';
   const sheet = PLAYER_SHEETS[role][look];
@@ -126,7 +158,6 @@ const SelectContent = ({ shipped, onConfirm, onBack }: SelectScreenProps) => {
     Enter: play,
     ' ': play,
   });
-  const back = useBack(onBack);
 
   const { tall, rows, scale } = usePixels();
   const place = tall
