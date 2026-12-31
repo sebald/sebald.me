@@ -1,0 +1,51 @@
+page: nameplate
+rules:
+  - id: C-NAMEPLATE-1
+    text: Use variant special for the one everything on the screen is about, at most one of them on a screen.
+    web: neutral
+    markers: [review]
+  - id: C-NAMEPLATE-2
+    text: Place a Nameplate from outside, by its container or its data-slot, and give it no margin, size or colour of your own.
+    web: neutral
+    markers: [review]
+  - id: C-NAMEPLATE-3
+    text: Colour plates with the --bui-nameplate tokens, set on the stage, or for one room on the element around its place plate, and keep the letters at 7:1 on the face.
+    web: neutral
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html
+  - id: C-NAMEPLATE-4
+    text: Put a KeyCap of one letter after the name only where the plate has the room for it; on a Face put it straight in the Face, which places it in the portrait's corner.
+    web: neutral
+    markers: [review]
+  - id: C-NAMEPLATE-5
+    text: Reckon a plate's room with nameplateSize, with the variant and the letters it is drawn with, never with numbers of your own.
+    web: neutral
+    markers: [review]
+  - id: C-NAMEPLATE-7
+    text: Put a second line on a plate as a NameplateInfo straight in the Nameplate, never a line break, a Text or a wrapper of your own, which the plate can't size.
+    web: neutral
+    markers: [review]
+  - id: T-NAMEPLATE-2
+    text: Keep a NameplateInfo to a word or two about who or what is named, a job, and give a narrow plate a short form of it.
+    web: neutral
+    markers: [review]
+  - id: T-NAMEPLATE-1
+    text: Keep a name to one word or two; it stands in one line, and a long one gets small letters.
+    web: neutral
+    markers: [review]
+  - id: A-NAMEPLATE-1
+    text: Say in the label of what a Nameplate names, or in sr-only words beside it where that has none, what the plate says, and that it is the special one; the plate is hidden from screen readers.
+    web: aligns
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html
+  - id: C-NAMEPLATE-6
+    text: Put a Face's Nameplate straight in the Face, never in a FaceMark or a FaceName; the Face lays it over the portrait's lower edge.
+    web: neutral
+    markers: [review]
+when-not:
+  - text: A state beside a name (`New`, `Done`) is a Tag, not a Nameplate.
+    use: tag
+  - text: A result over a picture (SHIPPED) is a Stamp, not a Nameplate.
+    use: stamp
+  - text: Something to press is a Button; a Nameplate takes no press and no focus.
+    use: button

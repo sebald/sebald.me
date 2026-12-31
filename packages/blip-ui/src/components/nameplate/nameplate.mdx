@@ -1,0 +1,134 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as NameplateStories from './nameplate.stories';
+
+<Meta of={NameplateStories} />
+
+# Nameplate
+
+The name of someone, something or a place, on a plate: a room's sign, a
+name on a board, the name on a face's lower edge.
+
+<Canvas of={NameplateStories.Default} />
+<Controls of={NameplateStories.Default} />
+
+```tsx
+<Nameplate>Nadia</Nameplate>
+<Nameplate variant="place">Kitchen</Nameplate>
+<Nameplate variant="special">
+  Yoghurt
+  <KeyCap aria-hidden>6</KeyCap>
+</Nameplate>
+```
+
+## Anatomy
+
+1. **Plate**: an opaque face, a light along its top, a shade along its bottom
+   and a dark rim with cut corners. Its lines are whole CSS pixels, thinner on
+   a plate with small letters
+2. **Name**, in one line
+3. **Key**, a `KeyCap` after the name, in the name's colour, a `related` gap
+   from it. Gone under a finger, and the plate closes up
+4. **Second line**, a `NameplateInfo` straight in the plate: a job, smaller than the
+   name and quieter
+5. **Screws**, one at each end of the special one, in its upper corners where
+   there is no room beside the name, and none where they could touch a letter there
+   or the plate has a second line
+
+## Variants
+
+| Variant   | Looks like                      | When to use                                              |
+| --------- | ------------------------------- | -------------------------------------------------------- |
+| `default` | Night blue                      | Who or what this is                                      |
+| `place`   | Slate, or the room's own colour | Where this is                                            |
+| `special` | A brass plaque with two screws  | The one everything is about, at most one of it on screen |
+
+The screws tell the special one apart without its colour. A plate too narrow for them has
+only the brass, so never let the plate alone say what is special.
+
+<Canvas of={NameplateStories.Overview} />
+
+## Size
+
+The plate follows from its letters. They are 5 stage pixels high, 9 on the
+tall stage, or what `--bui-nameplate-letters` says on an element around
+it. In a `Face` they are as large as a `FaceName`'s, unless that is set. Where
+the plate would be wider than its container it first gives up the room beside
+the name, down to about a pixel, and only then the letters get smaller. "Yoghurt"
+under a face of 46 CSS pixels on a phone has letters of 10.6. Line breaks
+and repeated spaces in a name count as one space.
+
+`nameplateSize(name, { variant, letters })` gives the room a plate takes, to
+place it before it is drawn: `Kitchen` is 26 by 8.5 stage pixels. `letters`
+is the same length as `--bui-nameplate-letters`, and the size comes in the
+pixels it counts, a board's own too. It is the size of a plate without a key
+and with all its room.
+
+<Canvas of={NameplateStories.OnABoard} />
+
+## A second line
+
+```tsx
+<Nameplate>
+  Leni
+  <NameplateInfo>Office dog</NameplateInfo>
+</Nameplate>
+```
+
+For a word or two about what is named, as a job. Its letters are 0.85 of the name's. A long
+one widens the plate, then takes the room beside it, then gets smaller letters of its
+own; the name keeps its size. In a `Faces` or a `PortraitList` all names have one size
+and all second lines another. On a portrait the plate lies as far over the lower edge as
+one with a single line, and the rest hangs below.
+
+Under a portrait of 52 CSS pixels "Designer" keeps its full size, "Agile Coach"
+goes down to 7.7 pixels: give a phone a short form, "Coach".
+`nameplateSize(name, { info })` counts the line in. An empty or blank one is no line.
+
+## Colours
+
+`--bui-nameplate` is the face, `-light`, `-shade`, `-rim`, `-foreground` and `-info`, the second line's, the
+rest; the same six for `--bui-nameplate-place` and
+`--bui-nameplate-special`. Set them on the stage. For the colour of one room
+set `--bui-nameplate-place` and its light and shade on the element that places
+its sign.
+
+The letters read at 7.03:1 or more, and at 4.83:1 where a face is `done` or
+`disabled`. On slate and brass that leaves the second line little room to be quieter: there its
+size tells it apart. The brass is browner and darker than the primary, which stays "look here".
+
+## On a face
+
+A `Face` takes a plate in place of its `FaceName`, straight in it. It puts the
+plate's middle on the portrait's lower edge, over the frame and any mark, so
+the two read as one thing, and gives only the lower half room. All plates of a `Faces`
+have one letter size. One whose face is `done` or `disabled` is darker,
+and the keyboard's focus is a line below it. No prop asks for either.
+
+<Canvas of={NameplateStories.CastWithKeys} />
+
+A key goes straight in the `Face`, not on the plate: the face puts it in the
+portrait's upper left corner, and the name keeps its room. On a plate a key
+takes about a quarter of a narrow one, and the letters shrink for it.
+
+A `Stamp` in a `FaceMark` stands at the same edge, half under the plate: move
+the mark up.
+
+A portrait that is only looked at takes a plate the same way in a
+[NamedPortrait](?path=/docs/components-portrait--docs), with its name once more
+in words for a screen reader.
+
+## Usage
+
+- **Do** put it over a scene as it is: it is opaque, so it reads on any ground.
+- **Don't** wrap a name over two lines or cut it off: give it a shorter word.
+- **Don't** use it for a state (a `Tag`), a result (a `Stamp`) or something to
+  press (a `Button`).
+
+<Rules for="nameplate" />
+
+## Accessibility
+
+- `aria-hidden`: what it names says so itself, a cell or a face in its label, a `NamedPortrait` in hidden words
+- The control a key belongs to names it in `aria-keyshortcuts`

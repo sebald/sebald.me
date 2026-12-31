@@ -9,11 +9,9 @@ import {
   createContext,
   isValidElement,
   use,
-  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from 'react';
 
 import { useKeydown, useKeyScope } from '../../hooks/key-layer';
@@ -23,6 +21,7 @@ import { KeyCap } from '../key-cap/key-cap';
 import { type FaceLook, FaceLookContext } from './face-look';
 import { isStep, stepFace } from './faces.keys';
 import { faces } from './faces.styles';
+import { NameContext, useLongest } from './names';
 
 interface Choice {
   value: string | undefined;
@@ -30,27 +29,6 @@ interface Choice {
 }
 
 const ChoiceContext = createContext<Choice | null>(null);
-
-/** Tells the row how long a name is; what it returns takes that back */
-const NameContext = createContext<((letters: number) => () => void) | null>(
-  null,
-);
-
-/** The longest name of the row, which gives them all their size */
-const useLongest = () => {
-  const [names, setNames] = useState<readonly { letters: number }[]>([]);
-  const report = useCallback((letters: number) => {
-    const name = { letters };
-    setNames(all => [...all, name]);
-    return () => setNames(all => all.filter(one => one !== name));
-  }, []);
-  const style = names.length
-    ? ({
-        '--longest': Math.max(...names.map(name => name.letters)),
-      } as CSSProperties)
-    : undefined;
-  return { report, style };
-};
 
 export interface FacesProps {
   /** What the group is, for assistive technology ("Cast", "Your role") */
@@ -238,7 +216,7 @@ export interface FaceProps extends Omit<
    * @default false
    */
   pointed?: boolean;
-  /** A `Portrait` first, then a `FaceMark`, a `FaceName` and a `FaceInfo` as needed */
+  /** A `Portrait` first, then a `FaceMark`, a `KeyCap`, a `FaceName` or a `Nameplate`, and a `FaceInfo` as needed */
   children: ReactNode;
   className?: string;
 }
@@ -281,6 +259,7 @@ export const Face = ({
   return (
     <div
       data-slot="face"
+      data-quiet={done || disabled || undefined}
       className={faces.face({
         raised: Boolean(chosen) || pointed,
         disabled,
@@ -337,7 +316,7 @@ export interface FaceNameProps {
 export const FaceName = ({ className, children }: FaceNameProps) => {
   const letters = Math.max(...children.split('\n').map(line => line.length));
   const report = use(NameContext);
-  useLayoutEffect(() => report?.(letters), [report, letters]);
+  useLayoutEffect(() => report?.({ letters }), [report, letters]);
   return (
     <span
       aria-hidden

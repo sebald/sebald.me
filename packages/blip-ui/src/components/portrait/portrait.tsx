@@ -1,9 +1,10 @@
 'use client';
 
 import { Avatar } from '@base-ui/react/avatar';
-import { type ComponentProps, use } from 'react';
+import { type ComponentProps, type ReactNode, use } from 'react';
 
 import { FaceLookContext } from '../faces/face-look';
+import { NameContext, useLongest } from '../faces/names';
 import { portrait } from './portrait.styles';
 
 export interface PortraitProps extends Omit<
@@ -120,3 +121,52 @@ export const PortraitFallback = ({
     {...props}
   />
 );
+
+export interface NamedPortraitProps {
+  /**
+   * A `Portrait`, its `Nameplate`, and what that says once more in words for a
+   * screen reader (`sr-only`), as the plate is hidden
+   */
+  children: ReactNode;
+  className?: string;
+}
+
+/**
+ * A portrait to look at with its name on its lower edge, as on a `Face`.
+ * Nothing to press, and no role of its own: in a list it goes in the item
+ */
+export const NamedPortrait = ({ className, children }: NamedPortraitProps) => (
+  <div data-slot="named-portrait" className={portrait.named({ className })}>
+    {children}
+  </div>
+);
+
+export interface PortraitListProps {
+  /** Who they are, for assistive technology ("Suspects") */
+  'aria-label': string;
+  /** An `li` for each, with its `NamedPortrait` */
+  children: ReactNode;
+  className?: string;
+}
+
+/** Portraits with their names, side by side in a list; all plates have one letter size */
+export const PortraitList = ({
+  className,
+  children,
+  ...props
+}: PortraitListProps) => {
+  const { report, style } = useLongest();
+  return (
+    <ul
+      // Safari takes a list without its marks for a group
+      // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- in Safari it isn't
+      role="list"
+      data-slot="portrait-list"
+      className={portrait.list({ className })}
+      style={style}
+      {...props}
+    >
+      <NameContext value={report}>{children}</NameContext>
+    </ul>
+  );
+};

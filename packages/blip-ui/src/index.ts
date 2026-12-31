@@ -149,11 +149,15 @@ export {
 export { STAMP_GLYPHS } from './components/stamp/stamp.font';
 export { Stamp, type StampProps, stampSize } from './components/stamp/stamp';
 export {
+  NamedPortrait,
+  type NamedPortraitProps,
   Portrait,
   PortraitFallback,
   type PortraitFallbackProps,
   PortraitImage,
   type PortraitImageProps,
+  PortraitList,
+  type PortraitListProps,
   type PortraitProps,
 } from './components/portrait/portrait';
 export {
@@ -272,6 +276,14 @@ export {
   type TabsProps,
 } from './components/tabs/tabs';
 export { Tag, type TagProps } from './components/tag/tag';
+export {
+  Nameplate,
+  NameplateInfo,
+  type NameplateInfoProps,
+  type NameplateProps,
+  type NameplateSizeOptions,
+  nameplateSize,
+} from './components/nameplate/nameplate';
 export { KeyCap, type KeyCapProps } from './components/key-cap/key-cap';
 export {
   Grid,
