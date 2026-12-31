@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Confirm,
   FLOOR,
   Heading,
   Ledger,
@@ -11,7 +10,6 @@ import {
   Picker,
   PickerGroup,
   PickerItem,
-  PickerSetting,
   SpeechBubble,
   TAIL_REACH,
   TIMER_SIZE,
@@ -22,10 +20,8 @@ import {
   useReducedMotion,
   useAnnounce,
   useAnyKey,
-  useFeedback,
   useFullscreen,
   useKeys,
-  useSound,
 } from '@sebald/blip-ui';
 import {
   useEffect,
@@ -41,7 +37,6 @@ import {
 import type { ArenaCast } from '../lib/arena/cast';
 import { nightOf } from '../lib/arena/light';
 import { DEMO_END_MS, DEMO_PICK_MS, demoAction } from '../lib/attract';
-import { MUSIC, duelCue } from '../lib/audio/music';
 import {
   GHOST,
   GHOST_THERE,
@@ -96,8 +91,10 @@ import { Character } from './character';
 import { Controls } from './controls';
 import { DemoLabel } from './demo-label';
 import type { FrameModel } from './draw';
+import { useDuelArenaSync, useDuelProgressRef } from './duel-arena';
+import { useDuelAudio } from './duel-audio';
+import { PauseOverlay, type PauseState } from './duel-pause';
 import { Frame } from './frame';
-import { FullscreenSetting } from './fullscreen-setting';
 import { Ghost, useGhostPart } from './ghost';
 import { Hud } from './hud';
 import { Learned } from './learned';
@@ -107,7 +104,7 @@ import { VOICES } from './sounds';
 import { TALL_BAR, px } from './stage';
 import { cn } from './styles.utils';
 import { useTrack } from './tracking';
-import { useMusic, useSfx } from './use-sound';
+import { useSfx } from './use-sound';
 import { shapeOf, useStageScale } from './window-shape';
 
 /** Where the demo's words start. Held upright the two stand closer: over their heads */
@@ -269,7 +266,7 @@ export const DuelScreen = ({
   const [storedCursor, setCursor] = useState<Cursor>(() =>
     atStart(scriptKey(initial)),
   );
-  const [pause, setPause] = useState<'off' | 'menu' | 'leave'>('off');
+  const [pause, setPause] = useState<PauseState>('off');
   const paused = pause !== 'off';
   const track = useTrack();
   const [whisperedOn, setWhisperedOn] = useState<number | null>(null);
@@ -278,16 +275,7 @@ export const DuelScreen = ({
   const { crop, tall, scrolls, columns, rows, scale: shownScale } = measure;
   const shape = shapeOf(measure);
   const feet = shape?.feet ?? LAYOUT.feet;
-  const {
-    settings: sound,
-    music,
-    cut,
-    layers,
-    pause: setMusicPaused,
-    toggle: toggleSound,
-  } = useSound();
   const effect = useSfx();
-  const feedback = useFeedback();
 
   const { character } = state.setup;
   const scene = SCENE_OF[character.role];
@@ -359,15 +347,10 @@ export const DuelScreen = ({
 
   const step: Step | undefined =
     steps[Math.min(cursor.index, steps.length - 1)];
-  const stepKind = step?.kind;
-  const stepBefore = step?.kind === 'line' && Boolean(step.before);
+  const progressRef = useDuelProgressRef(state.phase, step);
   useLayoutEffect(() => {
-    duelProgress.current = {
-      phase: state.phase,
-      stepKind,
-      before: stepBefore,
-    };
-  }, [state.phase, stepKind, stepBefore]);
+    duelProgress.current = progressRef.current;
+  });
   // The run's first scene is in another room, with the player alone in it
   const before =
     step?.kind === 'line' && step.before && !beforeFight.failed && !failed
@@ -582,52 +565,19 @@ export const DuelScreen = ({
   // What the arena plays follows the script: who speaks, who attacks and
   // who is left standing. The bars move when the attack lands
   const at = `${key}:${cursor.index}`;
-  const [landedAt, setLandedAt] = useState<string | null>(null);
-  const struck = landedAt === at;
-  const [landing, setLanding] = useState({ at: '', jolt: false });
-  const floored = landing.at === at;
   const thrower = state.exchange?.micDrop === true ? state.exchange.by : null;
-  const stage = useEffectEvent(() => {
-    if (!arena || !fought || !step) return;
-    if (step.kind === 'strike') {
-      arena.listen({
-        onHit: () => setLandedAt(at),
-        onLand: jolt => setLanding({ at, jolt }),
-      });
-      arena.strike(
-        step.by === 'player' ? 0 : 1,
-        step.epic ? 'epic' : 'attack',
-        step.short,
-        state.winner !== null,
-      );
-    } else if (state.phase === 'end') {
-      if (cursor.index > 0) return;
-      arena.gesture(0, state.winner === 'player' ? 'win' : 'lose');
-      arena.gesture(1, state.winner === 'player' ? 'lose' : 'win');
-    } else if (step.kind === 'enter') {
-      if (arena.fighters[0].doing !== 'enter') arena.gesture(0, 'enter');
-    } else if (step.kind === 'line' && step.before) {
-      arena.gesture(0, step.before);
-    } else {
-      if (arena.fighters[0].doing === 'outside') arena.arrive();
-      if (step.kind === 'line') {
-        // Skipped on the way in: they are caught all the same
-        if (entering && state.phase === 'intro') arena.arrive();
-        const closing =
-          thrower === step.speaker &&
-          steps[cursor.index + 1]?.kind !== 'strike';
-        arena.gesture(
-          step.speaker === 'player' ? 0 : 1,
-          closing ? 'boast' : 'talk',
-          step.text,
-        );
-      }
-    }
+  const { struck, floored, jolt } = useDuelArenaSync({
+    arena,
+    fought,
+    entering,
+    state,
+    steps,
+    step,
+    cursorIndex: cursor.index,
+    at,
+    typingDone,
+    thrower,
   });
-  useEffect(() => stage(), [at, arena, fought]);
-  useEffect(() => {
-    if (typingDone && state.phase !== 'end') arena?.hush();
-  }, [arena, typingDone, state.phase, at]);
 
   const defending = state.phase === 'defend' && step?.kind === 'menu';
   const whisper =
@@ -983,59 +933,24 @@ export const DuelScreen = ({
     </>
   );
 
-  useMusic(
-    demo || state.phase === 'end'
-      ? undefined
-      : duelCue({
-          scene,
-          boss: state.boss,
-          exchangesWon: state.stats.exchangesWon,
-        }),
-  );
-  useEffect(() => {
-    if (!demo) layers(state.momentum.player);
-  }, [demo, layers, state.momentum.player]);
-  useEffect(() => {
-    if (demo) return;
-    setMusicPaused(paused);
-    return () => setMusicPaused(false);
-  }, [demo, paused, setMusicPaused]);
-  useEffect(() => {
-    if (!blow) return;
-    cut();
-    if (!fought) effect('hit');
-  }, [blow, cut, effect, fought]);
-  // The music switch as it is when the duel is called, not again on a flip
-  const jingle = useEffectEvent((won: boolean) => {
-    if (sound.music) music(MUSIC[won ? 'win' : 'lose']);
-    else effect(won ? 'win' : 'lose');
+  useDuelAudio({
+    state,
+    scene,
+    step,
+    demo,
+    paused,
+    fought,
+    blow,
+    called,
+    won,
+    struck,
+    floored,
+    burstShown,
+    thrower,
+    ghostLine,
+    bubble: Boolean(bubble),
   });
-  useEffect(() => {
-    if (called) jingle(won);
-  }, [called, won]);
-  const flinching =
-    !demo &&
-    state.phase === 'resolve' &&
-    state.outcome !== null &&
-    (fought ? struck : step?.kind === 'reveal' || step?.kind === 'beat');
-  useEffect(() => {
-    if (floored && !demo) effect('thud');
-  }, [floored, demo, effect]);
-  const fastCounter =
-    state.outcome?.fast === true &&
-    state.outcome.winner === 'player' &&
-    state.exchange?.by === 'opponent' &&
-    state.setup.slot.silence !== null;
-  useEffect(() => {
-    if (!flinching) return;
-    effect('hit');
-    if (fastCounter) effect('fast');
-  }, [flinching, fastCounter, state.exchanges, effect]);
-  const micDropSaid =
-    !demo && burstShown && step?.kind === 'line' && step.speaker === thrower;
-  useEffect(() => {
-    if (micDropSaid) effect('micDrop');
-  }, [micDropSaid, state.exchanges, effect]);
+
   const typed = (sizing: boolean) =>
     step?.kind === 'line' ? (
       <Typewriter
@@ -1048,10 +963,6 @@ export const DuelScreen = ({
         {step.text}
       </Typewriter>
     ) : null;
-  const ghostSpeaks = !demo && Boolean(bubble);
-  useEffect(() => {
-    if (ghostSpeaks && ghostLine) feedback('type', ghostLine, VOICES.ghost);
-  }, [ghostSpeaks, ghostLine, feedback]);
 
   const promptLine =
     state.phase === 'attack' ? prompt(state) : showsHint(state) ? HINT : null;
@@ -1210,9 +1121,7 @@ export const DuelScreen = ({
       // The stage jolts as the loser lands, and only a little as the call
       // does: YOU WIN's slam (160 ms), YOU LOSE's drop (380 ms)
       className={cn(
-        floored &&
-          landing.jolt &&
-          'animate-floor-jolt motion-reduce:animate-none',
+        floored && jolt && 'animate-floor-jolt motion-reduce:animate-none',
         called &&
           (won
             ? 'animate-bui-thud [animation-delay:160ms]'
@@ -1399,49 +1308,19 @@ export const DuelScreen = ({
         speaker="none"
       />
 
-      {pause === 'leave' && (
-        <Confirm
-          title="Leave the duel?"
-          confirm="Leave"
-          onCancel={() => setPause('menu')}
-          onConfirm={() => {
-            track(duelLeft(state));
-            onBack();
-          }}
-        >
-          Back to the roster. The duel counts as neither a win nor a loss.
-        </Confirm>
-      )}
-      {pause === 'menu' && (
-        <div className="absolute inset-x-0 top-0 bottom-(--bui-bar) flex items-center justify-center bg-(--pb-bg)/80">
-          <Window className="w-[60%]">
-            <Text className="mb-[calc(var(--px)*3)] text-center">Paused</Text>
-            <Picker label="Pause">
-              <PickerItem id="resume" onSelect={() => setPause('off')}>
-                Resume
-              </PickerItem>
-              <PickerSetting
-                id="sound"
-                value={sound.music || sound.sound ? 'On' : 'Off'}
-                values={['Off', 'On']}
-                onSelect={toggleSound}
-                onStep={toggleSound}
-              >
-                Sound
-              </PickerSetting>
-              {/* Held upright the bar below has the switch, and the row no room */}
-              {!tall && <FullscreenSetting />}
-              <PickerItem
-                id="back"
-                onSelect={() => (decided ? onBack() : setPause('leave'))}
-              >
-                Back to the roster
-              </PickerItem>
-            </Picker>
-            <Legend keys={[['Esc', 'resume']]} touch="Tap Resume" />
-          </Window>
-        </div>
-      )}
+      <PauseOverlay
+        pause={pause}
+        tall={tall}
+        decided={decided}
+        onResume={() => setPause('off')}
+        onAskLeave={() => setPause('leave')}
+        onCancelLeave={() => setPause('menu')}
+        onLeave={() => {
+          track(duelLeft(state));
+          onBack();
+        }}
+        onBack={onBack}
+      />
     </Frame>
   );
 };
