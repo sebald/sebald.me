@@ -3,7 +3,7 @@
 import { fadeMask, usePixels } from '@sebald/blip-ui';
 import type { StaticImageData } from 'next/image';
 import type { CSSProperties, PropsWithChildren, ReactNode } from 'react';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 import { ARENA } from '../lib/arena/cast';
 import { type Dark, toneOf } from '../lib/arena/light';
@@ -43,6 +43,12 @@ const Room = ({ scene, view }: RoomProps) => {
   const { crisp } = usePixels();
   const { assets, loop, key } = sceneLoop(scene, crisp);
   const [loaded, setLoaded] = useState<string | null>(null);
+  const checkLoaded = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (img?.complete && img.naturalWidth > 0) setLoaded(key);
+    },
+    [key],
+  );
   return (
     <picture
       key={key}
@@ -64,9 +70,7 @@ const Room = ({ scene, view }: RoomProps) => {
         srcSet={assets.poster.src}
       />
       <img
-        ref={img => {
-          if (img?.complete && img.naturalWidth > 0) setLoaded(key);
-        }}
+        ref={checkLoaded}
         src={loop.src}
         alt=""
         width={SCENE.width}

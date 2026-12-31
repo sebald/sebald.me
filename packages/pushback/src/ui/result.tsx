@@ -124,7 +124,9 @@ export const ResultScreen = ({
       return settled;
     });
     pending.current = job;
-    void job.catch(() => {});
+    void job.catch(() => {
+      if (pending.current === job) pending.current = null;
+    });
     return () => {
       live = false;
     };
