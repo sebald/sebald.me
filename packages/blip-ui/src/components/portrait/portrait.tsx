@@ -158,6 +158,9 @@ export const PortraitList = ({
   const { report, style } = useLongest();
   return (
     <ul
+      // Safari takes a list without its marks for a group
+      // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- in Safari it isn't
+      role="list"
       data-slot="portrait-list"
       className={portrait.list({ className })}
       style={style}

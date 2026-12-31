@@ -121,6 +121,8 @@ test('a named portrait reads as its words in a list, with nothing to press', asy
       - listitem: Walter, Boss
       - listitem: Leni, Office dog
   `);
+  // Said outright: Safari's engine takes the bare `ul` for a group, which roles worked out by Playwright don't show
+  await expect(list).toHaveAttribute('role', 'list');
   await expect(page.getByRole('button')).toHaveCount(0);
 });
 
