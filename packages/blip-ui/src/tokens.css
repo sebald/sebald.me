@@ -83,6 +83,27 @@
   /* The darkest red: the rim inside a stopwatch's case */
   --bui-danger-rim: #5e1a16;
 
+  /* Nameplates: the face, a light along its top, a shade under it, the rim
+     round it (a special one's screws too) and the letters. `-place` is a
+     room's, which a game may set anew round each. The special one is brass,
+     browner and darker than the primary beside it. Letters read at 7:1, and
+     at 4.5:1 on a quiet face's plate */
+  --bui-nameplate: #1c2340;
+  --bui-nameplate-light: #38426e;
+  --bui-nameplate-shade: #0f1428;
+  --bui-nameplate-rim: #0b0d16;
+  --bui-nameplate-foreground: #f3eedc;
+  --bui-nameplate-place: #454a5c;
+  --bui-nameplate-place-light: #6b7288;
+  --bui-nameplate-place-shade: #2f3342;
+  --bui-nameplate-place-rim: #0b0d16;
+  --bui-nameplate-place-foreground: #f3eedc;
+  --bui-nameplate-special: #c79a5b;
+  --bui-nameplate-special-light: #f3d9a4;
+  --bui-nameplate-special-shade: #8a5f30;
+  --bui-nameplate-special-rim: #3a2413;
+  --bui-nameplate-special-foreground: #1c0f06;
+
   /* A spark: the hottest highlight, a flash */
   --bui-spark: #fffdf2;
 

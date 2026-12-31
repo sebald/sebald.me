@@ -16,7 +16,13 @@ const EXACT = '[text-rendering:geometricPrecision]';
 
 export const faces = {
   root: cva({
-    base: 'grid w-max gap-regular',
+    base: [
+      'grid w-max gap-regular',
+      // Beside plates a bare name is as high as one, so they line up
+      'has-data-[slot=nameplate]:[--name-high:1.7]',
+      // A key on any of its plates makes the letters of all smaller (`Nameplate`'s `--key`)
+      'has-[[data-slot=nameplate]_[data-slot=key-cap]]:[--keys-gap:--theme(--spacing-related)] has-[[data-slot=nameplate]_[data-slot=key-cap]]:[--keys:1.125]',
+    ],
     variants: { row: { true: 'grid-flow-col auto-cols-auto items-start' } },
   }),
   face: cva({
@@ -25,6 +31,9 @@ export const faces = {
       'group/face relative grid w-max grid-cols-[auto] content-start justify-items-center text-(--bui-text)',
       '*:data-[slot=portrait]:col-start-1 *:data-[slot=portrait]:row-start-1',
       '*:data-[slot=face-mark]:col-start-1 *:data-[slot=face-mark]:row-start-1',
+      // As wide as the face, which it doesn't widen: the plate stands in the middle of it
+      '*:data-[slot=nameplate]:w-full *:data-[slot=nameplate]:pt-related tall:*:data-[slot=nameplate]:pt-joined',
+      '*:data-[slot=nameplate]:[--most:min(0.85em,var(--bui-reading))] tall:*:data-[slot=nameplate]:[--most:0.75em]',
     ],
     variants: {
       /** Its line, thicker on a phone, lies over the faces beside it */
@@ -36,7 +45,7 @@ export const faces = {
   button: cva({
     base: [
       'absolute inset-0 z-1 cursor-pointer touch-manipulation outline-none aria-disabled:cursor-default',
-      'group-not-has-data-[slot=face-name]/face:focus-visible:bui-focus',
+      'group-not-has-[[data-slot=face-name],[data-slot=face]>[data-slot=nameplate]]/face:focus-visible:bui-focus',
     ],
   }),
   /**
@@ -61,9 +70,15 @@ export const faces = {
     },
   }),
   mark: cva({
-    base: 'pointer-events-none z-1 self-end justify-self-center',
+    base: [
+      'pointer-events-none z-1 self-end justify-self-center',
+      // A plate takes the face's width here too, and doesn't widen it
+      'has-data-[slot=nameplate]:w-full has-data-[slot=nameplate]:contain-inline-size *:data-[slot=nameplate]:w-full',
+    ],
   }),
-  name: cva({ base: [FITTED, 'pt-related leading-[1.1] tall:pt-joined'] }),
+  name: cva({
+    base: [FITTED, 'pt-related leading-[var(--name-high,1.1)] tall:pt-joined'],
+  }),
   /**
    * As large as the longest name of the row fits, so they all have one size and
    * what is under them lines up; at most the readouts' size, and the game's limit for words to read. The stage's letters are
@@ -72,7 +87,7 @@ export const faces = {
   word: cva({
     base: [
       EXACT,
-      'text-[length:min(var(--most),calc(100cqi/(var(--longest,var(--letters))*0.615)))] [--most:min(0.85em,var(--bui-reading))] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
+      'text-[length:min(var(--most),calc(100cqi/(var(--longest,var(--letters))*0.615)),calc((100cqi-var(--keys-gap,0px))/(var(--widest,0.001)+var(--keys,0))))] [--most:min(0.85em,var(--bui-reading))] tall:[--most:0.75em] whitespace-pre group-has-focus-visible/face:bui-focus-line',
     ],
   }),
   /** Far enough below the name that its focus line doesn't run through a key */

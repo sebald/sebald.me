@@ -52,6 +52,9 @@ list the row is the control and the face its picture.
    lines up. One very long name makes them all small. A line break in it (`Cross\nout`) puts two
    words over each other, where the one line would be too small to read.
    They grow no further than `--bui-reading-max`, where a game sets it
+   A [Nameplate](?path=/docs/components-nameplate--docs) goes in its place, straight in the `Face`: then all plates of a
+   `Faces`, and a bare name beside them, have the size the widest plate needs.
+   In a `FaceMark` it lies over the picture's lower edge, never wider than it
 4. **FaceInfo**, the quiet line: a `KeyCap`, a word, or both
 
 The whole column is the button, laid over the picture. The parts are for the
@@ -65,7 +68,7 @@ eye; `aria-label` says all of it.
 | `chosen`   | A yellow line, on a phone twice as thick                  | The one picked                          |
 | `"maybe"`  | The same line, dashed                                     | Picked, but not for good                |
 | `pointed`  | A thin white line outside the frame, `chosen` or not      | Something else on the screen names them |
-| `done`     | The art darker, the name quiet                            | Dealt with, still to be pressed         |
+| `done`     | The art darker, the name quiet, a plate darker            | Dealt with, still to be pressed         |
 | `disabled` | The art as anything that is off, the name quiet, no hover | Not now                                 |
 
 `blink` is for a `chosen` face on a screen about this choice alone. `dimmed`
@@ -109,6 +112,6 @@ finds alone: put a `Button` for it under the grid.
 - `Faces` is a group with a name; each `Face` is a toggle button
   (`aria-pressed`). A `maybe` is pressed too: say "maybe" in the label
 - A `disabled` face keeps the focus and says it is unavailable (`aria-disabled`)
-- Focus: the kit's line under the name, or its frame inside a face without one
+- Focus: the kit's line under the name or below its plate, or its frame inside a face without one
 - On a phone make a face, its name included, at least 44 CSS pixels wide and
   high, a thumb's size: a `size-*` class on the `Portrait` sets the art's box

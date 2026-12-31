@@ -1,0 +1,5 @@
+---
+'@sebald/blip-ui': patch
+---
+
+`Nameplate`: the name of someone, a place or the one everything is about, on a plate. Its letters shrink to fit, it can show a key, and `nameplateSize` tells its size before it is drawn. A `Face` and a `FaceMark` take one.

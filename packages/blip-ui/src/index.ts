@@ -272,6 +272,12 @@ export {
   type TabsProps,
 } from './components/tabs/tabs';
 export { Tag, type TagProps } from './components/tag/tag';
+export {
+  Nameplate,
+  type NameplateProps,
+  type NameplateSizeOptions,
+  nameplateSize,
+} from './components/nameplate/nameplate';
 export { KeyCap, type KeyCapProps } from './components/key-cap/key-cap';
 export {
   Grid,

@@ -23,6 +23,7 @@ import { KeyCap } from '../key-cap/key-cap';
 import { type FaceLook, FaceLookContext } from './face-look';
 import { isStep, stepFace } from './faces.keys';
 import { faces } from './faces.styles';
+import { NameContext, type NameRoom } from './names';
 
 interface Choice {
   value: string | undefined;
@@ -31,24 +32,22 @@ interface Choice {
 
 const ChoiceContext = createContext<Choice | null>(null);
 
-/** Tells the row how long a name is; what it returns takes that back */
-const NameContext = createContext<((letters: number) => () => void) | null>(
-  null,
-);
-
-/** The longest name of the row, which gives them all their size */
+/** The longest name and the widest plate of the row, which give them all their size */
 const useLongest = () => {
-  const [names, setNames] = useState<readonly { letters: number }[]>([]);
-  const report = useCallback((letters: number) => {
-    const name = { letters };
+  const [names, setNames] = useState<readonly NameRoom[]>([]);
+  const report = useCallback((room: NameRoom) => {
+    const name = { ...room };
     setNames(all => [...all, name]);
     return () => setNames(all => all.filter(one => one !== name));
   }, []);
-  const style = names.length
-    ? ({
-        '--longest': Math.max(...names.map(name => name.letters)),
-      } as CSSProperties)
-    : undefined;
+  const letters = names.flatMap(name =>
+    'letters' in name ? name.letters : [],
+  );
+  const plates = names.flatMap(name => ('plate' in name ? name.plate : []));
+  const style = {
+    '--longest': letters.length ? Math.max(...letters) : undefined,
+    '--widest': plates.length ? Math.max(...plates) : undefined,
+  } as CSSProperties;
   return { report, style };
 };
 
@@ -238,7 +237,7 @@ export interface FaceProps extends Omit<
    * @default false
    */
   pointed?: boolean;
-  /** A `Portrait` first, then a `FaceMark`, a `FaceName` and a `FaceInfo` as needed */
+  /** A `Portrait` first, then a `FaceMark`, a `FaceName` or a `Nameplate`, and a `FaceInfo` as needed */
   children: ReactNode;
   className?: string;
 }
@@ -281,6 +280,7 @@ export const Face = ({
   return (
     <div
       data-slot="face"
+      data-quiet={done || disabled || undefined}
       className={faces.face({
         raised: Boolean(chosen) || pointed,
         disabled,
@@ -337,7 +337,7 @@ export interface FaceNameProps {
 export const FaceName = ({ className, children }: FaceNameProps) => {
   const letters = Math.max(...children.split('\n').map(line => line.length));
   const report = use(NameContext);
-  useLayoutEffect(() => report?.(letters), [report, letters]);
+  useLayoutEffect(() => report?.({ letters }), [report, letters]);
   return (
     <span
       aria-hidden

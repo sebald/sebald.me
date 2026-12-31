@@ -175,6 +175,8 @@ const FOCUS_ALLOWED: Record<string, string> = {
   'icon-button/icon-button.styles.ts group-focus-visible:opacity-100': 'cursor',
   // An action bar button's cursor shows, as an icon button's
   'action-bar/action-bar.styles.ts group-focus-visible:opacity-100': 'cursor',
+  // The line under a face's name, below its plate: on brass yellow is 1.53:1
+  'nameplate/nameplate.styles.ts bg-(--bui-primary)': 'line',
   // A picker row's cursor shows, in the primary colour
   // A field's cursor shows while its control has the keys' focus
   'field/field.styles.ts [@media(hover:hover),(pointer:fine)]:group-has-[:focus-visible]/field:opacity-100':
