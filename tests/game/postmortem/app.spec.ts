@@ -279,6 +279,8 @@ test.describe('a double tap on an answer', { tag: '@phone-only' }, () => {
       test(`on ${answered}, ${gap} ms apart, starts nothing`, async ({
         page,
       }) => {
+        // Where both answers lie over the briefing's Start
+        await page.setViewportSize({ width: 360, height: 760 });
         await toQuestion(page, true);
         await doubleTap(page, await overStart(page, answered), gap);
         await expect(question(page)).toBeHidden();

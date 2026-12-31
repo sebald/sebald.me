@@ -352,7 +352,7 @@ test.describe('the board', () => {
       const keyOf = (id: string) =>
         String(cast.findIndex(someone => someone.id === id) + 1);
       // So low that two statements don't fit, with or without a hint
-      await page.setViewportSize({ width: 770, height: 460 });
+      await page.setViewportSize({ width: 770, height: 440 });
       await onBoard(
         page,
         saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
@@ -1595,8 +1595,10 @@ test.describe('the board', () => {
         incident,
         incident.board.furniture.find(({ type }) => type === 'desk')!.cells[0]!,
       );
+      // Without the refusal, whose tail may reach into the cell it points at
+      const style = '[data-slot=speech-bubble] { visibility: hidden }';
       const showsOn = async (at: Locator, plain: Buffer) =>
-        looksDifferent(page, plain, await at.screenshot());
+        looksDifferent(page, plain, await at.screenshot({ style }));
       const mouseOut = () => page.mouse.move(0, 0);
 
       // A mouse that never pressed anything takes no cursor away
@@ -1970,7 +1972,7 @@ test.describe('the board', () => {
       const result = parseIncident(inc001);
       if (!result.ok) throw new Error(result.errors.join('\n'));
       const all = result.incident.clues.length;
-      await page.setViewportSize({ width: 770, height: 460 });
+      await page.setViewportSize({ width: 770, height: 440 });
       await onBoard(
         page,
         saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
