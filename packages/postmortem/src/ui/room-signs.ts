@@ -35,8 +35,8 @@ export const ROOM_SIGNS: Record<RoomKind, { name: string; plate: string }> = {
 
 /**
  * How high a sign's letters are, in stage pixels, where nothing asks for
- * another size: the largest with which “Reception” fits beside the entrance
- * of INC-026, the tightest room there is
+ * another size. Larger ones make a higher plate, which hides more of whoever
+ * stands there
  */
 export const SIGN_LETTERS = 4.75;
 
@@ -66,8 +66,25 @@ export const signLetters = ({
     ? [Math.max(SIGN_LETTERS, TALL_LETTERS / art), SIGN_LETTERS]
     : [Math.min(SIGN_LETTERS, (WIDE_LETTERS * scale) / art)];
 
-export const signSize = (kind: RoomKind, letters = SIGN_LETTERS): Size =>
-  nameplateSize(ROOM_SIGNS[kind].name, { variant: 'place', letters });
+/** How far a sign keeps from the middle of the walls beside it: clear of them, or on them where it is too long for one cell */
+const WALL_HALF = 1.5;
+const ON_WALLS = 0.5;
+const STEP = 0.5;
+
+/** Between the walls of one cell */
+const ONE_CELL = CELL - WALL_HALF * 2;
+
+/** Of a letter's size: the least room beside a long name. With less the plate makes its letters smaller */
+const TIGHT = 0.14;
+
+/** A long name's plate gives up the room beside its letters for one cell, so it hides less and has more places to go */
+export const signSize = (kind: RoomKind, letters = SIGN_LETTERS): Size => {
+  const options = { variant: 'place', letters } as const;
+  const { width, height } = nameplateSize(ROOM_SIGNS[kind].name, options);
+  const sides = nameplateSize('', options).width;
+  const tight = width - sides + TIGHT * 2 * letters;
+  return { width: Math.min(width, Math.max(tight, ONE_CELL)), height };
+};
 
 export interface Box extends Size {
   x: number;
@@ -82,15 +99,11 @@ export interface RoomSign extends Box {
   letters: number;
 }
 
-/** How far a sign keeps from the middle of the walls beside it: clear of them, or on them where it is too long for one cell */
-const WALL_HALF = 1.5;
-const ON_WALLS = 0.5;
-const STEP = 0.5;
-
-// From the line under the row: the foot of a sign on the floor, at the wall's
-// top edge, or of one on the front wall, as low as it goes, so the name of
-// whoever stands over it hangs low too and leaves their legs in sight
-const ON_FLOOR = -1.5;
+// From the line under the row: the foot of a sign over a wall between rooms,
+// as low as the wall's top edge reaches, so it hides little more than feet, or
+// of one on the front wall, as low as it goes, so the name of whoever stands
+// over it hangs low too and leaves their legs in sight
+const ON_WALL = WALLS.top - WALLS.inside.rise;
 const ON_FRONT = WALLS.top + WALLS.front;
 
 /** How much of two boxes overlaps */
@@ -119,8 +132,8 @@ const furnitureBox = (piece: Furniture): Box => {
   };
 };
 
-/** How far over their cell's lower edge the plate with someone's name begins: under their feet, and under a sign on the floor there */
-export const NAME_ABOVE = -ON_FLOOR;
+/** How far over their cell's lower edge the plate with someone's name begins: under their feet */
+export const NAME_ABOVE = 1.5;
 
 /** The lower part of a figure, which hides less of them than the rest */
 const FOOT = 6.5;
@@ -229,7 +242,7 @@ const placesApart = (
     .flatMap(({ row, ...strip }) => {
       const [from, to] = [strip.from + apart, strip.to - apart];
       const isFront = row === board.size;
-      const y = cellBottom(row) + (isFront ? ON_FRONT : ON_FLOOR) - height;
+      const y = cellBottom(row) + (isFront ? ON_FRONT : ON_WALL) - height;
       return Array.from(
         { length: Math.max(0, Math.floor((to - from - width) / STEP) + 1) },
         (_, step): Box => ({ x: from + step * STEP, y, width, height }),
@@ -247,10 +260,11 @@ const placesApart = (
     .map(({ box }) => box);
 };
 
-const placesOf = (board: Board, room: RoomId, size: Size) => {
-  const clear = placesApart(board, room, size, WALL_HALF);
-  return clear.length ? clear : placesApart(board, room, size, ON_WALLS);
-};
+/** Those on the walls last, for where the others hide more of someone */
+const placesOf = (board: Board, room: RoomId, size: Size) => [
+  ...placesApart(board, room, size, WALL_HALF),
+  ...placesApart(board, room, size, ON_WALLS),
+];
 
 /** The rooms whose sign has no place: too narrow at every lower wall, or only the entrance and windows there */
 export const roomsWithoutSign = (board: Board): RoomId[] =>
@@ -260,9 +274,9 @@ export const roomsWithoutSign = (board: Board): RoomId[] =>
 
 /**
  * Each room's sign: at the bottom of the room, on the front wall where the
- * room reaches it and else on its last strip of floor, out of the way of
- * everyone on the board, the target too. Where they leave it no place it
- * hides as little of them as it can, and `nameSpot` moves the name there.
+ * room reaches it and else over the wall under its last strip of floor, out
+ * of the way of everyone on the board, the target too. Where they leave it no
+ * place it hides as little of them as it can, and `nameSpot` moves the name there.
  * Of `letters` it takes the first that fits the room, whoever stands there,
  * so a sign keeps its size while people move
  */
@@ -289,9 +303,10 @@ const LOW = 20;
 
 /**
  * Where someone's name goes: under their feet, half in the cell below, where
- * nobody else can be. Where a sign on the front wall is in its way it stands
- * on the sign, over their shoes, and over the head of someone low, as far
- * as a sign on the floor behind them leaves room. All in stage pixels, `width`
+ * nobody else can be, and under a sign over the wall there. Where one on the
+ * front wall is in its way it stands on the sign, over their shoes, and over
+ * the head of someone low. Where a sign behind them leaves too little room
+ * for that, it is where it hides less of them. All in stage pixels, `width`
  * and `height` its plate's
  */
 export const nameSpot = (
@@ -315,10 +330,14 @@ export const nameSpot = (
   const line = cellBottom(row);
   const sign = signs.find(box => area(box, plate) > 0);
   if (!sign) return { top: NAME_ABOVE };
-  if (head >= LOW) return { bottom: line - sign.y };
+  const foot = sign.y + sign.height - line;
+  if (Math.round(foot) < ON_FRONT) return { top: -foot };
+  const onSign = line - sign.y;
+  if (head >= LOW) return { bottom: onSign };
   const over = { ...plate, y: line - head - height };
   const behind = signs.find(box => area(box, over) > 0);
-  return {
-    bottom: behind ? line - behind.y - behind.height - height : head,
-  };
+  if (!behind) return { bottom: head };
+  const underIt = line - behind.y - behind.height - height;
+  const feetHidden = onSign + height - BASELINE;
+  return { bottom: feetHidden < head - underIt ? onSign : underIt };
 };
