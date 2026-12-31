@@ -345,19 +345,12 @@ test.describe('the board', () => {
     'a statement keeps the keyboard’s focus and stays in sight, whoever is selected',
     { tag: '@desktop-only' },
     async ({ page }) => {
-      const result = parseIncident(inc001);
-      if (!result.ok) throw new Error(result.errors.join('\n'));
-      const { cast, clues } = result.incident;
+      // So low that two of its statements don't fit, with or without a hint
+      await page.setViewportSize({ width: 770, height: 460 });
+      const { cast, clues } = await playOn(page, 'INC-018');
       const last = clues.at(-1)!;
       const keyOf = (id: string) =>
         String(cast.findIndex(someone => someone.id === id) + 1);
-      // So low that two statements don't fit, with or without a hint
-      await page.setViewportSize({ width: 770, height: 440 });
-      await onBoard(
-        page,
-        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-      );
-      await atRest(page);
       await page.keyboard.press(keyOf(last.subject));
       await expect(
         screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
@@ -1969,19 +1962,13 @@ test.describe('the board', () => {
     'says how many statements there are',
     { tag: '@desktop-only' },
     async ({ page }) => {
-      const result = parseIncident(inc001);
-      if (!result.ok) throw new Error(result.errors.join('\n'));
-      const all = result.incident.clues.length;
-      await page.setViewportSize({ width: 770, height: 440 });
-      await onBoard(
-        page,
-        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
-      );
+      await page.setViewportSize({ width: 770, height: 460 });
+      const { clues } = await playOn(page, 'INC-018');
       await press(page, action(page, 'Hint'));
       await press(
         page,
         screen(page, 'Board').getByRole('button', {
-          name: `All statements (${all})`,
+          name: `All statements (${clues.length})`,
           exact: true,
         }),
       );
