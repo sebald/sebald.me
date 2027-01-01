@@ -3,9 +3,33 @@ import { notesSource, sortByDate } from '@/lib/source';
 import { AppIcon, type AppIconProps } from '@/ui/app-icon';
 import { Headline } from '@/ui/headline';
 import { Link } from '@/ui/link';
+import { PixelHotspots } from '@/ui/pixel-hotspots';
 import { Text } from '@/ui/text';
 
-import { River } from './_river/river';
+import { discoveries } from './_river/discoveries';
+import { Landscape } from './_river/landscape';
+import styles from './_river/river.module.css';
+
+const River = () => (
+  <header className={styles.hero}>
+    <Landscape />
+    <div className={styles.identity}>
+      <Headline
+        as="h1"
+        level="1"
+        className="text-2xl tracking-tight text-mist-50 lg:text-3xl xl:text-4xl"
+      >
+        Sebastian Sebald
+      </Headline>
+      <Text className="text-sm text-mist-200 xl:text-base">
+        Software Architect at Reservix, Freiburg
+      </Text>
+    </div>
+    <div className={styles.targets} aria-hidden="true">
+      <PixelHotspots hotspots={discoveries} />
+    </div>
+  </header>
+);
 
 const formatDate = (date: Date | string) =>
   new Date(date).toLocaleDateString('en-US', {

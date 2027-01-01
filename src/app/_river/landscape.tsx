@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import blue from './blue.webp';
 import dawn from './dawn.webp';
 import day from './day.webp';
-import { discoveries } from './discoveries';
 import night from './night.webp';
 import styles from './river.module.css';
 import type { Light } from './scene';
@@ -29,7 +28,7 @@ function lightNow(): Light {
   return hour < 16 + summer ? 0 : 3;
 }
 
-function Landscape() {
+export function Landscape() {
   const image = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [period, setPeriod] = useState<Light>(3);
@@ -132,101 +131,5 @@ function Landscape() {
         </svg>
       </button>
     </>
-  );
-}
-
-type Find = (typeof discoveries)[number];
-export function River() {
-  const [active, setActive] = useState<Find>();
-  const [selected, setSelected] = useState<Find>();
-  const [reveal, setReveal] = useState(false);
-  function reset() {
-    setSelected(undefined);
-    setReveal(false);
-    setActive(undefined);
-  }
-  useEffect(() => {
-    function escape(event: KeyboardEvent) {
-      if (event.key === 'Escape') reset();
-    }
-    document.addEventListener('keydown', escape);
-    return () => document.removeEventListener('keydown', escape);
-  }, []);
-  return (
-    <header className={styles.hero}>
-      <div className={styles.scene}>
-        <Landscape />
-        <div className={styles.identity}>
-          <h1>
-            {/* oxlint-disable-next-line next/no-img-element -- The pixel lettering is already a scalable vector. */}
-            <img
-              src="/home/sebastian-sebald.svg"
-              width="264"
-              height="21"
-              alt="Sebastian Sebald"
-            />
-          </h1>
-          <p>Software Architect at Reservix, Freiburg</p>
-        </div>
-        <div className={styles.targets} data-reveal={reveal}>
-          {(selected || reveal) && (
-            <button
-              type="button"
-              className={styles.dismiss}
-              tabIndex={-1}
-              aria-label="Clear discoveries"
-              onClick={reset}
-            />
-          )}
-          {discoveries.map(find => {
-            const [x, y, w, h] = find.bounds;
-            return (
-              <button
-                type="button"
-                key={find.name}
-                aria-label={'Look at ' + find.name}
-                aria-pressed={selected === find}
-                style={{
-                  left: x + '%',
-                  top: y + '%',
-                  width: w + '%',
-                  height: h + '%',
-                }}
-                onPointerEnter={event => {
-                  if (event.pointerType === 'mouse') setActive(find);
-                }}
-                onPointerLeave={() => setActive(undefined)}
-                onFocus={() => setActive(find)}
-                onBlur={() => setActive(undefined)}
-                onClick={() =>
-                  setSelected(selected === find ? undefined : find)
-                }
-              />
-            );
-          })}
-        </div>
-      </div>
-      <div className={styles.line}>
-        <button
-          type="button"
-          aria-label="Look at … Show discoveries"
-          aria-pressed={reveal}
-          onClick={() => {
-            setReveal(!reveal);
-            setSelected(undefined);
-            setActive(undefined);
-          }}
-        >
-          Look at …
-        </button>
-        <output aria-live="polite">
-          {active && active !== selected
-            ? 'Look at ' + active.name.toLowerCase()
-            : selected
-              ? '“' + selected.remark + '”'
-              : ''}
-        </output>
-      </div>
-    </header>
   );
 }
