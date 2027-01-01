@@ -93,7 +93,7 @@ describe('draftStatement', () => {
           other: 'it',
           direction: 'below',
         },
-        'Jo was in the row just below Uwe’s.',
+        'Jo was in the row just below Uwe.',
       ],
       [
         {
@@ -102,7 +102,7 @@ describe('draftStatement', () => {
           other: 'it',
           direction: 'left',
         },
-        'Jo was in the column just left of Uwe’s.',
+        'Jo was in the column just left of Uwe.',
       ],
       [
         { subject: 'jo', type: 'aloneWith', other: 'intern' },

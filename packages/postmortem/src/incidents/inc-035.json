@@ -107,7 +107,7 @@
       "type": "relativePosition",
       "other": "lena",
       "direction": "left",
-      "text": "Sam was in the column just left of Lena’s."
+      "text": "Sam was in the column just left of Lena."
     },
     {
       "subject": "theo",
@@ -126,7 +126,7 @@
       "type": "relativePosition",
       "other": "it",
       "direction": "above",
-      "text": "Finn was in the row just above Uwe’s."
+      "text": "Finn was in the row just above Uwe."
     },
     {
       "subject": "intern",

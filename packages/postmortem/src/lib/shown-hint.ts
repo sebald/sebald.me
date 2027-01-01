@@ -189,7 +189,7 @@ const onlyFreeWhere = (
 };
 
 /**
- * “sofa in the row just above Bo’s”, where Bo has no place yet but the row is
+ * “sofa in the row just above Bo”, where Bo has no place yet but the row is
  * certain, and `cell` is the only free one of its kind there
  */
 const onlyFreeNextTo = (

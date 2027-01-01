@@ -112,7 +112,7 @@
       "type": "relativePosition",
       "other": "nadia",
       "direction": "above",
-      "text": "Lena was in the row just above Nadia’s."
+      "text": "Lena was in the row just above Nadia."
     },
     {
       "subject": "ines",
@@ -138,7 +138,7 @@
       "type": "relativePosition",
       "other": "nadia",
       "direction": "right",
-      "text": "Walter was in the column just right of Nadia’s."
+      "text": "Walter was in the column just right of Nadia."
     },
     {
       "subject": "rosa",

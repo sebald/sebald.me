@@ -112,7 +112,7 @@
       "type": "relativePosition",
       "other": "theo",
       "direction": "below",
-      "text": "Nadia was in the row just below Theo’s."
+      "text": "Nadia was in the row just below Theo."
     },
     {
       "subject": "sam",
@@ -124,7 +124,7 @@
       "type": "relativePosition",
       "other": "piet",
       "direction": "left",
-      "text": "Theo was in the column just left of Piet’s."
+      "text": "Theo was in the column just left of Piet."
     },
     {
       "subject": "intern",

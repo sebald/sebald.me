@@ -72,8 +72,8 @@ const phraseOf = (incident: Incident, clue: Clue): string => {
       const other = nameOf(incident, clue.other);
       const { direction } = clue;
       return direction === 'above' || direction === 'below'
-        ? `was in the row just ${direction} ${other}’s`
-        : `was in the column just ${direction} of ${other}’s`;
+        ? `was in the row just ${direction} ${other}`
+        : `was in the column just ${direction} of ${other}`;
     }
     case 'aloneWith':
       return `was alone with ${nameOf(incident, clue.other)}`;

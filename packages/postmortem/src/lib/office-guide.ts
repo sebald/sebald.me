@@ -108,7 +108,7 @@ export const RULES: readonly { title: string; rules: readonly Rule[] }[] = [
         to: [1, 2],
       }),
       rule(
-        '“The column just left of Ines’s” is one column further left than Ines, in any row.',
+        '“The column just left of Ines” is one column further left than Ines, in any row.',
       ),
       rule(
         '“Alone” and “had the kitchen to themselves” mean that nobody and nothing else from the cast is in the room. The open space and the hallway are rooms too.',

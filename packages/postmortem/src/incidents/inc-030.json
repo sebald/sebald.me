@@ -111,7 +111,7 @@
       "type": "relativePosition",
       "other": "coach",
       "direction": "right",
-      "text": "Jo was in the column just right of Arne’s."
+      "text": "Jo was in the column just right of Arne."
     },
     {
       "subject": "sam",
@@ -124,7 +124,7 @@
       "type": "relativePosition",
       "other": "coach",
       "direction": "below",
-      "text": "Theo was in the row just below Arne’s."
+      "text": "Theo was in the row just below Arne."
     },
     {
       "subject": "coach",

@@ -106,7 +106,7 @@
       "type": "relativePosition",
       "other": "main",
       "direction": "right",
-      "text": "Piet was in the column just right of the main branch’s."
+      "text": "Piet was in the column just right of the main branch."
     },
     {
       "subject": "sam",
@@ -120,7 +120,7 @@
       "type": "relativePosition",
       "other": "bo",
       "direction": "right",
-      "text": "Lena was in the column just right of Bo’s."
+      "text": "Lena was in the column just right of Bo."
     },
     {
       "subject": "lena",

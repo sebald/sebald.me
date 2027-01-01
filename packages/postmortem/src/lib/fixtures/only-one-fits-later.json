@@ -126,14 +126,14 @@
       "type": "relativePosition",
       "other": "piet",
       "direction": "below",
-      "text": "Uwe was in the row just below Piet’s, against bunting on principle."
+      "text": "Uwe was in the row just below Piet, against bunting on principle."
     },
     {
       "subject": "coach",
       "type": "relativePosition",
       "other": "theo",
       "direction": "right",
-      "text": "Arne was in the column just right of Theo’s."
+      "text": "Arne was in the column just right of Theo."
     },
     {
       "subject": "theo",

@@ -131,14 +131,14 @@
       "type": "relativePosition",
       "other": "jo",
       "direction": "left",
-      "text": "Finn was in the column just left of Jo’s."
+      "text": "Finn was in the column just left of Jo."
     },
     {
       "subject": "intern",
       "type": "relativePosition",
       "other": "nadia",
       "direction": "below",
-      "text": "Finn was in the row just below Nadia’s."
+      "text": "Finn was in the row just below Nadia."
     },
     {
       "subject": "label-maker",

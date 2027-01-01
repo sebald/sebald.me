@@ -215,7 +215,7 @@ Every clue is one of a fixed set of types, each with parameters and a sentence t
 | Same room as         | “Nadia was in the same room as Piet.”          | 3    |
 | Different room from  | “Bo was not in the same room as Lena.”         | 3    |
 | Beside person        | “Rosa was beside Theo.”                        | 3    |
-| Relative position    | “Jo was in the row just above Sam’s.”          | 3    |
+| Relative position    | “Jo was in the row just above Sam.”            | 3    |
 | Alone with           | “Piet was alone with Walter.”                  | 3    |
 
 Row and column clues count from the picture: “in the top row”, “in the second row”, “in the last column”. Office words (“the front row”, “by the left wall”) have two readings: a front row can be the first one, and every room has a left wall. The culprit rule itself is never written as a clue; it is always deduced.
@@ -489,12 +489,12 @@ A hint is one picture. The board goes dark but for the cells the step needs, whe
 
 **Where several statements leave one cell**, the ghost says the step between them. Only the statements that still rule something out light up: one whose cells all have an X or a taken line already is left out, and what the hint says is true for the board as it stands.
 
-- Someone else’s statement gets its reason, and the cells it rules out are marked for that person: “Theo is still missing. Rosa had the design studio to themselves, so Theo wasn’t there. That leaves only this cell.” Likewise “Piet was alone with Bo, so Theo wasn’t with them.” A statement that names the missing person speaks for itself: “Sam was in the row just above Theo’s. That leaves only this cell.”, with that row lit.
+- Someone else’s statement gets its reason, and the cells it rules out are marked for that person: “Theo is still missing. Rosa had the design studio to themselves, so Theo wasn’t there. That leaves only this cell.” Likewise “Piet was alone with Bo, so Theo wasn’t with them.” A statement that names the missing person speaks for itself: “Sam was in the row just above Theo. That leaves only this cell.”, with that row lit.
 - Statements of the person’s own are added up: “This is the only free cell in this column and not in the kitchen.”
 - Where neither can be said, it stays “Together these statements leave only this cell.” In the 50 incidents that needs X marks of the player’s own, and is rare.
 - The ghost points at the cell that is left, never at one that is ruled out.
 
-A step that first needs **a fact about one person** comes in two pictures. The first has the fact: “Walter was in the column just right of Nadia’s. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left, so Piet wasn’t.”, with a yellow line round what would end up empty and a thin, pale dashed one round everyone the picture only assumes, so nobody takes them for placed. “What then?” (H) goes on to the X or the only cell it leads to, “Got it” (Esc) closes it. Two facts at once share the first picture. Beside a “what if”, the other fact only lights its statement. Where the fact itself leaves one cell, there is no second picture.
+A step that first needs **a fact about one person** comes in two pictures. The first has the fact: “Walter was in the column just right of Nadia. So Walter fits only on these two cells.”, or on a SEV-1 a “what if”: “If Piet were here, Theo would have no cell left, so Piet wasn’t.”, with a yellow line round what would end up empty and a thin, pale dashed one round everyone the picture only assumes, so nobody takes them for placed. “What then?” (H) goes on to the X or the only cell it leads to, “Got it” (Esc) closes it. Two facts at once share the first picture. Beside a “what if”, the other fact only lights its statement. Where the fact itself leaves one cell, there is no second picture.
 
 Where the step or its fact is **who was with the target**, the ghost asks before it says so, since the name all but gives the culprit away: “Someone was alone with the laptop. Who still fits in this room?”, with the room lit and nobody named. “Who?” (H) goes on to the answer: “Someone was alone with the laptop, and only Jo still fits in this room. So Jo was in here.” The question is one more picture, and all of them together are one hint.
 
@@ -755,7 +755,7 @@ The words for places, and the ones to avoid, are in the [glossary](glossary.md).
 | Same room as         | was in the same room as {person}                                                                    | Nadia was in the same room as Piet.          |
 | Different room from  | was not in the same room as {person}                                                                | Bo was not in the same room as Lena.         |
 | Beside person        | was beside {person}                                                                                 | Rosa was beside Theo.                        |
-| Relative position    | was in the row just {above, below} {person}’s; was in the column just {left, right} of {person}’s   | Jo was in the row just above Sam’s.          |
+| Relative position    | was in the row just {above, below} {person}; was in the column just {left, right} of {person}       | Jo was in the row just above Sam.            |
 | Alone with           | was alone with {person}                                                                             | Piet was alone with Walter.                  |
 
 ### Running gags

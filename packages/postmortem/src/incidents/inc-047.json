@@ -119,14 +119,14 @@
       "type": "relativePosition",
       "other": "marker",
       "direction": "right",
-      "text": "Theo was in the column just right of the permanent marker’s."
+      "text": "Theo was in the column just right of the permanent marker."
     },
     {
       "subject": "boss",
       "type": "relativePosition",
       "other": "theo",
       "direction": "above",
-      "text": "Walter was in the row just above Theo’s."
+      "text": "Walter was in the row just above Theo."
     },
     {
       "subject": "coach",
