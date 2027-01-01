@@ -109,7 +109,7 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
       lands: landing(),
     };
   });
-  let rings: Ring[] = [];
+  const rings: Ring[] = [];
   let tick = 0;
   let struck: number | null = null;
 
@@ -128,8 +128,13 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
   return {
     step: () => {
       tick++;
-      rings = rings.filter(ring => ++ring.age < RING_TICKS);
-      rain.forEach(fall);
+      let write = 0;
+      for (let i = 0; i < rings.length; i++) {
+        const ring = rings[i]!;
+        if (++ring.age < RING_TICKS) rings[write++] = ring;
+      }
+      rings.length = write;
+      for (let i = 0; i < rain.length; i++) fall(rain[i]!);
       if (struck !== null && ++struck >= SEEN.length) struck = null;
     },
     /** Lightning, from its first and brightest tick */
@@ -144,7 +149,6 @@ export const createTitleScene = (shape: TitleShape, shift = 0) => {
       return {
         rain: rain as readonly Readonly<Drop>[],
         rings: rings as readonly Readonly<Ring>[],
-        /** How much of the boss the lightning shows */
         seen: struck === null ? 0 : SEEN[struck]!,
         flash: struck === null ? 0 : (FLASH[struck] ?? 0),
         bolt: struck !== null && struck < BOLT_TICKS,

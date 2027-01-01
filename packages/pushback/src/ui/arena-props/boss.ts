@@ -1,6 +1,6 @@
 import drawings from '../../assets/arena/boss.json';
 import { ARENA, type ArenaId } from '../../lib/arena/cast';
-import { GLOW, INK, LIGHT, type MakeProps } from './kit';
+import { GLOW, INK, LIGHT, type MakeProps, bakeArt, lazy } from './kit';
 
 const { floor: FLOOR } = ARENA;
 
@@ -49,7 +49,8 @@ const FLAPS = [
   [46, 3],
 ] as const;
 
-export const props: MakeProps = ({ ctx, art, box, line }, sheet) => {
+export const props: MakeProps = ({ ctx, stamp, box, line }, sheet) => {
+  const ballSprite = lazy(() => bakeArt(BALL, WHITE));
   /** A framed face; the big one is the Stakeholder's, with a crown */
   const frame = (id: ArenaId, x: number, y: number) => {
     const big = id === 'boss';
@@ -125,7 +126,7 @@ export const props: MakeProps = ({ ctx, art, box, line }, sheet) => {
     },
     over: {
       ball(e) {
-        art(BALL, e.x, e.y - 1, WHITE);
+        stamp(ballSprite(), e.x, e.y - 1);
         // One dimple, on the side the ball has rolled to
         const side = (Math.round(e.x) >> 2) & 3;
         const [x, y] = (
@@ -153,14 +154,14 @@ export const props: MakeProps = ({ ctx, art, box, line }, sheet) => {
               LIGHT,
             );
         }
-        art(BALL, e.x, e.y, WHITE);
+        stamp(ballSprite(), e.x, e.y);
       },
       'lost-ball'(e) {
         const { t } = e;
         if (t > e.life - 16 && (t >> 2) % 2) return;
         const ground = FLOOR - 3;
         if (t < FALL) {
-          art(BALL, e.x, ground - 200 * (1 - (t / FALL) ** 2), WHITE);
+          stamp(ballSprite(), e.x, ground - 200 * (1 - (t / FALL) ** 2));
           return;
         }
         const since = t - FALL;
@@ -170,7 +171,7 @@ export const props: MakeProps = ({ ctx, art, box, line }, sheet) => {
         const [from, to, height] = bounce ?? [0, 1, 0];
         const q = (since - from) / (to - from);
         const y = ground - 4 * height * q * (1 - q);
-        art(BALL, e.x + e.d * since * 0.7, y, WHITE);
+        stamp(ballSprite(), e.x + e.d * since * 0.7, y);
       },
     },
   };

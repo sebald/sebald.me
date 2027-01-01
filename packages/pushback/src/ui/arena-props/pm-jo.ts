@@ -11,6 +11,15 @@ const WAVE_NOTES = [
   ['#7fdfe8', '#35b8d0', '#22809c', '#1b5c78', '#163f58'],
 ] as const;
 
+const parseRgb = (hex: string): readonly [number, number, number] => {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
+const INK_RGB = parseRgb(INK);
+const LIGHT_RGB = parseRgb(LIGHT);
+const WAVE_RGB = WAVE_NOTES.map(ramp => ramp.map(parseRgb));
+
 /**
  * Jo's wave, drawn once: a hill of sticky notes with a curled crest. Its
  * outline is a curve, its body notes thrown at random (always the same
@@ -81,7 +90,10 @@ const waveOf = (small: boolean) => {
       }
     }
   }
+  const image = ctx.createImageData(w, h);
+  const { data } = image;
   for (let y = 0; y < h; y++) {
+    const dstRow = (h - 1 - y) * w;
     for (let x = 0; x < w; x++) {
       if (!inside(x, y)) continue;
       const cell = cells[y * w + x]!;
@@ -92,16 +104,21 @@ const waveOf = (small: boolean) => {
         x < back + 52 * k &&
         x > 30 * k &&
         top(x) - y < (small ? 3 : 5) + ((x * 7) % 11 > 6 ? 2 : 0);
-      ctx.fillStyle = edge
-        ? INK
+      const rgb = edge
+        ? INK_RGB
         : crest
-          ? LIGHT
+          ? LIGHT_RGB
           : cell === NONE
-            ? WAVE_NOTES[0][tone(x, y) as 0]
-            : WAVE_NOTES[(cell >> 3) as 0][(cell & 7) as 0];
-      ctx.fillRect(x, h - 1 - y, 1, 1);
+            ? WAVE_RGB[0]![tone(x, y)]!
+            : WAVE_RGB[cell >> 3]![cell & 7]!;
+      const idx = (dstRow + x) * 4;
+      data[idx] = rgb[0];
+      data[idx + 1] = rgb[1];
+      data[idx + 2] = rgb[2];
+      data[idx + 3] = 255;
     }
   }
+  ctx.putImageData(image, 0, 0);
   return canvas;
 };
 

@@ -77,11 +77,17 @@ export const loadImage = (src: string): Promise<HTMLImageElement> => {
 const sprites = new Map<string, Sprite>();
 const building = new Map<string, Promise<Sprite>>();
 
-export const toCanvas = (image: CanvasImageSource, meta: SheetMeta) => {
+export const toCanvas = (
+  image: CanvasImageSource,
+  meta: SheetMeta,
+  readback = false,
+) => {
   const canvas = document.createElement('canvas');
   canvas.width = meta.cell.width * meta.count;
   canvas.height = meta.cell.height;
-  const ctx = canvas.getContext('2d');
+  const ctx = readback
+    ? canvas.getContext('2d', { willReadFrequently: true })
+    : canvas.getContext('2d');
   if (!ctx) throw new Error('No 2d context');
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(image, 0, 0);

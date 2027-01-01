@@ -108,17 +108,39 @@ const createPainter = (
     if (redOut) lay(layers.redOut);
     if (lampOut) lay(layers.lampOut);
     if (shift > 0) {
-      // The sky over the picture is its own, mirrored: clouds have no way up
+      // The sky over the picture is its own, mirrored: clouds have no way up.
+      // Drawn directly from the sources so 1x direct-paint never self-blits
+      // the on-screen GPU canvas (`tallShift` stays above `layers.window`)
       ctx.setTransform(1, 0, 0, -1, 0, shift);
-      ctx.drawImage(ctx.canvas, 0, shift, width, shift, 0, 0, width, shift);
+      ctx.drawImage(picture, 0, 0, width, shift, 0, 0, width, shift);
+      if (flash && layers.sky) {
+        ctx.globalAlpha = flash * LIT;
+        const [fx, fy] = layers.sky.from;
+        ctx.drawImage(sheet, fx, fy, width, shift, 0, 0, width, shift);
+        ctx.globalAlpha = 1;
+      }
+      if (bolt && layers.bolt) {
+        const [fx, fy] = layers.bolt.from;
+        const [bw] = layers.bolt.size;
+        const [tx] = layers.bolt.to;
+        ctx.drawImage(sheet, fx, fy, bw, shift, tx, 0, bw, shift);
+      }
       ctx.setTransform(1, 0, 0, 1, 0, shift);
     }
-    for (const drop of rain) {
-      ctx.fillStyle = drop.far ? RAIN.far : RAIN.near;
-      for (let i = 0; i < drop.length; i++) {
-        const y = Math.floor(drop.y) + i - drop.length;
-        if (y < drop.lands && y < height)
-          ctx.fillRect(Math.floor(drop.x) - (i >> 1), y, 1, 1);
+    for (const far of [true, false]) {
+      ctx.fillStyle = far ? RAIN.far : RAIN.near;
+      for (let d = 0; d < rain.length; d++) {
+        const drop = rain[d]!;
+        if (drop.far !== far) continue;
+        const baseX = Math.floor(drop.x);
+        const baseY = Math.floor(drop.y) - drop.length;
+        const limit = Math.min(drop.lands, height);
+        for (let i = 0; i < drop.length; i += 2) {
+          const y = baseY + i;
+          if (y >= limit) break;
+          const h = i + 1 < drop.length && y + 1 < limit ? 2 : 1;
+          ctx.fillRect(baseX - (i >> 1), y, 1, h);
+        }
       }
     }
     ctx.fillStyle = RAIN.ring;
@@ -128,6 +150,7 @@ const createPainter = (
       if (x + out < width) ctx.fillRect(x + out, y, 1, 1);
       if (out === 1) ctx.fillRect(x, y - 1, 1, 1);
     }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   };
 };
 
@@ -148,7 +171,8 @@ interface TitleArtProps {
 /** The main screen's picture, on one canvas: the office at night, in the rain */
 export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
   const still = useReducedMotion();
-  const { backing, crisp } = usePixels();
+  const { scale, backing, crisp } = usePixels();
+  const canvasScale = crisp && Number.isInteger(scale * 4) ? 1 : backing;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [painter, setPainter] = useState<Painter | null>(null);
   const [scene] = useState(() => createTitleScene(shape, shift));
@@ -179,19 +203,31 @@ export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
   useLayoutEffect(() => {
     const shown = canvasRef.current?.getContext('2d');
     if (!painter || !shown) return;
-    const native = document.createElement('canvas');
-    native.width = width;
-    native.height = height;
-    const ctx = native.getContext('2d');
-    if (!ctx) return;
-    const draw = () => {
-      painter(ctx, scene, shift);
+    let draw: () => void;
+    if (canvasScale === 1) {
       shown.imageSmoothingEnabled = false;
-      shown.drawImage(native, 0, 0, width * backing, height * backing);
-    };
+      draw = () => painter(shown, scene, shift);
+    } else {
+      const native = document.createElement('canvas');
+      native.width = width;
+      native.height = height;
+      const ctx = native.getContext('2d');
+      if (!ctx) return;
+      draw = () => {
+        painter(ctx, scene, shift);
+        shown.imageSmoothingEnabled = false;
+        shown.drawImage(
+          native,
+          0,
+          0,
+          width * canvasScale,
+          height * canvasScale,
+        );
+      };
+    }
     draw();
     return still ? undefined : runTicks(60, scene.step, draw);
-  }, [painter, scene, shift, width, height, backing, still]);
+  }, [painter, scene, shift, width, height, canvasScale, still]);
 
   return (
     <div
@@ -210,8 +246,8 @@ export const TitleArt = ({ shape, shift = 0, struck }: TitleArtProps) => {
     >
       <canvas
         ref={canvasRef}
-        width={width * backing}
-        height={height * backing}
+        width={width * canvasScale}
+        height={height * canvasScale}
         className={cn(
           'pointer-events-none absolute top-0 left-0 w-full',
           crisp && '[image-rendering:pixelated]',

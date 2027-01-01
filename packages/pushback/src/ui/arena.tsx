@@ -1,6 +1,6 @@
 'use client';
 
-import { BitmapText } from '@sebald/blip-ui';
+import { BitmapText, usePixels } from '@sebald/blip-ui';
 import {
   useEffect,
   useEffectEvent,
@@ -86,8 +86,15 @@ export const ArenaBand = ({
   paused = false,
   night = 0,
 }: ArenaBandProps) => {
+  const { scale } = usePixels();
   const { backing, crisp } = useArtPixels();
   const shape = useShape();
+  // Whole device pixels per art pixel on dyadic CSS scales let the compositor
+  // scale a 1x canvas crisply with `image-rendering: pixelated`; non-dyadic
+  // ratios (e.g. 8/7 on 2.625x phones, 2.4 on 125% Windows) keep `backing` so
+  // Blink's 1/64 CSS px LayoutUnit quantization cannot shift a nearest texel
+  const artScale = shape ? scale : (scale * 2) / 3;
+  const canvasScale = crisp && Number.isInteger(artScale * 4) ? 1 : backing;
   // Rows the ceiling is out of the picture, and what is seen over the floor
   const cut = shape ? -shape.room.top : 0;
   const seen = shape?.feet ?? Infinity;
@@ -109,17 +116,26 @@ export const ArenaBand = ({
     if (!ctx || !fight) return;
     const { arena, painter } = fight;
     const room = ctx.canvas.closest<HTMLElement>('[data-room]');
-    const draw = () => {
+    let lastKey: string | null = null;
+    let lastLean = Number.NaN;
+    const paintNow = (force = false) => {
+      const key = arena.visualKey();
+      const lean = leanRef.current;
+      if (lean !== lastLean) {
+        lastLean = lean;
+        room?.style.setProperty('--lean', String(lean));
+      }
+      if (!force && key !== null && key === lastKey) return;
+      lastKey = key;
       painter.paint(arena);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(
         painter.canvas,
         0,
         0,
-        ARENA.width * backing,
-        ARENA.height * backing,
+        ARENA.width * canvasScale,
+        ARENA.height * canvasScale,
       );
-      room?.style.setProperty('--lean', String(leanRef.current));
     };
     // Back a little for what goes over the picture's top, a whole pixel at a
     // time, and down again: the floor goes behind the reply box meanwhile
@@ -132,10 +148,10 @@ export const ArenaBand = ({
     if (player && opponent) {
       arena.pose(0, stillFor(arena.fighters[0].actor, player));
       arena.pose(1, stillFor(arena.fighters[1].actor, opponent));
-      draw();
+      paintNow(true);
       return;
     }
-    draw();
+    paintNow(true);
     if (paused) return;
     return runTicks(
       TICKS,
@@ -143,17 +159,17 @@ export const ArenaBand = ({
         arena.step();
         lean();
       },
-      draw,
+      () => paintNow(false),
     );
-  }, [fight, backing, paused, player, opponent, cut, seen, night]);
+  }, [fight, canvasScale, paused, player, opponent, cut, seen, night]);
 
   return (
     <>
       <canvas
         ref={canvasRef}
         aria-hidden
-        width={ARENA.width * backing}
-        height={ARENA.height * backing}
+        width={ARENA.width * canvasScale}
+        height={ARENA.height * canvasScale}
         className={cn(
           'pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-250 ease-bui-out',
           crisp && '[image-rendering:pixelated]',

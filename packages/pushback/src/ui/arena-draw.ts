@@ -13,6 +13,7 @@ import {
   LIGHT,
   type MakeProps,
   NOTES,
+  bakeArt,
   canvasOf,
   lazy,
 } from './arena-props/kit';
@@ -90,7 +91,7 @@ const OVAL = [
 ] as const;
 
 const dimmed = (room: HTMLImageElement, tone: readonly number[]) => {
-  const { canvas, ctx } = canvasOf(W, H);
+  const { canvas, ctx } = canvasOf(W, H, true);
   ctx.drawImage(room, 0, 0);
   const image = ctx.getImageData(0, 0, W, H);
   for (let i = 0; i < image.data.length; i += 4)
@@ -165,13 +166,24 @@ export const createArenaPainter = ({
   people,
 }: ArenaArt): ArenaPainter => {
   const { canvas, ctx } = canvasOf(W, H);
-  const rooms = DIM.map(tone => lazy(() => dimmed(room, tone)));
-  const roomAt = (dark: number) => rooms[Math.max(0, dark)]!();
+  const rooms = DIM.map((tone, i) =>
+    i === 0 ? () => room : lazy(() => dimmed(room, tone)),
+  );
+  const roomAt = (dark: number): HTMLCanvasElement | HTMLImageElement =>
+    rooms[Math.max(0, dark)]!();
   const dusty = DUST[scene];
 
   const box: Kit['box'] = (x, y, w, h, colour) => {
     ctx.fillStyle = colour;
     ctx.fillRect(Math.round(x), Math.round(y), w, h);
+  };
+
+  const stamp: Kit['stamp'] = (sprite, x, y) => {
+    ctx.drawImage(
+      sprite,
+      Math.round(x) - ((sprite.width - 2) >> 1) - 1,
+      Math.round(y) - ((sprite.height - 2) >> 1) - 1,
+    );
   };
 
   const art: Kit['art'] = (rows, x, y, c) => {
@@ -192,10 +204,21 @@ export const createArenaPainter = ({
     }
   };
 
+  const noteCache = new Map<string, HTMLCanvasElement>();
   const note: Kit['note'] = (fold, x, y, colour = 0) => {
     const [paper, shade] = typeof colour === 'number' ? NOTES[colour]! : colour;
-    art(NOTE[fold]!, x, y, { y: paper, o: shade });
+    const key = `${fold}:${paper}:${shade}`;
+    let sprite = noteCache.get(key);
+    if (!sprite) {
+      sprite = bakeArt(NOTE[fold]!, { y: paper, o: shade });
+      noteCache.set(key, sprite);
+    }
+    stamp(sprite, x, y);
   };
+  const noteReadSprite = lazy(() =>
+    bakeArt(NOTE_READ, { y: NOTES[0][0], o: NOTES[0][1], k: '#a8701c' }),
+  );
+  const starSprite = lazy(() => bakeArt(STAR, { y: '#ffd23f', w: '#fff6cf' }));
 
   const line: Kit['line'] = (x0, y0, x1, y1, dot) => {
     const [ax, ay, bx, by] = [x0, y0, x1, y1].map(Math.round) as [
@@ -213,8 +236,16 @@ export const createArenaPainter = ({
       );
   };
 
+  const SHADOW_COLOURS = new Map<number, string>([
+    [0.34, 'rgba(30,24,56,0.34)'],
+    [0.4, 'rgba(30,24,56,0.4)'],
+    [0.48, 'rgba(30,24,56,0.48)'],
+    [0.5, 'rgba(30,24,56,0.5)'],
+  ]);
+
   const oval = (x: number, w: number, strength: number) => {
-    ctx.fillStyle = `rgba(30,24,56,${strength})`;
+    ctx.fillStyle =
+      SHADOW_COLOURS.get(strength) ?? `rgba(30,24,56,${strength})`;
     for (const [y, q] of OVAL)
       ctx.fillRect(Math.round(x - w * q), FLOOR - y, Math.round(w * q * 2), 1);
   };
@@ -251,6 +282,7 @@ export const createArenaPainter = ({
     scene,
     box,
     art,
+    stamp,
     note,
     line,
     disc,
@@ -310,20 +342,18 @@ export const createArenaPainter = ({
     );
     if (f.mouth && !dye) {
       const { colours } = LIPS[f.actor.id];
-      for (const [y, x, pixels] of mouthOf(f.actor.id, f.drawing, f.mouth))
-        [...pixels].forEach((c, i) => {
-          ctx.fillStyle = colours[c]!;
-          ctx.fillRect(x + i - anchor, y - d.height + f.sink, 1, 1);
-        });
+      for (const [y, x, pixels] of mouthOf(f.actor.id, f.drawing, f.mouth)) {
+        const py = y - d.height + f.sink;
+        for (let i = 0; i < pixels.length; i++) {
+          ctx.fillStyle = colours[pixels[i]!]!;
+          ctx.fillRect(x + i - anchor, py, 1, 1);
+        }
+      }
     }
     ctx.restore();
     if (f.stuck) {
       const [x, y] = pointOf(f, ...f.actor.face);
-      art(NOTE_READ, x + shake, y, {
-        y: NOTES[0][0],
-        o: NOTES[0][1],
-        k: '#a8701c',
-      });
+      stamp(noteReadSprite(), x + shake, y);
     }
   };
 
@@ -356,6 +386,7 @@ export const createArenaPainter = ({
             ]
           : [[t < 5 ? 6 : 3, '#ffd98a']];
         for (const [w, colour] of rings) {
+          ctx.fillStyle = colour;
           for (let i = 0; i <= 120; i++) {
             const q = i / 120;
             const a = from + (6.1 - from) * q;
@@ -365,12 +396,11 @@ export const createArenaPainter = ({
                 (q > 0.93 ? (1 - q) / 0.07 : 1),
             );
             if (k > 0)
-              box(
-                e.x + e.d * Math.cos(a) * 58 - k / 2,
-                e.y + Math.sin(a) * 48 - k / 2,
+              ctx.fillRect(
+                Math.round(e.x + e.d * Math.cos(a) * 58 - k / 2),
+                Math.round(e.y + Math.sin(a) * 48 - k / 2),
                 k,
                 k,
-                colour,
               );
           }
         }
@@ -379,15 +409,20 @@ export const createArenaPainter = ({
         const { t } = e;
         const q = easeOut(Math.min(1, t / 20));
         const thick = t < 8 ? 3 : t < 16 ? 2 : 1;
+        const h = thick > 1 ? 2 : 1;
+        const rx = 14 + q * 120;
+        const ry = 2 + q * 6;
+        ctx.fillStyle = t < 8 ? LIGHT : GLOW;
+        let lastX = Number.NaN;
+        let lastY = Number.NaN;
         for (let i = 0; i < 720; i++) {
           const a = (i * Math.PI) / 360;
-          box(
-            e.x + Math.cos(a) * (14 + q * 120),
-            FLOOR + 1 + Math.sin(a) * (2 + q * 6),
-            thick,
-            thick > 1 ? 2 : 1,
-            t < 8 ? LIGHT : GLOW,
-          );
+          const x = Math.round(e.x + Math.cos(a) * rx);
+          const y = Math.round(FLOOR + 1 + Math.sin(a) * ry);
+          if (x === lastX && y === lastY) continue;
+          lastX = x;
+          lastY = y;
+          ctx.fillRect(x, y, thick, h);
         }
       },
       crack(e) {
@@ -489,12 +524,10 @@ export const createArenaPainter = ({
           f.drawing === 'h3'
             ? pointOf(f, width * 0.62, 8)
             : pointOf(f, width * 0.55, 6);
+        const sprite = starSprite();
         for (let i = 0; i < 3; i++) {
           const a = t / 9 + i * 2.09;
-          art(STAR, x + Math.cos(a) * 19, y - 8 + Math.sin(a) * 5, {
-            y: '#ffd23f',
-            w: '#fff6cf',
-          });
+          stamp(sprite, x + Math.cos(a) * 19, y - 8 + Math.sin(a) * 5);
         }
       },
       quake(e) {
@@ -573,25 +606,28 @@ export const createArenaPainter = ({
     ctx.drawImage(roomAt(dark), 0, 0);
     if (!spot || !dark) return;
     const x = spot.base + spot.dir * (spot.x + 34);
-    const strip = (
-      from: HTMLCanvasElement,
-      y: number,
-      w: number,
-      h: number,
-    ) => {
+    ctx.save();
+    ctx.beginPath();
+    for (let y = 0; y < H; y += 3) {
+      const w = Math.round(20 + Math.min(y, FLOOR - 4) * 0.24);
       const l = Math.max(0, x - w);
       const r = Math.min(W, x + w);
-      ctx.drawImage(from, l, y, r - l, h, l, y, r - l, h);
-    };
-    for (let y = 0; y < H; y += 3)
-      strip(
-        roomAt(dark - 2),
-        y,
-        Math.round(20 + Math.min(y, FLOOR - 4) * 0.24),
-        Math.min(3, H - y),
-      );
-    for (const [y, q] of OVAL)
-      strip(roomAt(dark - 3), FLOOR - y, Math.round(64 * q), 1);
+      if (r > l) ctx.rect(l, y, r - l, Math.min(3, H - y));
+    }
+    ctx.clip();
+    ctx.drawImage(roomAt(dark - 2), 0, 0);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    for (const [y, q] of OVAL) {
+      const w = Math.round(64 * q);
+      const l = Math.max(0, x - w);
+      const r = Math.min(W, x + w);
+      if (r > l) ctx.rect(l, FLOOR - y, r - l, 1);
+    }
+    ctx.clip();
+    ctx.drawImage(roomAt(dark - 3), 0, 0);
+    ctx.restore();
   };
 
   const paint = (arena: Arena) => {
@@ -602,7 +638,13 @@ export const createArenaPainter = ({
     arena.effects.forEach(behind);
     const leftOver =
       arena.front === left || (!arena.front && left.doing === 'attack');
-    for (const f of leftOver ? [right, left] : [left, right]) person(arena, f);
+    if (leftOver) {
+      person(arena, right);
+      person(arena, left);
+    } else {
+      person(arena, left);
+      person(arena, right);
+    }
     arena.effects.forEach(before);
   };
 

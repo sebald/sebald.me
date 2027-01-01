@@ -6,7 +6,7 @@ const FACE = { top: 9, bottom: 24, dark: 70 } as const;
 
 const cut = ({ canvas, meta }: Sprite, part: number): Sprite => {
   const { width, height } = canvas;
-  const { canvas: copy, ctx } = toCanvas(canvas, meta);
+  const { canvas: copy, ctx } = toCanvas(canvas, meta, true);
   const image = ctx.getImageData(0, 0, width, height);
   const { data } = image;
   const dark = (x: number, y: number) => {

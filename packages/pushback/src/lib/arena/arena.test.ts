@@ -478,6 +478,20 @@ describe('the pace', () => {
       played(JO_BO, 0, 'epic', false).steps,
       lengthOf(JO_BO, 0, 'epic').length,
     );
+    assert.deepEqual(lengthOf(JO_BO, 0, 'epic'), lengthOf(JO_BO, 0, 'epic'));
+  });
+
+  it('reports an unchanged visual key on idle ticks between breath and blink changes', () => {
+    const arena = new Arena(JO_BO);
+    arena.tick();
+    const first = arena.visualKey();
+    assert.notEqual(first, null);
+    arena.tick();
+    assert.equal(arena.visualKey(), first);
+    // Once a strike spawns effects or moves fighters, visualKey is null (always repaint)
+    arena.strike(0, 'attack', true);
+    for (let i = 0; i < 40 && arena.effects.length === 0; i++) arena.tick();
+    assert.equal(arena.visualKey(), null);
   });
 
   it('hurries on when asked, and still lands', () => {
