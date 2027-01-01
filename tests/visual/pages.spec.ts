@@ -3,12 +3,25 @@ import { expect, test, type Page } from '@playwright/test';
 // Setup
 // ---------------
 // Pin everything that would otherwise change between runs: the live
-// Berlin-time logo.
+// Berlin-time logo and the footer's year.
 const FIXED_TIME = new Date('2026-01-01T11:00:00Z'); // 12:00 in Berlin
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(FIXED_TIME);
 });
+
+/** The footer's year is the build's, which the page's clock can't set */
+const pinYear = (page: Page) =>
+  page
+    .getByRole('contentinfo')
+    .getByText(/\d{4} Sebastian Sebald/)
+    .evaluate((line, year) => {
+      const text = [...line.childNodes].find(node =>
+        /^\d{4}$/.test(node.nodeValue ?? ''),
+      );
+      if (!text) throw new Error('No year in the footer');
+      text.nodeValue = year;
+    }, String(FIXED_TIME.getUTCFullYear()));
 
 /**
  * Navigate and wait until the page is visually settled: fonts loaded and
@@ -23,6 +36,7 @@ const visit = async (page: Page, path: string) => {
     await Promise.all(images.map(img => img.decode().catch(() => {})));
   });
   await page.waitForLoadState('networkidle');
+  await pinYear(page);
 };
 
 // Inventory
