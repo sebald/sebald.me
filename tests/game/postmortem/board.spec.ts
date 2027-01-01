@@ -1002,8 +1002,8 @@ test.describe('the board', () => {
       for (const sign of signs) expect(over(sign), name).toBeLessThan(1);
       for (const figure of figures) {
         const height = figure.bottom - figure.top;
-        // Walter stands on the front wall's sign, which fills his room
-        const most = id === 'boss' && figure.id === 'boss' ? height / 4 : 1;
+        // On a phone Walter's name stands on the front wall's sign, over his legs
+        const most = id === 'boss' && figure.id === 'boss' ? height / 3 : 1;
         expect(over(figure), `${name} over ${figure.id}`).toBeLessThan(most);
       }
     }

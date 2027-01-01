@@ -22,6 +22,7 @@ import {
   nameSpot,
   personBoxes,
   ROOM_SIGNS,
+  type RoomSign,
   roomSignsOf,
   roomsWithoutSign,
   SIGN_LETTERS,
@@ -29,7 +30,7 @@ import {
   signSize,
 } from './room-signs';
 import { isSeat, standOf } from './stand';
-import { CELLS_AT } from './walls';
+import { CELLS_AT, wallsOf } from './walls';
 
 const incidents = INCIDENT_FILES.map(file => {
   const parsed = parseIncident(file);
@@ -76,10 +77,13 @@ const boardOf = (
     entrance = 1,
     windows = [],
     desks = [],
+    doors = [],
   }: {
     entrance?: number;
     windows?: readonly number[];
     desks?: readonly Position[];
+    /** Columns with a door from row 2 to row 3 */
+    doors?: readonly number[];
   } = {},
 ): Board => {
   const size = rows.length;
@@ -109,7 +113,10 @@ const boardOf = (
     })),
     rowNames: [],
     columnNames: [],
-    doors: [],
+    doors: doors.map(column => [
+      [2, column],
+      [3, column],
+    ]),
     entrance: [size, entrance],
   } as unknown as Board;
 };
@@ -120,49 +127,75 @@ const signOf = (board: Board, room: string, people: readonly Position[] = []) =>
 const { height: HEIGHT } = signSize('kitchen');
 const middle = ({ x, width }: Box) => x + width / 2;
 const lineUnder = (row: number) => CELLS_AT.y + row * CELL_HEIGHT;
-const FRONT = WALLS.top + WALLS.front;
+const centre = ({ y, height }: Box) => y + height / 2;
+const onInnerWall = (sign: Box, row: number) =>
+  Math.abs(centre(sign) - lineUnder(row) + WALLS.inside.rise - WALLS.top / 2) <
+  0.01;
 
-/** Their name's plate, and how far their head is over the lower edge of their cell */
-const STANDING = { width: 23, height: 8.5, head: 30 };
-const LYING = { width: 17, height: 8.5, head: 12.5 };
+/** Their name's plate, as high as the board ever has it, and how far their head is over the lower edge of their cell */
+const STANDING = { width: 23, height: 7.5, head: 30 };
+const LYING = { width: 17, height: 7.5, head: 12.5 };
 const THING = { width: 24, height: 7, head: 18 };
 
-/** How much of each their name may hide, in stage pixels from below or above: shoes, and the rim of a thing right under a sign */
+/** How much of each their name may hide, in stage pixels from below or above: legs, and less than half of a thing between two signs */
 const HIDDEN = new Map([
-  [STANDING, 4],
+  [STANDING, 8.5],
   [LYING, 0],
-  [THING, 2.5],
+  [THING, 7],
 ]);
 
 describe('where a sign hangs', () => {
   const two = boardOf(['KKKK', 'KKKK', 'OOOO', 'OOOO'], { entrance: 4 });
 
+  it('is centred on the white edge of the wall under its room, in every incident', () => {
+    for (const letters of [3, SIGN_LETTERS, 5.1])
+      for (const { id, board, solution } of incidents)
+        for (const people of crowds(board, solution.values()))
+          for (const sign of roomSignsOf(board, people, [letters])) {
+            const edge = wallsOf(board).find(
+              ({ sprite, x, y, width, height }) =>
+                (sprite === 'wall/top' || sprite.startsWith('wall/front')) &&
+                middle(sign) >= x &&
+                middle(sign) <= x + width &&
+                Math.abs(y + WALLS.top / 2 - centre(sign)) < 0.01 &&
+                height >= WALLS.top,
+            );
+            assert.ok(edge, `${id} ${sign.kind} is on no wall`);
+            const row = Math.round((edge.y - CELLS_AT.y) / CELL_HEIGHT);
+            for (const { position, room } of board.cells[row - 1]!) {
+              const { x, width } = cellBox(position);
+              const isOver = sign.x < x + width && x < sign.x + sign.width;
+              assert.ok(!isOver || room === sign.room, `${id} ${sign.kind}`);
+            }
+          }
+  });
+
   it('is the wall under the last strip of floor, in the middle', () => {
     const sign = signOf(two, 'K');
-    assert.equal(sign.y, lineUnder(2) + 1 - HEIGHT);
+    assert.ok(onInnerWall(sign, 2));
     assert.ok(Math.abs(middle(sign) - (CELLS_AT.x + 2 * CELL)) <= 0.5);
   });
 
-  it('stands on the same foot when it is smaller', () => {
+  it('has the same middle when it is smaller', () => {
     const [full, small] = [4, 3].map(letters =>
       roomSignsOf(two, [], [letters]).find(({ room }) => room === 'K')!,
     );
     assert.ok(small!.width < full!.width);
-    assert.equal(small!.y + small!.height, full!.y + full!.height);
+    assert.ok(Math.abs(centre(small!) - centre(full!)) < 0.01);
   });
 
-  it('is the foot of the front wall where the room reaches it, however large it is', () => {
+  it('is the white edge of the front wall where the room reaches it, however large it is', () => {
     for (const letters of [3, SIGN_LETTERS]) {
       const [sign] = roomSignsOf(two, [], [letters]).filter(
         ({ room }) => room === 'O',
       );
-      assert.equal(sign!.y + sign!.height, lineUnder(4) + FRONT);
+      assert.ok(Math.abs(centre(sign!) - lineUnder(4) - WALLS.top / 2) < 0.01);
     }
   });
 
   it('is the lower of two walls', () => {
     const steps = boardOf(['KKKK', 'KKOO', 'OOOO', 'OOOO']);
-    assert.equal(signOf(steps, 'K').y, lineUnder(2) + 1 - HEIGHT);
+    assert.ok(onInnerWall(signOf(steps, 'K'), 2));
   });
 
   it('is beside the furniture', () => {
@@ -189,7 +222,7 @@ describe('where a sign hangs', () => {
     ] satisfies Position[][]) {
       const board = boardOf(['KKKKK', 'KKKKK', 'OOOOO', 'OOOOO', 'OOOOO']);
       const sign = signOf(board, 'K', people);
-      assert.equal(sign.y, lineUnder(2) + 1 - HEIGHT);
+      assert.ok(onInnerWall(sign, 2));
       assert.ok(sign.x >= cellBox([2, 4]).x - 2, `${people} ${sign.x}`);
     }
   });
@@ -203,10 +236,24 @@ describe('where a sign hangs', () => {
       [1, 4],
     ];
     const sign = signOf(board, 'K', people);
-    assert.equal(sign.y, lineUnder(2) + 1 - HEIGHT);
+    assert.ok(onInnerWall(sign, 2));
     assert.ok(middle(sign) < CELLS_AT.x + CELL);
     const spot = nameSpot([sign], [2, 1], STANDING);
-    assert.ok('top' in spot && Math.abs(spot.top + 1) < 0.01, 'under the sign');
+    assert.ok('top' in spot);
+    const foot = lineUnder(2) - spot.top;
+    assert.ok(Math.abs(foot - sign.y - sign.height) < 0.01, 'under the sign');
+  });
+
+  it('is beside a door', () => {
+    const rows = ['KKKK', 'KKKK', 'OOOO', 'OOOO'];
+    const sign = signOf(boardOf(rows, { doors: [2, 3] }), 'K');
+    const doorway = (column: number): Box => ({
+      x: cellBox([3, column]).x + 7,
+      y: lineUnder(2) - WALLS.inside.rise,
+      width: 10,
+      height: 11,
+    });
+    for (const column of [2, 3]) assert.equal(area(sign, doorway(column)), 0);
   });
 
   it('is nowhere when the entrance or a window leaves too little', () => {
@@ -259,23 +306,6 @@ describe('roomSignsOf', () => {
     assert.equal(large, 8);
   });
 
-  it('keeps a sign on its own floor or on the front wall below it', () => {
-    for (const { id, board, solution } of incidents)
-      for (const people of crowds(board, solution.values()))
-        for (const sign of roomSignsOf(board, people)) {
-          const front = CELLS_AT.y + board.size * CELL_HEIGHT;
-          const onFront = sign.y >= front;
-          const row = onFront
-            ? board.size
-            : Math.floor((sign.y - CELLS_AT.y) / CELL_HEIGHT) + 1;
-          for (const { position, room } of board.cells[row - 1]!) {
-            const cell = cellBox(position);
-            const over = touch(sign, onFront ? { ...cell, y: sign.y } : cell);
-            assert.ok(!over || room === sign.room, `${id} ${sign.kind}`);
-          }
-        }
-  });
-
   it('leaves the yoghurt in sight with Nadia standing below it', () => {
     const { board } = incidents.find(({ id }) => id === 'INC-001')!;
     const yoghurt: Position = [2, 1];
@@ -325,6 +355,11 @@ describe('what the signs hide with a case solved', async () => {
     })),
   );
 
+  /** A face in a figure, in stage pixels from the top of their hair and to each side of their middle: not hair that hangs out beside it */
+  const FACE = { from: 4, to: 13, half: 5 };
+  /** Leni and the objects are lower */
+  const UPRIGHT = 20;
+
   type Point = readonly [x: number, y: number];
 
   /** Everyone at their place in the solution, by the pixels they are drawn with */
@@ -354,7 +389,12 @@ describe('what the signs hide with a case solved', async () => {
               top + ((y + 0.5) / box.height) * height,
             ]);
         }
-      return { who, points, person: isPerson(character) };
+      return {
+        who,
+        points,
+        person: isPerson(character),
+        at: middle(cellBox(position)),
+      };
     });
     return [{ id, board, people: [...solution.values()], figures }];
   });
@@ -366,14 +406,24 @@ describe('what the signs hide with a case solved', async () => {
     ['776 by 500', { tall: false, scale: 2.275, art: 2 }],
     ['1280 by 800', { tall: false, scale: 3.5, art: 4 }],
   ] as const)
-    it(`is an eighth of a person at most, at ${screen}`, () => {
+    it(`is an eighth of a person at most and no face, at ${screen}`, () => {
       for (const { id, board, people, figures } of drawn) {
         const signs = roomSignsOf(board, people, signLetters(stage));
-        for (const { who, points, person } of figures) {
+        for (const { who, points, person, at } of figures) {
           const hidden = points.filter(([x, y]) =>
             signs.some(sign => area(sign, { x, y, width: 0.01, height: 0.01 })),
-          ).length;
-          const share = hidden / points.length;
+          );
+          const share = hidden.length / points.length;
+          const ys = points.map(([, y]) => y);
+          const head = Math.min(...ys);
+          const onFace = ([x, y]: Point) =>
+            y > head + FACE.from &&
+            y < head + FACE.to &&
+            Math.abs(x - at) < FACE.half;
+          assert.ok(
+            !person || Math.max(...ys) - head < UPRIGHT || !hidden.some(onFace),
+            `${id} ${who}’s face`,
+          );
           // INC-034's inbox is on the only wall its room has for “Reception”
           assert.ok(
             share <= (person ? 1 / 8 : 0.6),
@@ -396,10 +446,20 @@ describe('nameSpot', () => {
     assert.deepEqual(nameSpot(signs, away, LYING), { top: 1.5 });
   });
 
-  it('is on a sign in its way, or over the head of someone low', () => {
-    const onIt = nameSpot(signs, overASign, STANDING);
-    assert.ok('bottom' in onIt);
-    assert.ok(Math.abs(onIt.bottom - (HEIGHT - FRONT)) < 0.01);
+  it('is right under a sign in its way where the bricks have room', () => {
+    const sign = signs.find(({ kind }) => kind === 'serverRoom')!;
+    const foot = lineUnder(6) - sign.y - sign.height;
+    for (const who of [STANDING, LYING]) {
+      const spot = nameSpot(signs, overASign, { ...who, height: 6 });
+      assert.ok('top' in spot && Math.abs(spot.top - foot) < 0.01);
+    }
+  });
+
+  it('is on the sign where they have not, or over the head of someone low', () => {
+    const sign = signs.find(({ kind }) => kind === 'serverRoom')!;
+    assert.deepEqual(nameSpot(signs, overASign, STANDING), {
+      bottom: lineUnder(6) - sign.y,
+    });
     assert.deepEqual(nameSpot(signs, overASign, LYING), {
       bottom: LYING.head,
     });
@@ -413,7 +473,7 @@ describe('nameSpot', () => {
     });
   });
 
-  it('is never on a sign, nor on more of a figure than its shoes, in any incident', () => {
+  it('is never on a sign, nor on more of a figure than their legs, in any incident', () => {
     let moved = 0;
     for (const letters of [3, 5])
       for (const { id, board, solution } of incidents)
@@ -434,7 +494,7 @@ describe('nameSpot', () => {
               };
               const at = `${id} ${position}`;
               assert.ok(
-                signs.every(sign => area(sign, plate) === 0),
+                signs.every(sign => area(sign, plate) < 0.01),
                 at,
               );
               if ('bottom' in spot) moved++;
@@ -444,7 +504,9 @@ describe('nameSpot', () => {
                 height: head - BASELINE,
               };
               const hidden = area(plate, figure) / width;
-              assert.ok(hidden <= HIDDEN.get(who)! + 0.01, at);
+              assert.ok(hidden <= HIDDEN.get(who)! + 0.01, `${at} ${hidden}`);
+              const foot = lineUnder(board.size) + WALLS.top + WALLS.front;
+              assert.ok(plate.y + height <= foot + 1.01, at);
             }
         }
     assert.ok(moved > 0);

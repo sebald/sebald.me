@@ -41,6 +41,7 @@ import {
   test,
   startDayOne,
   touching,
+  atRest,
 } from './game';
 
 const incident = dayOne();
@@ -707,6 +708,91 @@ test.describe('the ending', () => {
     await nameCulprit(page, 'Uwe');
     for (const { id, kind } of rooms)
       await expect(sign(kind)).toHaveCSS('opacity', id === scene ? '1' : '0');
+  });
+
+  test('a name leaves no gap for a sign that is out', async ({ page }) => {
+    const of = yoghurt();
+    await page.addInitScript(() =>
+      localStorage.setItem('postmortem:names', 'on'),
+    );
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save =>
+        keepBoard(startIncident(save, of.id), of.id, {
+          ...emptyBoard(),
+          placements: of.solution,
+        }),
+      ),
+    );
+    await says(page, 'Everything fits!');
+    // Walter stands in the server room, whose sign fills the wall under him
+    const figure = board(page).locator('[data-figure=boss]');
+    const plate = board(page)
+      .getByRole('grid')
+      .locator('[data-slot=nameplate]')
+      .filter({ hasText: /^Walter$/ });
+    await atRest(page);
+    const { y, height } = (await figure.boundingBox())!;
+    const name = (await plate.boundingBox())!;
+    expect(name.y - y - height).toBeLessThan(height / 10);
+  });
+
+  test('a name stays clear of a sign until it has faded', async ({ page }) => {
+    const of = yoghurt();
+    const walter = CastIdSchema.parse('boss');
+    const [last, ...others] = [...of.solution].filter(([id]) => id !== walter);
+    await page.addInitScript(() =>
+      localStorage.setItem('postmortem:names', 'on'),
+    );
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save =>
+        keepBoard(startIncident(save, of.id), of.id, {
+          ...emptyBoard(),
+          placements: new Map([...others, [walter, of.solution.get(walter)!]]),
+        }),
+      ),
+    );
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const name = of.cast.find(({ id }) => id === last![0])!.name;
+    await press(page, castMember(page, name));
+    await page.evaluate(() => {
+      const seen = { frames: 0, overlap: 0 };
+      Object.assign(window, { seen });
+      const look = () => {
+        const signs = [
+          ...document.querySelectorAll('[data-slot=room-sign]'),
+        ].filter(sign => {
+          const opacity = Number(getComputedStyle(sign).opacity);
+          if (opacity > 0 && opacity < 1) seen.frames++;
+          return opacity > 0;
+        });
+        const plates = document.querySelectorAll(
+          '[role=grid] [data-slot=nameplate]',
+        );
+        for (const plate of plates)
+          for (const sign of signs) {
+            const a = plate.getBoundingClientRect();
+            const b = sign.getBoundingClientRect();
+            if (a.right <= b.left || b.right <= a.left) continue;
+            seen.overlap = Math.max(
+              seen.overlap,
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top),
+            );
+          }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await press(page, cell(page, of, last![1]));
+    await says(page, 'Everything fits!');
+    const seen = await page.evaluate(
+      () =>
+        (window as unknown as { seen: { frames: number; overlap: number } })
+          .seen,
+    );
+    expect(seen.frames).toBeGreaterThan(0);
+    expect(seen.overlap).toBeLessThan(1);
   });
 
   test('on a full board with a mistake, it says that someone has to move', async ({
