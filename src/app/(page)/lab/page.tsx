@@ -38,9 +38,10 @@ const LabPage = () => (
         </Text>
       </Article.Header>
       <Article.Content className="not-prose">
-        <ul className="grid gap-6">
+        {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops the list semantics of a list without markers */}
+        <ul role="list" className="grid list-none gap-6 pl-0">
           {LAB_ENTRIES.map(entry => (
-            <li key={entry.slug}>
+            <li key={entry.slug} className="pl-0">
               <Card href={labUrl(entry)} inset="snug">
                 <div className="grid gap-2">
                   <Headline level="2" as="h2">
