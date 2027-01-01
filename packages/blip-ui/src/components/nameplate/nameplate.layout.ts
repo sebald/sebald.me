@@ -13,6 +13,7 @@ const INFO_ROOM = 0.35;
 /** Of a letter's size: the room left and right of the name, a screw's too, where there is enough of it */
 const SIDE = {
   default: 0.5,
+  badge: 0.5,
   place: 0.5,
   special: 0.85,
 } as const satisfies Record<Variant, number>;

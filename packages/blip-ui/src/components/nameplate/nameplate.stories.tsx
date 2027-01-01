@@ -16,7 +16,7 @@ const meta = {
     children: { control: 'text' },
     variant: {
       control: 'inline-radio',
-      options: ['default', 'place', 'special'],
+      options: ['default', 'badge', 'place', 'special'],
       table: { defaultValue: { summary: 'default' } },
     },
   },
@@ -27,11 +27,17 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-const VARIANTS = ['default', 'place', 'special'] as const;
-const NAMES = { default: 'Nadia', place: 'Kitchen', special: 'Yoghurt' };
+const VARIANTS = ['default', 'badge', 'place', 'special'] as const;
+const NAMES = {
+  default: 'Nadia',
+  badge: 'Walter',
+  place: 'Kitchen',
+  special: 'Yoghurt',
+};
 
 const INFOS = {
   default: ['Leni', 'Office dog'],
+  badge: ['Bo', 'Coach'],
   place: ['Kitchen', 'Floor 2'],
   special: ['Yoghurt', 'Gone'],
 } as const;

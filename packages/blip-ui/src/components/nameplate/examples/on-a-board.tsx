@@ -19,7 +19,8 @@ const PEOPLE = [
 
 /**
  * Plates over a scene: a room's sign, placed by its size before it is drawn,
- * in the room's own colour, and names no wider than their cells
+ * in the room's own colour, and names no wider than their cells, on light
+ * badges so nobody takes them for a room
  */
 export function OnABoard() {
   return (
@@ -34,7 +35,7 @@ export function OnABoard() {
           className="absolute flex justify-center"
           style={{ left: px(CELL * column), width: px(CELL), top: px(16) }}
         >
-          <Nameplate variant={target ? 'special' : 'default'}>{name}</Nameplate>
+          <Nameplate variant={target ? 'special' : 'badge'}>{name}</Nameplate>
         </span>
       ))}
       <span

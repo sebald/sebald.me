@@ -84,8 +84,9 @@
   --bui-danger-rim: #5e1a16;
 
   /* Nameplates: the face, a light along its top, a shade under it, the rim
-     round it (a special one's screws too) and the letters. `-place` is a
-     room's, which a game may set anew round each. The special one is brass,
+     round it (a special one's screws too) and the letters. `-badge` is
+     light, for who stands among places. `-place` is a room's, which a game may
+     set anew round each. The special one is brass,
      browner and darker than the primary beside it. Letters read at 7:1, and
      at 4.5:1 on a quiet face's plate */
   --bui-nameplate: #1c2340;
@@ -94,6 +95,12 @@
   --bui-nameplate-rim: #0b0d16;
   --bui-nameplate-foreground: #f3eedc;
   --bui-nameplate-info: #a9afd4;
+  --bui-nameplate-badge: #f3eedc;
+  --bui-nameplate-badge-light: #fffdf2;
+  --bui-nameplate-badge-shade: #cfc6b4;
+  --bui-nameplate-badge-rim: #1c2340;
+  --bui-nameplate-badge-foreground: #1c2340;
+  --bui-nameplate-badge-info: #363e62;
   --bui-nameplate-place: #454a5c;
   --bui-nameplate-place-light: #6b7288;
   --bui-nameplate-place-shade: #2f3342;

@@ -144,6 +144,7 @@ describe('the plates’ colours', () => {
 
   for (const face of [
     '--bui-nameplate',
+    '--bui-nameplate-badge',
     '--bui-nameplate-place',
     '--bui-nameplate-special',
   ])
@@ -153,6 +154,10 @@ describe('the plates’ colours', () => {
         assert.ok(contrast(face, words, quiet) >= 4.5);
       }
     });
+
+  it('a badge is light where a place is dark, so the two are not taken for each other', () => {
+    assert.ok(contrast('--bui-nameplate-badge', '--bui-nameplate-place') > 7);
+  });
 
   it('the brass is darker than the primary', () => {
     assert.ok(contrast('--bui-nameplate-special', '--bui-primary') > 1.5);

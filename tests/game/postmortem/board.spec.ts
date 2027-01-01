@@ -2168,6 +2168,40 @@ test.describe('the board', () => {
     },
   );
 
+  test('a person’s name on the board is dark on light, a room’s sign light on dark', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('postmortem:names', 'on'),
+    );
+    const of = incidents.find(({ id }) => id === 'INC-001')!;
+    await onBoard(
+      page,
+      saveWith(
+        skipOnboarding,
+        save => startIncident(save, of.id),
+        save =>
+          keepBoard(save, of.id, {
+            ...emptyBoard(),
+            placements: new Map([...of.solution].slice(0, 2)),
+          }),
+      ),
+    );
+    const letters = (text: Locator) =>
+      text.evaluate(element => {
+        const [r, g, b] = getComputedStyle(element).color.match(/[\d.]+/g)!;
+        return (Number(r) + Number(g) + Number(b)) / 3;
+      });
+    const [id, at] = [...of.solution].find(([id]) => id !== of.target)!;
+    const { name } = of.cast.find(one => one.id === id)!;
+    const person = cell(page, of, at).getByText(name, { exact: true });
+    const sign = screen(page, 'Board')
+      .locator('[data-slot=room-sign]')
+      .getByText('Kitchen', { exact: true });
+    expect(await letters(person)).toBeLessThan(100);
+    expect(await letters(sign)).toBeGreaterThan(155);
+  });
+
   test('no name on the board breaks a word or leaves its cell', async ({
     page,
   }) => {

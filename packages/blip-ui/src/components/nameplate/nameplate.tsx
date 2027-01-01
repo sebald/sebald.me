@@ -18,12 +18,13 @@ export { nameplateSize, type NameplateSizeOptions } from './nameplate.layout';
 
 export interface NameplateProps {
   /**
-   * What it is for: `default` says who or what this is, `place` where this
-   * is, `special` is the one everything on the screen is about, a brass
+   * What it is for: `default` says who or what this is, `badge` the
+   * same over a scene with `place` plates in it, light where those are dark, `place` where
+   * this is, `special` is the one everything on the screen is about, a brass
    * plaque with a screw at each end
    * @default 'default'
    */
-  variant?: 'default' | 'place' | 'special';
+  variant?: 'default' | 'badge' | 'place' | 'special';
   /**
    * The name, in one line, and after it a `KeyCap` of one letter where a key
    * picks what it names, or a `NameplateInfo` for a second line
