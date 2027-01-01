@@ -136,12 +136,12 @@ export const SpriteImage = ({
  * allows (`faceRoom`), and no wider than the face, whose art grows in whole
  * device pixels, or it stood in the tile with a gap under the shoulders.
  * None on the tall one, where a face's size comes from the phone's width.
- * `crop` is what the tile may cut of a person (`SpriteImage`)
+ * `crop` is what the tile may cut of a person (`SpriteImage`), `tile` its width in CSS pixels
  */
 export const useFaceTile = (
   row: RefObject<HTMLElement | null>,
   faces: number,
-): { style?: CSSProperties; crop: number } => {
+): { style?: CSSProperties; crop: number; tile?: number } => {
   const { tall, scale } = usePixels();
   const dpr = useDevicePixelRatio();
   const width = useWidth(row);
@@ -162,12 +162,11 @@ export const useFaceTile = (
   // don't fit, and one leaves the faces at two thirds of their room
   const halved = dpr > 1 && artAt(FILL_CROP) * dpr <= MIN_DENSITY;
   const crop = halved || isTight(room) ? TIGHT_CROP : FILL_CROP;
-  const art = artAt(crop);
+  const tile = Math.min(space, artAt(crop) * PORTRAIT.width);
   return {
-    style: {
-      '--tile': `${Math.min(space, art * PORTRAIT.width)}px`,
-    } as CSSProperties,
+    style: { '--tile': `${tile}px` } as CSSProperties,
     crop,
+    tile,
   };
 };
 
