@@ -4,11 +4,8 @@ body:has(.hero) {
 .hero {
   width: 100cqw;
   margin-inline: calc(50% - 50cqw);
-  margin-bottom: clamp(3rem, 5vw, 5rem);
-  position: relative;
-  overflow: hidden;
+  margin-bottom: clamp(3.5rem, 5vw, 5rem);
   aspect-ratio: 480 / 155;
-  isolation: isolate;
 }
 .art {
   position: absolute;
@@ -16,66 +13,48 @@ body:has(.hero) {
   z-index: -1;
   background: #0f234c;
 }
-.art[data-light='0'] {
-  background: #2e4a71;
-}
-.art[data-light='1'] {
-  background: #1b3159;
-}
-.art[data-light='2'] {
-  background: #091b40;
-}
-.art img,
-.art canvas {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: auto;
-  max-width: none;
-  image-rendering: pixelated;
-}
 .identity {
-  position: absolute;
-  left: 6%;
-  top: 4%;
+  left: 2rem;
+  top: clamp(12px, 1.45vw, 32px);
   text-shadow: 0 1px 2px var(--color-mist-950);
-  pointer-events: none;
-  display: grid;
-  gap: 0.25rem;
+  gap: 5px;
+}
+.identity p {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.art[data-light='0']:before,
+.art[data-light='1']:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse 52% 32% at 9% 0%, #10172280, transparent);
 }
 /* Hit test against the full artwork even where the sky is cropped. */
 .targets {
+  --scrim-color: var(--color-background);
   position: absolute;
   inset: auto 0 0;
   aspect-ratio: 3;
 }
+.targets p {
+  max-width: 68ch;
+  margin-inline: auto;
+}
 .pause {
-  position: absolute;
-  cursor: pointer;
-  z-index: 1;
   right: 1rem;
   top: 1rem;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--color-mist-300);
 }
-.pause:hover,
-.pause:focus-visible {
-  color: var(--color-mist-50);
-}
-@media (prefers-reduced-motion: reduce) {
-  .pause,
-  .art canvas {
-    display: none;
+@media (850px < width < 1120px) {
+  .identity {
+    top: 9px;
+    gap: 2px;
   }
 }
-@media (850px < width < 1280px) {
-  .identity {
-    top: 3%;
-    gap: 0;
+@media (max-width: 1120px) {
+  .identity p {
+    font-size: 0.75rem;
   }
 }
 @media (max-width: 850px) {
@@ -99,9 +78,8 @@ body:has(.hero) {
     );
   }
   .identity {
-    left: var(--spacing-content-padding);
+    inset-inline: var(--spacing-content-padding);
     top: 1rem;
-    right: var(--spacing-content-padding);
   }
   .identity p {
     text-wrap: balance;

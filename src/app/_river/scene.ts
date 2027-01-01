@@ -1,10 +1,14 @@
+import { makeWeather } from './weather';
+
 export type Light = 0 | 1 | 2 | 3;
 export function makeScene(
   canvas: HTMLCanvasElement,
   base: HTMLImageElement,
   period: Light,
+  seed: number,
 ) {
   const ctx = canvas.getContext('2d')!;
+  const weather = makeWeather(period, seed);
   const W = 480,
     nightSky = period >= 2,
     midnight = period === 2,
@@ -200,7 +204,21 @@ export function makeScene(
     ctx.restore();
   }
   // The timber is in front of the rider. Only these gaps between the planks show the passing bike.
-  function cyclist(f: number) {
+  const rides = daylight
+    ? [
+        { start: 14, cloth: '#b57652', sleeve: '#784238' },
+        { start: 46, cloth: '#48898b', sleeve: '#305462' },
+        { start: 78, cloth: '#cf9f50', sleeve: '#885932' },
+      ]
+    : [
+        {
+          start: 78,
+          cloth: midnight ? '#875140' : blueHour ? '#995d49' : '#b57652',
+          sleeve: midnight ? '#5e3b39' : '#784238',
+        },
+      ];
+
+  function cyclist(f: number, cloth: string, sleeve: string) {
     ctx.save();
     ctx.beginPath();
     for (const [x, w, y] of [
@@ -258,7 +276,7 @@ export function makeScene(
         for (const [a, b] of spans) ctx.rect(a, y, b - a + 1, 1);
     }
     ctx.clip();
-    duskRide(f);
+    drawRider(f, cloth, sleeve);
     ctx.restore();
   }
 
@@ -286,7 +304,7 @@ export function makeScene(
     ];
     sprite(turning ? turn : front, turning ? -13 : -12, -17, colors, brush);
   }
-  function duskRide(f: number) {
+  function drawRider(f: number, cloth: string, sleeve: string) {
     const x = Math.round(
       f < 10 ? 284 - 0.084 * f * f : 276 - (298 * (f - 10)) / 58,
     );
@@ -308,8 +326,6 @@ export function makeScene(
     const helmet = cool ? '#8a91a1' : blueHour ? '#a1a8b2' : '#c3c4bd';
     const ink = '#0b1120',
       rim = cool ? '#454e67' : '#566178';
-    const cloth = cool ? '#875140' : blueHour ? '#995d49' : '#b57652';
-    const sleeve = cool ? '#5e3b39' : '#784238';
     const light = daylight ? '#ead6a4' : '#ffc784';
     ctx.save();
     ctx.scale(0.5, 0.5);
@@ -423,6 +439,7 @@ export function makeScene(
   }
   return (tick: number) => {
     ctx.drawImage(base, 0, 0);
+    weather(ctx, tick / 8);
     const t = tick / 8,
       { sin, cos, round } = Math;
     function dot(x: number, y: number, color: string, opacity: number, w = 1) {
@@ -552,9 +569,11 @@ export function makeScene(
       }
     }
     ctx.globalAlpha = 1;
-    // At eight frames a second the visitors alternate every 48 seconds.
-    const phase = tick % 768;
-    if (phase >= 240 && phase < 464) fox(phase - 240);
-    if (phase >= 624 && phase < 693) cyclist(phase - 624);
+    const phase = tick % (96 * 8);
+    if (!daylight && phase >= 240 && phase < 464) fox(phase - 240);
+    for (const { start, cloth, sleeve } of rides) {
+      const frame = phase - start * 8;
+      if (frame >= 0 && frame < 69) cyclist(frame, cloth, sleeve);
+    }
   };
 }

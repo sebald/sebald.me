@@ -37,6 +37,19 @@ const visit = async (page: Page, path: string) => {
   await pinYear(page);
 };
 
+test('homepage', async ({ page }) => {
+  // The server chooses the sky before Playwright's browser clock can affect it.
+  // Serve the prerendered daytime page so the baseline holds at every hour.
+  await page.route('/', route =>
+    route.fulfill({ path: '.next/server/app/index.html' }),
+  );
+  await visit(page, '/');
+  await expect(
+    page.getByRole('heading', { name: 'Sebastian Sebald' }),
+  ).toBeVisible();
+  await expect(page).toHaveScreenshot('homepage.png', { fullPage: true });
+});
+
 // Inventory
 // ---------------
 test.describe('inventory', () => {

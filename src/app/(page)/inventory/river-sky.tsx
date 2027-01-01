@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { lightAt, scenes } from '@/app/_river/sky';
+import { duskHour, lightAt } from '@/app/_river/light';
+import { scenes } from '@/app/_river/sky';
+import { makeWeather } from '@/app/_river/weather';
 
 const months = [
   'January',
@@ -18,30 +20,47 @@ const months = [
   'November',
   'December',
 ];
-const skies = [
+const skies = (month: number) => [
   { name: 'Day', hour: 12, body: 'Golden sun' },
   { name: 'Dawn', hour: 7, body: 'Pale sun' },
   { name: 'Night', hour: 0, body: 'Amber crescent' },
-  { name: 'Blue hour', hour: 18, body: 'White crescent' },
+  { name: 'Blue hour', hour: duskHour(month), body: 'White crescent' },
 ];
 
 export function RiverSky() {
   const [hour, setHour] = useState(18);
   const [month, setMonth] = useState(3);
   const period = lightAt(hour, month);
-  const sky = skies[period];
+  const overlay = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = overlay.current?.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, 480, 160);
+    makeWeather(period, 0.5)(ctx, 0);
+  }, [period]);
+  const presets = skies(month);
+  const sky = presets[period];
   const time = String(hour).padStart(2, '0') + ':00';
   return (
     <div className="grid gap-5">
-      {/* oxlint-disable-next-line next/no-img-element -- Preserve the same pixel grid as the homepage canvas. */}
-      <img
-        src={scenes[period].src}
-        width={480}
-        height={160}
-        loading="lazy"
-        alt={sky.body + ' over Freiburg'}
-        className="w-full [image-rendering:pixelated]"
-      />
+      <div className="relative">
+        {/* oxlint-disable-next-line next/no-img-element -- Preserve the same pixel grid as the homepage canvas. */}
+        <img
+          src={scenes[period].src}
+          width={480}
+          height={160}
+          loading="lazy"
+          alt={sky.body + ' over Freiburg'}
+          className="w-full [image-rendering:pixelated]"
+        />
+        <canvas
+          ref={overlay}
+          width={480}
+          height={160}
+          aria-hidden="true"
+          className="absolute inset-0 w-full [image-rendering:pixelated]"
+        />
+      </div>
       <fieldset
         aria-label="Sky"
         className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground"
@@ -52,9 +71,9 @@ export function RiverSky() {
             className="min-h-9 cursor-pointer underline-offset-4 hover:text-mist-50 aria-pressed:text-highlight aria-pressed:underline"
             key={index}
             aria-pressed={period === index}
-            onClick={() => setHour(skies[index].hour)}
+            onClick={() => setHour(presets[index].hour)}
           >
-            {skies[index].name}
+            {presets[index].name}
           </button>
         ))}
       </fieldset>
