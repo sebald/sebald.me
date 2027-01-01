@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 6106;
+const PORT = Number(process.env.BLIP_SPEC_PORT ?? 6106);
 
 /**
  * Visual regression tests of the kit's stories. Like the site's, the
@@ -46,7 +46,8 @@ export default defineConfig({
     // `pnpm test:spec` builds first (BLIP_SPEC_BUILT) and only serves
     command: `${process.env.BLIP_SPEC_BUILT ? '' : 'pnpm build-storybook && '}node tests/serve.mjs ${PORT}`,
     url: `http://localhost:${PORT}/index.json`,
-    reuseExistingServer: !process.env.CI,
+    // One that answers already may serve another worktree's build
+    reuseExistingServer: false,
     timeout: 300_000,
   },
 });
