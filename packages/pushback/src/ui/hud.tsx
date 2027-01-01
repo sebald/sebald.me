@@ -279,8 +279,10 @@ export const Hud = ({
   still = false,
   className,
 }: HudProps) => {
-  const clock = useClock(!still);
-  const blinkOn = !still && bob(clock) === 0;
+  const anyFull =
+    momentum.player >= momentumTotal || momentum.opponent >= momentumTotal;
+  const clock = useClock(!still && anyFull);
+  const blinkOn = !still && anyFull && bob(clock) === 0;
   const frame = useShape()?.frame ?? { left: 0, width: STAGE.width };
   const across = frame.width;
   const beam = scaleBeam({

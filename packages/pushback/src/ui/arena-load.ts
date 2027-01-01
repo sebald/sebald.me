@@ -4,7 +4,7 @@ import { loadActor } from '../lib/arena/load';
 import type { ArenaPainter } from './arena-draw';
 import type { MakeProps } from './arena-props/kit';
 import { ARENA_ROOMS, ARENA_SHEETS } from './arena-sheets';
-import { loadImage } from './sheets';
+import { loadImage } from './load-image';
 
 const PROPS: Record<ArenaId, () => Promise<{ props: MakeProps }>> = {
   'pm-jo': () => import('./arena-props/pm-jo'),

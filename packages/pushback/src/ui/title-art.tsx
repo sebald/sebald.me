@@ -13,7 +13,7 @@ import {
   type TitleShape,
   createTitleScene,
 } from '../lib/title-scene';
-import { loadImage } from './sheets';
+import { loadImage } from './load-image';
 import { px } from './stage';
 import { cn } from './styles.utils';
 import { runTicks } from './ticks';

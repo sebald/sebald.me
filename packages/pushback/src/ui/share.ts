@@ -11,8 +11,9 @@ import {
 } from '../lib/result-card';
 import { PLAYER_SHEETS } from '../lib/sprites';
 import { ARENA_ROOMS, ARENA_SHEETS } from './arena-sheets';
+import { canShareImage } from './can-share';
+import { loadImage } from './load-image';
 import { PALETTE } from './palette';
-import { loadImage } from './sheets';
 
 const CARD_SIZE = {
   width: CARD.width * CARD.unit,
@@ -213,17 +214,6 @@ export const resultImage = async (input: CardInput): Promise<Blob> => {
 };
 
 const fileName = ({ run }: CardInput) => `pushback-${run.role}.png`;
-
-export const canShareImage = (): boolean => {
-  if (typeof navigator === 'undefined' || !navigator.canShare) return false;
-  try {
-    return navigator.canShare({
-      files: [new File([''], 'pushback.png', { type: 'image/png' })],
-    });
-  } catch {
-    return false;
-  }
-};
 
 const download = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);

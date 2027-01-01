@@ -1,9 +1,9 @@
 'use client';
 
 import { fadeMask, usePixels } from '@sebald/blip-ui';
-import NextImage, { type StaticImageData } from 'next/image';
+import type { StaticImageData } from 'next/image';
 import type { CSSProperties, PropsWithChildren, ReactNode } from 'react';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 import { ARENA } from '../lib/arena/cast';
 import { type Dark, toneOf } from '../lib/arena/light';
@@ -43,6 +43,12 @@ const Room = ({ scene, view }: RoomProps) => {
   const { crisp } = usePixels();
   const { assets, loop, key } = sceneLoop(scene, crisp);
   const [loaded, setLoaded] = useState<string | null>(null);
+  const checkLoaded = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (img?.complete && img.naturalWidth > 0) setLoaded(key);
+    },
+    [key],
+  );
   return (
     <picture
       key={key}
@@ -63,15 +69,14 @@ const Room = ({ scene, view }: RoomProps) => {
         media="(prefers-reduced-motion: reduce)"
         srcSet={assets.poster.src}
       />
-      <NextImage
-        src={loop}
+      <img
+        ref={checkLoaded}
+        src={loop.src}
         alt=""
         width={SCENE.width}
         height={SCENE.height}
-        // Animated and pre-scaled with hard edges: never resized by the
-        // optimizer
-        unoptimized
         loading="eager"
+        decoding="async"
         onLoad={() => setLoaded(key)}
         className={cn(
           'absolute inset-0 h-full w-full',
@@ -89,13 +94,14 @@ const Room = ({ scene, view }: RoomProps) => {
 const StillRoom = ({ image }: { image: StaticImageData }) => {
   const { crisp } = useArtPixels();
   return (
-    <NextImage
-      src={image}
+    // oxlint-disable-next-line nextjs/no-img-element -- pre-scaled pixel art served unoptimized; avoids next/image client runtime
+    <img
+      src={image.src}
       alt=""
       width={ARENA.width}
       height={ARENA.height}
-      unoptimized
       loading="eager"
+      decoding="async"
       className={cn(
         'absolute inset-0 h-full w-full',
         crisp && '[image-rendering:pixelated]',

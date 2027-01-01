@@ -56,6 +56,7 @@ import {
   type DuelState,
   type Side,
   earnedFlawless,
+  readingMs,
   reduce,
   showsHint,
   toLose,
@@ -321,7 +322,7 @@ export const DuelScreen = ({
       arena.expect();
     }
   });
-  const elsewhere = opening?.want?.room;
+  const elsewhere = state.phase === 'intro' ? opening?.want?.room : undefined;
   const beforeCast = useMemo<ArenaCast | undefined>(
     () =>
       elsewhere && {
@@ -389,64 +390,87 @@ export const DuelScreen = ({
     else if (state.phase === 'resolve') act({ type: 'continue' });
   };
 
-  // The duel's own time, which stands still in a pause
+  // The duel's own time, which stands still in a pause, and per-step elapsed
+  // time tracked off-state so static holds and menus never re-render at 8 Hz
   const clock = useRef(0);
+  const stepTime = useRef({ at: '', elapsed: 0 });
 
   const onStep = (ms: number) => {
     clock.current += ms;
     if (!step) return;
-    const elapsed = cursor.elapsed + ms;
+    const stepId = `${key}:${cursor.index}:${step.kind}`;
+    const prev =
+      stepTime.current.at === stepId
+        ? stepTime.current.elapsed
+        : cursor.elapsed;
+    const elapsed = prev + ms;
+    stepTime.current = { at: stepId, elapsed };
     switch (step.kind) {
       case 'line': {
         const typed = reduced ? 0 : typingDuration(step.text);
-        const done = cursor.skipped ? cursor.elapsed : typed;
-        if (elapsed >= done + holdFor(step.text, step.hold)) advance();
-        else setCursor({ ...cursor, elapsed });
+        if (!cursor.skipped && elapsed >= typed + holdFor(step.text, step.hold))
+          advance();
+        else if (
+          (!typingDone && prev < typed) ||
+          (!reduced && throwing && prev < 250)
+        )
+          setCursor({ ...cursor, elapsed });
         break;
       }
       case 'enter':
         // Slow to load, the duel goes on without waiting for the entrance
         if (arena ? elapsed >= FRAME_MS && !arena.busy : elapsed >= LATE_MS)
           advance();
-        else setCursor({ ...cursor, elapsed });
         break;
       case 'strike':
         if ((arena?.settled ?? true) && (cursor.skipped || elapsed >= step.ms))
           advance();
-        else setCursor({ ...cursor, elapsed });
         break;
       case 'reveal':
         if (demo && elapsed >= step.ms) advance();
-        else setCursor({ ...cursor, elapsed });
+        else if (prev < REST_MS || (!reduced && landed && !cast && prev < 900))
+          setCursor({ ...cursor, elapsed });
         break;
       case 'beat':
         if (elapsed >= step.ms) advance();
-        else setCursor({ ...cursor, elapsed });
+        else if (!reduced && landed && !cast && prev < 900)
+          setCursor({ ...cursor, elapsed });
         break;
       case 'menu': {
-        if (demo && elapsed >= DEMO_PICK_MS && cursor.elapsed < DEMO_PICK_MS) {
+        if (demo && elapsed >= DEMO_PICK_MS && prev < DEMO_PICK_MS) {
           const move = demoAction(state, Math.random);
           if (move) act(move);
         }
         // Ticks run the silence bar and the answer time the score's
-        // speed points come from, timer or not
-        if (state.phase === 'defend') act({ type: 'tick', ms });
+        // speed points come from; once untimed reading time is spent, speed
+        // points are already zero so further ticks are no-ops
+        if (
+          state.phase === 'defend' &&
+          (state.silence !== null || state.answerMs < readingMs(state.menu))
+        )
+          act({ type: 'tick', ms });
         // The buddy's whisper has started on this exchange (the frame
         // loop is the event, so the resolve can look it up)
-        if (
-          buddyHelps(state, whisperedOn) &&
-          buddyStep(
-            state.silence?.elapsed ?? elapsed,
-            state.silence?.limit ?? null,
-          ) > 0
-        )
+        const helps = buddyHelps(state, whisperedOn);
+        const limit = state.silence?.limit ?? null;
+        const buddyNow = helps
+          ? buddyStep(
+              state.silence ? state.silence.elapsed + ms : elapsed,
+              limit,
+            )
+          : 0;
+        const buddyPrev = helps
+          ? buddyStep(state.silence ? state.silence.elapsed : prev, limit)
+          : 0;
+        if (buddyNow > 0 && whisperedOn !== state.exchanges)
           setWhisperedOn(state.exchanges);
-        setCursor({ ...cursor, elapsed });
+        if (prev < REST_MS || buddyNow !== buddyPrev)
+          setCursor({ ...cursor, elapsed });
         break;
       }
       case 'wait':
         if (demo && elapsed >= DEMO_END_MS) onEnd?.();
-        else setCursor({ ...cursor, elapsed });
+        else if (prev < END_REST_MS) setCursor({ ...cursor, elapsed });
     }
   };
 
@@ -891,7 +915,7 @@ export const DuelScreen = ({
     VERDICTS[call === 'offline' ? 'lose' : call],
     state.setup.encounter,
   );
-  const ways = endings?.(won) ?? [];
+  const ways = state.phase === 'end' ? (endings?.(won) ?? []) : [];
   const back = ways.filter(({ id }) => id === 'roster');
   const { exchangesWon, exchangesLost, micDrops } = state.stats;
   const learned = state.collected.slice(state.setup.collected.length);

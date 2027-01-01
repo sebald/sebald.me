@@ -41,6 +41,7 @@ export const useFight = (
     cast: ArenaCast;
     fight: Fight | null;
   } | null>(null);
+  if (!cast && loaded !== null) setLoaded(null);
   const set = useEffectEvent((fight: Fight) => prepare?.(fight.arena));
   useEffect(() => {
     if (!cast) return;

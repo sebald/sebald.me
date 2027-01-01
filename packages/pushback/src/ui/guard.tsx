@@ -8,7 +8,7 @@ import { guardAt } from '../lib/arena/guard';
 import { loadActor } from '../lib/arena/load';
 import { ARENA_SHEETS } from './arena-sheets';
 import { drawBreath } from './draw';
-import { loadImage } from './sheets';
+import { loadImage } from './load-image';
 import { px } from './stage';
 
 interface Person {
