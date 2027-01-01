@@ -209,6 +209,16 @@ html:has([data-opening], [data-reveal]) {
     }
   }
 
+  /* As long as a room's sign takes to fade (`Sign` in floor-plan.tsx) */
+  @keyframes beside-sign {
+    from,
+    to {
+      top: var(--held-top);
+      bottom: var(--held-bottom);
+    }
+  }
+  --animate-beside-sign: beside-sign 375ms;
+
   /* The landing picture again, in place of the pose: ducking under the
      ghost's no */
   @keyframes figure-duck {

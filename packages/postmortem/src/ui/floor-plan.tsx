@@ -505,6 +505,11 @@ const SHORT_NAMES: Partial<Record<CharacterId, string>> = {
 /** The letters of a name on the board, in the kit's pixels: `Nameplate`'s own */
 const NAME_LETTERS = { wide: 5, tall: 9 };
 
+const edgesOf = (spot: NameSpot) =>
+  'top' in spot
+    ? { top: artPx(CELL_HEIGHT - spot.top), bottom: 'auto' }
+    : { top: 'auto', bottom: artPx(spot.bottom) };
+
 /**
  * Who a figure is, never wider than its own cell. Over the signs, and under
  * the marks and the cursor's tape in the cell below
@@ -513,22 +518,35 @@ const FigureName = ({
   name,
   isTarget,
   spot,
+  besideSign,
 }: {
   name: string;
   isTarget: boolean;
   spot: NameSpot;
-}) => (
-  <span
-    className="pointer-events-none absolute inset-x-0 z-6 flex justify-center"
-    style={
-      'top' in spot
-        ? { top: artPx(CELL_HEIGHT - spot.top) }
-        : { bottom: artPx(spot.bottom) }
-    }
-  >
-    <Nameplate variant={isTarget ? 'special' : 'default'}>{name}</Nameplate>
-  </span>
-);
+  /** Where it goes with every sign on: it stays there while one fades */
+  besideSign: NameSpot;
+}) => {
+  const edges = edgesOf(spot);
+  const held = edgesOf(besideSign);
+  const isHeld = held.top !== edges.top || held.bottom !== edges.bottom;
+  return (
+    <span
+      className={cn(
+        'pointer-events-none absolute inset-x-0 z-6 flex justify-center',
+        isHeld && 'animate-beside-sign motion-reduce:animate-none',
+      )}
+      style={
+        {
+          ...edges,
+          '--held-top': held.top,
+          '--held-bottom': held.bottom,
+        } as CSSProperties
+      }
+    >
+      <Nameplate variant={isTarget ? 'special' : 'default'}>{name}</Nameplate>
+    </span>
+  );
+};
 
 /**
  * A room's short name on its plate, over the figures and under the
@@ -683,14 +701,19 @@ export const FloorPlan = ({
   );
   const nameOnBoard = (member: CastMember) =>
     SHORT_NAMES[member.character] ?? cardName(member, tall);
-  const spotOf = (id: CastId, position: Position, seat: SeatType | null) => {
+  const spotOf = (
+    among: readonly RoomSign[],
+    id: CastId,
+    position: Position,
+    seat: SeatType | null,
+  ) => {
     const member = castById.get(id)!;
     const { width, height } = nameplateSize(nameOnBoard(member), {
       variant: id === incident.target ? 'special' : 'default',
       letters: NAME_LETTERS[tall ? 'tall' : 'wide'] * kitPixel,
     });
     const shrunk = Math.min(1, CELL / width);
-    return nameSpot(signsShown, position, {
+    return nameSpot(among, position, {
       width: width * shrunk,
       height: height * shrunk,
       head: headOf(member.character, seat),
@@ -970,7 +993,8 @@ export const FloorPlan = ({
                     <FigureName
                       name={nameOnBoard(castById.get(who)!)}
                       isTarget={isTarget}
-                      spot={spotOf(who, position, seat)}
+                      spot={spotOf(signsShown, who, position, seat)}
+                      besideSign={spotOf(signs, who, position, seat)}
                     />
                   )}
                   {hint && (
