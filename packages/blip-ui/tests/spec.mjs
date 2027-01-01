@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { readdirSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { join, relative } from 'node:path';
 
 const PKG = join(import.meta.dirname, '..');
@@ -136,6 +138,16 @@ if (flag('--changed')) {
   picked = SPECS;
 }
 
+/** So that specs in two worktrees can run at the same time, each on its own build */
+const freePort = async () => {
+  const server = createServer().listen(0);
+  await once(server, 'listening');
+  const { port } = server.address();
+  server.close();
+  await once(server, 'close');
+  return port;
+};
+
 const run = (cmd, a, env = {}) =>
   spawnSync(cmd, a, {
     cwd: PKG,
@@ -160,6 +172,6 @@ process.exit(
       '--reporter=line',
       ...picked.map(s => `tests/visual/${s}.spec.ts`),
     ],
-    { BLIP_SPEC_BUILT: '1' },
+    { BLIP_SPEC_BUILT: '1', BLIP_SPEC_PORT: String(await freePort()) },
   ),
 );
