@@ -318,9 +318,10 @@ const start = (piece: Piece, at: number): Playing => {
   let next = 0;
   let pausedAt: number | null = paused ? ctx.currentTime : null;
   let timer: ReturnType<typeof setInterval> | null = null;
-  // Highest layer already synthesized per absolute step, so toggling layers
-  // down and back up never stacks duplicate oscillators
-  const synthesized = new Map<number, number>();
+  // AudioContext end time of each synthesized event per absolute step, so
+  // toggling layers or pausing/rewinding never stacks live notes or forgets
+  // oscillators that already finished while paused
+  const live = new Map<number, (number | undefined)[]>();
   const stopTimer = () => {
     if (timer !== null) {
       clearInterval(timer);
@@ -331,42 +332,45 @@ const start = (piece: Piece, at: number): Playing => {
     const horizon = ctx.currentTime + LOOKAHEAD;
     while (next < limit && origin + next * schedule.stepSeconds < horizon) {
       const time = origin + next * schedule.stepSeconds;
-      synthesized.set(next, layer);
+      const events = schedule.byStep[next % schedule.steps]!;
+      const ends = live.get(next) ?? [];
+      live.set(next, ends);
       const stale = next - schedule.steps - 4;
-      if (stale >= 0) synthesized.delete(stale);
-      for (const event of schedule.byStep[next % schedule.steps]!) {
-        if (trackLayers[event.track]! > layer) continue;
+      if (stale >= 0) live.delete(stale);
+      for (let i = 0; i < events.length; i++) {
+        const event = events[i]!;
+        if (trackLayers[event.track]! > layer || ends[i] !== undefined)
+          continue;
+        const dur = event.steps * schedule.stepSeconds * 0.9;
         instrumentOf(chips[event.track]!, event.sound)?.(
           time,
           event.midi,
-          event.steps * schedule.stepSeconds * 0.9,
+          dur,
           event.velocity,
           tracks[event.track]!,
         );
+        ends[i] = time + dur;
       }
       next++;
     }
     if (next >= limit) stopTimer();
   };
-  const backfill = (toLayer: number, expiredDelta = 0) => {
+  const backfill = (toLayer: number) => {
     if (pausedAt !== null || next === 0) return;
     const now = ctx.currentTime;
     const stepSec = schedule.stepSeconds;
     const nowStep = Math.floor((now - origin) / stepSec);
     const from = Math.max(0, nowStep - schedule.steps);
     for (let step = from; step < next; step++) {
-      const already = synthesized.get(step) ?? -1;
-      if (expiredDelta === 0 && toLayer <= already) continue;
       const startAt = origin + step * stepSec;
-      for (const event of schedule.byStep[step % schedule.steps]!) {
-        const tl = trackLayers[event.track]!;
-        if (tl > toLayer) continue;
+      const events = schedule.byStep[step % schedule.steps]!;
+      let ends = live.get(step);
+      for (let i = 0; i < events.length; i++) {
+        const event = events[i]!;
+        if (trackLayers[event.track]! > toLayer || ends?.[i] !== undefined)
+          continue;
         const dur = event.steps * stepSec * 0.9;
         const endAt = startAt + dur;
-        const wasRunning =
-          tl <= already &&
-          (expiredDelta === 0 || startAt - expiredDelta + dur > now);
-        if (wasRunning) continue;
         if (startAt >= now) {
           instrumentOf(chips[event.track]!, event.sound)?.(
             startAt,
@@ -375,6 +379,8 @@ const start = (piece: Piece, at: number): Playing => {
             event.velocity,
             tracks[event.track]!,
           );
+          if (!ends) live.set(step, (ends = []));
+          ends[i] = endAt;
           continue;
         }
         // Never fire already-passed drums, 1-step arps or near-ended tails off-beat
@@ -393,8 +399,9 @@ const start = (piece: Piece, at: number): Playing => {
           event.velocity,
           tracks[event.track]!,
         );
+        if (!ends) live.set(step, (ends = []));
+        ends[i] = endAt;
       }
-      if (toLayer > already) synthesized.set(step, toLayer);
     }
   };
   const begin = () => {
@@ -424,23 +431,33 @@ const start = (piece: Piece, at: number): Playing => {
         origin = Math.max(origin, now + 0.05);
       } else {
         origin += delta;
+        const stepSec = schedule.stepSeconds;
+        const from = Math.max(
+          0,
+          Math.floor((now - origin) / stepSec) - schedule.steps,
+        );
+        // Drop oscillators that finished while paused, keeping any still
+        // sounding so a rewound step or backfill never double-triggers them
+        for (let step = from; step < next; step++) {
+          const ends = live.get(step);
+          if (!ends) continue;
+          for (let i = 0; i < ends.length; i++) {
+            if (ends[i] !== undefined && ends[i]! <= now) ends[i] = undefined;
+          }
+        }
         if (delta >= LOOKAHEAD) {
           // Pre-pause lookahead steps already played silently while muted:
           // rewind `next` to `now` so resuming never leaves a silent hole
-          const rewind = Math.min(
+          next = Math.min(
             next,
-            Math.max(0, Math.ceil((now - origin) / schedule.stepSeconds)),
+            Math.max(0, Math.ceil((now - origin) / stepSec)),
           );
-          for (let s = rewind; s < next; s++) synthesized.delete(s);
-          next = rewind;
-          backfill(layer, delta);
-        } else {
-          backfill(layer, 0);
         }
+        backfill(layer);
       }
       begin();
     },
-    backfill: toLayer => backfill(toLayer, 0),
+    backfill,
   };
 };
 

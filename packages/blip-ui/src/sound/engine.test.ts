@@ -370,22 +370,112 @@ test('backfill skips already-passed 1-step notes and unpausing mid-piece rewinds
       'backfill does not fire an already-passed 1-step arp off-beat',
     );
 
-    // Now test unpausing mid-piece after a long pause (step 1 was in lookahead at t = 0.05)
-    // Start fresh at t = 1.0 (origin = 1.25): step 0 at 1.25, step 1 at 1.375
+    // Deterministic mid-piece rewind & expired backfill:
+    // After cut(), origin = now + 0.05 = 1.05; at 240 BPM (stepSec = 0.0625),
+    // horizon = 1.14 synchronously schedules step 0 (1.05, 16-step pad -> 1.95)
+    // and step 1 (1.1125, 1-step note -> 1.16875), leaving next = 2.
+    engine.cut();
     engine.layers(0);
     currentCtx!.currentTime = 1.0;
-    engine.music({ ...piece, name: 'resume-check' });
-    // Advance to 1.26 so horizon = 1.40 schedules step 0 (1.25) and step 1 (1.375)
-    currentCtx!.currentTime = 1.26;
-    // Pause right after step 0 starts, then unpause 4 seconds later
+    started = 0;
+    engine.music({ ...piece, name: 'resume-long', bpm: 240 });
+    assert.equal(started, 2, 'step 0 pad and step 1 lookahead note scheduled');
+    currentCtx!.currentTime = 1.06;
     engine.pause(true);
     started = 0;
-    currentCtx!.currentTime = 5.26;
+    currentCtx!.currentTime = 5.06;
     engine.pause(false);
-    // Step 0's sustained pad (ended during pause) and step 1 (at 5.375 < 5.40) both play
-    assert.ok(
-      started >= 1,
-      'unpausing after a long pause restores music immediately with no lookahead hole',
+    assert.equal(
+      started,
+      2,
+      'long pause restores both expired step 0 pad and rewound step 1 note',
+    );
+
+    // Quick pause (LOOKAHEAD <= delta < padDuration) must NOT double-trigger
+    // a still-running sustained pad scheduled in pre-pause lookahead
+    engine.cut();
+    engine.layers(0);
+    currentCtx!.currentTime = 10.0;
+    started = 0;
+    engine.music({
+      name: 'resume-quick',
+      bpm: 240,
+      chords: ['Cm' as const],
+      tracks: [
+        {
+          chip: 'psg' as const,
+          voice: 'lead' as const,
+          line: '. C5 - - - - - - - - - - - - - -',
+          layer: 0 as const,
+        },
+      ],
+    });
+    // Step 1 pad starts at 10.1125 and ends at 10.95625 (scheduled in lookahead)
+    assert.equal(started, 1);
+    currentCtx!.currentTime = 10.06;
+    engine.pause(true);
+    started = 0;
+    // Resume after delta = 0.20 >= LOOKAHEAD (10.26 < 10.95625: pad still running)
+    currentCtx!.currentTime = 10.26;
+    engine.pause(false);
+    assert.equal(
+      started,
+      0,
+      'quick pause does not double-trigger a still-running lookahead pad',
+    );
+
+    // Repeated pauses and lowering a layer while paused then raising after expiry
+    engine.cut();
+    engine.layers(1);
+    currentCtx!.currentTime = 20.0;
+    started = 0;
+    engine.music({
+      name: 'resume-repeat',
+      bpm: 120,
+      chords: ['Cm' as const],
+      tracks: [
+        {
+          chip: 'psg' as const,
+          voice: 'lead' as const,
+          line: 'C5 - - - - - - - - - - - - - - -',
+          layer: 0 as const,
+        },
+        {
+          chip: 'psg' as const,
+          voice: 'lead' as const,
+          line: 'G5 - - - - - - - - - - - - - - -',
+          layer: 1 as const,
+        },
+      ],
+    });
+    // Step 0 starts at 20.05, dur = 1.80s -> oscillators run until 21.85
+    assert.equal(started, 2);
+    // Pause 1: 20.50 -> 21.00 (oscillators still alive until 21.85)
+    currentCtx!.currentTime = 20.5;
+    engine.pause(true);
+    started = 0;
+    currentCtx!.currentTime = 21.0;
+    engine.pause(false);
+    assert.equal(started, 0, 'oscillators still live after first pause');
+    // Pause 2: 21.50 -> 22.00 (oscillators expired at 21.85); lower layer to 0 while paused
+    currentCtx!.currentTime = 21.5;
+    engine.pause(true);
+    engine.layers(0);
+    started = 0;
+    currentCtx!.currentTime = 22.0;
+    engine.pause(false);
+    assert.equal(
+      started,
+      1,
+      'second pause restores layer-0 pad whose original oscillator died at 21.85',
+    );
+    // Now raise layer back to 1 while shifted note still has ~0.85s left
+    currentCtx!.currentTime = 22.05;
+    engine.layers(1);
+    assert.equal(
+      started,
+      2,
+      'raising layer after pause-expiry restores layer-1 pad',
     );
   } finally {
     engine.cut();
