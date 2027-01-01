@@ -46,7 +46,7 @@ import {
   NOT_THEM,
 } from './ending';
 import { FigureLine } from './figure-line';
-import { figureName } from './figure-name';
+import { figureName, headOf } from './figure-name';
 import { pointAt } from './floating-ghost';
 import { FloorSheet } from './floor-sheet';
 import { GhostFigure } from './ghost-figure';
@@ -74,6 +74,7 @@ import {
 } from './marks';
 import { riseStyle, touchdownStyle } from './rise';
 import {
+  type NameSpot,
   nameSpot,
   ROOM_SIGNS,
   type RoomSign,
@@ -515,11 +516,15 @@ const FigureName = ({
 }: {
   name: string;
   isTarget: boolean;
-  spot: { top: number };
+  spot: NameSpot;
 }) => (
   <span
     className="pointer-events-none absolute inset-x-0 z-6 flex justify-center"
-    style={{ top: artPx(CELL_HEIGHT - spot.top) }}
+    style={
+      'top' in spot
+        ? { top: artPx(CELL_HEIGHT - spot.top) }
+        : { bottom: artPx(spot.bottom) }
+    }
   >
     <Nameplate variant={isTarget ? 'special' : 'default'}>{name}</Nameplate>
   </span>
@@ -678,7 +683,7 @@ export const FloorPlan = ({
   );
   const nameOnBoard = (member: CastMember) =>
     SHORT_NAMES[member.character] ?? cardName(member, tall);
-  const spotOf = (id: CastId, position: Position) => {
+  const spotOf = (id: CastId, position: Position, seat: SeatType | null) => {
     const member = castById.get(id)!;
     const { width, height } = nameplateSize(nameOnBoard(member), {
       variant: id === incident.target ? 'special' : 'default',
@@ -688,6 +693,7 @@ export const FloorPlan = ({
     return nameSpot(signsShown, position, {
       width: width * shrunk,
       height: height * shrunk,
+      head: headOf(member.character, seat),
     });
   };
   const lightsDown = (cells: readonly Position[]) =>
@@ -964,7 +970,7 @@ export const FloorPlan = ({
                     <FigureName
                       name={nameOnBoard(castById.get(who)!)}
                       isTarget={isTarget}
-                      spot={spotOf(who, position)}
+                      spot={spotOf(who, position, seat)}
                     />
                   )}
                   {hint && (

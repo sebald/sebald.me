@@ -305,34 +305,54 @@ export const roomSignsOf = (
     return [];
   });
 
-/** Where a sign's letters end under its top, of their size: Fira Code's baseline in a plate */
-const LETTERS_END = 1.2;
+/** An edge of a name's plate, in stage pixels over the lower edge of its cell */
+export type NameSpot = { top: number } | { bottom: number };
+
+/** Someone this low is an object or lies down: a plate over their legs would cover all of them */
+const LOW = 20;
+
+/** How far a name may hang over the building's foot: on a phone the faces begin right there */
+const OVERHANG = 1;
 
 /**
- * Where someone's name begins, in stage pixels over the lower edge of their
- * cell: under their feet, half in the cell below, where nobody else can be,
- * and right under a sign on the wall there. Over the front wall no lower than
- * the bricks: on a small screen it would hang into the faces below, so there
- * it lies on the sign's lower rim, never on its letters
+ * Where someone's name goes: under their feet, half in the cell below, where
+ * nobody else can be, and right under a sign on the wall there. Where the
+ * front wall's bricks have too little room for it under the sign, on a phone,
+ * it stands on the sign, over their legs, and over the head of someone low.
+ * Where a sign behind them leaves too little room for that, it is where it
+ * hides less of them. All in stage pixels, `width` and `height` its plate's
  */
 export const nameSpot = (
   signs: readonly RoomSign[],
   [row, column]: Position,
-  { width, height }: Size,
-): { top: number } => {
+  {
+    width,
+    height,
+    head,
+  }: Size & {
+    /** The top of the figure, in stage pixels over the lower edge of its cell */
+    head: number;
+  },
+): NameSpot => {
   const plate = {
     ...personBoxes([row, column]).name,
     x: cellLeft(column) + (CELL - width) / 2,
     width,
     height,
   };
+  const line = cellBottom(row);
   const sign = signs.find(box => area(box, plate) > 0);
   if (!sign) return { top: NAME_ABOVE };
-  const line = cellBottom(row);
   const foot = sign.y + sign.height - line;
   const isFront = sign.y + sign.height / 2 > line;
-  if (!isFront) return { top: -foot };
-  const lettersEnd = sign.y + LETTERS_END * sign.letters - line;
-  const onBricks = WALLS.top + WALLS.front - height;
-  return { top: -Math.min(foot, Math.max(lettersEnd, onBricks)) };
+  if (!isFront || foot + height <= WALLS.top + WALLS.front + OVERHANG)
+    return { top: -foot };
+  const onSign = line - sign.y;
+  if (head >= LOW) return { bottom: onSign };
+  const over = { ...plate, y: line - head - height };
+  const behind = signs.find(box => area(box, over) > 0);
+  if (!behind) return { bottom: head };
+  const underIt = line - behind.y - behind.height - height;
+  const feetHidden = onSign + height - BASELINE;
+  return { bottom: feetHidden < head - underIt ? onSign : underIt };
 };
