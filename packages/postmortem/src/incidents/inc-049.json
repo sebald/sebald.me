@@ -107,7 +107,7 @@
       "type": "relativePosition",
       "other": "press",
       "direction": "left",
-      "text": "Piet was in the column just left of the press release’s."
+      "text": "Piet was in the column just left of the press release."
     },
     {
       "subject": "bo",
@@ -134,7 +134,7 @@
       "type": "relativePosition",
       "other": "leni",
       "direction": "below",
-      "text": "Arne was in the row just below Leni’s, suggesting air quotes."
+      "text": "Arne was in the row just below Leni, suggesting air quotes."
     },
     {
       "subject": "leni",

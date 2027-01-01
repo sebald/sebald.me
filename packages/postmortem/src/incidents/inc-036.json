@@ -107,21 +107,21 @@
       "type": "relativePosition",
       "other": "sam",
       "direction": "right",
-      "text": "Jo was in the column just right of Sam’s."
+      "text": "Jo was in the column just right of Sam."
     },
     {
       "subject": "piet",
       "type": "relativePosition",
       "other": "leni",
       "direction": "above",
-      "text": "Piet was in the row just above Leni’s, asking what a branch is."
+      "text": "Piet was in the row just above Leni, asking what a branch is."
     },
     {
       "subject": "sam",
       "type": "relativePosition",
       "other": "leni",
       "direction": "below",
-      "text": "Sam was in the row just below Leni’s."
+      "text": "Sam was in the row just below Leni."
     },
     {
       "subject": "bo",
