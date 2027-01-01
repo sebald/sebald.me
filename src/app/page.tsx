@@ -3,34 +3,9 @@ import { notesSource, sortByDate } from '@/lib/source';
 import { AppIcon, type AppIconProps } from '@/ui/app-icon';
 import { Headline } from '@/ui/headline';
 import { Link } from '@/ui/link';
-import { TimeLogo } from '@/ui/logo-time';
 import { Text } from '@/ui/text';
 
-// Set apart from the notes by size and brightness alone: the name outranks
-// every note title, the intro is brighter than the note descriptions
-const Intro = () => (
-  // The logo holds its own column from tablet up and sits above on phones
-  <header className="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-8">
-    <TimeLogo size={82} />
-    <div className="grid gap-8">
-      <div className="grid gap-2">
-        <Headline
-          level="1"
-          as="h1"
-          className="text-3xl tracking-tight text-mist-50 sm:text-4xl"
-        >
-          Sebastian Sebald
-        </Headline>
-        <Text variant="muted">Software Architect at Reservix, Freiburg</Text>
-      </div>
-      <Text className="text-accent-foreground">
-        I work on software that has grown for over two decades, and lead the
-        effort to reshape it around the people who use it every day. Most days
-        that means bringing people together, the other days code or design.
-      </Text>
-    </div>
-  </header>
-);
+import { River } from './_river/river';
 
 const formatDate = (date: Date | string) =>
   new Date(date).toLocaleDateString('en-US', {
@@ -77,8 +52,6 @@ const NotesList = () => {
   );
 };
 
-// The text column starts where the intro's does: its 82px logo and 32px gap
-// are the icon's 96px and 18px. On phones the text runs under the icon.
 // The title's link covers the whole entry, the icon included. The line under
 // the text only shows that it can be pressed, so screen readers skip it, and
 // hover brightens that line alone, not the title as in the notes list
@@ -167,14 +140,14 @@ const LabList = () => (
 );
 
 const HomePage = () => (
-  <div className="grid gap-20 pt-10 sm:gap-32 md:pt-32">
-    <Intro />
+  <>
+    <River />
     <div className="grid gap-26 sm:gap-38">
       <NotesList />
       <CurrentWork />
       <LabList />
     </div>
-  </div>
+  </>
 );
 
 export default HomePage;

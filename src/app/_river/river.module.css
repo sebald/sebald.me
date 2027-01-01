@@ -1,0 +1,178 @@
+body:has(.hero) {
+  container-type: inline-size;
+}
+.hero {
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+  margin-bottom: clamp(2rem, 4vw, 5rem);
+}
+.scene {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3;
+  isolation: isolate;
+}
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #0f234c;
+}
+.art[data-light='0'] {
+  background: #2e4a71;
+}
+.art[data-light='1'] {
+  background: #1b3159;
+}
+.art[data-light='2'] {
+  background: #091b40;
+}
+.art img,
+.art canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  image-rendering: pixelated;
+}
+.identity {
+  position: absolute;
+  left: 6%;
+  top: 6%;
+  font-size: clamp(0.75rem, 1vw, 1.125rem);
+  color: var(--color-mist-100);
+  text-shadow: 0 2px #101321;
+  pointer-events: none;
+}
+.identity img {
+  width: 21vw;
+  min-width: 12rem;
+  filter: drop-shadow(0 3px #101522);
+}
+.identity p {
+  margin-top: 0.85em;
+}
+.targets {
+  position: absolute;
+  inset: 0;
+}
+.targets button,
+.pause,
+.line button {
+  cursor: pointer;
+}
+.targets button {
+  position: absolute;
+  min-height: 32px;
+  min-width: 32px;
+}
+.targets .dismiss {
+  inset: 0;
+  cursor: default;
+}
+.targets button:not(.dismiss):hover {
+  background: #ffdf8a0d;
+}
+.targets[data-reveal='true'] button:not(.dismiss),
+.targets button:focus-visible {
+  outline: 2px dashed #ffe0aa;
+  outline-offset: -2px;
+  background: #ffe5a02b;
+}
+.pause {
+  position: absolute;
+  z-index: 1;
+  right: 1rem;
+  top: 1rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-mist-300);
+}
+.pause:hover,
+.pause:focus-visible {
+  color: var(--color-mist-50);
+}
+.line {
+  display: grid;
+  place-items: start center;
+  min-height: 5.5rem;
+  padding: 0.25rem 1rem 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.875rem;
+  color: var(--color-mist-200);
+}
+.line > * {
+  grid-area: 1/1;
+  max-width: 79ch;
+  line-height: 1.75;
+  padding: 0.875rem;
+}
+.line output {
+  pointer-events: none;
+}
+.line button:hover,
+.line button[aria-pressed='true'] {
+  color: var(--color-highlight);
+}
+.line:has(output:not(:empty)) button:not(:focus-visible) {
+  visibility: hidden;
+}
+.line:has(button:focus-visible) output {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pause,
+  .art canvas {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .scene {
+    aspect-ratio: auto;
+    height: calc(5rem + 320px);
+  }
+  .art img,
+  .art canvas {
+    width: 960px;
+    left: calc(78% - 748.8px);
+  }
+  .art:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--color-background),
+      transparent 42%
+    );
+  }
+  .identity {
+    left: var(--spacing-content-padding);
+    top: 1.75rem;
+    font-size: clamp(0.6875rem, 3vw, 0.8125rem);
+  }
+  .identity img {
+    width: min(63vw, 17rem);
+    min-width: 0;
+  }
+  .identity p {
+    max-width: calc(100vw - 3rem);
+    text-wrap: balance;
+  }
+  .line,
+  .targets {
+    display: none;
+  }
+  .pause {
+    right: 0.5rem;
+    top: 0.875rem;
+  }
+  .hero {
+    margin-bottom: 3.5rem;
+  }
+}
