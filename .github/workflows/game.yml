@@ -1,9 +1,7 @@
 name: Game
 
-# Plays Pushback and Postmortem through their screens (tests/game): the flows by keys and
-# by touch, and a screenshot of each screen against its baseline. Runs
-# only when the game, Blip UI (its screens are built from the kit), the
-# site's styles and fonts, the game's page, its tests or this workflow change, or by hand.
+# PRs run the full suite on 12 runners. Nightly runs use one runner.
+# The fast subset is a manual benchmark only.
 on:
   pull_request:
     branches: [main, postmortem]
@@ -17,6 +15,8 @@ on:
       - 'tests/game/**'
       - 'playwright.game.config.ts'
       - '.github/workflows/game.yml'
+  schedule:
+    - cron: '17 2 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -25,6 +25,7 @@ on:
         default: default
         options:
           - default
+          - fast
           - 3 workers
           - 4 workers
           - 2 shards
@@ -32,7 +33,7 @@ on:
           - 12 shards
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -71,7 +72,7 @@ jobs:
           ${{ fromJSON(
             (github.event_name == 'pull_request' || inputs.mode == '12 shards') && '[1,2,3,4,5,6,7,8,9,10,11,12]' ||
             inputs.mode == '4 shards' && '[1,2,3,4]' ||
-            inputs.mode == '2 shards' && '[1,2]' ||
+            (inputs.mode == '2 shards' || inputs.mode == 'fast') && '[1,2]' ||
             '[1]'
           ) }}
     # Not only when the gate succeeded: a failed gate must not skip the suites
@@ -104,6 +105,7 @@ jobs:
           TOTAL: ${{ strategy.job-total }}
         run: |
           case "$MODE" in
+            fast) pnpm test:game --test-list=tests/game/fast.txt --shard="$SHARD/$TOTAL" ;;
             '3 workers'|'4 workers') pnpm test:game --workers="${MODE%% *}" ;;
             *) pnpm test:game --shard="$SHARD/$TOTAL" ;;
           esac
