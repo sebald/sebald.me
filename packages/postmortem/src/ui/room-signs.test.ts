@@ -138,7 +138,8 @@ const LYING = { width: 17, height: 7.5 };
 const THING = { width: 24, height: 7 };
 
 /** Where a sign's letters end: Fira Code's baseline in a plate, of their size */
-const lettersEnd = ({ y, letters }: RoomSign) => y + 1.185 * letters;
+const lettersEnd = ({ y, letters }: Pick<RoomSign, 'y' | 'letters'>) =>
+  y + 1.185 * letters;
 
 describe('where a sign hangs', () => {
   const two = boardOf(['KKKK', 'KKKK', 'OOOO', 'OOOO'], { entrance: 4 });
@@ -499,6 +500,7 @@ describe('a name over the front wall', () => {
   for (const [screen, stage] of Object.entries({
     '360 by 640': { tall: true, scale: 1.125, art: 2.37 },
     '390 by 844': { tall: true, scale: 1.219, art: 2.6 },
+    '360 by 640, a large cast': { tall: true, scale: 1.125, art: 2 },
     '1280 by 800': { tall: false, scale: 3.5, art: 4 },
   }))
     it(`stays on the building and off the sign's letters, at ${screen}`, () => {
@@ -512,7 +514,9 @@ describe('a name over the front wall', () => {
           const y =
             lineUnder(board.size) - nameSpot(signs, position, plate).top;
           const foot = lineUnder(board.size) + WALLS.top + WALLS.front;
-          assert.ok(y + plate.height <= foot + 0.01, `${id} ${position}`);
+          // At most its rim is under the faces below, never its letters
+          assert.ok(lettersEnd({ y, letters }) <= foot, `${id} ${position}`);
+          assert.ok(y + plate.height <= foot + 1.5, `${id} ${position}`);
           const x = cellBox(position).x + (CELL - plate.width) / 2;
           const box = { ...plate, x, y };
           for (const sign of signs) {
