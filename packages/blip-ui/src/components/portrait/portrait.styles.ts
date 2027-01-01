@@ -30,12 +30,18 @@ const CHOSEN = [
 /**
  * A portrait with its `Nameplate`, in a grid whose column for the art is named
  * `art`: the plate half over the portrait's lower edge and over all that lies on
- * it, wherever it is written. Its row is as wide as the art, which it doesn't widen
+ * it, wherever it is written. It doesn't widen the art's column.
+ *
+ * The plates are 90% as wide as the art, so a row of them is even whatever the
+ * names. Only a name whose letters would have to get smaller for it takes more, up
+ * to the whole width, with the least room beside it. On the tall stage a long one
+ * keeps all its room, as long as there is any: the faces there are small
  */
 export const PLATED = [
   '*:data-[slot=portrait]:col-start-[art] *:data-[slot=portrait]:row-start-1',
   '*:data-[slot=nameplate]:pointer-events-none *:data-[slot=nameplate]:z-1 *:data-[slot=nameplate]:order-1 *:data-[slot=nameplate]:col-start-[art] *:data-[slot=nameplate]:row-start-2 *:data-[slot=nameplate]:[--rise:0.5]',
   '*:data-[slot=nameplate]:w-full *:data-[slot=nameplate]:[contain-intrinsic-inline-size:0px]',
+  '*:data-[slot=nameplate]:[--least:0.9] *:data-[slot=nameplate]:[--sides:var(--tight)] tall:*:data-[slot=nameplate]:[--sides:initial]',
   '*:data-[slot=nameplate]:[--most:var(--bui-nameplate-letters,min(0.85em,var(--bui-reading)))] tall:*:data-[slot=nameplate]:[--most:var(--bui-nameplate-letters,0.75em)]',
 ];
 

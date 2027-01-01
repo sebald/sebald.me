@@ -5,7 +5,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-NAMEPLATE-2
-    text: Place a Nameplate from outside, by its container or its data-slot, and give it no margin, size or colour of your own.
+    text: Place a Nameplate from outside, by its container or its data-slot, and give it no margin, size or colour of your own; on a portrait it takes its width from that, 90% of it or more for a long name.
     web: neutral
     markers: [review]
   - id: C-NAMEPLATE-3

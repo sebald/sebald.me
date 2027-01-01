@@ -53,9 +53,11 @@ export const nameplate = {
       '[--words:max(calc((var(--letters)+var(--key))*1em+var(--key-gap)),calc(var(--info)*var(--job)))]',
       // Its gap, itself, and a little under it for a `g`
       '[--more:0px] has-data-[slot=nameplate-info]:[--more:calc(0.35em+var(--job))] has-data-[slot=nameplate-info]:pb-[0.1em]',
-      'h-[calc(1.7em+var(--more))] w-[min(100cqi,calc(var(--words)+var(--side)*2em))]',
+      'h-[calc(1.7em+var(--more))] w-(--wide)',
+      // As wide as its words and sides, or the share of its container that a portrait asks for (`--least`), which may also narrow the sides (`--sides`)
+      '[--wide:min(100cqi,max(var(--least,0)*100cqi,calc(var(--words)+var(--sides,calc(var(--side)*1em))*2)))]',
       '[--line:max(1px,round(0.14em,1px))]',
-      '[--beside:min(calc(var(--side)*1em),calc((100cqi-var(--words))/2))] [--edge:min(var(--line),calc(var(--beside)/2))]',
+      '[--beside:calc((var(--wide)-var(--words))/2)] [--edge:min(var(--line),calc(var(--beside)/2))]',
       // How much of a plate with one line a `Face` puts over the portrait's edge; only the rest takes room
       'mt-[calc(var(--rise,0)*-1.7em)]',
       // The rim left and right; the face over it has the rim above and below
