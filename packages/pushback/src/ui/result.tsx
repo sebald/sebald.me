@@ -34,7 +34,7 @@ import { ArenaPortrait } from './portrait';
 import { Stage, px } from './stage';
 import { cn } from './styles.utils';
 import { useTrack } from './tracking';
-import { shapeOf, useStageScale } from './window-shape';
+import { shapeOf } from './window-shape';
 
 interface ResultScreenProps {
   run: SavedRun;
@@ -86,6 +86,19 @@ const WIDE_CARD = LEAST.width - 6;
  * its size whatever the stage's scale, so not in stage pixels
  */
 const ROOMY = 750;
+
+interface ResultContentProps {
+  run: SavedRun;
+  model: ReturnType<typeof resultModel>;
+  sharing: boolean;
+  copied: boolean;
+  sent: 'shared' | 'saved' | null;
+  copy: () => void;
+  share: () => void;
+  back: ReturnType<typeof useBack>;
+  onBack: () => void;
+  onNewRun?: () => void;
+}
 
 export const ResultScreen = ({
   run,
@@ -175,7 +188,38 @@ export const ResultScreen = ({
   };
 
   const back = useBack(onBack);
-  const measure = useStageScale();
+
+  return (
+    <Stage label="Pushback, result">
+      <ResultContent
+        run={run}
+        model={model}
+        sharing={sharing}
+        copied={copied}
+        sent={sent}
+        copy={copy}
+        share={share}
+        back={back}
+        onBack={onBack}
+        onNewRun={onNewRun}
+      />
+    </Stage>
+  );
+};
+
+const ResultContent = ({
+  run,
+  model,
+  sharing,
+  copied,
+  sent,
+  copy,
+  share,
+  back,
+  onBack,
+  onNewRun,
+}: ResultContentProps) => {
+  const measure = usePixels();
   const shape = shapeOf(measure);
   const short = measure.tall && measure.rows * measure.scale < ROOMY;
 
@@ -214,7 +258,7 @@ export const ResultScreen = ({
   );
 
   return (
-    <Stage label="Pushback, result">
+    <>
       {shape && <Backdrop />}
       <div
         className={cn(
@@ -346,6 +390,6 @@ export const ResultScreen = ({
         </Window>
       </div>
       <Controls escape={{ kind: 'back', onPress: back }} />
-    </Stage>
+    </>
   );
 };

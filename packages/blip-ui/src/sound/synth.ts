@@ -21,6 +21,7 @@ interface Kit {
   metal: AudioBuffer;
   pulses: Map<number, PeriodicWave>;
   drums: Map<string, AudioBuffer>;
+  hatFilters: WeakMap<AudioNode, BiquadFilterNode>;
 }
 
 const kits = new WeakMap<BaseAudioContext, Kit>();
@@ -41,7 +42,13 @@ const kitOf = (ctx: BaseAudioContext): Kit => {
   const metal = ctx.createBuffer(1, 93 * 8, ctx.sampleRate);
   const short = metal.getChannelData(0);
   for (let i = 0; i < short.length; i++) short[i] = pattern[i >> 3]!;
-  const kit = { noise, metal, pulses: new Map(), drums: new Map() };
+  const kit: Kit = {
+    noise,
+    metal,
+    pulses: new Map(),
+    drums: new Map(),
+    hatFilters: new WeakMap(),
+  };
   kits.set(ctx, kit);
   return kit;
 };
@@ -351,12 +358,18 @@ export const PSG: Record<string, Instrument> = {
 export const NOISE: Record<string, Instrument> = {
   hat: (time, _midi, _seconds, velocity, out) => {
     const ctx = out.context;
+    const { hatFilters } = kitOf(ctx);
+    let filter = hatFilters.get(out);
+    if (!filter) {
+      filter = filterOf(ctx, 'highpass', 5000);
+      filter.connect(out);
+      hatFilters.set(out, filter);
+    }
     const env = gainOf(ctx);
     stepped(env, time, 0.05, velocity * 0.12, 1, 15, 0.02);
     noiseOf(ctx, time, time + 0.12)
-      .connect(filterOf(ctx, 'highpass', 5000))
       .connect(env)
-      .connect(out);
+      .connect(filter);
   },
 };
 
@@ -480,6 +493,7 @@ export const nesPulse = (
     wobble.connect(gainOf(ctx, frequency * vibrato)).connect(osc.frequency);
   }
   osc.connect(env).connect(out);
+  return { source: osc as AudioScheduledSourceNode, end };
 };
 
 export const nesTriangle = (
@@ -491,13 +505,8 @@ export const nesTriangle = (
   slideTo?: number,
 ) => {
   const ctx = out.context;
-  const osc = oscillator(
-    ctx,
-    'triangle',
-    hz(midi),
-    time,
-    time + seconds + 0.05,
-  );
+  const end = time + seconds + 0.05;
+  const osc = oscillator(ctx, 'triangle', hz(midi), time, end);
   const env = gainOf(ctx, 0);
   env.gain.setValueAtTime(volume, time);
   env.gain.setValueAtTime(0, time + seconds);
@@ -505,6 +514,7 @@ export const nesTriangle = (
     osc.frequency.exponentialRampToValueAtTime(hz(slideTo), time + seconds);
   }
   osc.connect(env).connect(out);
+  return { source: osc as AudioScheduledSourceNode, end };
 };
 
 export const nesNoise = (
@@ -516,10 +526,11 @@ export const nesNoise = (
   metal = false,
 ) => {
   const ctx = out.context;
+  const end = time + seconds + 0.05;
   const source = noiseOf(
     ctx,
     time,
-    time + seconds + 0.05,
+    end,
     rate,
     metal ? kitOf(ctx).metal : kitOf(ctx).noise,
   );
@@ -530,6 +541,7 @@ export const nesNoise = (
   }
   env.gain.setValueAtTime(0, time + seconds);
   source.connect(env).connect(out);
+  return { source: source as AudioScheduledSourceNode, end };
 };
 
 export const instrumentOf = (

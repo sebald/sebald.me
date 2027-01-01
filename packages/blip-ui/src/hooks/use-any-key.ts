@@ -32,7 +32,7 @@ export const eventNow = () => new Event('now').timeStamp;
  * it: for what goes with any press, not for what a press does.
  */
 export const usePresses = (
-  onPress: (started: number) => boolean,
+  onPress: (started: number, event: KeyboardEvent | MouseEvent) => boolean,
   active = true,
   { alongside = false } = {},
 ) => {
@@ -60,7 +60,7 @@ export const usePresses = (
       if (started === undefined || MODIFIERS.has(key)) return;
       const isTaken = focusTakes(event);
       if (!onTop() || (isTaken && !alongside)) return;
-      if (press(started) && !isTaken) event.preventDefault();
+      if (press(started, event) && !isTaken) event.preventDefault();
     };
     const onKeyUp = ({ key }: KeyboardEvent) => {
       clickMayFollow(key);
@@ -75,7 +75,7 @@ export const usePresses = (
       const byKey = clicking ? clicking.started : event.timeStamp;
       const started = event.detail === 0 ? byKey : pointer;
       pointer = undefined;
-      if (started !== undefined && onTop()) press(started);
+      if (started !== undefined && onTop()) press(started, event);
     };
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('keyup', onKeyUp, true);
@@ -92,20 +92,24 @@ export const usePresses = (
 
 /**
  * Any key or a tap, for "press start", "tap to continue" and leaving a
- * demo. A tap counts on its click, not its press: whatever opens under
+ * demo. `onPress` receives the triggering `KeyboardEvent` or `MouseEvent`.
+ * A tap counts on its click, not its press: whatever opens under
  * the finger would take the rest of it. The press that opened the screen
  * does not count too, however long it is held, and it hears only on its
  * layer (a dialog over it takes the presses). Plays nothing: what it does
  * decides how it sounds.
  */
-export const useAnyKey = (onPress: () => void, active = true) => {
+export const useAnyKey = (
+  onPress: (event: KeyboardEvent | MouseEvent) => void,
+  active = true,
+) => {
   const since = useRef(Infinity);
   useEffect(() => {
     if (active) since.current = eventNow();
   }, [active]);
-  usePresses(started => {
+  usePresses((started, event) => {
     if (started <= since.current) return false;
-    onPress();
+    onPress(event);
     return true;
   }, active);
 };

@@ -93,8 +93,17 @@ const play = (note: ChipNote, out: AudioNode, time: number) => {
   }
 };
 
-export const playEffect = (effect: Effect, out: AudioNode, time: number) => {
-  for (const note of effect.notes) play(note, out, time);
+export const playEffect = (
+  effect: Effect,
+  out: AudioNode,
+  time: number,
+): AudioScheduledSourceNode | null => {
+  let last: { source: AudioScheduledSourceNode; end: number } | null = null;
+  for (const note of effect.notes) {
+    const played = play(note, out, time);
+    if (!last || played.end >= last.end) last = played;
+  }
+  return last?.source ?? null;
 };
 
 /** The step of `lilt` a letter takes: by its code, so it never changes */

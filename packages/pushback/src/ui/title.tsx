@@ -13,6 +13,7 @@ import {
   useAnnounce,
   useAnyKey,
   useIdle,
+  usePixels,
   useScroll,
 } from '@sebald/blip-ui';
 import {
@@ -49,7 +50,7 @@ import { cn } from './styles.utils';
 import { TitleArt } from './title-art';
 import { useTrack } from './tracking';
 import { useSfx } from './use-sound';
-import { shapeOf, useStageScale } from './window-shape';
+import { shapeOf } from './window-shape';
 
 interface TitleScreenProps {
   start?: 'splash' | 'menu';
@@ -83,8 +84,7 @@ const HOW_TO_STEP = 0.5;
  * Where the arrows would scroll the points, they do: any other key closes
  * them. Whether this press was one
  */
-const scrollsHowTo = (points: HTMLElement | null): boolean => {
-  const press = window.event;
+const scrollsHowTo = (points: HTMLElement | null, press: Event): boolean => {
   if (!points || !(press instanceof KeyboardEvent)) return false;
   const way = { ArrowUp: -1, ArrowDown: 1 }[press.key];
   if (!way || points.scrollHeight <= points.clientHeight + 1) return false;
@@ -157,8 +157,49 @@ const onPicture = ({ picture, logo }: Shape) => ({
 
 type TitleView = 'splash' | 'menu' | 'how' | 'options' | 'glossary' | 'confirm';
 
+interface TitleContentProps extends Omit<TitleScreenProps, 'start'> {
+  view: TitleView;
+  setView: (next: TitleView) => void;
+  returned?: string;
+  close: () => void;
+  show: (next: 'how' | 'options' | 'glossary') => void;
+}
+
 export const TitleScreen = ({
   start = 'splash',
+  ...rest
+}: TitleScreenProps) => {
+  const [view, setView] = useState<TitleView>(start);
+  const [returned, setReturned] = useState<string>();
+  const close = useCallback(() => {
+    setReturned(view);
+    setView('menu');
+  }, [view]);
+  const track = useTrack();
+  const show = (next: 'how' | 'options' | 'glossary') => {
+    track({ type: 'screen', name: next });
+    setView(next);
+  };
+  return (
+    <Stage label="Pushback, title">
+      <TitleContent
+        {...rest}
+        view={view}
+        setView={setView}
+        returned={returned}
+        close={close}
+        show={show}
+      />
+    </Stage>
+  );
+};
+
+const TitleContent = ({
+  view,
+  setView,
+  returned,
+  close,
+  show,
   mode,
   onMode,
   onStart,
@@ -168,28 +209,17 @@ export const TitleScreen = ({
   onErase,
   onAttract,
   glossary,
-}: TitleScreenProps) => {
+}: TitleContentProps) => {
   const effect = useSfx();
-  const [view, setView] = useState<TitleView>(start);
-  const [returned, setReturned] = useState<string>();
-  const close = useCallback(() => {
-    setReturned(view);
-    setView('menu');
-  }, [view]);
   const open = view !== 'splash';
-  const track = useTrack();
-  const show = (next: 'how' | 'options' | 'glossary') => {
-    track({ type: 'screen', name: next });
-    setView(next);
-  };
   const over = view === 'how' || view === 'options';
   const covered = over || view === 'glossary';
   // Any key or a tap goes back (on the tap's click, so the rest of it
   // does not land on the menu that comes back under the finger; not the
   // press that opened it)
   const pointsRef = useRef<HTMLDivElement>(null);
-  useAnyKey(() => {
-    if (scrollsHowTo(pointsRef.current)) return;
+  useAnyKey(event => {
+    if (scrollsHowTo(pointsRef.current, event)) return;
     effect('cancel');
     close();
   }, view === 'how');
@@ -199,7 +229,7 @@ export const TitleScreen = ({
   useEffect(() => {
     if (!open) say(call);
   }, [open, call, say]);
-  const measure = useStageScale();
+  const measure = usePixels();
   const { tall, rows } = measure;
   const shape = shapeOf(measure);
   const at = shape ? onPicture(shape) : TALL;
@@ -233,7 +263,7 @@ export const TitleScreen = ({
   const collected = poolPairs(glossary).length;
 
   return (
-    <Stage label="Pushback, title">
+    <>
       <TitleArt
         key={tall ? shift : 'wide'}
         shape={tall ? 'tall' : 'wide'}
@@ -431,6 +461,6 @@ export const TitleScreen = ({
           glossary and the roles you shipped stay.
         </Confirm>
       )}
-    </Stage>
+    </>
   );
 };

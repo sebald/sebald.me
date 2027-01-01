@@ -8,6 +8,7 @@ import {
   stampSize,
   useReducedMotion,
   useKeys,
+  usePixels,
 } from '@sebald/blip-ui';
 import { useState } from 'react';
 
@@ -24,7 +25,6 @@ import { ArenaPortrait } from './portrait';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn, cva } from './styles.utils';
 import { useSfx } from './use-sound';
-import { useStageScale } from './window-shape';
 
 const FACE = { wide: 48, tall: 72 } as const;
 
@@ -86,13 +86,47 @@ interface SelectScreenProps {
   onBack: () => void;
 }
 
+interface Cursor {
+  column: number;
+  row: number;
+}
+
+interface SelectContentProps {
+  shipped: Partial<Record<Role, Look>>;
+  cursor: Cursor;
+  setCursor: (update: Cursor | ((prev: Cursor) => Cursor)) => void;
+  onConfirm: (role: Role, look: Look) => void;
+  back: ReturnType<typeof useBack>;
+}
+
 export const SelectScreen = ({
   shipped,
   onConfirm,
   onBack,
 }: SelectScreenProps) => {
+  const [cursor, setCursor] = useState<Cursor>({ column: 0, row: 0 });
+  const back = useBack(onBack);
+  return (
+    <Stage label="Pushback, pick a role">
+      <SelectContent
+        shipped={shipped}
+        cursor={cursor}
+        setCursor={setCursor}
+        onConfirm={onConfirm}
+        back={back}
+      />
+    </Stage>
+  );
+};
+
+const SelectContent = ({
+  shipped,
+  cursor,
+  setCursor,
+  onConfirm,
+  back,
+}: SelectContentProps) => {
   const effect = useSfx();
-  const [cursor, setCursor] = useState({ column: 0, row: 0 });
   const role = ROLES[cursor.column]!;
   const look: Look = cursor.row === 0 ? 'a' : 'b';
   const sheet = PLAYER_SHEETS[role][look];
@@ -124,9 +158,8 @@ export const SelectScreen = ({
     Enter: play,
     ' ': play,
   });
-  const back = useBack(onBack);
 
-  const { tall, rows, scale } = useStageScale();
+  const { tall, rows, scale } = usePixels();
   const place = tall
     ? {
         ...TALL_PLACE,
@@ -141,7 +174,7 @@ export const SelectScreen = ({
   };
 
   return (
-    <Stage label="Pushback, pick a role">
+    <>
       <Backdrop />
 
       <ScreenTitle>Pick a role</ScreenTitle>
@@ -263,6 +296,6 @@ export const SelectScreen = ({
         touch="Tap a face to choose"
       />
       <Controls escape={{ kind: 'back', onPress: back }} />
-    </Stage>
+    </>
   );
 };
