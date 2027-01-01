@@ -67,7 +67,12 @@ const styles = {
     ],
   }),
   name: cva({
-    base: ['truncate font-medium'],
+    base: [
+      // Not `truncate`: lines are trimmed to the baseline (`text-box` in
+      // styles.css), so hiding the overflow on both axes cuts off descenders
+      'overflow-x-clip text-ellipsis whitespace-nowrap',
+      'font-medium',
+    ],
   }),
   note: cva({
     base: ['shrink-0 text-xs text-mist-300'],
