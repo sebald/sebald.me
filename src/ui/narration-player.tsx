@@ -70,13 +70,13 @@ const styles = {
     base: ['truncate font-medium'],
   }),
   note: cva({
-    base: ['shrink-0 text-xs text-mist-400'],
+    base: ['shrink-0 text-xs text-mist-300'],
   }),
   progress: cva({
     base: [
       '[grid-area:progress] min-w-0',
       'flex items-center gap-3.5',
-      'text-xs text-mist-400 tabular-nums',
+      'text-xs text-mist-300 tabular-nums',
     ],
   }),
   rate: cva({

@@ -2,33 +2,11 @@
   @apply outline-2 outline-offset-2 outline-ring/80 outline-solid;
 }
 
-/* The panel's light, named so that `ui-lit` can lay the same over a picture,
-   which would hide the panel's own */
-:root {
-  --ui-panel-glint: oklch(1 0 0 / 0.1);
-  --ui-panel-edge: linear-gradient(
-    135deg,
-    oklch(1 0 0 / 0.15),
-    oklch(1 0 0 / 0.05)
-  );
-}
-
+/* Solid on purpose: a see-through fill lets whatever lies behind it eat the
+   text's contrast, and Chrome on macOS shifts it towards red */
 @utility ui-panel {
   @apply relative overflow-hidden;
-  @apply rounded-2xl border border-transparent;
-  @apply inset-shadow-[0_1px_0_0_var(--ui-panel-glint)];
-  @apply backdrop-blur-2xl backdrop-saturate-150;
-
-  background-clip: padding-box, border-box;
-  background-origin: padding-box, border-box;
-
-  background-image:
-    linear-gradient(
-      135deg,
-      oklch(from var(--color-mist-800) l c h / 0.4),
-      oklch(from var(--color-mist-900) l c h / 0.3)
-    ),
-    var(--ui-panel-edge);
+  @apply rounded-2xl border border-mist-700 bg-panel;
 }
 
 /* Light version of `ui-panel` for small floating surfaces (toast, tooltip)
@@ -38,8 +16,8 @@
   @apply rounded-2xl border border-transparent;
   @apply backdrop-blur-2xl backdrop-saturate-150;
 
-  /* Same light source as `ui-panel` (from above): lit top edge, shaded
-     bottom edge and a shadow cast below, not around, the panel */
+  /* Lit from above: lit top edge, shaded bottom edge and a shadow cast
+     below, not around, the panel */
   box-shadow:
     inset 0 1px 0 0 oklch(1 0 0),
     inset 0 -1px 0 0 oklch(from var(--color-mist-400) l c h / 0.35),
@@ -62,9 +40,18 @@
     );
 }
 
-/* The light of `ui-panel` over content that fills the box. Its own glint and
-   edge sit under a picture, so they are drawn again on top: the glint one
-   pixel in, the edge as the ring the mask leaves. Needs a `relative` box */
+/* Light from above over content that fills the box, drawn on top because a
+   picture would hide it: the glint one pixel in, the edge as the ring the mask
+   leaves. Needs a `relative` box */
+:root {
+  --ui-lit-glint: oklch(1 0 0 / 0.1);
+  --ui-lit-edge: linear-gradient(
+    135deg,
+    oklch(1 0 0 / 0.15),
+    oklch(1 0 0 / 0.05)
+  );
+}
+
 @utility ui-lit {
   &::before,
   &::after {
@@ -76,13 +63,13 @@
 
   &::before {
     inset: 1px;
-    box-shadow: inset 0 1px 0 0 var(--ui-panel-glint);
+    box-shadow: inset 0 1px 0 0 var(--ui-lit-glint);
   }
 
   &::after {
     inset: 0;
     padding: 1px;
-    background: var(--ui-panel-edge);
+    background: var(--ui-lit-edge);
     mask:
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);

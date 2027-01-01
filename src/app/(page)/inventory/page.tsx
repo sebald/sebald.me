@@ -208,7 +208,7 @@ const InventoryPage = () => (
                 <div className="grid gap-8">
                   <Headline level="2">Flat Card</Headline>
                   <Text>
-                    A plain fill instead of glass, for quieter surfaces like the
+                    A plain fill without an edge, for quieter surfaces like the
                     reply prompt at the end of a note.
                   </Text>
                 </div>

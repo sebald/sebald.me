@@ -46,9 +46,7 @@ const LabPage = () => (
                   <Headline level="2" as="h2">
                     {entry.title}
                   </Headline>
-                  <Text variant="muted" className="text-pretty">
-                    {entry.blurb}
-                  </Text>
+                  <Text className="text-pretty">{entry.blurb}</Text>
                 </div>
               </Card>
             </li>

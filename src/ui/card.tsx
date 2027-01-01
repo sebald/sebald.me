@@ -24,7 +24,7 @@ export const styles = cva({
     },
   },
   compoundVariants: [
-    { variant: 'panel', interactive: true, className: 'hover:bg-mist-500/10' },
+    { variant: 'panel', interactive: true, className: 'hover:bg-panel-hover' },
     { variant: 'flat', interactive: true, className: 'hover:bg-mist-500/25' },
   ],
   defaultVariants: {
