@@ -668,6 +668,7 @@ export const FloorPlan = ({
     at.some(([row, column]) => cells[row - 1]?.[column - 1]?.room === room);
   const isSignOut = ({ room }: RoomSign) =>
     hint ? !holds(hint.lit, room) : ending !== null && !holds(crimeScene, room);
+  const signsShown = signs.filter(sign => !isSignOut(sign));
   const still = (id: CastId, seat: SeatType | null) => (
     <Figure
       member={castById.get(id)!}
@@ -684,7 +685,7 @@ export const FloorPlan = ({
       letters: NAME_LETTERS[tall ? 'tall' : 'wide'] * kitPixel,
     });
     const shrunk = Math.min(1, CELL / width);
-    return nameSpot(signs, position, {
+    return nameSpot(signsShown, position, {
       width: width * shrunk,
       height: height * shrunk,
     });

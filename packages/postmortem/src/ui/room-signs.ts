@@ -308,7 +308,9 @@ export const roomSignsOf = (
 /**
  * Where someone's name begins, in stage pixels over the lower edge of their
  * cell: under their feet, half in the cell below, where nobody else can be,
- * and right under a sign on the wall there
+ * and right under a sign on the wall there. Over the front wall no lower than
+ * the bricks: on a small screen it would hang into the faces below, so there
+ * it lies on the sign's lower rim
  */
 export const nameSpot = (
   signs: readonly RoomSign[],
@@ -322,7 +324,10 @@ export const nameSpot = (
     height,
   };
   const sign = signs.find(box => area(box, plate) > 0);
-  return {
-    top: sign ? cellBottom(row) - sign.y - sign.height : NAME_ABOVE,
-  };
+  if (!sign) return { top: NAME_ABOVE };
+  const line = cellBottom(row);
+  const foot = sign.y + sign.height - line;
+  const isFront = sign.y + sign.height / 2 > line;
+  const lowest = isFront ? WALLS.top + WALLS.front - height : foot;
+  return { top: -Math.min(foot, lowest) };
 };

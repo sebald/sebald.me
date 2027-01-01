@@ -22,6 +22,7 @@ import {
   nameSpot,
   personBoxes,
   ROOM_SIGNS,
+  type RoomSign,
   roomSignsOf,
   roomsWithoutSign,
   SIGN_LETTERS,
@@ -131,10 +132,13 @@ const onInnerWall = (sign: Box, row: number) =>
   Math.abs(centre(sign) - lineUnder(row) + WALLS.inside.rise - WALLS.top / 2) <
   0.01;
 
-/** The plates of their names */
-const STANDING = { width: 23, height: 8.5 };
-const LYING = { width: 17, height: 8.5 };
+/** The plates of their names, as high as the board ever has them */
+const STANDING = { width: 23, height: 7.5 };
+const LYING = { width: 17, height: 7.5 };
 const THING = { width: 24, height: 7 };
+
+/** Where a sign's letters end: Fira Code's baseline in a plate, of their size */
+const lettersEnd = ({ y, letters }: RoomSign) => y + 1.185 * letters;
 
 describe('where a sign hangs', () => {
   const two = boardOf(['KKKK', 'KKKK', 'OOOO', 'OOOO'], { entrance: 4 });
@@ -437,12 +441,15 @@ describe('nameSpot', () => {
     assert.deepEqual(nameSpot(signs, away, LYING), { top: 1.5 });
   });
 
-  it('is right under a sign in its way', () => {
+  it('is right under a sign in its way, as far as the bricks reach', () => {
     const sign = signs.find(({ kind }) => kind === 'serverRoom');
     for (const who of [STANDING, LYING]) {
       const { top } = nameSpot(signs, overASign, who);
-      const foot = lineUnder(6) - top;
-      assert.ok(Math.abs(foot - sign!.y - sign!.height) < 0.01);
+      const foot = Math.min(
+        sign!.y + sign!.height - lineUnder(6),
+        WALLS.top + WALLS.front - who.height,
+      );
+      assert.ok(Math.abs(top + foot) < 0.01);
     }
   });
 
@@ -454,7 +461,7 @@ describe('nameSpot', () => {
     });
   });
 
-  it('is never on a sign nor over the feet above it, in any incident', () => {
+  it('is never on a sign’s letters nor over the feet above it, in any incident', () => {
     let moved = 0;
     for (const letters of [3, 5])
       for (const { id, board, solution } of incidents)
@@ -473,7 +480,10 @@ describe('nameSpot', () => {
               };
               const at = `${id} ${position}`;
               assert.ok(
-                signs.every(sign => area(sign, plate) < 0.01),
+                signs.every(
+                  sign =>
+                    area(sign, plate) < 0.01 || plate.y >= lettersEnd(sign),
+                ),
                 at,
               );
               assert.ok(top <= BASELINE, at);
@@ -482,6 +492,37 @@ describe('nameSpot', () => {
         }
     assert.ok(moved > 0);
   });
+});
+
+describe('a name over the front wall', () => {
+  // As on the screens above, the kit's letters for a name: 9 on a phone, 5 else
+  for (const [screen, stage] of Object.entries({
+    '360 by 640': { tall: true, scale: 1.125, art: 2.37 },
+    '390 by 844': { tall: true, scale: 1.219, art: 2.6 },
+    '1280 by 800': { tall: false, scale: 3.5, art: 4 },
+  }))
+    it(`stays on the building and off the sign's letters, at ${screen}`, () => {
+      const letters = ((stage.tall ? 9 : 5) * stage.scale) / stage.art;
+      const plate = { width: 23, height: letters * 1.7 };
+      let under = 0;
+      for (const { id, board } of incidents)
+        for (let column = 1; column <= board.size; column++) {
+          const position: Position = [board.size, column];
+          const signs = roomSignsOf(board, [position], signLetters(stage));
+          const y =
+            lineUnder(board.size) - nameSpot(signs, position, plate).top;
+          const foot = lineUnder(board.size) + WALLS.top + WALLS.front;
+          assert.ok(y + plate.height <= foot + 0.01, `${id} ${position}`);
+          const x = cellBox(position).x + (CELL - plate.width) / 2;
+          const box = { ...plate, x, y };
+          for (const sign of signs) {
+            if (area(sign, box) === 0) continue;
+            under++;
+            assert.ok(y >= lettersEnd(sign), `${id} ${position}`);
+          }
+        }
+      assert.ok(under > 0);
+    });
 });
 
 describe('a sign', () => {

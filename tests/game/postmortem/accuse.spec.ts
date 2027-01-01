@@ -41,6 +41,7 @@ import {
   test,
   startDayOne,
   touching,
+  atRest,
 } from './game';
 
 const incident = dayOne();
@@ -707,6 +708,33 @@ test.describe('the ending', () => {
     await nameCulprit(page, 'Uwe');
     for (const { id, kind } of rooms)
       await expect(sign(kind)).toHaveCSS('opacity', id === scene ? '1' : '0');
+  });
+
+  test('a name leaves no gap for a sign that is out', async ({ page }) => {
+    const of = yoghurt();
+    await page.addInitScript(() =>
+      localStorage.setItem('postmortem:names', 'on'),
+    );
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save =>
+        keepBoard(startIncident(save, of.id), of.id, {
+          ...emptyBoard(),
+          placements: of.solution,
+        }),
+      ),
+    );
+    await says(page, 'Everything fits!');
+    // Walter stands in the server room, whose sign fills the wall under him
+    const figure = board(page).locator('[data-figure=boss]');
+    const plate = board(page)
+      .getByRole('grid')
+      .locator('[data-slot=nameplate]')
+      .filter({ hasText: /^Walter$/ });
+    await atRest(page);
+    const { y, height } = (await figure.boundingBox())!;
+    const name = (await plate.boundingBox())!;
+    expect(name.y - y - height).toBeLessThan(height / 10);
   });
 
   test('on a full board with a mistake, it says that someone has to move', async ({
