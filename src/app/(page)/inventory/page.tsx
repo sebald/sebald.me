@@ -12,10 +12,11 @@ import { Link } from '@/ui/link';
 import { NarrationPlayer } from '@/ui/narration-player';
 import { PageToolbar } from '@/ui/page-toolbar';
 import { Text } from '@/ui/text';
+import { Wordmark } from '@/ui/wordmark';
 
 import { CodeExamples } from './code-examples';
-import { TimeLogoExamples } from './logo-time-examples';
 import { OverlayExamples } from './overlay-examples';
+import { RiverSky } from './river-sky';
 
 export const revalidate = false;
 
@@ -82,7 +83,22 @@ const InventoryPage = () => (
           </div>
 
           <div className="grid gap-4">
-            <Headline level="2">Headlines</Headline>
+            <Headline level="2" id="wordmark">
+              Wordmark
+            </Headline>
+            <Text variant="muted" size="caption">
+              Geist Mono · Homepage name
+            </Text>
+            <Wordmark />
+          </div>
+
+          <div className="grid gap-4">
+            <Headline level="2" id="headlines">
+              Headlines
+            </Headline>
+            <Text variant="muted" size="caption">
+              Fira Code · Page titles and headings
+            </Text>
 
             <div className="grid gap-2">
               <Headline level="1">Heading Level 1</Headline>
@@ -96,6 +112,9 @@ const InventoryPage = () => (
 
           <div className="grid gap-4">
             <Headline level="2">Text</Headline>
+            <Text variant="muted" size="caption">
+              Fira Code · Body text, dates and captions
+            </Text>
             <div className="grid gap-8">
               <Text>
                 This is a default paragraph with body size. It uses
@@ -250,8 +269,10 @@ const InventoryPage = () => (
           </div>
 
           <div className="grid gap-4">
-            <Headline level="2">Time Logo</Headline>
-            <TimeLogoExamples />
+            <Headline level="2" id="river-sky">
+              River sky
+            </Headline>
+            <RiverSky />
           </div>
         </div>
       </Article.Content>

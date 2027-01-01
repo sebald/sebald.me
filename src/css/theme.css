@@ -93,3 +93,12 @@
     alternate-reverse;
   --animate-glitch-shift-fast: glitch-shift 0.3s infinite linear alternate;
 }
+
+@utility wordmark-type {
+  font-size: 1.5rem;
+  line-height: 1.12;
+
+  @media (width > 850px) {
+    font-size: clamp(1.5625rem, 2.25vw, 2.375rem);
+  }
+}

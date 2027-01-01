@@ -2,8 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Setup
 // ---------------
-// Pin everything that would otherwise change between runs: the live
-// Berlin-time logo and the footer's year.
 const FIXED_TIME = new Date('2026-01-01T11:00:00Z'); // 12:00 in Berlin
 
 test.beforeEach(async ({ page }) => {
@@ -38,6 +36,19 @@ const visit = async (page: Page, path: string) => {
   await page.waitForLoadState('networkidle');
   await pinYear(page);
 };
+
+test('homepage', async ({ page }) => {
+  // The server chooses the sky before Playwright's browser clock can affect it.
+  // Serve the prerendered daytime page so the baseline holds at every hour.
+  await page.route('/', route =>
+    route.fulfill({ path: '.next/server/app/index.html' }),
+  );
+  await visit(page, '/');
+  await expect(
+    page.getByRole('heading', { name: 'Sebastian Sebald' }),
+  ).toBeVisible();
+  await expect(page).toHaveScreenshot('homepage.png', { fullPage: true });
+});
 
 // Inventory
 // ---------------

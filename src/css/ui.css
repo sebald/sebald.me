@@ -82,7 +82,11 @@
    carries the strength (`--scrim-strength`), the mask the curve */
 @utility ui-scrim {
   --scrim-strength: 0.85;
-  background: oklch(from var(--color-mist-950) l c h / var(--scrim-strength));
+  background: color-mix(
+    in srgb,
+    var(--scrim-color, var(--color-mist-950)) calc(100% * var(--scrim-strength)),
+    transparent
+  );
   mask-image: linear-gradient(
     to top,
     #000 0%,
