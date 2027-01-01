@@ -95,7 +95,8 @@
 }
 
 @media (width < 48rem) {
-  :root {
+  /* The games snap their stages to device pixels using the original column. */
+  :root:not(:has([data-app])) {
     --spacing-content-padding: calc(var(--spacing) * 4);
   }
 }
