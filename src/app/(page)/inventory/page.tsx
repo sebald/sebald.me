@@ -14,8 +14,8 @@ import { PageToolbar } from '@/ui/page-toolbar';
 import { Text } from '@/ui/text';
 
 import { CodeExamples } from './code-examples';
-import { TimeLogoExamples } from './logo-time-examples';
 import { OverlayExamples } from './overlay-examples';
+import { RiverSky } from './river-sky';
 
 export const revalidate = false;
 
@@ -250,8 +250,10 @@ const InventoryPage = () => (
           </div>
 
           <div className="grid gap-4">
-            <Headline level="2">Time Logo</Headline>
-            <TimeLogoExamples />
+            <Headline level="2" id="river-sky">
+              River sky
+            </Headline>
+            <RiverSky />
           </div>
         </div>
       </Article.Content>

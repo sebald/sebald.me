@@ -2,14 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import blue from './blue.webp';
-import dawn from './dawn.webp';
-import day from './day.webp';
-import night from './night.webp';
 import styles from './river.module.css';
 import type { Light } from './scene';
+import { lightAt, scenes } from './sky';
 
-const scenes = [day, dawn, night, blue] as const;
 const clock = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Berlin',
   month: 'numeric',
@@ -21,11 +17,7 @@ function lightNow(): Light {
   const parts = clock.formatToParts(new Date());
   const hour = Number(parts.find(part => part.type === 'hour')?.value);
   const month = Number(parts.find(part => part.type === 'month')?.value);
-  // Shift the light by at most one hour over the year, keeping the logo's Berlin clock.
-  const summer = Math.round(Math.cos(((month - 6) * Math.PI) / 6));
-  if (hour < 5 - summer || hour >= 22 + summer) return 2;
-  if (hour < 10 - summer) return 1;
-  return hour < 16 + summer ? 0 : 3;
+  return lightAt(hour, month);
 }
 
 export function Landscape() {

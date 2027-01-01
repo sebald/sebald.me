@@ -2,8 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Setup
 // ---------------
-// Pin everything that would otherwise change between runs: the live
-// Berlin-time logo and the footer's year.
 const FIXED_TIME = new Date('2026-01-01T11:00:00Z'); // 12:00 in Berlin
 
 test.beforeEach(async ({ page }) => {
