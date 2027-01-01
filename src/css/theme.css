@@ -39,7 +39,7 @@
   --color-ring: oklch(0.74 0.1 65);
   --color-highlight: oklch(0.8 0.12 70);
 
-  --spacing-content: min(calc(75ch + calc(var(--spacing) * 6 * 2)), 100%);
+  --spacing-content: min(calc(75ch + var(--spacing-content-padding) * 2), 100%);
   --spacing-content-padding: calc(var(--spacing) * 6);
 
   @keyframes glitch-shift {
@@ -92,6 +92,13 @@
   --animate-glitch-shift-slow: glitch-shift 0.4s infinite linear
     alternate-reverse;
   --animate-glitch-shift-fast: glitch-shift 0.3s infinite linear alternate;
+}
+
+@media (width < 48rem) {
+  /* The games snap their stages to device pixels using the original column. */
+  :root:not(:has([data-app])) {
+    --spacing-content-padding: calc(var(--spacing) * 4);
+  }
 }
 
 @utility wordmark-type {
