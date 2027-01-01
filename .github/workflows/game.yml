@@ -29,6 +29,7 @@ on:
           - 4 workers
           - 2 shards
           - 4 shards
+          - 12 shards
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -60,13 +61,19 @@ jobs:
           REPO: ${{ github.repository }}
         run: scripts/baseline-gate.sh game | tee -a "$GITHUB_OUTPUT"
 
-  game:
-    name: ${{ strategy.job-total == 1 && 'game' || format('game ({0}/{1})', matrix.shard, strategy.job-total) }}
+  play:
+    name: game (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: gate
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(inputs.mode == '4 shards' && '[1,2,3,4]' || inputs.mode == '2 shards' && '[1,2]' || '[1]') }}
+        shard: >-
+          ${{ fromJSON(
+            (github.event_name == 'pull_request' || inputs.mode == '12 shards') && '[1,2,3,4,5,6,7,8,9,10,11,12]' ||
+            inputs.mode == '4 shards' && '[1,2,3,4]' ||
+            inputs.mode == '2 shards' && '[1,2]' ||
+            '[1]'
+          ) }}
     # Not only when the gate succeeded: a failed gate must not skip the suites
     if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
@@ -98,8 +105,7 @@ jobs:
         run: |
           case "$MODE" in
             '3 workers'|'4 workers') pnpm test:game --workers="${MODE%% *}" ;;
-            '2 shards'|'4 shards') pnpm test:game --shard="$SHARD/$TOTAL" ;;
-            *) pnpm test:game ;;
+            *) pnpm test:game --shard="$SHARD/$TOTAL" ;;
           esac
 
       - name: Upload report
@@ -111,3 +117,12 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  # Keep one required check as the number of shards changes.
+  game:
+    needs: [gate, play]
+    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all shards
+        run: test "${{ needs.play.result }}" = success
