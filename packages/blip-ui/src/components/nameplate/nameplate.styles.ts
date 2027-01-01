@@ -30,6 +30,8 @@ export const nameplate = {
       variant: {
         default:
           '[--n-face:var(--bui-nameplate)] [--n-foreground:var(--bui-nameplate-foreground)] [--n-info:var(--bui-nameplate-info)] [--n-light:var(--bui-nameplate-light)] [--n-rim:var(--bui-nameplate-rim)] [--n-shade:var(--bui-nameplate-shade)]',
+        badge:
+          '[--n-face:var(--bui-nameplate-badge)] [--n-foreground:var(--bui-nameplate-badge-foreground)] [--n-info:var(--bui-nameplate-badge-info)] [--n-light:var(--bui-nameplate-badge-light)] [--n-rim:var(--bui-nameplate-badge-rim)] [--n-shade:var(--bui-nameplate-badge-shade)]',
         place:
           '[--n-face:var(--bui-nameplate-place)] [--n-foreground:var(--bui-nameplate-place-foreground)] [--n-info:var(--bui-nameplate-place-info)] [--n-light:var(--bui-nameplate-place-light)] [--n-rim:var(--bui-nameplate-place-rim)] [--n-shade:var(--bui-nameplate-place-shade)]',
         special:

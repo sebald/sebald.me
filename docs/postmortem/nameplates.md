@@ -62,15 +62,16 @@ There is no shared nameplate. Four pieces of code draw one, each its own way:
 </Nameplate>
 ```
 
-| `variant` | For                                                  | In Postmortem               |
-| --------- | ---------------------------------------------------- | --------------------------- |
-| `default` | Who or what this is                                  | People, and things as well  |
-| `place`   | Where this is                                        | Rooms                       |
-| `special` | The one everything is about, at most one on a screen | The target, person or thing |
+| `variant` | For                                                  | In Postmortem                                                |
+| --------- | ---------------------------------------------------- | ------------------------------------------------------------ |
+| `default` | Who or what this is                                  | People and things in the cast row and on the incident screen |
+| `badge`   | The same over a scene with places in it, light       | People and things on the board                               |
+| `place`   | Where this is                                        | Rooms                                                        |
+| `special` | The one everything is about, at most one on a screen | The target, person or thing                                  |
 
-- **One construction for all three:** an opaque face, a light edge along the top, a shade along the bottom, a dark rim with its corners cut by one pixel. `special` has a shape of its own as well, so it is never told by colour alone.
+- **One construction for all four:** an opaque face, a light edge along the top, a shade along the bottom, a dark rim with its corners cut by one pixel. `special` has a shape of its own as well, so it is never told by colour alone.
 - **Not for** a state (`Tag`), a result (`Stamp`), or anything that can be pressed.
-- **Colours are tokens:** `--bui-nameplate`, `-light`, `-shade`, `-foreground`, and the same for `-special`. A game sets them on its stage, and Postmortem on each room’s sign for that room’s colour. No colour prop.
+- **Colours are tokens:** `--bui-nameplate`, `-light`, `-shade`, `-foreground`, and the same for `-badge` and `-special`. A game sets them on its stage, and Postmortem on each room’s sign for that room’s colour. No colour prop.
 - **It can show a key** (decided), the shortcut for what it names. That is a `KeyCap` as a child, which Blip UI has already: no `Key` component to build, and no prop. The plate gives it its room (`gap-related`, by `data-slot="key-cap"`) and colours that show on its face, since today’s are made for a window. The key goes away on touch, as everywhere, and the plate closes up. The game binds the key and the control names it in `aria-keyshortcuts`, outside the button (rules C-KEY-CAP-1 and 2).
 - **`special` is a brass plaque** (decided): a brass face, dark engraved letters, a screw at each end. The screws are the shape that tells it apart.
 - **It can have a second line** (decided, P170): a job under the name on the same plate, a `NameplateInfo` as a child. The plate reaches as far over the portrait as one with a single line; a long job never makes the name smaller. Only the suspects on the incident screen have it, the cast row keeps names alone.
@@ -89,7 +90,7 @@ It is a component of its own and not a `variant` of `Tag`: a tag is a word in a 
 3. Things look like people. A look of their own would say nothing new: the only thing in a cast is the target.
 4. A name on the board is the cast row’s one word (`cardName`): “Yoghurt”, not “Nadia’s yoghurt”. This ends fault 1.
 5. The plate sits lower: it begins right under the feet and reaches into the cell below, where nobody else can be (a column has one person), so it covers no figure. Where a sign is on the wall there it begins at the sign’s foot, on the front wall’s bricks too. Where those have too little room, on a phone, it stands on the sign, over the legs (the user’s choice, P218), or over the head of someone low (`nameSpot`). It lies under the marks and the cursor there.
-6. On the board the target’s plate follows the same switch as everyone’s. Names stay off where the player wants them off.
+6. Names on the board are light badges, room signs stay dark (the user’s choice, P217), so the two are told apart at a glance. On the board the target’s plate follows the same switch as everyone’s. Names stay off where the player wants them off.
 7. In the cast row the plate lies on its portrait (decided): its middle on the portrait’s bottom line, over the frame and the marks, so portrait, plate and key are one thing. Only its lower half takes room. The key sits in the portrait’s upper left corner, flush with the frame (decided), so the name keeps the letters it has without one and the row needs no `FaceInfo`. The pin stays in the upper right.
 8. Low phones without names keep the target’s plate. It lies whole on the picture, its foot on the lower edge: half of it below would cost the statements that height, and the ghost’s question, which has to begin right under the faces, covered it. The same where a long hint covers the names.
 9. In the cast row a plate keeps what the plain name does today: all have one letter size, someone placed has a quieter one, and the keyboard’s focus shows as a line below the plate. A plate is 90% as wide as its face, whatever the name (the user's wish), here and on the incident screen. A long name may take up to the whole width, on phones and on desktop, so nobody's letters get smaller for it (the user's choices, P185). Room signs and names on the board stay as wide as their words.

@@ -543,7 +543,7 @@ const FigureName = ({
         } as CSSProperties
       }
     >
-      <Nameplate variant={isTarget ? 'special' : 'default'}>{name}</Nameplate>
+      <Nameplate variant={isTarget ? 'special' : 'badge'}>{name}</Nameplate>
     </span>
   );
 };
@@ -709,7 +709,7 @@ export const FloorPlan = ({
   ) => {
     const member = castById.get(id)!;
     const { width, height } = nameplateSize(nameOnBoard(member), {
-      variant: id === incident.target ? 'special' : 'default',
+      variant: id === incident.target ? 'special' : 'badge',
       letters: NAME_LETTERS[tall ? 'tall' : 'wide'] * kitPixel,
     });
     const shrunk = Math.min(1, CELL / width);

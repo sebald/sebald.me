@@ -15,6 +15,7 @@ name on a board, the name on a face's lower edge.
 
 ```tsx
 <Nameplate>Nadia</Nameplate>
+<Nameplate variant="badge">Nadia</Nameplate>
 <Nameplate variant="place">Kitchen</Nameplate>
 <Nameplate variant="special">
   Yoghurt
@@ -38,11 +39,15 @@ name on a board, the name on a face's lower edge.
 
 ## Variants
 
-| Variant   | Looks like                      | When to use                                              |
-| --------- | ------------------------------- | -------------------------------------------------------- |
-| `default` | Night blue                      | Who or what this is                                      |
-| `place`   | Slate, or the room's own colour | Where this is                                            |
-| `special` | A brass plaque with two screws  | The one everything is about, at most one of it on screen |
+| Variant   | Looks like                      | When to use                                               |
+| --------- | ------------------------------- | --------------------------------------------------------- |
+| `default` | Night blue                      | Who or what this is                                       |
+| `badge`   | Cream, with night blue letters  | Who or what this is, over a scene whose places have signs |
+| `place`   | Slate, or the room's own colour | Where this is                                             |
+| `special` | A brass plaque with two screws  | The one everything is about, at most one of it on screen  |
+
+A `badge` and a `place` are told apart by light and dark, whatever colour the room has.
+On a portrait the name stays a `default`: no place is beside it there.
 
 The screws tell the special one apart without its colour. A plate too narrow for them has
 only the brass, so never let the plate alone say what is special.
@@ -89,7 +94,7 @@ goes down to 7.7 pixels: give a phone a short form, "Coach".
 ## Colours
 
 `--bui-nameplate` is the face, `-light`, `-shade`, `-rim`, `-foreground` and `-info`, the second line's, the
-rest; the same six for `--bui-nameplate-place` and
+rest; the same six for `--bui-nameplate-badge`, `--bui-nameplate-place` and
 `--bui-nameplate-special`. Set them on the stage. For the colour of one room
 set `--bui-nameplate-place` and its light and shade on the element that places
 its sign.

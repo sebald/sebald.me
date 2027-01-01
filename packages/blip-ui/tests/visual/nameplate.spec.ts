@@ -36,9 +36,11 @@ for (const [scale, layout, letters] of SHOWN)
     await open(page, 'overview', scale, layout);
     for (const [name, variant, info = ''] of [
       ['Nadia', 'default'],
+      ['Walter', 'badge'],
       ['Kitchen', 'place'],
       ['Yoghurt', 'special'],
       ['Leni', 'default', 'Office dog'],
+      ['Bo', 'badge', 'Coach'],
       ['Kitchen', 'place', 'Floor 2'],
       ['Yoghurt', 'special', 'Gone'],
     ] as const) {
