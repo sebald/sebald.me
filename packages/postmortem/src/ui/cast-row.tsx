@@ -52,6 +52,9 @@ interface CastRowProps {
 /** On a phone a face is as large as a thumb, its border included. On the wide stage `useFaceTile` */
 const TALL_TILE = 'tall:[--tile:44px]';
 
+/** A face so wide, in CSS pixels, has “Production” on its plate in letters of 11 px, a smaller one only “Prod” */
+const LONG_NAMES_FROM = 65;
+
 /**
  * Each face has its name on a plate and its number key, so a statement's name
  * finds its face. Placed people stay in the row and keep their key, which is how to
@@ -76,10 +79,11 @@ export const CastRow = ({
   onLook,
 }: CastRowProps) => {
   const row = useRef<HTMLDivElement>(null);
-  const { style, crop } = useFaceTile(row, incident.cast.length + 1);
+  const { style, crop, tile } = useFaceTile(row, incident.cast.length + 1);
   const { tall } = usePixels();
   const { names } = useTallBoard();
   const hasNames = !tall || names;
+  const isShort = tall || (tile !== undefined && tile < LONG_NAMES_FROM);
   const name = nameless ? 'invisible' : undefined;
   return (
     <div
@@ -159,7 +163,7 @@ export const CastRow = ({
                   // as wide: a mark widens its face
                   <FaceMark className="w-0 min-w-full">
                     <Nameplate variant="special">
-                      {cardName(member, tall)}
+                      {cardName(member, isShort)}
                     </Nameplate>
                   </FaceMark>
                 ) : (
@@ -168,7 +172,7 @@ export const CastRow = ({
                       variant={target ? 'special' : 'default'}
                       className={name}
                     >
-                      {cardName(member, tall)}
+                      {cardName(member, isShort)}
                     </Nameplate>
                   )
                 )}

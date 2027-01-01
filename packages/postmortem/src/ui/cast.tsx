@@ -61,8 +61,8 @@ const CARD_NAMES: Partial<Record<CharacterId, string>> = {
   'press-release': 'Press',
 };
 
-/** On a phone's card, where eight letters already come out too small to read */
-const TALL_CARD_NAMES: Partial<Record<CharacterId, string>> = {
+/** On a small card, a phone's or a small window's, where eight letters already come out too small to read */
+const SHORT_CARD_NAMES: Partial<Record<CharacterId, string>> = {
   production: 'Prod',
   scissors: 'Snips',
   assistant: 'Robot',
@@ -70,7 +70,7 @@ const TALL_CARD_NAMES: Partial<Record<CharacterId, string>> = {
 };
 
 /** One word for a card of the cast row: "Yoghurt", not whose it is */
-export const cardName = ({ character, name }: CastMember, tall: boolean) =>
-  (tall ? TALL_CARD_NAMES[character] : undefined) ??
+export const cardName = ({ character, name }: CastMember, short: boolean) =>
+  (short ? SHORT_CARD_NAMES[character] : undefined) ??
   CARD_NAMES[character] ??
   capital(name.slice(name.lastIndexOf(' ') + 1));
