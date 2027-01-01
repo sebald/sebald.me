@@ -786,19 +786,18 @@ test.describe('the board', () => {
         );
         await choose(page, 'Continue');
         const row = screen(page, 'Board').getByRole('group', { name: 'Cast' });
-        const portraits = await screen(page, 'Board')
+        const portraits = screen(page, 'Board')
           .getByRole('group', { name: 'Put on the board' })
-          .locator('[data-slot=portrait]')
-          .all();
-        expect(portraits).toHaveLength(7);
-        for (const portrait of portraits) {
+          .locator('[data-slot=portrait]');
+        await expect(portraits).toHaveCount(7);
+        for (const portrait of await portraits.all()) {
           const box = (await portrait.boundingBox())!;
           expect(box.width, size).toBeGreaterThanOrEqual(44);
           expect(box.height, size).toBeGreaterThanOrEqual(44);
           expect(box.x, size).toBeGreaterThanOrEqual(0);
           expect(box.x + box.width, size).toBeLessThanOrEqual(width);
         }
-        const face = (await portraits[5]!.boundingBox())!;
+        const face = (await portraits.nth(5).boundingBox())!;
         const plate = plateOf(faceOf(row, /, the target/));
         await expect(plate).toHaveText('Yoghurt');
         const box = (await plate.boundingBox())!;
@@ -1780,6 +1779,41 @@ test.describe('the board', () => {
           }
         }
         await page.close();
+      },
+    );
+
+  for (const id of ['INC-005', 'INC-042', 'INC-006', 'INC-013'] as const)
+    test(
+      `names are large enough to read on the faces of a small window, and a screen reader hears them in full, ${id}`,
+      { tag: '@desktop-only' },
+      async ({ page }) => {
+        await page.setViewportSize({ width: 776, height: 500 });
+        const index = incidents.findIndex(one => one.id === id);
+        const { cast, target } = incidents[index]!;
+        await onBoard(
+          page,
+          saveWith(skipOnboarding, ...solvedBefore(index), save =>
+            startIncident(save, id),
+          ),
+        );
+        const row = screen(page, 'Board').getByRole('group', { name: 'Cast' });
+        const names = row.locator('[data-slot=nameplate] > span');
+        await expect(names).toHaveCount(cast.length);
+        await expect
+          .poll(() =>
+            names.evaluateAll(all =>
+              Math.min(
+                ...all.map(name => parseFloat(getComputedStyle(name).fontSize)),
+              ),
+            ),
+          )
+          .toBeGreaterThan(10.5);
+        const { name } = cast.find(member => member.id === target)!;
+        await expect(
+          row.getByRole('button', { name: /, the target/ }),
+        ).toHaveAccessibleName(
+          new RegExp(`^${name.replace(/^the /, '')}, the target`, 'i'),
+        );
       },
     );
 
