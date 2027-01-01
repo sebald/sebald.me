@@ -423,10 +423,9 @@ export const createArenaPainter = ({
       bit(e) {
         const ground = FLOOR + 1 + (e.seed % 4) * 2;
         const y = e.y + e.vy * e.t + (e.gravity * e.t * e.t) / 2;
-        const down = y >= ground && !e.rises;
-        if (down && !e.landedAt) e.landedAt = e.t;
+        const down = e.landedAt !== undefined || (y >= ground && !e.rises);
         if (e.t > e.life - 18 && (e.t >> 2) % 2) return;
-        const t = e.landedAt || e.t;
+        const t = e.landedAt ?? e.t;
         const sway = e.sways && !down ? Math.sin(t / 10 + e.seed) * 9 : 0;
         note(
           down ? 2 : Math.floor((e.t + e.seed * 3) / 5) % 4,

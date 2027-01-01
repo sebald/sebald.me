@@ -114,6 +114,153 @@ describe('save', () => {
     }
   });
 
+  it('drops a run with corrupted ids, seed or stats', () => {
+    const save = startRun(emptySave(), 'pm', 'a', 1);
+    const badSlot = {
+      ...save.run!,
+      run: {
+        ...save.run!.run,
+        slots: [{ ...save.run!.run.slots[0]!, character: 'nobody' }],
+      },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badSlot }))?.run,
+      null,
+      'unknown character',
+    );
+    const badDeck = {
+      ...save.run!,
+      run: { ...save.run!.run, deck: ['not-a-pair'] },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badDeck }))?.run,
+      null,
+      'unknown deck pair',
+    );
+    const badSeed = {
+      ...save.run!,
+      run: { ...save.run!.run, seed: 'oops' },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badSeed }))?.run,
+      null,
+      'non-number seed',
+    );
+    const badStats = {
+      ...save.run!,
+      stats: { ...save.run!.stats, missesByPool: { pm: 0 } },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badStats }))?.run,
+      null,
+      'incomplete missesByPool',
+    );
+    const emptySlots = {
+      ...save.run!,
+      run: { ...save.run!.run, slots: [] },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: emptySlots }))?.run,
+      null,
+      'empty slots',
+    );
+    const emptyDeck = {
+      ...save.run!,
+      run: { ...save.run!.run, deck: [] },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: emptyDeck }))?.run,
+      null,
+      'empty deck',
+    );
+    const closerInDeck = {
+      ...save.run!,
+      run: { ...save.run!.run, deck: ['pm-mic-1'] },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: closerInDeck }))?.run,
+      null,
+      'closer id in deck',
+    );
+    const badSlotMenu = {
+      ...save.run!,
+      run: {
+        ...save.run!.run,
+        slots: [
+          {
+            ...save.run!.run.slots[0]!,
+            slot: { ...save.run!.run.slots[0]!.slot, menu: 0 },
+          },
+        ],
+      },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badSlotMenu }))?.run,
+      null,
+      'non-positive slot menu',
+    );
+    const badSlotSure = {
+      ...save.run!,
+      run: {
+        ...save.run!.run,
+        slots: [
+          {
+            ...save.run!.run.slots[0]!,
+            slot: { ...save.run!.run.slots[0]!.slot, sure: 'bad' },
+          },
+        ],
+      },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badSlotSure }))?.run,
+      null,
+      'non-number slot sure',
+    );
+    const badBeaten = {
+      ...save.run!,
+      beaten: { 0: { flawless: 'yes', score: 100 } },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badBeaten }))?.run,
+      null,
+      'corrupted beaten entry',
+    );
+    const badFumbles = {
+      ...save.run!,
+      fumbles: { pm: 'bad' },
+    };
+    assert.equal(
+      parseSave(JSON.stringify({ ...save, run: badFumbles }))?.run,
+      null,
+      'corrupted fumbles',
+    );
+    for (const [label, run] of [
+      [
+        'fractional seed',
+        { ...save.run!, run: { ...save.run!.run, seed: 1.5 } },
+      ],
+      ['fractional attempts', { ...save.run!, attempts: 0.5 }],
+      ['fractional fumbles', { ...save.run!, fumbles: { pm: 1.5 } }],
+      ['fractional lost slot', { ...save.run!, lost: [0.5] }],
+      [
+        'stakeholder before the last slot',
+        {
+          ...save.run!,
+          run: {
+            ...save.run!.run,
+            slots: [save.run!.run.slots.at(-1)!, ...save.run!.run.slots],
+          },
+        },
+      ],
+      ['nothing to throw', { ...save.run!, collected: ['pm-mic-1'] }],
+    ] as const)
+      assert.equal(
+        parseSave(JSON.stringify({ ...save, run }))?.run,
+        null,
+        label,
+      );
+  });
+
   it('does nothing without storage', () => {
     assert.equal(loadSave(undefined), null);
     writeSave(emptySave(), undefined);

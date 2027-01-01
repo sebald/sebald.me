@@ -284,6 +284,8 @@ function* paperJet(arena: Arena, f: Fighter): Act {
     jet.x += d * Math.cos(heading) * speed;
     jet.y -= Math.sin(heading) * speed;
     jet.trail ??= [];
+    jet.trail.push([Math.round(jet.x), Math.round(jet.y)]);
+    if (jet.trail.length > 26) jet.trail.shift();
   };
   const fly = function* (ticks: number, speed: number, turn: number): Act {
     for (let i = 0; i < ticks; i++) {

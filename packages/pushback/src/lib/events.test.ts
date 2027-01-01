@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { bossIndex } from './characters';
-import { type DuelState, createDuel, reduce } from './duel';
+import { type DuelState, createDuel, isFlawless, reduce } from './duel';
 import {
   duelEnded,
   duelLeft,
@@ -100,6 +100,34 @@ describe('events', () => {
     const lost = duelEnded(playDuel(fresh, 0, false));
     assert.equal(lost?.type === 'duel:end' && lost.result, 'lost');
     assert.equal(lost?.type === 'duel:end' && lost.score, 0);
+
+    const flawlessBase = {
+      ...playDuel(fresh, 0, true),
+      stats: {
+        exchangesWon: 3,
+        exchangesLost: 0,
+        micDrops: 0,
+        missesByPool: { pm: 0, dev: 0, designer: 0 },
+        speed: 0,
+      },
+    };
+    const flawlessBuddy = {
+      ...flawlessBase,
+      setup: { ...flawlessBase.setup, buddy: true },
+    };
+    assert.equal(isFlawless(flawlessBuddy), true);
+    const easyEvent = duelEnded(flawlessBuddy);
+    assert.equal(easyEvent?.type, 'duel:end');
+    if (easyEvent?.type === 'duel:end') assert.equal(easyEvent.flawless, false);
+
+    const flawlessNormal = {
+      ...flawlessBase,
+      setup: { ...flawlessBase.setup, buddy: false },
+    };
+    const normalEvent = duelEnded(flawlessNormal);
+    assert.equal(normalEvent?.type, 'duel:end');
+    if (normalEvent?.type === 'duel:end')
+      assert.equal(normalEvent.flawless, true);
   });
 
   it('a duel not over yet ends nothing, but can be left', () => {

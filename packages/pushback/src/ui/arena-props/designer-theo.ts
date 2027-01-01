@@ -231,8 +231,6 @@ export const props: MakeProps = ({ ctx, art, box, sheetOf }, sheet) => {
         const y = Math.round(e.y);
         if (e.trail) {
           const { trail } = e;
-          trail.push([x, y]);
-          if (trail.length > 26) trail.shift();
           for (const [i, [px, py]] of trail.entries()) {
             if (i % 3 || i >= trail.length - 9) continue;
             const near = i > 12;

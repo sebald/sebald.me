@@ -55,7 +55,7 @@ import {
   type DuelAction,
   type DuelState,
   type Side,
-  isFlawless,
+  earnedFlawless,
   reduce,
   showsHint,
   toLose,
@@ -274,7 +274,7 @@ export const DuelScreen = ({
   const [whisperedOn, setWhisperedOn] = useState<number | null>(null);
   const reduced = useReducedMotion();
   const measure = useStageScale();
-  const { crop, tall, columns, rows, scale: shownScale } = measure;
+  const { crop, tall, scrolls, columns, rows, scale: shownScale } = measure;
   const shape = shapeOf(measure);
   const feet = shape?.feet ?? LAYOUT.feet;
   const {
@@ -299,8 +299,27 @@ export const DuelScreen = ({
   );
   const { opening } = state.setup;
   const entering = opening !== undefined && !opening.again;
+  const duelProgress = useRef<{
+    phase: DuelState['phase'];
+    stepKind?: Step['kind'];
+    before: boolean;
+  }>({
+    phase: state.phase,
+    stepKind: undefined,
+    before: false,
+  });
   const duelFight = useFight(wanted, arena => {
-    if (entering && !reduced) arena.expect();
+    if (!entering || reduced) return;
+    const { phase, stepKind, before: inBefore } = duelProgress.current;
+    if (phase !== 'intro') return;
+    if (stepKind === 'enter') {
+      arena.expect();
+      arena.gesture(0, 'enter');
+    } else if (stepKind === 'line' && inBefore) {
+      arena.expect();
+    } else if (stepKind === undefined) {
+      arena.expect();
+    }
   });
   const elsewhere = opening?.want?.room;
   const beforeCast = useMemo<ArenaCast | undefined>(
@@ -318,17 +337,18 @@ export const DuelScreen = ({
 
   // Centre the stage in the viewport when the player starts a duel, so the
   // panel is never below the fold; never for the demo, which starts by
-  // itself and would pull a reader below the game back up
+  // itself and would pull a reader below the game back up, and never on a
+  // scrolling stage (`Stage`'s `InView` leaves those alone)
   const rootRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (demo) return;
+    if (demo || scrolls) return;
     const frame = requestAnimationFrame(() => {
       rootRef.current
         ?.closest('[data-stage]')
         ?.scrollIntoView({ block: 'center', behavior: 'auto' });
     });
     return () => cancelAnimationFrame(frame);
-  }, [demo]);
+  }, [demo, scrolls]);
 
   const steps = useMemo(() => scriptFor(state, fought), [state, fought]);
   // A new script starts at step 0 in the same render, so a stale elapsed
@@ -338,6 +358,15 @@ export const DuelScreen = ({
 
   const step: Step | undefined =
     steps[Math.min(cursor.index, steps.length - 1)];
+  const stepKind = step?.kind;
+  const stepBefore = step?.kind === 'line' && Boolean(step.before);
+  useLayoutEffect(() => {
+    duelProgress.current = {
+      phase: state.phase,
+      stepKind,
+      before: stepBefore,
+    };
+  }, [state.phase, stepKind, stepBefore]);
   // The run's first scene is in another room, with the player alone in it
   const before =
     step?.kind === 'line' && step.before && !beforeFight.failed && !failed
@@ -429,10 +458,9 @@ export const DuelScreen = ({
     if (!step) return;
     if (step.kind === 'line' && step.before) {
       // One press leaves the whole scene, for the duel
-      setCursor({
-        ...atStart(key),
-        index: steps.findIndex(s => s.kind !== 'line' || !s.before),
-      });
+      const nextIndex = steps.findIndex(s => s.kind !== 'line' || !s.before);
+      if (nextIndex >= 0) setCursor({ ...atStart(key), index: nextIndex });
+      else advance();
     } else if (step.kind === 'line' && !typingDone) {
       setCursor({ ...cursor, skipped: true });
     } else if (step.kind === 'strike') {
@@ -480,6 +508,17 @@ export const DuelScreen = ({
     if (wasFull.current && !full) onFullscreenLeft();
     wasFull.current = full;
   }, [full]);
+
+  // Switching tabs during a duel pauses it so the silence bar never runs out
+  const onHidden = useEffectEvent(() => {
+    if (document.hidden && !demo && !paused && state.winner === null)
+      pauseDuel();
+  });
+  useEffect(() => {
+    const listener = () => onHidden();
+    document.addEventListener('visibilitychange', listener);
+    return () => document.removeEventListener('visibilitychange', listener);
+  }, []);
 
   // Ahead of the menu's own listener (a layout effect of the screen's mount,
   // long before a menu opens), so a press too early isn't heard at all, not
@@ -542,19 +581,23 @@ export const DuelScreen = ({
       arena.gesture(0, state.winner === 'player' ? 'win' : 'lose');
       arena.gesture(1, state.winner === 'player' ? 'lose' : 'win');
     } else if (step.kind === 'enter') {
-      arena.gesture(0, 'enter');
+      if (arena.fighters[0].doing !== 'enter') arena.gesture(0, 'enter');
     } else if (step.kind === 'line' && step.before) {
       arena.gesture(0, step.before);
-    } else if (step.kind === 'line') {
-      // Skipped on the way in: they are caught all the same
-      if (entering && state.phase === 'intro') arena.arrive();
-      const closing =
-        thrower === step.speaker && steps[cursor.index + 1]?.kind !== 'strike';
-      arena.gesture(
-        step.speaker === 'player' ? 0 : 1,
-        closing ? 'boast' : 'talk',
-        step.text,
-      );
+    } else {
+      if (arena.fighters[0].doing === 'outside') arena.arrive();
+      if (step.kind === 'line') {
+        // Skipped on the way in: they are caught all the same
+        if (entering && state.phase === 'intro') arena.arrive();
+        const closing =
+          thrower === step.speaker &&
+          steps[cursor.index + 1]?.kind !== 'strike';
+        arena.gesture(
+          step.speaker === 'player' ? 0 : 1,
+          closing ? 'boast' : 'talk',
+          step.text,
+        );
+      }
     }
   });
   useEffect(() => stage(), [at, arena, fought]);
@@ -734,28 +777,78 @@ export const DuelScreen = ({
   const roomRef = useRef<HTMLDivElement>(null);
   const heightRef = useRef<HTMLSpanElement>(null);
   const [room, setRoom] = useState<{
+    tall: boolean;
+    scale: number;
     need: number;
     fixed: number;
   } | null>(null);
+  const measureRoom = useEffectEvent(() => {
+    const el = roomRef.current;
+    if (!el) return;
+    const need = el.offsetHeight;
+    const fixed = heightRef.current?.offsetHeight ?? 0;
+    setRoom(prev =>
+      prev &&
+      prev.tall === tall &&
+      prev.scale === shownScale &&
+      prev.need === need &&
+      prev.fixed === fixed
+        ? prev
+        : { tall, scale: shownScale, need, fixed },
+    );
+  });
+  // One observer for the window's life: `Stage` remounts it after a `small`
+  // or `turned` ask, which may leave the scale and orientation as they were
   useEffect(() => {
     const el = roomRef.current;
     if (!el) return;
-    const observer = new ResizeObserver(() =>
-      setRoom({
-        need: el.offsetHeight,
-        fixed: heightRef.current?.offsetHeight ?? 0,
-      }),
-    );
+    const observer = new ResizeObserver(() => measureRoom());
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
-  const growing = !reduced && room !== null && room.need > room.fixed + 1;
+  }, [measure.small, measure.turn]);
+  // Measured again before the paint at a new scale, not by a new observer
+  useLayoutEffect(() => {
+    measureRoom();
+  }, [tall, shownScale]);
+  // The growing window and its height follow the last measure in this
+  // orientation, so a resize does not blank and restart its counters;
+  // only `tallest` waits for a measure at this very scale
+  const sameOrientationRoom = room && room.tall === tall ? room : null;
+  const currentRoom =
+    sameOrientationRoom && sameOrientationRoom.scale === shownScale
+      ? sameOrientationRoom
+      : null;
+  const growing =
+    !reduced &&
+    sameOrientationRoom !== null &&
+    sameOrientationRoom.need > sameOrientationRoom.fixed + 1;
   // Held upright, the tallest the window has needed this duel: the room
   // and the window centre on that, so they settle once (on the first long
   // menu) instead of moving with every one (set while rendering, React's
-  // way to follow a value)
-  const [tallest, setTallest] = useState(TALL_WINDOW);
-  if (room && room.need > tallest) setTallest(room.need);
+  // way to follow a value). Reset when orientation or scale changes.
+  const [tallest, setTallest] = useState({
+    tall,
+    scale: shownScale,
+    value: TALL_WINDOW,
+  });
+  const tallestValue =
+    tallest.tall === tall && tallest.scale === shownScale
+      ? tallest.value
+      : TALL_WINDOW;
+  if (
+    tallest.tall !== tall ||
+    tallest.scale !== shownScale ||
+    (tall && currentRoom && currentRoom.need > tallestValue)
+  ) {
+    setTallest({
+      tall,
+      scale: shownScale,
+      value:
+        tall && currentRoom
+          ? Math.max(tallestValue, currentRoom.need)
+          : TALL_WINDOW,
+    });
+  }
 
   const legend = demo ? (
     <Legend keys={[['Any key', 'menu']]} touch="Tap for the menu" />
@@ -786,7 +879,7 @@ export const DuelScreen = ({
       : undefined;
 
   const won = state.winner === 'player';
-  const flawless = isFlawless(state) && state.setup.buddy !== true;
+  const flawless = earnedFlawless(state);
   const call: Call = !won
     ? state.boss
       ? 'offline'
@@ -849,7 +942,7 @@ export const DuelScreen = ({
         micDrop={thrower === 'player'}
         x={standX.player}
         feet={feet}
-        still={reduced}
+        still={reduced || paused}
         light={AMBIENT[scene]}
       />
       <Character
@@ -860,7 +953,7 @@ export const DuelScreen = ({
         facing="left"
         x={standX.opponent}
         feet={feet}
-        still={reduced}
+        still={reduced || paused}
         light={AMBIENT[scene]}
       />
     </>
@@ -1089,7 +1182,7 @@ export const DuelScreen = ({
       onStep={onStep}
       paused={paused || holding}
       label={`Pushback, duel against ${character.name}`}
-      lift={tall ? tallLift(rows, shownScale, tallest) : 0}
+      lift={tall ? tallLift(rows, shownScale, tallestValue) : 0}
       // The stage jolts as the loser lands, and only a little as the call
       // does: YOU WIN's slam (160 ms), YOU LOSE's drop (380 ms)
       className={cn(
@@ -1121,7 +1214,7 @@ export const DuelScreen = ({
         arena={cast}
         crop={crop}
         entrance={entrance}
-        still={reduced}
+        still={reduced || paused}
         // The duel is decided: the bars make way for the call, a fade
         // that stays under reduced motion
         className={cn(
@@ -1179,8 +1272,8 @@ export const DuelScreen = ({
                 left: px(shape.reply.left),
                 width: px(shape.reply.width),
                 bottom: px(LAYOUT.panel.x),
-                height: room
-                  ? `max(${px(shape.reply.height)}, ${room.need}px)`
+                height: sameOrientationRoom
+                  ? `max(${px(shape.reply.height)}, ${sameOrientationRoom.need}px)`
                   : px(shape.reply.height),
                 // A long menu grows the window up over the room, never
                 // over the bars: past that the list scrolls
@@ -1190,8 +1283,8 @@ export const DuelScreen = ({
                 left: px(WINDOW_X),
                 right: px(WINDOW_X),
                 top: px(TALL_TOP),
-                height: room
-                  ? `max(${tallest}px, ${room.need}px)`
+                height: sameOrientationRoom
+                  ? `max(${tallestValue}px, ${sameOrientationRoom.need}px)`
                   : TALL_WINDOW,
                 maxHeight: `calc(100% - ${px(TALL_TOP + 3)} - var(--bui-bar))`,
               }
@@ -1244,7 +1337,7 @@ export const DuelScreen = ({
               step={whisper}
               part={ghostThere}
               leaving={!ghostWanted}
-              still={reduced}
+              still={reduced || paused}
               facing="left"
             />
           </span>

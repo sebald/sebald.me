@@ -16,6 +16,7 @@ import {
   bossPhrasesIn,
   createDuel,
   duelScore,
+  earnedFlawless,
   isFlawless,
   readingMs,
   reduce,
@@ -605,7 +606,16 @@ describe('the score', () => {
         speed: 180,
       },
     };
+    const easyBuddy = {
+      ...won,
+      setup: { ...won.setup, buddy: true },
+      rules: MODES.easy.rules,
+    };
+    assert.equal(isFlawless(easyBuddy), true);
+    assert.equal(earnedFlawless(easyBuddy), false);
+    assert.equal(earnedFlawless(won), true);
     assert.equal(duelScore({ ...won, rules: MODES.easy.rules }), 1680);
+    assert.equal(duelScore(easyBuddy), 1180);
     assert.equal(duelScore({ ...won, rules: MODES.normal.rules }), 2520);
     assert.equal(duelScore({ ...won, rules: MODES.hard.rules }), 3360);
     assert.equal(duelScore({ ...won, winner: 'opponent' }), 0);
