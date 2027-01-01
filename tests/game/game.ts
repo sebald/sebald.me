@@ -414,7 +414,8 @@ export const playDuel = async (
   }: { wrong?: boolean; until?: () => Promise<boolean> } = {},
 ) => {
   for (let i = 0; i < 300; i++) {
-    if (await afterDuel(page).isVisible()) return;
+    // The card takes no Enter at first (`END_REST_MS`): one meant for a line would pick
+    if (await afterDuel(page).isVisible()) return settle(page, 1000);
     if (until && (await until())) return;
     const counter = await replyTo(page);
     if (counter) {

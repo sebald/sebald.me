@@ -786,19 +786,18 @@ test.describe('the board', () => {
         );
         await choose(page, 'Continue');
         const row = screen(page, 'Board').getByRole('group', { name: 'Cast' });
-        const portraits = await screen(page, 'Board')
+        const portraits = screen(page, 'Board')
           .getByRole('group', { name: 'Put on the board' })
-          .locator('[data-slot=portrait]')
-          .all();
-        expect(portraits).toHaveLength(7);
-        for (const portrait of portraits) {
+          .locator('[data-slot=portrait]');
+        await expect(portraits).toHaveCount(7);
+        for (const portrait of await portraits.all()) {
           const box = (await portrait.boundingBox())!;
           expect(box.width, size).toBeGreaterThanOrEqual(44);
           expect(box.height, size).toBeGreaterThanOrEqual(44);
           expect(box.x, size).toBeGreaterThanOrEqual(0);
           expect(box.x + box.width, size).toBeLessThanOrEqual(width);
         }
-        const face = (await portraits[5]!.boundingBox())!;
+        const face = (await portraits.nth(5).boundingBox())!;
         const plate = plateOf(faceOf(row, /, the target/));
         await expect(plate).toHaveText('Yoghurt');
         const box = (await plate.boundingBox())!;
