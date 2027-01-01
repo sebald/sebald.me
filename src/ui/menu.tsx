@@ -30,6 +30,8 @@ export const styles = {
       'touch:min-h-11',
       'text-mist-200 text-sm',
       'cursor-pointer outline-none',
+      // Inside the item: the panel cuts off what reaches past its edge
+      'focus-visible:ui-focus focus-visible:-outline-offset-2',
       'transition-colors duration-100',
       'data-highlighted:bg-mist-500/25',
       'data-disabled:opacity-40 data-disabled:cursor-default',
