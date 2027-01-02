@@ -223,7 +223,7 @@ const InventoryPage = () => (
                   </Text>
                 </div>
               </Card>
-              <Card variant="flat">
+              <Card variant="flat" className="w-full">
                 <div className="grid gap-8">
                   <Headline level="2">Flat Card</Headline>
                   <Text>
