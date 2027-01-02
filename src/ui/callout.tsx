@@ -1,76 +1,101 @@
-import type { PropsWithChildren } from 'react';
+import {
+  CheckCircleIcon,
+  InfoIcon,
+  NoteIcon,
+  WarningIcon,
+  WarningOctagonIcon,
+} from '@phosphor-icons/react/ssr';
+import type { PropsWithChildren, ReactNode } from 'react';
 
 import type { VariantProps } from '@/lib/styles.utils';
 import { cva } from '@/lib/styles.utils';
+import { styles as card } from '@/ui/card';
 
-const styles = cva({
-  base: ['rounded-lg border', 'p-6', 'text-sm leading-relaxed'],
-  variants: {
-    variant: {
-      note: 'border-indigo-700/30 bg-indigo-950/30 text-indigo-300',
-      info: 'border-blue-700/30 bg-blue-950/30 text-blue-300',
-      warning: 'border-yellow-700/30 bg-yellow-950/30 text-yellow-300',
-      success: 'border-green-700/30 bg-green-950/30 text-green-300',
-      danger: 'border-red-700/30 bg-red-950/30 text-red-300',
+const styles = {
+  root: cva({
+    base: ['flex gap-3.5', 'text-sm leading-relaxed'],
+  }),
+  // As tall as a capital letter, so the icon is centred on the first line,
+  // whose text is trimmed to its cap height
+  icon: cva({
+    base: ['flex h-[1cap] shrink-0 items-center'],
+    variants: {
+      variant: {
+        note: 'text-mist-400',
+        info: 'text-info',
+        warning: 'text-highlight',
+        success: 'text-success',
+        danger: 'text-danger',
+      },
     },
-  },
-  defaultVariants: {
-    variant: 'note',
-  },
-});
-
-const titleStyles = cva({
-  base: 'mb-6 block font-semibold',
-  variants: {
-    variant: {
-      note: 'text-indigo-200',
-      info: 'text-blue-200',
-      warning: 'text-yellow-200',
-      success: 'text-green-200',
-      danger: 'text-red-200',
+    defaultVariants: {
+      variant: 'note',
     },
-  },
-  defaultVariants: {
-    variant: 'note',
-  },
-});
+  }),
+  content: cva({ base: ['grid min-w-0 gap-4'] }),
+  title: cva({ base: ['block font-semibold text-accent-foreground'] }),
+};
 
-export interface CalloutProps
-  extends PropsWithChildren, VariantProps<typeof styles> {
-  title?: React.ReactNode;
-  className?: string;
-}
+type Variant = NonNullable<VariantProps<typeof styles.icon>['variant']>;
 
-// The variant is otherwise only conveyed by color
+const ICON = {
+  note: NoteIcon,
+  info: InfoIcon,
+  warning: WarningIcon,
+  success: CheckCircleIcon,
+  danger: WarningOctagonIcon,
+} satisfies Record<Variant, unknown>;
+
+// The variant is otherwise only conveyed by the icon. A note needs no label,
+// its role already says it
 const VARIANT_LABEL = {
+  note: null,
   info: 'Info',
   warning: 'Warning',
   success: 'Success',
   danger: 'Danger',
-} as const;
+} satisfies Record<Variant, string | null>;
+
+export interface CalloutProps extends PropsWithChildren {
+  variant?: Variant;
+  title?: ReactNode;
+  className?: string;
+}
 
 export const Callout = ({
   children,
-  variant,
+  variant = 'note',
   title,
   className,
 }: CalloutProps) => {
-  const label = variant && variant !== 'note' ? VARIANT_LABEL[variant] : null;
+  const Icon = ICON[variant];
+  const label = VARIANT_LABEL[variant];
   const prefix = label && title !== label && (
     <span className="sr-only">{label}: </span>
   );
 
   return (
-    <div role="note" className={styles({ variant, className })}>
-      {title ? (
-        <strong className={titleStyles({ variant })}>
-          {prefix}
-          {title}
-        </strong>
-      ) : (
-        prefix
-      )}
-      {children}
+    <div
+      role="note"
+      className={card({
+        variant: 'flat',
+        className: styles.root({ className }),
+      })}
+    >
+      <span aria-hidden className={styles.icon({ variant })}>
+        <Icon size={20} weight="bold" />
+      </span>
+      <div className={styles.content()}>
+        {title ? (
+          <strong className={styles.title()}>
+            {prefix}
+            {title}
+          </strong>
+        ) : (
+          prefix
+        )}
+        <div className="[&>p+p]:mt-4">{children}</div>
+      </div>
     </div>
   );
 };
