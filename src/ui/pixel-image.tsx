@@ -4,14 +4,14 @@ import { PixelHotspots } from '@/ui/pixel-hotspots';
 
 const style = {
   root: cva({
-    base: ['relative w-full overflow-hidden', 'bg-mist-800'],
+    base: ['relative isolate w-full overflow-hidden ui-lit', 'bg-mist-800'],
   }),
   // Smooth scaling on purpose: the image is pre-scaled with hard edges to
   // cover the widest header on a 2x screen, so the browser only scales down
   // and every art pixel stays the same size (`pixelated` would round them to
   // uneven widths)
   image: cva({
-    base: ['absolute inset-0 size-full object-cover'],
+    base: ['absolute inset-0 -z-10 size-full object-cover'],
   }),
 };
 
