@@ -39,6 +39,11 @@
   --color-ring: oklch(0.74 0.1 65);
   --color-highlight: oklch(0.8 0.12 70);
 
+  /* As bright as the highlight, which stands for a warning */
+  --color-info: oklch(0.76 0.08 235);
+  --color-success: oklch(0.76 0.08 165);
+  --color-danger: oklch(0.72 0.13 25);
+
   --spacing-content: min(calc(75ch + var(--spacing-content-padding) * 2), 100%);
   --spacing-content-padding: calc(var(--spacing) * 6);
 
