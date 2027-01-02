@@ -142,7 +142,7 @@ Questions and news for the user about the lab's games and Blip UI go on one page
 title: Required
 description: Required
 date: YYYY-MM-DD (optional, extracted from filename if omitted)
-image: ./hero.webp | { src: ./scene.webp, poster: ./poster.png } (pixel art pre-scaled with hard edges, usually animated; the poster replaces it for reduced motion; optional `hotspots`, hidden objects named on hover and remarked on on click, in native pixels of the scene's `native.png`; see `.claude/skills/pixel-header`) (optional)
+image: ./hero.webp | { src: ./scene.webp, poster: ./poster.png } (pixel art pre-scaled with hard edges, usually animated; the poster replaces it for reduced motion; `still.webp` next to it, its first frame, is inlined into the page and shows until the scene has loaded, written by the skill's `still.mjs`; optional `hotspots`, hidden objects named on hover and remarked on on click, in native pixels of the scene's `native.png`; see `.claude/skills/pixel-header`) (optional)
 draft: boolean (optional)
 topics: string[] (optional)
 ```
@@ -167,6 +167,7 @@ The first paint waits for nothing but the document. `pnpm perf:check` holds ever
 - The root layout and `not-found.tsx` are part of every page's first load. Keep Base UI and `cva` (it brings tailwind-merge) out of their client components; merge classes in a server component and pass the string down (`logo-time.tsx`)
 - Postmortem's title loads without the rest of the game: what is behind it comes with `ui/screens.ts` once the title is on show, so nothing the title imports may import a screen, a dialog or `assets/art.ts` (the title's own pictures are in `assets/opening.ts`) or an incident file (it knows their numbers and severities from `incidents/listed.ts`; a new incident goes in there too). Its schemas use `zod/mini`; the full `zod` was the largest part of the game's code
 - Images render on the server: `getImageProps` and an `<img>` rather than `next/image`, which adds client code
+- A note's header shows from the first paint: its `still.webp` is part of the HTML (35 KB at most), and `<link rel="expect">` holds the first paint until it is parsed (`src/ui/pixel-image.tsx`)
 - Nothing above the fold starts hidden until JavaScript runs (`opacity-0` until loaded), and what is measured in the browser has its room reserved (the Pushback stage)
 - The budget can't see what starts hidden, layout shift, the weight of images, fonts and the document, or scripts imported after the load: check those by hand
 - `src/css/styles.css` names its sources; a package's styles are never imported there but by the page that needs them, in a sheet that imports `styles.css` first (`pushback.css`, `postmortem.css`): two separate sheets override each other's utilities

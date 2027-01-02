@@ -60,7 +60,7 @@ const Content = ({ children, className, ...ariaProps }: ContentProps) => (
 );
 
 interface ImageSectionProps {
-  src: string | Pick<PixelImageProps, 'src' | 'poster' | 'hotspots'>;
+  src: string | Pick<PixelImageProps, 'src' | 'poster' | 'still' | 'hotspots'>;
   aspect?: string;
 }
 
@@ -70,6 +70,7 @@ const ImageSection = ({ src, aspect = '5/2' }: ImageSectionProps) => {
       <PixelImage
         src={src.src}
         poster={src.poster}
+        still={src.still}
         hotspots={src.hotspots}
         aspect={aspect}
         className={styles.image()}
