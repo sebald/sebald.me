@@ -60,6 +60,19 @@ const Label = ({
   </Headline>
 );
 
+const sentences = new Intl.Segmenter('en', { granularity: 'sentence' });
+
+const NotePreview = ({ description }: { description: string }) => {
+  const opening =
+    sentences.segment(description).containing(0)?.segment.trimEnd() ?? '';
+  return (
+    <Text className="max-sm:text-pretty">
+      {opening}
+      <span className="max-sm:hidden">{description.slice(opening.length)}</span>
+    </Text>
+  );
+};
+
 const NotesList = () => {
   const [latest, ...earlier] = sortByDate(notesSource.getPages());
   if (!latest) return null;
@@ -72,12 +85,12 @@ const NotesList = () => {
       items.length > 0 && (
         <section
           key={label}
-          className={featured ? 'grid gap-6' : 'grid gap-10'}
+          className={featured ? 'grid gap-6' : 'grid gap-6 sm:gap-10'}
         >
           <Label muted={!featured}>{label}</Label>
-          <ul className="grid gap-14 sm:gap-20">
+          <ul className="grid gap-18 sm:gap-20">
             {items.map(note => (
-              <li key={note.url} className="relative grid gap-2">
+              <li key={note.url} className="relative grid gap-3 sm:gap-2">
                 {note.data.date && (
                   <Text variant="muted" size="caption" as="span">
                     <time dateTime={String(note.data.date)}>
@@ -98,7 +111,9 @@ const NotesList = () => {
                     {note.data.title}
                   </Headline>
                 </Link>
-                <Text>{note.data.description}</Text>
+                {note.data.description && (
+                  <NotePreview description={note.data.description} />
+                )}
               </li>
             ))}
           </ul>
