@@ -7,36 +7,47 @@ import { PixelHotspots } from '@/ui/pixel-hotspots';
 import { Text } from '@/ui/text';
 import { Wordmark } from '@/ui/wordmark';
 
-import blue from './blue.png';
-import dawn from './dawn.png';
-import day from './day.png';
 import { discoveries } from './discoveries';
+import { inlinePictures } from './inline';
 import { Landscape } from './landscape';
-import night from './night.png';
 import styles from './river.module.css';
 import type { Light } from './scene';
 import { scenes } from './sky';
 
-const overlays = [day, dawn, night, blue];
+const LAST_ID = 'river-end';
 
-const River = ({ period }: { period: Light }) => (
-  <header className={`${styles.hero} relative isolate overflow-hidden`}>
-    <Landscape
-      period={period}
-      src={scenes[period].src}
-      overlay={overlays[period].src}
-    />
-    <div className={`${styles.identity} pointer-events-none absolute grid`}>
-      <Wordmark as="h1" />
-      <Text className="text-mist-100">
-        Software Architect at Reservix, Freiburg
-      </Text>
-    </div>
-    <div className={styles.targets} aria-hidden="true">
-      <PixelHotspots hotspots={discoveries} />
-    </div>
-  </header>
-);
+const River = ({ period }: { period: Light }) => {
+  const { still, overlay } = inlinePictures(period);
+  return (
+    <header className={`${styles.hero} relative isolate overflow-hidden`}>
+      {/* Holds the first paint until the header is parsed, so a slow line doesn't
+          show the sky's flat colour before the still. Names the header's last
+          element, as Chrome stops waiting at a start tag. Browsers without
+          `expect` ignore it */}
+      <link rel="expect" href={`#${LAST_ID}`} blocking="render" />
+      {/* For those browsers: React moves it to the head, so the still has arrived
+          before there is a page to paint. The copy costs next to nothing
+          compressed. Not a preload link, which Next.js repeats in what it
+          prefetches for every link to this page */}
+      <meta name="still" content={still} />
+      <Landscape
+        period={period}
+        src={scenes[period].src}
+        still={still}
+        overlay={overlay}
+      />
+      <div className={`${styles.identity} pointer-events-none absolute grid`}>
+        <Wordmark as="h1" />
+        <Text className="text-mist-100">
+          Software Architect at Reservix, Freiburg
+        </Text>
+      </div>
+      <div id={LAST_ID} className={styles.targets} aria-hidden="true">
+        <PixelHotspots hotspots={discoveries} />
+      </div>
+    </header>
+  );
+};
 
 const formatDate = (date: Date | string) =>
   new Date(date).toLocaleDateString('en-US', {
@@ -98,7 +109,13 @@ const NotesList = () => {
                     </time>
                   </Text>
                 )}
-                <Link href={note.url} variant="stretched">
+                {/* Each note carries its header's still, so only the one most
+                    readers open is worth loading ahead */}
+                <Link
+                  href={note.url}
+                  variant="stretched"
+                  prefetch={featured ? undefined : false}
+                >
                   <Headline
                     level="2"
                     as="h2"
