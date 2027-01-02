@@ -1,6 +1,18 @@
 import { makeWeather } from './weather';
 
 export type Light = 0 | 1 | 2 | 3;
+export const visits = {
+  Cyclist: { start: 78 * 8, frames: 69 },
+  Squirrel: { start: 10 * 8, frames: 56 },
+  Fox: { start: 30 * 8, frames: 224 },
+};
+
+export const dayRides = [
+  { start: 22 * 8, cloth: '#875542', sleeve: '#643c3b' },
+  { start: 46 * 8, cloth: '#39616a', sleeve: '#2c4655' },
+  { start: visits.Cyclist.start, cloth: '#996d40', sleeve: '#765039' },
+];
+
 export function makeScene(
   canvas: HTMLCanvasElement,
   base: HTMLImageElement,
@@ -51,47 +63,50 @@ export function makeScene(
       y = 157;
     const colors = midnight
       ? [
-          '#090e1b',
-          '#1d1626',
-          '#412133',
-          '#612f33',
-          '#74373a',
-          '#975545',
-          '#686174',
-          '#908076',
-          '#e9b87a',
-          '#38344a',
+          '#090e20',
+          '#16172c',
+          '#292039',
+          '#432b40',
+          '#603944',
+          '#886055',
+          '#48445e',
+          '#74728a',
+          '#dca66b',
+          '#282a44',
         ]
       : blueHour
         ? [
-            '#0b1120',
-            '#291a2b',
-            '#532739',
-            '#733636',
-            '#8a4238',
-            '#af6350',
-            '#7e7280',
-            '#ab957d',
-            '#f7be76',
-            '#46445a',
+            '#0c1226',
+            '#1d1b32',
+            '#37233e',
+            '#573043',
+            '#784048',
+            '#a56959',
+            '#56546e',
+            '#8c8797',
+            '#ecb679',
+            '#323550',
           ]
         : [
             '#0c1020',
-            '#362132',
-            '#663135',
-            '#97432d',
-            '#995035',
-            '#bd7344',
-            '#93898a',
-            '#c6aa87',
-            '#fac86b',
-            '#5b5261',
+            '#232035',
+            '#452b3c',
+            '#713b3d',
+            '#925042',
+            '#c17c59',
+            '#756777',
+            '#ab978b',
+            '#f2bd73',
+            '#403c54',
           ];
     ctx.save();
     ctx.translate(x, y);
     ctx.fillStyle = '#070c18a6';
-    ctx.fillRect(-13, -1, 34, 2);
-    ctx.fillRect(-10, -2, 23, 1);
+    ctx.fillRect(-12, -1, 27, 1);
+    ctx.fillRect(-9, 0, 20, 1);
+    ctx.fillStyle = '#090d203d';
+    ctx.fillRect(-8, -2, 18, 1);
+    ctx.fillRect(15, -1, 5, 1);
     function paintFur() {
       brush.clearRect(0, 0, 46, 24);
       brush.save();
@@ -125,16 +140,16 @@ export function makeScene(
         brush.fillRect(8 + i, top, 1, h);
         brush.fillStyle = colors[i > 12 ? 6 : i > 10 ? 2 : 3];
         brush.fillRect(8 + i, top, 1, Math.ceil(h * 0.62));
-        brush.fillStyle = colors[i > 12 ? 7 : 4];
+        brush.fillStyle = colors[i > 12 ? 7 : i === 3 || i === 5 ? 5 : 4];
         brush.fillRect(8 + i, top, 1, 1);
       }
       sprite(
         [
-          '...4455555444444443.',
-          '..444444444443333343',
-          '.6444333333333333333',
-          '.7643333333322233332',
-          '.6643322222221223322',
+          '...4455454444455443.',
+          '..434444343434334443',
+          '.6444334333333343433',
+          '.7643323323222233332',
+          '.6643323221221232322',
           '..96332211111..2221.',
           '...9221.........21..',
         ],
@@ -230,31 +245,34 @@ export function makeScene(
     const perk = frame >= 32 && frame < 35;
     const lift = [0, 1, 2, 0][gait];
     const colors = [
-      '#3b312f',
-      '#523631',
-      '#623735',
-      '#904831',
-      '#bb6840',
-      '#e39c59',
-      '#e5c499',
-      '#151827',
+      '#201e29',
+      '#342833',
+      '#50333b',
+      '#75433b',
+      '#9e5d40',
+      '#c98550',
+      '#c09a74',
+      '#101324',
+      '#755146',
+      '#99806a',
     ];
 
     ctx.save();
     ctx.translate(edge - distance, 156);
     if (returning) ctx.scale(-1, 1);
-    ctx.fillStyle = '#10122299';
-    ctx.fillRect(-6, 0, 15, 1);
+    ctx.fillStyle = lift ? '#10122255' : '#10122299';
+    ctx.fillRect(-5 + lift, 0, 12 - lift * 2, 1);
+    if (!lift) ctx.fillRect(-3, -1, 7, 1);
     ctx.translate(0, -lift);
     if (gait === 2 || gait === 3) {
       sprite(
         [
-          '.......055550.',
-          '.....054444450',
-          '....0544333230',
-          '...0543321100.',
-          '..04433210....',
-          '.0433210......',
+          '.......385450.',
+          '.....084344340',
+          '....0543432831',
+          '...384238110..',
+          '..14332120....',
+          '.083231.......',
           '032110........',
         ],
         2,
@@ -264,18 +282,18 @@ export function makeScene(
     } else {
       sprite(
         [
-          '...055550.',
-          '..05444450',
-          '.054433340',
-          '.043322230',
-          '.043210020',
-          '.043210.0.',
-          '..043210..',
-          '..0443210.',
-          '...0433210',
-          '...0433210',
-          '..0433210.',
-          '.0433210..',
+          '...384550.',
+          '..08434441',
+          '.143438230',
+          '.384323281',
+          '.043121.1.',
+          '184321....',
+          '.143821...',
+          '..183321..',
+          '...143281.',
+          '...1843210',
+          '..1832310.',
+          '.043281...',
           '032110....',
         ],
         perk ? 1 : 2,
@@ -286,15 +304,15 @@ export function makeScene(
     if (listening) {
       sprite(
         [
-          '..04320.',
-          '..04320.',
-          '.064320.',
-          '0664430.',
-          '0166430.',
-          '..663320',
-          '..643220',
-          '..632210',
-          '..022110',
+          '..14320.',
+          '..08321.',
+          '.093420.',
+          '1863431.',
+          '0296420.',
+          '..693820',
+          '..983321',
+          '..892210',
+          '..182110',
           '.011110.',
         ],
         -4,
@@ -304,11 +322,11 @@ export function makeScene(
     } else {
       sprite(
         [
-          '....054450.',
-          '..054433340',
-          '05443332230',
-          '04366322210',
-          '.016611110.',
+          '....385450.',
+          '..184342340',
+          '35438323231',
+          '14369282110',
+          '.029811210.',
         ],
         -6,
         -6,
@@ -329,10 +347,10 @@ export function makeScene(
       [
         perk ? '.....10.' : '....10..',
         '...0430.',
-        '..054430',
-        '.0544330',
-        '.0476430',
-        '7666630.',
+        '..385430',
+        '.0443831',
+        '.0479430',
+        '7869631.',
         '.011120.',
       ],
       listening ? -6 : gait === 2 ? -11 : -9,
@@ -341,21 +359,17 @@ export function makeScene(
     );
     ctx.restore();
   }
-  // The timber is in front of the rider. Only these gaps between the planks show the passing bike.
   const rides = daylight
-    ? [
-        { start: 22, cloth: '#b57652', sleeve: '#784238' },
-        { start: 46, cloth: '#48898b', sleeve: '#305462' },
-        { start: 78, cloth: '#cf9f50', sleeve: '#885932' },
-      ]
+    ? dayRides
     : [
         {
-          start: 78,
-          cloth: midnight ? '#875140' : blueHour ? '#995d49' : '#b57652',
-          sleeve: midnight ? '#5e3b39' : '#784238',
+          start: visits.Cyclist.start,
+          cloth: midnight ? '#4e3143' : blueHour ? '#603747' : '#794640',
+          sleeve: midnight ? '#282038' : blueHour ? '#39263b' : '#502e3c',
         },
       ];
 
+  // The timber is in front of the rider. Only these gaps between the planks show the passing bike.
   function cyclist(f: number, cloth: string, sleeve: string) {
     ctx.save();
     ctx.beginPath();
@@ -460,11 +474,20 @@ export function makeScene(
         : Math.round(
             182 - 9 * Math.min(1, (f - 9) / 8) + Math.max(0, 173 - x) * 0.025,
           );
-    const cool = midnight;
-    const helmet = cool ? '#8a91a1' : blueHour ? '#a1a8b2' : '#c3c4bd';
-    const ink = '#0b1120',
-      rim = cool ? '#454e67' : '#566178';
-    const light = daylight ? '#ead6a4' : '#ffc784';
+    const lamp = Math.min(Math.abs(x - 170), Math.abs(x - 264));
+    const helmet = ['#807d79', '#736d7a', '#414764', '#545b76'][period];
+    const edge =
+      lamp < 20
+        ? '#b48761'
+        : ['#a89985', '#978478', '#646882', '#797d93'][period];
+    const shoulder = lamp < 26 ? '#9d6044' : cloth;
+    const skin =
+      lamp < 20
+        ? '#885440'
+        : ['#92604e', '#7c4c48', '#473047', '#603b48'][period];
+    const ink = '#0c1226',
+      rim = ['#505968', '#434960', '#282e49', '#343d59'][period];
+    const light = daylight ? '#99856b' : '#d39b60';
     ctx.save();
     ctx.scale(0.5, 0.5);
     ctx.translate(x, top);
@@ -483,7 +506,7 @@ export function makeScene(
       ctx.clip();
       sprite(
         [
-          '..11..',
+          '..66..',
           '.1111.',
           '..02..',
           '.3443.',
@@ -498,7 +521,7 @@ export function makeScene(
         ],
         -3,
         0,
-        [ink, helmet, '#855950', sleeve, cloth, light],
+        [ink, helmet, skin, sleeve, cloth, light, edge],
       );
     } else {
       const s = height / 24;
@@ -508,16 +531,16 @@ export function makeScene(
         cy = height - 1 - r;
       const crank = cy + 1,
         bar = height - Math.round(11 * s);
-      const steel = midnight ? '#694045' : '#844d45';
+      const steel = ['#794942', '#653d43', '#392438', '#492e40'][period];
       const front = -gap + Math.round(2 * width);
+      const radiusX = Math.min(r, 5 * width);
       for (const hub of [-gap, gap]) {
         for (let i = 0; i < 48; i++) {
           const a = (i * Math.PI) / 24;
-          point(
-            hub + Math.cos(a) * Math.min(r, 5 * width),
-            cy + r * Math.sin(a),
-            Math.sin(a) < -0.4 ? rim : '#1b2334',
-          );
+          const dx = Math.cos(a),
+            dy = Math.sin(a);
+          if (r >= 3) point(hub + dx * (radiusX + 1), cy + dy * (r + 1), ink);
+          point(hub + dx * radiusX, cy + dy * r, dy < -0.4 ? rim : '#1b2334');
         }
       }
       stroke(-gap, cy, front, bar - 1, rim);
@@ -538,16 +561,27 @@ export function makeScene(
         }
         stroke(foot - 1, fy, foot + 1, fy, sign > 0 ? rim : ink);
       }
+      const jersey = [
+        ink,
+        helmet,
+        sleeve,
+        skin,
+        sleeve,
+        cloth,
+        edge,
+        rim,
+        shoulder,
+      ];
       const body = [
-        '....1111....',
-        '...11111....',
+        '....1166....',
+        '...71111....',
         '....0230....',
         '....23300...',
-        '.....05554..',
+        '.....05588..',
         '.....455554.',
-        '....0455554.',
-        '...054.45554',
-        '..054..44554',
+        '....0454555.',
+        '...054.44555',
+        '..054..44454',
         '.054...00000',
         '00....00000.',
       ];
@@ -555,16 +589,12 @@ export function makeScene(
         for (let i = 0; i < body[j].length; i++) {
           const code = body[j][i];
           if (code !== '.')
-            point(
-              (i - 7) * width,
-              Math.round(j * s),
-              [ink, helmet, '#785044', '#96695a', sleeve, cloth][Number(code)],
-            );
+            point((i - 7) * width, Math.round(j * s), jersey[Number(code)]);
         }
       stroke(front, bar, front - 1, Math.round(10 * s), rim);
       stroke(Math.round(3 * width), Math.round(10 * s), 3, bar - 2, ink);
       point(front - 1, bar - 1, light);
-      point(gap - 1, bar, '#b95845');
+      point(gap - 1, bar, '#924339');
     }
     ctx.restore();
     for (const [a, b, w, d] of [
@@ -708,12 +738,16 @@ export function makeScene(
     }
     ctx.globalAlpha = 1;
     const phase = tick % (96 * 8);
-    const visit = (phase % (48 * 8)) - 10 * 8;
-    if (daylight && visit >= 0 && visit < 56) squirrel(visit);
-    if (!daylight && phase >= 240 && phase < 464) fox(phase - 240);
+    const visit = (phase % (48 * 8)) - visits.Squirrel.start;
+    if (daylight && visit >= 0 && visit < visits.Squirrel.frames)
+      squirrel(visit);
+    const crossing = phase - visits.Fox.start;
+    if (!daylight && crossing >= 0 && crossing < visits.Fox.frames)
+      fox(crossing);
     for (const { start, cloth, sleeve } of rides) {
-      const frame = phase - start * 8;
-      if (frame >= 0 && frame < 69) cyclist(frame, cloth, sleeve);
+      const frame = phase - start;
+      if (frame >= 0 && frame < visits.Cyclist.frames)
+        cyclist(frame, cloth, sleeve);
     }
   };
 }
