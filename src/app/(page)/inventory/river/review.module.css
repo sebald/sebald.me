@@ -1,0 +1,23 @@
+.scene {
+  position: relative;
+  left: 50%;
+  translate: -50% 0;
+  width: min(100vw, 1440px);
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.button {
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  background: color-mix(in oklab, var(--color-mist-500) 25%, transparent);
+}
+.button:hover {
+  background: color-mix(in oklab, var(--color-mist-500) 50%, transparent);
+}
+.button[aria-pressed='true'] {
+  background: var(--color-mist-100);
+  color: var(--color-mist-800);
+}
