@@ -6,14 +6,39 @@ import {
 import type { ReactNode } from 'react';
 
 import { socialLinks } from '@/app.config';
+import type { VariantProps } from '@/lib/styles.utils';
 import { cva } from '@/lib/styles.utils';
-import { Card } from '@/ui/card';
 import { Link } from '@/ui/link';
 import { Text } from '@/ui/text';
 
 const styles = {
   root: cva({
     base: ['grid gap-16 pt-16 sm:gap-20'],
+  }),
+  reply: cva({
+    // The padding only gives the focus ring room, the margin takes it back
+    base: ['group -m-2 flex items-center gap-5 rounded-xl p-2'],
+  }),
+  bubble: cva({
+    base: [
+      'grid shrink-0 place-items-center rounded-full',
+      'transition-colors duration-150 group-hover:text-mist-50',
+    ],
+    variants: {
+      variant: {
+        default: [
+          'size-11 bg-mist-800 text-mist-400 [&_svg]:size-4.5',
+          'group-hover:bg-mist-500/50',
+        ],
+        prominent: [
+          'size-14 bg-mist-500/50 text-mist-50 [&_svg]:size-6',
+          'group-hover:bg-mist-500/75',
+        ],
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
   }),
   nav: cva({
     base: ['grid gap-6 sm:grid-cols-2'],
@@ -35,34 +60,38 @@ const styles = {
   }),
 };
 
-const Bubble = ({ children }: { children: ReactNode }) => (
-  <span
-    aria-hidden
-    className="grid size-11 shrink-0 place-items-center rounded-full bg-mist-800 text-mist-400 transition-colors duration-150 group-hover:bg-mist-500/50 group-hover:text-mist-50 [&_svg]:size-4.5"
-  >
+interface BubbleProps extends VariantProps<typeof styles.bubble> {
+  children: ReactNode;
+}
+
+const Bubble = ({ variant, children }: BubbleProps) => (
+  <span aria-hidden className={styles.bubble({ variant })}>
     {children}
   </span>
 );
 
 const Reply = ({ linkedin }: { linkedin?: string }) => (
-  <Card
+  <Link
     href={linkedin ?? socialLinks.linkedin}
     target="_blank"
-    variant="flat"
-    className="flex items-center gap-4"
+    variant="plain"
+    className={styles.reply()}
   >
-    <ChatCircleIcon
-      size={28}
-      aria-hidden
-      className="hidden shrink-0 text-mist-400 transition-colors duration-150 group-hover:text-mist-300 sm:block"
-    />
-    <Text as="span" className="grow text-pretty">
-      Thanks for reading. If this sparked a thought, I’d like to hear it.{' '}
-      <span className="font-medium whitespace-nowrap text-link underline decoration-link/15 underline-offset-3 transition-colors duration-150 group-hover:decoration-link/75">
-        {linkedin ? 'Reply on LinkedIn' : 'Write me on LinkedIn'}
-      </span>
-    </Text>
-  </Card>
+    <Bubble variant="prominent">
+      <ChatCircleIcon />
+    </Bubble>
+    <span className="grid gap-3.5">
+      <Text as="span" variant="accent" className="font-semibold">
+        Thanks for reading
+      </Text>
+      <Text as="span" className="flex flex-wrap gap-x-[1ch] gap-y-3.5">
+        <span>If this sparked a thought, I’d like to hear it.</span>
+        <span className="font-medium whitespace-nowrap text-link underline decoration-link/15 underline-offset-3 transition-colors duration-150 group-hover:decoration-link/75">
+          {linkedin ? 'Reply on LinkedIn' : 'Write me on LinkedIn'}
+        </span>
+      </Text>
+    </span>
+  </Link>
 );
 
 interface NoteLink {

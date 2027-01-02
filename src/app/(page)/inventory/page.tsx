@@ -223,12 +223,12 @@ const InventoryPage = () => (
                   </Text>
                 </div>
               </Card>
-              <Card variant="flat">
+              <Card variant="flat" className="w-full">
                 <div className="grid gap-8">
                   <Headline level="2">Flat Card</Headline>
                   <Text>
-                    A plain fill without an edge, for quieter surfaces like the
-                    reply prompt at the end of a note.
+                    A plain fill without an edge, for quieter surfaces like a
+                    callout.
                   </Text>
                 </div>
               </Card>
