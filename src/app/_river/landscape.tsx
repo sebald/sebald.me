@@ -11,17 +11,31 @@ const layerClass =
 export function Landscape({
   period,
   src,
+  still,
   overlay,
 }: {
   period: Light;
   src: string;
+  /** What the page shows until `src` has loaded, a data URI */
+  still: string;
+  /** The sun or moon `src` comes without, a data URI */
   overlay: string;
 }) {
   const image = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const placeholder = useRef<HTMLImageElement>(null);
   const [paused, setPaused] = useState(false);
   const tick = useRef(0);
   const seed = useRef<number>(undefined);
+  useEffect(() => {
+    // Without the scene, the still simply stays
+    image.current!.decode().then(
+      () => {
+        if (placeholder.current) placeholder.current.hidden = true;
+      },
+      () => {},
+    );
+  }, [src]);
   useEffect(() => {
     const layer = canvas.current!;
     const source = image.current!;
@@ -92,6 +106,18 @@ export function Landscape({
           width={480}
           height={160}
           src={overlay}
+        />
+        {/* Above the scene until that is complete: Firefox paints the rows of a
+              half-loaded image white */}
+        {/* oxlint-disable-next-line next/no-img-element -- Part of the document, there is nothing to optimize. */}
+        <img
+          ref={placeholder}
+          className={layerClass}
+          alt=""
+          width={480}
+          height={160}
+          src={still}
+          decoding="sync"
         />
         <canvas
           ref={canvas}
