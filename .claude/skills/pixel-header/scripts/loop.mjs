@@ -1,5 +1,5 @@
 // Shared helpers for the per-scene loop scripts: load the snapped scene, read
-// and write pixels, and export the loop as a 3x animated WebP plus a poster.
+// and write pixels, and export the loop as an animated WebP plus a poster.
 
 import { sharp } from './sharp.mjs';
 
