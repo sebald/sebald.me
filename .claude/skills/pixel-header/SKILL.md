@@ -15,8 +15,8 @@ wide, chunky pixels, big simple shapes, detail suggested with a few pixels, 3 to
 4 shades per material, muted colours. Gemini drifts towards finer, modern
 "hi-bit" pixel art, which does not match.
 
-A finished note folder holds `native.png`, `scene.webp`, `poster.png` and
-`og.webp`, nothing else from this skill.
+A finished note folder holds `native.png`, `scene.webp`, `poster.png`,
+`still.webp` and `og.webp`, nothing else from this skill.
 
 ## What the page adds
 
@@ -111,6 +111,16 @@ and run it on the note folder:
 node .claude/skills/pixel-header/examples/<scene>.mjs \
   content/notes/<note>/native.png content/notes/<note>
 ```
+
+Then export the still, again after every change to the scene:
+
+```bash
+node .claude/skills/pixel-header/scripts/still.mjs content/notes/<note>
+```
+
+`still.webp` is the scene's first frame, kept under 35 KB. It is part of the
+page's HTML and shows until the scene has loaded, so the header is never empty.
+The build fails without it.
 
 Look at the poster and a few zoomed frames yourself (`FRAMES_DIR=<dir>`, which
 has to exist, writes them all), then show them to the user.

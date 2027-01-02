@@ -6,3 +6,6 @@ import { createHash } from 'node:crypto';
  */
 export const imageVersion = (data: Uint8Array) =>
   createHash('sha256').update(data).digest('hex').slice(0, 8);
+
+export const dataUri = (data: Uint8Array, mime: string) =>
+  `data:${mime};base64,${Buffer.from(data).toString('base64')}`;

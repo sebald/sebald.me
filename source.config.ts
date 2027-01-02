@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, normalize, relative } from 'node:path';
 import { z } from 'zod';
 
-import { imageVersion } from '@/lib/content-image';
+import { dataUri, imageVersion } from '@/lib/content-image';
 import { pngSize, toHotspots } from '@/lib/hotspots';
 import rehypeUnwrapContent from '@/lib/rehype/rehypeUnwrapContent';
 
@@ -37,6 +37,16 @@ const resolveImagePath = (src: string, filePath: string): string => {
  */
 const nativeSize = (poster: string, filePath: string) =>
   pngSize(readFileSync(join(dirname(filePath), dirname(poster), 'native.png')));
+
+/**
+ * First frame of the scene, `still.webp` next to it. It is part of the page, so
+ * the header is never empty while the scene loads
+ */
+const inlineStill = (scene: string, filePath: string) =>
+  dataUri(
+    readFileSync(join(dirname(filePath), dirname(scene), 'still.webp')),
+    'image/webp',
+  );
 
 const hotspotSchema = z.object({
   name: z.string(),
@@ -83,6 +93,7 @@ const notesSchema = (ctx: { path: string }) =>
           return {
             src: resolveImagePath(val.src, ctx.path),
             poster: resolveImagePath(val.poster, ctx.path),
+            still: inlineStill(val.src, ctx.path),
             hotspots:
               val.hotspots &&
               toHotspots(val.hotspots, nativeSize(val.poster, ctx.path)),
