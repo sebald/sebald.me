@@ -203,10 +203,148 @@ export function makeScene(
     }
     ctx.restore();
   }
+  function squirrel(frame: number) {
+    const returning = frame >= 44;
+    // Hold the second landing for three extra ticks before continuing.
+    const stride = returning
+      ? frame - 44
+      : Math.min(20, frame - Math.min(3, Math.max(0, frame - 8)));
+    const gait = stride % 4;
+    const bound = Math.floor(stride / 4);
+    const stops = returning ? [60, 39, 13, -20] : [-12, 3, 15, 32, 49, 60];
+    const distance =
+      gait === 0
+        ? stops[bound]
+        : stops[bound] +
+          Math.round(
+            (stops[bound + 1] - stops[bound]) * [0, 0.18, 0.56, 0.9][gait],
+          );
+    // On phones the artwork extends past the viewport on both sides.
+    const art = canvas.getBoundingClientRect();
+    const edge = art.width
+      ? Math.round(
+          (W * (Math.min(art.right, window.innerWidth) - art.left)) / art.width,
+        )
+      : W;
+    const listening = frame >= 25 && frame < 42;
+    const perk = frame >= 32 && frame < 35;
+    const lift = [0, 1, 2, 0][gait];
+    const colors = [
+      '#3b312f',
+      '#523631',
+      '#623735',
+      '#904831',
+      '#bb6840',
+      '#e39c59',
+      '#e5c499',
+      '#151827',
+    ];
+
+    ctx.save();
+    ctx.translate(edge - distance, 156);
+    if (returning) ctx.scale(-1, 1);
+    ctx.fillStyle = '#10122299';
+    ctx.fillRect(-6, 0, 15, 1);
+    ctx.translate(0, -lift);
+    if (gait === 2 || gait === 3) {
+      sprite(
+        [
+          '.......055550.',
+          '.....054444450',
+          '....0544333230',
+          '...0543321100.',
+          '..04433210....',
+          '.0433210......',
+          '032110........',
+        ],
+        2,
+        gait === 2 ? -10 : -11,
+        colors,
+      );
+    } else {
+      sprite(
+        [
+          '...055550.',
+          '..05444450',
+          '.054433340',
+          '.043322230',
+          '.043210020',
+          '.043210.0.',
+          '..043210..',
+          '..0443210.',
+          '...0433210',
+          '...0433210',
+          '..0433210.',
+          '.0433210..',
+          '032110....',
+        ],
+        perk ? 1 : 2,
+        listening ? -15 : -14 + lift,
+        colors,
+      );
+    }
+    if (listening) {
+      sprite(
+        [
+          '..04320.',
+          '..04320.',
+          '.064320.',
+          '0664430.',
+          '0166430.',
+          '..663320',
+          '..643220',
+          '..632210',
+          '..022110',
+          '.011110.',
+        ],
+        -4,
+        -10,
+        colors,
+      );
+    } else {
+      sprite(
+        [
+          '....054450.',
+          '..054433340',
+          '05443332230',
+          '04366322210',
+          '.016611110.',
+        ],
+        -6,
+        -6,
+        colors,
+      );
+      if (gait === 1) {
+        sprite(['.10......20', '01.......110'], -6, -2, colors);
+      } else if (gait === 2) {
+        sprite(['.0111......2110', '01.............'], -10, -2, colors);
+      } else if (gait === 3) {
+        sprite(['.10.....210', '01.......10'], -7, -2, colors);
+      } else {
+        sprite(['.10.320..', '011110...'], -5, -2, colors);
+      }
+    }
+    const rise = listening ? 5 : frame === 24 || frame === 42 ? 2 : 0;
+    sprite(
+      [
+        perk ? '.....10.' : '....10..',
+        '...0430.',
+        '..054430',
+        '.0544330',
+        '.0476430',
+        '7666630.',
+        '.011120.',
+      ],
+      listening ? -6 : gait === 2 ? -11 : -9,
+      -10 - rise - Number(perk),
+      colors,
+    );
+    ctx.restore();
+  }
   // The timber is in front of the rider. Only these gaps between the planks show the passing bike.
   const rides = daylight
     ? [
-        { start: 14, cloth: '#b57652', sleeve: '#784238' },
+        { start: 22, cloth: '#b57652', sleeve: '#784238' },
         { start: 46, cloth: '#48898b', sleeve: '#305462' },
         { start: 78, cloth: '#cf9f50', sleeve: '#885932' },
       ]
@@ -570,6 +708,8 @@ export function makeScene(
     }
     ctx.globalAlpha = 1;
     const phase = tick % (96 * 8);
+    const visit = (phase % (48 * 8)) - 10 * 8;
+    if (daylight && visit >= 0 && visit < 56) squirrel(visit);
     if (!daylight && phase >= 240 && phase < 464) fox(phase - 240);
     for (const { start, cloth, sleeve } of rides) {
       const frame = phase - start * 8;
